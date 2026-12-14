@@ -14,7 +14,6 @@ struct WristNoteWatchApp: App {
     let preferences = DoubleTapPreferences()
     let recording = RecordingModel(
       summaryArrived: { summary in Task { @MainActor in notes.received(summary) } },
-      statusArrived: { update in Task { @MainActor in notes.received(update) } },
       settingsArrived: { settings in Task { @MainActor in preferences.apply(settings) } }
     )
     notificationResponder = NotificationResponder(notes: notes)

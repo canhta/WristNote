@@ -16,12 +16,10 @@ final class ChunkReception: Sendable {
   private static let logger = Logger(subsystem: "com.canhta.wristnote", category: "ChunkReception")
 
   /// - Parameters:
-  ///   - outbox: Where the status of each Note on its way goes, to the Watch.
   ///   - sessionReady: Called whenever the session can reach a Watch app.
   init(
     modelContainer: ModelContainer,
     setup: OpenAISetup,
-    outbox: WatchOutbox,
     sessionReady: @escaping @Sendable () -> Void
   ) throws {
     let inbox = ChunkInbox(directory: try PhoneStorage.chunks())
@@ -31,8 +29,7 @@ final class ChunkReception: Sendable {
       audioDirectory: try PhoneStorage.audio(),
       engine: { try setup.engine() },
       destinations: [WatchDestination()],
-      retention: { AudioRetention.stored() },
-      statusChanged: { outbox.send($0) }
+      retention: { AudioRetention.stored() }
     )
     self.pipeline = pipeline
     link = PhoneChunkLink(

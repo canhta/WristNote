@@ -11,7 +11,6 @@ import TransferKit
   struct Received {
     var receipts: [[ChunkKey]] = []
     var summaries: [NoteSummary] = []
-    var statuses: [NoteStatusUpdate] = []
     var settings: [DoubleTapSettings] = []
   }
 
@@ -24,7 +23,6 @@ import TransferKit
       WatchInbox(
         receiptsArrived: { keys in self.received.withLock { $0.receipts.append(keys) } },
         summaryArrived: { note in self.received.withLock { $0.summaries.append(note) } },
-        statusArrived: { update in self.received.withLock { $0.statuses.append(update) } },
         settingsArrived: { settings in self.received.withLock { $0.settings.append(settings) } }
       )
     }
@@ -64,17 +62,6 @@ import TransferKit
     #expect(watch.seen.settings == [first, last])
   }
 
-  @Test func aNoteStatusArrivesOnTheWatchWithItsPartialFlag() {
-    let update = NoteStatusUpdate(
-      noteID: UUID(), recordedAt: Date(timeIntervalSince1970: 1_797_213_600),
-      status: .failed, isPartial: true)
-
-    outbox.send(update)
-
-    #expect(watch.seen.statuses == [update])
-    #expect(watch.seen.settings.isEmpty)
-  }
-
   @Test func eachMessageReachesOnlyItsOwnHandler() {
     let key = ChunkKey(noteID: UUID(), sequence: 2)
     let summary = WatchUserInfoTests.summary
@@ -86,17 +73,13 @@ import TransferKit
     #expect(watch.seen.receipts == [[key]])
     #expect(watch.seen.summaries == [summary])
     #expect(watch.seen.settings == [.standard])
-    #expect(watch.seen.statuses.isEmpty)
   }
 
   @Test func aDictionaryNobodyRecognisesIsIgnored() {
     watch.inbox.receive(["somethingElse": 1])
     watch.inbox.receive(["doubleTapSettings": Data("not json".utf8)])
-    watch.inbox.receive(["noteStatus": "not data"])
 
     let seen = watch.seen
-    #expect(
-      seen.receipts.isEmpty && seen.summaries.isEmpty && seen.statuses.isEmpty
-        && seen.settings.isEmpty)
+    #expect(seen.receipts.isEmpty && seen.summaries.isEmpty && seen.settings.isEmpty)
   }
 }

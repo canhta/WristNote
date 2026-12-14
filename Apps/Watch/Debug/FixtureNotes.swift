@@ -3,7 +3,7 @@
   import NoteKit
 
   /// The simulator cannot run `transferUserInfo`, so launching with
-  /// `-seedFixtureNotes` stores Notes, and one Note each queued, processing and failed, as if the iPhone had sent them:
+  /// `-seedFixtureNotes` stores Notes as if the iPhone had sent them:
   /// `xcrun simctl launch <device> com.canhta.wristnote.watchkitapp -seedFixtureNotes`.
   enum FixtureNotes {
     static let launchArgument = "-seedFixtureNotes"
@@ -20,23 +20,6 @@
     @MainActor static func seedIfAsked(into notes: WatchNotes) {
       guard ProcessInfo.processInfo.arguments.contains(launchArgument) else { return }
       for summary in summaries { notes.received(summary) }
-      for update in statuses { notes.received(update) }
-    }
-
-    /// One Note in each state a Note can wait in.
-    static var statuses: [NoteStatusUpdate] {
-      let now = Date.now
-      return [
-        NoteStatusUpdate(
-          noteID: UUID(), recordedAt: now.addingTimeInterval(-30), status: .processing,
-          isPartial: false),
-        NoteStatusUpdate(
-          noteID: UUID(), recordedAt: now.addingTimeInterval(-600), status: .queued,
-          isPartial: true),
-        NoteStatusUpdate(
-          noteID: UUID(), recordedAt: now.addingTimeInterval(-1_800), status: .failed,
-          isPartial: false),
-      ]
     }
 
     static func item(

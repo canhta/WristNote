@@ -23,7 +23,6 @@ public actor NotePipeline: ModelActor {
   private let destinations: [any Destination]
   private let retention: @Sendable () -> AudioRetention
   private let now: @Sendable () -> Date
-  private let statusChanged: @Sendable (NoteStatusUpdate) -> Void
   private let log = Logger(subsystem: "com.canhta.wristnote", category: "pipeline")
 
   public init(
@@ -33,8 +32,7 @@ public actor NotePipeline: ModelActor {
     engine: @escaping @Sendable () throws -> (any Engine)?,
     destinations: [any Destination],
     retention: @escaping @Sendable () -> AudioRetention = { .default },
-    now: @escaping @Sendable () -> Date = { .now },
-    statusChanged: @escaping @Sendable (NoteStatusUpdate) -> Void = { _ in }
+    now: @escaping @Sendable () -> Date = { .now }
   ) {
     self.modelContainer = modelContainer
     self.modelExecutor = DefaultSerialModelExecutor(modelContext: ModelContext(modelContainer))
@@ -44,7 +42,6 @@ public actor NotePipeline: ModelActor {
     self.destinations = destinations
     self.retention = retention
     self.now = now
-    self.statusChanged = statusChanged
   }
 
   /// Takes one Chunk as delivered by the transport, in any order and any
@@ -113,13 +110,11 @@ public actor NotePipeline: ModelActor {
       // The received Chunks stay in the inbox, so the Recording is not lost.
       note.status = .failed
       try modelContext.save()
-      report(note)
       log.error("Reassembly failed for note \(noteID, privacy: .public)")
       throw error
     }
     note.isPartial = recording.isPartial
     note.mode = recording.mode
-    report(note)
     note.recording = Recording(
       mode: recording.mode,
       durationMilliseconds: recording.durationMilliseconds,
@@ -145,7 +140,6 @@ public actor NotePipeline: ModelActor {
     // Set before the first suspension, so a second call finds it taken.
     note.status = .processing
     try modelContext.save()
-    report(note)
 
     let result: EngineResult
     do {
@@ -164,7 +158,6 @@ public actor NotePipeline: ModelActor {
     } catch {
       note.status = .failed
       try modelContext.save()
-      report(note)
       log.error("Engine failed for note \(noteID, privacy: .public)")
       return
     }
@@ -174,7 +167,6 @@ public actor NotePipeline: ModelActor {
     note.usage = result.usage
     note.status = .ready
     try modelContext.save()
-    report(note)
     log.info(
       "Note \(noteID, privacy: .public) ready, audio \(result.usage.audioSeconds) s"
     )
@@ -222,14 +214,6 @@ public actor NotePipeline: ModelActor {
       + [DeliveryRecord(destination: id.rawValue, succeeded: status == .delivered)]
     try modelContext.save()
     return status
-  }
-
-  /// Tells the Watch where a Note has got to.
-  private func report(_ note: Note) {
-    statusChanged(
-      NoteStatusUpdate(
-        noteID: note.id, recordedAt: note.createdAt, status: note.status,
-        isPartial: note.isPartial))
   }
 
   /// Deletes the audio and received Chunks of every ready Note whose

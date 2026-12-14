@@ -205,7 +205,7 @@ extension Mode {
 #Preview {
   RecordView()
     .environment(
-      RecordingModel(summaryArrived: { _ in }, statusArrived: { _ in }, settingsArrived: { _ in })
+      RecordingModel(summaryArrived: { _ in }, settingsArrived: { _ in })
     )
     .environment(DoubleTapPreferences())
 }

@@ -69,12 +69,10 @@ final class RecordingModel {
   /// - Parameters:
   ///   - summaryArrived: Called with each ready Note the iPhone sends over the
   ///     same session.
-  ///   - statusArrived: Called with the status of each Note that is not ready.
   ///   - settingsArrived: Called with the Double Tap settings the Wearer set
   ///     on the iPhone.
   init(
     summaryArrived: @escaping @Sendable (NoteSummary) -> Void,
-    statusArrived: @escaping @Sendable (NoteStatusUpdate) -> Void,
     settingsArrived: @escaping @Sendable (DoubleTapSettings) -> Void
   ) {
     let (raisedAlerts, raise) = AsyncStream.makeStream(of: RecordingAlert.self)
@@ -85,7 +83,6 @@ final class RecordingModel {
         fileLocation: { store.fileURL(for: $0) },
         acknowledge: { try store.acknowledge($0) },
         summaryArrived: summaryArrived,
-        statusArrived: statusArrived,
         settingsArrived: settingsArrived
       )
       self.link = link

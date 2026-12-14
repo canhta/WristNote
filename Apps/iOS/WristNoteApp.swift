@@ -34,7 +34,7 @@ struct WristNoteApp: App {
     let reception: ChunkReception?
     do {
       reception = try ChunkReception(
-        modelContainer: store.get(), setup: setup, outbox: outbox,
+        modelContainer: store.get(), setup: setup,
         sessionReady: { Task { @MainActor in doubleTap.sendToWatch() } })
       reception?.start()
     } catch {

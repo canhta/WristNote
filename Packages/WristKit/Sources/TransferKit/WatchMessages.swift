@@ -23,23 +23,8 @@ extension DoubleTapSettings {
   }
 }
 
-extension NoteStatusUpdate {
-  private static let userInfoField = "noteStatus"
-
-  public var userInfo: [String: Any] {
-    guard let data = try? JSONEncoder().encode(self) else { return [:] }
-    return [Self.userInfoField: data]
-  }
-
-  /// The update in a received dictionary; nil when it holds none.
-  public static func update(in userInfo: [String: Any]) -> NoteStatusUpdate? {
-    guard let data = userInfo[userInfoField] as? Data else { return nil }
-    return try? JSONDecoder().decode(NoteStatusUpdate.self, from: data)
-  }
-}
-
-/// What the iPhone tells the Watch besides ready Notes: the Wearer's Double
-/// Tap settings, and how far a Note that is not ready has got.
+/// What the iPhone tells the Watch besides Notes and their statuses: the
+/// Wearer's Double Tap settings.
 public struct WatchOutbox: Sendable {
   private let channel: any UserInfoChannel
 
@@ -51,9 +36,6 @@ public struct WatchOutbox: Sendable {
     channel.send(settings.userInfo)
   }
 
-  public func send(_ update: NoteStatusUpdate) {
-    channel.send(update.userInfo)
-  }
 }
 
 /// Sorts what arrives on the Watch's user-info queue and hands each message
@@ -62,18 +44,15 @@ public struct WatchOutbox: Sendable {
 public struct WatchInbox: Sendable {
   private let receiptsArrived: @Sendable ([ChunkKey]) -> Void
   private let summaryArrived: @Sendable (NoteSummary) -> Void
-  private let statusArrived: @Sendable (NoteStatusUpdate) -> Void
   private let settingsArrived: @Sendable (DoubleTapSettings) -> Void
 
   public init(
     receiptsArrived: @escaping @Sendable ([ChunkKey]) -> Void,
     summaryArrived: @escaping @Sendable (NoteSummary) -> Void,
-    statusArrived: @escaping @Sendable (NoteStatusUpdate) -> Void,
     settingsArrived: @escaping @Sendable (DoubleTapSettings) -> Void
   ) {
     self.receiptsArrived = receiptsArrived
     self.summaryArrived = summaryArrived
-    self.statusArrived = statusArrived
     self.settingsArrived = settingsArrived
   }
 
@@ -81,7 +60,6 @@ public struct WatchInbox: Sendable {
     let receipts = ChunkKey.receipts(in: userInfo)
     if !receipts.isEmpty { receiptsArrived(receipts) }
     if let summary = NoteSummary.summary(in: userInfo) { summaryArrived(summary) }
-    if let update = NoteStatusUpdate.update(in: userInfo) { statusArrived(update) }
     if let settings = DoubleTapSettings.settings(in: userInfo) { settingsArrived(settings) }
   }
 }
