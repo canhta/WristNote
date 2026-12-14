@@ -1,61 +1,88 @@
 # WristNote
 
-Watch-first personal AI note taker (watchOS 27 + iOS 27, all Swift, no backend in v1). Read `GLOSSARY.md` before naming anything, and `docs/adr/` before changing architecture. Product draft: `docs/PRD.md` (being replaced by a spec). Research with sources: `docs/research/`.
+Watch-first personal AI note taker. All Swift, iOS 27 + watchOS 27, no backend, no accounts. The spec is GitHub issue #1; tickets are its sub-issues.
+
+Before naming anything, read `GLOSSARY.md`. Before changing architecture, read `docs/adr/`. Before relying on a platform, model or price fact, check `docs/research/` (cited) or the official docs via context7. Facts from memory are guesses.
 
 ## Layout
 
 ```
-project.yml              XcodeGen spec; *.xcodeproj is generated, never committed
-Apps/iOS  Apps/Watch  Apps/Widgets   thin targets: screens and wiring only
+project.yml              XcodeGen spec; the .xcodeproj is generated
+Apps/iOS  Apps/Watch  Apps/Widgets   thin targets: screens and wiring
 Packages/WristKit        all logic, one module per seam:
-  NoteKit                domain (Note, Recording, Item, Series, Rule), pure Swift
-  CaptureKit             Watch recording engine, Chunk rotation
+  NoteKit                domain: Note, Recording, Item, Series, Rule
+  CaptureKit             Watch recording, Chunk rotation
   TransferKit            Watch→iPhone Chunk transfer and reassembly
   EngineKit              Engine protocol + AppleEngine, OpenAIEngine
   DestinationKit         Destination protocol + Reminders, Share, Shortcuts
-Eval/                    macOS CLI: fixtures/*.m4a + gold/*.json → recall, hallucination, cost
-privates/.env            local secrets (OPENAI_API_KEY); gitignored, read only by Eval and tests
+Eval/                    macOS CLI scoring Engines against fixtures
+privates/.env            OPENAI_API_KEY for Eval and live tests; gitignored
 ```
-
-Logic goes in `WristKit` so it runs under `swift test` on the Mac with no simulator or device. App targets stay thin.
 
 ## Commands
 
-- Generate project: `xcodegen generate`
-- Unit tests: `swift test --package-path Packages/WristKit`
-- Format: `swift format --in-place --recursive Apps Packages Eval`
-- Build iOS: `xcodebuild -scheme WristNote -destination 'platform=iOS Simulator,name=WristNote iPhone' build`
-- Build Watch: `xcodebuild -scheme 'WristNote Watch App' -destination 'platform=watchOS Simulator,name=WristNote Watch' build`
+- `xcodegen generate` after any change to targets or `project.yml`
+- `swift test --package-path Packages/WristKit` — the fast suite; green before every commit
+- `swift format --in-place --recursive Apps Packages Eval`
+- `xcodebuild -scheme WristNote -destination 'platform=iOS Simulator,name=WristNote iPhone' build`
+- `xcodebuild -scheme 'WristNote Watch App' -destination 'platform=watchOS Simulator,name=WristNote Watch' build`
+
+## One version
+
+This is a greenfield, pre-launch product with no users and no shipped data. Every behaviour has exactly one implementation, the current one.
+
+- When a design changes, replace the old code and delete it in the same change. The repo only ever holds the current design.
+- Change a model, a schema, a type or a function signature in place and update every caller in the same change.
+- Data on simulators and test devices is disposable: reset it instead of migrating it.
+- When an ADR is superseded, write the new ADR and delete the old one (git keeps history).
+
+So: no compatibility shims, no deprecated paths, no `V2` or `Legacy` types, no feature flags that keep an old behaviour alive, no migration code. The one exception is the production CloudKit schema after App Store launch (ADR-0005), which is not yet in play.
 
 ## Hard rules
 
-- Never put an API key in code, in an app bundle or in git. The **Wearer**'s own key lives only in the iPhone Keychain; the developer key lives only in `privates/.env`. Never print the key.
-- No `WKExtendedRuntimeSession` for recording; recording stays alive through the `audio` background mode.
-- Never use `sendMessage` to return results to the Watch; use `transferUserInfo` plus a local notification.
-- Never delete a **Chunk** on the Watch before the iPhone confirms receipt. Losing a **Recording** is the worst bug this product can have.
-- No deprecated OpenAI models (`whisper-1`, `gpt-4o-*-transcribe*`). Model IDs and prices live in one config, never inline.
-- No transcript, audio or **Note** content in logs; IDs, durations and usage only.
-- SwiftData models stay CloudKit-compatible: no unique constraints, optional relationships with inverses (ADR-0005).
-- New **Engines** and **Destinations** are adapters behind their protocols; never special-case one in capture, storage or **Rules** (ADR-0004).
+- **Secrets**: the developer key lives only in `privates/.env`, read at runtime by Eval and live tests. The Wearer's key lives only in the iPhone Keychain (this-device-only). Keys never appear in code, app bundles, git, logs, test output or chat.
+- **Recording survives**: a Chunk is deleted on the Watch only after the iPhone acknowledges receipt. Losing a Recording is the worst bug this product can have; when in doubt, keep the audio.
+- **Background audio**: recording stays alive through the `audio` background mode and an active audio session. `WKExtendedRuntimeSession` is off limits (App Review).
+- **Watch delivery**: results reach the Watch through `transferUserInfo` plus a local notification. `sendMessage` is reserved for nothing in v1.
+- **Models and prices** come from the single model configuration. OpenAI transcription uses `gpt-transcribe`; deprecated models (`whisper-1`, `gpt-4o-*-transcribe*`) are off limits.
+- **Logs** carry IDs, durations and usage only. Transcript, audio and Note content stay out of logs.
+- **SwiftData** models stay CloudKit-compatible: no unique constraints; relationships optional with inverses (ADR-0005).
+- **Seams**: a new Engine or Destination is a new adapter behind its protocol. Capture, storage and Rules stay unaware of which one is running (ADR-0004).
+
+## How to work a ticket
+
+1. Read the ticket, the spec sections it names, the glossary and the relevant ADRs. Restate its acceptance criteria as the checklist you will verify against.
+2. Look up every API you will call (Apple frameworks via context7 or developer.apple.com; OpenAI via `docs/research/openai-audio-models.md` or its docs). Write against documented signatures only.
+3. Build test-first through the ticket's seam (`/tdd`): the iPhone pipeline, the Engine contract via Eval, or Watch capture with a scripted audio source and in-memory transport. Tests assert observable outcomes: the stored Note, its status, what a Destination received.
+4. Keep the change to the ticket's scope. Unrelated improvements become a new issue labelled `needs-triage`.
+5. Finish only when every acceptance criterion is checked with evidence, `swift test` is green, both apps build, and `swift format` is clean.
+6. Open one PR per ticket. Its body ends with the report: what changed, how each criterion was verified (commands and results), what was not verified and why, open issues.
+
+## Mistakes to catch in yourself
+
+- **Done means verified.** Claim a criterion only after running the command that proves it, and quote the result. "Should work" is not done.
+- **Fix the code, keep the test.** When a test fails, change the implementation. Edit a test only when the test itself is wrong, and say so in the PR.
+- **Test at the seam.** Fakes stand in for Engines, Destinations, audio sources and transports. Internal types stay unmocked.
+- **Finish what you start.** Each committed function is complete and reachable. Placeholders, `fatalError("TODO")`, stubbed returns and commented-out code stay out of commits; an unfinished part becomes a follow-up issue.
+- **Build only what the ticket needs.** Add an abstraction when a second real caller exists, not before.
+- **Safe Swift.** Strict concurrency stays on. Fix data races with actors, `Sendable` types or isolation, not `@unchecked Sendable` or `nonisolated(unsafe)`. Production code handles optionals and errors explicitly, with no force unwraps or `try!`.
+- **Glossary words in code.** Types, functions, tests and issues use glossary terms: `Note` not `Memo`, `Wearer` not `User`, `Chunk` and `Segment` not `Part`.
+- **Simulator limits.** The simulator cannot run `transferFile`, `transferUserInfo`, wrist-down recording or Apple Intelligence reliably. Never report those as verified from a simulator.
 
 ## Device-only work
 
-The simulator cannot run `transferFile`/`transferUserInfo`, wrist-down recording or Apple Intelligence reliably. Anything that needs a physical Watch or an Apple Intelligence iPhone gets the `ready-for-human` label; the agent writes the exact test steps and expected results, and the human runs them.
-
-## Definition of done
-
-Builds; logic has Swift Testing unit tests in `WristKit`; passes `/code-review`; Watch or WatchConnectivity code has run on a device; the PR ends with a short report: what changed, how it was verified, open issues. One branch and one PR per ticket. Hard-to-reverse decisions get an ADR (see `docs/agents/domain.md`).
+Work that needs a physical Watch SE 3, the iPhone 14 Pro Max, or an Apple Intelligence iPhone (15 Pro or newer) gets the `ready-for-human` label. The agent writes the exact steps, expected results and what to report back; the human runs them and posts the results on the issue.
 
 ## Agent skills
 
 ### Issue tracker
 
-Issues and specs live in GitHub Issues on `canhta/WristNote`, managed with the `gh` CLI. See `docs/agents/issue-tracker.md`.
+GitHub Issues on `canhta/WristNote`, via the `gh` CLI. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
-Default five-role vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+Default five roles: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
 
 ### Domain docs
 
-Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+Single-context: `GLOSSARY.md` and `docs/adr/` at the root. See `docs/agents/domain.md`.
