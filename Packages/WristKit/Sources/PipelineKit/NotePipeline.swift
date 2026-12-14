@@ -28,7 +28,7 @@ public actor NotePipeline: ModelActor {
   private let retention: @Sendable () -> AudioRetention
   private let profile: @Sendable () -> Profile
   private let rules: @Sendable () -> [Rule]
-  private let progress: @Sendable (NoteSummary) -> Void
+  private let progress: @Sendable (WatchNote) -> Void
   private let now: @Sendable () -> Date
   private let timeZone: @Sendable () -> TimeZone
   private let calendar: @Sendable () -> (any CalendarSource)?
@@ -50,7 +50,7 @@ public actor NotePipeline: ModelActor {
     timeZone: @escaping @Sendable () -> TimeZone = { .current },
     calendar: @escaping @Sendable () -> (any CalendarSource)? = { nil },
     audioRemoved: @escaping @Sendable (UUID) -> Void = { _ in },
-    progress: @escaping @Sendable (NoteSummary) -> Void = { _ in }
+    progress: @escaping @Sendable (WatchNote) -> Void = { _ in }
   ) {
     self.modelContainer = modelContainer
     self.modelExecutor = DefaultSerialModelExecutor(modelContext: ModelContext(modelContainer))
@@ -363,7 +363,7 @@ public actor NotePipeline: ModelActor {
   /// Destinations instead.
   private func report(_ note: Note) {
     progress(
-      NoteSummary(
+      WatchNote(
         noteID: note.id,
         recordedAt: note.createdAt,
         title: note.title,

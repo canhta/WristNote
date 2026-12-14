@@ -4,17 +4,17 @@ import Testing
 @testable import NoteKit
 
 /// The Watch's own list of Notes the iPhone sent it.
-@Suite struct NoteSummaryStoreTests {
+@Suite struct WatchNoteStoreTests {
   let file: URL
 
   init() {
     file = FileManager.default.temporaryDirectory
-      .appending(path: "NoteSummaryStoreTests-\(UUID().uuidString)")
+      .appending(path: "WatchNoteStoreTests-\(UUID().uuidString)")
       .appending(path: "notes.json")
   }
 
-  static func summary(_ title: String, minutesAgo: Double) -> NoteSummary {
-    NoteSummary(
+  static func summary(_ title: String, minutesAgo: Double) -> WatchNote {
+    WatchNote(
       noteID: UUID(),
       recordedAt: Date(timeIntervalSince1970: 1_797_213_600 - minutesAgo * 60),
       title: title,
@@ -26,11 +26,11 @@ import Testing
   }
 
   @Test func anEmptyStoreHasNoNotes() throws {
-    #expect(try NoteSummaryStore(file: file).recent(3).isEmpty)
+    #expect(try WatchNoteStore(file: file).recent(3).isEmpty)
   }
 
   @Test func theThreeMostRecentNotesComeNewestFirst() throws {
-    let store = NoteSummaryStore(file: file)
+    let store = WatchNoteStore(file: file)
     for (title, minutes) in [("B", 20.0), ("D", 1), ("A", 30), ("C", 10)] {
       try store.save(Self.summary(title, minutesAgo: minutes))
     }
@@ -39,7 +39,7 @@ import Testing
   }
 
   @Test func aNoteSentAgainReplacesTheOldCopy() throws {
-    let store = NoteSummaryStore(file: file)
+    let store = WatchNoteStore(file: file)
     let first = Self.summary("Draft", minutesAgo: 5)
     try store.save(first)
     var again = first
@@ -50,7 +50,7 @@ import Testing
   }
 
   @Test func aStatusReplacesAnEarlierStatusButNeverAReadyNote() throws {
-    let store = NoteSummaryStore(file: file)
+    let store = WatchNoteStore(file: file)
     var note = Self.summary("", minutesAgo: 5)
     note.status = .failed
     try store.save(note)
@@ -70,7 +70,7 @@ import Testing
   }
 
   @Test func aDeletedNoteIsGoneAndTheNextOneMovesUp() throws {
-    let store = NoteSummaryStore(file: file)
+    let store = WatchNoteStore(file: file)
     let notes = [("A", 30.0), ("B", 20), ("C", 10), ("D", 1)].map {
       Self.summary($0.0, minutesAgo: $0.1)
     }
@@ -82,8 +82,8 @@ import Testing
   }
 
   @Test func notesSurviveReopeningTheStore() throws {
-    try NoteSummaryStore(file: file).save(Self.summary("Kept", minutesAgo: 1))
+    try WatchNoteStore(file: file).save(Self.summary("Kept", minutesAgo: 1))
 
-    #expect(try NoteSummaryStore(file: file).recent(3).map(\.title) == ["Kept"])
+    #expect(try WatchNoteStore(file: file).recent(3).map(\.title) == ["Kept"])
   }
 }

@@ -1,9 +1,9 @@
 import Foundation
 
-/// The part of a Note the Watch shows: what the iPhone sends it once the Note
+/// A Note as the Watch holds it: the part the Watch shows, which the iPhone sends once the Note
 /// is stored, and a bare one (no title, no Items) with each status the Note
 /// reaches before that. The Watch never reads the iPhone's store (ADR-0005).
-public struct NoteSummary: Codable, Hashable, Sendable, Identifiable {
+public struct WatchNote: Codable, Hashable, Sendable, Identifiable {
   public var noteID: UUID
   public var recordedAt: Date
   public var title: String
@@ -39,7 +39,7 @@ public struct NoteSummary: Codable, Hashable, Sendable, Identifiable {
 
 /// The Watch's Notes, kept as one JSON file. Every Note the iPhone sent stays
 /// until the Wearer deletes it.
-public struct NoteSummaryStore: Sendable {
+public struct WatchNoteStore: Sendable {
   public let file: URL
 
   public init(file: URL) {
@@ -47,20 +47,20 @@ public struct NoteSummaryStore: Sendable {
   }
 
   /// The store in the app's Application Support folder.
-  public static func applicationSupport() throws -> NoteSummaryStore {
+  public static func applicationSupport() throws -> WatchNoteStore {
     let folder = try FileManager.default.url(
       for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
-    return NoteSummaryStore(file: folder.appending(path: "Notes.json"))
+    return WatchNoteStore(file: folder.appending(path: "Notes.json"))
   }
 
   /// The `limit` most recently recorded Notes, newest first.
-  public func recent(_ limit: Int) throws -> [NoteSummary] {
+  public func recent(_ limit: Int) throws -> [WatchNote] {
     Array(try all().prefix(limit))
   }
 
   /// Adds a Note, replacing an earlier copy of the same Note. A status that
   /// arrives late never replaces a ready Note.
-  public func save(_ summary: NoteSummary) throws {
+  public func save(_ summary: WatchNote) throws {
     let stored = try all()
     if summary.status != .ready,
       stored.contains(where: { $0.noteID == summary.noteID && $0.status == .ready })
@@ -76,15 +76,15 @@ public struct NoteSummaryStore: Sendable {
     try write(try all().filter { $0.noteID != noteID })
   }
 
-  private func all() throws -> [NoteSummary] {
+  private func all() throws -> [WatchNote] {
     guard FileManager.default.fileExists(atPath: file.path(percentEncoded: false)) else {
       return []
     }
-    return try JSONDecoder().decode([NoteSummary].self, from: Data(contentsOf: file))
+    return try JSONDecoder().decode([WatchNote].self, from: Data(contentsOf: file))
       .sorted { $0.recordedAt > $1.recordedAt }
   }
 
-  private func write(_ notes: [NoteSummary]) throws {
+  private func write(_ notes: [WatchNote]) throws {
     try FileManager.default.createDirectory(
       at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
     try JSONEncoder().encode(notes).write(to: file, options: .atomic)

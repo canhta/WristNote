@@ -5,7 +5,7 @@ import Foundation
 /// Recording audio once the iPhone has it.
 public struct EvidenceClipKey: Hashable, Sendable {
   public let noteID: UUID
-  /// The Item's position in the Note, as in `NoteSummary.items`.
+  /// The Item's position in the Note, as in `WatchNote.items`.
   public let item: Int
 
   public init(noteID: UUID, item: Int) {

@@ -8,7 +8,7 @@ struct WristNoteWatchApp: App {
   @State private var questions: QuestionModel
   @State private var evidencePlayer = EvidencePlayer()
   @State private var preferences: DoubleTapPreferences
-  @State private var path: [NoteSummary] = []
+  @State private var path: [WatchNote] = []
   private let notificationResponder: NotificationResponder
 
   init() {
@@ -16,7 +16,7 @@ struct WristNoteWatchApp: App {
     let preferences = DoubleTapPreferences()
     let questions = QuestionModel()
     let recording = RecordingModel(
-      summaryArrived: { summary in Task { @MainActor in notes.received(summary) } },
+      noteArrived: { note in Task { @MainActor in notes.received(note) } },
       settingsArrived: { settings in Task { @MainActor in preferences.apply(settings) } },
       promptArrived: { prompt in RecordPromptNotification.post(prompt) },
       evidence: notes.evidence,
@@ -44,7 +44,7 @@ struct WristNoteWatchApp: App {
     #endif
   }
 
-  /// Shows the Note the Wearer opened from a notification, once its summary is here.
+  /// Shows the Note the Wearer opened from a notification, once it is here.
   private func openRequestedNote() {
     guard let noteID = notes.openRequest, let note = notes.recent.first(where: { $0.id == noteID })
     else { return }
@@ -70,7 +70,7 @@ struct WristNoteWatchApp: App {
         #if DEBUG
           .defaultScrollAnchor(FixtureNotes.scrollsToRecent ? .bottom : .top)
         #endif
-        .navigationDestination(for: NoteSummary.self) { note in
+        .navigationDestination(for: WatchNote.self) { note in
           if note.status == .ready {
             NoteDetailView(note: note)
           } else {

@@ -6,7 +6,7 @@ import TransferKit
 /// What travels between the iPhone and the Watch by `transferUserInfo`
 /// besides Chunk receipts: Note summaries to the Watch, deletions back.
 @Suite struct WatchUserInfoTests {
-  static let summary = NoteSummary(
+  static let summary = WatchNote(
     noteID: UUID(),
     recordedAt: Date(timeIntervalSince1970: 1_797_213_600),
     title: "Deck for Lan",
@@ -26,47 +26,47 @@ import TransferKit
     ]
   )
 
-  @Test func aNoteSummarySurvivesTheUserInfoDictionary() throws {
+  @Test func aWatchNoteSurvivesTheUserInfoDictionary() throws {
     let userInfo = Self.summary.userInfo
 
     #expect(PropertyListSerialization.propertyList(userInfo, isValidFor: .binary))
-    #expect(NoteSummary.summary(in: userInfo) == Self.summary)
+    #expect(WatchNote.watchNote(in: userInfo) == Self.summary)
     #expect(ChunkKey.receipts(in: userInfo).isEmpty)
   }
 
-  @Test func receiptsCarryNoNoteSummary() {
+  @Test func receiptsCarryNoWatchNote() {
     let receipts = ChunkKey.receiptUserInfo(for: [ChunkKey(noteID: UUID(), sequence: 0)])
 
-    #expect(NoteSummary.summary(in: receipts) == nil)
-    #expect(NoteSummary.deletion(in: receipts) == nil)
-    #expect(NoteSummary.retry(in: receipts) == nil)
+    #expect(WatchNote.watchNote(in: receipts) == nil)
+    #expect(WatchNote.deletion(in: receipts) == nil)
+    #expect(WatchNote.retry(in: receipts) == nil)
   }
 
   @Test func aRetryRequestSurvivesTheUserInfoDictionaryAndIsNotADeletion() {
     let noteID = UUID()
-    let userInfo = NoteSummary.retryUserInfo(noteID: noteID)
+    let userInfo = WatchNote.retryUserInfo(noteID: noteID)
 
     #expect(PropertyListSerialization.propertyList(userInfo, isValidFor: .binary))
-    #expect(NoteSummary.retry(in: userInfo) == noteID)
-    #expect(NoteSummary.deletion(in: userInfo) == nil)
-    #expect(NoteSummary.summary(in: userInfo) == nil)
+    #expect(WatchNote.retry(in: userInfo) == noteID)
+    #expect(WatchNote.deletion(in: userInfo) == nil)
+    #expect(WatchNote.watchNote(in: userInfo) == nil)
   }
 
   @Test func aStatusWithoutItemsSurvivesTheUserInfoDictionary() {
-    let status = NoteSummary(
+    let status = WatchNote(
       noteID: UUID(), recordedAt: Date(timeIntervalSince1970: 1_797_213_600), title: "",
       oneLiner: "", mode: .memo, items: [], status: .failed)
 
-    #expect(NoteSummary.summary(in: status.userInfo) == status)
+    #expect(WatchNote.watchNote(in: status.userInfo) == status)
   }
 
   @Test func aDeletionSurvivesTheUserInfoDictionary() {
     let noteID = UUID()
-    let userInfo = NoteSummary.deletionUserInfo(noteID: noteID)
+    let userInfo = WatchNote.deletionUserInfo(noteID: noteID)
 
     #expect(PropertyListSerialization.propertyList(userInfo, isValidFor: .binary))
-    #expect(NoteSummary.deletion(in: userInfo) == noteID)
-    #expect(NoteSummary.summary(in: userInfo) == nil)
+    #expect(WatchNote.deletion(in: userInfo) == noteID)
+    #expect(WatchNote.watchNote(in: userInfo) == nil)
   }
 
   @Test func aDeliveryRequestSurvivesTheUserInfoDictionary() {
@@ -76,13 +76,13 @@ import TransferKit
     #expect(PropertyListSerialization.propertyList(userInfo, isValidFor: .binary))
     #expect(
       DeliveryRequest(in: userInfo) == DeliveryRequest(noteID: noteID, destination: "reminders"))
-    #expect(NoteSummary.summary(in: userInfo) == nil)
-    #expect(NoteSummary.deletion(in: userInfo) == nil)
+    #expect(WatchNote.watchNote(in: userInfo) == nil)
+    #expect(WatchNote.deletion(in: userInfo) == nil)
     #expect(ChunkKey.receipts(in: userInfo).isEmpty)
   }
 
   @Test func otherMessagesAreNotDeliveryRequests() {
-    #expect(DeliveryRequest(in: NoteSummary.deletionUserInfo(noteID: UUID())) == nil)
+    #expect(DeliveryRequest(in: WatchNote.deletionUserInfo(noteID: UUID())) == nil)
     #expect(DeliveryRequest(in: Self.summary.userInfo) == nil)
     #expect(DeliveryRequest(in: ["deliverNote": "not a request"]) == nil)
   }

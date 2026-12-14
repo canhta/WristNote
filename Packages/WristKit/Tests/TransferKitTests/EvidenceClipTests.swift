@@ -100,8 +100,8 @@ import Testing
 
     #expect(EvidenceClipKey.expiry(in: userInfo) == noteID)
     // Each dictionary holds one kind of message.
-    #expect(NoteSummary.deletion(in: userInfo) == nil)
+    #expect(WatchNote.deletion(in: userInfo) == nil)
     #expect(ChunkKey.receipts(in: userInfo).isEmpty)
-    #expect(EvidenceClipKey.expiry(in: NoteSummary.deletionUserInfo(noteID: noteID)) == nil)
+    #expect(EvidenceClipKey.expiry(in: WatchNote.deletionUserInfo(noteID: noteID)) == nil)
   }
 }

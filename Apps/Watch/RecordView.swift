@@ -245,7 +245,7 @@ extension Mode {
   RecordView()
     .environment(
       RecordingModel(
-        summaryArrived: { _ in }, settingsArrived: { _ in }, promptArrived: { _ in },
+        noteArrived: { _ in }, settingsArrived: { _ in }, promptArrived: { _ in },
         evidence: EvidenceClipStore(
           directory: FileManager.default.temporaryDirectory.appending(path: "Evidence")),
         evidenceChanged: { _ in }, questions: QuestionModel())

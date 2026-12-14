@@ -10,7 +10,7 @@ Double Tap needs an Apple Watch Series 9, Ultra 2 or SE 3 or newer. Everything b
 - Notification: the buttons under the "Note ready" notification are ordered by the choice, because watchOS presses the first non-destructive button on Double Tap (Apple: "Adding actions to notifications on watchOS"). Off registers no buttons. Open Note runs in the foreground on the Watch, Add to Reminders in the background on the iPhone.
 - Note pages: Double Tap scrolls a vertical-page TabView by itself; Off sets `scrollInputBehavior(.disabled, for: .handGestureShortcut)`.
 - Haptics (`Apps/Watch/RecordingHaptic.swift`): start `.start`, stop `.stop`, Mark `.success`, interruption `.failure` (Pause `.click`). Resume and Undo use the start haptic.
-- Status on the Watch: recording (timer screen), syncing ("Syncing x/y", "Sent to iPhone"), queued / processing / failed (Recent rows and `NoteStatusView`, sent by the iPhone as a bare `NoteSummary` with a status, from #25), ready (the Note itself, "Partial" on its summary page when the Recording was cut short).
+- Status on the Watch: recording (timer screen), syncing ("Syncing x/y", "Sent to iPhone"), queued / processing / failed (Recent rows and `NoteStatusView`, sent by the iPhone as a bare `WatchNote` with a status, from #25), ready (the Note itself, "Partial" on its summary page when the Recording was cut short).
 
 ## Touch-only walkthrough (simulator, no Double Tap)
 

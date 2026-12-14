@@ -1,23 +1,23 @@
 import Foundation
 import NoteKit
 
-/// Note summaries to the Watch and deletions and retries back to the iPhone, as the
+/// Notes to the Watch and deletions and retries back to the iPhone, as the
 /// property-list dictionaries `transferUserInfo` carries. Each dictionary
 /// holds one kind of message, so a receiver reads only the keys it knows.
-extension NoteSummary {
-  private static let summaryField = "noteSummary"
+extension WatchNote {
+  private static let noteField = "watchNote"
   private static let deletionField = "deleteNote"
   private static let retryField = "retryNote"
 
   public var userInfo: [String: Any] {
     guard let data = try? JSONEncoder().encode(self) else { return [:] }
-    return [Self.summaryField: data]
+    return [Self.noteField: data]
   }
 
-  /// The summary in a received dictionary; nil when it holds none.
-  public static func summary(in userInfo: [String: Any]) -> NoteSummary? {
-    guard let data = userInfo[summaryField] as? Data else { return nil }
-    return try? JSONDecoder().decode(NoteSummary.self, from: data)
+  /// The Note in a received dictionary; nil when it holds none.
+  public static func watchNote(in userInfo: [String: Any]) -> WatchNote? {
+    guard let data = userInfo[noteField] as? Data else { return nil }
+    return try? JSONDecoder().decode(WatchNote.self, from: data)
   }
 
   /// The Watch's request that the iPhone delete a Note.

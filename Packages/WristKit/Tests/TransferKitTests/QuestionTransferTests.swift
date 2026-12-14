@@ -23,9 +23,9 @@ import TransferKit
     #expect(PropertyListSerialization.propertyList(userInfo, isValidFor: .binary))
     #expect(Question.question(in: userInfo) == Self.request)
     #expect(QuestionReply.reply(in: userInfo) == nil)
-    #expect(NoteSummary.summary(in: userInfo) == nil)
-    #expect(NoteSummary.deletion(in: userInfo) == nil)
-    #expect(NoteSummary.retry(in: userInfo) == nil)
+    #expect(WatchNote.watchNote(in: userInfo) == nil)
+    #expect(WatchNote.deletion(in: userInfo) == nil)
+    #expect(WatchNote.retry(in: userInfo) == nil)
     #expect(ChunkKey.receipts(in: userInfo).isEmpty)
   }
 
@@ -35,7 +35,7 @@ import TransferKit
     #expect(PropertyListSerialization.propertyList(userInfo, isValidFor: .binary))
     #expect(QuestionReply.reply(in: userInfo) == Self.reply)
     #expect(Question.question(in: userInfo) == nil)
-    #expect(NoteSummary.summary(in: userInfo) == nil)
+    #expect(WatchNote.watchNote(in: userInfo) == nil)
     #expect(ChunkKey.receipts(in: userInfo).isEmpty)
   }
 
@@ -48,7 +48,7 @@ import TransferKit
   }
 
   @Test func otherUserInfoCarriesNoQuestionOrAnswer() {
-    let userInfo = NoteSummary.deletionUserInfo(noteID: UUID())
+    let userInfo = WatchNote.deletionUserInfo(noteID: UUID())
 
     #expect(Question.question(in: userInfo) == nil)
     #expect(QuestionReply.reply(in: userInfo) == nil)

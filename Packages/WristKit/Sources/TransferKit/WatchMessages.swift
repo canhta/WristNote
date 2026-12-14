@@ -73,7 +73,7 @@ public struct WatchOutbox: Sendable {
 /// malformed one, is ignored.
 public struct WatchInbox: Sendable {
   private let receiptsArrived: @Sendable ([ChunkKey]) -> Void
-  private let summaryArrived: @Sendable (NoteSummary) -> Void
+  private let noteArrived: @Sendable (WatchNote) -> Void
   private let settingsArrived: @Sendable (DoubleTapSettings) -> Void
   private let replyArrived: @Sendable (QuestionReply) -> Void
   private let evidenceExpired: @Sendable (UUID) -> Void
@@ -81,14 +81,14 @@ public struct WatchInbox: Sendable {
 
   public init(
     receiptsArrived: @escaping @Sendable ([ChunkKey]) -> Void,
-    summaryArrived: @escaping @Sendable (NoteSummary) -> Void,
+    noteArrived: @escaping @Sendable (WatchNote) -> Void,
     settingsArrived: @escaping @Sendable (DoubleTapSettings) -> Void,
     replyArrived: @escaping @Sendable (QuestionReply) -> Void,
     evidenceExpired: @escaping @Sendable (UUID) -> Void,
     promptArrived: @escaping @Sendable (RecordPrompt) -> Void
   ) {
     self.receiptsArrived = receiptsArrived
-    self.summaryArrived = summaryArrived
+    self.noteArrived = noteArrived
     self.settingsArrived = settingsArrived
     self.replyArrived = replyArrived
     self.evidenceExpired = evidenceExpired
@@ -98,7 +98,7 @@ public struct WatchInbox: Sendable {
   public func receive(_ userInfo: [String: Any]) {
     let receipts = ChunkKey.receipts(in: userInfo)
     if !receipts.isEmpty { receiptsArrived(receipts) }
-    if let summary = NoteSummary.summary(in: userInfo) { summaryArrived(summary) }
+    if let note = WatchNote.watchNote(in: userInfo) { noteArrived(note) }
     if let settings = DoubleTapSettings.settings(in: userInfo) { settingsArrived(settings) }
     if let reply = QuestionReply.reply(in: userInfo) { replyArrived(reply) }
     if let noteID = EvidenceClipKey.expiry(in: userInfo) { evidenceExpired(noteID) }

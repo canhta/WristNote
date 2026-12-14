@@ -25,7 +25,7 @@
     ///   - fileLocation: Where a Chunk's audio lives on the Watch, so a retry
     ///     after relaunch resends the Watch's own copy.
     ///   - acknowledge: Removes a Chunk the iPhone has stored.
-    ///   - summaryArrived: Called with each Note, or Note status, the iPhone
+    ///   - noteArrived: Called with each Note, or Note status, the iPhone
     ///     sends.
     ///   - settingsArrived: Called with the Wearer's Double Tap settings.
     ///   - promptArrived: Called when the iPhone offers a Recording.
@@ -37,7 +37,7 @@
     public init(
       fileLocation: @escaping @Sendable (ChunkKey) -> URL,
       acknowledge: @escaping @Sendable (ChunkKey) throws -> Void,
-      summaryArrived: @escaping @Sendable (NoteSummary) -> Void,
+      noteArrived: @escaping @Sendable (WatchNote) -> Void,
       settingsArrived: @escaping @Sendable (DoubleTapSettings) -> Void,
       promptArrived: @escaping @Sendable (RecordPrompt) -> Void,
       replyArrived: @escaping @Sendable (QuestionReply) -> Void,
@@ -56,7 +56,7 @@
       let logger = logger
       inbox = WatchInbox(
         receiptsArrived: { sender.receiptsArrived($0) },
-        summaryArrived: summaryArrived,
+        noteArrived: noteArrived,
         settingsArrived: settingsArrived,
         replyArrived: replyArrived,
         evidenceExpired: { noteID in
@@ -161,7 +161,7 @@
         logger.error("Deletion of note \(noteID, privacy: .public) not sent: session inactive")
         return
       }
-      WCSession.default.transferUserInfo(NoteSummary.deletionUserInfo(noteID: noteID))
+      WCSession.default.transferUserInfo(WatchNote.deletionUserInfo(noteID: noteID))
     }
 
     /// Asks the iPhone to retry a failed Note. The request waits in the
@@ -171,7 +171,7 @@
         logger.error("Retry of note \(noteID, privacy: .public) not sent: session inactive")
         return
       }
-      WCSession.default.transferUserInfo(NoteSummary.retryUserInfo(noteID: noteID))
+      WCSession.default.transferUserInfo(WatchNote.retryUserInfo(noteID: noteID))
     }
 
     public func sessionReachabilityDidChange(_ session: WCSession) {

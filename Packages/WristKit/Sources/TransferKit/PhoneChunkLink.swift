@@ -69,11 +69,11 @@
     }
 
     public func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any] = [:]) {
-      if let noteID = NoteSummary.deletion(in: userInfo) {
+      if let noteID = WatchNote.deletion(in: userInfo) {
         logger.info("Watch deleted note \(noteID, privacy: .public)")
         deletionRequested(noteID)
       }
-      if let noteID = NoteSummary.retry(in: userInfo) {
+      if let noteID = WatchNote.retry(in: userInfo) {
         logger.info("Watch asked to retry note \(noteID, privacy: .public)")
         retryRequested(noteID)
       }

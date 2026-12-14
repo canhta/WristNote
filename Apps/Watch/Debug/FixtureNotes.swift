@@ -22,7 +22,7 @@
       for summary in summaries { notes.received(summary) }
       if ProcessInfo.processInfo.arguments.contains("-seedFailedNote") {
         notes.received(
-          NoteSummary(
+          WatchNote(
             noteID: UUID(), recordedAt: .now, title: "", oneLiner: "", mode: .memo, items: [],
             status: .failed))
       }
@@ -36,10 +36,10 @@
         evidence: Evidence(segmentIDs: [0], timestampMilliseconds: 0))
     }
 
-    static var summaries: [NoteSummary] {
+    static var summaries: [WatchNote] {
       let now = Date.now
       return [
-        NoteSummary(
+        WatchNote(
           noteID: UUID(), recordedAt: now.addingTimeInterval(-60),
           title: "Deck for Lan",
           oneLiner: "Send Lan the revised deck by Friday; Minh wants the budget numbers.",
@@ -56,7 +56,7 @@
               "Hoa confirms the room", owner: .named("Hoa")),
             item(.decision, "The launch moves to May.", "Launch moves to May", owner: .others),
           ]),
-        NoteSummary(
+        WatchNote(
           noteID: UUID(), recordedAt: now.addingTimeInterval(-3_600),
           title: "Groceries and pharmacy", oneLiner: "Pick up medicine and milk on the way home.",
           mode: .memo, isPartial: false,
@@ -64,11 +64,11 @@
             item(
               .commitment, "Pick up the prescription at the pharmacy.", "Pick up the prescription")
           ]),
-        NoteSummary(
+        WatchNote(
           noteID: UUID(), recordedAt: now.addingTimeInterval(-7_200),
           title: "Idea: wrist summaries", oneLiner: "Show Commitments first on the Watch.",
           mode: .memo, isPartial: false, items: []),
-        NoteSummary(
+        WatchNote(
           noteID: UUID(), recordedAt: now.addingTimeInterval(-86_400),
           title: "Older Note", oneLiner: "Not among the three most recent.", mode: .memo,
           isPartial: false,

@@ -70,7 +70,7 @@ final class RecordingModel {
   private var preparation: Task<Void, Never>?
 
   /// - Parameters:
-  ///   - summaryArrived: Called with each ready Note the iPhone sends over the
+  ///   - noteArrived: Called with each ready Note the iPhone sends over the
   ///     same session.
   ///   - settingsArrived: Called with the Double Tap settings the Wearer set
   ///     on the iPhone.
@@ -81,7 +81,7 @@ final class RecordingModel {
   ///   - questions: Receives the iPhone's answers to the Wearer's questions,
   ///     and the clips of their Evidence.
   init(
-    summaryArrived: @escaping @Sendable (NoteSummary) -> Void,
+    noteArrived: @escaping @Sendable (WatchNote) -> Void,
     settingsArrived: @escaping @Sendable (DoubleTapSettings) -> Void,
     promptArrived: @escaping @Sendable (RecordPrompt) -> Void,
     evidence: EvidenceClipStore,
@@ -95,7 +95,7 @@ final class RecordingModel {
       let link = WatchChunkLink(
         fileLocation: { store.fileURL(for: $0) },
         acknowledge: { try store.acknowledge($0) },
-        summaryArrived: summaryArrived,
+        noteArrived: noteArrived,
         settingsArrived: settingsArrived,
         promptArrived: promptArrived,
         replyArrived: { reply in Task { @MainActor in questions.replyArrived(reply) } },

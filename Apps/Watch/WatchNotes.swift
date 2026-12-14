@@ -10,7 +10,7 @@ import os
 final class WatchNotes {
   static let recentCount = 3
 
-  private(set) var recent: [NoteSummary] = []
+  private(set) var recent: [WatchNote] = []
   /// A Note the Wearer asked to open from a notification; cleared once shown.
   var openRequest: UUID?
   private(set) var problem: String?
@@ -24,12 +24,12 @@ final class WatchNotes {
   /// Asks the iPhone to retry a failed Note; set once the session link exists.
   @ObservationIgnored var requestRetry: (UUID) -> Void = { _ in }
 
-  @ObservationIgnored private let store: NoteSummaryStore?
+  @ObservationIgnored private let store: WatchNoteStore?
   private let logger = Logger(category: "WatchNotes")
 
   init() {
     do {
-      store = try NoteSummaryStore.applicationSupport()
+      store = try WatchNoteStore.applicationSupport()
     } catch {
       store = nil
       problem = "Can't open your Notes."
@@ -57,20 +57,20 @@ final class WatchNotes {
     evidenceRevision += 1
   }
 
-  func received(_ summary: NoteSummary) {
+  func received(_ note: WatchNote) {
     do {
-      try store?.save(summary)
+      try store?.save(note)
     } catch {
-      logger.error("Note \(summary.noteID, privacy: .public) not saved: \(error)")
+      logger.error("Note \(note.noteID, privacy: .public) not saved: \(error)")
     }
     reload()
   }
 
   /// Asks the iPhone to reprocess a failed Note, and shows it queued until
   /// the iPhone reports where it is.
-  func retry(_ summary: NoteSummary) {
-    requestRetry(summary.noteID)
-    var queued = summary
+  func retry(_ note: WatchNote) {
+    requestRetry(note.noteID)
+    var queued = note
     queued.status = .queued
     received(queued)
   }

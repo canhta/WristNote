@@ -10,7 +10,7 @@ import TransferKit
 @Suite struct WatchMessagesTests {
   struct Received {
     var receipts: [[ChunkKey]] = []
-    var summaries: [NoteSummary] = []
+    var summaries: [WatchNote] = []
     var settings: [DoubleTapSettings] = []
     var replies: [QuestionReply] = []
     var expiries: [UUID] = []
@@ -25,7 +25,7 @@ import TransferKit
     var inbox: WatchInbox {
       WatchInbox(
         receiptsArrived: { keys in self.received.withLock { $0.receipts.append(keys) } },
-        summaryArrived: { note in self.received.withLock { $0.summaries.append(note) } },
+        noteArrived: { note in self.received.withLock { $0.summaries.append(note) } },
         settingsArrived: { settings in self.received.withLock { $0.settings.append(settings) } },
         replyArrived: { reply in self.received.withLock { $0.replies.append(reply) } },
         evidenceExpired: { noteID in self.received.withLock { $0.expiries.append(noteID) } },

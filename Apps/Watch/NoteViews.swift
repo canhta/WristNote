@@ -39,7 +39,7 @@ struct RecentNotesView: View {
   }
 }
 
-extension NoteSummary {
+extension WatchNote {
   fileprivate var displayTitle: String { title.isEmpty ? "Untitled Note" : title }
 }
 
@@ -59,7 +59,7 @@ extension NoteStatus {
 
 /// A Note that is not ready: where it is, and Retry when it failed.
 struct NoteStatusView: View {
-  let note: NoteSummary
+  let note: WatchNote
   @Environment(WatchNotes.self) private var notes
   @Environment(\.dismiss) private var dismiss
 
@@ -88,7 +88,7 @@ struct NoteStatusView: View {
 /// key points, a lecture's terms and review questions, the summary, then
 /// actions. Pages with nothing on them are left out.
 struct NoteDetailView: View {
-  let note: NoteSummary
+  let note: WatchNote
   @Environment(EvidencePlayer.self) private var player
   @Environment(DoubleTapPreferences.self) private var preferences
 
@@ -192,7 +192,7 @@ private struct WristItemView: View {
 }
 
 private struct SummaryPage: View {
-  let note: NoteSummary
+  let note: WatchNote
 
   var body: some View {
     ScrollView {
@@ -219,7 +219,7 @@ private struct SummaryPage: View {
 }
 
 private struct ActionsPage: View {
-  let note: NoteSummary
+  let note: WatchNote
   @Environment(WatchNotes.self) private var notes
   @Environment(RecordingModel.self) private var recording
   @Environment(\.dismiss) private var dismiss

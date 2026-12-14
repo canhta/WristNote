@@ -33,9 +33,9 @@ actor FlakyEngine: Engine {
 
 /// What the pipeline told the Watch, in order.
 final class ReportedStatuses: Sendable {
-  private let summaries = Mutex<[NoteSummary]>([])
+  private let summaries = Mutex<[WatchNote]>([])
 
-  func add(_ summary: NoteSummary) { summaries.withLock { $0.append(summary) } }
+  func add(_ summary: WatchNote) { summaries.withLock { $0.append(summary) } }
   var statuses: [NoteStatus] { summaries.withLock { $0.map(\.status) } }
 }
 

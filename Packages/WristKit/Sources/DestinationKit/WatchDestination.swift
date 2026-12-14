@@ -18,14 +18,14 @@
     public init() {}
 
     public func deliver(_ delivery: Delivery) async -> DeliveryStatus {
-      let sent = sendSummary(of: delivery)
+      let sent = sendNote(of: delivery)
       let notified = await notify(delivery)
       return sent && notified ? .delivered : .failed
     }
 
-    private func sendSummary(of delivery: Delivery) -> Bool {
+    private func sendNote(of delivery: Delivery) -> Bool {
       let sent = Self.send(
-        NoteSummary(
+        WatchNote(
           noteID: delivery.noteID,
           recordedAt: delivery.recordedAt,
           title: delivery.title,
@@ -41,7 +41,7 @@
     /// Queues a Note, or a Note's status, for the Watch with
     /// `transferUserInfo`; false when there is no Watch app to send to.
     @discardableResult
-    public static func send(_ summary: NoteSummary) -> Bool {
+    public static func send(_ summary: WatchNote) -> Bool {
       let session = WCSession.default
       guard WCSession.isSupported(), session.activationState == .activated, session.isPaired,
         session.isWatchAppInstalled
