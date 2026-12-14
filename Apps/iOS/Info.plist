@@ -31,6 +31,8 @@
 	</array>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>WristNote adds the title and attendees of the calendar event you recorded during to its Note, and groups Notes from the same repeating event into a Series.</string>
 	<key>NSRemindersFullAccessUsageDescription</key>
 	<string>WristNote adds the things you promised in a Note to your Reminders list, with a link back to the Note.</string>
 	<key>UILaunchScreen</key>

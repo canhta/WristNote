@@ -88,7 +88,9 @@ enum Fixture {
   }
 
   /// Writes `count` Chunks of a short tone for one Recording, the last one final.
-  static func chunks(noteID: UUID = UUID(), count: Int, mode: Mode = .auto) throws -> [Chunk] {
+  static func chunks(
+    noteID: UUID = UUID(), count: Int, mode: Mode = .auto, startedAt: Date = .now
+  ) throws -> [Chunk] {
     let folder = try directory()
     return try (0..<count).map { sequence in
       let file = folder.appending(path: "\(sequence).m4a")
@@ -100,7 +102,8 @@ enum Fixture {
           startMilliseconds: sequence * chunkMilliseconds,
           durationMilliseconds: chunkMilliseconds,
           isFinal: sequence == count - 1,
-          mode: mode
+          mode: mode,
+          startedAt: startedAt
         ),
         file: file
       )

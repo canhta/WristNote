@@ -21,6 +21,7 @@ final class ChunkReception: Sendable {
     modelContainer: ModelContainer,
     setup: OpenAISetup,
     reminders: RemindersDestination,
+    calendar: CalendarSetup,
     sessionReady: @escaping @Sendable () -> Void
   ) throws {
     let inbox = ChunkInbox(directory: try PhoneStorage.chunks())
@@ -31,6 +32,8 @@ final class ChunkReception: Sendable {
       engine: { try setup.engine() },
       destinations: [WatchDestination(), reminders],
       retention: { AudioRetention.stored() },
+      profile: { Profile.stored() },
+      calendar: { calendar.activeSource },
       audioRemoved: { PhoneChunkLink.sendEvidenceExpiry(noteID: $0) },
       progress: { WatchDestination.send($0) }
     )
@@ -164,6 +167,17 @@ extension ChunkReception {
       try await pipeline.deliver(noteID: noteID, to: .reminders)
     } catch {
       Self.logger.error("Add to Reminders failed for note \(noteID, privacy: .public): \(error)")
+    }
+  }
+}
+
+extension ChunkReception {
+  /// Fixes a misheard word in a Note's transcript and learns the right one.
+  func correctWord(noteID: UUID, segmentID: Int, heard: String, meant: String) async {
+    do {
+      try await pipeline.correct(noteID: noteID, segmentID: segmentID, heard: heard, meant: meant)
+    } catch {
+      Self.logger.error("Correcting a word in note \(noteID, privacy: .public) failed: \(error)")
     }
   }
 }

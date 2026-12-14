@@ -26,9 +26,11 @@ public actor NotePipeline: ModelActor {
   private let destinations: [any Destination]
   private let backoff: BackoffSchedule
   private let retention: @Sendable () -> AudioRetention
+  private let profile: @Sendable () -> Profile
   private let progress: @Sendable (NoteSummary) -> Void
   private let now: @Sendable () -> Date
   private let timeZone: @Sendable () -> TimeZone
+  private let calendar: @Sendable () -> (any CalendarSource)?
   private let audioRemoved: @Sendable (UUID) -> Void
   private let segmenter = Segmenter()
   private let log = Logger(subsystem: "com.canhta.wristnote", category: "pipeline")
@@ -41,8 +43,10 @@ public actor NotePipeline: ModelActor {
     destinations: [any Destination],
     backoff: BackoffSchedule = .standard,
     retention: @escaping @Sendable () -> AudioRetention = { .default },
+    profile: @escaping @Sendable () -> Profile = { Profile() },
     now: @escaping @Sendable () -> Date = { .now },
     timeZone: @escaping @Sendable () -> TimeZone = { .current },
+    calendar: @escaping @Sendable () -> (any CalendarSource)? = { nil },
     audioRemoved: @escaping @Sendable (UUID) -> Void = { _ in },
     progress: @escaping @Sendable (NoteSummary) -> Void = { _ in }
   ) {
@@ -54,8 +58,10 @@ public actor NotePipeline: ModelActor {
     self.destinations = destinations
     self.backoff = backoff
     self.retention = retention
+    self.profile = profile
     self.now = now
     self.timeZone = timeZone
+    self.calendar = calendar
     self.audioRemoved = audioRemoved
     self.progress = progress
   }
@@ -176,7 +182,8 @@ public actor NotePipeline: ModelActor {
     note.recording = Recording(
       mode: recording.mode,
       durationMilliseconds: recording.durationMilliseconds,
-      audioFileName: audioFileName
+      audioFileName: audioFileName,
+      startedAt: recording.startedAt
     )
     try modelContext.save()
     log.info(
@@ -209,6 +216,7 @@ public actor NotePipeline: ModelActor {
     let input: EngineInput
     let result: EngineResult
     let offsetMap: OffsetMap
+    let event = await calendarEvent(of: recording)
     do {
       let segmented = try await segment(
         audioDirectory.appending(path: recording.audioFileName), into: segmentFolder)
@@ -216,6 +224,7 @@ public actor NotePipeline: ModelActor {
       log.info(
         "Note \(noteID, privacy: .public): \(segmented.segments.count) segments, \(segmented.segments.map(\.durationMilliseconds).reduce(0, +)) ms of \(recording.durationMilliseconds) ms to the engine"
       )
+      let wearer = profile()
       input = EngineInput(
         noteID: noteID,
         segments: segmented.segments,
@@ -223,8 +232,13 @@ public actor NotePipeline: ModelActor {
         mode: recording.mode,
         recordedAt: note.createdAt,
         timeZone: timeZone(),
-        // The Wearer's vocabulary arrives with the profile settings.
-        vocabulary: []
+        wearerName: wearer.name,
+        wearerRole: wearer.role,
+        vocabulary: TranscriptionKeywords.make(
+          wearerName: wearer.name,
+          attendees: event?.context.attendees ?? [],
+          vocabulary: wearer.vocabulary,
+          learnedTerms: try learnedTerms())
       )
       result = try await engine.makeNote(from: input)
     } catch {
@@ -236,6 +250,8 @@ public actor NotePipeline: ModelActor {
       durationMilliseconds: recording.durationMilliseconds,
       classification: result.draft.mode)
     store(result.draft, mappedThrough: offsetMap, timeZone: input.timeZone, in: note)
+    note.calendarEvent = event?.context
+    note.series = try series(of: event)
     note.failedAttempts = 0
     note.processedAt = now()
     note.usage = result.usage
@@ -261,6 +277,31 @@ public actor NotePipeline: ModelActor {
     } catch {
       log.error("Audio retention failed after note \(noteID, privacy: .public)")
     }
+  }
+
+  /// The calendar event the Recording overlapped, if the Wearer shares a
+  /// calendar. Without access to one, there is simply no event.
+  private func calendarEvent(of recording: Recording) async -> CalendarEvent? {
+    guard let calendar = calendar() else { return nil }
+    let span = DateInterval(
+      start: recording.startedAt,
+      duration: Double(recording.durationMilliseconds) / 1_000)
+    return CalendarEvent.overlapping(
+      span, in: await calendar.events(from: span.start, to: span.end))
+  }
+
+  /// The Series of a recurring event, made when its first Note arrives; nil
+  /// for an event that happens once and for no event.
+  private func series(of event: CalendarEvent?) throws -> Series? {
+    guard let event, let eventID = event.seriesID else { return nil }
+    if let existing = try modelContext.fetch(
+      FetchDescriptor<Series>(predicate: #Predicate { $0.eventID == eventID })
+    ).first {
+      return existing
+    }
+    let series = Series(eventID: eventID, title: event.title)
+    modelContext.insert(series)
+    return series
   }
 
   /// A network-like failure queues the Note for its next attempt; any other
@@ -368,6 +409,41 @@ public actor NotePipeline: ModelActor {
     return DeliveryRecord(destination: destination.id.rawValue, succeeded: status == .delivered)
   }
 
+  /// Fixes a word the Engine misheard in one Segment of a Note's transcript,
+  /// and remembers the right word so later Recordings listen for it. Replaces
+  /// whole words only. A Segment that does not contain `heard` is left alone
+  /// and nothing is learned.
+  public func correct(noteID: UUID, segmentID: Int, heard: String, meant: String) throws {
+    let heard = heard.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard let note = try note(noteID), !heard.isEmpty,
+      let meant = TranscriptionKeywords.sanitised(meant),
+      let index = note.segments.firstIndex(where: { $0.id == segmentID }),
+      let corrected = note.segments[index].text.replacingWholeWord(heard, with: meant)
+    else { return }
+    note.segments[index].text = corrected
+    try learn(meant)
+    try modelContext.save()
+    log.info("Corrected a word in note \(noteID, privacy: .public)")
+  }
+
+  /// Adds `term`, or makes an already learned one (in any case) the newest.
+  private func learn(_ term: String) throws {
+    let known = try modelContext.fetch(FetchDescriptor<LearnedTerm>())
+      .first { $0.text.caseInsensitiveCompare(term) == .orderedSame }
+    if let known {
+      known.learnedAt = now()
+    } else {
+      modelContext.insert(LearnedTerm(text: term, learnedAt: now()))
+    }
+  }
+
+  /// The terms the Wearer has corrected, newest first.
+  private func learnedTerms() throws -> [String] {
+    try modelContext.fetch(
+      FetchDescriptor<LearnedTerm>(sortBy: [SortDescriptor(\.learnedAt, order: .reverse)])
+    ).map(\.text)
+  }
+
   /// Deletes a Note the Wearer discarded, with its Recording audio and its
   /// received Chunks, so a relaunch does not bring it back.
   public func delete(noteID: UUID) throws {
@@ -424,5 +500,20 @@ public actor NotePipeline: ModelActor {
     modelContext.insert(note)
     try modelContext.save()
     return note
+  }
+}
+
+extension String {
+  /// This text with every whole-word occurrence of `word` replaced, or nil
+  /// when there is none. A word is whole when no letter or digit touches it.
+  fileprivate func replacingWholeWord(_ word: String, with replacement: String) -> String? {
+    let pattern =
+      "(?<![\\p{L}\\p{N}])\(NSRegularExpression.escapedPattern(for: word))(?![\\p{L}\\p{N}])"
+    guard let expression = try? NSRegularExpression(pattern: pattern) else { return nil }
+    let range = NSRange(startIndex..., in: self)
+    guard expression.firstMatch(in: self, range: range) != nil else { return nil }
+    return expression.stringByReplacingMatches(
+      in: self, range: range,
+      withTemplate: NSRegularExpression.escapedTemplate(for: replacement))
   }
 }

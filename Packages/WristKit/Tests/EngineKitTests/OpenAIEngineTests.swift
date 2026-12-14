@@ -80,6 +80,39 @@ import WristKitTestSupport
     #expect(schema["required"] as? [String] == ["title", "oneLiner", "mode", "items"])
   }
 
+  @Test func theWearersNameAndRoleAreToldToTheExtractionModelWhenGiven() async throws {
+    let transport = StubTransport([
+      OpenAIReply.transcription("Huy, send the deck."),
+      OpenAIReply.extraction(OpenAIReply.memoNote),
+    ])
+    let base = EngineFixture.input(audio: try EngineFixture.audioFile())
+    let withProfile = EngineInput(
+      noteID: base.noteID, segments: base.segments,
+      durationMilliseconds: base.durationMilliseconds, mode: base.mode,
+      recordedAt: base.recordedAt, timeZone: base.timeZone, wearerName: "Huy",
+      wearerRole: "Product manager", vocabulary: ["Huy"])
+    _ = try await engine(transport).makeNote(from: withProfile)
+
+    let extraction = try #require(await transport.requests.last)
+    let input = try #require(extraction.jsonBody["input"] as? String)
+    #expect(input.contains("Wearer's name: Huy"))
+    #expect(input.contains("Wearer's role: Product manager"))
+  }
+
+  @Test func withoutAProfileTheExtractionMessageSaysNothingAboutTheWearer() async throws {
+    let transport = StubTransport([
+      OpenAIReply.transcription("Hello."),
+      OpenAIReply.extraction(OpenAIReply.memoNote),
+    ])
+    _ = try await engine(transport).makeNote(
+      from: EngineFixture.input(audio: try EngineFixture.audioFile()))
+
+    let extraction = try #require(await transport.requests.last)
+    let input = try #require(extraction.jsonBody["input"] as? String)
+    #expect(!input.contains("Wearer's name"))
+    #expect(!input.contains("Wearer's role"))
+  }
+
   @Test func decodesTheStructuredNoteIntoADraftWithTheTranscriptAsItsSegment() async throws {
     let transport = StubTransport([
       OpenAIReply.transcription("Send Lan the revised deck by Friday."),

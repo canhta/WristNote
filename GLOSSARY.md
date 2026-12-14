@@ -72,6 +72,20 @@ _Avoid_: Folder, project, collection, thread
 A condition the **Wearer** sets (on **Series**, **Mode** or words in the **Note**) that sends matching **Notes** to a **Destination**.
 _Avoid_: Automation, filter, workflow
 
+## Vocabulary
+
+**Profile**:
+What the **Wearer** tells the app about themselves: name, role and a vocabulary list of names and terms.
+_Avoid_: Account, user settings, persona
+
+**Learned term**:
+A word the **Wearer** corrected in a transcript, remembered so later **Recordings** are transcribed with it.
+_Avoid_: Correction (that is the act), dictionary entry, custom word
+
+**Keywords**:
+The up-to-50 names and terms sent with transcription: the **Wearer**'s name, the attendees, the **Profile** vocabulary and the **Learned terms**.
+_Avoid_: Vocabulary (that is the **Profile**'s own list), hints
+
 ## Delivery
 
 **Destination**:

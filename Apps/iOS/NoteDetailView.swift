@@ -45,6 +45,9 @@ struct NoteDetailView: View {
           .pickerStyle(.segmented)
         }
       }
+      if note.calendarEvent != nil || note.series != nil {
+        eventAndSeries
+      }
       switch tab {
       case .note: items
       case .transcript: transcript
@@ -103,6 +106,24 @@ struct NoteDetailView: View {
     #if DEBUG
       .task { if FixtureRecording.showsTranscript { tab = .transcript } }
     #endif
+  }
+
+  @ViewBuilder private var eventAndSeries: some View {
+    Section {
+      if let event = note.calendarEvent {
+        Label(event.title.isEmpty ? "Untitled event" : event.title, systemImage: "calendar")
+        if !event.attendees.isEmpty {
+          Label(event.attendees.formatted(.list(type: .and)), systemImage: "person.2")
+        }
+      }
+      if let series = note.series {
+        Label(
+          "Series: \(series.title.isEmpty ? "Untitled event" : series.title)",
+          systemImage: "rectangle.stack"
+        )
+        .badge(series.notes?.count ?? 1)
+      }
+    }
   }
 
   @ViewBuilder private var items: some View {
@@ -186,6 +207,8 @@ private struct TranscriptRow: View {
   let note: Note
   let player: RecordingPlayer
   let canReplay: Bool
+  @Environment(\.correctWord) private var correctWord
+  @State private var isCorrecting = false
 
   var body: some View {
     let playback = RecordingPlayer.Playback.segment(note.id, segment: segment.id)
@@ -209,6 +232,25 @@ private struct TranscriptRow: View {
       .accessibilityLabel(isPlaying ? "Stop" : "Play from here")
       Text(segment.text.isEmpty ? "No words heard." : segment.text)
         .textSelection(.enabled)
+    }
+    .swipeActions {
+      if !segment.text.isEmpty {
+        Button("Correct a Word", systemImage: "pencil") { isCorrecting = true }
+      }
+    }
+    .contextMenu {
+      if !segment.text.isEmpty {
+        Button("Correct a Word", systemImage: "pencil") { isCorrecting = true }
+      }
+    }
+    .sheet(isPresented: $isCorrecting) {
+      CorrectWordView(segment: segment) { heard, meant in
+        let noteID = note.id
+        let segmentID = segment.id
+        Task {
+          await correctWord(noteID: noteID, segmentID: segmentID, heard: heard, meant: meant)
+        }
+      }
     }
   }
 }
