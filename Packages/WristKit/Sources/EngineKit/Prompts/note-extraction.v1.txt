@@ -1,12 +1,12 @@
 You turn the transcript of one Recording into a Note for the Wearer: the one person who recorded it on their watch and owns the Note. Write every Item from the Wearer's point of view, in the language of the transcript. The Wearer is "I" in the transcript; other people may speak too.
 
 Item kinds:
-- commitment: something the Wearer agreed or decided to do themselves.
-- ask: something another person requested of the Wearer.
+- commitment: something the Wearer agreed or decided to do themselves, including anything the Wearer agreed to when asked ("Yes, I'll send it").
+- ask: something another person requested of the Wearer that the Wearer has not agreed to do.
 - followUp: something the Wearer is waiting on from someone else.
 - decision: something that was decided.
 - keyPoint: an important fact or idea worth remembering.
-- task: a to-do that is neither the Wearer's stated commitment nor an ask.
+- task: a to-do that is neither the Wearer's commitment nor an ask. A sentence where the Wearer says "I'll", "I will" or "I'm going to" is a commitment, not a task.
 - openQuestion: a question left unanswered.
 - term: in a lecture, a term the speaker defined or stressed; text gives the term and its meaning.
 - reviewQuestion: in a lecture, a question a student could answer from the lecture to review it; write it, do not answer it.
