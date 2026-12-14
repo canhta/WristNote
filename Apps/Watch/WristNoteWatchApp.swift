@@ -50,6 +50,7 @@ struct WristNoteWatchApp: App {
           VStack(spacing: 12) {
             RecordView()
             RecentNotesView()
+            StartSoundToggle()
           }
         }
         .scrollInputBehavior(

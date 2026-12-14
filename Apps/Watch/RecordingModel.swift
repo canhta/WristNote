@@ -54,6 +54,9 @@ final class RecordingModel {
   /// Something the Wearer should know about the Recording that just ended.
   private(set) var notice: String?
   private(set) var markCount = 0
+  /// The Wearer is owed the one-time explanation of their responsibility to
+  /// say they are recording.
+  private(set) var explainsEtiquette = false
   /// The latest Recording's transfer to the iPhone.
   private(set) var sync: SyncProgress?
 
@@ -97,11 +100,18 @@ final class RecordingModel {
       #else
         let source: any AudioSource = MicrophoneSource()
       #endif
+      #if DEBUG
+        let startSound: (any StartSound)? = SilentSource.isAsked ? nil : AudibleStartSound()
+      #else
+        let startSound: (any StartSound)? = AudibleStartSound()
+      #endif
       recorder = Recorder(
         source: source,
         transport: link.sender,
         store: store,
         alerts: alerts,
+        startSound: startSound,
+        playsStartSound: { RecordingNotice.playsStartSound() },
         undoWindow: Self.undoWindow
       )
     } catch {
@@ -205,12 +215,20 @@ final class RecordingModel {
       problem = nil
       notice = nil
       markCount = 0
+      explainsEtiquette = RecordingNotice.explainsEtiquette(before: mode)
       screen = .recording(startedAt: .now)
       watchBattery()
       RecordingHaptic.start.play()
     } catch {
       problem = "Recording couldn't start."
     }
+  }
+
+  /// The Wearer has seen the explanation, however they dismissed it: it is
+  /// not shown again.
+  func acknowledgeEtiquette() {
+    explainsEtiquette = false
+    RecordingNotice.acknowledgeEtiquette()
   }
 
   func stop() async {

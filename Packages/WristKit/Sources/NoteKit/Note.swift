@@ -11,10 +11,16 @@ public final class Note {
   public var createdAt = Date.now
   public var statusName = NoteStatus.syncing.rawValue
   public var isPartial = false
+  /// The Recording gave notice that it was recording: the meeting start sound
+  /// played before capture began.
+  public var noticeGiven = false
   public var modeName = Mode.auto.rawValue
   public var title = ""
   public var oneLiner = ""
   public var segments: [Segment] = []
+  /// One entry per Mark with speech around it, in the order the Marks were
+  /// placed.
+  public var flaggedMarks: [FlaggedMark] = []
   public var deliveries: [DeliveryRecord] = []
   /// When the Engine finished this Note; nil until then. The audio retention
   /// period and the usage month both count from here.
@@ -62,15 +68,20 @@ public final class Recording {
   public var durationMilliseconds = 0
   /// The reassembled audio, relative to the app's audio directory.
   public var audioFileName = ""
+  /// The Wearer's Marks, in milliseconds from the start of the audio.
+  public var markMilliseconds: [Int] = []
   public var note: Note?
 
   /// False once audio retention has deleted the audio.
   public var hasAudio: Bool { !audioFileName.isEmpty }
 
-  public init(mode: Mode, durationMilliseconds: Int, audioFileName: String) {
+  public init(
+    mode: Mode, durationMilliseconds: Int, audioFileName: String, markMilliseconds: [Int] = []
+  ) {
     self.modeName = mode.rawValue
     self.durationMilliseconds = durationMilliseconds
     self.audioFileName = audioFileName
+    self.markMilliseconds = markMilliseconds
   }
 
   public var mode: Mode {

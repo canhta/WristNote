@@ -90,7 +90,9 @@ public struct ChunkInbox: Sendable {
       audio: destination,
       durationMilliseconds: frames.milliseconds,
       missingSequences: missing,
-      isPartial: !missing.isEmpty || final?.isPartial != false
+      isPartial: !missing.isEmpty || final?.isPartial != false,
+      marks: stored.flatMap(\.marks).sorted(),
+      noticeGiven: first.noticeGiven
     )
   }
 
@@ -131,6 +133,10 @@ public struct ReassembledRecording: Hashable, Sendable {
   public let durationMilliseconds: Int
   public let missingSequences: [Int]
   public let isPartial: Bool
+  /// The Wearer's Marks, in milliseconds from the start of the audio.
+  public let marks: [Int]
+  /// The Recording gave notice that it was recording.
+  public let noticeGiven: Bool
 }
 
 public enum ReassemblyError: Error, Equatable {

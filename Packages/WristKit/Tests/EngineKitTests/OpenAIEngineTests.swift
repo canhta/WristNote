@@ -77,7 +77,8 @@ import WristKitTestSupport
     #expect(format["strict"] as? Bool == true)
     let schema = try #require(format["schema"] as? [String: Any])
     #expect(schema["additionalProperties"] as? Bool == false)
-    #expect(schema["required"] as? [String] == ["title", "oneLiner", "mode", "items"])
+    #expect(
+      schema["required"] as? [String] == ["title", "oneLiner", "mode", "items", "flags"])
   }
 
   @Test func decodesTheStructuredNoteIntoADraftWithTheTranscriptAsItsSegment() async throws {

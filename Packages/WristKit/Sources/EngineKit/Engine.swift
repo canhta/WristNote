@@ -24,6 +24,8 @@ public struct EngineInput: Hashable, Sendable {
   public let timeZone: TimeZone
   /// Names and terms the Wearer expects to hear, used as transcription hints.
   public let vocabulary: [String]
+  /// The Wearer's Marks that have speech around them.
+  public let marks: [MarkContext]
 
   public init(
     noteID: UUID,
@@ -32,7 +34,8 @@ public struct EngineInput: Hashable, Sendable {
     mode: Mode,
     recordedAt: Date,
     timeZone: TimeZone,
-    vocabulary: [String]
+    vocabulary: [String],
+    marks: [MarkContext] = []
   ) {
     self.noteID = noteID
     self.segments = segments
@@ -41,6 +44,25 @@ public struct EngineInput: Hashable, Sendable {
     self.recordedAt = recordedAt
     self.timeZone = timeZone
     self.vocabulary = vocabulary
+    self.marks = marks
+  }
+}
+
+/// A Mark the Wearer placed, and the Segments spoken within
+/// `FlaggedMark.windowMilliseconds` either side of it. The Engine summarises
+/// what was said there; a Mark with nothing said around it is not given.
+public struct MarkContext: Hashable, Sendable {
+  /// Position among all the Recording's Marks, oldest first. A draft's flag
+  /// names its Mark by this.
+  public let index: Int
+  /// Where the Mark is, in milliseconds from the start of the Recording.
+  public let milliseconds: Int
+  public let segmentIDs: [Int]
+
+  public init(index: Int, milliseconds: Int, segmentIDs: [Int]) {
+    self.index = index
+    self.milliseconds = milliseconds
+    self.segmentIDs = segmentIDs
   }
 }
 
@@ -82,18 +104,34 @@ public struct NoteDraft: Hashable, Sendable {
   /// Per-Segment transcript text; Items may cite only these Segments.
   /// Times are on the Engine's timeline (see `EngineInput`).
   public let segments: [Segment]
+  /// A summary for each Mark in `EngineInput.marks`.
+  public let flags: [DraftFlag]
 
   public init(
     title: String,
     oneLiner: String,
     mode: Mode,
     items: [DraftItem],
-    segments: [Segment]
+    segments: [Segment],
+    flags: [DraftFlag] = []
   ) {
     self.title = title
     self.oneLiner = oneLiner
     self.mode = mode
     self.items = items
     self.segments = segments
+    self.flags = flags
+  }
+}
+
+/// What the Engine says was going on around one Mark.
+public struct DraftFlag: Hashable, Sendable {
+  /// The `MarkContext.index` of the Mark.
+  public let markIndex: Int
+  public let summary: String
+
+  public init(markIndex: Int, summary: String) {
+    self.markIndex = markIndex
+    self.summary = summary
   }
 }
