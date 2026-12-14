@@ -1,0 +1,75 @@
+# WristNote
+
+A personal, Watch-first note taker: the **Wearer** captures speech with one tap and gets back a **Note** written from their own point of view.
+
+## Capture
+
+**Wearer**:
+The one person who owns and uses the app; every **Note** is written for them. Other people in the room are never users.
+_Avoid_: User (ambiguous with app-store users), owner, speaker
+
+**Recording**:
+One continuous capture session, from start to stop, on the Watch. Pause and resume stay inside the same **Recording**.
+_Avoid_: Session, capture, clip
+
+**Mode**:
+What kind of **Recording** it is: memo, meeting or lecture, chosen at start or inferred afterwards (auto).
+_Avoid_: Type, template, route
+
+**Mark**:
+A moment the **Wearer** flags during a **Recording** as important.
+_Avoid_: Bookmark, flag, star, highlight
+
+**Chunk**:
+A fixed-length slice of a **Recording**'s audio, moved from Watch to iPhone. A transport unit with no meaning to the **Wearer**.
+_Avoid_: Part, piece, file
+
+**Segment**:
+A stretch of speech within a **Recording**, the unit that is transcribed and cited as evidence.
+_Avoid_: Utterance (a smaller unit inside a Segment), chunk
+
+## Result
+
+**Note**:
+What the **Wearer** gets back from exactly one **Recording**: title, summary and **Items**, with the transcript behind them.
+_Avoid_: Memo (that is a **Mode**), summary, result
+
+**Item**:
+One line of a **Note**, such as a **Commitment**, an **Ask**, a **Follow-up**, a decision or a key point, citing the **Segments** it came from.
+_Avoid_: Entry, bullet, action item
+
+**Commitment**:
+An **Item** the **Wearer** agreed to do.
+_Avoid_: My task, promise, action item
+
+**Ask**:
+An **Item** someone else requested of the **Wearer**.
+_Avoid_: Asked of me, request, incoming task
+
+**Follow-up**:
+An **Item** the **Wearer** is waiting on from someone else.
+_Avoid_: Waiting-for, dependency
+
+**Evidence**:
+The **Segments** and moment in the audio that an **Item** is drawn from.
+_Avoid_: Source, citation, proof
+
+## Organisation
+
+**Series**:
+All **Notes** whose **Recordings** overlapped the same recurring calendar event, grouped automatically.
+_Avoid_: Folder, project, collection, thread
+
+**Rule**:
+A condition the **Wearer** sets (on **Series**, **Mode** or words in the **Note**) that sends matching **Notes** to a **Destination**.
+_Avoid_: Automation, filter, workflow
+
+## Delivery
+
+**Destination**:
+A place outside WristNote that a **Note**, or some of its **Items**, is delivered to, such as Reminders or the share sheet.
+_Avoid_: Integration, export target, connector, sink
+
+**Engine**:
+The service that turns a **Recording** into a **Note**: Apple's models by default, or OpenAI with the **Wearer**'s own key.
+_Avoid_: Provider, backend, model
