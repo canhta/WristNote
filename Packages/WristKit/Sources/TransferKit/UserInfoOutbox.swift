@@ -1,0 +1,73 @@
+import Foundation
+import Synchronization
+
+/// A WCSession's user-info queue, or a stand-in for it in tests.
+public protocol UserInfoSession: Sendable {
+  /// Whether sending is allowed: WCSession forbids it before activation
+  /// completes and while the session is inactive.
+  var isActivated: Bool { get }
+  func transferUserInfo(_ userInfo: [String: Any])
+}
+
+/// Messages that must reach the counterpart even when the session cannot
+/// send yet, such as the Wearer's requests from the Watch to delete, retry or
+/// deliver a Note. Each goes to the user-info queue at once while the session
+/// is activated; otherwise it waits in the app's defaults, across relaunches,
+/// and goes in order once activation completes.
+public final class UserInfoOutbox: Sendable {
+  private let session: any UserInfoSession
+  private let suiteName: String?
+  private let key: String
+  private let lock = Mutex(())
+
+  /// - Parameter suiteName: The defaults the waiting messages are kept in;
+  ///   nil is the app's standard defaults.
+  public init(session: any UserInfoSession, suiteName: String? = nil, key: String) {
+    self.session = session
+    self.suiteName = suiteName
+    self.key = key
+  }
+
+  private var defaults: UserDefaults { UserDefaults(suiteName: suiteName) ?? .standard }
+
+  public func send(_ userInfo: [String: Any]) {
+    lock.withLock { _ in
+      if session.isActivated {
+        session.transferUserInfo(userInfo)
+      } else {
+        defaults.set(waiting() + [userInfo], forKey: key)
+      }
+    }
+  }
+
+  /// Sends everything that waited. Call it when activation completes.
+  public func sessionActivated() {
+    lock.withLock { _ in
+      guard session.isActivated else { return }
+      let waiting = waiting()
+      defaults.removeObject(forKey: key)
+      for userInfo in waiting { session.transferUserInfo(userInfo) }
+    }
+  }
+
+  private func waiting() -> [[String: Any]] {
+    defaults.array(forKey: key)?.compactMap { $0 as? [String: Any] } ?? []
+  }
+}
+
+#if os(iOS) || os(watchOS)
+  import WatchConnectivity
+
+  /// `UserInfoSession` over the default WCSession.
+  public struct DefaultUserInfoSession: UserInfoSession {
+    public init() {}
+
+    public var isActivated: Bool {
+      WCSession.isSupported() && WCSession.default.activationState == .activated
+    }
+
+    public func transferUserInfo(_ userInfo: [String: Any]) {
+      WCSession.default.transferUserInfo(userInfo)
+    }
+  }
+#endif

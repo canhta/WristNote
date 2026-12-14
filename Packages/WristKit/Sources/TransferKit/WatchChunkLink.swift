@@ -19,6 +19,9 @@
     private let evidenceChanged: @Sendable (UUID) -> Void
     private let answerClips: ClipStore
     private let answerClipArrived: @Sendable (AnswerClipMetadata) -> Void
+    /// The Wearer's requests about a Note, kept until the session can send.
+    private let requests = UserInfoOutbox(
+      session: DefaultUserInfoSession(), key: "pendingWatchRequests")
     private let logger = Logger(category: "WatchChunkLink")
 
     /// - Parameters:
@@ -88,6 +91,7 @@
         logger.error("Session not activated: \(String(describing: error))")
         return
       }
+      requests.sessionActivated()
       sender.sessionActivated(
         outstanding: session.outstandingFileTransfers.compactMap { chunk(in: $0.file) })
     }
@@ -106,15 +110,11 @@
       inbox.receive(userInfo)
     }
 
-    /// Asks the iPhone to deliver a Note to a Destination.
-    /// The request waits in the user-info queue until the iPhone is in range.
+    /// Asks the iPhone to deliver a Note to a Destination. The request waits
+    /// for the session to activate, then in the user-info queue until the
+    /// iPhone is in range.
     public func requestDelivery(_ request: DeliveryRequest) {
-      guard WCSession.default.activationState == .activated else {
-        logger.error(
-          "Delivery of note \(request.noteID, privacy: .public) not sent: session inactive")
-        return
-      }
-      WCSession.default.transferUserInfo(request.userInfo)
+      requests.send(request.userInfo)
     }
 
     /// A clip from the iPhone: of an Item's Evidence, or of an answer's. It
@@ -155,23 +155,17 @@
     }
 
     /// Asks the iPhone to delete a Note the Wearer deleted on the Watch. The
-    /// request waits in the user-info queue until the iPhone is in range.
+    /// request waits for the session to activate, then in the user-info
+    /// queue until the iPhone is in range.
     public func requestDeletion(noteID: UUID) {
-      guard WCSession.default.activationState == .activated else {
-        logger.error("Deletion of note \(noteID, privacy: .public) not sent: session inactive")
-        return
-      }
-      WCSession.default.transferUserInfo(WatchNote.deletionUserInfo(noteID: noteID))
+      requests.send(WatchNote.deletionUserInfo(noteID: noteID))
     }
 
-    /// Asks the iPhone to retry a failed Note. The request waits in the
-    /// user-info queue until the iPhone is in range.
+    /// Asks the iPhone to retry a failed Note. The request waits for the
+    /// session to activate, then in the user-info queue until the iPhone is
+    /// in range.
     public func requestRetry(noteID: UUID) {
-      guard WCSession.default.activationState == .activated else {
-        logger.error("Retry of note \(noteID, privacy: .public) not sent: session inactive")
-        return
-      }
-      WCSession.default.transferUserInfo(WatchNote.retryUserInfo(noteID: noteID))
+      requests.send(WatchNote.retryUserInfo(noteID: noteID))
     }
 
     public func sessionReachabilityDidChange(_ session: WCSession) {
