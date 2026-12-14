@@ -30,14 +30,14 @@ import TransferKit
     let userInfo = Self.summary.userInfo
 
     #expect(PropertyListSerialization.propertyList(userInfo, isValidFor: .binary))
-    #expect(WatchNote.watchNote(in: userInfo) == Self.summary)
+    #expect(WatchNote(userInfo: userInfo) == Self.summary)
     #expect(ChunkKey.receipts(in: userInfo).isEmpty)
   }
 
   @Test func receiptsCarryNoWatchNote() {
     let receipts = ChunkKey.receiptUserInfo(for: [ChunkKey(noteID: UUID(), sequence: 0)])
 
-    #expect(WatchNote.watchNote(in: receipts) == nil)
+    #expect(WatchNote(userInfo: receipts) == nil)
     #expect(WatchNote.deletion(in: receipts) == nil)
     #expect(WatchNote.retry(in: receipts) == nil)
   }
@@ -49,7 +49,7 @@ import TransferKit
     #expect(PropertyListSerialization.propertyList(userInfo, isValidFor: .binary))
     #expect(WatchNote.retry(in: userInfo) == noteID)
     #expect(WatchNote.deletion(in: userInfo) == nil)
-    #expect(WatchNote.watchNote(in: userInfo) == nil)
+    #expect(WatchNote(userInfo: userInfo) == nil)
   }
 
   @Test func aStatusWithoutItemsSurvivesTheUserInfoDictionary() {
@@ -57,7 +57,7 @@ import TransferKit
       noteID: UUID(), recordedAt: Date(timeIntervalSince1970: 1_797_213_600), title: "",
       oneLiner: "", mode: .memo, items: [], status: .failed)
 
-    #expect(WatchNote.watchNote(in: status.userInfo) == status)
+    #expect(WatchNote(userInfo: status.userInfo) == status)
   }
 
   @Test func aDeletionSurvivesTheUserInfoDictionary() {
@@ -66,7 +66,7 @@ import TransferKit
 
     #expect(PropertyListSerialization.propertyList(userInfo, isValidFor: .binary))
     #expect(WatchNote.deletion(in: userInfo) == noteID)
-    #expect(WatchNote.watchNote(in: userInfo) == nil)
+    #expect(WatchNote(userInfo: userInfo) == nil)
   }
 
   @Test func aDeliveryRequestSurvivesTheUserInfoDictionary() {
@@ -76,7 +76,7 @@ import TransferKit
     #expect(PropertyListSerialization.propertyList(userInfo, isValidFor: .binary))
     #expect(
       DeliveryRequest(in: userInfo) == DeliveryRequest(noteID: noteID, destination: .reminders))
-    #expect(WatchNote.watchNote(in: userInfo) == nil)
+    #expect(WatchNote(userInfo: userInfo) == nil)
     #expect(WatchNote.deletion(in: userInfo) == nil)
     #expect(ChunkKey.receipts(in: userInfo).isEmpty)
   }

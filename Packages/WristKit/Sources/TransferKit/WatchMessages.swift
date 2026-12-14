@@ -8,28 +8,11 @@ public protocol UserInfoChannel: Sendable {
   func send(_ userInfo: [String: Any])
 }
 
-extension DoubleTapSettings {
-  private static let userInfoField = "doubleTapSettings"
-
-  public var userInfo: [String: Any] {
-    guard let data = try? JSONEncoder().encode(self) else { return [:] }
-    return [Self.userInfoField: data]
-  }
-
-  /// The settings in a received dictionary; nil when it holds none.
-  public static func settings(in userInfo: [String: Any]) -> DoubleTapSettings? {
-    guard let data = userInfo[userInfoField] as? Data else { return nil }
-    return try? JSONDecoder().decode(DoubleTapSettings.self, from: data)
-  }
-}
-
 /// The iPhone asking the Watch to offer a Recording: the Wearer tapped the
 /// record shortcut on the next event's card. The Watch shows a notification;
 /// tapping it starts the Recording, because only the Watch app in the
 /// foreground can start one.
 public struct RecordPrompt: Codable, Equatable, Sendable {
-  private static let userInfoField = "recordPrompt"
-
   public var eventTitle: String
   public var mode: Mode
 
@@ -38,16 +21,6 @@ public struct RecordPrompt: Codable, Equatable, Sendable {
     self.mode = mode
   }
 
-  public var userInfo: [String: Any] {
-    guard let data = try? JSONEncoder().encode(self) else { return [:] }
-    return [Self.userInfoField: data]
-  }
-
-  /// The prompt in a received dictionary; nil when it holds none.
-  public static func prompt(in userInfo: [String: Any]) -> RecordPrompt? {
-    guard let data = userInfo[userInfoField] as? Data else { return nil }
-    return try? JSONDecoder().decode(RecordPrompt.self, from: data)
-  }
 }
 
 /// What the iPhone tells the Watch besides Notes and their statuses: the
@@ -98,10 +71,10 @@ public struct WatchInbox: Sendable {
   public func receive(_ userInfo: [String: Any]) {
     let receipts = ChunkKey.receipts(in: userInfo)
     if !receipts.isEmpty { receiptsArrived(receipts) }
-    if let note = WatchNote.watchNote(in: userInfo) { noteArrived(note) }
-    if let settings = DoubleTapSettings.settings(in: userInfo) { settingsArrived(settings) }
-    if let reply = QuestionReply.reply(in: userInfo) { replyArrived(reply) }
+    if let note = WatchNote(userInfo: userInfo) { noteArrived(note) }
+    if let settings = DoubleTapSettings(userInfo: userInfo) { settingsArrived(settings) }
+    if let reply = QuestionReply(userInfo: userInfo) { replyArrived(reply) }
     if let noteID = EvidenceClipKey.expiry(in: userInfo) { evidenceExpired(noteID) }
-    if let prompt = RecordPrompt.prompt(in: userInfo) { promptArrived(prompt) }
+    if let prompt = RecordPrompt(userInfo: userInfo) { promptArrived(prompt) }
   }
 }

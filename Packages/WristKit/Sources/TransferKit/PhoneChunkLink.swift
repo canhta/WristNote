@@ -83,7 +83,7 @@
         )
         deliveryRequested(request)
       }
-      if let question = Question.question(in: userInfo) {
+      if let question = Question(userInfo: userInfo) {
         logger.info(
           "Watch asked question \(question.questionID, privacy: .public) about note \(question.noteID, privacy: .public)"
         )

@@ -5,20 +5,8 @@ import NoteKit
 /// property-list dictionaries `transferUserInfo` carries. Each dictionary
 /// holds one kind of message, so a receiver reads only the keys it knows.
 extension WatchNote {
-  private static let noteField = "watchNote"
   private static let deletionField = "deleteNote"
   private static let retryField = "retryNote"
-
-  public var userInfo: [String: Any] {
-    guard let data = try? JSONEncoder().encode(self) else { return [:] }
-    return [Self.noteField: data]
-  }
-
-  /// The Note in a received dictionary; nil when it holds none.
-  public static func watchNote(in userInfo: [String: Any]) -> WatchNote? {
-    guard let data = userInfo[noteField] as? Data else { return nil }
-    return try? JSONDecoder().decode(WatchNote.self, from: data)
-  }
 
   /// The Watch's request that the iPhone delete a Note.
   public static func deletionUserInfo(noteID: UUID) -> [String: Any] {

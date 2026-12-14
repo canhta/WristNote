@@ -21,9 +21,9 @@ import TransferKit
     let userInfo = Self.request.userInfo
 
     #expect(PropertyListSerialization.propertyList(userInfo, isValidFor: .binary))
-    #expect(Question.question(in: userInfo) == Self.request)
-    #expect(QuestionReply.reply(in: userInfo) == nil)
-    #expect(WatchNote.watchNote(in: userInfo) == nil)
+    #expect(Question(userInfo: userInfo) == Self.request)
+    #expect(QuestionReply(userInfo: userInfo) == nil)
+    #expect(WatchNote(userInfo: userInfo) == nil)
     #expect(WatchNote.deletion(in: userInfo) == nil)
     #expect(WatchNote.retry(in: userInfo) == nil)
     #expect(ChunkKey.receipts(in: userInfo).isEmpty)
@@ -33,9 +33,9 @@ import TransferKit
     let userInfo = Self.reply.userInfo
 
     #expect(PropertyListSerialization.propertyList(userInfo, isValidFor: .binary))
-    #expect(QuestionReply.reply(in: userInfo) == Self.reply)
-    #expect(Question.question(in: userInfo) == nil)
-    #expect(WatchNote.watchNote(in: userInfo) == nil)
+    #expect(QuestionReply(userInfo: userInfo) == Self.reply)
+    #expect(Question(userInfo: userInfo) == nil)
+    #expect(WatchNote(userInfo: userInfo) == nil)
     #expect(ChunkKey.receipts(in: userInfo).isEmpty)
   }
 
@@ -43,15 +43,15 @@ import TransferKit
     for failure in [QuestionFailure.noteNotReady, .noEngine, .offline, .failed] {
       let reply = QuestionReply(
         questionID: UUID(), noteID: UUID(), outcome: .failed(failure))
-      #expect(QuestionReply.reply(in: reply.userInfo) == reply)
+      #expect(QuestionReply(userInfo: reply.userInfo) == reply)
     }
   }
 
   @Test func otherUserInfoCarriesNoQuestionOrAnswer() {
     let userInfo = WatchNote.deletionUserInfo(noteID: UUID())
 
-    #expect(Question.question(in: userInfo) == nil)
-    #expect(QuestionReply.reply(in: userInfo) == nil)
+    #expect(Question(userInfo: userInfo) == nil)
+    #expect(QuestionReply(userInfo: userInfo) == nil)
   }
 
   @Test func clipMetadataSurvivesTheFileTransferDictionary() {
