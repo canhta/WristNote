@@ -23,7 +23,7 @@ actor EchoEngine: Engine {
       )
     }
     let items = segments.map { segment in
-      ItemContent(
+      DraftItem(
         kind: .keyPoint,
         text: "Point from segment \(segment.id).",
         wristText: "Point \(segment.id)",

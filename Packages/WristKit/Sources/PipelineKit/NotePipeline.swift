@@ -24,6 +24,7 @@ public actor NotePipeline: ModelActor {
   private let destinations: [any Destination]
   private let retention: @Sendable () -> AudioRetention
   private let now: @Sendable () -> Date
+  private let timeZone: @Sendable () -> TimeZone
   private let segmenter = Segmenter()
   private let log = Logger(subsystem: "com.canhta.wristnote", category: "pipeline")
 
@@ -34,7 +35,8 @@ public actor NotePipeline: ModelActor {
     engine: @escaping @Sendable () throws -> (any Engine)?,
     destinations: [any Destination],
     retention: @escaping @Sendable () -> AudioRetention = { .default },
-    now: @escaping @Sendable () -> Date = { .now }
+    now: @escaping @Sendable () -> Date = { .now },
+    timeZone: @escaping @Sendable () -> TimeZone = { .current }
   ) {
     self.modelContainer = modelContainer
     self.modelExecutor = DefaultSerialModelExecutor(modelContext: ModelContext(modelContainer))
@@ -44,6 +46,7 @@ public actor NotePipeline: ModelActor {
     self.destinations = destinations
     self.retention = retention
     self.now = now
+    self.timeZone = timeZone
   }
 
   /// Takes one Chunk as delivered by the transport, in any order and any
@@ -147,6 +150,7 @@ public actor NotePipeline: ModelActor {
       .appending(path: "Segments", directoryHint: .isDirectory)
       .appending(path: noteID.uuidString, directoryHint: .isDirectory)
     defer { removeSegmentAudio(at: segmentFolder) }
+    let input: EngineInput
     let result: EngineResult
     let offsetMap: OffsetMap
     do {
@@ -156,18 +160,17 @@ public actor NotePipeline: ModelActor {
       log.info(
         "Note \(noteID, privacy: .public): \(segmented.segments.count) segments, \(segmented.segments.map(\.durationMilliseconds).reduce(0, +)) ms of \(recording.durationMilliseconds) ms to the engine"
       )
-      result = try await engine.makeNote(
-        from: EngineInput(
+      input = EngineInput(
           noteID: noteID,
           segments: segmented.segments,
           durationMilliseconds: recording.durationMilliseconds,
           mode: recording.mode,
           recordedAt: note.createdAt,
-          timeZone: .current,
-          // The Wearer's vocabulary arrives with the profile settings.
-          vocabulary: []
-        )
+          timeZone: timeZone(),
+        // The Wearer's vocabulary arrives with the profile settings.
+        vocabulary: []
       )
+      result = try await engine.makeNote(from: input)
     } catch {
       note.status = .failed
       try modelContext.save()
@@ -175,7 +178,10 @@ public actor NotePipeline: ModelActor {
       return
     }
 
-    store(result.draft, mappedThrough: offsetMap, in: note)
+    note.mode = recording.mode.resolved(
+      durationMilliseconds: recording.durationMilliseconds,
+      classification: result.draft.mode)
+    store(result.draft, mappedThrough: offsetMap, timeZone: input.timeZone, in: note)
     note.processedAt = now()
     note.usage = result.usage
     note.status = .ready
@@ -275,13 +281,19 @@ public actor NotePipeline: ModelActor {
     }
   }
 
-  private func store(_ draft: NoteDraft, mappedThrough offsetMap: OffsetMap, in note: Note) {
+  private func store(
+    _ draft: NoteDraft,
+    mappedThrough offsetMap: OffsetMap,
+    timeZone: TimeZone,
+    in note: Note
+  ) {
     note.title = draft.title
     note.oneLiner = draft.oneLiner
     note.segments = draft.segments(mappedThrough: offsetMap)
-    note.items = draft.validatedItems(mappedThrough: offsetMap).enumerated().map {
-      Item(position: $0.offset, content: $0.element)
-    }
+    note.items = draft.validatedItems(
+      mappedThrough: offsetMap, recordedAt: note.createdAt, timeZone: timeZone
+    )
+    .enumerated().map { Item(position: $0.offset, content: $0.element) }
   }
 
   private func note(_ noteID: UUID) throws -> Note? {
@@ -289,7 +301,7 @@ public actor NotePipeline: ModelActor {
   }
 
   private func insertNote(_ noteID: UUID) throws -> Note {
-    let note = Note(id: noteID)
+    let note = Note(id: noteID, createdAt: now())
     modelContext.insert(note)
     try modelContext.save()
     return note

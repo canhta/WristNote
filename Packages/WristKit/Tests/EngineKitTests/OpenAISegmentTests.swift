@@ -64,15 +64,16 @@ extension URLRequest {
     }
   }
 
-  /// Transcribes Segment `id` as `text(id)` and extracts the memo Note.
+  /// Transcribes Segment `id` as `text(id)` and extracts `note`.
   private static func replies(
-    text: @escaping @Sendable (Int) -> String = { "Words of segment \($0)." }
+    text: @escaping @Sendable (Int) -> String = { "Words of segment \($0)." },
+    note: @escaping @Sendable () -> [String: Any] = { OpenAIReply.memoNote }
   ) -> @Sendable (URLRequest) -> StubTransport.Reply {
     { request in
       if let id = request.segmentID {
         return OpenAIReply.transcription(text(id), seconds: 20)
       }
-      return OpenAIReply.extraction(OpenAIReply.memoNote)
+      return OpenAIReply.extraction(note())
     }
   }
 
@@ -125,13 +126,13 @@ extension URLRequest {
     let requests = await transport.transcriptionRequests
     for id in [1, 3, 5, 7] {
       let prompt = try #require(requests[id]?.formValues("prompt").first)
-      #expect(prompt.hasPrefix(OpenAIEngine.transcriptionPrompt))
+      #expect(prompt.hasPrefix((try Prompt.transcriptionContext.text())))
       #expect(prompt.hasSuffix("word79 word80."))
       #expect(!prompt.contains("Segment \(id - 1) says"))
       #expect(!prompt.contains("\n"))
     }
     for id in [0, 2, 4, 6] {
-      #expect(requests[id]?.formValues("prompt") == [OpenAIEngine.transcriptionPrompt])
+      #expect(requests[id]?.formValues("prompt") == [(try Prompt.transcriptionContext.text())])
     }
   }
 
@@ -146,5 +147,46 @@ extension URLRequest {
       try await engine(transport).makeNote(from: EngineFixture.input(segments: try segments(6)))
     }
     #expect(await transport.requests.allSatisfy { $0.url?.path() != "/v1/responses" })
+  }
+
+  // MARK: Evidence
+
+  /// Segment 1 (20 s to 40 s on the Engine timeline) says 130 characters of
+  /// filler, the promise, then 130 more.
+  static let filler = String(repeating: "filler words ", count: 10)
+  static let promise = "I will send the deck by Friday. "
+
+  /// The Engine's Evidence timestamp for one Item quoting `quote` from Segment 1.
+  private func evidenceTimestamp(quote: String, segmentIDs: [Int] = [1]) async throws -> Int? {
+    let transport = RoutingTransport(
+      reply: Self.replies(
+        text: { $0 == 1 ? Self.filler + Self.promise + Self.filler : "Other words." },
+        note: {
+          var note = OpenAIReply.memoNote
+          note["items"] = [OpenAIEngineTests.item(segmentIDs: segmentIDs, quote: quote)]
+          return note
+        }))
+    let result = try await engine(transport).makeNote(
+      from: EngineFixture.input(segments: try segments(3)))
+    return result.draft.items.first?.evidence.timestampMilliseconds
+  }
+
+  @Test func evidenceIsPlacedWhereItsQuoteFallsInTheSegment() async throws {
+    // 130 of 292 characters in: about 45% of the way through 20 s.
+    let timestamp = try #require(await evidenceTimestamp(quote: "I will send the deck"))
+    #expect((28_500...29_500).contains(timestamp), "\(timestamp) ms")
+  }
+
+  @Test func aQuoteIsFoundWhateverItsCaseAndPunctuation() async throws {
+    let timestamp = try #require(await evidenceTimestamp(quote: "i will, send the DECK"))
+    #expect((28_500...29_500).contains(timestamp), "\(timestamp) ms")
+  }
+
+  @Test func evidenceWhoseQuoteIsNotInTheSegmentStartsAtTheSegment() async throws {
+    #expect(try await evidenceTimestamp(quote: "words nobody said") == 20_000)
+  }
+
+  @Test func evidenceIsSoughtInTheFirstCitedSegment() async throws {
+    #expect(try await evidenceTimestamp(quote: "Other words", segmentIDs: [2, 1]) == 40_000)
   }
 }

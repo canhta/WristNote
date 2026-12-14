@@ -14,8 +14,6 @@ public struct OpenAIEngine: Engine {
   static let maxConcurrentTranscriptions = 4
   /// The most characters of the previous Segment's transcript in a prompt.
   static let promptTailLimit = 200
-  /// Recordings this long or shorter take the memo route when Mode is auto.
-  static let memoRouteLimitMilliseconds = 120_000
 
   private static let baseURL = URL(string: "https://api.openai.com/v1/")
 
@@ -40,7 +38,9 @@ public struct OpenAIEngine: Engine {
     guard let extractionModel = extractionModel(for: input) else {
       throw EngineError.noExtractionModel
     }
-    let transcripts = try await transcribe(input.segments, vocabulary: input.vocabulary)
+    let transcripts = try await transcribe(
+      input.segments, context: try Prompt.transcriptionContext.text(),
+      vocabulary: input.vocabulary)
     let segments = input.segments.map { segment in
       Segment(
         id: segment.id,
@@ -65,7 +65,7 @@ public struct OpenAIEngine: Engine {
     switch input.mode {
     case .memo:
       configuration.memoExtraction
-    case .auto where input.durationMilliseconds <= Self.memoRouteLimitMilliseconds:
+    case .auto where input.durationMilliseconds <= Mode.autoMemoLimitMilliseconds:
       configuration.memoExtraction
     case .meeting, .lecture, .auto:
       configuration.longExtraction
@@ -94,6 +94,7 @@ public struct OpenAIEngine: Engine {
   /// run is prompted with the tail of the Segment before it.
   private func transcribe(
     _ segments: [SegmentAudio],
+    context: String,
     vocabulary: [String]
   ) async throws -> [Int: Transcript] {
     let keywords = Self.keywords(from: vocabulary)
@@ -104,7 +105,8 @@ public struct OpenAIEngine: Engine {
           var previous: String?
           for segment in run {
             let transcript = try await transcribe(
-              segment, prompt: Self.prompt(after: previous), keywords: keywords)
+              segment, prompt: Self.prompt(context: context, after: previous),
+              keywords: keywords)
             transcripts.append((segment.id, transcript))
             previous = transcript.text
           }
@@ -172,7 +174,7 @@ public struct OpenAIEngine: Engine {
 
   /// The transcription prompt for a Segment that follows one transcribed as
   /// `previous`: the context, then the last words of `previous` on one line.
-  static func prompt(after previous: String?) -> String {
+  static func prompt(context: String, after previous: String?) -> String {
     var tail: [Substring] = []
     var length = 0
     for word in (previous ?? "").split(whereSeparator: \.isWhitespace).reversed() {
@@ -180,13 +182,9 @@ public struct OpenAIEngine: Engine {
       if length > promptTailLimit { break }
       tail.insert(word, at: 0)
     }
-    guard !tail.isEmpty else { return transcriptionPrompt }
-    return "\(transcriptionPrompt) The speech continues from: \(tail.joined(separator: " "))"
+    guard !tail.isEmpty else { return context }
+    return "\(context) The speech continues from: \(tail.joined(separator: " "))"
   }
-
-  /// Context for the transcription model. Keeps to plain text on one line.
-  static let transcriptionPrompt =
-    "A personal voice note recorded on a watch. Speech may be English, Vietnamese-accented English, or Vietnamese mixed with English. Keep names and product terms as spoken."
 
   /// The vocabulary as the API accepts keywords: one line each, no angle
   /// brackets, no duplicates, at most `keywordLimit`.
@@ -244,7 +242,7 @@ public struct OpenAIEngine: Engine {
   ) async throws -> Extraction {
     let body: [String: Any] = [
       "model": model.id,
-      "instructions": NoteSchema.instructions,
+      "instructions": try Prompt.noteExtraction.text(),
       "input": NoteSchema.userMessage(segments: segments, input: input),
       "store": false,
       "text": [
@@ -280,7 +278,7 @@ public struct OpenAIEngine: Engine {
       throw EngineError.malformedResponse
     }
     return Extraction(
-      draft: note.draft(segments: segments, timeZone: input.timeZone),
+      draft: note.draft(segments: segments),
       tokens: TokenUsage(
         input: usage.inputTokens,
         cachedInput: usage.inputTokensDetails?.cachedTokens ?? 0,

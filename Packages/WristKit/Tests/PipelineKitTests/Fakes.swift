@@ -198,22 +198,26 @@ enum Fixture {
     _ kind: ItemKind,
     _ text: String,
     wristText: String? = nil,
-    segments: [Int] = [0]
-  ) -> ItemContent {
-    ItemContent(
+    owner: Owner = .me,
+    due: SpokenDate? = nil,
+    confidence: Double = 0.9,
+    segments: [Int] = [0],
+    timestampMilliseconds: Int = 0
+  ) -> DraftItem {
+    DraftItem(
       kind: kind,
       text: text,
       wristText: wristText ?? text,
-      owner: .me,
-      due: nil,
-      confidence: 0.9,
-      evidence: Evidence(segmentIDs: segments, timestampMilliseconds: 0)
+      owner: owner,
+      due: due,
+      confidence: confidence,
+      evidence: Evidence(segmentIDs: segments, timestampMilliseconds: timestampMilliseconds)
     )
   }
 
   static func draft(
     title: String = "Send the deck",
-    items: [ItemContent] = [],
+    items: [DraftItem] = [],
     segments: [Segment] = [segment(0)]
   ) -> NoteDraft {
     NoteDraft(

@@ -36,7 +36,7 @@ import TransferKit
       oneLiner: Self.oneLiner,
       mode: .memo,
       items: [
-        ItemContent(
+        DraftItem(
           kind: .commitment, text: Self.itemText, wristText: Self.wristText, owner: .me,
           due: nil, confidence: 0.9,
           evidence: Evidence(segmentIDs: [0], timestampMilliseconds: 0))

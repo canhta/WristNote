@@ -128,20 +128,43 @@ public enum OpenAIReply {
           "text": "Send Lan the revised deck by Friday.",
           "wristText": "Send Lan the revised deck",
           "owner": ["kind": "me", "name": NSNull()],
-          "due": "2026-12-18",
+          "due": spokenDate("weekday", weekday: "friday", weeksAhead: 0),
           "confidence": 0.9,
           "segmentIDs": [0],
+          "quote": "Send Lan the revised deck",
         ],
         [
           "kind": "ask",
           "text": "Minh asked for the budget numbers.",
           "wristText": "Budget numbers for Minh",
           "owner": ["kind": "named", "name": "Minh"],
-          "due": NSNull(),
+          "due": spokenDate("none"),
           "confidence": 0.7,
           "segmentIDs": [0],
+          "quote": "Minh wants the budget",
         ],
       ],
+    ]
+  }
+
+  /// A due date under the Note schema: every field present, unused ones null.
+  public static func spokenDate(
+    _ kind: String,
+    year: Int? = nil,
+    month: Int? = nil,
+    day: Int? = nil,
+    days: Int? = nil,
+    weekday: String? = nil,
+    weeksAhead: Int? = nil
+  ) -> [String: Any] {
+    [
+      "kind": kind,
+      "year": year ?? NSNull(),
+      "month": month ?? NSNull(),
+      "day": day ?? NSNull(),
+      "days": days ?? NSNull(),
+      "weekday": weekday ?? NSNull(),
+      "weeksAhead": weeksAhead ?? NSNull(),
     ]
   }
 

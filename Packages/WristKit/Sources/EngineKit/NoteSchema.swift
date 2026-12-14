@@ -2,40 +2,9 @@ import Foundation
 import NoteKit
 
 /// The Note shape an extraction model must return, as a strict JSON schema
-/// for structured output, and its decoding into a `NoteDraft`.
+/// for structured output, and its decoding into a `NoteDraft`. The
+/// instructions live in `Prompt.noteExtraction`.
 enum NoteSchema {
-  static let instructions = """
-    You turn the transcript of one Recording into a Note for the Wearer: the one person \
-    who recorded it on their watch and owns the Note. Write every Item from the Wearer's \
-    point of view, in the language of the transcript.
-
-    Item kinds:
-    - commitment: something the Wearer agreed or decided to do themselves.
-    - ask: something another person requested of the Wearer.
-    - followUp: something the Wearer is waiting on from someone else.
-    - decision: something that was decided.
-    - keyPoint: an important fact or idea worth remembering.
-    - task: a to-do that is neither the Wearer's stated commitment nor an ask.
-    - openQuestion: a question left unanswered.
-
-    Rules:
-    - Use only what the transcript says. Never invent names, dates, numbers or Items.
-    - A person's name appears only if it was spoken; keep proper nouns as spoken.
-    - owner: "me" for the Wearer, "others" for someone unnamed, "named" with the name \
-    when a spoken name owns it, "unknown" when ownership is unclear. When ownership is \
-    unclear, use "unknown" and a confidence of at most 0.5.
-    - confidence: 0 to 1, how sure you are the Item is right.
-    - due: a calendar date (yyyy-MM-dd) only when a date or a relative day was said; \
-    resolve relative days ("Friday", "tomorrow") against the recording date. Otherwise \
-    null. If the date is ambiguous, null.
-    - text: one full sentence. wristText: the same Item in at most 8 words.
-    - segmentIDs: the IDs of the Segments the Item is drawn from; at least one.
-    - title: at most 60 characters. oneLiner: one sentence, at most 140 characters.
-    - mode: memo for a short personal note, meeting for a conversation between people, \
-    lecture for one dominant speaker teaching.
-    - Do not repeat the same Item under two kinds. Fewer, correct Items beat many.
-    """
-
   /// The transcript and its context as the model reads it.
   static func userMessage(segments: [Segment], input: EngineInput) -> String {
     var calendar = Calendar(identifier: .gregorian)
@@ -58,8 +27,15 @@ enum NoteSchema {
       """
   }
 
+  /// Weekday names as the schema spells them, Sunday first, so a name's
+  /// index plus one is its `Calendar` weekday number.
+  static let weekdays = [
+    "sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday",
+  ]
+
   static var jsonSchema: [String: Any] {
     let nullableString: [String: Any] = ["type": ["string", "null"]]
+    let nullableInteger: [String: Any] = ["type": ["integer", "null"]]
     let owner: [String: Any] = [
       "type": "object",
       "properties": [
@@ -69,6 +45,23 @@ enum NoteSchema {
       "required": ["kind", "name"],
       "additionalProperties": false,
     ]
+    let due: [String: Any] = [
+      "type": "object",
+      "properties": [
+        "kind": [
+          "type": "string",
+          "enum": ["none", "date", "daysAfterRecording", "weekday", "ambiguous"],
+        ],
+        "year": nullableInteger,
+        "month": nullableInteger,
+        "day": nullableInteger,
+        "days": nullableInteger,
+        "weekday": ["type": ["string", "null"], "enum": weekdays + [NSNull()]],
+        "weeksAhead": nullableInteger,
+      ],
+      "required": ["kind", "year", "month", "day", "days", "weekday", "weeksAhead"],
+      "additionalProperties": false,
+    ]
     let item: [String: Any] = [
       "type": "object",
       "properties": [
@@ -76,11 +69,14 @@ enum NoteSchema {
         "text": ["type": "string"],
         "wristText": ["type": "string"],
         "owner": owner,
-        "due": nullableString,
+        "due": due,
         "confidence": ["type": "number"],
         "segmentIDs": ["type": "array", "items": ["type": "integer"]],
+        "quote": ["type": "string"],
       ],
-      "required": ["kind", "text", "wristText", "owner", "due", "confidence", "segmentIDs"],
+      "required": [
+        "kind", "text", "wristText", "owner", "due", "confidence", "segmentIDs", "quote",
+      ],
       "additionalProperties": false,
     ]
     return [
@@ -102,39 +98,48 @@ enum NoteSchema {
       let kind: String
       let name: String?
     }
+    struct Due: Decodable {
+      let kind: String
+      let year: Int?
+      let month: Int?
+      let day: Int?
+      let days: Int?
+      let weekday: String?
+      let weeksAhead: Int?
+    }
     struct Item: Decodable {
       let kind: ItemKind
       let text: String
       let wristText: String
       let owner: Owner
-      let due: String?
+      let due: Due
       let confidence: Double
       let segmentIDs: [Int]
+      let quote: String
     }
     let title: String
     let oneLiner: String
     let mode: Mode
     let items: [Item]
 
-    func draft(segments: [Segment], timeZone: TimeZone) -> NoteDraft {
+    func draft(segments: [Segment]) -> NoteDraft {
       NoteDraft(
         title: title,
         oneLiner: oneLiner,
         mode: mode,
         items: items.map { item in
-          let owner = NoteSchema.owner(item.owner)
-          let confidence = min(max(item.confidence, 0), 1)
-          return ItemContent(
+          DraftItem(
             kind: item.kind,
             text: item.text,
             wristText: item.wristText,
-            owner: owner,
-            due: item.due.flatMap { NoteSchema.date($0, in: timeZone) },
-            confidence: owner == .unknown ? min(confidence, 0.5) : confidence,
+            owner: NoteSchema.owner(item.owner),
+            due: NoteSchema.spokenDate(item.due),
+            confidence: item.confidence,
             evidence: Evidence(
               segmentIDs: item.segmentIDs,
-              timestampMilliseconds: segments.first { item.segmentIDs.contains($0.id) }?
-                .startMilliseconds ?? 0
+              timestampMilliseconds: NoteSchema.timestamp(
+                of: item.quote,
+                in: item.segmentIDs.first.flatMap { id in segments.first { $0.id == id } })
             )
           )
         },
@@ -154,14 +159,49 @@ enum NoteSchema {
     }
   }
 
-  /// The start of a `yyyy-MM-dd` day in `timeZone`, or `nil` if it is not one.
-  static func date(_ text: String, in timeZone: TimeZone) -> Date? {
-    let parts = text.split(separator: "-").compactMap { Int($0) }
-    guard parts.count == 3 else { return nil }
-    var calendar = Calendar(identifier: .gregorian)
-    calendar.timeZone = timeZone
-    let components = DateComponents(year: parts[0], month: parts[1], day: parts[2])
-    guard components.isValidDate(in: calendar) else { return nil }
-    return calendar.date(from: components)
+  /// The due date as said. A kind missing the fields it needs is unclear.
+  static func spokenDate(_ due: Note.Due) -> SpokenDate? {
+    switch due.kind {
+    case "none":
+      return nil
+    case "date":
+      guard let month = due.month, let day = due.day else { return .ambiguous }
+      return .date(year: due.year, month: month, day: day)
+    case "daysAfterRecording":
+      guard let days = due.days else { return .ambiguous }
+      return .daysAfterRecording(days)
+    case "weekday":
+      guard let name = due.weekday, let index = weekdays.firstIndex(of: name.lowercased())
+      else { return .ambiguous }
+      return .weekday(index + 1, weeksAhead: due.weeksAhead ?? 0)
+    default:
+      return .ambiguous
+    }
+  }
+
+  /// Where `quote` begins in `segment`, on the Engine's timeline. The
+  /// transcript has no word timings, so the moment is placed in proportion to
+  /// where the quote falls in the Segment's text. A quote that cannot be
+  /// found points at the Segment's start.
+  static func timestamp(of quote: String, in segment: Segment?) -> Int {
+    guard let segment else { return 0 }
+    let text = searchable(segment.text)
+    let wanted = searchable(quote)
+    guard !text.isEmpty, !wanted.isEmpty, let range = text.range(of: wanted) else {
+      return segment.startMilliseconds
+    }
+    let offset = text.distance(from: text.startIndex, to: range.lowerBound)
+    let fraction = Double(offset) / Double(text.count)
+    return segment.startMilliseconds
+      + Int((fraction * Double(segment.durationMilliseconds)).rounded())
+  }
+
+  /// Lowercased words separated by single spaces, without punctuation.
+  private static func searchable(_ text: String) -> String {
+    let lettersAndSpaces = String(
+      text.lowercased().map { (character: Character) -> Character in
+        character.isLetter || character.isNumber ? character : " "
+      })
+    return lettersAndSpaces.split(separator: " ").joined(separator: " ")
   }
 }

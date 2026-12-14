@@ -9,6 +9,10 @@ public enum ItemKind: String, CaseIterable, Codable, Hashable, Sendable {
   case keyPoint
   case task
   case openQuestion
+  /// In a lecture: a term the speaker defined or stressed.
+  case term
+  /// In a lecture: a question to review it with.
+  case reviewQuestion
 }
 
 /// Who an Item belongs to, as inferred from the words (ADR-0003).
