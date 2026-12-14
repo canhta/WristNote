@@ -49,7 +49,7 @@ struct WristNoteApp: App {
       reception?.start()
     } catch {
       reception = nil
-      Logger(subsystem: "com.canhta.wristnote", category: "app").error(
+      Logger(category: "app").error(
         "Chunks from the Watch can't be received: \(error)")
     }
     self.reception = reception

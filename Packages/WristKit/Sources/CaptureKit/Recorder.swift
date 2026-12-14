@@ -88,7 +88,7 @@ public actor Recorder {
   private var undoTimer: Task<Void, Never>?
   private var interruptionTimer: Task<Void, Never>?
   private var interruptionDeadline: Deadline?
-  private let logger = Logger(subsystem: "com.canhta.wristnote", category: "Recorder")
+  private let logger = Logger(category: "Recorder")
 
   public init<C: Clock<Duration>>(
     source: any AudioSource,

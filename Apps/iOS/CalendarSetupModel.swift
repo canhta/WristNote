@@ -1,3 +1,4 @@
+import NoteKit
 import Observation
 import PipelineKit
 import os
@@ -10,7 +11,7 @@ final class CalendarSetupModel {
   private(set) var problem: String?
 
   @ObservationIgnored private let setup: CalendarSetup
-  private let logger = Logger(subsystem: "com.canhta.wristnote", category: "CalendarSetup")
+  private let logger = Logger(category: "CalendarSetup")
 
   init(setup: CalendarSetup) {
     self.setup = setup

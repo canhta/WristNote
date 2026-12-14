@@ -13,7 +13,7 @@ import os
 final class ChunkReception: Sendable {
   fileprivate let pipeline: NotePipeline
   private let link: PhoneChunkLink
-  private static let logger = Logger(subsystem: "com.canhta.wristnote", category: "ChunkReception")
+  private static let logger = Logger(category: "ChunkReception")
 
   /// - Parameters:
   ///   - sessionReady: Called whenever the session can reach a Watch app.

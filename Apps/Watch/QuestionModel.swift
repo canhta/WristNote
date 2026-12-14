@@ -27,7 +27,7 @@ final class QuestionModel {
 
   @ObservationIgnored private var current: Question?
   @ObservationIgnored private var askedAt = ContinuousClock.now
-  private let logger = Logger(subsystem: "com.canhta.wristnote", category: "QuestionModel")
+  private let logger = Logger(category: "QuestionModel")
 
   init() {
     clips =

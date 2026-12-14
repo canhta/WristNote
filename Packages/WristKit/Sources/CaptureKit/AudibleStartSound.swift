@@ -1,5 +1,6 @@
 #if os(watchOS)
   import AVFoundation
+  import NoteKit
   import os
 
   /// Plays the `StartChime` on the Watch speaker, or the Wearer's headphones,
@@ -11,7 +12,7 @@
       case didNotPlay
     }
 
-    private let logger = Logger(subsystem: "com.canhta.wristnote", category: "StartSound")
+    private let logger = Logger(category: "StartSound")
 
     public init() {}
 

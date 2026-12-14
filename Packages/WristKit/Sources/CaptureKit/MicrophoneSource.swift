@@ -1,5 +1,6 @@
 #if os(watchOS) || os(iOS)
   import AVFAudio
+  import NoteKit
   import os
 
   /// The Watch microphone as an `AudioSource`. Activates a play-and-record
@@ -23,7 +24,7 @@
     }
 
     private var capture: Capture?
-    private let logger = Logger(subsystem: "com.canhta.wristnote", category: "Microphone")
+    private let logger = Logger(category: "Microphone")
 
     public init() {}
 

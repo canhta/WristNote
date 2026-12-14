@@ -1,5 +1,6 @@
 import AVFAudio
 import Foundation
+import NoteKit
 import Observation
 import os
 
@@ -10,7 +11,7 @@ final class EvidencePlayer: NSObject, AVAudioPlayerDelegate {
   private(set) var playing: URL?
   private(set) var problem: String?
   @ObservationIgnored private var player: AVAudioPlayer?
-  private let logger = Logger(subsystem: "com.canhta.wristnote", category: "EvidencePlayer")
+  private let logger = Logger(category: "EvidencePlayer")
 
   func toggle(_ clip: URL, isRecordingOpen: Bool) async {
     if playing == clip {

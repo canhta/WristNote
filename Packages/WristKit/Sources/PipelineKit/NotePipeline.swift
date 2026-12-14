@@ -34,7 +34,7 @@ public actor NotePipeline: ModelActor {
   private let calendar: @Sendable () -> (any CalendarSource)?
   private let audioRemoved: @Sendable (UUID) -> Void
   private let segmenter = Segmenter()
-  private let log = Logger(subsystem: "com.canhta.wristnote", category: "pipeline")
+  private let log = Logger(category: "pipeline")
 
   public init(
     modelContainer: ModelContainer,

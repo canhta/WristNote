@@ -160,7 +160,7 @@ final class RecordingModel {
       do {
         try await recorder.recoverStoredRecordings()
       } catch {
-        Logger(subsystem: "com.canhta.wristnote", category: "RecordingModel").error(
+        Logger(category: "RecordingModel").error(
           "Stored Recordings were not recovered: \(error)")
       }
       link.activate()

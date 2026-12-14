@@ -1,5 +1,6 @@
 import CaptureKit
 import Foundation
+import NoteKit
 import UserNotifications
 import os
 
@@ -8,7 +9,7 @@ import os
 /// `onChange` lets the screen follow what the Recorder did by itself.
 struct WatchRecordingAlerts: RecordingAlerts {
   let onChange: @Sendable (RecordingAlert) -> Void
-  private let logger = Logger(subsystem: "com.canhta.wristnote", category: "RecordingAlerts")
+  private let logger = Logger(category: "RecordingAlerts")
 
   init(onChange: @escaping @Sendable (RecordingAlert) -> Void) {
     self.onChange = onChange
@@ -56,7 +57,7 @@ struct WatchRecordingAlerts: RecordingAlerts {
       identifier: noteID.uuidString, content: content, trigger: nil)
     UNUserNotificationCenter.current().add(request) { error in
       if let error {
-        Logger(subsystem: "com.canhta.wristnote", category: "RecordingAlerts").error(
+        Logger(category: "RecordingAlerts").error(
           "Notification was not posted: \(error)")
       }
     }

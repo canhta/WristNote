@@ -1,4 +1,5 @@
 import EngineKit
+import NoteKit
 import Observation
 import UserNotifications
 import os
@@ -13,7 +14,7 @@ final class EngineSetupModel {
 
   @ObservationIgnored private let setup: OpenAISetup
   @ObservationIgnored private let engineBecameReady: @Sendable () async -> Void
-  private let logger = Logger(subsystem: "com.canhta.wristnote", category: "EngineSetup")
+  private let logger = Logger(category: "EngineSetup")
 
   init(setup: OpenAISetup, engineBecameReady: @escaping @Sendable () async -> Void) {
     self.setup = setup

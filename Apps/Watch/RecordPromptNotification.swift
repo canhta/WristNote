@@ -20,7 +20,7 @@ enum RecordPromptNotification {
     let request = UNNotificationRequest(identifier: identifier, content: content, trigger: nil)
     UNUserNotificationCenter.current().add(request) { error in
       if let error {
-        Logger(subsystem: "com.canhta.wristnote", category: "RecordPrompt").error(
+        Logger(category: "RecordPrompt").error(
           "Notification was not posted: \(error)")
       }
     }

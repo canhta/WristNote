@@ -11,7 +11,7 @@
   /// notification that mirrors to the Watch when the iPhone is locked, for
   /// an answer that arrives after the Watch app has gone to sleep.
   public struct WatchAnswers: Sendable {
-    private let logger = Logger(subsystem: "com.canhta.wristnote", category: "WatchAnswers")
+    private let logger = Logger(category: "WatchAnswers")
 
     public init() {}
 

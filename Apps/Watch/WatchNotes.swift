@@ -25,7 +25,7 @@ final class WatchNotes {
   @ObservationIgnored var requestRetry: (UUID) -> Void = { _ in }
 
   @ObservationIgnored private let store: NoteSummaryStore?
-  private let logger = Logger(subsystem: "com.canhta.wristnote", category: "WatchNotes")
+  private let logger = Logger(category: "WatchNotes")
 
   init() {
     do {

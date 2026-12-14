@@ -19,7 +19,7 @@
     private let evidenceChanged: @Sendable (UUID) -> Void
     private let answerClips: AnswerClipStore
     private let answerClipArrived: @Sendable (AnswerClipMetadata) -> Void
-    private let logger = Logger(subsystem: "com.canhta.wristnote", category: "WatchChunkLink")
+    private let logger = Logger(category: "WatchChunkLink")
 
     /// - Parameters:
     ///   - fileLocation: Where a Chunk's audio lives on the Watch, so a retry

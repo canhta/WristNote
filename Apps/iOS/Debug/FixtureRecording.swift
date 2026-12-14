@@ -209,7 +209,7 @@
           continuation.resume(returning: ($0 ?? []).map(Line.init))
         }
       }
-      let logger = Logger(subsystem: "com.canhta.wristnote", category: "RemindersReadback")
+      let logger = Logger(category: "RemindersReadback")
       for line in reminders { logger.notice("\(line.text, privacy: .public)") }
       logger.notice("Reminders read back: \(reminders.count)")
     }

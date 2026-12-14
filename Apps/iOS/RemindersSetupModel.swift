@@ -1,4 +1,5 @@
 import DestinationKit
+import NoteKit
 import Observation
 import os
 
@@ -12,7 +13,7 @@ final class RemindersSetupModel {
   private(set) var problem: String?
 
   @ObservationIgnored private let setup: RemindersSetup
-  private let logger = Logger(subsystem: "com.canhta.wristnote", category: "RemindersSetup")
+  private let logger = Logger(category: "RemindersSetup")
 
   init(setup: RemindersSetup) {
     self.setup = setup

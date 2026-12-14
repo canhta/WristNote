@@ -13,7 +13,7 @@
   public struct WatchDestination: Destination {
     public let id = DestinationID.watch
     public let title = "Apple Watch"
-    private let logger = Logger(subsystem: "com.canhta.wristnote", category: "WatchDestination")
+    private let logger = Logger(category: "WatchDestination")
 
     public init() {}
 
@@ -46,7 +46,7 @@
       guard WCSession.isSupported(), session.activationState == .activated, session.isPaired,
         session.isWatchAppInstalled
       else {
-        Logger(subsystem: "com.canhta.wristnote", category: "WatchDestination").error(
+        Logger(category: "WatchDestination").error(
           "Note \(summary.noteID, privacy: .public) not sent: no Watch app to send to")
         return false
       }

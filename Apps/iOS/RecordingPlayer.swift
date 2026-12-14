@@ -64,7 +64,7 @@ final class RecordingPlayer: NSObject, AVAudioPlayerDelegate {
         }
       }
     } catch {
-      Logger(subsystem: "com.canhta.wristnote", category: "RecordingPlayer").error(
+      Logger(category: "RecordingPlayer").error(
         "Recording for note \(note.id, privacy: .public) did not play: \(error)")
       problem = "This Recording can't be played."
     }

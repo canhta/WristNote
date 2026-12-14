@@ -26,7 +26,7 @@ import TransferKit
     let store = try OSLogStore(scope: .currentProcessIdentifier)
     return try store.getEntries(at: store.position(date: start))
       .compactMap { $0 as? OSLogEntryLog }
-      .filter { $0.subsystem == "com.canhta.wristnote" }
+      .filter { $0.subsystem == Logger.wristNoteSubsystem }
       .map(\.composedMessage)
   }
 

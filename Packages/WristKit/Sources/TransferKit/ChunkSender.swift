@@ -1,4 +1,5 @@
 import Foundation
+import NoteKit
 import Synchronization
 import os
 
@@ -82,7 +83,7 @@ public final class ChunkSender: ChunkTransport {
   private let maximumRetryDelay: Duration
   private let updates: AsyncStream<SyncProgress>.Continuation
   private let state = Mutex(State())
-  private let logger = Logger(subsystem: "com.canhta.wristnote", category: "ChunkSender")
+  private let logger = Logger(category: "ChunkSender")
 
   /// - Parameter acknowledge: Removes an acknowledged Chunk from the Watch.
   public init<C: Clock<Duration>>(

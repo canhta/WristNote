@@ -17,7 +17,7 @@
     private let retryRequested: @Sendable (UUID) -> Void
     private let deliveryRequested: @Sendable (DeliveryRequest) -> Void
     private let questionAsked: @Sendable (Question) -> Void
-    private let logger = Logger(subsystem: "com.canhta.wristnote", category: "PhoneChunkLink")
+    private let logger = Logger(category: "PhoneChunkLink")
 
     /// - Parameter received: Called with each newly stored Chunk; duplicates
     ///   are dropped.

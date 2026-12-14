@@ -18,7 +18,7 @@ public actor QuestionAnswerer: ModelActor {
 
   private let audioDirectory: URL
   private let engine: @Sendable () throws -> (any Engine)?
-  private let log = Logger(subsystem: "com.canhta.wristnote", category: "questions")
+  private let log = Logger(category: "questions")
 
   public init(
     modelContainer: ModelContainer,

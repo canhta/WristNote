@@ -1,5 +1,6 @@
 #if DEBUG
   import Foundation
+  import NoteKit
   import os
 
   /// Debug launch argument for a physical iPhone, where the simulator ignores
@@ -10,7 +11,7 @@
     static let launchArgument = "-reportFileProtection"
 
     static func run() {
-      let logger = Logger(subsystem: "com.canhta.wristnote", category: "ProtectionReport")
+      let logger = Logger(category: "ProtectionReport")
       do {
         for folder in [
           try PhoneStorage.store(), try PhoneStorage.chunks(), try PhoneStorage.audio(),
