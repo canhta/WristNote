@@ -207,7 +207,7 @@ import TransferKit
 
   @Test @MainActor func anEngineFailureLeavesAFailedNoteWithItsRecording() async throws {
     let chunks = try Fixture.chunks(count: 2)
-    let destination = RecordingDestination()
+    let destination = ScriptedDestination("files")
     let pipeline = pipeline(ScriptedEngine(.failure), destinations: [destination])
 
     for chunk in chunks { try await pipeline.receive(chunk) }
@@ -215,7 +215,7 @@ import TransferKit
     let note = try #require(try storedNote(chunks[0].metadata.noteID))
     #expect(note.status == .failed)
     #expect(note.recording != nil)
-    #expect(await destination.deliveries.isEmpty)
+    #expect(destination.deliveries.isEmpty)
   }
 
   @Test @MainActor func aReadyNoteIsDeliveredWithItsValidatedItems() async throws {
@@ -228,19 +228,19 @@ import TransferKit
         Fixture.item(.ask, "Review the budget", segments: [4]),
       ]
     )
-    let destination = RecordingDestination()
+    let destination = ScriptedDestination("files")
     let pipeline = pipeline(ScriptedEngine(draft: draft), destinations: [destination])
 
     try await pipeline.receive(chunks[0])
 
-    let delivery = try #require(await destination.deliveries.first)
-    #expect(await destination.deliveries.count == 1)
+    let delivery = try #require(destination.deliveries.first)
+    #expect(destination.deliveries.count == 1)
     #expect(delivery.noteID == noteID)
     #expect(delivery.title == "Deck review")
     #expect(delivery.items.map(\.text) == ["Send Lan the deck"])
     let note = try #require(try storedNote(noteID))
     #expect(
-      note.deliveries == [DeliveryRecord(destination: DestinationID("recording"), succeeded: true)])
+      note.deliveries == [DeliveryRecord(destination: DestinationID("files"), succeeded: true)])
   }
 
   @Test @MainActor func unreadableChunkAudioFailsTheNoteAndKeepsTheChunks() async throws {

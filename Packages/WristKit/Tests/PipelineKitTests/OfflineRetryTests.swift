@@ -118,7 +118,7 @@ actor FlakyEngine: Engine {
 
   @Test @MainActor func theWaitGrowsAndTheNoteIsMadeOnALaterAttempt() async throws {
     let container = try container()
-    let destination = RecordingDestination()
+    let destination = ScriptedDestination("files")
     let engine = FlakyEngine(
       failures: [EngineError.network, EngineError.serviceUnavailable(status: 503)],
       draft: Self.draft())
@@ -143,7 +143,7 @@ actor FlakyEngine: Engine {
     #expect(note.status == .ready)
     #expect(note.retryAt == nil)
     #expect(note.title == "Send the deck")
-    #expect(await destination.deliveries.map(\.noteID) == [noteID])
+    #expect(destination.deliveries.map(\.noteID) == [noteID])
   }
 
   @Test @MainActor func aNoteFailsOnceTheAttemptsAreUsedUp() async throws {

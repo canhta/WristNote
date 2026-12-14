@@ -67,7 +67,7 @@ actor ListeningEngine: Engine {
   @MainActor func evidenceReplayLandsWithinTwoSecondsOfTheCitedMoment() async throws {
     let chunks = try Fixture.speechChunks(milliseconds: 90_000, speech: Self.speech)
     let audioDirectory = directory.appending(path: "audio")
-    let destination = RecordingDestination()
+    let destination = ScriptedDestination("files")
     let pipeline = NotePipeline(
       modelContainer: container,
       inbox: ChunkInbox(directory: directory.appending(path: "chunks")),
@@ -107,7 +107,7 @@ actor ListeningEngine: Engine {
     #expect(abs(clipMilliseconds - replay.durationMilliseconds) <= 40)
 
     // Destinations get the same replay and the Recording audio it plays from.
-    let delivery = try #require(await destination.deliveries.first)
+    let delivery = try #require(destination.deliveries.first)
     let evidence = try #require(delivery.evidence)
     #expect(evidence.audio == audioDirectory.appending(path: recording.audioFileName))
     #expect(evidence.replays == [0: replay])

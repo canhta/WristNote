@@ -52,7 +52,7 @@ import TransferKit
       inbox: ChunkInbox(directory: directory.appending(path: "chunks")),
       audioDirectory: directory.appending(path: "audio"),
       engine: { engine },
-      destinations: [RecordingDestination()],
+      destinations: [ScriptedDestination("files")],
       retention: { .deleteAfterProcessing }
     )
     let chunks = try Fixture.chunks(count: 2)
