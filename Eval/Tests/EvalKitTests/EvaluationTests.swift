@@ -5,8 +5,8 @@ import Testing
 
 @testable import EvalKit
 
-/// An Engine that returns one scripted draft per fixture audio file name and
-/// remembers what it was given.
+/// An Engine that returns one scripted draft per fixture, known by the folder
+/// its Segment audio is in, and remembers what it was given.
 actor ScriptedEngine: Engine {
   private let drafts: [String: NoteDraft]
   private(set) var inputs: [EngineInput] = []
@@ -19,8 +19,8 @@ actor ScriptedEngine: Engine {
 
   func makeNote(from input: EngineInput) async throws -> EngineResult {
     inputs.append(input)
-    let fixture = input.audio.deletingLastPathComponent().lastPathComponent
-    guard let draft = drafts[fixture] else { throw EngineError.rateLimited }
+    let fixture = input.segments.first?.audio.deletingLastPathComponent().lastPathComponent
+    guard let fixture, let draft = drafts[fixture] else { throw EngineError.rateLimited }
     return EngineResult(
       draft: draft,
       usage: Usage(

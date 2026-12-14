@@ -1,12 +1,13 @@
 import Foundation
 import NoteKit
 
-/// Note summaries to the Watch and deletions back to the iPhone, as the
+/// Note summaries to the Watch and deletions and retries back to the iPhone, as the
 /// property-list dictionaries `transferUserInfo` carries. Each dictionary
 /// holds one kind of message, so a receiver reads only the keys it knows.
 extension NoteSummary {
   private static let summaryField = "noteSummary"
   private static let deletionField = "deleteNote"
+  private static let retryField = "retryNote"
 
   public var userInfo: [String: Any] {
     guard let data = try? JSONEncoder().encode(self) else { return [:] }
@@ -26,7 +27,21 @@ extension NoteSummary {
 
   /// The Note a received dictionary asks to delete; nil when it asks none.
   public static func deletion(in userInfo: [String: Any]) -> UUID? {
-    guard let text = userInfo[deletionField] as? String else { return nil }
+    noteID(in: userInfo, field: deletionField)
+  }
+
+  /// The Watch's request that the iPhone retry a failed Note.
+  public static func retryUserInfo(noteID: UUID) -> [String: Any] {
+    [retryField: noteID.uuidString]
+  }
+
+  /// The Note a received dictionary asks to retry; nil when it asks none.
+  public static func retry(in userInfo: [String: Any]) -> UUID? {
+    noteID(in: userInfo, field: retryField)
+  }
+
+  private static func noteID(in userInfo: [String: Any], field: String) -> UUID? {
+    guard let text = userInfo[field] as? String else { return nil }
     return UUID(uuidString: text)
   }
 }

@@ -8,7 +8,9 @@ struct NoteListView: View {
   @State private var player = RecordingPlayer()
   @State private var isSettingUpEngine = false
   @State private var isChoosingReminders = false
+  @State private var isShowingPrivacy = false
   @State private var path: [Note] = []
+  @Environment(\.retryNote) private var retryNote
   @Environment(EngineSetupModel.self) private var engineSetup
   #if DEBUG
     @Environment(\.modelContext) private var modelContext
@@ -43,9 +45,16 @@ struct NoteListView: View {
           path = [note]
         }
       }
+      .sheet(isPresented: $isShowingPrivacy) {
+        PrivacySettingsView()
+      }
       .task {
         #if DEBUG
-          if FixtureRecording.opensFirstNote { return }
+          if FixtureRecording.opensFirstNote
+            || ProcessInfo.processInfo.arguments.contains("-openPrivacy")
+          {
+            return
+          }
         #endif
         if !engineSetup.isReady { isSettingUpEngine = true }
       }
@@ -55,6 +64,9 @@ struct NoteListView: View {
         }
         ToolbarItem(placement: .topBarTrailing) {
           Button("Reminders", systemImage: "checklist") { isChoosingReminders = true }
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+          Button("Privacy", systemImage: "hand.raised") { isShowingPrivacy = true }
         }
       }
       .safeAreaInset(edge: .bottom) {
@@ -77,7 +89,10 @@ struct NoteListView: View {
     }
     #if DEBUG
       .task {
-        guard ProcessInfo.processInfo.arguments.contains(FixtureRecording.launchArgument) else {
+        let arguments = ProcessInfo.processInfo.arguments
+        if arguments.contains(ProtectionReport.launchArgument) { ProtectionReport.run() }
+        if arguments.contains("-openPrivacy") { isShowingPrivacy = true }
+        guard arguments.contains(FixtureRecording.launchArgument) else {
           return
         }
         do {
@@ -116,7 +131,16 @@ extension NoteListView {
           .foregroundStyle(.secondary)
         }
       }
-      if note.recording != nil {
+      if note.status == .failed {
+        Button("Retry", systemImage: "arrow.clockwise") {
+          let noteID = note.id
+          Task { await retryNote(noteID) }
+        }
+        .labelStyle(.iconOnly)
+        .font(.title)
+        .buttonStyle(.borderless)
+      }
+      if note.recording?.hasAudio == true {
         let isPlaying = player.playingNoteID == note.id
         Button(
           isPlaying ? "Stop" : "Play Recording",

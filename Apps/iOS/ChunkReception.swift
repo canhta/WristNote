@@ -1,6 +1,7 @@
 import DestinationKit
 import EngineKit
 import Foundation
+import NoteKit
 import PipelineKit
 import SwiftData
 import TransferKit
@@ -10,7 +11,7 @@ import os
 /// deletions too. Kept alive by the app, because WCSession holds its delegate
 /// weakly.
 final class ChunkReception: Sendable {
-  private let pipeline: NotePipeline
+  fileprivate let pipeline: NotePipeline
   private let link: PhoneChunkLink
   private static let logger = Logger(subsystem: "com.canhta.wristnote", category: "ChunkReception")
 
@@ -23,7 +24,9 @@ final class ChunkReception: Sendable {
       inbox: inbox,
       audioDirectory: try PhoneStorage.audio(),
       engine: { try setup.engine() },
-      destinations: [WatchDestination(), reminders]
+      destinations: [WatchDestination(), reminders],
+      retention: { AudioRetention.stored() },
+      progress: { WatchDestination.send($0) }
     )
     self.pipeline = pipeline
     link = PhoneChunkLink(
@@ -47,6 +50,15 @@ final class ChunkReception: Sendable {
           }
         }
       },
+      retryRequested: { noteID in
+        Task {
+          do {
+            try await pipeline.retry(noteID: noteID)
+          } catch {
+            Self.logger.error("Retrying note \(noteID, privacy: .public) failed: \(error)")
+          }
+        }
+      },
       deliveryRequested: { request in
         Task {
           do {
@@ -62,16 +74,45 @@ final class ChunkReception: Sendable {
   }
 
   /// Activates the session, picks up Chunks stored before a relaunch and
-  /// processes Notes that waited for an Engine.
+  /// processes Notes that waited for an Engine or for their retry time, then
+  /// keeps trying Notes as their retry times come.
   func start() {
     link.activate()
     Task { [pipeline] in
       do {
         try await pipeline.resumeStoredRecordings()
         try await pipeline.processQueuedNotes()
+        try await pipeline.enforceRetention()
       } catch {
         Self.logger.error("Resuming stored Recordings failed: \(error)")
       }
+      await Self.retryWhenDue(pipeline)
+    }
+  }
+
+  /// Sleeps until the next queued Note is due, then processes it. A Note
+  /// queued for a network failure while the app runs gets its next attempt
+  /// here; one queued while the app is not running gets it at the next launch.
+  private static func retryWhenDue(_ pipeline: NotePipeline) async {
+    while !Task.isCancelled {
+      do {
+        let next = try await pipeline.nextRetryDate()
+        let wait = next.map { max($0.timeIntervalSinceNow, 1) } ?? 60
+        try await Task.sleep(for: .seconds(min(wait, 60)))
+        if let next, next <= .now { try await pipeline.processQueuedNotes() }
+      } catch {
+        logger.error("Retrying queued Notes failed: \(error)")
+        try? await Task.sleep(for: .seconds(60))
+      }
+    }
+  }
+
+  /// Reprocesses a failed Note from its stored audio.
+  func retry(noteID: UUID) async {
+    do {
+      try await pipeline.retry(noteID: noteID)
+    } catch {
+      Self.logger.error("Retrying note \(noteID, privacy: .public) failed: \(error)")
     }
   }
 
@@ -81,6 +122,18 @@ final class ChunkReception: Sendable {
       try await pipeline.processQueuedNotes()
     } catch {
       Self.logger.error("Processing queued Notes failed: \(error)")
+    }
+  }
+}
+
+extension ChunkReception {
+  /// Deletes audio whose retention period is over, such as after the Wearer
+  /// shortens it or a day passes while the app stays open.
+  func enforceRetention() async {
+    do {
+      try await pipeline.enforceRetention()
+    } catch {
+      Self.logger.error("Enforcing audio retention failed: \(error)")
     }
   }
 }

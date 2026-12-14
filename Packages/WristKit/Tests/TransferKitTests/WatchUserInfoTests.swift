@@ -38,6 +38,25 @@ import TransferKit
 
     #expect(NoteSummary.summary(in: receipts) == nil)
     #expect(NoteSummary.deletion(in: receipts) == nil)
+    #expect(NoteSummary.retry(in: receipts) == nil)
+  }
+
+  @Test func aRetryRequestSurvivesTheUserInfoDictionaryAndIsNotADeletion() {
+    let noteID = UUID()
+    let userInfo = NoteSummary.retryUserInfo(noteID: noteID)
+
+    #expect(PropertyListSerialization.propertyList(userInfo, isValidFor: .binary))
+    #expect(NoteSummary.retry(in: userInfo) == noteID)
+    #expect(NoteSummary.deletion(in: userInfo) == nil)
+    #expect(NoteSummary.summary(in: userInfo) == nil)
+  }
+
+  @Test func aStatusWithoutItemsSurvivesTheUserInfoDictionary() {
+    let status = NoteSummary(
+      noteID: UUID(), recordedAt: Date(timeIntervalSince1970: 1_797_213_600), title: "",
+      oneLiner: "", mode: .memo, items: [], status: .failed)
+
+    #expect(NoteSummary.summary(in: status.userInfo) == status)
   }
 
   @Test func aDeletionSurvivesTheUserInfoDictionary() {

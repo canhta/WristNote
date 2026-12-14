@@ -59,7 +59,8 @@
         engine: { FixtureEngine() },
         destinations: [
           RemindersDestination(store: EventKitReminderStore(), settings: RemindersSettings())
-        ]
+        ],
+        retention: { AudioRetention.stored() }
       )
       let chunks = try writeChunks(noteID: UUID())
       for index in [2, 0, 0, 1] {

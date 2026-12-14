@@ -1,4 +1,5 @@
 import Foundation
+import NoteKit
 import Testing
 
 @testable import EngineKit

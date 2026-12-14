@@ -13,6 +13,8 @@ final class WatchNotes {
   private(set) var problem: String?
   /// Asks the iPhone to delete a Note too; set once the session link exists.
   @ObservationIgnored var requestDeletion: (UUID) -> Void = { _ in }
+  /// Asks the iPhone to retry a failed Note; set once the session link exists.
+  @ObservationIgnored var requestRetry: (UUID) -> Void = { _ in }
 
   @ObservationIgnored private let store: NoteSummaryStore?
   private let logger = Logger(subsystem: "com.canhta.wristnote", category: "WatchNotes")
@@ -35,6 +37,15 @@ final class WatchNotes {
       logger.error("Note \(summary.noteID, privacy: .public) not saved: \(error)")
     }
     reload()
+  }
+
+  /// Asks the iPhone to reprocess a failed Note, and shows it queued until
+  /// the iPhone reports where it is.
+  func retry(_ summary: NoteSummary) {
+    requestRetry(summary.noteID)
+    var queued = summary
+    queued.status = .queued
+    received(queued)
   }
 
   func delete(_ noteID: UUID) {

@@ -20,6 +20,12 @@
     @MainActor static func seedIfAsked(into notes: WatchNotes) {
       guard ProcessInfo.processInfo.arguments.contains(launchArgument) else { return }
       for summary in summaries { notes.received(summary) }
+      if ProcessInfo.processInfo.arguments.contains("-seedFailedNote") {
+        notes.received(
+          NoteSummary(
+            noteID: UUID(), recordedAt: .now, title: "", oneLiner: "", mode: .memo, items: [],
+            status: .failed))
+      }
     }
 
     static func item(

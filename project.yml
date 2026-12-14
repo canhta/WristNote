@@ -51,7 +51,7 @@ targets:
   WristNote Watch App:
     type: application
     platform: watchOS
-    sources: [Apps/Watch]
+    sources: [Apps/Watch, Apps/Shared]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.canhta.wristnote.watchkitapp
@@ -66,6 +66,10 @@ targets:
         WKCompanionAppBundleIdentifier: com.canhta.wristnote
         UIBackgroundModes: [audio]
         NSMicrophoneUsageDescription: WristNote records what you say so your iPhone can turn it into a Note.
+    entitlements:
+      path: Apps/Watch/WristNote.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.canhta.wristnote]
     dependencies:
       - target: WristNote Widgets
       - package: WristKit
@@ -74,7 +78,7 @@ targets:
   WristNote Widgets:
     type: app-extension
     platform: watchOS
-    sources: [Apps/Widgets]
+    sources: [Apps/Widgets, Apps/Shared]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.canhta.wristnote.watchkitapp.widgets
@@ -87,6 +91,13 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: Apps/Widgets/WristNoteWidgets.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.canhta.wristnote]
+    dependencies:
+      - package: WristKit
+        products: [NoteKit]
 
 schemes:
   WristNote:

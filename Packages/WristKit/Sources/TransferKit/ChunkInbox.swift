@@ -35,14 +35,16 @@ public struct ChunkInbox: Sendable {
     if fileManager.fileExists(atPath: metadataFile.path(percentEncoded: false)) {
       return false
     }
-    try fileManager.createDirectory(at: folder, withIntermediateDirectories: true)
+    try StoragePolicy.createProtectedDirectory(at: folder)
     let audioFile = audioFile(for: chunk.metadata.key)
     if fileManager.fileExists(atPath: audioFile.path(percentEncoded: false)) {
       try fileManager.removeItem(at: audioFile)
     }
     try fileManager.copyItem(at: chunk.file, to: audioFile)
+    try StoragePolicy.protect(audioFile)
     // The metadata file is written last: its presence means the Chunk is stored.
     try JSONEncoder().encode(chunk.metadata).write(to: metadataFile, options: .atomic)
+    try StoragePolicy.protect(metadataFile)
     return true
   }
 

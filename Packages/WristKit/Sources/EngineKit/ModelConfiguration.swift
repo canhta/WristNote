@@ -1,4 +1,5 @@
 import Foundation
+import NoteKit
 
 /// The single home for every model ID and price the app and Eval use.
 /// Code never names a model inline; it reads `ModelConfiguration.current`.

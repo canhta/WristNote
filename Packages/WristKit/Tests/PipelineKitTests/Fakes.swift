@@ -4,6 +4,7 @@ import EngineKit
 import Foundation
 import NoteKit
 import SwiftData
+import Synchronization
 import TransferKit
 
 /// An Engine that returns a scripted result, or fails, and remembers what it was given.
@@ -104,6 +105,79 @@ enum Fixture {
     try file.write(from: buffer)
   }
 
+  /// Writes `milliseconds` of AAC audio that is a loud tone wherever
+  /// `speech(ms)` is true and faint noise elsewhere, `ms` counted from
+  /// `startMilliseconds` so consecutive Chunks continue one pattern.
+  static func writeSpeech(
+    to url: URL,
+    milliseconds: Int,
+    startMilliseconds: Int = 0,
+    speech: (Int) -> Bool
+  ) throws {
+    let settings: [String: Any] = [
+      AVFormatIDKey: kAudioFormatMPEG4AAC,
+      AVSampleRateKey: 16_000,
+      AVNumberOfChannelsKey: 1,
+      AVEncoderBitRateKey: 32_000,
+    ]
+    let file = try AVAudioFile(forWriting: url, settings: settings)
+    let format = file.processingFormat
+    let samplesPerMillisecond = Int(format.sampleRate) / 1000
+    let blockMilliseconds = 1000
+    var noise: UInt32 = 12_345
+    var written = 0
+    while written < milliseconds {
+      let blockLength = min(blockMilliseconds, milliseconds - written)
+      let frames = AVAudioFrameCount(blockLength * samplesPerMillisecond)
+      guard let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frames),
+        let samples = buffer.floatChannelData?[0]
+      else { throw CocoaError(.fileWriteUnknown) }
+      buffer.frameLength = frames
+      for frame in 0..<Int(frames) {
+        let sample = (startMilliseconds + written) * samplesPerMillisecond + frame
+        if speech(sample / samplesPerMillisecond) {
+          samples[frame] =
+            Float(sin(2 * Double.pi * 440 * Double(sample) / format.sampleRate)) * 0.2
+        } else {
+          noise = noise &* 1_664_525 &+ 1_013_904_223
+          samples[frame] = (Float(noise >> 8) / Float(1 << 24) - 0.5) * 0.001
+        }
+      }
+      try file.write(from: buffer)
+      written += blockLength
+    }
+  }
+
+  /// One Recording's Chunks of `chunkMilliseconds` each, following `speech`.
+  static func speechChunks(
+    milliseconds: Int,
+    chunkMilliseconds: Int = 30_000,
+    mode: Mode = .meeting,
+    speech: @escaping (Int) -> Bool
+  ) throws -> [Chunk] {
+    let noteID = UUID()
+    let folder = try directory()
+    let count = (milliseconds + chunkMilliseconds - 1) / chunkMilliseconds
+    return try (0..<count).map { sequence in
+      let start = sequence * chunkMilliseconds
+      let duration = min(chunkMilliseconds, milliseconds - start)
+      let file = folder.appending(path: "\(sequence).m4a")
+      try writeSpeech(
+        to: file, milliseconds: duration, startMilliseconds: start, speech: speech)
+      return Chunk(
+        metadata: ChunkMetadata(
+          noteID: noteID,
+          sequence: sequence,
+          startMilliseconds: start,
+          durationMilliseconds: duration,
+          isFinal: sequence == count - 1,
+          mode: mode
+        ),
+        file: file
+      )
+    }
+  }
+
   /// An AAC file with no audio in it, as the Watch writes to close a Recording.
   static func writeEmptyAudio(to url: URL) throws {
     _ = try AVAudioFile(
@@ -149,5 +223,19 @@ enum Fixture {
       items: items,
       segments: segments
     )
+  }
+}
+
+/// A value the test changes while a pipeline reads it, such as the wall clock.
+final class Changeable<Value: Sendable>: Sendable {
+  private let value: Mutex<Value>
+
+  init(_ value: Value) {
+    self.value = Mutex(value)
+  }
+
+  var current: Value {
+    get { value.withLock { $0 } }
+    set { value.withLock { $0 = newValue } }
   }
 }

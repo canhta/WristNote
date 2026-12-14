@@ -19,6 +19,14 @@ final class RecordingModel {
     case stopped(startedAt: Date, undoUntil: Date)
     case paused(elapsed: TimeInterval)
     case interrupted(elapsed: TimeInterval)
+
+    /// A Recording is open: recording, paused or interrupted.
+    var isRecordingOpen: Bool {
+      switch self {
+      case .recording, .paused, .interrupted: true
+      case .ready, .stopped: false
+      }
+    }
   }
 
   /// Below this, with the Watch off its charger, a Recording ends by itself.
@@ -29,6 +37,8 @@ final class RecordingModel {
   static let undoWindow: Duration = .seconds(undoSeconds)
 
   private(set) var screen: Screen = .ready
+  /// The Mode of the Recording that is open or was last started.
+  private(set) var mode: Mode = .auto
   private(set) var problem: String?
   /// Something the Wearer should know about the Recording that just ended.
   private(set) var notice: String?
@@ -41,6 +51,9 @@ final class RecordingModel {
   private var latestNoteID: UUID?
   private var batteryWatch: Task<Void, Never>?
   private var interruptionWatch: Task<Void, Never>?
+  private var openWatch: Task<Void, Never>?
+  private var commandWatch: Task<Void, Never>?
+  private var preparation: Task<Void, Never>?
 
   /// - Parameter summaryArrived: Called with each ready Note the iPhone
   ///   sends over the same session.
@@ -55,8 +68,13 @@ final class RecordingModel {
         summaryArrived: summaryArrived
       )
       self.link = link
+      #if DEBUG
+        let source: any AudioSource = SilentSource.isAsked ? SilentSource() : MicrophoneSource()
+      #else
+        let source: any AudioSource = MicrophoneSource()
+      #endif
       recorder = Recorder(
-        source: MicrophoneSource(),
+        source: source,
         transport: link.sender,
         store: store,
         alerts: alerts,
@@ -66,6 +84,16 @@ final class RecordingModel {
       link = nil
       recorder = nil
       problem = "Can't prepare storage for recordings."
+    }
+    RecordingState.setRecording(false)
+    openWatch = Task { [weak self] in
+      let changes = Observations<Bool, Never>.untilFinished {
+        guard let self else { return .finish }
+        return .next(self.screen.isRecordingOpen)
+      }
+      for await isOpen in changes {
+        RecordingState.setRecording(isOpen)
+      }
     }
     guard let link, let recorder else { return }
     Task { [weak self] in
@@ -78,8 +106,8 @@ final class RecordingModel {
         self?.follow(alert)
       }
     }
-    Task {
-      await alerts.requestAuthorization()
+    Task { await alerts.requestAuthorization() }
+    preparation = Task {
       do {
         try await recorder.recoverStoredRecordings()
       } catch {
@@ -87,6 +115,11 @@ final class RecordingModel {
           "Stored Recordings were not recovered: \(error)")
       }
       link.activate()
+    }
+    commandWatch = Task { [weak self] in
+      for await command in RecordingCommands.stream {
+        await self?.handle(command)
+      }
     }
     interruptionWatch = Task { [weak self] in
       let deactivations = NotificationCenter.default.notifications(
@@ -109,21 +142,36 @@ final class RecordingModel {
     link?.requestDelivery(DeliveryRequest(noteID: noteID, destination: destination))
   }
 
+  /// Asks the iPhone to retry a failed Note.
+  func requestRetry(noteID: UUID) {
+    link?.requestRetry(noteID: noteID)
+  }
+
   private func show(_ progress: SyncProgress) {
     if latestNoteID == nil { latestNoteID = progress.noteID }
     guard progress.noteID == latestNoteID else { return }
     sync = progress
   }
 
-  func start() async {
+  /// Carries out what a Control, the Action button or the complication asked for.
+  func handle(_ command: RecordingCommand) async {
+    await preparation?.value
+    switch command {
+    case .start(let mode): await start(mode: mode)
+    case .stop: await stop()
+    }
+  }
+
+  func start(mode: Mode = .auto) async {
     guard let recorder, screen == .ready else { return }
     guard await AVAudioApplication.requestRecordPermission() else {
       problem = "Allow microphone access in Settings to record."
       return
     }
     do {
-      let noteID = try await recorder.start(mode: .auto)
+      let noteID = try await recorder.start(mode: mode)
       latestNoteID = noteID
+      self.mode = mode
       sync = link?.sender.progress(noteID: noteID)
       problem = nil
       notice = nil

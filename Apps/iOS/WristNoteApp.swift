@@ -11,14 +11,20 @@ struct WristNoteApp: App {
   private let reception: ChunkReception?
   @State private var engineSetup: EngineSetupModel
   @State private var remindersSetup: RemindersSetupModel
+  @State private var privacy: PrivacySettings
+  @Environment(\.scenePhase) private var scenePhase
 
   init() {
     // CloudKit sync stays off until just before App Store launch (ADR-0005).
     let store = Result {
-      try ModelContainer(
+      let directory = try PhoneStorage.store()
+      let container = try ModelContainer(
         for: NoteStore.schema,
-        configurations: ModelConfiguration(cloudKitDatabase: .none)
+        configurations: ModelConfiguration(
+          url: directory.appending(path: "WristNote.store"), cloudKitDatabase: .none)
       )
+      try StoragePolicy.protectContents(of: directory)
+      return container
     }
     self.store = store
     let setup = OpenAISetup(keyStore: KeychainKeyStore())
@@ -43,6 +49,10 @@ struct WristNoteApp: App {
     _remindersSetup = State(
       initialValue: RemindersSetupModel(
         setup: RemindersSetup(store: reminderStore, settings: reminderSettings)))
+    _privacy = State(
+      initialValue: PrivacySettings {
+        await reception?.enforceRetention()
+      })
   }
 
   var body: some Scene {
@@ -53,6 +63,8 @@ struct WristNoteApp: App {
           .modelContainer(modelContainer)
           .environment(engineSetup)
           .environment(remindersSetup)
+          .environment(privacy)
+          .environment(\.retryNote, RetryNote { noteID in await reception?.retry(noteID: noteID) })
       case .failure:
         ContentUnavailableView(
           "Notes Unavailable",
@@ -60,6 +72,10 @@ struct WristNoteApp: App {
           description: Text("WristNote could not open its Note store.")
         )
       }
+    }
+    .onChange(of: scenePhase) {
+      guard scenePhase == .active else { return }
+      Task { await reception?.enforceRetention() }
     }
   }
 }
