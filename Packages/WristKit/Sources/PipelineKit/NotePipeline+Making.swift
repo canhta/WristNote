@@ -1,0 +1,195 @@
+import DestinationKit
+import EngineKit
+import Foundation
+import NoteKit
+import SwiftData
+import TransferKit
+import os
+
+/// Making a Note: the Engine run on a reassembled Recording, its draft
+/// validated and stored, and the Watch told where the Note stands.
+extension NotePipeline {
+  /// Turns a queued Note's reassembled Recording into its content with the
+  /// Engine, or leaves it queued while no Engine is set up.
+  func makeNote(_ noteID: UUID) async throws {
+    guard let note = try note(noteID), note.status == .queued, let recording = note.recording
+    else { return }
+
+    guard let engine = try engine() else {
+      log.info("Note \(noteID, privacy: .public) queued until an Engine is set up")
+      report(note)
+      return
+    }
+    // Set before the first suspension, so a second call finds it taken.
+    note.status = .processing
+    note.retryAt = nil
+    try modelContext.save()
+    report(note)
+
+    let segmentFolder = FileManager.default.temporaryDirectory
+      .appending(path: "Segments", directoryHint: .isDirectory)
+      .appending(path: noteID.uuidString, directoryHint: .isDirectory)
+    defer { removeSegmentAudio(at: segmentFolder) }
+    let input: EngineInput
+    let result: EngineResult
+    let offsetMap: OffsetMap
+    let markContexts: [MarkContext]
+    let event = await calendarEvent(of: recording)
+    do {
+      let segmented = try await segment(
+        audioDirectory.appending(path: recording.audioFileName), into: segmentFolder)
+      offsetMap = segmented.offsetMap
+      markContexts = FlaggedMarks.contexts(
+        marks: recording.markMilliseconds, segments: segmented.segments,
+        mappedThrough: offsetMap)
+      log.info(
+        "Note \(noteID, privacy: .public): \(segmented.segments.count) segments, \(segmented.segments.map(\.durationMilliseconds).reduce(0, +)) ms of \(recording.durationMilliseconds) ms to the engine"
+      )
+      let wearer = profile()
+      input = EngineInput(
+        noteID: noteID,
+        segments: segmented.segments,
+        durationMilliseconds: recording.durationMilliseconds,
+        mode: recording.mode,
+        recordedAt: note.recordedAt,
+        timeZone: timeZone(),
+        wearerName: wearer.name,
+        wearerRole: wearer.role,
+        vocabulary: TranscriptionKeywords.make(
+          wearerName: wearer.name,
+          attendees: event?.context.attendees ?? [],
+          vocabulary: wearer.vocabulary,
+          learnedTerms: try learnedTerms()),
+        marks: markContexts
+      )
+      result = try await engine.makeNote(from: input)
+    } catch {
+      try engineFailed(note, error)
+      return
+    }
+
+    note.mode = recording.mode.resolved(
+      durationMilliseconds: recording.durationMilliseconds,
+      classification: result.draft.mode)
+    store(
+      result.draft, mappedThrough: offsetMap, timeZone: input.timeZone, marks: markContexts,
+      in: note)
+    note.calendarEvent = event?.context
+    note.series = try series(of: event)
+    note.failedAttempts = 0
+    note.processedAt = now()
+    note.usage = result.usage
+    note.status = .ready
+    try modelContext.save()
+    log.info(
+      "Note \(noteID, privacy: .public) ready, audio \(result.usage.audioSeconds) s"
+    )
+
+    try await deliverReadyNote(note)
+
+    do {
+      try enforceRetention()
+    } catch {
+      log.error("Audio retention failed after note \(noteID, privacy: .public)")
+    }
+  }
+
+  /// The calendar event the Recording overlapped, if the Wearer shares a
+  /// calendar. Without access to one, there is simply no event.
+  func calendarEvent(of recording: Recording) async -> CalendarEvent? {
+    guard let calendar = calendar() else { return nil }
+    let span = DateInterval(
+      start: recording.startedAt,
+      duration: Double(recording.durationMilliseconds) / 1_000)
+    return CalendarEvent.overlapping(
+      span, in: await calendar.events(from: span.start, to: span.end))
+  }
+
+  /// The Series of a recurring event, made when its first Note arrives; nil
+  /// for an event that happens once and for no event.
+  func series(of event: CalendarEvent?) throws -> Series? {
+    guard let event, let eventID = event.seriesID else { return nil }
+    if let existing = try modelContext.fetch(
+      FetchDescriptor<Series>(predicate: #Predicate { $0.eventID == eventID })
+    ).first {
+      return existing
+    }
+    let series = Series(eventID: eventID, title: event.title)
+    modelContext.insert(series)
+    return series
+  }
+
+  /// A network-like failure queues the Note for its next attempt; any other
+  /// failure, or the last attempt, fails it. The audio stays either way.
+  func engineFailed(_ note: Note, _ error: any Error) throws {
+    note.failedAttempts += 1
+    if let error = error as? EngineError, error.isRetryable,
+      let delay = backoff.delay(afterAttempt: note.failedAttempts)
+    {
+      note.status = .queued
+      note.retryAt = now().addingTimeInterval(delay)
+      log.error(
+        "Engine failed for note \(note.id, privacy: .public), attempt \(note.failedAttempts), next in \(Int(delay)) s"
+      )
+    } else {
+      note.status = .failed
+      note.retryAt = nil
+      log.error(
+        "Engine failed for note \(note.id, privacy: .public), attempt \(note.failedAttempts)")
+    }
+    try modelContext.save()
+    report(note)
+  }
+
+  /// Tells the Watch where a Note that is not ready yet stands.
+  func report(_ note: Note) {
+    watch?.report(
+      WatchNote(
+        noteID: note.id,
+        recordedAt: note.recordedAt,
+        title: note.title,
+        oneLiner: note.oneLiner,
+        mode: note.mode,
+        isPartial: note.isPartial,
+        items: [],
+        status: note.status
+      ))
+  }
+
+  /// Splits the Recording audio into Segments off the actor: decoding a long
+  /// Recording takes a while.
+  func segment(_ audio: URL, into folder: URL) async throws -> SegmentedAudio {
+    let segmenter = segmenter
+    return try await Task.detached { try segmenter.segment(audio, into: folder) }.value
+  }
+
+  /// Segment audio is working material for one Engine run; the Recording
+  /// audio it came from stays.
+  func removeSegmentAudio(at folder: URL) {
+    guard FileManager.default.fileExists(atPath: folder.path(percentEncoded: false)) else {
+      return
+    }
+    do {
+      try FileManager.default.removeItem(at: folder)
+    } catch {
+      log.error("Could not remove segment audio \(folder.lastPathComponent, privacy: .public)")
+    }
+  }
+
+  func store(
+    _ draft: NoteDraft,
+    mappedThrough offsetMap: OffsetMap,
+    timeZone: TimeZone,
+    marks: [MarkContext],
+    in note: Note
+  ) {
+    note.title = draft.title
+    note.oneLiner = draft.oneLiner
+    note.segments = draft.segments(mappedThrough: offsetMap)
+    note.items = draft.validatedItems(
+      mappedThrough: offsetMap, recordedAt: note.recordedAt, timeZone: timeZone
+    )
+    .enumerated().map { Item(position: $0.offset, content: $0.element) }
+    note.flaggedMarks = draft.validatedFlags(for: marks)
+  }
+}
