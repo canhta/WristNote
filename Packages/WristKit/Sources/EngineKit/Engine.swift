@@ -73,29 +73,3 @@ public struct NoteDraft: Hashable, Sendable {
     self.segments = segments
   }
 }
-
-/// What one Engine run consumed.
-public struct Usage: Hashable, Sendable {
-  public let audioSeconds: Double
-  /// Tokens per model ID from `ModelConfiguration`.
-  public let tokensByModel: [String: TokenUsage]
-
-  public init(audioSeconds: Double, tokensByModel: [String: TokenUsage]) {
-    self.audioSeconds = audioSeconds
-    self.tokensByModel = tokensByModel
-  }
-}
-
-/// The tokens one text model consumed. `cachedInput` is the part of `input`
-/// billed at the cached rate.
-public struct TokenUsage: Hashable, Sendable {
-  public let input: Int
-  public let cachedInput: Int
-  public let output: Int
-
-  public init(input: Int, cachedInput: Int, output: Int) {
-    self.input = input
-    self.cachedInput = cachedInput
-    self.output = output
-  }
-}

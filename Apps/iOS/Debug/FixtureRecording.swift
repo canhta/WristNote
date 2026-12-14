@@ -54,7 +54,8 @@
         inbox: ChunkInbox(directory: try PhoneStorage.chunks()),
         audioDirectory: try PhoneStorage.audio(),
         engine: { FixtureEngine() },
-        destinations: []
+        destinations: [],
+        retention: { AudioRetention.stored() }
       )
       let chunks = try writeChunks(noteID: UUID())
       for index in [2, 0, 0, 1] {

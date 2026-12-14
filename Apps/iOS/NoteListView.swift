@@ -7,6 +7,7 @@ struct NoteListView: View {
   @Query(sort: \Note.createdAt, order: .reverse) private var notes: [Note]
   @State private var player = RecordingPlayer()
   @State private var isSettingUpEngine = false
+  @State private var isShowingPrivacy = false
   @State private var path: [Note] = []
   @Environment(EngineSetupModel.self) private var engineSetup
   #if DEBUG
@@ -33,15 +34,25 @@ struct NoteListView: View {
       .sheet(isPresented: $isSettingUpEngine) {
         EngineSetupView()
       }
+      .sheet(isPresented: $isShowingPrivacy) {
+        PrivacySettingsView()
+      }
       .task {
         #if DEBUG
-          if FixtureRecording.opensFirstNote { return }
+          if FixtureRecording.opensFirstNote
+            || ProcessInfo.processInfo.arguments.contains("-openPrivacy")
+          {
+            return
+          }
         #endif
         if !engineSetup.isReady { isSettingUpEngine = true }
       }
       .toolbar {
         ToolbarItem(placement: .topBarLeading) {
           Button("OpenAI Key", systemImage: "key") { isSettingUpEngine = true }
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+          Button("Privacy", systemImage: "hand.raised") { isShowingPrivacy = true }
         }
       }
       .safeAreaInset(edge: .bottom) {
@@ -64,7 +75,10 @@ struct NoteListView: View {
     }
     #if DEBUG
       .task {
-        guard ProcessInfo.processInfo.arguments.contains(FixtureRecording.launchArgument) else {
+        let arguments = ProcessInfo.processInfo.arguments
+        if arguments.contains(ProtectionReport.launchArgument) { ProtectionReport.run() }
+        if arguments.contains("-openPrivacy") { isShowingPrivacy = true }
+        guard arguments.contains(FixtureRecording.launchArgument) else {
           return
         }
         do {
@@ -100,7 +114,7 @@ extension NoteListView {
           .foregroundStyle(.secondary)
         }
       }
-      if note.recording != nil {
+      if note.recording?.hasAudio == true {
         let isPlaying = player.playingNoteID == note.id
         Button(
           isPlaying ? "Stop" : "Play Recording",

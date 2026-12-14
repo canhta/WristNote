@@ -1,0 +1,73 @@
+import EngineKit
+import NoteKit
+import SwiftData
+import SwiftUI
+
+/// How long audio is kept, and what the OpenAI key has spent this month.
+struct PrivacySettingsView: View {
+  @Environment(PrivacySettings.self) private var settings
+  @Environment(\.dismiss) private var dismiss
+  @Query(filter: #Predicate<Note> { $0.processedAt != nil }) private var processed: [Note]
+
+  var body: some View {
+    @Bindable var settings = settings
+    NavigationStack {
+      Form {
+        Section {
+          Picker("Keep Audio", selection: $settings.retention) {
+            ForEach(AudioRetention.allCases, id: \.self) { Text($0.title) }
+          }
+          .pickerStyle(.inline)
+          .labelsHidden()
+        } header: {
+          Text("Audio")
+        } footer: {
+          Text(
+            "Notes and transcripts stay. Audio is deleted from this iPhone when the time is up. A Recording that couldn't be turned into a Note is always kept."
+          )
+        }
+        usageSection
+      }
+      .navigationTitle("Privacy")
+      .navigationBarTitleDisplayMode(.inline)
+      .toolbar {
+        ToolbarItem(placement: .cancellationAction) {
+          Button("Close") { dismiss() }
+        }
+      }
+    }
+  }
+
+  private var usageSection: some View {
+    let usage = UsageMeter.usage(of: processed, inMonthOf: .now)
+    return Section {
+      LabeledContent(
+        "Audio", value: usage.audioMinutes.formatted(.number.precision(.fractionLength(1))) + " min"
+      )
+      ForEach(usage.tokensByModel.sorted { $0.key < $1.key }, id: \.key) { model, tokens in
+        LabeledContent(model) {
+          Text("\(tokens.input) in · \(tokens.output) out")
+        }
+      }
+      if let cost = EngineKit.ModelConfiguration.current.cost(of: usage) {
+        LabeledContent(
+          "Estimated cost",
+          value: cost.formatted(.currency(code: "USD").precision(.fractionLength(2...4))))
+      }
+    } header: {
+      Text("OpenAI This Month")
+    } footer: {
+      Text("Counted from your Notes on this iPhone. Your OpenAI account has the exact bill.")
+    }
+  }
+}
+
+extension AudioRetention {
+  var title: String {
+    switch self {
+    case .deleteAfterProcessing: "Delete After Processing"
+    case .sevenDays: "7 Days"
+    case .keep: "Keep"
+    }
+  }
+}

@@ -4,6 +4,7 @@ import EngineKit
 import Foundation
 import NoteKit
 import SwiftData
+import Synchronization
 import TransferKit
 
 /// An Engine that returns a scripted result, or fails, and remembers what it was given.
@@ -149,5 +150,19 @@ enum Fixture {
       items: items,
       segments: segments
     )
+  }
+}
+
+/// A value the test changes while a pipeline reads it, such as the wall clock.
+final class Changeable<Value: Sendable>: Sendable {
+  private let value: Mutex<Value>
+
+  init(_ value: Value) {
+    self.value = Mutex(value)
+  }
+
+  var current: Value {
+    get { value.withLock { $0 } }
+    set { value.withLock { $0 = newValue } }
   }
 }

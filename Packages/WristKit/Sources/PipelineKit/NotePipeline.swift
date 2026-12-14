@@ -21,6 +21,8 @@ public actor NotePipeline: ModelActor {
   private let audioDirectory: URL
   private let engine: @Sendable () throws -> (any Engine)?
   private let destinations: [any Destination]
+  private let retention: @Sendable () -> AudioRetention
+  private let now: @Sendable () -> Date
   private let log = Logger(subsystem: "com.canhta.wristnote", category: "pipeline")
 
   public init(
@@ -28,7 +30,9 @@ public actor NotePipeline: ModelActor {
     inbox: ChunkInbox,
     audioDirectory: URL,
     engine: @escaping @Sendable () throws -> (any Engine)?,
-    destinations: [any Destination]
+    destinations: [any Destination],
+    retention: @escaping @Sendable () -> AudioRetention = { .default },
+    now: @escaping @Sendable () -> Date = { .now }
   ) {
     self.modelContainer = modelContainer
     self.modelExecutor = DefaultSerialModelExecutor(modelContext: ModelContext(modelContainer))
@@ -36,6 +40,8 @@ public actor NotePipeline: ModelActor {
     self.audioDirectory = audioDirectory
     self.engine = engine
     self.destinations = destinations
+    self.retention = retention
+    self.now = now
   }
 
   /// Takes one Chunk as delivered by the transport, in any order and any
@@ -96,12 +102,10 @@ public actor NotePipeline: ModelActor {
     let audioFileName = "\(noteID.uuidString).m4a"
     let recording: ReassembledRecording
     do {
-      try FileManager.default.createDirectory(
-        at: audioDirectory, withIntermediateDirectories: true)
-      recording = try inbox.reassemble(
-        noteID: noteID,
-        to: audioDirectory.appending(path: audioFileName)
-      )
+      try StoragePolicy.createProtectedDirectory(at: audioDirectory)
+      let audio = audioDirectory.appending(path: audioFileName)
+      recording = try inbox.reassemble(noteID: noteID, to: audio)
+      try StoragePolicy.protect(audio)
     } catch {
       // The received Chunks stay in the inbox, so the Recording is not lost.
       note.status = .failed
@@ -159,6 +163,8 @@ public actor NotePipeline: ModelActor {
     }
 
     store(result.draft, in: note)
+    note.processedAt = now()
+    note.usage = result.usage
     note.status = .ready
     try modelContext.save()
     log.info(
@@ -182,18 +188,53 @@ public actor NotePipeline: ModelActor {
     }
     note.deliveries = records
     try modelContext.save()
+
+    do {
+      try enforceRetention()
+    } catch {
+      log.error("Audio retention failed after note \(noteID, privacy: .public)")
+    }
+  }
+
+  /// Deletes the audio and received Chunks of every ready Note whose
+  /// retention period is over. A Note that is queued, processing or failed
+  /// keeps its audio, whatever the choice: it may still be needed.
+  public func enforceRetention() throws {
+    let policy = retention()
+    let now = now()
+    let ready = NoteStatus.ready.rawValue
+    let notes = try modelContext.fetch(
+      FetchDescriptor<Note>(predicate: #Predicate { $0.statusName == ready }))
+    for note in notes {
+      guard let processedAt = note.processedAt,
+        policy.isExpired(processedAt: processedAt, now: now)
+      else { continue }
+      do {
+        try removeAudio(of: note)
+        try inbox.remove(noteID: note.id)
+      } catch {
+        // The audio stays, and the next sweep tries again.
+        log.error("Audio of note \(note.id, privacy: .public) was not deleted")
+      }
+    }
+    try modelContext.save()
+  }
+
+  private func removeAudio(of note: Note) throws {
+    guard let recording = note.recording, recording.hasAudio else { return }
+    let audio = audioDirectory.appending(path: recording.audioFileName)
+    if FileManager.default.fileExists(atPath: audio.path(percentEncoded: false)) {
+      try FileManager.default.removeItem(at: audio)
+    }
+    recording.audioFileName = ""
+    log.info("Deleted audio of note \(note.id, privacy: .public)")
   }
 
   /// Deletes a Note the Wearer discarded, with its Recording audio and its
   /// received Chunks, so a relaunch does not bring it back.
   public func delete(noteID: UUID) throws {
     if let note = try note(noteID) {
-      if let fileName = note.recording?.audioFileName {
-        let audio = audioDirectory.appending(path: fileName)
-        if FileManager.default.fileExists(atPath: audio.path(percentEncoded: false)) {
-          try FileManager.default.removeItem(at: audio)
-        }
-      }
+      try removeAudio(of: note)
       modelContext.delete(note)
       try modelContext.save()
     }

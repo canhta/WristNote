@@ -16,6 +16,11 @@ public final class Note {
   public var oneLiner = ""
   public var segments: [Segment] = []
   public var deliveries: [DeliveryRecord] = []
+  /// When the Engine finished this Note; nil until then. The audio retention
+  /// period and the usage month both count from here.
+  public var processedAt: Date?
+  /// What the Engine consumed to make this Note.
+  public var usage = Usage.none
 
   @Relationship(deleteRule: .cascade, inverse: \Recording.note)
   public var recording: Recording?
@@ -52,6 +57,9 @@ public final class Recording {
   /// The reassembled audio, relative to the app's audio directory.
   public var audioFileName = ""
   public var note: Note?
+
+  /// False once audio retention has deleted the audio.
+  public var hasAudio: Bool { !audioFileName.isEmpty }
 
   public init(mode: Mode, durationMilliseconds: Int, audioFileName: String) {
     self.modeName = mode.rawValue

@@ -1,6 +1,7 @@
 import DestinationKit
 import EngineKit
 import Foundation
+import NoteKit
 import PipelineKit
 import SwiftData
 import TransferKit
@@ -10,7 +11,7 @@ import os
 /// deletions too. Kept alive by the app, because WCSession holds its delegate
 /// weakly.
 final class ChunkReception: Sendable {
-  private let pipeline: NotePipeline
+  fileprivate let pipeline: NotePipeline
   private let link: PhoneChunkLink
   private static let logger = Logger(subsystem: "com.canhta.wristnote", category: "ChunkReception")
 
@@ -21,7 +22,8 @@ final class ChunkReception: Sendable {
       inbox: inbox,
       audioDirectory: try PhoneStorage.audio(),
       engine: { try setup.engine() },
-      destinations: [WatchDestination()]
+      destinations: [WatchDestination()],
+      retention: { AudioRetention.stored() }
     )
     self.pipeline = pipeline
     link = PhoneChunkLink(
@@ -56,6 +58,7 @@ final class ChunkReception: Sendable {
       do {
         try await pipeline.resumeStoredRecordings()
         try await pipeline.processQueuedNotes()
+        try await pipeline.enforceRetention()
       } catch {
         Self.logger.error("Resuming stored Recordings failed: \(error)")
       }
@@ -68,6 +71,18 @@ final class ChunkReception: Sendable {
       try await pipeline.processQueuedNotes()
     } catch {
       Self.logger.error("Processing queued Notes failed: \(error)")
+    }
+  }
+}
+
+extension ChunkReception {
+  /// Deletes audio whose retention period is over, such as after the Wearer
+  /// shortens it or a day passes while the app stays open.
+  func enforceRetention() async {
+    do {
+      try await pipeline.enforceRetention()
+    } catch {
+      Self.logger.error("Enforcing audio retention failed: \(error)")
     }
   }
 }
