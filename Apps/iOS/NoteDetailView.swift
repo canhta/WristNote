@@ -327,7 +327,6 @@ extension DeliveryRecord {
   var destinationName: String {
     switch destination {
     case .reminders: "Reminders"
-    case .watch: "Apple Watch"
     default: destination.rawValue
     }
   }

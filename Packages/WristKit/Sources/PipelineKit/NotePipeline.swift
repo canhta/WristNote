@@ -11,8 +11,8 @@ import os
 /// It stores each Chunk, keeps the Note's status current, and once the
 /// Recording is complete (or `finish` is called) reassembles the audio,
 /// splits it into Segments, calls the Engine, validates the draft (mapping its
-/// times back to the Recording), stores the Note and delivers it to each
-/// Destination. While no Engine is set up, a reassembled Recording waits as a
+/// times back to the Recording), stores the Note, sends it to the Watch and
+/// delivers it to each Destination. While no Engine is set up, a reassembled Recording waits as a
 /// queued Note until `processQueuedNotes()`. When the Engine fails for lack of
 /// a network, the Note stays queued and is tried again on a `BackoffSchedule`;
 /// when it fails for good, the Note is failed until the Wearer calls `retry`.
@@ -28,7 +28,7 @@ public actor NotePipeline: ModelActor {
   private let retention: @Sendable () -> AudioRetention
   private let profile: @Sendable () -> Profile
   private let rules: @Sendable () -> [Rule]
-  private let progress: @Sendable (WatchNote) -> Void
+  private let watch: (any WatchDelivery)?
   private let now: @Sendable () -> Date
   private let timeZone: @Sendable () -> TimeZone
   private let calendar: @Sendable () -> (any CalendarSource)?
@@ -50,7 +50,7 @@ public actor NotePipeline: ModelActor {
     timeZone: @escaping @Sendable () -> TimeZone = { .current },
     calendar: @escaping @Sendable () -> (any CalendarSource)? = { nil },
     audioRemoved: @escaping @Sendable (UUID) -> Void = { _ in },
-    progress: @escaping @Sendable (WatchNote) -> Void = { _ in }
+    watch: (any WatchDelivery)? = nil
   ) {
     self.modelContainer = modelContainer
     self.modelExecutor = DefaultSerialModelExecutor(modelContext: ModelContext(modelContainer))
@@ -66,7 +66,7 @@ public actor NotePipeline: ModelActor {
     self.timeZone = timeZone
     self.calendar = calendar
     self.audioRemoved = audioRemoved
-    self.progress = progress
+    self.watch = watch
   }
 
   /// Takes one Chunk as delivered by the transport, in any order and any
@@ -273,6 +273,7 @@ public actor NotePipeline: ModelActor {
       "Note \(noteID, privacy: .public) ready, audio \(result.usage.audioSeconds) s"
     )
 
+    await watch?.send(Delivery(note, audioDirectory: audioDirectory))
     var records: [DeliveryRecord] = []
     for destination in destinations where await destination.isEnabled() {
       if let record = await deliver(
@@ -359,10 +360,9 @@ public actor NotePipeline: ModelActor {
     report(note)
   }
 
-  /// Tells the Watch where a Note is; a ready Note reaches it through the
-  /// Destinations instead.
+  /// Tells the Watch where a Note that is not ready yet stands.
   private func report(_ note: Note) {
-    progress(
+    watch?.report(
       WatchNote(
         noteID: note.id,
         recordedAt: note.createdAt,

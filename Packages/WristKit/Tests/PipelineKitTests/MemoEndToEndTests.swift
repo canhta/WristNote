@@ -24,14 +24,16 @@ import WristKitTestSupport
 
   func pipeline(
     setup: OpenAISetup,
-    destinations: [any Destination] = []
+    destinations: [any Destination] = [],
+    watch: FakeWatch? = nil
   ) -> NotePipeline {
     NotePipeline(
       modelContainer: container,
       inbox: ChunkInbox(directory: directory.appending(path: "chunks")),
       audioDirectory: directory.appending(path: "audio"),
       engine: { try setup.engine() },
-      destinations: destinations
+      destinations: destinations,
+      watch: watch
     )
   }
 
@@ -146,20 +148,21 @@ import WristKitTestSupport
     #expect(keyStore.allValues.isEmpty)
   }
 
-  @Test @MainActor func theReadyNoteReachesTheWatchDestinationWithoutTheKey() async throws {
+  @Test @MainActor func theReadyNoteReachesTheWatchWithoutTheKey() async throws {
     let chunks = try Fixture.chunks(count: 1, mode: .memo)
     let noteID = chunks[0].metadata.noteID
     let keyStore = InMemoryKeyStore()
     let setup = OpenAISetup(keyStore: keyStore, transport: StubTransport(Self.replies))
     try setup.accept(OpenAIDisclosure.current, key: Self.key)
-    let watch = RecordingDestination()
-    let pipeline = pipeline(setup: setup, destinations: [watch])
+    let watch = FakeWatch()
+    let pipeline = pipeline(setup: setup, watch: watch)
 
     try await pipeline.receive(chunks[0])
 
     let note = try #require(try storedNote(noteID))
-    let delivery = try #require(await watch.deliveries.first)
+    let delivery = try #require(watch.notes.first)
     #expect(delivery.noteID == noteID)
+    #expect(note.deliveries.isEmpty, "the Watch is not a Destination: no delivery record")
     #expect(delivery.recordedAt == note.createdAt)
     #expect(delivery.title == "Deck for Lan")
     #expect(

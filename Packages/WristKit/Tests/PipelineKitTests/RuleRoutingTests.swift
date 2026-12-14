@@ -146,21 +146,21 @@ import WristKitTestSupport
   }
 
   @Test @MainActor func aDestinationAlreadyDeliveredToIsNotDeliveredToAgain() async throws {
-    let watch = ScriptedDestination("watch")
+    let files = ScriptedDestination("files")
     let notion = ScriptedDestination("notion", isEnabled: false)
     rules.current = [
-      Rule(when: .mode(.memo), sendTo: DestinationID("watch")),
+      Rule(when: .mode(.memo), sendTo: DestinationID("files")),
       Rule(when: .word("deck"), sendTo: DestinationID("notion")),
       Rule(when: .mode(.memo), sendTo: DestinationID("notion")),
     ]
 
-    let noteID = try await record(through: pipeline([watch, notion]))
+    let noteID = try await record(through: pipeline([files, notion]))
 
-    #expect(watch.deliveries.count == 1)
+    #expect(files.deliveries.count == 1)
     #expect(notion.deliveries.count == 1)
     #expect(
       try storedNote(noteID)?.deliveries == [
-        DeliveryRecord(destination: DestinationID("watch"), succeeded: true),
+        DeliveryRecord(destination: DestinationID("files"), succeeded: true),
         DeliveryRecord(destination: DestinationID("notion"), succeeded: true),
       ])
   }
@@ -192,28 +192,28 @@ import WristKitTestSupport
   }
 
   @Test @MainActor func aRuleForADestinationThatIsGoneDeliversNothing() async throws {
-    let watch = ScriptedDestination("watch")
+    let files = ScriptedDestination("files")
     rules.current = [Rule(when: .mode(.memo), sendTo: DestinationID("obsidian"))]
 
-    let noteID = try await record(through: pipeline([watch]))
+    let noteID = try await record(through: pipeline([files]))
 
     #expect(try storedNote(noteID)?.status == .ready)
     #expect(
       try storedNote(noteID)?.deliveries == [
-        DeliveryRecord(destination: DestinationID("watch"), succeeded: true)
+        DeliveryRecord(destination: DestinationID("files"), succeeded: true)
       ])
   }
 
   @Test @MainActor func withNoRulesOnlyDestinationsThatAreOnReceiveTheNote() async throws {
     let notion = ScriptedDestination("notion", isEnabled: false)
-    let watch = ScriptedDestination("watch")
+    let files = ScriptedDestination("files")
 
-    let noteID = try await record(through: pipeline([notion, watch]))
+    let noteID = try await record(through: pipeline([notion, files]))
 
     #expect(notion.deliveries.isEmpty)
     #expect(
       try storedNote(noteID)?.deliveries == [
-        DeliveryRecord(destination: DestinationID("watch"), succeeded: true)
+        DeliveryRecord(destination: DestinationID("files"), succeeded: true)
       ])
   }
 }

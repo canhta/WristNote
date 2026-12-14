@@ -30,13 +30,13 @@ final class ChunkReception: Sendable {
       inbox: inbox,
       audioDirectory: try PhoneStorage.audio(),
       engine: { try setup.engine() },
-      destinations: [WatchDestination(), reminders],
+      destinations: [reminders],
       retention: { AudioRetention.stored() },
       profile: { Profile.stored() },
       rules: { Rule.stored() },
       calendar: { calendar.activeSource },
       audioRemoved: { PhoneChunkLink.sendEvidenceExpiry(noteID: $0) },
-      progress: { WatchDestination.send($0) }
+      watch: SessionWatchDelivery()
     )
     self.pipeline = pipeline
     let answerer = QuestionAnswerer(

@@ -31,14 +31,6 @@ actor FlakyEngine: Engine {
   }
 }
 
-/// What the pipeline told the Watch, in order.
-final class ReportedStatuses: Sendable {
-  private let summaries = Mutex<[WatchNote]>([])
-
-  func add(_ summary: WatchNote) { summaries.withLock { $0.append(summary) } }
-  var statuses: [NoteStatus] { summaries.withLock { $0.map(\.status) } }
-}
-
 @Suite struct BackoffScheduleTests {
   @Test func theWaitDoublesFromAMinuteToAnHourAndThenTheNoteFails() {
     let schedule = BackoffSchedule.standard
@@ -54,7 +46,7 @@ final class ReportedStatuses: Sendable {
 
   let directory: URL
   let clock = Changeable(OfflineRetryTests.start)
-  let reported = ReportedStatuses()
+  let reported = FakeWatch()
 
   init() throws {
     directory = try Fixture.directory()
@@ -75,7 +67,6 @@ final class ReportedStatuses: Sendable {
     backoff: BackoffSchedule = .standard
   ) -> NotePipeline {
     let clock = clock
-    let reported = reported
     return NotePipeline(
       modelContainer: container,
       inbox: ChunkInbox(directory: directory.appending(path: "chunks")),
@@ -84,7 +75,7 @@ final class ReportedStatuses: Sendable {
       destinations: destinations,
       backoff: backoff,
       now: { clock.current },
-      progress: { reported.add($0) }
+      watch: reported
     )
   }
 

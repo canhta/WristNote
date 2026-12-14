@@ -7,6 +7,8 @@ import SwiftData
 import Synchronization
 import TransferKit
 
+@testable import PipelineKit
+
 /// An Engine that returns a scripted result, or fails, and remembers what it was given.
 actor ScriptedEngine: Engine {
   enum Script {
@@ -69,6 +71,19 @@ actor RecordingDestination: Destination {
     deliveries.append(delivery)
     return .delivered
   }
+}
+
+/// Stands in for the Watch: remembers every ready Note sent to it and every
+/// status reported.
+final class FakeWatch: WatchDelivery {
+  private let state = Mutex<(notes: [Delivery], statuses: [WatchNote])>(([], []))
+
+  var notes: [Delivery] { state.withLock { $0.notes } }
+  var statuses: [NoteStatus] { state.withLock { $0.statuses.map(\.status) } }
+  var reports: [WatchNote] { state.withLock { $0.statuses } }
+
+  func send(_ note: Delivery) async { state.withLock { $0.notes.append(note) } }
+  func report(_ status: WatchNote) { state.withLock { $0.statuses.append(status) } }
 }
 
 enum Fixture {

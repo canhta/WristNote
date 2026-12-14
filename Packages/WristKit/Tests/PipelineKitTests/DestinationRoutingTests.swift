@@ -137,8 +137,8 @@ import TransferKit
 
   @Test @MainActor func aFailedDeliveryIsTriedAgainAndItsRecordReplaced() async throws {
     let reminders = ScriptedDestination("reminders", itemKinds: [.commitment], status: .failed)
-    let watch = ScriptedDestination("watch")
-    let pipeline = pipeline([reminders, watch])
+    let files = ScriptedDestination("files")
+    let pipeline = pipeline([reminders, files])
     let noteID = try await readyNote(through: pipeline)
     reminders.succeed(true)
 
@@ -147,7 +147,7 @@ import TransferKit
     #expect(reminders.deliveries.count == 2)
     #expect(
       try storedNote(noteID)?.deliveries == [
-        DeliveryRecord(destination: DestinationID("watch"), succeeded: true),
+        DeliveryRecord(destination: DestinationID("files"), succeeded: true),
         DeliveryRecord(destination: DestinationID("reminders"), succeeded: true),
       ])
   }

@@ -13,6 +13,5 @@ public struct DestinationID: RawRepresentable, Hashable, Codable, Sendable {
 }
 
 extension DestinationID {
-  public static let watch = DestinationID("watch")
   public static let reminders = DestinationID("reminders")
 }
