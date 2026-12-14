@@ -1,10 +1,50 @@
+import NoteKit
 import SwiftUI
 
 @main
 struct WristNoteWatchApp: App {
+  @State private var notes: WatchNotes
+  @State private var recording: RecordingModel
+  @State private var path: [NoteSummary] = []
+
+  init() {
+    let notes = WatchNotes()
+    let recording = RecordingModel { summary in
+      Task { @MainActor in notes.received(summary) }
+    }
+    notes.requestDeletion = { [weak recording] noteID in
+      recording?.requestDeletion(noteID: noteID)
+    }
+    _notes = State(initialValue: notes)
+    _recording = State(initialValue: recording)
+    #if DEBUG
+      FixtureNotes.seedIfAsked(into: notes)
+    #endif
+  }
+
   var body: some Scene {
     WindowGroup {
-      RecordView()
+      NavigationStack(path: $path) {
+        ScrollView {
+          VStack(spacing: 12) {
+            RecordView()
+            RecentNotesView()
+          }
+        }
+        #if DEBUG
+          .defaultScrollAnchor(FixtureNotes.scrollsToRecent ? .bottom : .top)
+        #endif
+        .navigationDestination(for: NoteSummary.self) { note in
+          NoteDetailView(note: note)
+        }
+      }
+      .environment(notes)
+      .environment(recording)
+      #if DEBUG
+        .task {
+          if FixtureNotes.opensFirstNote, let note = notes.recent.first { path = [note] }
+        }
+      #endif
     }
   }
 }

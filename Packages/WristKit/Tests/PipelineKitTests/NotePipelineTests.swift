@@ -26,7 +26,7 @@ import TransferKit
       modelContainer: container,
       inbox: ChunkInbox(directory: inbox.appending(path: "chunks")),
       audioDirectory: inbox.appending(path: "audio"),
-      engine: engine,
+      engine: { engine },
       destinations: destinations
     )
   }

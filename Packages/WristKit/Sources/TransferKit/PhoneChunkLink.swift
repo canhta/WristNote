@@ -1,22 +1,32 @@
 #if os(iOS)
   import Foundation
+  import NoteKit
   import WatchConnectivity
   import os
 
   /// Receives the Watch's Chunks over WCSession file transfer. Each file is
   /// stored in the inbox before the delegate call returns (the system deletes
   /// it afterwards), receipted to the Watch by `transferUserInfo`, then handed
-  /// on.
+  /// on. Takes the Watch's requests to delete a Note from the same user-info
+  /// queue.
   public final class PhoneChunkLink: NSObject, WCSessionDelegate, Sendable {
     private let receiver: ChunkReceiver
     private let received: @Sendable (Chunk) -> Void
+    private let deletionRequested: @Sendable (UUID) -> Void
     private let logger = Logger(subsystem: "com.canhta.wristnote", category: "PhoneChunkLink")
 
     /// - Parameter received: Called with each newly stored Chunk; duplicates
     ///   are dropped.
-    public init(inbox: ChunkInbox, received: @escaping @Sendable (Chunk) -> Void) {
+    /// - Parameter deletionRequested: Called with each Note the Wearer deleted
+    ///   on the Watch.
+    public init(
+      inbox: ChunkInbox,
+      received: @escaping @Sendable (Chunk) -> Void,
+      deletionRequested: @escaping @Sendable (UUID) -> Void
+    ) {
       receiver = ChunkReceiver(inbox: inbox, receipts: SessionReceiptChannel())
       self.received = received
+      self.deletionRequested = deletionRequested
       super.init()
     }
 
@@ -35,6 +45,13 @@
         received(chunk)
       } catch {
         logger.error("A received file was not stored: \(error)")
+      }
+    }
+
+    public func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any] = [:]) {
+      if let noteID = NoteSummary.deletion(in: userInfo) {
+        logger.info("Watch deleted note \(noteID, privacy: .public)")
+        deletionRequested(noteID)
       }
     }
 

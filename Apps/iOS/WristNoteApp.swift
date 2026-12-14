@@ -1,3 +1,4 @@
+import EngineKit
 import NoteKit
 import SwiftData
 import SwiftUI
@@ -7,23 +8,32 @@ import os
 struct WristNoteApp: App {
   private let store: Result<ModelContainer, any Error>
   private let reception: ChunkReception?
+  @State private var engineSetup: EngineSetupModel
 
   init() {
     // CloudKit sync stays off until just before App Store launch (ADR-0005).
-    store = Result {
+    let store = Result {
       try ModelContainer(
         for: NoteStore.schema,
         configurations: ModelConfiguration(cloudKitDatabase: .none)
       )
     }
+    self.store = store
+    let setup = OpenAISetup(keyStore: KeychainKeyStore())
+    let reception: ChunkReception?
     do {
-      reception = try ChunkReception(modelContainer: store.get())
+      reception = try ChunkReception(modelContainer: store.get(), setup: setup)
       reception?.start()
     } catch {
       reception = nil
       Logger(subsystem: "com.canhta.wristnote", category: "app").error(
         "Chunks from the Watch can't be received: \(error)")
     }
+    self.reception = reception
+    _engineSetup = State(
+      initialValue: EngineSetupModel(setup: setup) {
+        await reception?.engineBecameReady()
+      })
   }
 
   var body: some Scene {
@@ -32,6 +42,7 @@ struct WristNoteApp: App {
       case .success(let modelContainer):
         NoteListView()
           .modelContainer(modelContainer)
+          .environment(engineSetup)
       case .failure:
         ContentUnavailableView(
           "Notes Unavailable",

@@ -11,23 +11,23 @@ import os
 /// It stores each Chunk, keeps the Note's status current, and once the
 /// Recording is complete (or `finish` is called) reassembles the audio, calls
 /// the Engine, validates the draft, stores the Note and delivers it to each
-/// Destination.
+/// Destination. While no Engine is set up, a reassembled Recording waits as a
+/// queued Note until `processQueuedNotes()`.
 public actor NotePipeline: ModelActor {
   public nonisolated let modelContainer: ModelContainer
   public nonisolated let modelExecutor: any ModelExecutor
 
   private let inbox: ChunkInbox
   private let audioDirectory: URL
-  private let engine: any Engine
+  private let engine: @Sendable () throws -> (any Engine)?
   private let destinations: [any Destination]
-  private var inFlight: Set<UUID> = []
   private let log = Logger(subsystem: "com.canhta.wristnote", category: "pipeline")
 
   public init(
     modelContainer: ModelContainer,
     inbox: ChunkInbox,
     audioDirectory: URL,
-    engine: any Engine,
+    engine: @escaping @Sendable () throws -> (any Engine)?,
     destinations: [any Destination]
   ) {
     self.modelContainer = modelContainer
@@ -71,10 +71,24 @@ public actor NotePipeline: ModelActor {
     try await process(noteID)
   }
 
+  /// Runs the Engine on every queued Note, such as Recordings that arrived
+  /// before the Wearer set up an Engine.
+  public func processQueuedNotes() async throws {
+    let queued = NoteStatus.queued.rawValue
+    let notes = try modelContext.fetch(
+      FetchDescriptor<Note>(
+        predicate: #Predicate { $0.statusName == queued },
+        sortBy: [SortDescriptor(\.createdAt)]
+      ))
+    for note in notes {
+      try await makeNote(note.id)
+    }
+  }
+
+  /// Reassembles a syncing Recording into a queued Note, then makes the Note.
+  /// Reassembly does not suspend, so no other call sees the Note half-done.
   private func process(_ noteID: UUID) async throws {
-    guard !inFlight.contains(noteID), let note = try note(noteID) else { return }
-    inFlight.insert(noteID)
-    defer { inFlight.remove(noteID) }
+    guard let note = try note(noteID), note.status == .syncing else { return }
 
     note.status = .queued
     try modelContext.save()
@@ -102,18 +116,33 @@ public actor NotePipeline: ModelActor {
       durationMilliseconds: recording.durationMilliseconds,
       audioFileName: audioFileName
     )
-    note.status = .processing
     try modelContext.save()
     log.info(
-      "Processing note \(noteID, privacy: .public), \(recording.durationMilliseconds) ms, partial \(recording.isPartial)"
+      "Reassembled note \(noteID, privacy: .public), \(recording.durationMilliseconds) ms, partial \(recording.isPartial)"
     )
+    try await makeNote(noteID)
+  }
+
+  /// Turns a queued Note's reassembled Recording into its content with the
+  /// Engine, or leaves it queued while no Engine is set up.
+  private func makeNote(_ noteID: UUID) async throws {
+    guard let note = try note(noteID), note.status == .queued, let recording = note.recording
+    else { return }
+
+    guard let engine = try engine() else {
+      log.info("Note \(noteID, privacy: .public) queued until an Engine is set up")
+      return
+    }
+    // Set before the first suspension, so a second call finds it taken.
+    note.status = .processing
+    try modelContext.save()
 
     let result: EngineResult
     do {
       result = try await engine.makeNote(
         from: EngineInput(
           noteID: noteID,
-          audio: recording.audio,
+          audio: audioDirectory.appending(path: recording.audioFileName),
           durationMilliseconds: recording.durationMilliseconds,
           mode: recording.mode,
           recordedAt: note.createdAt,
@@ -138,6 +167,7 @@ public actor NotePipeline: ModelActor {
 
     let delivery = Delivery(
       noteID: noteID,
+      recordedAt: note.createdAt,
       title: note.title,
       oneLiner: note.oneLiner,
       mode: note.mode,
@@ -152,6 +182,23 @@ public actor NotePipeline: ModelActor {
     }
     note.deliveries = records
     try modelContext.save()
+  }
+
+  /// Deletes a Note the Wearer discarded, with its Recording audio and its
+  /// received Chunks, so a relaunch does not bring it back.
+  public func delete(noteID: UUID) throws {
+    if let note = try note(noteID) {
+      if let fileName = note.recording?.audioFileName {
+        let audio = audioDirectory.appending(path: fileName)
+        if FileManager.default.fileExists(atPath: audio.path(percentEncoded: false)) {
+          try FileManager.default.removeItem(at: audio)
+        }
+      }
+      modelContext.delete(note)
+      try modelContext.save()
+    }
+    try inbox.remove(noteID: noteID)
+    log.info("Deleted note \(noteID, privacy: .public)")
   }
 
   private func store(_ draft: NoteDraft, in note: Note) {

@@ -1,0 +1,158 @@
+import NoteKit
+import SwiftUI
+
+/// The three most recent Notes, under the Record button.
+struct RecentNotesView: View {
+  @Environment(WatchNotes.self) private var notes
+
+  var body: some View {
+    if !notes.recent.isEmpty {
+      VStack(alignment: .leading, spacing: 6) {
+        Text("Recent")
+          .font(.footnote)
+          .foregroundStyle(.secondary)
+        ForEach(notes.recent) { note in
+          NavigationLink(value: note) {
+            VStack(alignment: .leading, spacing: 2) {
+              Text(note.title.isEmpty ? "Untitled Note" : note.title)
+                .font(.headline)
+                .lineLimit(2)
+                .multilineTextAlignment(.leading)
+              Text(note.recordedAt, format: .relative(presentation: .named))
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+          }
+        }
+      }
+    }
+    if let problem = notes.problem {
+      Text(problem)
+        .font(.footnote)
+        .foregroundStyle(.secondary)
+    }
+  }
+}
+
+/// One Note as vertical pages: Commitments, Asks, Follow-ups, decisions and
+/// key points, the summary, then actions. Pages with nothing on them are left
+/// out.
+struct NoteDetailView: View {
+  let note: NoteSummary
+
+  private struct Page: Identifiable {
+    let id: String
+    let heading: String
+    let items: [ItemContent]
+  }
+
+  private var pages: [Page] {
+    let groups: [(String, [ItemKind])] = [
+      ("Commitments", [.commitment]),
+      ("Asks", [.ask]),
+      ("Follow-ups", [.followUp]),
+      ("Decisions & Key Points", [.decision, .keyPoint]),
+    ]
+    return groups.compactMap { heading, kinds in
+      let items = note.items.filter { kinds.contains($0.kind) }
+      return items.isEmpty ? nil : Page(id: heading, heading: heading, items: items)
+    }
+  }
+
+  var body: some View {
+    TabView {
+      ForEach(pages) { page in
+        ScrollView {
+          VStack(alignment: .leading, spacing: 8) {
+            Text(page.heading)
+              .font(.headline)
+              .foregroundStyle(.tint)
+            ForEach(Array(page.items.enumerated()), id: \.offset) { _, item in
+              WristItemView(item: item)
+            }
+          }
+          .frame(maxWidth: .infinity, alignment: .leading)
+        }
+      }
+      SummaryPage(note: note)
+      ActionsPage(note: note)
+    }
+    .tabViewStyle(.verticalPage)
+    .navigationTitle(note.title.isEmpty ? "Note" : note.title)
+  }
+}
+
+/// An Item's wrist text; a tap shows its full sentence.
+private struct WristItemView: View {
+  let item: ItemContent
+  @State private var isExpanded = false
+
+  var body: some View {
+    Button {
+      isExpanded.toggle()
+    } label: {
+      VStack(alignment: .leading, spacing: 2) {
+        Text(isExpanded || item.wristText.isEmpty ? item.text : item.wristText)
+          .multilineTextAlignment(.leading)
+          .fixedSize(horizontal: false, vertical: true)
+        if isExpanded, let due = item.due {
+          Text(due, format: .dateTime.weekday().day().month())
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+        }
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
+    }
+    .accessibilityHint(isExpanded ? "Shows the short text" : "Shows the full sentence")
+  }
+}
+
+private struct SummaryPage: View {
+  let note: NoteSummary
+
+  var body: some View {
+    ScrollView {
+      VStack(alignment: .leading, spacing: 6) {
+        Text("Summary")
+          .font(.headline)
+          .foregroundStyle(.tint)
+        Text(note.title.isEmpty ? "Untitled Note" : note.title)
+          .font(.headline)
+        if !note.oneLiner.isEmpty {
+          Text(note.oneLiner)
+        }
+        Text(note.recordedAt, format: .dateTime.weekday().hour().minute())
+          .font(.footnote)
+          .foregroundStyle(.secondary)
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
+    }
+  }
+}
+
+private struct ActionsPage: View {
+  let note: NoteSummary
+  @Environment(WatchNotes.self) private var notes
+  @Environment(\.dismiss) private var dismiss
+  @State private var isConfirming = false
+
+  var body: some View {
+    VStack(spacing: 8) {
+      Text("Actions")
+        .font(.headline)
+        .foregroundStyle(.tint)
+      Button("Delete Note", systemImage: "trash", role: .destructive) {
+        isConfirming = true
+      }
+    }
+    .confirmationDialog("Delete this Note?", isPresented: $isConfirming) {
+      Button("Delete", role: .destructive) {
+        notes.delete(note.noteID)
+        dismiss()
+      }
+    } message: {
+      Text("It is also deleted on your iPhone, with its Recording.")
+    }
+  }
+}

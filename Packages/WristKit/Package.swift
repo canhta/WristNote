@@ -21,13 +21,14 @@ let package = Package(
     .target(name: "CaptureKit", dependencies: ["NoteKit", "TransferKit"]),
     .target(name: "TransferKit", dependencies: ["NoteKit"]),
     .target(name: "EngineKit", dependencies: ["NoteKit"]),
-    .target(name: "DestinationKit", dependencies: ["NoteKit"]),
+    .target(name: "DestinationKit", dependencies: ["NoteKit", "TransferKit"]),
     .target(
       name: "PipelineKit",
       dependencies: ["NoteKit", "TransferKit", "EngineKit", "DestinationKit"]
     ),
     .testTarget(name: "NoteKitTests", dependencies: ["NoteKit"]),
-    .target(name: "WristKitTestSupport", path: "Tests/WristKitTestSupport"),
+    .target(
+      name: "WristKitTestSupport", dependencies: ["EngineKit"], path: "Tests/WristKitTestSupport"),
     .testTarget(
       name: "CaptureKitTests",
       dependencies: ["CaptureKit", "NoteKit", "TransferKit", "WristKitTestSupport"]
@@ -36,11 +37,14 @@ let package = Package(
       name: "TransferKitTests",
       dependencies: ["TransferKit", "CaptureKit", "NoteKit", "WristKitTestSupport"]
     ),
-    .testTarget(name: "EngineKitTests", dependencies: ["EngineKit"]),
+    .testTarget(name: "EngineKitTests", dependencies: ["EngineKit", "WristKitTestSupport"]),
     .testTarget(name: "DestinationKitTests", dependencies: ["DestinationKit"]),
     .testTarget(
       name: "PipelineKitTests",
-      dependencies: ["PipelineKit", "NoteKit", "TransferKit", "EngineKit", "DestinationKit"]
+      dependencies: [
+        "PipelineKit", "NoteKit", "TransferKit", "EngineKit", "DestinationKit",
+        "WristKitTestSupport",
+      ]
     ),
   ],
   swiftLanguageModes: [.v6]

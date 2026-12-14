@@ -1,6 +1,7 @@
 import AVFAudio
 import CaptureKit
 import Foundation
+import NoteKit
 import Observation
 import TransferKit
 import WatchKit
@@ -27,12 +28,15 @@ final class RecordingModel {
   private let link: WatchChunkLink?
   private var latestNoteID: UUID?
 
-  init() {
+  /// - Parameter summaryArrived: Called with each ready Note the iPhone
+  ///   sends over the same session.
+  init(summaryArrived: @escaping @Sendable (NoteSummary) -> Void) {
     do {
       let store = try ChunkStore.applicationSupport()
       let link = WatchChunkLink(
         fileLocation: { store.fileURL(for: $0) },
-        acknowledge: { try store.acknowledge($0) }
+        acknowledge: { try store.acknowledge($0) },
+        summaryArrived: summaryArrived
       )
       self.link = link
       recorder = Recorder(
@@ -53,6 +57,11 @@ final class RecordingModel {
         self?.show(progress)
       }
     }
+  }
+
+  /// Asks the iPhone to delete a Note the Wearer deleted here.
+  func requestDeletion(noteID: UUID) {
+    link?.requestDeletion(noteID: noteID)
   }
 
   private func show(_ progress: SyncProgress) {

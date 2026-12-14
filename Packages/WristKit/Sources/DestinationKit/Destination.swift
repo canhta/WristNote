@@ -11,13 +11,23 @@ public protocol Destination: Sendable {
 /// A Note, or selected Items of it, handed to a Destination.
 public struct Delivery: Hashable, Sendable {
   public let noteID: UUID
+  /// When the Note's Recording was made.
+  public let recordedAt: Date
   public let title: String
   public let oneLiner: String
   public let mode: Mode
   public let items: [ItemContent]
 
-  public init(noteID: UUID, title: String, oneLiner: String, mode: Mode, items: [ItemContent]) {
+  public init(
+    noteID: UUID,
+    recordedAt: Date,
+    title: String,
+    oneLiner: String,
+    mode: Mode,
+    items: [ItemContent]
+  ) {
     self.noteID = noteID
+    self.recordedAt = recordedAt
     self.title = title
     self.oneLiner = oneLiner
     self.mode = mode

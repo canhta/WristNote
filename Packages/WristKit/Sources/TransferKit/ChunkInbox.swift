@@ -93,6 +93,13 @@ public struct ChunkInbox: Sendable {
   }
 
   /// Where the stored audio of a Chunk lives.
+  /// Removes every stored Chunk of a Recording, for a Note the Wearer deleted.
+  public func remove(noteID: UUID) throws {
+    let folder = folder(for: noteID)
+    guard FileManager.default.fileExists(atPath: folder.path(percentEncoded: false)) else { return }
+    try FileManager.default.removeItem(at: folder)
+  }
+
   public func audioFile(for key: ChunkKey) -> URL {
     folder(for: key.noteID).appending(path: "\(key.sequence).m4a")
   }

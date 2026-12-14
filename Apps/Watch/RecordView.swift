@@ -4,7 +4,7 @@ import TransferKit
 /// The Watch's main screen: a large Record button, then a timer with a
 /// recording indicator and Stop, then a 3-second Undo.
 struct RecordView: View {
-  @State private var model = RecordingModel()
+  @Environment(RecordingModel.self) private var model
 
   var body: some View {
     VStack(spacing: 8) {
@@ -103,4 +103,5 @@ private struct StoppedView: View {
 
 #Preview {
   RecordView()
+    .environment(RecordingModel { _ in })
 }

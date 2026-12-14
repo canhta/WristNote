@@ -39,6 +39,10 @@
     /// simulator checks without a tap:
     /// `xcrun simctl launch <device> com.canhta.wristnote -runFixtureRecording`.
     static let launchArgument = "-runFixtureRecording"
+    /// With the fixture argument, also opens the newest Note for a screenshot.
+    static var opensFirstNote: Bool {
+      ProcessInfo.processInfo.arguments.contains("-openFirstNote")
+    }
     static let chunkCount = 3
     static let chunkMilliseconds = 1_000
 
@@ -49,7 +53,7 @@
         modelContainer: container,
         inbox: ChunkInbox(directory: try PhoneStorage.chunks()),
         audioDirectory: try PhoneStorage.audio(),
-        engine: FixtureEngine(),
+        engine: { FixtureEngine() },
         destinations: []
       )
       let chunks = try writeChunks(noteID: UUID())
@@ -109,21 +113,32 @@
         durationMilliseconds: input.durationMilliseconds,
         text: "I'll send Lan the revised deck before Friday's design review."
       )
-      let commitment = ItemContent(
-        kind: .commitment,
-        text: "Send Lan the revised deck before Friday's design review.",
-        wristText: "Send Lan the revised deck before Friday's design review",
-        owner: .me,
-        due: nil,
-        confidence: 0.9,
-        evidence: Evidence(segmentIDs: [0], timestampMilliseconds: 0)
-      )
+      func item(_ kind: ItemKind, _ text: String, _ wristText: String, owner: Owner) -> ItemContent
+      {
+        ItemContent(
+          kind: kind, text: text, wristText: wristText, owner: owner, due: nil, confidence: 0.9,
+          evidence: Evidence(segmentIDs: [0], timestampMilliseconds: 0))
+      }
+      let items = [
+        item(
+          .commitment, "Send Lan the revised deck before Friday's design review.",
+          "Send Lan the revised deck", owner: .me),
+        item(
+          .ask, "Minh asked for the Q1 budget numbers by Thursday.", "Budget numbers for Minh",
+          owner: .named("Minh")),
+        item(
+          .followUp, "Waiting on Hoa to confirm the meeting room.", "Hoa confirms the room",
+          owner: .named("Hoa")),
+        item(.decision, "The launch moves to May.", "Launch moves to May", owner: .others),
+        item(
+          .keyPoint, "The deck needs the new pricing slide.", "New pricing slide", owner: .unknown),
+      ]
       return EngineResult(
         draft: NoteDraft(
           title: "Revised deck for Lan",
           oneLiner: "Send Lan the revised deck before the design review.",
           mode: .memo,
-          items: [commitment],
+          items: items,
           segments: [segment]
         ),
         usage: Usage(audioSeconds: Double(input.durationMilliseconds) / 1000, tokensByModel: [:])

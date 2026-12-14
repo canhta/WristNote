@@ -6,39 +6,42 @@ import SwiftUI
 struct NoteListView: View {
   @Query(sort: \Note.createdAt, order: .reverse) private var notes: [Note]
   @State private var player = RecordingPlayer()
+  @State private var isSettingUpEngine = false
+  @State private var path: [Note] = []
+  @Environment(EngineSetupModel.self) private var engineSetup
   #if DEBUG
     @Environment(\.modelContext) private var modelContext
   #endif
 
   var body: some View {
-    NavigationStack {
-      List(notes) { note in
-        HStack {
-          VStack(alignment: .leading, spacing: 4) {
-            Text(note.title.isEmpty ? "Untitled Note" : note.title)
-              .font(.headline)
-            HStack(spacing: 6) {
-              Text(note.status.label)
-              if note.isPartial {
-                Text("· Partial")
-              }
-            }
-            .font(.subheadline)
-            .foregroundStyle(.secondary)
+    NavigationStack(path: $path) {
+      List {
+        if !engineSetup.isReady {
+          Section {
+            Button("Add Your OpenAI Key", systemImage: "key") { isSettingUpEngine = true }
+          } footer: {
+            Text("Recordings wait on this iPhone until an Engine can turn them into Notes.")
           }
-          Spacer()
-          if note.recording != nil {
-            let isPlaying = player.playingNoteID == note.id
-            Button(
-              isPlaying ? "Stop" : "Play Recording",
-              systemImage: isPlaying ? "stop.circle.fill" : "play.circle.fill"
-            ) {
-              player.toggle(note)
-            }
-            .labelStyle(.iconOnly)
-            .font(.title)
-            .buttonStyle(.borderless)
-          }
+        }
+        ForEach(notes) { note in
+          row(note)
+        }
+      }
+      .navigationDestination(for: Note.self) { note in
+        NoteDetailView(note: note)
+      }
+      .sheet(isPresented: $isSettingUpEngine) {
+        EngineSetupView()
+      }
+      .task {
+        #if DEBUG
+          if FixtureRecording.opensFirstNote { return }
+        #endif
+        if !engineSetup.isReady { isSettingUpEngine = true }
+      }
+      .toolbar {
+        ToolbarItem(placement: .topBarLeading) {
+          Button("OpenAI Key", systemImage: "key") { isSettingUpEngine = true }
         }
       }
       .safeAreaInset(edge: .bottom) {
@@ -50,7 +53,7 @@ struct NoteListView: View {
         }
       }
       .overlay {
-        if notes.isEmpty {
+        if notes.isEmpty && engineSetup.isReady {
           ContentUnavailableView("No Notes", systemImage: "applewatch")
         }
       }
@@ -66,11 +69,50 @@ struct NoteListView: View {
         }
         do {
           try await FixtureRecording.run(in: modelContext.container)
+          if FixtureRecording.opensFirstNote, let note = notes.first { path = [note] }
         } catch {
           print("Fixture Recording failed: \(error)")
         }
       }
     #endif
+  }
+}
+
+extension NoteListView {
+  fileprivate func row(_ note: Note) -> some View {
+    HStack {
+      NavigationLink(value: note) {
+        VStack(alignment: .leading, spacing: 4) {
+          Text(note.title.isEmpty ? "Untitled Note" : note.title)
+            .font(.headline)
+          if !note.oneLiner.isEmpty {
+            Text(note.oneLiner)
+              .font(.subheadline)
+              .lineLimit(2)
+          }
+          HStack(spacing: 6) {
+            Text(note.status.label)
+            if note.isPartial {
+              Text("· Partial")
+            }
+          }
+          .font(.subheadline)
+          .foregroundStyle(.secondary)
+        }
+      }
+      if note.recording != nil {
+        let isPlaying = player.playingNoteID == note.id
+        Button(
+          isPlaying ? "Stop" : "Play Recording",
+          systemImage: isPlaying ? "stop.circle.fill" : "play.circle.fill"
+        ) {
+          player.toggle(note)
+        }
+        .labelStyle(.iconOnly)
+        .font(.title)
+        .buttonStyle(.borderless)
+      }
+    }
   }
 }
 
