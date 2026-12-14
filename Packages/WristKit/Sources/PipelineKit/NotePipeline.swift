@@ -29,6 +29,7 @@ public actor NotePipeline: ModelActor {
   private let progress: @Sendable (NoteSummary) -> Void
   private let now: @Sendable () -> Date
   private let timeZone: @Sendable () -> TimeZone
+  private let calendar: @Sendable () -> (any CalendarSource)?
   private let audioRemoved: @Sendable (UUID) -> Void
   private let segmenter = Segmenter()
   private let log = Logger(subsystem: "com.canhta.wristnote", category: "pipeline")
@@ -43,6 +44,7 @@ public actor NotePipeline: ModelActor {
     retention: @escaping @Sendable () -> AudioRetention = { .default },
     now: @escaping @Sendable () -> Date = { .now },
     timeZone: @escaping @Sendable () -> TimeZone = { .current },
+    calendar: @escaping @Sendable () -> (any CalendarSource)? = { nil },
     audioRemoved: @escaping @Sendable (UUID) -> Void = { _ in },
     progress: @escaping @Sendable (NoteSummary) -> Void = { _ in }
   ) {
@@ -56,6 +58,7 @@ public actor NotePipeline: ModelActor {
     self.retention = retention
     self.now = now
     self.timeZone = timeZone
+    self.calendar = calendar
     self.audioRemoved = audioRemoved
     self.progress = progress
   }
@@ -176,7 +179,8 @@ public actor NotePipeline: ModelActor {
     note.recording = Recording(
       mode: recording.mode,
       durationMilliseconds: recording.durationMilliseconds,
-      audioFileName: audioFileName
+      audioFileName: audioFileName,
+      startedAt: recording.startedAt
     )
     try modelContext.save()
     log.info(
@@ -209,6 +213,7 @@ public actor NotePipeline: ModelActor {
     let input: EngineInput
     let result: EngineResult
     let offsetMap: OffsetMap
+    let event = await calendarEvent(of: recording)
     do {
       let segmented = try await segment(
         audioDirectory.appending(path: recording.audioFileName), into: segmentFolder)
@@ -224,7 +229,7 @@ public actor NotePipeline: ModelActor {
         recordedAt: note.createdAt,
         timeZone: timeZone(),
         // The Wearer's vocabulary arrives with the profile settings.
-        vocabulary: []
+        vocabulary: Keywords.sanitised(event?.attendees ?? [])
       )
       result = try await engine.makeNote(from: input)
     } catch {
@@ -236,6 +241,8 @@ public actor NotePipeline: ModelActor {
       durationMilliseconds: recording.durationMilliseconds,
       classification: result.draft.mode)
     store(result.draft, mappedThrough: offsetMap, timeZone: input.timeZone, in: note)
+    note.calendarEvent = event?.context
+    note.series = try series(of: event)
     note.failedAttempts = 0
     note.processedAt = now()
     note.usage = result.usage
@@ -261,6 +268,31 @@ public actor NotePipeline: ModelActor {
     } catch {
       log.error("Audio retention failed after note \(noteID, privacy: .public)")
     }
+  }
+
+  /// The calendar event the Recording overlapped, if the Wearer shares a
+  /// calendar. Without access to one, there is simply no event.
+  private func calendarEvent(of recording: Recording) async -> CalendarEvent? {
+    guard let calendar = calendar() else { return nil }
+    let span = DateInterval(
+      start: recording.startedAt,
+      duration: Double(recording.durationMilliseconds) / 1_000)
+    return CalendarEvent.overlapping(
+      span, in: await calendar.events(from: span.start, to: span.end))
+  }
+
+  /// The Series of a recurring event, made when its first Note arrives; nil
+  /// for an event that happens once and for no event.
+  private func series(of event: CalendarEvent?) throws -> Series? {
+    guard let event, let eventID = event.seriesID else { return nil }
+    if let existing = try modelContext.fetch(
+      FetchDescriptor<Series>(predicate: #Predicate { $0.eventID == eventID })
+    ).first {
+      return existing
+    }
+    let series = Series(eventID: eventID, title: event.title)
+    modelContext.insert(series)
+    return series
   }
 
   /// A network-like failure queues the Note for its next attempt; any other

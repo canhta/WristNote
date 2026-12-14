@@ -21,6 +21,7 @@ final class ChunkReception: Sendable {
     modelContainer: ModelContainer,
     setup: OpenAISetup,
     reminders: RemindersDestination,
+    calendar: CalendarSetup,
     sessionReady: @escaping @Sendable () -> Void
   ) throws {
     let inbox = ChunkInbox(directory: try PhoneStorage.chunks())
@@ -31,6 +32,7 @@ final class ChunkReception: Sendable {
       engine: { try setup.engine() },
       destinations: [WatchDestination(), reminders],
       retention: { AudioRetention.stored() },
+      calendar: { calendar.activeSource },
       audioRemoved: { PhoneChunkLink.sendEvidenceExpiry(noteID: $0) },
       progress: { WatchDestination.send($0) }
     )

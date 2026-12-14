@@ -27,6 +27,14 @@ public final class Note {
   /// When a Note queued for a network failure is tried again; nil when it is
   /// not waiting on a clock.
   public var retryAt: Date?
+  /// The calendar event the Recording overlapped; nil when it overlapped none
+  /// or the Wearer does not share a calendar.
+  public var calendarEvent: CalendarContext?
+
+  /// The Series of the recurring event this Note was recorded in; nil for any
+  /// other Note.
+  @Relationship(inverse: \Series.notes)
+  public var series: Series?
 
   @Relationship(deleteRule: .cascade, inverse: \Recording.note)
   public var recording: Recording?
@@ -62,12 +70,17 @@ public final class Recording {
   public var durationMilliseconds = 0
   /// The reassembled audio, relative to the app's audio directory.
   public var audioFileName = ""
+  /// When the Wearer started recording, on the Watch's clock.
+  public var startedAt = Date.now
   public var note: Note?
 
   /// False once audio retention has deleted the audio.
   public var hasAudio: Bool { !audioFileName.isEmpty }
 
-  public init(mode: Mode, durationMilliseconds: Int, audioFileName: String) {
+  public init(
+    mode: Mode, durationMilliseconds: Int, audioFileName: String, startedAt: Date = .now
+  ) {
+    self.startedAt = startedAt
     self.modeName = mode.rawValue
     self.durationMilliseconds = durationMilliseconds
     self.audioFileName = audioFileName
@@ -132,5 +145,5 @@ public struct DeliveryRecord: Codable, Hashable, Sendable {
 
 /// The SwiftData schema of everything the iPhone stores.
 public enum NoteStore {
-  public static let schema = Schema([Note.self, Recording.self, Item.self])
+  public static let schema = Schema([Note.self, Recording.self, Item.self, Series.self])
 }

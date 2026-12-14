@@ -45,6 +45,9 @@ struct NoteDetailView: View {
           .pickerStyle(.segmented)
         }
       }
+      if note.calendarEvent != nil || note.series != nil {
+        eventAndSeries
+      }
       switch tab {
       case .note: items
       case .transcript: transcript
@@ -103,6 +106,24 @@ struct NoteDetailView: View {
     #if DEBUG
       .task { if FixtureRecording.showsTranscript { tab = .transcript } }
     #endif
+  }
+
+  @ViewBuilder private var eventAndSeries: some View {
+    Section {
+      if let event = note.calendarEvent {
+        Label(event.title.isEmpty ? "Untitled event" : event.title, systemImage: "calendar")
+        if !event.attendees.isEmpty {
+          Label(event.attendees.formatted(.list(type: .and)), systemImage: "person.2")
+        }
+      }
+      if let series = note.series {
+        Label(
+          "Series: \(series.title.isEmpty ? "Untitled event" : series.title)",
+          systemImage: "rectangle.stack"
+        )
+        .badge(series.notes?.count ?? 1)
+      }
+    }
   }
 
   @ViewBuilder private var items: some View {

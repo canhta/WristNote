@@ -90,7 +90,8 @@ public struct ChunkInbox: Sendable {
       audio: destination,
       durationMilliseconds: frames.milliseconds,
       missingSequences: missing,
-      isPartial: !missing.isEmpty || final?.isPartial != false
+      isPartial: !missing.isEmpty || final?.isPartial != false,
+      startedAt: stored.map(\.startedAt).min() ?? first.startedAt
     )
   }
 
@@ -131,6 +132,8 @@ public struct ReassembledRecording: Hashable, Sendable {
   public let durationMilliseconds: Int
   public let missingSequences: [Int]
   public let isPartial: Bool
+  /// When the Recording started on the Watch's clock.
+  public let startedAt: Date
 }
 
 public enum ReassemblyError: Error, Equatable {

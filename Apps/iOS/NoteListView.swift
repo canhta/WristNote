@@ -8,6 +8,7 @@ struct NoteListView: View {
   @State private var player = RecordingPlayer()
   @State private var isSettingUpEngine = false
   @State private var isChoosingReminders = false
+  @State private var isChoosingCalendar = false
   @State private var isShowingPrivacy = false
   @State private var isShowingDoubleTap = false
   @State private var path: [Note] = []
@@ -40,6 +41,9 @@ struct NoteListView: View {
       .sheet(isPresented: $isChoosingReminders) {
         RemindersSettingsView()
       }
+      .sheet(isPresented: $isChoosingCalendar) {
+        CalendarSettingsView()
+      }
       .onOpenURL { url in
         if let noteID = NoteLink.noteID(in: url), let note = notes.first(where: { $0.id == noteID })
         {
@@ -68,6 +72,9 @@ struct NoteListView: View {
         }
         ToolbarItem(placement: .topBarTrailing) {
           Button("Reminders", systemImage: "checklist") { isChoosingReminders = true }
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+          Button("Calendar", systemImage: "calendar") { isChoosingCalendar = true }
         }
         ToolbarItem(placement: .topBarTrailing) {
           Button("Double Tap", systemImage: "hand.tap") { isShowingDoubleTap = true }
