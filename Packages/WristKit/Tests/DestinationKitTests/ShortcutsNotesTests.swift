@@ -24,7 +24,7 @@ import Testing
     _ title: String, day: Int, status: NoteStatus = .ready, in series: Series? = nil,
     items: [ItemContent] = []
   ) throws -> Note {
-    let note = Note(id: UUID(), createdAt: monday.addingTimeInterval(Double(day) * 86_400))
+    let note = Note(id: UUID(), recordedAt: monday.addingTimeInterval(Double(day) * 86_400))
     note.title = title
     note.oneLiner = "About \(title)."
     note.status = status
@@ -59,7 +59,7 @@ import Testing
     #expect(latest.title == "Newest")
     #expect(latest.oneLiner == "About Newest.")
     #expect(latest.mode == .meeting)
-    #expect(latest.recordedAt == newest.createdAt)
+    #expect(latest.recordedAt == newest.recordedAt)
   }
 
   @Test @MainActor func theLatestNoteCarriesItsItemsAndAReadableText() async throws {

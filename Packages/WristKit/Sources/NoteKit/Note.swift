@@ -8,7 +8,9 @@ import SwiftData
 public final class Note {
   /// The Note ID every Chunk of its Recording carries.
   public var id = UUID()
-  public var createdAt = Date.now
+  /// When the Wearer started the Recording, on the Watch's clock. Notes are
+  /// dated, ordered and grouped by it, and spoken dates resolve against it.
+  public var recordedAt = Date.now
   public var statusName = NoteStatus.syncing.rawValue
   public var isPartial = false
   /// The Recording gave notice that it was recording: the meeting start sound
@@ -48,9 +50,9 @@ public final class Note {
   @Relationship(deleteRule: .cascade, inverse: \Item.note)
   public var items: [Item]? = []
 
-  public init(id: UUID, createdAt: Date = .now) {
+  public init(id: UUID, recordedAt: Date = .now) {
     self.id = id
-    self.createdAt = createdAt
+    self.recordedAt = recordedAt
   }
 
   public var status: NoteStatus {

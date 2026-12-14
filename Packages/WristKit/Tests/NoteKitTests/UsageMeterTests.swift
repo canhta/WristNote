@@ -21,7 +21,7 @@ import Testing
 
   static func note(processedAt: Date?, seconds: Double, tokens: [String: TokenUsage] = [:]) -> Note
   {
-    let note = Note(id: UUID(), createdAt: processedAt ?? .now)
+    let note = Note(id: UUID(), recordedAt: processedAt ?? .now)
     note.processedAt = processedAt
     note.usage = Usage(audioSeconds: seconds, tokensByModel: tokens)
     return note

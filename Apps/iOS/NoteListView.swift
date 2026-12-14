@@ -5,7 +5,7 @@ import SwiftUI
 /// The Notes day by day, or by Series, with search, Mode chips and the next
 /// calendar event on top.
 struct NoteListView: View {
-  @Query(sort: \Note.createdAt, order: .reverse) private var notes: [Note]
+  @Query(sort: \Note.recordedAt, order: .reverse) private var notes: [Note]
   @State private var player = RecordingPlayer()
   @State private var isSettingUpEngine = false
   @State private var isChoosingReminders = false
@@ -224,7 +224,7 @@ extension NoteListView {
               .font(.headline)
             if let latest = group.notes.first {
               Text(
-                "\(group.notes.count) \(group.notes.count == 1 ? "Note" : "Notes") · latest \(latest.createdAt.formatted(.dateTime.month().day()))"
+                "\(group.notes.count) \(group.notes.count == 1 ? "Note" : "Notes") · latest \(latest.recordedAt.formatted(.dateTime.month().day()))"
               )
               .font(.subheadline)
               .foregroundStyle(.secondary)

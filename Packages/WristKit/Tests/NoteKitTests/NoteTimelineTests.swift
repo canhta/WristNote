@@ -16,7 +16,7 @@ import Testing
   static let lateInLondon = Date(timeIntervalSince1970: 1_797_377_400)
 
   static func note(_ title: String, at date: Date) -> Note {
-    let note = Note(id: UUID(), createdAt: date)
+    let note = Note(id: UUID(), recordedAt: date)
     note.title = title
     return note
   }
@@ -32,7 +32,7 @@ import Testing
     #expect(days.map { $0.notes.map(\.title) } == [["night", "morning"], ["yesterday"]])
     #expect(
       days.map(\.start) == [
-        calendar.startOfDay(for: night.createdAt), calendar.startOfDay(for: yesterday.createdAt),
+        calendar.startOfDay(for: night.recordedAt), calendar.startOfDay(for: yesterday.recordedAt),
       ])
   }
 

@@ -21,7 +21,7 @@ public final class Series {
 
   /// The Series' Notes, newest first.
   public var orderedNotes: [Note] {
-    (notes ?? []).sorted { $0.createdAt > $1.createdAt }
+    (notes ?? []).sorted { $0.recordedAt > $1.recordedAt }
   }
 }
 

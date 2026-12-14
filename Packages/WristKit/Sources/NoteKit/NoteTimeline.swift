@@ -19,11 +19,11 @@ public struct SeriesGroup: Identifiable {
 
 /// How the iPhone home lays Notes out: by local day, or by Series.
 public enum NoteTimeline {
-  /// The Notes grouped by the day they were made on in the calendar's time
+  /// The Notes grouped by the day their Recording started in the calendar's time
   /// zone, the latest day first.
   public static func days(of notes: [Note], calendar: Calendar = .current) -> [NoteDay] {
-    Dictionary(grouping: notes) { calendar.startOfDay(for: $0.createdAt) }
-      .map { NoteDay(start: $0.key, notes: $0.value.sorted { $0.createdAt > $1.createdAt }) }
+    Dictionary(grouping: notes) { calendar.startOfDay(for: $0.recordedAt) }
+      .map { NoteDay(start: $0.key, notes: $0.value.sorted { $0.recordedAt > $1.recordedAt }) }
       .sorted { $0.start > $1.start }
   }
 
@@ -34,10 +34,10 @@ public enum NoteTimeline {
       .values
       .compactMap { members in
         guard let series = members.first?.series else { return nil }
-        return SeriesGroup(series: series, notes: members.sorted { $0.createdAt > $1.createdAt })
+        return SeriesGroup(series: series, notes: members.sorted { $0.recordedAt > $1.recordedAt })
       }
       .sorted {
-        ($0.notes.first?.createdAt ?? .distantPast) > ($1.notes.first?.createdAt ?? .distantPast)
+        ($0.notes.first?.recordedAt ?? .distantPast) > ($1.notes.first?.recordedAt ?? .distantPast)
       }
   }
 }

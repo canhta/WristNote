@@ -163,7 +163,7 @@ import WristKitTestSupport
     let delivery = try #require(watch.notes.first)
     #expect(delivery.noteID == noteID)
     #expect(note.deliveries.isEmpty, "the Watch is not a Destination: no delivery record")
-    #expect(delivery.recordedAt == note.createdAt)
+    #expect(delivery.recordedAt == note.recordedAt)
     #expect(delivery.title == "Deck for Lan")
     #expect(
       delivery.items.map(\.wristText) == ["Send Lan the revised deck", "Budget numbers for Minh"])

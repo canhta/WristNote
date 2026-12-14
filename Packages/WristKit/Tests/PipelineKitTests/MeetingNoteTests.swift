@@ -140,7 +140,9 @@ import TransferKit
   @MainActor func spokenDatesAreResolvedAgainstWhenAndWhereTheRecordingWasMade(
     _ test: DueCase
   ) async throws {
-    let chunks = try Fixture.speechChunks(milliseconds: 5_000, mode: .meeting) { _ in true }
+    let chunks = try Fixture.speechChunks(
+      milliseconds: 5_000, mode: .meeting, startedAt: Self.recordedAt
+    ) { _ in true }
     let item = Fixture.item(.commitment, "I will send the deck.", due: test.spoken)
     let pipeline = NotePipeline(
       modelContainer: container,
@@ -148,7 +150,8 @@ import TransferKit
       audioDirectory: directory.appending(path: "audio"),
       engine: { ScriptedEngine(draft: Fixture.draft(items: [item])) },
       destinations: [],
-      now: { Self.recordedAt },
+      // The Chunks reach the iPhone days later; the Recording's start counts.
+      now: { Self.recordedAt.addingTimeInterval(3 * 86_400) },
       timeZone: { Self.saigon }
     )
     for chunk in chunks { try await pipeline.receive(chunk) }

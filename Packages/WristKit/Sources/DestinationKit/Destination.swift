@@ -85,7 +85,7 @@ extension Delivery {
     }
     self.init(
       noteID: note.id,
-      recordedAt: note.createdAt,
+      recordedAt: note.recordedAt,
       title: note.title,
       oneLiner: note.oneLiner,
       mode: note.mode,

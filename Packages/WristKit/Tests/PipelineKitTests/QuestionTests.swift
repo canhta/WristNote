@@ -36,7 +36,7 @@ import Testing
     let audioDirectory = try Fixture.directory()
     let noteID = UUID()
     let context = ModelContext(container)
-    let note = Note(id: noteID, createdAt: Date(timeIntervalSince1970: 1_797_213_600))
+    let note = Note(id: noteID, recordedAt: Date(timeIntervalSince1970: 1_797_213_600))
     note.status = status
     note.segments = segments
     if withAudio {

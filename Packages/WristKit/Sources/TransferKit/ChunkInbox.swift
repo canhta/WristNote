@@ -12,6 +12,8 @@ public struct ChunkInbox: Sendable {
     public let receivedSequences: [Int]
     /// The sequence of the final Chunk, once it has arrived.
     public let finalSequence: Int?
+    /// When the Recording started on the Watch's clock.
+    public let startedAt: Date
 
     /// True once the final Chunk and every Chunk before it have arrived.
     public var isComplete: Bool {
@@ -66,7 +68,8 @@ public struct ChunkInbox: Sendable {
     return Progress(
       mode: first.mode,
       receivedSequences: stored.map(\.sequence),
-      finalSequence: stored.first(where: \.isFinal)?.sequence
+      finalSequence: stored.first(where: \.isFinal)?.sequence,
+      startedAt: stored.map(\.startedAt).min() ?? first.startedAt
     )
   }
 

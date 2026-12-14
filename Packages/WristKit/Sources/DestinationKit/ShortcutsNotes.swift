@@ -61,7 +61,7 @@ public actor ShortcutsNotes {
   private func readyNotes(_ predicate: Predicate<Note>? = nil) throws -> [ShortcutNote] {
     let ready = NoteStatus.ready.rawValue
     let descriptor = FetchDescriptor<Note>(
-      predicate: predicate, sortBy: [SortDescriptor(\.createdAt, order: .reverse)])
+      predicate: predicate, sortBy: [SortDescriptor(\.recordedAt, order: .reverse)])
     return try modelContext.fetch(descriptor).filter { $0.statusName == ready }.map(
       ShortcutNote.init)
   }
@@ -71,7 +71,7 @@ extension ShortcutNote {
   fileprivate init(_ note: Note) {
     let delivery = Delivery(note)
     self.init(
-      id: note.id, recordedAt: note.createdAt, title: note.title, oneLiner: note.oneLiner,
+      id: note.id, recordedAt: note.recordedAt, title: note.title, oneLiner: note.oneLiner,
       mode: note.mode, seriesTitle: note.series?.title, items: delivery.items,
       text: ShareText.format(delivery))
   }

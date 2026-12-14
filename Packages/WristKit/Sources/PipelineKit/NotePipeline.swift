@@ -97,9 +97,10 @@ public actor NotePipeline: ModelActor {
   }
 
   private func advance(_ noteID: UUID) async throws {
-    let note = try note(noteID) ?? insertNote(noteID)
+    guard let progress = try inbox.progress(noteID: noteID) else { return }
+    let note = try note(noteID) ?? insertNote(noteID, recordedAt: progress.startedAt)
     guard note.status == .syncing else { return }
-    if try inbox.progress(noteID: noteID)?.isComplete == true {
+    if progress.isComplete {
       try await process(noteID)
     }
   }
@@ -153,7 +154,7 @@ public actor NotePipeline: ModelActor {
     return try modelContext.fetch(
       FetchDescriptor<Note>(
         predicate: #Predicate { $0.statusName == queued },
-        sortBy: [SortDescriptor(\.createdAt)]
+        sortBy: [SortDescriptor(\.recordedAt)]
       ))
   }
 
@@ -239,7 +240,7 @@ public actor NotePipeline: ModelActor {
         segments: segmented.segments,
         durationMilliseconds: recording.durationMilliseconds,
         mode: recording.mode,
-        recordedAt: note.createdAt,
+        recordedAt: note.recordedAt,
         timeZone: timeZone(),
         wearerName: wearer.name,
         wearerRole: wearer.role,
@@ -365,7 +366,7 @@ public actor NotePipeline: ModelActor {
     watch?.report(
       WatchNote(
         noteID: note.id,
-        recordedAt: note.createdAt,
+        recordedAt: note.recordedAt,
         title: note.title,
         oneLiner: note.oneLiner,
         mode: note.mode,
@@ -520,7 +521,7 @@ public actor NotePipeline: ModelActor {
     note.oneLiner = draft.oneLiner
     note.segments = draft.segments(mappedThrough: offsetMap)
     note.items = draft.validatedItems(
-      mappedThrough: offsetMap, recordedAt: note.createdAt, timeZone: timeZone
+      mappedThrough: offsetMap, recordedAt: note.recordedAt, timeZone: timeZone
     )
     .enumerated().map { Item(position: $0.offset, content: $0.element) }
     note.flaggedMarks = draft.validatedFlags(for: marks)
@@ -530,8 +531,8 @@ public actor NotePipeline: ModelActor {
     try modelContext.fetch(FetchDescriptor<Note>(predicate: #Predicate { $0.id == noteID })).first
   }
 
-  private func insertNote(_ noteID: UUID) throws -> Note {
-    let note = Note(id: noteID, createdAt: now())
+  private func insertNote(_ noteID: UUID, recordedAt: Date) throws -> Note {
+    let note = Note(id: noteID, recordedAt: recordedAt)
     modelContext.insert(note)
     try modelContext.save()
     return note

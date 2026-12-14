@@ -56,7 +56,7 @@ public actor QuestionAnswerer: ModelActor {
     guard let note = stored, note.status == .ready, !note.segments.isEmpty
     else { return reply(.failed(.noteNotReady)) }
     let transcript = note.segments
-    let recordedAt = note.createdAt
+    let recordedAt = note.recordedAt
     let recordingMilliseconds = note.recording?.durationMilliseconds ?? 0
     let audio = note.recording.flatMap { $0.hasAudio ? $0.audioFileName : nil }
       .map { audioDirectory.appending(path: $0) }

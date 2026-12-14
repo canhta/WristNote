@@ -29,7 +29,7 @@ struct NoteDetailView: View {
             Text(note.oneLiner)
           }
           HStack(spacing: 6) {
-            Text(note.createdAt, format: .dateTime.weekday().day().month().hour().minute())
+            Text(note.recordedAt, format: .dateTime.weekday().day().month().hour().minute())
             Text("·")
             Text(note.status.label)
             if note.isPartial { Text("· Partial") }

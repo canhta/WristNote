@@ -184,6 +184,7 @@ enum Fixture {
     mode: Mode = .meeting,
     marks: [Int] = [],
     noticeGiven: Bool = false,
+    startedAt: Date = .now,
     speech: @escaping (Int) -> Bool
   ) throws -> [Chunk] {
     let noteID = UUID()
@@ -204,7 +205,8 @@ enum Fixture {
           isFinal: sequence == count - 1,
           mode: mode,
           marks: marks.filter { (start..<start + duration).contains($0) },
-          noticeGiven: noticeGiven
+          noticeGiven: noticeGiven,
+          startedAt: startedAt
         ),
         file: file
       )

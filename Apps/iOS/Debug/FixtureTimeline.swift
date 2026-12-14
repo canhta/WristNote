@@ -23,7 +23,7 @@
       ) {
         let day = calendar.date(byAdding: .day, value: -daysAgo, to: .now) ?? .now
         let at = calendar.date(bySettingHour: hour, minute: 15, second: 0, of: day) ?? day
-        let note = Note(id: UUID(), createdAt: at)
+        let note = Note(id: UUID(), recordedAt: at)
         context.insert(note)
         note.title = title
         note.oneLiner = oneLiner

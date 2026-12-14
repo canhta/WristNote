@@ -50,7 +50,7 @@ struct NoteRow: View {
 
   /// The time, the Mode once known, the Series, and the status until it is ready.
   private var detail: String {
-    var parts = [note.createdAt.formatted(date: .omitted, time: .shortened)]
+    var parts = [note.recordedAt.formatted(date: .omitted, time: .shortened)]
     if note.mode != .auto { parts.append(note.mode.label) }
     if let series = note.series, !series.title.isEmpty { parts.append(series.title) }
     if note.status != .ready { parts.append(note.status.label) }
