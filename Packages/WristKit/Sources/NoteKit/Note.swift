@@ -158,6 +158,6 @@ public struct DeliveryRecord: Codable, Hashable, Sendable {
 /// The SwiftData schema of everything the iPhone stores.
 public enum NoteStore {
   public static let schema = Schema([
-    Note.self, Recording.self, Item.self, Series.self, LearnedTerm.self,
+    Note.self, Recording.self, Item.self, Series.self, LearnedTerm.self, DeletedNote.self,
   ])
 }

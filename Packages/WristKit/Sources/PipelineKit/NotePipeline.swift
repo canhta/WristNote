@@ -97,6 +97,13 @@ public actor NotePipeline: ModelActor {
   }
 
   private func advance(_ noteID: UUID) async throws {
+    if try wasDeleted(noteID) {
+      // A late or resent Chunk of a deleted Note: the transport has receipted
+      // it, so the Watch lets it go; here it is dropped.
+      try inbox.remove(noteID: noteID)
+      log.info("Dropped a Chunk of deleted note \(noteID, privacy: .public)")
+      return
+    }
     guard let progress = try inbox.progress(noteID: noteID) else { return }
     let note = try note(noteID) ?? insertNote(noteID, recordedAt: progress.startedAt)
     guard note.status == .syncing else { return }
@@ -479,13 +486,17 @@ public actor NotePipeline: ModelActor {
   }
 
   /// Deletes a Note the Wearer discarded, with its Recording audio and its
-  /// received Chunks, so a relaunch does not bring it back.
+  /// received Chunks, and remembers its ID so neither a relaunch nor a Chunk
+  /// the Watch sends again brings it back.
   public func delete(noteID: UUID) throws {
     if let note = try note(noteID) {
       try removeAudio(of: note)
       modelContext.delete(note)
-      try modelContext.save()
     }
+    if try !wasDeleted(noteID) {
+      modelContext.insert(DeletedNote(noteID: noteID, deletedAt: now()))
+    }
+    try modelContext.save()
     try inbox.remove(noteID: noteID)
     log.info("Deleted note \(noteID, privacy: .public)")
   }
@@ -525,6 +536,11 @@ public actor NotePipeline: ModelActor {
     )
     .enumerated().map { Item(position: $0.offset, content: $0.element) }
     note.flaggedMarks = draft.validatedFlags(for: marks)
+  }
+
+  private func wasDeleted(_ noteID: UUID) throws -> Bool {
+    try modelContext.fetchCount(
+      FetchDescriptor<DeletedNote>(predicate: #Predicate { $0.noteID == noteID })) > 0
   }
 
   private func note(_ noteID: UUID) throws -> Note? {
