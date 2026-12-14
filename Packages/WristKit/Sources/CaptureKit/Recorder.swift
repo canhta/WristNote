@@ -10,12 +10,25 @@ import os
 /// session stays active and captured audio is held back; Undo keeps it and
 /// carries on in the same Recording, while letting the window run out drops
 /// it, closes the final Chunk and stops the source.
+///
+/// A Recording survives breaks. Pausing and an interruption (a call, Siri)
+/// each close the open Chunk and carry on in the same Recording when resumed;
+/// the time between does not count towards Mark times or Chunk offsets. An
+/// interruption not resumed within `interruptionTimeout` ends the Recording as
+/// partial; a critically low battery ends it at once. Every closed Chunk and
+/// the Recording's journal are saved in the `ChunkStore`, so after the app is
+/// killed `recoverStoredRecordings()` finishes the Recording as partial and
+/// resends every Chunk the iPhone has not acknowledged.
 public actor Recorder {
   public enum Phase: Equatable, Sendable {
     case idle
     case recording(noteID: UUID)
     /// Stopped, but Undo is still possible.
     case stopping(noteID: UUID)
+    /// The Wearer paused. The audio session stays active, the audio is dropped.
+    case paused(noteID: UUID)
+    /// The microphone was taken away. The Wearer must resume by hand.
+    case interrupted(noteID: UUID)
   }
 
   public enum RecorderError: Error {
@@ -28,13 +41,30 @@ public actor Recorder {
     let fileURL: URL
     let writer: ChunkFileWriter
     var frameCount = 0
+    var marks: [Int] = []
   }
 
   private struct Session {
     let noteID: UUID
     let mode: Mode
-    var chunk: OpenChunk
+    /// Nil while paused or interrupted.
+    var chunk: OpenChunk?
+    /// The sequence the next opened Chunk gets.
+    var nextSequence = 0
+    /// Frames recorded in closed Chunks.
+    var closedFrames = 0
     var heldBack: [Float] = []
+
+    var recordedFrames: Int {
+      chunk.map { $0.startFrame + $0.frameCount } ?? closedFrames
+    }
+  }
+
+  /// A moment fixed in advance: something to wait for it, and a way to ask
+  /// whether it has passed, for when the app was suspended past it.
+  private struct Deadline: Sendable {
+    let wait: @Sendable () async throws -> Void
+    let hasPassed: @Sendable () -> Bool
   }
 
   public private(set) var phase: Phase = .idle
@@ -42,32 +72,41 @@ public actor Recorder {
   private let source: any AudioSource
   private let transport: any ChunkTransport
   private let store: ChunkStore
+  private let alerts: (any RecordingAlerts)?
   private let format: ChunkFormat
-  /// Fixes a deadline `window` from now and returns a wait for it.
-  private let startWaiting: @Sendable (Duration) -> @Sendable () async throws -> Void
+  private let startDeadline: @Sendable (Duration) -> Deadline
   private let undoWindow: Duration
+  private let interruptionTimeout: Duration
   private let framesPerChunk: Int
   private var session: Session?
   private var undoTimer: Task<Void, Never>?
+  private var interruptionTimer: Task<Void, Never>?
+  private var interruptionDeadline: Deadline?
   private let logger = Logger(subsystem: "com.canhta.wristnote", category: "Recorder")
 
   public init<C: Clock<Duration>>(
     source: any AudioSource,
     transport: any ChunkTransport,
     store: ChunkStore,
+    alerts: (any RecordingAlerts)? = nil,
     format: ChunkFormat = .standard,
     clock: C = ContinuousClock(),
-    undoWindow: Duration = .seconds(3)
+    undoWindow: Duration = .seconds(3),
+    interruptionTimeout: Duration = .seconds(15 * 60)
   ) {
     self.source = source
     self.transport = transport
     self.store = store
+    self.alerts = alerts
     self.format = format
-    startWaiting = { window in
+    startDeadline = { window in
       let deadline = clock.now.advanced(by: window)
-      return { try await clock.sleep(until: deadline, tolerance: nil) }
+      return Deadline(
+        wait: { try await clock.sleep(until: deadline, tolerance: nil) },
+        hasPassed: { clock.now >= deadline })
     }
     self.undoWindow = undoWindow
+    self.interruptionTimeout = interruptionTimeout
     framesPerChunk = Int(format.sampleRate) * format.durationMilliseconds / 1_000
   }
 
@@ -75,11 +114,12 @@ public actor Recorder {
   public func start(mode: Mode = .auto) async throws -> UUID {
     guard phase == .idle else { throw RecorderError.alreadyRecording }
     let noteID = UUID()
-    session = Session(
-      noteID: noteID, mode: mode,
-      chunk: try openChunk(noteID: noteID, sequence: 0, startFrame: 0))
+    var new = Session(noteID: noteID, mode: mode)
+    new.chunk = try openChunk(in: &new)
+    session = new
     phase = .recording(noteID: noteID)
     do {
+      try store.save(RecordingJournal(noteID: noteID, mode: mode))
       try await source.start(format: format) { [weak self] frames in
         await self?.receive(frames)
       }
@@ -96,18 +136,25 @@ public actor Recorder {
     return noteID
   }
 
-  /// Stops the Recording, leaving `undoWindow` for `undo()`.
-  public func stop() {
-    guard case .recording(let noteID) = phase else { return }
-    phase = .stopping(noteID: noteID)
-    let waitForDeadline = startWaiting(undoWindow)
-    undoTimer = Task {
-      do {
-        try await waitForDeadline()
-      } catch {
-        return
+  /// Stops the Recording, leaving `undoWindow` for `undo()`. A paused or
+  /// interrupted Recording has no audio to take back, so it ends at once.
+  public func stop() async {
+    switch phase {
+    case .recording(let noteID):
+      phase = .stopping(noteID: noteID)
+      let deadline = startDeadline(undoWindow)
+      undoTimer = Task {
+        do {
+          try await deadline.wait()
+        } catch {
+          return
+        }
+        await self.undoWindowElapsed(noteID: noteID)
       }
-      await self.undoWindowElapsed(noteID: noteID)
+    case .paused, .interrupted:
+      await finish(isPartial: false, alert: nil)
+    case .idle, .stopping:
+      return
     }
   }
 
@@ -126,19 +173,174 @@ public actor Recorder {
     return true
   }
 
+  /// Pauses the Recording. The open Chunk is closed and sent, so a pause
+  /// never leaves audio only in a file that is still being written.
+  public func pause() {
+    guard case .recording(let noteID) = phase, var current = session else { return }
+    closeOpenChunk(in: &current, isFinal: false, isPartial: false)
+    session = current
+    phase = .paused(noteID: noteID)
+  }
+
+  /// Carries on after a pause or an interruption, in the same Recording.
+  /// Returns false when there is nothing to resume, or when an interruption
+  /// had already run out and the Recording ended as partial. Throws, staying
+  /// interrupted, when the microphone cannot start again.
+  @discardableResult
+  public func resume() async throws -> Bool {
+    switch phase {
+    case .paused(let noteID):
+      guard var current = session else { return false }
+      current.chunk = try openChunk(in: &current)
+      session = current
+      phase = .recording(noteID: noteID)
+      return true
+    case .interrupted(let noteID):
+      guard var current = session else { return false }
+      if interruptionDeadline?.hasPassed() == true {
+        await finish(isPartial: true, alert: .endedPartial(noteID: noteID))
+        return false
+      }
+      current.chunk = try openChunk(in: &current)
+      session = current
+      phase = .recording(noteID: noteID)
+      do {
+        try await source.start(format: format) { [weak self] frames in
+          await self?.receive(frames)
+        }
+      } catch {
+        if var failed = session, let chunk = failed.chunk {
+          chunk.writer.close()
+          discardUnusedFile(chunk.fileURL)
+          failed.chunk = nil
+          failed.nextSequence -= 1
+          session = failed
+        }
+        phase = .interrupted(noteID: noteID)
+        throw error
+      }
+      interruptionTimer?.cancel()
+      interruptionTimer = nil
+      interruptionDeadline = nil
+      alerts?.raise(.resumed(noteID: noteID))
+      return true
+    default:
+      return false
+    }
+  }
+
+  /// The microphone was taken away, by a call or Siri. The open Chunk is
+  /// closed and sent, the Wearer is alerted, and the Recording waits to be
+  /// resumed for `interruptionTimeout`.
+  public func interrupt() async {
+    switch phase {
+    case .recording(let noteID), .paused(let noteID):
+      guard var current = session else { return }
+      if current.chunk != nil {
+        closeOpenChunk(in: &current, isFinal: false, isPartial: false)
+      }
+      session = current
+      phase = .interrupted(noteID: noteID)
+      await source.stop()
+      guard phase == .interrupted(noteID: noteID) else { return }
+      let deadline = startDeadline(interruptionTimeout)
+      interruptionDeadline = deadline
+      interruptionTimer = Task {
+        do {
+          try await deadline.wait()
+        } catch {
+          return
+        }
+        await self.interruptionTimedOut(noteID: noteID)
+      }
+      alerts?.raise(.interrupted(noteID: noteID))
+      logger.info("Recording \(noteID, privacy: .public) interrupted")
+    case .stopping:
+      await finish(isPartial: false, alert: nil)
+    case .idle, .interrupted:
+      return
+    }
+  }
+
+  /// The Watch battery is critically low: the Recording ends at once with
+  /// everything captured so far.
+  public func criticalBatteryReached() async {
+    switch phase {
+    case .recording(let noteID), .paused(let noteID), .interrupted(let noteID):
+      await finish(isPartial: false, alert: .endedOnLowBattery(noteID: noteID))
+    case .stopping:
+      await finish(isPartial: false, alert: nil)
+    case .idle:
+      return
+    }
+  }
+
+  /// Flags the current moment of the Recording. Returns its time in
+  /// milliseconds from the start of the Recording, or nil when no audio is
+  /// being recorded.
+  @discardableResult
+  public func mark() -> Int? {
+    guard case .recording = phase, var current = session, var chunk = current.chunk else {
+      return nil
+    }
+    let time = milliseconds(frames: chunk.startFrame + chunk.frameCount)
+    chunk.marks.append(time)
+    current.chunk = chunk
+    session = current
+    return time
+  }
+
+  /// After a relaunch: ends every Recording the app's death left open, as
+  /// partial, then sends every Chunk the iPhone has not acknowledged. The
+  /// iPhone stores a Chunk it already has once, so resending is safe. Call it
+  /// before the transport's session is activated.
+  public func recoverStoredRecordings() throws {
+    guard phase == .idle else { return }
+    for journal in try store.journals() where !journal.isFinished {
+      emptyFinalChunk(
+        noteID: journal.noteID, mode: journal.mode, sequence: journal.nextSequence,
+        startMilliseconds: journal.endMilliseconds, isPartial: true)
+      logger.info("Recording \(journal.noteID, privacy: .public) ended partial after a relaunch")
+    }
+    for chunk in try store.unacknowledgedChunks(logger: logger) {
+      transport.send(chunk)
+    }
+  }
+
+  private func interruptionTimedOut(noteID: UUID) async {
+    guard phase == .interrupted(noteID: noteID) else { return }
+    await finish(isPartial: true, alert: .endedPartial(noteID: noteID))
+  }
+
   private func undoWindowElapsed(noteID: UUID) async {
-    guard phase == .stopping(noteID: noteID), let current = session else { return }
+    guard phase == .stopping(noteID: noteID) else { return }
+    await finish(isPartial: false, alert: nil)
+  }
+
+  /// Closes the Recording: the open Chunk, or an empty one when a pause or
+  /// interruption left none open, becomes the final Chunk.
+  private func finish(isPartial: Bool, alert: RecordingAlert?) async {
+    guard var current = session else { return }
+    undoTimer?.cancel()
     undoTimer = nil
+    interruptionTimer?.cancel()
+    interruptionTimer = nil
+    interruptionDeadline = nil
     session = nil
     phase = .idle
-    finish(current.chunk, of: current, isFinal: true)
+    if current.chunk != nil {
+      closeOpenChunk(in: &current, isFinal: true, isPartial: isPartial)
+    } else {
+      sealEmptyFinalChunk(in: &current, isPartial: isPartial)
+    }
     await source.stop()
-    logger.info("Recording \(noteID, privacy: .public) finished")
+    logger.info("Recording \(current.noteID, privacy: .public) finished")
+    if let alert { alerts?.raise(alert) }
   }
 
   private func receive(_ frames: AudioFrames) {
     switch phase {
-    case .idle:
+    case .idle, .paused, .interrupted:
       return
     case .stopping:
       session?.heldBack.append(contentsOf: frames.samples)
@@ -151,30 +353,29 @@ public actor Recorder {
   /// A full Chunk is closed only when more audio arrives, so the final Chunk
   /// is never empty unless the whole Recording is.
   private func append(_ samples: ArraySlice<Float>) {
-    guard var current = session else { return }
+    guard var current = session, current.chunk != nil else { return }
     var remaining = samples
     while !remaining.isEmpty {
-      if current.chunk.frameCount == framesPerChunk {
-        let sequence = current.chunk.sequence + 1
-        let startFrame = current.chunk.startFrame + current.chunk.frameCount
-        finish(current.chunk, of: current, isFinal: false)
+      if current.chunk?.frameCount == framesPerChunk {
+        closeOpenChunk(in: &current, isFinal: false, isPartial: false)
         do {
-          current.chunk = try openChunk(
-            noteID: current.noteID, sequence: sequence, startFrame: startFrame)
+          current.chunk = try openChunk(in: &current)
         } catch {
           logger.fault(
-            "Recording \(current.noteID, privacy: .public) could not open Chunk \(sequence): \(error)"
+            "Recording \(current.noteID, privacy: .public) could not open Chunk \(current.nextSequence): \(error)"
           )
           session = current
           return
         }
       }
-      let count = min(framesPerChunk - current.chunk.frameCount, remaining.count)
+      guard var chunk = current.chunk else { break }
+      let count = min(framesPerChunk - chunk.frameCount, remaining.count)
       let slice = remaining.prefix(count)
       remaining = remaining.dropFirst(count)
       do {
-        try current.chunk.writer.write(slice)
-        current.chunk.frameCount += count
+        try chunk.writer.write(slice)
+        chunk.frameCount += count
+        current.chunk = chunk
       } catch {
         logger.fault(
           "Recording \(current.noteID, privacy: .public) dropped \(count) frames: \(error)")
@@ -183,29 +384,81 @@ public actor Recorder {
     session = current
   }
 
-  private func openChunk(noteID: UUID, sequence: Int, startFrame: Int) throws -> OpenChunk {
-    let url = try store.prepareFile(for: ChunkKey(noteID: noteID, sequence: sequence))
-    return OpenChunk(
-      sequence: sequence, startFrame: startFrame, fileURL: url,
+  private func openChunk(in session: inout Session) throws -> OpenChunk {
+    let sequence = session.nextSequence
+    let url = try store.prepareFile(for: ChunkKey(noteID: session.noteID, sequence: sequence))
+    let chunk = OpenChunk(
+      sequence: sequence, startFrame: session.closedFrames, fileURL: url,
       writer: try ChunkFileWriter(url: url, format: format))
+    session.nextSequence += 1
+    return chunk
   }
 
-  private func finish(_ chunk: OpenChunk, of session: Session, isFinal: Bool) {
+  /// Closes the open Chunk, saves it and the journal, and hands it to the transport.
+  private func closeOpenChunk(in session: inout Session, isFinal: Bool, isPartial: Bool) {
+    guard let chunk = session.chunk else { return }
     chunk.writer.close()
+    session.chunk = nil
+    session.closedFrames = chunk.startFrame + chunk.frameCount
     let start = milliseconds(frames: chunk.startFrame)
-    let end = milliseconds(frames: chunk.startFrame + chunk.frameCount)
+    let end = milliseconds(frames: session.closedFrames)
     transport.send(
-      Chunk(
-        metadata: ChunkMetadata(
-          noteID: session.noteID,
-          sequence: chunk.sequence,
-          startMilliseconds: start,
-          durationMilliseconds: end - start,
-          isFinal: isFinal,
-          mode: session.mode
-        ),
-        file: chunk.fileURL
-      ))
+      recordClosed(
+        ChunkMetadata(
+          noteID: session.noteID, sequence: chunk.sequence, startMilliseconds: start,
+          durationMilliseconds: end - start, isFinal: isFinal, mode: session.mode,
+          marks: chunk.marks, isPartial: isPartial),
+        audio: chunk.fileURL, endMilliseconds: end))
+  }
+
+  /// Ends a Recording that has no open Chunk with a Chunk of no audio, which
+  /// only carries the final and partial flags.
+  private func sealEmptyFinalChunk(in session: inout Session, isPartial: Bool) {
+    let sequence = session.nextSequence
+    let start = milliseconds(frames: session.closedFrames)
+    session.nextSequence += 1
+    if let chunk = emptyFinalChunk(
+      noteID: session.noteID, mode: session.mode, sequence: sequence, startMilliseconds: start,
+      isPartial: isPartial)
+    {
+      transport.send(chunk)
+    }
+  }
+
+  @discardableResult
+  private func emptyFinalChunk(
+    noteID: UUID, mode: Mode, sequence: Int, startMilliseconds: Int, isPartial: Bool
+  ) -> Chunk? {
+    do {
+      let url = try store.prepareFile(for: ChunkKey(noteID: noteID, sequence: sequence))
+      try ChunkFileWriter(url: url, format: format).close()
+      return recordClosed(
+        ChunkMetadata(
+          noteID: noteID, sequence: sequence, startMilliseconds: startMilliseconds,
+          durationMilliseconds: 0, isFinal: true, mode: mode, isPartial: isPartial),
+        audio: url, endMilliseconds: startMilliseconds)
+    } catch {
+      logger.fault(
+        "Recording \(noteID, privacy: .public) could not write its final Chunk: \(error)")
+      return nil
+    }
+  }
+
+  /// Saves a closed Chunk's metadata and the Recording's journal, so a
+  /// relaunch can resend it, and returns the Chunk for the transport.
+  private func recordClosed(_ metadata: ChunkMetadata, audio: URL, endMilliseconds: Int) -> Chunk {
+    do {
+      try store.record(
+        closed: metadata,
+        journal: RecordingJournal(
+          noteID: metadata.noteID, mode: metadata.mode, nextSequence: metadata.sequence + 1,
+          endMilliseconds: endMilliseconds, isFinished: metadata.isFinal))
+    } catch {
+      logger.fault(
+        "Chunk \(metadata.noteID, privacy: .public)/\(metadata.sequence) was not recorded in the journal: \(error)"
+      )
+    }
+    return Chunk(metadata: metadata, file: audio)
   }
 
   /// Removes the empty first Chunk of a Recording that never started.

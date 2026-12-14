@@ -10,6 +10,12 @@ public struct ChunkMetadata: Codable, Hashable, Sendable {
   /// Set on the last Chunk of a Recording.
   public let isFinal: Bool
   public let mode: Mode
+  /// The Wearer's Marks that fall in this Chunk, in milliseconds from the
+  /// start of the Recording.
+  public let marks: [Int]
+  /// Set on the final Chunk when the Recording was cut short without the
+  /// Wearer stopping it, such as an interruption never resumed.
+  public let isPartial: Bool
 
   public init(
     noteID: UUID,
@@ -17,7 +23,9 @@ public struct ChunkMetadata: Codable, Hashable, Sendable {
     startMilliseconds: Int,
     durationMilliseconds: Int,
     isFinal: Bool,
-    mode: Mode
+    mode: Mode,
+    marks: [Int] = [],
+    isPartial: Bool = false
   ) {
     self.noteID = noteID
     self.sequence = sequence
@@ -25,6 +33,8 @@ public struct ChunkMetadata: Codable, Hashable, Sendable {
     self.durationMilliseconds = durationMilliseconds
     self.isFinal = isFinal
     self.mode = mode
+    self.marks = marks
+    self.isPartial = isPartial
   }
 
   public var key: ChunkKey {

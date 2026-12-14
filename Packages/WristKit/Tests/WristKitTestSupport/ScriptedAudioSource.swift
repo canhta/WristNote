@@ -3,37 +3,45 @@ import Foundation
 
 /// Stands in for the microphone: the test decides how many seconds of audio
 /// arrive and when. `emit` returns once the Recorder has taken every buffer.
-actor ScriptedAudioSource: AudioSource {
-  struct StartFailure: Error {}
+public actor ScriptedAudioSource: AudioSource {
+  public struct StartFailure: Error {}
 
-  private let failsToStart: Bool
+  private var failsToStart: Bool
   private var deliver: (@Sendable (AudioFrames) async -> Void)?
   private var sampleRate = 0.0
   private var emittedFrames = 0
-  private(set) var isRunning = false
+  public private(set) var isRunning = false
 
-  init(failsToStart: Bool = false) {
+  public init(failsToStart: Bool = false) {
     self.failsToStart = failsToStart
   }
 
-  func start(
+  public func start(
     format: ChunkFormat,
     deliver: @escaping @Sendable (AudioFrames) async -> Void
   ) async throws {
-    if failsToStart { throw StartFailure() }
+    if failsToStart {
+      failsToStart = false
+      throw StartFailure()
+    }
     self.deliver = deliver
     sampleRate = format.sampleRate
     isRunning = true
   }
 
-  func stop() async {
+  /// Makes the next `start` fail, as when a call still holds the microphone.
+  public func failNextStart() {
+    failsToStart = true
+  }
+
+  public func stop() async {
     deliver = nil
     isRunning = false
   }
 
   /// Delivers `seconds` of a 440 Hz tone in odd-sized buffers, so Chunk
   /// boundaries fall in the middle of a buffer.
-  func emit(seconds: Double, bufferFrames: Int = 1_234) async {
+  public func emit(seconds: Double, bufferFrames: Int = 1_234) async {
     guard let deliver else { return }
     var remaining = Int(seconds * sampleRate)
     while remaining > 0 {

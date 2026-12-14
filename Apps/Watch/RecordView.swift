@@ -2,7 +2,8 @@ import SwiftUI
 import TransferKit
 
 /// The Watch's main screen: a large Record button, then a timer with a
-/// recording indicator and Stop, then a 3-second Undo.
+/// recording indicator, Mark, Pause and Stop, then a 3-second Undo. A paused
+/// or interrupted Recording offers Resume.
 struct RecordView: View {
   @Environment(RecordingModel.self) private var model
 
@@ -12,12 +13,29 @@ struct RecordView: View {
       case .ready:
         ReadyView { Task { await model.start() } }
       case .recording(let startedAt):
-        RecordingView(startedAt: startedAt) { Task { await model.stop() } }
+        RecordingView(
+          startedAt: startedAt, markCount: model.markCount,
+          mark: { Task { await model.mark() } },
+          pause: { Task { await model.pause() } },
+          stop: { Task { await model.stop() } })
       case .stopped(_, let undoUntil):
         StoppedView(undoUntil: undoUntil) { Task { await model.undo() } }
+      case .paused(let elapsed):
+        BreakView(
+          title: "Paused", detail: nil, elapsed: elapsed,
+          resume: { Task { await model.resume() } }, stop: { Task { await model.stop() } })
+      case .interrupted(let elapsed):
+        BreakView(
+          title: "Interrupted", detail: "Tap Resume to carry on.", elapsed: elapsed,
+          resume: { Task { await model.resume() } }, stop: { Task { await model.stop() } })
       }
       if let sync = model.sync {
         SyncStatusView(progress: sync)
+      }
+      if let notice = model.notice {
+        Text(notice)
+          .font(.footnote)
+          .multilineTextAlignment(.center)
       }
       if let problem = model.problem {
         Text(problem)
@@ -65,6 +83,9 @@ private struct ReadyView: View {
 
 private struct RecordingView: View {
   let startedAt: Date
+  let markCount: Int
+  let mark: () -> Void
+  let pause: () -> Void
   let stop: () -> Void
 
   var body: some View {
@@ -78,10 +99,58 @@ private struct RecordingView: View {
     }
     .accessibilityElement(children: .combine)
     .accessibilityLabel("Recording")
+    HStack {
+      Button(action: mark) {
+        Label("Mark", systemImage: "flag.fill")
+          .labelStyle(.iconOnly)
+      }
+      .handGestureShortcut(.primaryAction)
+      .accessibilityLabel("Mark")
+      Button(action: pause) {
+        Label("Pause", systemImage: "pause.fill")
+          .labelStyle(.iconOnly)
+      }
+      .accessibilityLabel("Pause")
+    }
+    if markCount > 0 {
+      Text(markCount == 1 ? "1 Mark" : "\(markCount) Marks")
+        .font(.footnote)
+        .foregroundStyle(.secondary)
+    }
     Button(action: stop) {
       Label("Stop", systemImage: "stop.fill")
     }
     .tint(.red)
+  }
+}
+
+/// A Recording that is waiting: paused by the Wearer, or interrupted by a call.
+private struct BreakView: View {
+  let title: String
+  let detail: String?
+  let elapsed: TimeInterval
+  let resume: () -> Void
+  let stop: () -> Void
+
+  var body: some View {
+    Text(title)
+      .font(.headline)
+    Text(Duration.seconds(Int(elapsed)), format: .time(pattern: .minuteSecond))
+      .font(.title3.monospacedDigit())
+      .foregroundStyle(.secondary)
+    if let detail {
+      Text(detail)
+        .font(.footnote)
+        .multilineTextAlignment(.center)
+    }
+    Button(action: resume) {
+      Label("Resume", systemImage: "mic.fill")
+    }
+    .handGestureShortcut(.primaryAction)
+    .tint(.red)
+    Button(action: stop) {
+      Label("Stop", systemImage: "stop.fill")
+    }
   }
 }
 
