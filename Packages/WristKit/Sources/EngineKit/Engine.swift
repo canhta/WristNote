@@ -16,6 +16,8 @@ public struct EngineInput: Hashable, Sendable {
   public let mode: Mode
   public let recordedAt: Date
   public let timeZone: TimeZone
+  /// Names and terms the Wearer expects to hear, used as transcription hints.
+  public let vocabulary: [String]
 
   public init(
     noteID: UUID,
@@ -23,7 +25,8 @@ public struct EngineInput: Hashable, Sendable {
     durationMilliseconds: Int,
     mode: Mode,
     recordedAt: Date,
-    timeZone: TimeZone
+    timeZone: TimeZone,
+    vocabulary: [String]
   ) {
     self.noteID = noteID
     self.audio = audio
@@ -31,6 +34,7 @@ public struct EngineInput: Hashable, Sendable {
     self.mode = mode
     self.recordedAt = recordedAt
     self.timeZone = timeZone
+    self.vocabulary = vocabulary
   }
 }
 
@@ -73,10 +77,25 @@ public struct NoteDraft: Hashable, Sendable {
 /// What one Engine run consumed.
 public struct Usage: Hashable, Sendable {
   public let audioSeconds: Double
-  public let tokensByModel: [String: Int]
+  /// Tokens per model ID from `ModelConfiguration`.
+  public let tokensByModel: [String: TokenUsage]
 
-  public init(audioSeconds: Double, tokensByModel: [String: Int]) {
+  public init(audioSeconds: Double, tokensByModel: [String: TokenUsage]) {
     self.audioSeconds = audioSeconds
     self.tokensByModel = tokensByModel
+  }
+}
+
+/// The tokens one text model consumed. `cachedInput` is the part of `input`
+/// billed at the cached rate.
+public struct TokenUsage: Hashable, Sendable {
+  public let input: Int
+  public let cachedInput: Int
+  public let output: Int
+
+  public init(input: Int, cachedInput: Int, output: Int) {
+    self.input = input
+    self.cachedInput = cachedInput
+    self.output = output
   }
 }

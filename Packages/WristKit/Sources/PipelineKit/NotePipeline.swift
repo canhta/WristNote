@@ -117,7 +117,9 @@ public actor NotePipeline: ModelActor {
           durationMilliseconds: recording.durationMilliseconds,
           mode: recording.mode,
           recordedAt: note.createdAt,
-          timeZone: .current
+          timeZone: .current,
+          // The Wearer's vocabulary arrives with the profile settings.
+          vocabulary: []
         )
       )
     } catch {

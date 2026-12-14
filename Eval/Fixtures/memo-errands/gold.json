@@ -1,0 +1,12 @@
+{
+  "recordedAt": "2026-12-14T02:00:00Z",
+  "timeZone": "Asia/Ho_Chi_Minh",
+  "mode": "memo",
+  "vocabulary": [],
+  "items": [
+    { "kind": "commitment", "text": "Call the dentist tomorrow morning to move the appointment.", "mustMention": ["dentist"] },
+    { "kind": "commitment", "text": "Pick up the cake for Mom's birthday on Saturday.", "mustMention": ["cake"] },
+    { "kind": "commitment", "text": "Renew the passport before the end of March.", "mustMention": ["passport"] },
+    { "kind": "keyPoint", "text": "The plumber said the water heater is fine for now.", "mustMention": ["heater"] }
+  ]
+}
