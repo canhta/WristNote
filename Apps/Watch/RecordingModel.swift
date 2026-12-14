@@ -84,7 +84,7 @@ final class RecordingModel {
     noteArrived: @escaping @Sendable (WatchNote) -> Void,
     settingsArrived: @escaping @Sendable (DoubleTapSettings) -> Void,
     promptArrived: @escaping @Sendable (RecordPrompt) -> Void,
-    evidence: EvidenceClipStore,
+    evidence: ClipStore,
     evidenceChanged: @escaping @Sendable (UUID) -> Void,
     questions: QuestionModel
   ) {

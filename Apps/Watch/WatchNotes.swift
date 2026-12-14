@@ -18,7 +18,7 @@ final class WatchNotes {
   /// play control look again.
   private(set) var evidenceRevision = 0
   /// The Evidence clips the iPhone sent; Evidence replays only while they exist.
-  let evidence: EvidenceClipStore
+  let evidence: ClipStore
   /// Asks the iPhone to delete a Note too; set once the session link exists.
   @ObservationIgnored var requestDeletion: (UUID) -> Void = { _ in }
   /// Asks the iPhone to retry a failed Note; set once the session link exists.
@@ -36,10 +36,10 @@ final class WatchNotes {
       logger.error("Note store unavailable: \(error)")
     }
     do {
-      evidence = try EvidenceClipStore.applicationSupport()
+      evidence = try ClipStore.applicationSupport("Evidence")
     } catch {
       // Without Application Support nothing is kept; clips land nowhere.
-      evidence = EvidenceClipStore(
+      evidence = ClipStore(
         directory: FileManager.default.temporaryDirectory.appending(path: "Evidence"))
       logger.error("Evidence store unavailable: \(error)")
     }
@@ -84,7 +84,7 @@ final class WatchNotes {
       return
     }
     do {
-      try evidence.expire(noteID: noteID)
+      try evidence.expire(folder: noteID)
     } catch {
       logger.error("Evidence of note \(noteID, privacy: .public) not deleted: \(error)")
     }

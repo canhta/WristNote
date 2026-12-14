@@ -15,9 +15,9 @@
     public let sender: ChunkSender
     private let fileLocation: @Sendable (ChunkKey) -> URL
     private let inbox: WatchInbox
-    private let evidence: EvidenceClipStore
+    private let evidence: ClipStore
     private let evidenceChanged: @Sendable (UUID) -> Void
-    private let answerClips: AnswerClipStore
+    private let answerClips: ClipStore
     private let answerClipArrived: @Sendable (AnswerClipMetadata) -> Void
     private let logger = Logger(category: "WatchChunkLink")
 
@@ -41,9 +41,9 @@
       settingsArrived: @escaping @Sendable (DoubleTapSettings) -> Void,
       promptArrived: @escaping @Sendable (RecordPrompt) -> Void,
       replyArrived: @escaping @Sendable (QuestionReply) -> Void,
-      evidence: EvidenceClipStore,
+      evidence: ClipStore,
       evidenceChanged: @escaping @Sendable (UUID) -> Void,
-      answerClips: AnswerClipStore,
+      answerClips: ClipStore,
       answerClipArrived: @escaping @Sendable (AnswerClipMetadata) -> Void
     ) {
       let sender = ChunkSender(session: SessionFileTransfer(), acknowledge: acknowledge)
@@ -61,7 +61,7 @@
         replyArrived: replyArrived,
         evidenceExpired: { noteID in
           do {
-            try evidence.expire(noteID: noteID)
+            try evidence.expire(folder: noteID)
             logger.info("Evidence of note \(noteID, privacy: .public) expired")
           } catch {
             logger.error("Evidence of note \(noteID, privacy: .public) not deleted: \(error)")
@@ -123,7 +123,7 @@
     public func session(_ session: WCSession, didReceive file: WCSessionFile) {
       if let clip = AnswerClipMetadata(transferMetadata: file.metadata) {
         do {
-          try answerClips.store(file.fileURL, as: clip)
+          try answerClips.save(moving: file.fileURL, as: clip)
           answerClipArrived(clip)
         } catch {
           logger.error("Clip for answer \(clip.questionID, privacy: .public) not stored: \(error)")

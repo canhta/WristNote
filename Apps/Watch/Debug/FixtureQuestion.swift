@@ -39,8 +39,8 @@
                 isFromTranscript: true, evidence: evidence))
             for segment in evidence {
               if let file = try? writeTone(), let clips = Optional(questions.clips) {
-                try? clips.store(
-                  file,
+                try? clips.save(
+                  moving: file,
                   as: AnswerClipMetadata(
                     questionID: question.questionID, segmentID: segment.segmentID))
                 questions.clipArrived(

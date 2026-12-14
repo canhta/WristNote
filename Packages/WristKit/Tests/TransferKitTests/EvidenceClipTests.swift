@@ -41,7 +41,7 @@ import Testing
   }
 
   @Test func theWatchKeepsAReceivedClipUntilItsNoteIsRemoved() throws {
-    let store = EvidenceClipStore(directory: directory.appending(path: "Evidence"))
+    let store = ClipStore(directory: directory.appending(path: "Evidence"))
     let noteID = UUID()
     let first = EvidenceClipKey(noteID: noteID, item: 0)
     let second = EvidenceClipKey(noteID: noteID, item: 2)
@@ -58,7 +58,7 @@ import Testing
     #expect(try String(contentsOf: kept, encoding: .utf8) == "first")
     #expect(store.clip(for: EvidenceClipKey(noteID: noteID, item: 1)) == nil)
 
-    try store.expire(noteID: noteID)
+    try store.expire(folder: noteID)
 
     #expect(store.clip(for: first) == nil)
     #expect(store.clip(for: second) == nil)
@@ -66,7 +66,7 @@ import Testing
   }
 
   @Test func aClipSentAgainReplacesTheOldOne() throws {
-    let store = EvidenceClipStore(directory: directory.appending(path: "Evidence"))
+    let store = ClipStore(directory: directory.appending(path: "Evidence"))
     let key = EvidenceClipKey(noteID: UUID(), item: 0)
 
     try store.save(moving: try receivedFile("old"), as: key)
@@ -77,12 +77,12 @@ import Testing
   }
 
   @Test func aClipArrivingAfterItsAudioExpiredIsDiscarded() throws {
-    let store = EvidenceClipStore(directory: directory.appending(path: "Evidence"))
+    let store = ClipStore(directory: directory.appending(path: "Evidence"))
     let key = EvidenceClipKey(noteID: UUID(), item: 0)
     let late = try receivedFile()
 
     // The expiry message overtook the clip's file transfer.
-    try store.expire(noteID: key.noteID)
+    try store.expire(folder: key.noteID)
     try store.save(moving: late, as: key)
 
     #expect(store.clip(for: key) == nil)
@@ -90,8 +90,8 @@ import Testing
   }
 
   @Test func expiringANoteWithoutClipsIsFine() throws {
-    let store = EvidenceClipStore(directory: directory.appending(path: "Evidence"))
-    try store.expire(noteID: UUID())
+    let store = ClipStore(directory: directory.appending(path: "Evidence"))
+    try store.expire(folder: UUID())
   }
 
   @Test func theIPhoneTellsTheWatchWhenANotesAudioIsGone() {

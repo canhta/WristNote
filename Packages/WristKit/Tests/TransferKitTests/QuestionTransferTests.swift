@@ -72,8 +72,8 @@ import TransferKit
 
   // MARK: - Clips on the Watch
 
-  func store() -> AnswerClipStore {
-    AnswerClipStore(
+  func store() -> ClipStore {
+    ClipStore(
       directory: FileManager.default.temporaryDirectory
         .appending(path: "EvidenceClips-\(UUID().uuidString)", directoryHint: .isDirectory))
   }
@@ -89,23 +89,25 @@ import TransferKit
     let questionID = UUID()
     let file = try received("seg-3")
 
-    try store.store(file, as: AnswerClipMetadata(questionID: questionID, segmentID: 3))
+    try store.save(moving: file, as: AnswerClipMetadata(questionID: questionID, segmentID: 3))
 
-    let clip = try #require(store.clip(questionID: questionID, segmentID: 3))
+    let clip = try #require(
+      store.clip(for: AnswerClipMetadata(questionID: questionID, segmentID: 3)))
     #expect(try String(contentsOf: clip, encoding: .utf8) == "seg-3")
     #expect(!FileManager.default.fileExists(atPath: file.path(percentEncoded: false)))
-    #expect(store.clip(questionID: questionID, segmentID: 4) == nil)
-    #expect(store.clip(questionID: UUID(), segmentID: 3) == nil)
+    #expect(store.clip(for: AnswerClipMetadata(questionID: questionID, segmentID: 4)) == nil)
+    #expect(store.clip(for: AnswerClipMetadata(questionID: UUID(), segmentID: 3)) == nil)
   }
 
   @Test func aClipArrivingTwiceReplacesTheFirst() throws {
     let store = store()
     let clip = AnswerClipMetadata(questionID: UUID(), segmentID: 0)
 
-    try store.store(try received("first"), as: clip)
-    try store.store(try received("second"), as: clip)
+    try store.save(moving: try received("first"), as: clip)
+    try store.save(moving: try received("second"), as: clip)
 
-    let file = try #require(store.clip(questionID: clip.questionID, segmentID: 0))
+    let file = try #require(
+      store.clip(for: AnswerClipMetadata(questionID: clip.questionID, segmentID: 0)))
     #expect(try String(contentsOf: file, encoding: .utf8) == "second")
   }
 
@@ -113,10 +115,10 @@ import TransferKit
     let store = store()
     try store.removeAll()
     let clip = AnswerClipMetadata(questionID: UUID(), segmentID: 0)
-    try store.store(try received(), as: clip)
+    try store.save(moving: try received(), as: clip)
 
     try store.removeAll()
 
-    #expect(store.clip(questionID: clip.questionID, segmentID: 0) == nil)
+    #expect(store.clip(for: AnswerClipMetadata(questionID: clip.questionID, segmentID: 0)) == nil)
   }
 }
