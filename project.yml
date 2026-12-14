@@ -60,6 +60,8 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         WKApplication: true
         WKCompanionAppBundleIdentifier: com.canhta.wristnote
+        UIBackgroundModes: [audio]
+        NSMicrophoneUsageDescription: WristNote records what you say so your iPhone can turn it into a Note.
     dependencies:
       - target: WristNote Widgets
       - package: WristKit
