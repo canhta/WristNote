@@ -542,13 +542,10 @@ extension String {
   /// This text with every whole-word occurrence of `word` replaced, or nil
   /// when there is none. A word is whole when no letter or digit touches it.
   fileprivate func replacingWholeWord(_ word: String, with replacement: String) -> String? {
-    let pattern =
-      "(?<![\\p{L}\\p{N}])\(NSRegularExpression.escapedPattern(for: word))(?![\\p{L}\\p{N}])"
-    guard let expression = try? NSRegularExpression(pattern: pattern) else { return nil }
-    let range = NSRange(startIndex..., in: self)
-    guard expression.firstMatch(in: self, range: range) != nil else { return nil }
+    guard let expression = NSRegularExpression.wholeWord(word), expression.matches(in: self)
+    else { return nil }
     return expression.stringByReplacingMatches(
-      in: self, range: range,
+      in: self, range: NSRange(startIndex..., in: self),
       withTemplate: NSRegularExpression.escapedTemplate(for: replacement))
   }
 }

@@ -120,6 +120,17 @@ import WristKitTestSupport
     #expect(notion.deliveries.map(\.noteID) == [noteID])
   }
 
+  @Test @MainActor func aWordRuleFoldsVietnameseLikeSearchDoes() async throws {
+    let notion = ScriptedDestination("notion", isEnabled: false)
+    rules.current = [Rule(when: .word("dat"), sendTo: DestinationID("notion"))]
+    let draft = Fixture.draft(
+      title: "Mua đất ở Đà Lạt", segments: [Fixture.segment(0, "Giá đất tăng.")])
+
+    let noteID = try await record(through: pipeline([notion], draft: draft))
+
+    #expect(notion.deliveries.map(\.noteID) == [noteID])
+  }
+
   @Test(arguments: [
     "bud",  // part of a word is not the word
     "launch",  // not in the Note at all

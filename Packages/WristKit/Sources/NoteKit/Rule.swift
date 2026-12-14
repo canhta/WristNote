@@ -48,22 +48,12 @@ public struct Rule: Codable, Hashable, Sendable, Identifiable {
 
 extension Note {
   fileprivate func contains(word: String) -> Bool {
-    let word = word.trimmingCharacters(in: .whitespacesAndNewlines).folded
-    guard !word.isEmpty else { return false }
-    let pattern =
-      "(?<![\\p{L}\\p{N}])\(NSRegularExpression.escapedPattern(for: word))(?![\\p{L}\\p{N}])"
-    guard let expression = try? NSRegularExpression(pattern: pattern) else { return false }
+    guard
+      let expression = NSRegularExpression.wholeWord(
+        word.trimmingCharacters(in: .whitespacesAndNewlines).folded)
+    else { return false }
     let texts =
       [title, oneLiner] + (items ?? []).map(\.text) + segments.map(\.text)
-    return texts.contains {
-      let text = $0.folded
-      return expression.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)) != nil
-    }
-  }
-}
-
-extension String {
-  fileprivate var folded: String {
-    folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+    return texts.contains { expression.matches(in: $0.folded) }
   }
 }

@@ -15,7 +15,7 @@ public struct NoteSearch: Equatable, Sendable {
   public var isEmpty: Bool { terms.isEmpty }
 
   private var terms: [String] {
-    Self.folded(text).split(whereSeparator: \.isWhitespace).map(String.init)
+    text.folded.split(whereSeparator: \.isWhitespace).map(String.init)
   }
 
   /// The Notes that match, in the order given. A Note matches when it has the
@@ -26,7 +26,7 @@ public struct NoteSearch: Equatable, Sendable {
     return notes.filter { note in
       if let mode, note.mode != mode { return false }
       guard !terms.isEmpty else { return true }
-      let haystack = Self.folded(Self.searchableText(of: note))
+      let haystack = Self.searchableText(of: note).folded
       return terms.allSatisfy { haystack.contains($0) }
     }
   }
@@ -36,11 +36,5 @@ public struct NoteSearch: Equatable, Sendable {
     parts += note.segments.map(\.text)
     parts += (note.items ?? []).map(\.text)
     return parts.joined(separator: "\n")
-  }
-
-  /// Lower case without accents, so "nguyen" finds "Nguyễn" and "dat" finds "Đặt".
-  private static func folded(_ text: String) -> String {
-    text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
-      .replacingOccurrences(of: "đ", with: "d")
   }
 }

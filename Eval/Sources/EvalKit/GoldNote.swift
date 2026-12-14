@@ -45,9 +45,6 @@ public struct GoldItem: Codable, Hashable, Sendable {
   }
 
   static func normalized(_ text: String) -> String {
-    text
-      .replacing("đ", with: "d").replacing("Đ", with: "D")
-      .folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
-      .trimmingCharacters(in: .whitespaces)
+    text.folded.trimmingCharacters(in: .whitespaces)
   }
 }
