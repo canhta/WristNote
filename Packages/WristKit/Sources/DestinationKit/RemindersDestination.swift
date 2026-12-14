@@ -74,6 +74,7 @@ public struct RemindersSetup: Sendable {
 /// link back to the Note.
 public struct RemindersDestination: Destination {
   public let id = DestinationID.reminders
+  public let title = "Reminders"
   public let itemKinds: Set<ItemKind>? = [.commitment]
 
   private let store: any ReminderStore

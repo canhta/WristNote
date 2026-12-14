@@ -5,6 +5,8 @@ import NoteKit
 /// to (ADR-0004). Each Destination is one adapter behind this protocol.
 public protocol Destination: Sendable {
   var id: DestinationID { get }
+  /// What the Wearer calls this Destination when choosing one for a Rule.
+  var title: String { get }
   /// The kinds of Item this Destination takes; nil takes the whole Note.
   var itemKinds: Set<ItemKind>? { get }
   /// The Wearer's off switch: whether Notes go here without being asked.

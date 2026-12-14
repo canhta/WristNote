@@ -11,6 +11,7 @@ struct NoteListView: View {
   @State private var isChoosingCalendar = false
   @State private var isShowingPrivacy = false
   @State private var isShowingProfile = false
+  @State private var isShowingRules = false
   @State private var isShowingDoubleTap = false
   @State private var path: [Note] = []
   @Environment(\.retryNote) private var retryNote
@@ -60,6 +61,9 @@ struct NoteListView: View {
       .sheet(isPresented: $isShowingProfile) {
         ProfileSettingsView()
       }
+      .sheet(isPresented: $isShowingRules) {
+        RulesSettingsView()
+      }
       .task {
         #if DEBUG
           if FixtureRecording.opensFirstNote
@@ -80,6 +84,9 @@ struct NoteListView: View {
         }
         ToolbarItem(placement: .topBarTrailing) {
           Button("Reminders", systemImage: "checklist") { isChoosingReminders = true }
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+          Button("Rules", systemImage: "arrow.triangle.branch") { isShowingRules = true }
         }
         ToolbarItem(placement: .topBarTrailing) {
           Button("Calendar", systemImage: "calendar") { isChoosingCalendar = true }
@@ -110,6 +117,7 @@ struct NoteListView: View {
       #endif
     }
     #if DEBUG
+      .task { await FixtureShortcuts.run() }
       .task {
         let arguments = ProcessInfo.processInfo.arguments
         if arguments.contains(ProtectionReport.launchArgument) { ProtectionReport.run() }

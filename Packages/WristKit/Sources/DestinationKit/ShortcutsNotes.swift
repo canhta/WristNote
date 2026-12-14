@@ -1,0 +1,77 @@
+import Foundation
+import NoteKit
+import SwiftData
+
+/// A ready Note as a Shortcuts action returns it.
+public struct ShortcutNote: Hashable, Sendable, Identifiable {
+  public let id: UUID
+  public let recordedAt: Date
+  public let title: String
+  public let oneLiner: String
+  public let mode: Mode
+  public let seriesTitle: String?
+  public let items: [ItemContent]
+  /// The Note as readable text, as the share sheet gets it.
+  public let text: String
+}
+
+/// A Series the Wearer can choose in a Shortcuts action.
+public struct SeriesChoice: Hashable, Sendable, Identifiable {
+  public let id: UUID
+  public let title: String
+
+  public init(id: UUID, title: String) {
+    self.id = id
+    self.title = title
+  }
+}
+
+/// The Shortcuts Destination's adapter: it reads the Notes Shortcuts actions
+/// return. Shortcuts asks for Notes instead of being sent them, so it is not a
+/// `Destination`. Only ready Notes are returned.
+@ModelActor
+public actor ShortcutsNotes {
+  /// The newest ready Note.
+  public func latest() -> ShortcutNote? {
+    recent(limit: 1).first
+  }
+
+  /// The ready Notes of a Series, newest first.
+  public func notes(inSeries seriesID: UUID) -> [ShortcutNote] {
+    readyNotes(#Predicate { $0.series?.id == seriesID })
+  }
+
+  /// The ready Notes with these IDs.
+  public func notes(ids: [UUID]) -> [ShortcutNote] {
+    readyNotes(#Predicate { ids.contains($0.id) })
+  }
+
+  /// The newest ready Notes, newest first.
+  public func recent(limit: Int) -> [ShortcutNote] {
+    Array(readyNotes().prefix(limit))
+  }
+
+  public func allSeries() -> [SeriesChoice] {
+    ((try? modelContext.fetch(FetchDescriptor<Series>())) ?? [])
+      .map { SeriesChoice(id: $0.id, title: $0.title) }
+      .sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
+  }
+
+  private func readyNotes(_ predicate: Predicate<Note>? = nil) -> [ShortcutNote] {
+    let ready = NoteStatus.ready.rawValue
+    let descriptor = FetchDescriptor<Note>(
+      predicate: predicate, sortBy: [SortDescriptor(\.createdAt, order: .reverse)])
+    let notes = (try? modelContext.fetch(descriptor)) ?? []
+    return notes.filter { $0.statusName == ready }.map(ShortcutNote.init)
+  }
+}
+
+extension ShortcutNote {
+  fileprivate init(_ note: Note) {
+    let delivery = Delivery(note)
+    self.init(
+      id: note.id, recordedAt: note.createdAt, title: note.title, oneLiner: note.oneLiner,
+      mode: note.mode, seriesTitle: note.series?.title, items: delivery.items,
+      text: ShareText.format(delivery))
+  }
+}

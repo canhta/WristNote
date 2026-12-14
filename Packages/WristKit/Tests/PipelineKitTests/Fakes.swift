@@ -40,6 +40,7 @@ actor ScriptedEngine: Engine {
 /// A Destination that accepts every delivery and remembers it.
 actor RecordingDestination: Destination {
   nonisolated let id = DestinationID("recording")
+  nonisolated let title = "Recording"
   private(set) var deliveries: [Delivery] = []
 
   func deliver(_ delivery: Delivery) async -> DeliveryStatus {

@@ -12,6 +12,7 @@
   /// iPhone mirrors to the Watch when the iPhone is locked.
   public struct WatchDestination: Destination {
     public let id = DestinationID.watch
+    public let title = "Apple Watch"
     private let logger = Logger(subsystem: "com.canhta.wristnote", category: "WatchDestination")
 
     public init() {}

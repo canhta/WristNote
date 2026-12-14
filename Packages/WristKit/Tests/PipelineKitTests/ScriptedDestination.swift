@@ -7,6 +7,7 @@ import Synchronization
 /// remembering what it was given.
 final class ScriptedDestination: Destination {
   let id: DestinationID
+  var title: String { id.rawValue }
   let itemKinds: Set<ItemKind>?
   private let state: Mutex<State>
 

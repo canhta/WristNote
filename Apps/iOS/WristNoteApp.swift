@@ -17,25 +17,17 @@ struct WristNoteApp: App {
   @State private var calendarSetup: CalendarSetupModel
   @State private var privacy: PrivacySettings
   @State private var profile = ProfileSettings()
+  @State private var rulesSettings: RulesSettingsModel
   @State private var doubleTap: DoubleTapSettingsModel
   @Environment(\.scenePhase) private var scenePhase
 
   init() {
-    // CloudKit sync stays off until just before App Store launch (ADR-0005).
-    let store = Result {
-      let directory = try PhoneStorage.store()
-      let container = try ModelContainer(
-        for: NoteStore.schema,
-        configurations: ModelConfiguration(
-          url: directory.appending(path: "WristNote.store"), cloudKitDatabase: .none)
-      )
-      try StoragePolicy.protectContents(of: directory)
-      return container
-    }
+    let store = PhoneStore.container
     self.store = store
     let setup = OpenAISetup(keyStore: KeychainKeyStore())
     let reminderStore = EventKitReminderStore()
     let reminderSettings = RemindersSettings()
+    let reminders = RemindersDestination(store: reminderStore, settings: reminderSettings)
     let calendar = CalendarSetup(source: EventKitCalendarSource(), settings: CalendarSettings())
     let outbox = WatchOutbox(channel: SessionUserInfoChannel())
     let doubleTap = DoubleTapSettingsModel(outbox: outbox)
@@ -43,7 +35,7 @@ struct WristNoteApp: App {
     do {
       reception = try ChunkReception(
         modelContainer: store.get(), setup: setup,
-        reminders: RemindersDestination(store: reminderStore, settings: reminderSettings),
+        reminders: reminders,
         calendar: calendar,
         sessionReady: { Task { @MainActor in doubleTap.sendToWatch() } })
       reception?.start()
@@ -55,6 +47,7 @@ struct WristNoteApp: App {
     self.reception = reception
     notificationActions = NoteNotificationActions(reception: reception)
     _doubleTap = State(initialValue: doubleTap)
+    _rulesSettings = State(initialValue: RulesSettingsModel(destinations: [reminders]))
     _engineSetup = State(
       initialValue: EngineSetupModel(setup: setup) {
         await reception?.engineBecameReady()
@@ -80,6 +73,7 @@ struct WristNoteApp: App {
           .environment(calendarSetup)
           .environment(privacy)
           .environment(profile)
+          .environment(rulesSettings)
           .environment(doubleTap)
           .environment(\.retryNote, RetryNote { noteID in await reception?.retry(noteID: noteID) })
           .environment(

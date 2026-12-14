@@ -33,6 +33,7 @@ final class ChunkReception: Sendable {
       destinations: [WatchDestination(), reminders],
       retention: { AudioRetention.stored() },
       profile: { Profile.stored() },
+      rules: { Rule.stored() },
       calendar: { calendar.activeSource },
       audioRemoved: { PhoneChunkLink.sendEvidenceExpiry(noteID: $0) },
       progress: { WatchDestination.send($0) }

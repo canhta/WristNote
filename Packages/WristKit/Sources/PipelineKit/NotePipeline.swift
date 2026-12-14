@@ -27,6 +27,7 @@ public actor NotePipeline: ModelActor {
   private let backoff: BackoffSchedule
   private let retention: @Sendable () -> AudioRetention
   private let profile: @Sendable () -> Profile
+  private let rules: @Sendable () -> [Rule]
   private let progress: @Sendable (NoteSummary) -> Void
   private let now: @Sendable () -> Date
   private let timeZone: @Sendable () -> TimeZone
@@ -44,6 +45,7 @@ public actor NotePipeline: ModelActor {
     backoff: BackoffSchedule = .standard,
     retention: @escaping @Sendable () -> AudioRetention = { .default },
     profile: @escaping @Sendable () -> Profile = { Profile() },
+    rules: @escaping @Sendable () -> [Rule] = { [] },
     now: @escaping @Sendable () -> Date = { .now },
     timeZone: @escaping @Sendable () -> TimeZone = { .current },
     calendar: @escaping @Sendable () -> (any CalendarSource)? = { nil },
@@ -59,6 +61,7 @@ public actor NotePipeline: ModelActor {
     self.backoff = backoff
     self.retention = retention
     self.profile = profile
+    self.rules = rules
     self.now = now
     self.timeZone = timeZone
     self.calendar = calendar
@@ -269,6 +272,14 @@ public actor NotePipeline: ModelActor {
         records.append(record)
       }
     }
+    for destination in ruleTargets(of: note)
+    where !records.contains(where: { $0.destination == destination.id.rawValue }) {
+      if let record = await deliver(
+        Delivery(note, audioDirectory: audioDirectory), to: destination)
+      {
+        records.append(record)
+      }
+    }
     note.deliveries = records
     try modelContext.save()
 
@@ -277,6 +288,19 @@ public actor NotePipeline: ModelActor {
     } catch {
       log.error("Audio retention failed after note \(noteID, privacy: .public)")
     }
+  }
+
+  /// The Destinations the Wearer's Rules send this Note to, each once, in the
+  /// order of the Rules. A Rule whose Destination is not there is skipped.
+  private func ruleTargets(of note: Note) -> [any Destination] {
+    var targets: [any Destination] = []
+    for rule in rules() where rule.matches(note) {
+      guard let destination = destinations.first(where: { $0.id.rawValue == rule.destination }),
+        !targets.contains(where: { $0.id == destination.id })
+      else { continue }
+      targets.append(destination)
+    }
+    return targets
   }
 
   /// The calendar event the Recording overlapped, if the Wearer shares a

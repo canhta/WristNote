@@ -71,6 +71,7 @@
           RemindersDestination(store: EventKitReminderStore(), settings: RemindersSettings())
         ],
         retention: { AudioRetention.stored() },
+        rules: { Rule.stored() },
         calendar: { usesFixtureCalendar ? FixtureCalendar() : nil }
       )
       let chunks = try writeChunks(noteID: UUID())
