@@ -181,12 +181,14 @@ public actor NotePipeline: ModelActor {
       throw error
     }
     note.isPartial = recording.isPartial
+    note.noticeGiven = recording.noticeGiven
     note.mode = recording.mode
     note.recording = Recording(
       mode: recording.mode,
       durationMilliseconds: recording.durationMilliseconds,
       audioFileName: audioFileName,
-      startedAt: recording.startedAt
+      startedAt: recording.startedAt,
+      markMilliseconds: recording.marks
     )
     try modelContext.save()
     log.info(
@@ -219,11 +221,15 @@ public actor NotePipeline: ModelActor {
     let input: EngineInput
     let result: EngineResult
     let offsetMap: OffsetMap
+    let markContexts: [MarkContext]
     let event = await calendarEvent(of: recording)
     do {
       let segmented = try await segment(
         audioDirectory.appending(path: recording.audioFileName), into: segmentFolder)
       offsetMap = segmented.offsetMap
+      markContexts = FlaggedMarks.contexts(
+        marks: recording.markMilliseconds, segments: segmented.segments,
+        mappedThrough: offsetMap)
       log.info(
         "Note \(noteID, privacy: .public): \(segmented.segments.count) segments, \(segmented.segments.map(\.durationMilliseconds).reduce(0, +)) ms of \(recording.durationMilliseconds) ms to the engine"
       )
@@ -241,7 +247,8 @@ public actor NotePipeline: ModelActor {
           wearerName: wearer.name,
           attendees: event?.context.attendees ?? [],
           vocabulary: wearer.vocabulary,
-          learnedTerms: try learnedTerms())
+          learnedTerms: try learnedTerms()),
+        marks: markContexts
       )
       result = try await engine.makeNote(from: input)
     } catch {
@@ -252,7 +259,9 @@ public actor NotePipeline: ModelActor {
     note.mode = recording.mode.resolved(
       durationMilliseconds: recording.durationMilliseconds,
       classification: result.draft.mode)
-    store(result.draft, mappedThrough: offsetMap, timeZone: input.timeZone, in: note)
+    store(
+      result.draft, mappedThrough: offsetMap, timeZone: input.timeZone, marks: markContexts,
+      in: note)
     note.calendarEvent = event?.context
     note.series = try series(of: event)
     note.failedAttempts = 0
@@ -504,6 +513,7 @@ public actor NotePipeline: ModelActor {
     _ draft: NoteDraft,
     mappedThrough offsetMap: OffsetMap,
     timeZone: TimeZone,
+    marks: [MarkContext],
     in note: Note
   ) {
     note.title = draft.title
@@ -513,6 +523,7 @@ public actor NotePipeline: ModelActor {
       mappedThrough: offsetMap, recordedAt: note.createdAt, timeZone: timeZone
     )
     .enumerated().map { Item(position: $0.offset, content: $0.element) }
+    note.flaggedMarks = draft.validatedFlags(for: marks)
   }
 
   private func note(_ noteID: UUID) throws -> Note? {

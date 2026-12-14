@@ -25,15 +25,18 @@ public struct ModelConfiguration: Hashable, Sendable {
   public let memoExtraction: TextModel?
   /// OpenAI Engine extraction for meetings and lectures.
   public let longExtraction: TextModel?
+  /// OpenAI Engine answers to the Wearer's questions about a Note. Provisional, like
+  /// `memoExtraction`: short input, short output, so the cheapest model.
+  public let answer: TextModel
 
   public var allModelIDs: [String] {
-    [transcription.id] + [memoExtraction, longExtraction].compactMap { $0?.id }
+    [transcription.id] + [memoExtraction, longExtraction, answer].compactMap { $0?.id }
   }
 
   /// What `usage` cost in dollars at these prices, or `nil` when it names a
   /// text model this configuration does not price.
   public func cost(of usage: Usage) -> Decimal? {
-    let textModels = [memoExtraction, longExtraction].compactMap { $0 }
+    let textModels = [memoExtraction, longExtraction, answer].compactMap { $0 }
     var dollars =
       Decimal(usage.audioSeconds) / 60 * transcription.dollarsPerAudioMinute
     for (id, tokens) in usage.tokensByModel {
@@ -64,6 +67,7 @@ public struct ModelConfiguration: Hashable, Sendable {
       dollarsPerAudioMinute: Decimal(sign: .plus, exponent: -4, significand: 45)
     ),
     memoExtraction: provisionalExtraction,
-    longExtraction: provisionalExtraction
+    longExtraction: provisionalExtraction,
+    answer: provisionalExtraction
   )
 }

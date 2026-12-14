@@ -27,10 +27,23 @@ enum NoteSchema {
       .filter { !$0.1.isEmpty }.map { "\($0.0): \($0.1)" }
     return """
       \(header.joined(separator: "\n"))
-
+      \(marksSection(input.marks))
       Transcript Segments:
       \(transcript)
       """
+  }
+
+  /// The Marks the Wearer placed, each with the Segments said around it; empty
+  /// when there are none.
+  private static func marksSection(_ marks: [MarkContext]) -> String {
+    guard !marks.isEmpty else { return "" }
+    let lines = marks.map { mark in
+      let seconds = mark.milliseconds / 1000
+      let time = "\(seconds / 60):\(String(format: "%02d", seconds % 60))"
+      let ids = mark.segmentIDs.map(String.init).joined(separator: ", ")
+      return "Mark \(mark.index) at \(time): Segments \(ids)"
+    }
+    return "\nMarks the Wearer placed:\n" + lines.joined(separator: "\n") + "\n"
   }
 
   /// Weekday names as the schema spells them, Sunday first, so a name's
@@ -85,6 +98,15 @@ enum NoteSchema {
       ],
       "additionalProperties": false,
     ]
+    let flag: [String: Any] = [
+      "type": "object",
+      "properties": [
+        "mark": ["type": "integer"],
+        "summary": ["type": "string"],
+      ],
+      "required": ["mark", "summary"],
+      "additionalProperties": false,
+    ]
     return [
       "type": "object",
       "properties": [
@@ -92,8 +114,9 @@ enum NoteSchema {
         "oneLiner": ["type": "string"],
         "mode": ["type": "string", "enum": ["memo", "meeting", "lecture"]],
         "items": ["type": "array", "items": item],
+        "flags": ["type": "array", "items": flag],
       ],
-      "required": ["title", "oneLiner", "mode", "items"],
+      "required": ["title", "oneLiner", "mode", "items", "flags"],
       "additionalProperties": false,
     ]
   }
@@ -123,10 +146,15 @@ enum NoteSchema {
       let segmentIDs: [Int]
       let quote: String
     }
+    struct Flag: Decodable {
+      let mark: Int
+      let summary: String
+    }
     let title: String
     let oneLiner: String
     let mode: Mode
     let items: [Item]
+    let flags: [Flag]
 
     func draft(segments: [Segment]) -> NoteDraft {
       NoteDraft(
@@ -149,7 +177,8 @@ enum NoteSchema {
             )
           )
         },
-        segments: segments
+        segments: segments,
+        flags: flags.map { DraftFlag(markIndex: $0.mark, summary: $0.summary) }
       )
     }
   }

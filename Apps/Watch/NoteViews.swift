@@ -243,6 +243,7 @@ private struct ActionsPage: View {
           }
         }
       }
+      AskButton(noteID: note.noteID)
       Button("Delete Note", systemImage: "trash", role: .destructive) {
         isConfirming = true
       }

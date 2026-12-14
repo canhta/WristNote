@@ -5,6 +5,7 @@ import SwiftUI
 struct WristNoteWatchApp: App {
   @State private var notes: WatchNotes
   @State private var recording: RecordingModel
+  @State private var questions: QuestionModel
   @State private var evidencePlayer = EvidencePlayer()
   @State private var preferences: DoubleTapPreferences
   @State private var path: [NoteSummary] = []
@@ -13,11 +14,14 @@ struct WristNoteWatchApp: App {
   init() {
     let notes = WatchNotes()
     let preferences = DoubleTapPreferences()
+    let questions = QuestionModel()
     let recording = RecordingModel(
       summaryArrived: { summary in Task { @MainActor in notes.received(summary) } },
       settingsArrived: { settings in Task { @MainActor in preferences.apply(settings) } },
+      promptArrived: { prompt in RecordPromptNotification.post(prompt) },
       evidence: notes.evidence,
-      evidenceChanged: { _ in Task { @MainActor in notes.evidenceChanged() } }
+      evidenceChanged: { _ in Task { @MainActor in notes.evidenceChanged() } },
+      questions: questions
     )
     notificationResponder = NotificationResponder(notes: notes)
     notes.requestDeletion = { [weak recording] noteID in
@@ -26,11 +30,16 @@ struct WristNoteWatchApp: App {
     notes.requestRetry = { [weak recording] noteID in
       recording?.requestRetry(noteID: noteID)
     }
+    questions.sendQuestion = { [weak recording] question in
+      recording?.sendQuestion(question) ?? false
+    }
     _notes = State(initialValue: notes)
     _recording = State(initialValue: recording)
+    _questions = State(initialValue: questions)
     _preferences = State(initialValue: preferences)
     #if DEBUG
       FixtureNotes.seedIfAsked(into: notes)
+      FixtureQuestion.installIfAsked(into: questions)
       FixtureIntents.performIfAsked()
     #endif
   }
@@ -50,6 +59,7 @@ struct WristNoteWatchApp: App {
           VStack(spacing: 12) {
             RecordView()
             RecentNotesView()
+            StartSoundToggle()
           }
         }
         .scrollInputBehavior(
@@ -70,6 +80,7 @@ struct WristNoteWatchApp: App {
       }
       .environment(notes)
       .environment(recording)
+      .environment(questions)
       .environment(evidencePlayer)
       .environment(preferences)
       .onChange(of: notes.openRequest, initial: true) { openRequestedNote() }

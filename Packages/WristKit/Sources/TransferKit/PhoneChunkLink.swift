@@ -7,8 +7,8 @@
   /// Receives the Watch's Chunks over WCSession file transfer. Each file is
   /// stored in the inbox before the delegate call returns (the system deletes
   /// it afterwards), receipted to the Watch by `transferUserInfo`, then handed
-  /// on. Takes the Watch's requests to delete, retry or deliver a Note from
-  /// the same user-info queue.
+  /// on. Takes the Watch's requests to delete, retry or deliver a Note, and
+  /// its questions about a Note, from the same user-info queue.
   public final class PhoneChunkLink: NSObject, WCSessionDelegate, Sendable {
     private let receiver: ChunkReceiver
     private let received: @Sendable (Chunk) -> Void
@@ -16,6 +16,7 @@
     private let sessionReady: @Sendable () -> Void
     private let retryRequested: @Sendable (UUID) -> Void
     private let deliveryRequested: @Sendable (DeliveryRequest) -> Void
+    private let questionAsked: @Sendable (Question) -> Void
     private let logger = Logger(subsystem: "com.canhta.wristnote", category: "PhoneChunkLink")
 
     /// - Parameter received: Called with each newly stored Chunk; duplicates
@@ -26,6 +27,8 @@
     ///   asked to retry on the Watch.
     /// - Parameter deliveryRequested: Called with each delivery the Wearer
     ///   asked for on the Watch.
+    /// - Parameter questionAsked: Called with each question the Wearer asked
+    ///   about a Note on the Watch.
     /// - Parameter sessionReady: Called whenever the session can reach a
     ///   Watch app: after activation, and when a Watch app is installed.
     public init(
@@ -34,6 +37,7 @@
       deletionRequested: @escaping @Sendable (UUID) -> Void,
       retryRequested: @escaping @Sendable (UUID) -> Void,
       deliveryRequested: @escaping @Sendable (DeliveryRequest) -> Void,
+      questionAsked: @escaping @Sendable (Question) -> Void,
       sessionReady: @escaping @Sendable () -> Void
     ) {
       receiver = ChunkReceiver(inbox: inbox, receipts: SessionReceiptChannel())
@@ -42,6 +46,7 @@
       self.sessionReady = sessionReady
       self.retryRequested = retryRequested
       self.deliveryRequested = deliveryRequested
+      self.questionAsked = questionAsked
       super.init()
     }
 
@@ -78,6 +83,12 @@
         )
         deliveryRequested(request)
       }
+      if let question = Question.question(in: userInfo) {
+        logger.info(
+          "Watch asked question \(question.questionID, privacy: .public) about note \(question.noteID, privacy: .public)"
+        )
+        questionAsked(question)
+      }
     }
 
     /// An Evidence clip reached the Watch, or failed to: either way the
@@ -85,6 +96,10 @@
     public func session(
       _ session: WCSession, didFinish fileTransfer: WCSessionFileTransfer, error: (any Error)?
     ) {
+      if AnswerClipMetadata(transferMetadata: fileTransfer.file.metadata) != nil {
+        try? FileManager.default.removeItem(at: fileTransfer.file.fileURL)
+        return
+      }
       guard let key = EvidenceClipKey(transferMetadata: fileTransfer.file.metadata) else { return }
       if let error {
         logger.error(

@@ -8,6 +8,8 @@ import os
 struct RecordingJournal: Codable, Equatable {
   let noteID: UUID
   let mode: Mode
+  /// The start sound played before the Recording began.
+  let noticeGiven: Bool
   let startedAt: Date
   /// The sequence the Recording's next Chunk will have.
   var nextSequence = 0

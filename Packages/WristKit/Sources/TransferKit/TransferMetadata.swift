@@ -16,6 +16,7 @@ extension ChunkMetadata {
     static let mode = "mode"
     static let marks = "marks"
     static let isPartial = "isPartial"
+    static let noticeGiven = "noticeGiven"
     static let startedAt = "startedAt"
   }
 
@@ -31,6 +32,7 @@ extension ChunkMetadata {
       Field.mode: mode.rawValue,
       Field.marks: marks,
       Field.isPartial: isPartial,
+      Field.noticeGiven: noticeGiven,
       Field.startedAt: startedAt.timeIntervalSinceReferenceDate,
     ]
   }
@@ -48,6 +50,7 @@ extension ChunkMetadata {
       let mode = Mode(rawValue: modeText),
       let marks = dictionary[Field.marks] as? [Int],
       let isPartial = dictionary[Field.isPartial] as? Bool,
+      let noticeGiven = dictionary[Field.noticeGiven] as? Bool,
       let startedAtSeconds = dictionary[Field.startedAt] as? Double
     else { throw TransferError.missingChunkMetadata }
     self.init(
@@ -59,6 +62,7 @@ extension ChunkMetadata {
       mode: mode,
       marks: marks,
       isPartial: isPartial,
+      noticeGiven: noticeGiven,
       startedAt: Date(timeIntervalSinceReferenceDate: startedAtSeconds)
     )
   }

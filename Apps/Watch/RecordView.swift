@@ -54,6 +54,45 @@ struct RecordView: View {
           .multilineTextAlignment(.center)
       }
     }
+    .sheet(
+      isPresented: Binding(
+        get: { model.explainsEtiquette },
+        set: { if !$0 { model.acknowledgeEtiquette() } })
+    ) {
+      EtiquetteSheet { model.acknowledgeEtiquette() }
+    }
+  }
+}
+
+/// Shown once, the first time a Recording starts that may capture other
+/// people: the Wearer, not WristNote, must tell them.
+private struct EtiquetteSheet: View {
+  let acknowledge: () -> Void
+
+  var body: some View {
+    ScrollView {
+      VStack(spacing: 8) {
+        Text("Tell people you're recording")
+          .font(.headline)
+          .multilineTextAlignment(.center)
+        Text(
+          "It's up to you to tell the people you record, and in some places the law requires their consent. Meetings play a short sound when they start."
+        )
+        .font(.footnote)
+        Button("Got it", action: acknowledge)
+          .buttonStyle(.borderedProminent)
+      }
+    }
+  }
+}
+
+/// The Wearer's switch for the sound a meeting Recording plays when it starts.
+struct StartSoundToggle: View {
+  @AppStorage(RecordingNotice.startSoundKey) private var playsStartSound = true
+
+  var body: some View {
+    Toggle("Meeting start sound", isOn: $playsStartSound)
+      .font(.footnote)
   }
 }
 
@@ -206,10 +245,10 @@ extension Mode {
   RecordView()
     .environment(
       RecordingModel(
-        summaryArrived: { _ in }, settingsArrived: { _ in },
+        summaryArrived: { _ in }, settingsArrived: { _ in }, promptArrived: { _ in },
         evidence: EvidenceClipStore(
           directory: FileManager.default.temporaryDirectory.appending(path: "Evidence")),
-        evidenceChanged: { _ in })
+        evidenceChanged: { _ in }, questions: QuestionModel())
     )
     .environment(DoubleTapPreferences())
 }

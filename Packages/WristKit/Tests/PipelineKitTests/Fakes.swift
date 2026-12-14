@@ -17,10 +17,19 @@ actor ScriptedEngine: Engine {
   struct Failure: Error {}
 
   private let script: Script
+  private let answerScript: AnswerScript
   private(set) var inputs: [EngineInput] = []
+  private(set) var questions: [QuestionInput] = []
 
-  init(_ script: Script) {
+  init(_ script: Script, answers: AnswerScript = .failure(Failure())) {
     self.script = script
+    self.answerScript = answers
+  }
+
+  /// What `answer` does: reply with a scripted draft, or throw.
+  enum AnswerScript {
+    case draft(AnswerDraft)
+    case failure(any Error)
   }
 
   init(draft: NoteDraft) {
@@ -33,6 +42,19 @@ actor ScriptedEngine: Engine {
     switch script {
     case .result(let result): return result
     case .failure: throw Failure()
+    }
+  }
+
+  func answer(_ input: QuestionInput) async throws -> AnswerResult {
+    questions.append(input)
+    switch answerScript {
+    case .draft(let draft):
+      return AnswerResult(
+        draft: draft,
+        usage: Usage(
+          audioSeconds: 0,
+          tokensByModel: ["gpt-5.4-mini": TokenUsage(input: 100, cachedInput: 0, output: 20)]))
+    case .failure(let error): throw error
     }
   }
 }
@@ -157,6 +179,8 @@ enum Fixture {
     milliseconds: Int,
     chunkMilliseconds: Int = 30_000,
     mode: Mode = .meeting,
+    marks: [Int] = [],
+    noticeGiven: Bool = false,
     speech: @escaping (Int) -> Bool
   ) throws -> [Chunk] {
     let noteID = UUID()
@@ -175,7 +199,9 @@ enum Fixture {
           startMilliseconds: start,
           durationMilliseconds: duration,
           isFinal: sequence == count - 1,
-          mode: mode
+          mode: mode,
+          marks: marks.filter { (start..<start + duration).contains($0) },
+          noticeGiven: noticeGiven
         ),
         file: file
       )

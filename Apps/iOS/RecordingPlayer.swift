@@ -11,6 +11,7 @@ final class RecordingPlayer: NSObject, AVAudioPlayerDelegate {
   enum Playback: Hashable {
     case recording(UUID)
     case evidence(UUID, item: Int)
+    case flag(UUID, index: Int)
     case segment(UUID, segment: Int)
   }
 

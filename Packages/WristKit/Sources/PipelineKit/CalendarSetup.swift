@@ -41,6 +41,14 @@ public struct CalendarSetup: Sendable {
     settings.isEnabled ? source : nil
   }
 
+  /// The timed event that has not ended and starts first, among those of the
+  /// next day; nil while calendar context is off or nothing is coming up.
+  public func nextEvent(now: Date = .now) async -> CalendarEvent? {
+    guard let source = activeSource else { return nil }
+    let events = await source.events(from: now, to: now.addingTimeInterval(86_400))
+    return events.filter { !$0.isAllDay && $0.end > now }.min { $0.start < $1.start }
+  }
+
   /// Asks for access to the calendars if it is not granted yet. Returns
   /// whether the Wearer allowed it.
   public func turnOn() async throws -> Bool {

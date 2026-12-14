@@ -25,6 +25,10 @@ actor FlakyEngine: Engine {
     if !failures.isEmpty { throw failures.removeFirst() }
     return EngineResult(draft: draft, usage: Usage(audioSeconds: 1, tokensByModel: [:]))
   }
+
+  func answer(_ input: QuestionInput) async throws -> AnswerResult {
+    throw EngineError.refused
+  }
 }
 
 /// What the pipeline told the Watch, in order.

@@ -17,3 +17,11 @@ public enum Mode: String, CaseIterable, Codable, Hashable, Sendable {
     return classification == .lecture ? .lecture : .meeting
   }
 }
+
+extension Mode {
+  /// Whether a Recording in this Mode tells the people around the Wearer that
+  /// it is recording, with a start sound. A meeting is the Mode in which other
+  /// people speak, and the one the Wearer chooses on purpose; a memo is the
+  /// Wearer alone, and `auto` is not known to be a meeting until afterwards.
+  public var givesStartNotice: Bool { self == .meeting }
+}

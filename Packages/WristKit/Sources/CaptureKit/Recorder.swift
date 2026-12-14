@@ -47,6 +47,7 @@ public actor Recorder {
   private struct Session {
     let noteID: UUID
     let mode: Mode
+    let noticeGiven: Bool
     let startedAt: Date
     /// Nil while paused or interrupted.
     var chunk: OpenChunk?
@@ -74,6 +75,8 @@ public actor Recorder {
   private let transport: any ChunkTransport
   private let store: ChunkStore
   private let alerts: (any RecordingAlerts)?
+  private let startSound: (any StartSound)?
+  private let playsStartSound: @Sendable () -> Bool
   private let format: ChunkFormat
   private let startDeadline: @Sendable (Duration) -> Deadline
   private let undoWindow: Duration
@@ -81,6 +84,7 @@ public actor Recorder {
   private let framesPerChunk: Int
   private let now: @Sendable () -> Date
   private var session: Session?
+  private var isStarting = false
   private var undoTimer: Task<Void, Never>?
   private var interruptionTimer: Task<Void, Never>?
   private var interruptionDeadline: Deadline?
@@ -91,6 +95,8 @@ public actor Recorder {
     transport: any ChunkTransport,
     store: ChunkStore,
     alerts: (any RecordingAlerts)? = nil,
+    startSound: (any StartSound)? = nil,
+    playsStartSound: @escaping @Sendable () -> Bool = { true },
     format: ChunkFormat = .standard,
     clock: C = ContinuousClock(),
     undoWindow: Duration = .seconds(3),
@@ -101,6 +107,8 @@ public actor Recorder {
     self.transport = transport
     self.store = store
     self.alerts = alerts
+    self.startSound = startSound
+    self.playsStartSound = playsStartSound
     self.format = format
     startDeadline = { window in
       let deadline = clock.now.advanced(by: window)
@@ -114,16 +122,24 @@ public actor Recorder {
     framesPerChunk = Int(format.sampleRate) * format.durationMilliseconds / 1_000
   }
 
-  /// Starts a new Recording and returns the ID of the Note it becomes.
+  /// Starts a new Recording and returns the ID of the Note it becomes. A
+  /// Recording in a Mode that gives notice plays the start sound first, when
+  /// the Wearer has not turned it off; the Recording carries whether it did.
   public func start(mode: Mode = .auto) async throws -> UUID {
-    guard phase == .idle else { throw RecorderError.alreadyRecording }
+    guard phase == .idle, !isStarting else { throw RecorderError.alreadyRecording }
+    isStarting = true
+    defer { isStarting = false }
+    let noticeGiven = await giveStartNotice(for: mode)
     let noteID = UUID()
-    var new = Session(noteID: noteID, mode: mode, startedAt: now())
+    var new = Session(
+      noteID: noteID, mode: mode, noticeGiven: noticeGiven, startedAt: now())
     new.chunk = try openChunk(in: &new)
     session = new
     phase = .recording(noteID: noteID)
     do {
-      try store.save(RecordingJournal(noteID: noteID, mode: mode, startedAt: new.startedAt))
+      try store.save(
+        RecordingJournal(
+          noteID: noteID, mode: mode, noticeGiven: noticeGiven, startedAt: new.startedAt))
       try await source.start(format: format) { [weak self] frames in
         await self?.receive(frames)
       }
@@ -138,6 +154,19 @@ public actor Recorder {
     }
     logger.info("Recording \(noteID, privacy: .public) started")
     return noteID
+  }
+
+  /// Plays the start sound if this Recording should and can. A sound that
+  /// fails never stops the Recording; it just means no notice was given.
+  private func giveStartNotice(for mode: Mode) async -> Bool {
+    guard mode.givesStartNotice, let startSound, playsStartSound() else { return false }
+    do {
+      try await startSound.play()
+      return true
+    } catch {
+      logger.error("Start sound did not play: \(error)")
+      return false
+    }
   }
 
   /// Stops the Recording, leaving `undoWindow` for `undo()`. A paused or
@@ -302,7 +331,8 @@ public actor Recorder {
     guard phase == .idle else { return }
     for journal in try store.journals() where !journal.isFinished {
       emptyFinalChunk(
-        noteID: journal.noteID, mode: journal.mode, startedAt: journal.startedAt,
+        noteID: journal.noteID, mode: journal.mode, noticeGiven: journal.noticeGiven,
+        startedAt: journal.startedAt,
         sequence: journal.nextSequence, startMilliseconds: journal.endMilliseconds,
         isPartial: true)
       logger.info("Recording \(journal.noteID, privacy: .public) ended partial after a relaunch")
@@ -412,7 +442,8 @@ public actor Recorder {
         ChunkMetadata(
           noteID: session.noteID, sequence: chunk.sequence, startMilliseconds: start,
           durationMilliseconds: end - start, isFinal: isFinal, mode: session.mode,
-          marks: chunk.marks, isPartial: isPartial, startedAt: session.startedAt),
+          marks: chunk.marks, isPartial: isPartial, noticeGiven: session.noticeGiven,
+          startedAt: session.startedAt),
         audio: chunk.fileURL, endMilliseconds: end))
   }
 
@@ -423,7 +454,8 @@ public actor Recorder {
     let start = milliseconds(frames: session.closedFrames)
     session.nextSequence += 1
     if let chunk = emptyFinalChunk(
-      noteID: session.noteID, mode: session.mode, startedAt: session.startedAt,
+      noteID: session.noteID, mode: session.mode, noticeGiven: session.noticeGiven,
+      startedAt: session.startedAt,
       sequence: sequence, startMilliseconds: start, isPartial: isPartial)
     {
       transport.send(chunk)
@@ -432,7 +464,8 @@ public actor Recorder {
 
   @discardableResult
   private func emptyFinalChunk(
-    noteID: UUID, mode: Mode, startedAt: Date, sequence: Int, startMilliseconds: Int,
+    noteID: UUID, mode: Mode, noticeGiven: Bool, startedAt: Date, sequence: Int,
+    startMilliseconds: Int,
     isPartial: Bool
   ) -> Chunk? {
     do {
@@ -442,7 +475,7 @@ public actor Recorder {
         ChunkMetadata(
           noteID: noteID, sequence: sequence, startMilliseconds: startMilliseconds,
           durationMilliseconds: 0, isFinal: true, mode: mode, isPartial: isPartial,
-          startedAt: startedAt),
+          noticeGiven: noticeGiven, startedAt: startedAt),
         audio: url, endMilliseconds: startMilliseconds)
     } catch {
       logger.fault(
@@ -458,7 +491,8 @@ public actor Recorder {
       try store.record(
         closed: metadata,
         journal: RecordingJournal(
-          noteID: metadata.noteID, mode: metadata.mode, startedAt: metadata.startedAt,
+          noteID: metadata.noteID, mode: metadata.mode, noticeGiven: metadata.noticeGiven,
+          startedAt: metadata.startedAt,
           nextSequence: metadata.sequence + 1,
           endMilliseconds: endMilliseconds, isFinished: metadata.isFinal))
     } catch {

@@ -55,7 +55,7 @@ public struct Segmenter: Hashable, Sendable {
       let end = min(AVAudioFramePosition(piece.upperBound) * samplesPerFrame, source.length)
       guard end > start else { continue }
       let url = folder.appending(path: "\(segments.count).m4a")
-      try copy(source, from: start, to: end, into: url)
+      try Self.copy(source, from: start, to: end, into: url)
       let engineStart = milliseconds(engineSamples)
       engineSamples += end - start
       segments.append(
@@ -176,7 +176,7 @@ public struct Segmenter: Hashable, Sendable {
 
   /// Copies samples `start..<end` of `source` into a new file at `url` in
   /// the source's format. The file is closed when this returns.
-  private func copy(
+  static func copy(
     _ source: AVAudioFile,
     from start: AVAudioFramePosition,
     to end: AVAudioFramePosition,
