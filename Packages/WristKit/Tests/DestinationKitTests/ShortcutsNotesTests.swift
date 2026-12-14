@@ -53,7 +53,7 @@ import Testing
     let newest = try store("Newest", day: 2)
     try store("Still processing", day: 3, status: .processing)
 
-    let latest = try #require(await notes.latest())
+    let latest = try #require(try await notes.latest())
 
     #expect(latest.id == newest.id)
     #expect(latest.title == "Newest")
@@ -65,7 +65,7 @@ import Testing
   @Test @MainActor func theLatestNoteCarriesItsItemsAndAReadableText() async throws {
     try store("Planning", day: 1, items: [Self.commitment])
 
-    let latest = try #require(await notes.latest())
+    let latest = try #require(try await notes.latest())
 
     #expect(latest.items == [Self.commitment])
     #expect(latest.text.contains("Planning"))
@@ -76,7 +76,7 @@ import Testing
   @Test @MainActor func theLatestNoteIsNilWhenNoNoteIsReady() async throws {
     try store("Queued", day: 1, status: .queued)
 
-    #expect(await notes.latest() == nil)
+    #expect(try await notes.latest() == nil)
   }
 
   @Test @MainActor func notesInASeriesAreItsReadyNotesNewestFirst() async throws {
@@ -88,7 +88,7 @@ import Testing
     try store("Standup 1", day: 1, in: standup)
     try store("Loose", day: 2)
 
-    let inSeries = await notes.notes(inSeries: sync.id)
+    let inSeries = try await notes.notes(inSeries: sync.id)
 
     #expect(inSeries.map(\.id) == [second.id, first.id])
     #expect(inSeries.allSatisfy { $0.seriesTitle == "Design sync" })
@@ -97,8 +97,8 @@ import Testing
   @Test @MainActor func aSeriesWithNoReadyNotesGivesNone() async throws {
     let empty = try series("Empty")
 
-    #expect(await notes.notes(inSeries: empty.id).isEmpty)
-    #expect(await notes.notes(inSeries: UUID()).isEmpty)
+    #expect(try await notes.notes(inSeries: empty.id).isEmpty)
+    #expect(try await notes.notes(inSeries: UUID()).isEmpty)
   }
 
   @Test @MainActor func theSeriesToChooseFromAreListedByTitle() async throws {
@@ -106,7 +106,7 @@ import Testing
     let sync = try series("Design sync")
 
     #expect(
-      await notes.allSeries() == [
+      try await notes.allSeries() == [
         SeriesChoice(id: sync.id, title: "Design sync"),
         SeriesChoice(id: standup.id, title: "Standup"),
       ])
@@ -117,7 +117,7 @@ import Testing
     let two = try store("Two", day: 1)
     try store("Pending", day: 2, status: .queued)
 
-    #expect(await notes.notes(ids: [one.id, UUID()]).map(\.id) == [one.id])
-    #expect(await notes.recent(limit: 1).map(\.id) == [two.id])
+    #expect(try await notes.notes(ids: [one.id, UUID()]).map(\.id) == [one.id])
+    #expect(try await notes.recent(limit: 1).map(\.id) == [two.id])
   }
 }

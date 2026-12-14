@@ -44,8 +44,16 @@ public actor QuestionAnswerer: ModelActor {
       question.text.trimmingCharacters(in: .whitespacesAndNewlines)
         .prefix(Question.characterLimit))
     guard !text.isEmpty else { return reply(.failed(.failed)) }
-    guard let note = (try? note(question.noteID)) ?? nil, note.status == .ready,
-      !note.segments.isEmpty
+    let stored: Note?
+    do {
+      stored = try note(question.noteID)
+    } catch {
+      log.error(
+        "Question \(question.questionID, privacy: .public): note \(question.noteID, privacy: .public) unreadable: \(error)"
+      )
+      return reply(.failed(.failed))
+    }
+    guard let note = stored, note.status == .ready, !note.segments.isEmpty
     else { return reply(.failed(.noteNotReady)) }
     let transcript = note.segments
     let recordedAt = note.createdAt

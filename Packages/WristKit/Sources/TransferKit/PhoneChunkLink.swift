@@ -96,8 +96,14 @@
     public func session(
       _ session: WCSession, didFinish fileTransfer: WCSessionFileTransfer, error: (any Error)?
     ) {
-      if AnswerClipMetadata(transferMetadata: fileTransfer.file.metadata) != nil {
-        try? FileManager.default.removeItem(at: fileTransfer.file.fileURL)
+      if let clip = AnswerClipMetadata(transferMetadata: fileTransfer.file.metadata) {
+        do {
+          try FileManager.default.removeItem(at: fileTransfer.file.fileURL)
+        } catch {
+          logger.error(
+            "Clip \(clip.segmentID) of answer \(clip.questionID, privacy: .public) not removed: \(error)"
+          )
+        }
         return
       }
       guard let key = EvidenceClipKey(transferMetadata: fileTransfer.file.metadata) else { return }
