@@ -2,10 +2,11 @@ import AVFAudio
 import CaptureKit
 import Foundation
 import Observation
+import TransferKit
 import WatchKit
 
 /// Drives the record screen: one tap to start, one tap to stop, then a
-/// 3-second Undo.
+/// 3-second Undo; and how far the latest Recording has got to the iPhone.
 @MainActor @Observable
 final class RecordingModel {
   enum Screen: Equatable {
@@ -19,21 +20,45 @@ final class RecordingModel {
 
   private(set) var screen: Screen = .ready
   private(set) var problem: String?
+  /// The latest Recording's transfer to the iPhone.
+  private(set) var sync: SyncProgress?
 
   private let recorder: Recorder?
+  private let link: WatchChunkLink?
+  private var latestNoteID: UUID?
 
   init() {
     do {
+      let store = try ChunkStore.applicationSupport()
+      let link = WatchChunkLink(
+        fileLocation: { store.fileURL(for: $0) },
+        acknowledge: { try store.acknowledge($0) }
+      )
+      self.link = link
       recorder = Recorder(
         source: MicrophoneSource(),
-        transport: ChunkLogTransport(),
-        store: try ChunkStore.applicationSupport(),
+        transport: link.sender,
+        store: store,
         undoWindow: Self.undoWindow
       )
     } catch {
+      link = nil
       recorder = nil
       problem = "Can't prepare storage for recordings."
     }
+    guard let link else { return }
+    link.activate()
+    Task { [weak self] in
+      for await progress in link.sender.progressUpdates {
+        self?.show(progress)
+      }
+    }
+  }
+
+  private func show(_ progress: SyncProgress) {
+    if latestNoteID == nil { latestNoteID = progress.noteID }
+    guard progress.noteID == latestNoteID else { return }
+    sync = progress
   }
 
   func start() async {
@@ -43,7 +68,9 @@ final class RecordingModel {
       return
     }
     do {
-      _ = try await recorder.start(mode: .auto)
+      let noteID = try await recorder.start(mode: .auto)
+      latestNoteID = noteID
+      sync = link?.sender.progress(noteID: noteID)
       problem = nil
       screen = .recording(startedAt: .now)
       WKInterfaceDevice.current().play(.start)

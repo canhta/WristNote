@@ -36,7 +36,7 @@ public struct ChunkInbox: Sendable {
       return false
     }
     try fileManager.createDirectory(at: folder, withIntermediateDirectories: true)
-    let audioFile = folder.appending(path: "\(chunk.metadata.sequence).m4a")
+    let audioFile = audioFile(for: chunk.metadata.key)
     if fileManager.fileExists(atPath: audioFile.path(percentEncoded: false)) {
       try fileManager.removeItem(at: audioFile)
     }
@@ -44,6 +44,18 @@ public struct ChunkInbox: Sendable {
     // The metadata file is written last: its presence means the Chunk is stored.
     try JSONEncoder().encode(chunk.metadata).write(to: metadataFile, options: .atomic)
     return true
+  }
+
+  /// The Recordings that have at least one stored Chunk.
+  public func noteIDs() throws -> [UUID] {
+    guard FileManager.default.fileExists(atPath: directory.path(percentEncoded: false)) else {
+      return []
+    }
+    return try FileManager.default.contentsOfDirectory(
+      at: directory, includingPropertiesForKeys: nil
+    )
+    .compactMap { UUID(uuidString: $0.lastPathComponent) }
+    .filter { try progress(noteID: $0) != nil }
   }
 
   public func progress(noteID: UUID) throws -> Progress? {
@@ -78,6 +90,11 @@ public struct ChunkInbox: Sendable {
       missingSequences: missing,
       isPartial: !missing.isEmpty || !hasFinal
     )
+  }
+
+  /// Where the stored audio of a Chunk lives.
+  public func audioFile(for key: ChunkKey) -> URL {
+    folder(for: key.noteID).appending(path: "\(key.sequence).m4a")
   }
 
   private func folder(for noteID: UUID) -> URL {
@@ -148,5 +165,16 @@ enum AudioJoiner {
       total += AVAudioFramePosition(buffer.frameLength)
     }
     return Frames(count: total, sampleRate: first.processingFormat.sampleRate)
+  }
+}
+
+extension ChunkInbox {
+  /// Stores a file that arrived over a file transfer, reading its Chunk
+  /// metadata from the transfer's dictionary. Must run before the transfer's
+  /// file is deleted. Returns the stored Chunk, or nil for a duplicate.
+  public func store(transferredFile file: URL, metadata: [String: Any]?) throws -> Chunk? {
+    let metadata = try ChunkMetadata(transferMetadata: metadata)
+    guard try store(Chunk(metadata: metadata, file: file)) else { return nil }
+    return Chunk(metadata: metadata, file: audioFile(for: metadata.key))
   }
 }

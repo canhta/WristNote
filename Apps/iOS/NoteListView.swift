@@ -5,6 +5,7 @@ import SwiftUI
 /// Every Note, newest first, with its title and status.
 struct NoteListView: View {
   @Query(sort: \Note.createdAt, order: .reverse) private var notes: [Note]
+  @State private var player = RecordingPlayer()
   #if DEBUG
     @Environment(\.modelContext) private var modelContext
   #endif
@@ -12,17 +13,40 @@ struct NoteListView: View {
   var body: some View {
     NavigationStack {
       List(notes) { note in
-        VStack(alignment: .leading, spacing: 4) {
-          Text(note.title.isEmpty ? "Untitled Note" : note.title)
-            .font(.headline)
-          HStack(spacing: 6) {
-            Text(note.status.label)
-            if note.isPartial {
-              Text("· Partial")
+        HStack {
+          VStack(alignment: .leading, spacing: 4) {
+            Text(note.title.isEmpty ? "Untitled Note" : note.title)
+              .font(.headline)
+            HStack(spacing: 6) {
+              Text(note.status.label)
+              if note.isPartial {
+                Text("· Partial")
+              }
             }
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
           }
-          .font(.subheadline)
-          .foregroundStyle(.secondary)
+          Spacer()
+          if note.recording != nil {
+            let isPlaying = player.playingNoteID == note.id
+            Button(
+              isPlaying ? "Stop" : "Play Recording",
+              systemImage: isPlaying ? "stop.circle.fill" : "play.circle.fill"
+            ) {
+              player.toggle(note)
+            }
+            .labelStyle(.iconOnly)
+            .font(.title)
+            .buttonStyle(.borderless)
+          }
+        }
+      }
+      .safeAreaInset(edge: .bottom) {
+        if let problem = player.problem {
+          Text(problem)
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+            .padding()
         }
       }
       .overlay {

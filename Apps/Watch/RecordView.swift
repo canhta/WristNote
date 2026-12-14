@@ -1,4 +1,5 @@
 import SwiftUI
+import TransferKit
 
 /// The Watch's main screen: a large Record button, then a timer with a
 /// recording indicator and Stop, then a 3-second Undo.
@@ -15,6 +16,9 @@ struct RecordView: View {
       case .stopped(_, let undoUntil):
         StoppedView(undoUntil: undoUntil) { Task { await model.undo() } }
       }
+      if let sync = model.sync {
+        SyncStatusView(progress: sync)
+      }
       if let problem = model.problem {
         Text(problem)
           .font(.footnote)
@@ -22,6 +26,24 @@ struct RecordView: View {
           .multilineTextAlignment(.center)
       }
     }
+  }
+}
+
+/// "Syncing x/y" while the latest Recording's Chunks travel to the iPhone.
+private struct SyncStatusView: View {
+  let progress: SyncProgress
+
+  var body: some View {
+    Group {
+      if progress.isComplete {
+        Label("Sent to iPhone", systemImage: "checkmark")
+      } else {
+        Text("Syncing \(progress.deliveredChunks)/\(progress.sentChunks)")
+          .monospacedDigit()
+      }
+    }
+    .font(.footnote)
+    .foregroundStyle(.secondary)
   }
 }
 

@@ -45,18 +45,10 @@
     /// Writes tone Chunks for a new Recording and delivers them out of order,
     /// with a duplicate, as WatchConnectivity might.
     static func run(in container: ModelContainer) async throws {
-      let fileManager = FileManager.default
-      let support = try fileManager.url(
-        for: .applicationSupportDirectory,
-        in: .userDomainMask,
-        appropriateFor: nil,
-        create: true
-      )
       let pipeline = NotePipeline(
         modelContainer: container,
-        inbox: ChunkInbox(
-          directory: support.appending(path: "Chunks", directoryHint: .isDirectory)),
-        audioDirectory: support.appending(path: "Audio", directoryHint: .isDirectory),
+        inbox: ChunkInbox(directory: try PhoneStorage.chunks()),
+        audioDirectory: try PhoneStorage.audio(),
         engine: FixtureEngine(),
         destinations: []
       )

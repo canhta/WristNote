@@ -1,3 +1,4 @@
+import AVFoundation
 import DestinationKit
 import EngineKit
 import Foundation
@@ -54,6 +55,50 @@ import TransferKit
     #expect(note.isPartial == false)
     let input = try #require(await engine.inputs.first)
     #expect(abs(input.durationMilliseconds - 3 * Fixture.chunkMilliseconds) < 100)
+  }
+
+  @Test @MainActor func chunksTheTransferAlreadyStoredAreProcessed() async throws {
+    let chunks = try Fixture.chunks(count: 2)
+    let inbox = ChunkInbox(directory: inbox.appending(path: "chunks"))
+    let engine = ScriptedEngine(draft: Fixture.draft())
+    let pipeline = pipeline(engine)
+
+    for chunk in chunks {
+      let received = try #require(
+        try inbox.store(transferredFile: chunk.file, metadata: chunk.metadata.transferMetadata))
+      try await pipeline.receive(received)
+    }
+
+    #expect(try storedNote(chunks[0].metadata.noteID)?.status == .ready)
+    #expect(await engine.inputs.count == 1)
+  }
+
+  @Test @MainActor func recordingsStoredBeforeARelaunchAreResumed() async throws {
+    let complete = try Fixture.chunks(count: 2)
+    let incomplete = try Fixture.chunks(count: 3)
+    let inbox = ChunkInbox(directory: inbox.appending(path: "chunks"))
+    for chunk in complete + incomplete.prefix(2) { try inbox.store(chunk) }
+    let engine = ScriptedEngine(draft: Fixture.draft())
+
+    try await pipeline(engine).resumeStoredRecordings()
+
+    #expect(try storedNote(complete[0].metadata.noteID)?.status == .ready)
+    #expect(try storedNote(incomplete[0].metadata.noteID)?.status == .syncing)
+    #expect(await engine.inputs.count == 1)
+  }
+
+  @Test @MainActor func theReassembledRecordingPlays() async throws {
+    let chunks = try Fixture.chunks(count: 3)
+    let pipeline = pipeline(ScriptedEngine(draft: Fixture.draft()))
+
+    for chunk in chunks { try await pipeline.receive(chunk) }
+
+    let note = try #require(try storedNote(chunks[0].metadata.noteID))
+    let fileName = try #require(note.recording?.audioFileName)
+    let player = try AVAudioPlayer(
+      contentsOf: inbox.appending(path: "audio").appending(path: fileName))
+    #expect(player.prepareToPlay())
+    #expect(abs(player.duration - 3 * Double(Fixture.chunkMilliseconds) / 1000) < 0.1)
   }
 
   @Test @MainActor func aNoteIsSyncingUntilItsFinalChunkArrives() async throws {

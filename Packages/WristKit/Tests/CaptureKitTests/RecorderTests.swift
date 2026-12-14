@@ -4,6 +4,7 @@ import Foundation
 import NoteKit
 import Testing
 import TransferKit
+import WristKitTestSupport
 
 @Suite(.timeLimit(.minutes(1)))
 struct RecorderTests {

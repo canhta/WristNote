@@ -39,13 +39,26 @@ public actor NotePipeline: ModelActor {
   }
 
   /// Takes one Chunk as delivered by the transport, in any order and any
-  /// number of times. Processes the Recording once every Chunk up to the final
-  /// one has arrived.
+  /// number of times, whether or not the transport already stored it in the
+  /// inbox. Processes the Recording once every Chunk up to the final one has
+  /// arrived.
   public func receive(_ chunk: Chunk) async throws {
-    let noteID = chunk.metadata.noteID
-    let stored = try inbox.store(chunk)
+    try inbox.store(chunk)
+    try await advance(chunk.metadata.noteID)
+  }
+
+  /// Picks up every Recording in the inbox, such as Chunks stored by the
+  /// transport just before the app was suspended or quit: each gets its Note,
+  /// and complete ones are processed.
+  public func resumeStoredRecordings() async throws {
+    for noteID in try inbox.noteIDs() {
+      try await advance(noteID)
+    }
+  }
+
+  private func advance(_ noteID: UUID) async throws {
     let note = try note(noteID) ?? insertNote(noteID)
-    guard stored, note.status == .syncing else { return }
+    guard note.status == .syncing else { return }
     if try inbox.progress(noteID: noteID)?.isComplete == true {
       try await process(noteID)
     }
