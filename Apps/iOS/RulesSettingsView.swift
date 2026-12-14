@@ -26,7 +26,7 @@ struct RulesSettingsView: View {
           Button("Add Rule", systemImage: "plus") { isAdding = true }
         } footer: {
           Text(
-            "Each time a Note is ready, the Rules it matches send it to their Destination, even when that Destination is not turned on for every Note."
+            "A Destination's off switch stops automatic delivery; a Rule is your own instruction, so it still delivers."
           )
         }
       }

@@ -147,13 +147,19 @@ import WristKitTestSupport
 
   // MARK: - Routing
 
-  @Test @MainActor func aRuleDeliversEvenWhenTheDestinationIsTurnedOff() async throws {
+  /// Product decision: a Destination's off switch governs automatic
+  /// routing only; a Rule is the Wearer's explicit instruction and delivers
+  /// to a Destination that is turned off.
+  @Test @MainActor func theOffSwitchStopsAutomaticDeliveryButARuleStillDelivers() async throws {
     let reminders = ScriptedDestination("reminders", isEnabled: false)
+    let pipeline = pipeline([reminders])
+
+    let automatic = try await record(through: pipeline)
     rules.current = [Rule(when: .mode(.memo), sendTo: DestinationID("reminders"))]
+    let ruled = try await record(through: pipeline, at: 60)
 
-    let noteID = try await record(through: pipeline([reminders]))
-
-    #expect(reminders.deliveries.map(\.noteID) == [noteID])
+    #expect(reminders.deliveries.map(\.noteID) == [ruled])
+    #expect(try storedNote(automatic)?.deliveries == [])
   }
 
   @Test @MainActor func aDestinationAlreadyDeliveredToIsNotDeliveredToAgain() async throws {
