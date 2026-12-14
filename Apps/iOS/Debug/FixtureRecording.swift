@@ -221,8 +221,9 @@
         let due = reminder.dueDateComponents.map {
           "\($0.year ?? 0)-\($0.month ?? 0)-\($0.day ?? 0)"
         }
+        // The title is Note content, so only its length is logged.
         text =
-          "reminder list=\(reminder.calendar.title) title=\(reminder.title ?? "") due=\(due ?? "none") url=\(reminder.url?.absoluteString ?? "none")"
+          "reminder list=\(reminder.calendar.title) titleLength=\((reminder.title ?? "").count) due=\(due ?? "none") url=\(reminder.url?.absoluteString ?? "none")"
       }
     }
   }

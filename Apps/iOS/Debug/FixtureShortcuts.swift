@@ -26,7 +26,7 @@
             }
             intent.series = series
             let notes = try await intent.perform().value ?? []
-            print("get-notes-in-series \(series.title):", notes.map(describe))
+            print("get-notes-in-series \(series.id):", notes.map(describe))
           default:
             print("unknown shortcut \(name)")
           }
@@ -36,10 +36,11 @@
       }
     }
 
+    /// IDs and counts only: Note content stays out of logs.
     private static func describe(_ note: NoteEntity?) -> String {
       guard let note else { return "nil" }
       return
-        "title=\(note.title) | series=\(note.seriesTitle ?? "none") | commitments=\(note.commitments) | text=\(note.text.replacingOccurrences(of: "\n", with: "\\n"))"
+        "id=\(note.id) | inSeries=\(note.seriesTitle != nil) | commitments=\(note.commitments.count) | textLength=\(note.text.count)"
     }
   }
 #endif
