@@ -29,7 +29,7 @@
       }
       session.transferUserInfo(reply.userInfo)
       for (segmentID, file) in clips {
-        let clip = EvidenceClipMetadata(questionID: reply.questionID, segmentID: segmentID)
+        let clip = AnswerClipMetadata(questionID: reply.questionID, segmentID: segmentID)
         session.transferFile(file, metadata: clip.transferMetadata)
       }
       if case .answered(let answer) = reply.outcome { await notify(answer, for: reply) }

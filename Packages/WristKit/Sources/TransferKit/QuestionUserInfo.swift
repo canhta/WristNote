@@ -35,7 +35,7 @@ extension QuestionReply {
 }
 
 /// What travels with an Evidence clip file so the Watch knows whose it is.
-public struct EvidenceClipMetadata: Hashable, Sendable {
+public struct AnswerClipMetadata: Hashable, Sendable {
   private enum Field {
     static let questionID = "clipQuestion"
     static let segmentID = "clipSegment"
@@ -65,7 +65,7 @@ public struct EvidenceClipMetadata: Hashable, Sendable {
 
 /// The Evidence clips the Watch holds, one file per cited Segment of each
 /// question it asked.
-public struct EvidenceClipStore: Sendable {
+public struct AnswerClipStore: Sendable {
   public let directory: URL
 
   public init(directory: URL) {
@@ -73,16 +73,16 @@ public struct EvidenceClipStore: Sendable {
   }
 
   /// The store in the app's Application Support folder.
-  public static func applicationSupport() throws -> EvidenceClipStore {
+  public static func applicationSupport() throws -> AnswerClipStore {
     let folder = try FileManager.default.url(
       for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
-    return EvidenceClipStore(
+    return AnswerClipStore(
       directory: folder.appending(path: "EvidenceClips", directoryHint: .isDirectory))
   }
 
   /// Moves a received clip file into the store. The system deletes a received
   /// file when its delegate call returns, so call this from there.
-  public func store(_ file: URL, as clip: EvidenceClipMetadata) throws {
+  public func store(_ file: URL, as clip: AnswerClipMetadata) throws {
     let folder = directory.appending(path: clip.questionID.uuidString, directoryHint: .isDirectory)
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     let destination = folder.appending(path: "\(clip.segmentID).m4a")

@@ -27,7 +27,7 @@ final class QuestionModel {
 
   /// Sends a question to the iPhone; false when it could not be queued.
   @ObservationIgnored var sendQuestion: (Question) -> Bool = { _ in false }
-  @ObservationIgnored let clips: EvidenceClipStore
+  @ObservationIgnored let clips: AnswerClipStore
 
   @ObservationIgnored private var current: Question?
   @ObservationIgnored private var askedAt = ContinuousClock.now
@@ -37,8 +37,8 @@ final class QuestionModel {
 
   init() {
     clips =
-      (try? EvidenceClipStore.applicationSupport())
-      ?? EvidenceClipStore(
+      (try? AnswerClipStore.applicationSupport())
+      ?? AnswerClipStore(
         directory: FileManager.default.temporaryDirectory.appending(
           path: "EvidenceClips", directoryHint: .isDirectory))
     try? clips.removeAll()
@@ -80,7 +80,7 @@ final class QuestionModel {
     }
   }
 
-  func clipArrived(_ clip: EvidenceClipMetadata) {
+  func clipArrived(_ clip: AnswerClipMetadata) {
     guard clip.questionID == current?.questionID else { return }
     arrivedClips.insert(clip.segmentID)
   }

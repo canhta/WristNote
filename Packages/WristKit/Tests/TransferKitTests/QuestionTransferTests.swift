@@ -55,10 +55,10 @@ import TransferKit
   }
 
   @Test func clipMetadataSurvivesTheFileTransferDictionary() {
-    let clip = EvidenceClipMetadata(questionID: UUID(), segmentID: 3)
+    let clip = AnswerClipMetadata(questionID: UUID(), segmentID: 3)
 
     #expect(PropertyListSerialization.propertyList(clip.transferMetadata, isValidFor: .binary))
-    #expect(EvidenceClipMetadata(transferMetadata: clip.transferMetadata) == clip)
+    #expect(AnswerClipMetadata(transferMetadata: clip.transferMetadata) == clip)
   }
 
   @Test func aChunksMetadataIsNotClipMetadata() {
@@ -66,14 +66,14 @@ import TransferKit
       noteID: UUID(), sequence: 0, startMilliseconds: 0, durationMilliseconds: 1,
       isFinal: true, mode: .memo)
 
-    #expect(EvidenceClipMetadata(transferMetadata: chunk.transferMetadata) == nil)
-    #expect(EvidenceClipMetadata(transferMetadata: nil) == nil)
+    #expect(AnswerClipMetadata(transferMetadata: chunk.transferMetadata) == nil)
+    #expect(AnswerClipMetadata(transferMetadata: nil) == nil)
   }
 
   // MARK: - Clips on the Watch
 
-  func store() -> EvidenceClipStore {
-    EvidenceClipStore(
+  func store() -> AnswerClipStore {
+    AnswerClipStore(
       directory: FileManager.default.temporaryDirectory
         .appending(path: "EvidenceClips-\(UUID().uuidString)", directoryHint: .isDirectory))
   }
@@ -89,7 +89,7 @@ import TransferKit
     let questionID = UUID()
     let file = try received("seg-3")
 
-    try store.store(file, as: EvidenceClipMetadata(questionID: questionID, segmentID: 3))
+    try store.store(file, as: AnswerClipMetadata(questionID: questionID, segmentID: 3))
 
     let clip = try #require(store.clip(questionID: questionID, segmentID: 3))
     #expect(try String(contentsOf: clip, encoding: .utf8) == "seg-3")
@@ -100,7 +100,7 @@ import TransferKit
 
   @Test func aClipArrivingTwiceReplacesTheFirst() throws {
     let store = store()
-    let clip = EvidenceClipMetadata(questionID: UUID(), segmentID: 0)
+    let clip = AnswerClipMetadata(questionID: UUID(), segmentID: 0)
 
     try store.store(try received("first"), as: clip)
     try store.store(try received("second"), as: clip)
@@ -112,7 +112,7 @@ import TransferKit
   @Test func removingAllClipsLeavesNoneAndIsSafeOnAnEmptyStore() throws {
     let store = store()
     try store.removeAll()
-    let clip = EvidenceClipMetadata(questionID: UUID(), segmentID: 0)
+    let clip = AnswerClipMetadata(questionID: UUID(), segmentID: 0)
     try store.store(try received(), as: clip)
 
     try store.removeAll()

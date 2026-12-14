@@ -79,7 +79,7 @@
     public func session(
       _ session: WCSession, didFinish fileTransfer: WCSessionFileTransfer, error: (any Error)?
     ) {
-      guard EvidenceClipMetadata(transferMetadata: fileTransfer.file.metadata) != nil else {
+      guard AnswerClipMetadata(transferMetadata: fileTransfer.file.metadata) != nil else {
         return
       }
       try? FileManager.default.removeItem(at: fileTransfer.file.fileURL)

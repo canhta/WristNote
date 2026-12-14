@@ -15,8 +15,8 @@
     private let fileLocation: @Sendable (ChunkKey) -> URL
     private let summaryArrived: @Sendable (NoteSummary) -> Void
     private let replyArrived: @Sendable (QuestionReply) -> Void
-    private let clips: EvidenceClipStore
-    private let clipArrived: @Sendable (EvidenceClipMetadata) -> Void
+    private let clips: AnswerClipStore
+    private let clipArrived: @Sendable (AnswerClipMetadata) -> Void
     private let logger = Logger(subsystem: "com.canhta.wristnote", category: "WatchChunkLink")
 
     /// - Parameters:
@@ -33,8 +33,8 @@
       acknowledge: @escaping @Sendable (ChunkKey) throws -> Void,
       summaryArrived: @escaping @Sendable (NoteSummary) -> Void,
       replyArrived: @escaping @Sendable (QuestionReply) -> Void,
-      clips: EvidenceClipStore,
-      clipArrived: @escaping @Sendable (EvidenceClipMetadata) -> Void
+      clips: AnswerClipStore,
+      clipArrived: @escaping @Sendable (AnswerClipMetadata) -> Void
     ) {
       sender = ChunkSender(session: SessionFileTransfer(), acknowledge: acknowledge)
       self.fileLocation = fileLocation
@@ -90,7 +90,7 @@
     /// An Evidence clip for an answer. The system deletes the file once this
     /// returns, so it is moved into the store here.
     public func session(_ session: WCSession, didReceive file: WCSessionFile) {
-      guard let clip = EvidenceClipMetadata(transferMetadata: file.metadata) else { return }
+      guard let clip = AnswerClipMetadata(transferMetadata: file.metadata) else { return }
       do {
         try clips.store(file.fileURL, as: clip)
         clipArrived(clip)

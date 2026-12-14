@@ -41,10 +41,10 @@
               if let file = try? writeTone(), let clips = Optional(questions.clips) {
                 try? clips.store(
                   file,
-                  as: EvidenceClipMetadata(
+                  as: AnswerClipMetadata(
                     questionID: question.questionID, segmentID: segment.segmentID))
                 questions.clipArrived(
-                  EvidenceClipMetadata(
+                  AnswerClipMetadata(
                     questionID: question.questionID, segmentID: segment.segmentID))
               }
             }
