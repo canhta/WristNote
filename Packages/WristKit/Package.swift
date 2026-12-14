@@ -40,7 +40,7 @@ let package = Package(
       dependencies: ["TransferKit", "CaptureKit", "NoteKit", "WristKitTestSupport"]
     ),
     .testTarget(name: "EngineKitTests", dependencies: ["EngineKit", "WristKitTestSupport"]),
-    .testTarget(name: "DestinationKitTests", dependencies: ["DestinationKit"]),
+    .testTarget(name: "DestinationKitTests", dependencies: ["DestinationKit", "NoteKit"]),
     .testTarget(
       name: "PipelineKitTests",
       dependencies: [

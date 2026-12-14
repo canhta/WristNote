@@ -9,6 +9,19 @@ public enum ItemKind: String, CaseIterable, Codable, Hashable, Sendable {
   case keyPoint
   case task
   case openQuestion
+
+  /// The plural the Wearer sees above a list of this kind of Item.
+  public var heading: String {
+    switch self {
+    case .commitment: "Commitments"
+    case .ask: "Asks"
+    case .followUp: "Follow-ups"
+    case .decision: "Decisions"
+    case .keyPoint: "Key Points"
+    case .task: "Tasks"
+    case .openQuestion: "Open Questions"
+    }
+  }
 }
 
 /// Who an Item belongs to, as inferred from the words (ADR-0003).

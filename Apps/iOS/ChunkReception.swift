@@ -14,14 +14,16 @@ final class ChunkReception: Sendable {
   private let link: PhoneChunkLink
   private static let logger = Logger(subsystem: "com.canhta.wristnote", category: "ChunkReception")
 
-  init(modelContainer: ModelContainer, setup: OpenAISetup) throws {
+  init(
+    modelContainer: ModelContainer, setup: OpenAISetup, reminders: RemindersDestination
+  ) throws {
     let inbox = ChunkInbox(directory: try PhoneStorage.chunks())
     let pipeline = NotePipeline(
       modelContainer: modelContainer,
       inbox: inbox,
       audioDirectory: try PhoneStorage.audio(),
       engine: { try setup.engine() },
-      destinations: [WatchDestination()]
+      destinations: [WatchDestination(), reminders]
     )
     self.pipeline = pipeline
     link = PhoneChunkLink(
@@ -42,6 +44,17 @@ final class ChunkReception: Sendable {
             try await pipeline.delete(noteID: noteID)
           } catch {
             Self.logger.error("Deleting note \(noteID, privacy: .public) failed: \(error)")
+          }
+        }
+      },
+      deliveryRequested: { request in
+        Task {
+          do {
+            try await pipeline.deliver(
+              noteID: request.noteID, to: DestinationID(request.destination))
+          } catch {
+            Self.logger.error(
+              "Delivering note \(request.noteID, privacy: .public) failed: \(error)")
           }
         }
       }

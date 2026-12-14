@@ -7,7 +7,7 @@
   /// Carries the Watch's Chunks over WCSession file transfer and takes the
   /// iPhone's receipts from its user-info queue. Owns the `ChunkSender`,
   /// which the Recorder uses as its transport. Ready Notes arrive on the same
-  /// user-info queue, and deletions go back on it.
+  /// user-info queue, and deletions and delivery requests go back on it.
   public final class WatchChunkLink: NSObject, WCSessionDelegate, Sendable {
     public let sender: ChunkSender
     private let fileLocation: @Sendable (ChunkKey) -> URL
@@ -66,6 +66,17 @@
         logger.info("Note \(summary.noteID, privacy: .public) arrived")
         summaryArrived(summary)
       }
+    }
+
+    /// Asks the iPhone to deliver a Note to a Destination.
+    /// The request waits in the user-info queue until the iPhone is in range.
+    public func requestDelivery(_ request: DeliveryRequest) {
+      guard WCSession.default.activationState == .activated else {
+        logger.error(
+          "Delivery of note \(request.noteID, privacy: .public) not sent: session inactive")
+        return
+      }
+      WCSession.default.transferUserInfo(request.userInfo)
     }
 
     /// Asks the iPhone to delete a Note the Wearer deleted on the Watch. The

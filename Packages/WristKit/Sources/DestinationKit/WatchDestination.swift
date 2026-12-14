@@ -10,7 +10,7 @@
   /// Watch by `transferUserInfo`, and a local notification on the iPhone
   /// mirrors to the Watch when the iPhone is locked.
   public struct WatchDestination: Destination {
-    public let id = DestinationID("watch")
+    public let id = DestinationID.watch
     private let logger = Logger(subsystem: "com.canhta.wristnote", category: "WatchDestination")
 
     public init() {}

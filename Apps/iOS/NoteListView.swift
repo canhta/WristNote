@@ -7,6 +7,7 @@ struct NoteListView: View {
   @Query(sort: \Note.createdAt, order: .reverse) private var notes: [Note]
   @State private var player = RecordingPlayer()
   @State private var isSettingUpEngine = false
+  @State private var isChoosingReminders = false
   @State private var path: [Note] = []
   @Environment(EngineSetupModel.self) private var engineSetup
   #if DEBUG
@@ -33,6 +34,15 @@ struct NoteListView: View {
       .sheet(isPresented: $isSettingUpEngine) {
         EngineSetupView()
       }
+      .sheet(isPresented: $isChoosingReminders) {
+        RemindersSettingsView()
+      }
+      .onOpenURL { url in
+        if let noteID = NoteLink.noteID(in: url), let note = notes.first(where: { $0.id == noteID })
+        {
+          path = [note]
+        }
+      }
       .task {
         #if DEBUG
           if FixtureRecording.opensFirstNote { return }
@@ -42,6 +52,9 @@ struct NoteListView: View {
       .toolbar {
         ToolbarItem(placement: .topBarLeading) {
           Button("OpenAI Key", systemImage: "key") { isSettingUpEngine = true }
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+          Button("Reminders", systemImage: "checklist") { isChoosingReminders = true }
         }
       }
       .safeAreaInset(edge: .bottom) {
@@ -70,6 +83,9 @@ struct NoteListView: View {
         do {
           try await FixtureRecording.run(in: modelContext.container)
           if FixtureRecording.opensFirstNote, let note = notes.first { path = [note] }
+          if ProcessInfo.processInfo.arguments.contains(RemindersReadback.launchArgument) {
+            await RemindersReadback.printAll()
+          }
         } catch {
           print("Fixture Recording failed: \(error)")
         }

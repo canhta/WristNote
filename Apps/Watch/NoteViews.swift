@@ -1,3 +1,4 @@
+import DestinationKit
 import NoteKit
 import SwiftUI
 
@@ -134,14 +135,28 @@ private struct SummaryPage: View {
 private struct ActionsPage: View {
   let note: NoteSummary
   @Environment(WatchNotes.self) private var notes
+  @Environment(RecordingModel.self) private var recording
   @Environment(\.dismiss) private var dismiss
   @State private var isConfirming = false
+  @State private var askedForReminders = false
 
   var body: some View {
     VStack(spacing: 8) {
       Text("Actions")
         .font(.headline)
         .foregroundStyle(.tint)
+      if note.items.contains(where: { $0.kind == .commitment }) {
+        if askedForReminders {
+          Label("Your iPhone adds them", systemImage: "checkmark.circle")
+            .font(.footnote)
+        } else {
+          Button("Add to Reminders", systemImage: "checklist") {
+            recording.requestDelivery(
+              noteID: note.noteID, destination: DestinationID.reminders.rawValue)
+            askedForReminders = true
+          }
+        }
+      }
       Button("Delete Note", systemImage: "trash", role: .destructive) {
         isConfirming = true
       }

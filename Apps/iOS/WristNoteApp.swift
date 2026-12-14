@@ -1,3 +1,4 @@
+import DestinationKit
 import EngineKit
 import NoteKit
 import SwiftData
@@ -9,6 +10,7 @@ struct WristNoteApp: App {
   private let store: Result<ModelContainer, any Error>
   private let reception: ChunkReception?
   @State private var engineSetup: EngineSetupModel
+  @State private var remindersSetup: RemindersSetupModel
 
   init() {
     // CloudKit sync stays off until just before App Store launch (ADR-0005).
@@ -20,9 +22,13 @@ struct WristNoteApp: App {
     }
     self.store = store
     let setup = OpenAISetup(keyStore: KeychainKeyStore())
+    let reminderStore = EventKitReminderStore()
+    let reminderSettings = RemindersSettings()
     let reception: ChunkReception?
     do {
-      reception = try ChunkReception(modelContainer: store.get(), setup: setup)
+      reception = try ChunkReception(
+        modelContainer: store.get(), setup: setup,
+        reminders: RemindersDestination(store: reminderStore, settings: reminderSettings))
       reception?.start()
     } catch {
       reception = nil
@@ -34,6 +40,9 @@ struct WristNoteApp: App {
       initialValue: EngineSetupModel(setup: setup) {
         await reception?.engineBecameReady()
       })
+    _remindersSetup = State(
+      initialValue: RemindersSetupModel(
+        setup: RemindersSetup(store: reminderStore, settings: reminderSettings)))
   }
 
   var body: some Scene {
@@ -43,6 +52,7 @@ struct WristNoteApp: App {
         NoteListView()
           .modelContainer(modelContainer)
           .environment(engineSetup)
+          .environment(remindersSetup)
       case .failure:
         ContentUnavailableView(
           "Notes Unavailable",

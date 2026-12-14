@@ -5,7 +5,16 @@ import NoteKit
 /// to (ADR-0004). Each Destination is one adapter behind this protocol.
 public protocol Destination: Sendable {
   var id: DestinationID { get }
+  /// The kinds of Item this Destination takes; nil takes the whole Note.
+  var itemKinds: Set<ItemKind>? { get }
+  /// The Wearer's off switch: whether Notes go here without being asked.
+  func isEnabled() async -> Bool
   func deliver(_ delivery: Delivery) async -> DeliveryStatus
+}
+
+extension Destination {
+  public var itemKinds: Set<ItemKind>? { nil }
+  public func isEnabled() async -> Bool { true }
 }
 
 /// A Note, or selected Items of it, handed to a Destination.
@@ -32,6 +41,27 @@ public struct Delivery: Hashable, Sendable {
     self.oneLiner = oneLiner
     self.mode = mode
     self.items = items
+  }
+}
+
+extension Delivery {
+  /// A Note as its Destinations receive it.
+  public init(_ note: Note) {
+    self.init(
+      noteID: note.id,
+      recordedAt: note.createdAt,
+      title: note.title,
+      oneLiner: note.oneLiner,
+      mode: note.mode,
+      items: note.orderedItems.map(\.content)
+    )
+  }
+
+  /// The same delivery holding only the Items of the given kinds.
+  public func keeping(_ kinds: Set<ItemKind>) -> Delivery {
+    Delivery(
+      noteID: noteID, recordedAt: recordedAt, title: title, oneLiner: oneLiner, mode: mode,
+      items: items.filter { kinds.contains($0.kind) })
   }
 }
 

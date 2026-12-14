@@ -104,6 +104,11 @@ final class RecordingModel {
     link?.requestDeletion(noteID: noteID)
   }
 
+  /// Asks the iPhone to deliver a Note to a Destination, such as Reminders.
+  func requestDelivery(noteID: UUID, destination: String) {
+    link?.requestDelivery(DeliveryRequest(noteID: noteID, destination: destination))
+  }
+
   private func show(_ progress: SyncProgress) {
     if latestNoteID == nil { latestNoteID = progress.noteID }
     guard progress.noteID == latestNoteID else { return }

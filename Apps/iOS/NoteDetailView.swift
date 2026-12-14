@@ -1,3 +1,4 @@
+import DestinationKit
 import NoteKit
 import SwiftUI
 
@@ -5,15 +6,7 @@ import SwiftUI
 struct NoteDetailView: View {
   let note: Note
 
-  static let sections: [(ItemKind, String)] = [
-    (.commitment, "Commitments"),
-    (.ask, "Asks"),
-    (.followUp, "Follow-ups"),
-    (.decision, "Decisions"),
-    (.keyPoint, "Key Points"),
-    (.task, "Tasks"),
-    (.openQuestion, "Open Questions"),
-  ]
+  static let sections = ItemKind.allCases.map { ($0, $0.heading) }
 
   var body: some View {
     List {
@@ -47,6 +40,17 @@ struct NoteDetailView: View {
       if note.status == .ready && note.orderedItems.isEmpty {
         Section { Text("Nothing to act on in this Recording.").foregroundStyle(.secondary) }
       }
+      if !note.deliveries.isEmpty {
+        Section("Delivered To") {
+          ForEach(note.deliveries, id: \.destination) { record in
+            Label(
+              record.destinationName,
+              systemImage: record.succeeded ? "checkmark.circle" : "exclamationmark.triangle"
+            )
+            .badge(record.succeeded ? "Delivered" : "Failed")
+          }
+        }
+      }
       if note.status == .queued {
         Section {
           Text("Waiting for an Engine. Add your OpenAI key to turn this Recording into a Note.")
@@ -56,6 +60,16 @@ struct NoteDetailView: View {
     }
     .navigationTitle(note.mode == .auto ? "Note" : note.mode.rawValue.capitalized)
     .navigationBarTitleDisplayMode(.inline)
+    .toolbar {
+      if note.status == .ready {
+        ToolbarItem(placement: .topBarTrailing) {
+          ShareLink(
+            item: ShareText.format(Delivery(note)),
+            subject: Text(note.title.isEmpty ? "Untitled Note" : note.title)
+          )
+        }
+      }
+    }
   }
 }
 
@@ -87,6 +101,17 @@ extension Owner {
     case .others: "Others"
     case .named(let name): name
     case .unknown: "Unknown"
+    }
+  }
+}
+
+extension DeliveryRecord {
+  /// The Destination's name as the Wearer knows it.
+  var destinationName: String {
+    switch DestinationID(destination) {
+    case .reminders: "Reminders"
+    case .watch: "Apple Watch"
+    default: destination
     }
   }
 }

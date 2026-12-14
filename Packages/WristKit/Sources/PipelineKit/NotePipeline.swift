@@ -165,23 +165,41 @@ public actor NotePipeline: ModelActor {
       "Note \(noteID, privacy: .public) ready, audio \(result.usage.audioSeconds) s"
     )
 
-    let delivery = Delivery(
-      noteID: noteID,
-      recordedAt: note.createdAt,
-      title: note.title,
-      oneLiner: note.oneLiner,
-      mode: note.mode,
-      items: note.orderedItems.map(\.content)
-    )
     var records: [DeliveryRecord] = []
-    for destination in destinations {
-      let status = await destination.deliver(delivery)
-      records.append(
-        DeliveryRecord(destination: destination.id.rawValue, succeeded: status == .delivered)
-      )
+    for destination in destinations where await destination.isEnabled() {
+      if let record = await deliver(Delivery(note), to: destination) { records.append(record) }
     }
     note.deliveries = records
     try modelContext.save()
+  }
+
+  /// Delivers a ready Note to one Destination because the Wearer asked, such
+  /// as from the Watch, even when its off switch is set. A Note the
+  /// Destination already has is not delivered again; a failed delivery is
+  /// tried again and its record replaced.
+  public func deliver(noteID: UUID, to destinationID: DestinationID) async throws {
+    guard let destination = destinations.first(where: { $0.id == destinationID }),
+      let note = try note(noteID), note.status == .ready,
+      !note.deliveries.contains(where: { $0.destination == destinationID.rawValue && $0.succeeded })
+    else { return }
+    guard let record = await deliver(Delivery(note), to: destination) else { return }
+    note.deliveries =
+      note.deliveries.filter { $0.destination != record.destination } + [record]
+    try modelContext.save()
+  }
+
+  /// The record of delivering what the Destination takes of a Note; nil when
+  /// the Note has none of it.
+  private func deliver(_ delivery: Delivery, to destination: any Destination) async
+    -> DeliveryRecord?
+  {
+    let delivery = destination.itemKinds.map(delivery.keeping) ?? delivery
+    if destination.itemKinds != nil && delivery.items.isEmpty { return nil }
+    let status = await destination.deliver(delivery)
+    log.info(
+      "Note \(delivery.noteID, privacy: .public) to \(destination.id.rawValue, privacy: .public): \(String(describing: status), privacy: .public)"
+    )
+    return DeliveryRecord(destination: destination.id.rawValue, succeeded: status == .delivered)
   }
 
   /// Deletes a Note the Wearer discarded, with its Recording audio and its
