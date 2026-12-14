@@ -20,8 +20,8 @@ struct DoubleTapSettingsView: View {
           )
         }
         Section {
-          Picker("On a Note Notification", selection: $model.settings.result) {
-            ForEach(ResultDoubleTap.allCases, id: \.self) { Text($0.title) }
+          Picker("On a Note Notification", selection: $model.settings.noteReady) {
+            ForEach(DoubleTapSettingsModel.noteReadyChoices, id: \.self) { Text($0.title) }
           }
         } footer: {
           Text("Add to Reminders runs on this iPhone.")
@@ -58,11 +58,13 @@ extension RecordingDoubleTap {
   }
 }
 
-extension ResultDoubleTap {
-  fileprivate var title: String {
+extension NoteReadyDoubleTap {
+  @MainActor fileprivate var title: String {
     switch self {
     case .openNote: "Open Note"
-    case .addToReminders: "Add to Reminders"
+    case .deliver(let destination):
+      DoubleTapSettingsModel.deliverButtons.first { $0.destination == destination }?.title
+        ?? destination.rawValue
     case .off: "Off"
     }
   }

@@ -13,7 +13,7 @@ struct DoubleTapStopTests {
   let transport = InMemoryTransport()
   let clock = TestClock()
   let recorder: Recorder
-  let settings = DoubleTapSettings(recording: .stop, result: .off, noteDetail: .off)
+  let settings = DoubleTapSettings(recording: .stop, noteReady: .off, noteDetail: .off)
 
   init() {
     recorder = Recorder(

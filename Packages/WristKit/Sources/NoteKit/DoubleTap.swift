@@ -51,9 +51,10 @@ public enum RecordingDoubleTap: String, CaseIterable, Codable, Hashable, Sendabl
 }
 
 /// What Double Tap does on the notification that says a Note is ready.
-public enum ResultDoubleTap: String, CaseIterable, Codable, Hashable, Sendable {
+public enum NoteReadyDoubleTap: Codable, Hashable, Sendable {
   case openNote
-  case addToReminders
+  /// Delivers the Note to this Destination, named by identity (ADR-0004).
+  case deliver(DestinationID)
   case off
 }
 
@@ -67,16 +68,18 @@ public enum NoteDoubleTap: String, CaseIterable, Codable, Hashable, Sendable {
 /// sent to the Watch.
 public struct DoubleTapSettings: Codable, Hashable, Sendable {
   public var recording: RecordingDoubleTap
-  public var result: ResultDoubleTap
+  public var noteReady: NoteReadyDoubleTap
   public var noteDetail: NoteDoubleTap
 
   public static let standard = DoubleTapSettings(
-    recording: .mark, result: .openNote, noteDetail: .nextPage)
+    recording: .mark, noteReady: .openNote, noteDetail: .nextPage)
   public static let defaultsKey = "doubleTapSettings"
 
-  public init(recording: RecordingDoubleTap, result: ResultDoubleTap, noteDetail: NoteDoubleTap) {
+  public init(
+    recording: RecordingDoubleTap, noteReady: NoteReadyDoubleTap, noteDetail: NoteDoubleTap
+  ) {
     self.recording = recording
-    self.result = result
+    self.noteReady = noteReady
     self.noteDetail = noteDetail
   }
 

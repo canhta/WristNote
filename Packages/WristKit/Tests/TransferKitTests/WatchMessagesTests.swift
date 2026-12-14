@@ -62,7 +62,8 @@ import TransferKit
   }
 
   @Test func theSettingsTheWearerSetOnTheiPhoneArriveOnTheWatch() {
-    let settings = DoubleTapSettings(recording: .stop, result: .addToReminders, noteDetail: .off)
+    let settings = DoubleTapSettings(
+      recording: .stop, noteReady: .deliver(.reminders), noteDetail: .off)
 
     outbox.send(settings)
 
@@ -70,8 +71,9 @@ import TransferKit
   }
 
   @Test func theLastSettingsSentAreTheLastTheWatchApplies() {
-    let first = DoubleTapSettings(recording: .stop, result: .off, noteDetail: .off)
-    let last = DoubleTapSettings(recording: .pauseResume, result: .openNote, noteDetail: .nextPage)
+    let first = DoubleTapSettings(recording: .stop, noteReady: .off, noteDetail: .off)
+    let last = DoubleTapSettings(
+      recording: .pauseResume, noteReady: .openNote, noteDetail: .nextPage)
 
     outbox.send(first)
     outbox.send(last)

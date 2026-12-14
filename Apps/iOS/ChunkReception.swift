@@ -161,13 +161,15 @@ extension ChunkReception {
 }
 
 extension ChunkReception {
-  /// Adds a ready Note's Commitments to Reminders, because the Wearer pressed
-  /// Add to Reminders on its notification.
-  func addToReminders(noteID: UUID) async {
+  /// Delivers a ready Note to a Destination because the Wearer pressed its
+  /// button, such as Add to Reminders, on the Note's notification.
+  func deliver(noteID: UUID, to destination: DestinationID) async {
     do {
-      try await pipeline.deliver(noteID: noteID, to: .reminders)
+      try await pipeline.deliver(noteID: noteID, to: destination)
     } catch {
-      Self.logger.error("Add to Reminders failed for note \(noteID, privacy: .public): \(error)")
+      Self.logger.error(
+        "Delivering note \(noteID, privacy: .public) to \(destination.rawValue, privacy: .public) failed: \(error)"
+      )
     }
   }
 }

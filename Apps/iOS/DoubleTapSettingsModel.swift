@@ -20,6 +20,15 @@ final class DoubleTapSettingsModel {
 
   @ObservationIgnored private let outbox: WatchOutbox
 
+  /// The Destinations the "Note ready" notification offers a button for.
+  static let deliverButtons = [
+    NoteReadyNotification.DeliverButton(destination: .reminders, title: "Add to Reminders")
+  ]
+
+  /// What the Wearer can choose for Double Tap on that notification.
+  static let noteReadyChoices: [NoteReadyDoubleTap] =
+    [.openNote] + deliverButtons.map { .deliver($0.destination) } + [.off]
+
   init(outbox: WatchOutbox) {
     self.outbox = outbox
     settings = .stored()
@@ -34,7 +43,7 @@ final class DoubleTapSettingsModel {
 
   private func registerNotificationButtons() {
     UNUserNotificationCenter.current().setNotificationCategories([
-      NoteReadyNotification.category(for: settings.result)
+      NoteReadyNotification.category(for: settings.noteReady, offering: Self.deliverButtons)
     ])
   }
 }
