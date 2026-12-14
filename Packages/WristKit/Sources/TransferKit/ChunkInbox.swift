@@ -77,7 +77,7 @@ public struct ChunkInbox: Sendable {
     let lastSequence = stored.first(where: \.isFinal)?.sequence ?? stored.last?.sequence ?? 0
     let received = Set(stored.map(\.sequence))
     let missing = (0...lastSequence).filter { !received.contains($0) }
-    let hasFinal = stored.contains(where: \.isFinal)
+    let final = stored.first(where: \.isFinal)
 
     let folder = folder(for: noteID)
     let audioFiles = stored.map { folder.appending(path: "\($0.sequence).m4a") }
@@ -88,7 +88,7 @@ public struct ChunkInbox: Sendable {
       audio: destination,
       durationMilliseconds: frames.milliseconds,
       missingSequences: missing,
-      isPartial: !missing.isEmpty || !hasFinal
+      isPartial: !missing.isEmpty || final?.isPartial != false
     )
   }
 
@@ -156,6 +156,7 @@ enum AudioJoiner {
     var total: AVAudioFramePosition = 0
     for url in inputs {
       let input = try AVAudioFile(forReading: url)
+      if input.length == 0 { continue }
       let capacity = AVAudioFrameCount(max(input.length, 1))
       guard
         let buffer = AVAudioPCMBuffer(pcmFormat: input.processingFormat, frameCapacity: capacity)

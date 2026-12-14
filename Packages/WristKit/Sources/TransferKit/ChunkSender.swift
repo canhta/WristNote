@@ -109,23 +109,28 @@ public final class ChunkSender: ChunkTransport {
     updates.finish()
   }
 
+  /// A Chunk already handed over and not yet receipted is ignored: it is
+  /// being sent, or resent, already.
   public func send(_ chunk: Chunk) {
-    let isActivated = state.withLock { state in
+    let isActivated = state.withLock { state -> Bool? in
+      guard state.unacknowledged[chunk.metadata.key] == nil else { return nil }
       count(chunk.metadata, in: &state)
       state.unacknowledged[chunk.metadata.key] = chunk
       if !state.isActivated { state.waiting[chunk.metadata.key] = chunk }
       return state.isActivated
     }
-    if isActivated { session.transferFile(chunk) }
+    if isActivated == true { session.transferFile(chunk) }
   }
 
   /// The session can transfer files. `outstanding` are transfers the session
-  /// still holds from before the app relaunched; they need no resending.
+  /// still holds from before the app relaunched; they need no resending, even
+  /// when the relaunched Recorder handed the same Chunk over again.
   public func sessionActivated(outstanding: [Chunk]) {
     let waiting = state.withLock { state in
       for chunk in outstanding {
         count(chunk.metadata, in: &state)
         state.unacknowledged[chunk.metadata.key] = chunk
+        state.waiting[chunk.metadata.key] = nil
       }
       state.isActivated = true
       defer { state.waiting = [:] }

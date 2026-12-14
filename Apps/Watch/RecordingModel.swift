@@ -4,30 +4,46 @@ import Foundation
 import Observation
 import TransferKit
 import WatchKit
+import os
 
 /// Drives the record screen: one tap to start, one tap to stop, then a
-/// 3-second Undo; and how far the latest Recording has got to the iPhone.
+/// 3-second Undo; Pause, Mark and resuming after an interruption; and how far
+/// the latest Recording has got to the iPhone.
 @MainActor @Observable
 final class RecordingModel {
   enum Screen: Equatable {
     case ready
+    /// `startedAt` is moved forward by every pause, so a live timer shows recorded time only.
     case recording(startedAt: Date)
     case stopped(startedAt: Date, undoUntil: Date)
+    case paused(elapsed: TimeInterval)
+    case interrupted(elapsed: TimeInterval)
   }
+
+  /// Below this, with the Watch off its charger, a Recording ends by itself.
+  static let criticalBatteryLevel: Float = 0.05
+  static let batteryCheckInterval: Duration = .seconds(30)
 
   static let undoSeconds: TimeInterval = 3
   static let undoWindow: Duration = .seconds(undoSeconds)
 
   private(set) var screen: Screen = .ready
   private(set) var problem: String?
+  /// Something the Wearer should know about the Recording that just ended.
+  private(set) var notice: String?
+  private(set) var markCount = 0
   /// The latest Recording's transfer to the iPhone.
   private(set) var sync: SyncProgress?
 
   private let recorder: Recorder?
   private let link: WatchChunkLink?
   private var latestNoteID: UUID?
+  private var batteryWatch: Task<Void, Never>?
+  private var interruptionWatch: Task<Void, Never>?
 
   init() {
+    let (raisedAlerts, raise) = AsyncStream.makeStream(of: RecordingAlert.self)
+    let alerts = WatchRecordingAlerts { raise.yield($0) }
     do {
       let store = try ChunkStore.applicationSupport()
       let link = WatchChunkLink(
@@ -39,6 +55,7 @@ final class RecordingModel {
         source: MicrophoneSource(),
         transport: link.sender,
         store: store,
+        alerts: alerts,
         undoWindow: Self.undoWindow
       )
     } catch {
@@ -46,11 +63,34 @@ final class RecordingModel {
       recorder = nil
       problem = "Can't prepare storage for recordings."
     }
-    guard let link else { return }
-    link.activate()
+    guard let link, let recorder else { return }
     Task { [weak self] in
       for await progress in link.sender.progressUpdates {
         self?.show(progress)
+      }
+    }
+    Task { [weak self] in
+      for await alert in raisedAlerts {
+        self?.follow(alert)
+      }
+    }
+    Task {
+      await alerts.requestAuthorization()
+      do {
+        try await recorder.recoverStoredRecordings()
+      } catch {
+        Logger(subsystem: "com.canhta.wristnote", category: "RecordingModel").error(
+          "Stored Recordings were not recovered: \(error)")
+      }
+      link.activate()
+    }
+    interruptionWatch = Task { [weak self] in
+      let deactivations = NotificationCenter.default.notifications(
+        named: AVAudioSession.didBecomeInactiveNotification)
+      for await notification in deactivations {
+        let context = notification.userInfo?[AVAudioSession.deactivationContextKey]
+        guard (context as? AVAudioSession.DeactivationContext)?.source == .system else { continue }
+        await self?.recorder?.interrupt()
       }
     }
   }
@@ -72,7 +112,10 @@ final class RecordingModel {
       latestNoteID = noteID
       sync = link?.sender.progress(noteID: noteID)
       problem = nil
+      notice = nil
+      markCount = 0
       screen = .recording(startedAt: .now)
+      watchBattery()
       WKInterfaceDevice.current().play(.start)
     } catch {
       problem = "Recording couldn't start."
@@ -80,18 +123,27 @@ final class RecordingModel {
   }
 
   func stop() async {
-    guard let recorder, case .recording(let startedAt) = screen else { return }
-    await recorder.stop()
-    let undoUntil = Date.now.addingTimeInterval(Self.undoSeconds)
-    screen = .stopped(startedAt: startedAt, undoUntil: undoUntil)
-    WKInterfaceDevice.current().play(.stop)
-    do {
-      try await Task.sleep(for: Self.undoWindow)
-    } catch {
+    guard let recorder else { return }
+    switch screen {
+    case .recording(let startedAt):
+      await recorder.stop()
+      let undoUntil = Date.now.addingTimeInterval(Self.undoSeconds)
+      screen = .stopped(startedAt: startedAt, undoUntil: undoUntil)
+      WKInterfaceDevice.current().play(.stop)
+      do {
+        try await Task.sleep(for: Self.undoWindow)
+      } catch {
+        return
+      }
+      if screen == .stopped(startedAt: startedAt, undoUntil: undoUntil) {
+        showReady()
+      }
+    case .paused, .interrupted:
+      await recorder.stop()
+      WKInterfaceDevice.current().play(.stop)
+      showReady()
+    case .ready, .stopped:
       return
-    }
-    if screen == .stopped(startedAt: startedAt, undoUntil: undoUntil) {
-      screen = .ready
     }
   }
 
@@ -101,7 +153,94 @@ final class RecordingModel {
       screen = .recording(startedAt: startedAt)
       WKInterfaceDevice.current().play(.start)
     } else {
-      screen = .ready
+      showReady()
+    }
+  }
+
+  func mark() async {
+    guard let recorder, case .recording = screen, await recorder.mark() != nil else { return }
+    markCount += 1
+    WKInterfaceDevice.current().play(.success)
+  }
+
+  func pause() async {
+    guard let recorder, case .recording(let startedAt) = screen else { return }
+    await recorder.pause()
+    screen = .paused(elapsed: Date.now.timeIntervalSince(startedAt))
+    WKInterfaceDevice.current().play(.click)
+  }
+
+  /// Continues the Recording after a pause or an interruption. A call that
+  /// still holds the microphone makes this fail; the Recording stays
+  /// interrupted and the Wearer can try again.
+  func resume() async {
+    guard let recorder else { return }
+    let elapsed: TimeInterval
+    switch screen {
+    case .paused(let seconds), .interrupted(let seconds): elapsed = seconds
+    default: return
+    }
+    do {
+      if try await recorder.resume() {
+        problem = nil
+        screen = .recording(startedAt: Date.now.addingTimeInterval(-elapsed))
+        WKInterfaceDevice.current().play(.start)
+      }
+    } catch {
+      problem = "Can't resume yet. Try again when the call ends."
+    }
+  }
+
+  /// Brings the screen in line with what the Recorder did by itself.
+  private func follow(_ alert: RecordingAlert) {
+    switch alert {
+    case .interrupted:
+      switch screen {
+      case .recording(let startedAt):
+        screen = .interrupted(elapsed: Date.now.timeIntervalSince(startedAt))
+      case .paused(let elapsed):
+        screen = .interrupted(elapsed: elapsed)
+      default:
+        break
+      }
+    case .resumed:
+      if case .interrupted(let elapsed) = screen {
+        screen = .recording(startedAt: Date.now.addingTimeInterval(-elapsed))
+      }
+    case .endedPartial:
+      notice = "Saved. The interruption ran out, so the Note is partial."
+      showReady()
+    case .endedOnLowBattery:
+      notice = "Saved. The battery is critically low."
+      showReady()
+    }
+  }
+
+  private func showReady() {
+    batteryWatch?.cancel()
+    batteryWatch = nil
+    screen = .ready
+  }
+
+  /// watchOS has no battery notification, so the level is checked while a
+  /// Recording is open.
+  private func watchBattery() {
+    batteryWatch?.cancel()
+    batteryWatch = Task { [weak self] in
+      let device = WKInterfaceDevice.current()
+      device.isBatteryMonitoringEnabled = true
+      while !Task.isCancelled {
+        do {
+          try await Task.sleep(for: Self.batteryCheckInterval)
+        } catch {
+          return
+        }
+        let level = device.batteryLevel
+        guard device.batteryState == .unplugged, level >= 0, level <= Self.criticalBatteryLevel
+        else { continue }
+        await self?.recorder?.criticalBatteryReached()
+        return
+      }
     }
   }
 }

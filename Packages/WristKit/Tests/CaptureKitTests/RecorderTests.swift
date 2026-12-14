@@ -159,4 +159,18 @@ struct RecorderTests {
     ).filter { $0.hasSuffix(".m4a") }
     #expect(leftovers.isEmpty)
   }
+
+  @Test func marksAreCarriedInTheMetadataOfTheChunkTheyFallIn() async throws {
+    _ = try await recorder.start()
+    await source.emit(seconds: 10)
+    #expect(await recorder.mark() == 10_000)
+    await source.emit(seconds: 15)
+    #expect(await recorder.mark() == 25_000)
+    await source.emit(seconds: 10)
+    #expect(await recorder.mark() == 35_000)
+    await source.emit(seconds: 5)
+    _ = await stopAndLetUndoExpire()
+
+    #expect(transport.sent.map(\.metadata.marks) == [[10_000, 25_000], [35_000]])
+  }
 }

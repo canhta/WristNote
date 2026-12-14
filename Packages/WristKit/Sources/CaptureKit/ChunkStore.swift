@@ -1,9 +1,28 @@
 import Foundation
+import NoteKit
 import TransferKit
+import os
+
+/// What the Watch remembers about one Recording while its Chunks are on the
+/// way, so a relaunch can finish it and resend what has no receipt.
+struct RecordingJournal: Codable, Equatable {
+  let noteID: UUID
+  let mode: Mode
+  /// The sequence the Recording's next Chunk will have.
+  var nextSequence = 0
+  /// Where the next Chunk starts, in milliseconds from the start of the Recording.
+  var endMilliseconds = 0
+  /// The final Chunk has been closed.
+  var isFinished = false
+}
 
 /// The Watch's on-disk home for Chunks that the iPhone has not yet
 /// acknowledged. Paths depend only on Note ID and sequence, so an
 /// acknowledgement still finds its file after the app relaunches.
+///
+/// Each closed Chunk has its metadata saved next to its audio, and each
+/// Recording keeps a journal, so a relaunch knows which Chunks still need
+/// sending and which Recordings were cut short.
 public struct ChunkStore: Sendable {
   public let directory: URL
 
@@ -19,16 +38,22 @@ public struct ChunkStore: Sendable {
   }
 
   public func fileURL(for key: ChunkKey) -> URL {
-    directory
-      .appending(path: key.noteID.uuidString, directoryHint: .isDirectory)
-      .appending(path: "\(key.sequence).m4a", directoryHint: .notDirectory)
+    folder(for: key.noteID).appending(path: "\(key.sequence).m4a", directoryHint: .notDirectory)
   }
 
-  /// The receiver has the Chunk: its audio may now leave the Watch.
+  /// The receiver has the Chunk: its audio and metadata may now leave the
+  /// Watch. Once a finished Recording has nothing left, its folder goes too.
   public func acknowledge(_ key: ChunkKey) throws {
-    let url = fileURL(for: key)
-    guard FileManager.default.fileExists(atPath: url.path(percentEncoded: false)) else { return }
-    try FileManager.default.removeItem(at: url)
+    let fileManager = FileManager.default
+    for url in [fileURL(for: key), metadataURL(for: key)]
+    where fileManager.fileExists(atPath: url.path(percentEncoded: false)) {
+      try fileManager.removeItem(at: url)
+    }
+    if try journal(noteID: key.noteID)?.isFinished == true,
+      try unacknowledgedMetadata(noteID: key.noteID).isEmpty
+    {
+      try fileManager.removeItem(at: folder(for: key.noteID))
+    }
   }
 
   func prepareFile(for key: ChunkKey) throws -> URL {
@@ -36,5 +61,80 @@ public struct ChunkStore: Sendable {
     try FileManager.default.createDirectory(
       at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
     return url
+  }
+
+  /// Saves a closed Chunk's metadata and moves its Recording's journal on.
+  func record(closed metadata: ChunkMetadata, journal: RecordingJournal) throws {
+    try JSONEncoder().encode(metadata).write(to: metadataURL(for: metadata.key), options: .atomic)
+    try save(journal)
+  }
+
+  func save(_ journal: RecordingJournal) throws {
+    try FileManager.default.createDirectory(
+      at: folder(for: journal.noteID), withIntermediateDirectories: true)
+    try JSONEncoder().encode(journal).write(
+      to: journalURL(noteID: journal.noteID), options: .atomic)
+  }
+
+  func journal(noteID: UUID) throws -> RecordingJournal? {
+    let url = journalURL(noteID: noteID)
+    guard FileManager.default.fileExists(atPath: url.path(percentEncoded: false)) else {
+      return nil
+    }
+    return try JSONDecoder().decode(RecordingJournal.self, from: Data(contentsOf: url))
+  }
+
+  /// The journals of every Recording that still has files on the Watch.
+  func journals() throws -> [RecordingJournal] {
+    guard FileManager.default.fileExists(atPath: directory.path(percentEncoded: false)) else {
+      return []
+    }
+    return try FileManager.default.contentsOfDirectory(
+      at: directory, includingPropertiesForKeys: nil
+    )
+    .compactMap { UUID(uuidString: $0.lastPathComponent) }
+    .compactMap { try journal(noteID: $0) }
+  }
+
+  /// Chunks that were closed but not yet acknowledged, in Recording and
+  /// sequence order. A Chunk whose audio is gone is dropped from the list.
+  func unacknowledgedChunks(logger: Logger) throws -> [Chunk] {
+    try journals().flatMap { journal in
+      try unacknowledgedMetadata(noteID: journal.noteID).compactMap { metadata in
+        let file = fileURL(for: metadata.key)
+        guard FileManager.default.fileExists(atPath: file.path(percentEncoded: false)) else {
+          logger.error(
+            "Chunk \(metadata.noteID, privacy: .public)/\(metadata.sequence) has no audio left")
+          return nil
+        }
+        return Chunk(metadata: metadata, file: file)
+      }
+    }
+  }
+
+  private func unacknowledgedMetadata(noteID: UUID) throws -> [ChunkMetadata] {
+    let folder = folder(for: noteID)
+    guard FileManager.default.fileExists(atPath: folder.path(percentEncoded: false)) else {
+      return []
+    }
+    let decoder = JSONDecoder()
+    return try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
+      .filter { $0.pathExtension == "json" && $0.lastPathComponent != Self.journalName }
+      .map { try decoder.decode(ChunkMetadata.self, from: Data(contentsOf: $0)) }
+      .sorted { $0.sequence < $1.sequence }
+  }
+
+  private static let journalName = "recording.json"
+
+  private func folder(for noteID: UUID) -> URL {
+    directory.appending(path: noteID.uuidString, directoryHint: .isDirectory)
+  }
+
+  private func metadataURL(for key: ChunkKey) -> URL {
+    folder(for: key.noteID).appending(path: "\(key.sequence).json", directoryHint: .notDirectory)
+  }
+
+  private func journalURL(noteID: UUID) -> URL {
+    folder(for: noteID).appending(path: Self.journalName, directoryHint: .notDirectory)
   }
 }

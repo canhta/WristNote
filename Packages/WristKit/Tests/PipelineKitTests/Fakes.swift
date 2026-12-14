@@ -104,6 +104,18 @@ enum Fixture {
     try file.write(from: buffer)
   }
 
+  /// An AAC file with no audio in it, as the Watch writes to close a Recording.
+  static func writeEmptyAudio(to url: URL) throws {
+    _ = try AVAudioFile(
+      forWriting: url,
+      settings: [
+        AVFormatIDKey: kAudioFormatMPEG4AAC,
+        AVSampleRateKey: 16_000,
+        AVNumberOfChannelsKey: 1,
+        AVEncoderBitRateKey: 32_000,
+      ])
+  }
+
   static func segment(_ id: Int, _ text: String = "Words.") -> Segment {
     Segment(id: id, startMilliseconds: id * 1000, durationMilliseconds: 1000, text: text)
   }

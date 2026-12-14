@@ -27,7 +27,9 @@ let package = Package(
       dependencies: ["NoteKit", "TransferKit", "EngineKit", "DestinationKit"]
     ),
     .testTarget(name: "NoteKitTests", dependencies: ["NoteKit"]),
-    .target(name: "WristKitTestSupport", path: "Tests/WristKitTestSupport"),
+    .target(
+      name: "WristKitTestSupport", dependencies: ["CaptureKit"], path: "Tests/WristKitTestSupport"
+    ),
     .testTarget(
       name: "CaptureKitTests",
       dependencies: ["CaptureKit", "NoteKit", "TransferKit", "WristKitTestSupport"]

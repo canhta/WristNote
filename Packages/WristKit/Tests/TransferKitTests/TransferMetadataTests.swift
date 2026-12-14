@@ -7,7 +7,7 @@ import TransferKit
   @Test func chunkMetadataSurvivesTheTransferDictionary() throws {
     let metadata = ChunkMetadata(
       noteID: UUID(), sequence: 7, startMilliseconds: 210_000, durationMilliseconds: 12_345,
-      isFinal: true, mode: .lecture)
+      isFinal: true, mode: .lecture, marks: [1_500, 98_765], isPartial: true)
 
     let dictionary = metadata.transferMetadata
     #expect(PropertyListSerialization.propertyList(dictionary, isValidFor: .binary))

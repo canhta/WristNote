@@ -14,6 +14,8 @@ extension ChunkMetadata {
     static let durationMilliseconds = "durationMilliseconds"
     static let isFinal = "isFinal"
     static let mode = "mode"
+    static let marks = "marks"
+    static let isPartial = "isPartial"
   }
 
   /// The metadata as a property-list dictionary, the form WatchConnectivity
@@ -26,6 +28,8 @@ extension ChunkMetadata {
       Field.durationMilliseconds: durationMilliseconds,
       Field.isFinal: isFinal,
       Field.mode: mode.rawValue,
+      Field.marks: marks,
+      Field.isPartial: isPartial,
     ]
   }
 
@@ -39,7 +43,9 @@ extension ChunkMetadata {
       let durationMilliseconds = dictionary[Field.durationMilliseconds] as? Int,
       let isFinal = dictionary[Field.isFinal] as? Bool,
       let modeText = dictionary[Field.mode] as? String,
-      let mode = Mode(rawValue: modeText)
+      let mode = Mode(rawValue: modeText),
+      let marks = dictionary[Field.marks] as? [Int],
+      let isPartial = dictionary[Field.isPartial] as? Bool
     else { throw TransferError.missingChunkMetadata }
     self.init(
       noteID: noteID,
@@ -47,7 +53,9 @@ extension ChunkMetadata {
       startMilliseconds: startMilliseconds,
       durationMilliseconds: durationMilliseconds,
       isFinal: isFinal,
-      mode: mode
+      mode: mode,
+      marks: marks,
+      isPartial: isPartial
     )
   }
 }
