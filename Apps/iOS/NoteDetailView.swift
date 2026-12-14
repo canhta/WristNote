@@ -64,6 +64,9 @@ struct NoteDetailView: View {
     .navigationTitle(note.mode == .auto ? "Note" : note.mode.rawValue.capitalized)
     .navigationBarTitleDisplayMode(.inline)
     .onDisappear { player.stop() }
+    #if DEBUG
+      .task { if FixtureRecording.showsTranscript { tab = .transcript } }
+    #endif
   }
 
   @ViewBuilder private var items: some View {

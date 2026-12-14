@@ -40,6 +40,11 @@
     /// `xcrun simctl launch <device> com.canhta.wristnote -runFixtureRecording`.
     static let launchArgument = "-runFixtureRecording"
     /// With the fixture argument, also opens the newest Note for a screenshot.
+    /// Opens the first Note on its Transcript tab.
+    static var showsTranscript: Bool {
+      ProcessInfo.processInfo.arguments.contains("-showTranscript")
+    }
+
     static var opensFirstNote: Bool {
       ProcessInfo.processInfo.arguments.contains("-openFirstNote")
     }
