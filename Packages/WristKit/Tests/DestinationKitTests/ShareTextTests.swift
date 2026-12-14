@@ -19,7 +19,7 @@ import Testing
     let shared = ShareText.format(
       Delivery(
         noteID: UUID(), recordedAt: recordedAt, title: title,
-        oneLiner: "Send Lan the deck by Friday.", mode: .memo, items: items),
+        oneLiner: "Send Lan the deck by Friday.", mode: .memo, isPartial: false, items: items),
       locale: Self.english, timeZone: Self.utc)
     return shared.replacingOccurrences(of: "\u{202F}", with: " ")
   }

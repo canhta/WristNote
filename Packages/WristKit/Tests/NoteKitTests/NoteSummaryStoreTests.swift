@@ -20,6 +20,7 @@ import Testing
       title: title,
       oneLiner: "One line.",
       mode: .memo,
+      isPartial: false,
       items: []
     )
   }

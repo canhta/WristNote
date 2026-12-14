@@ -28,7 +28,7 @@ import Testing
   func delivery(_ items: [ItemContent]) -> Delivery {
     Delivery(
       noteID: Self.noteID, recordedAt: .now, title: "Deck for Lan", oneLiner: "One line.",
-      mode: .memo, items: items)
+      mode: .memo, isPartial: false, items: items)
   }
 
   @Test func eachCommitmentBecomesAReminderWithItsDueDateAndALinkBackToTheNote() async throws {

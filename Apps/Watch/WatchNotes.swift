@@ -10,6 +10,8 @@ final class WatchNotes {
   static let recentCount = 3
 
   private(set) var recent: [NoteSummary] = []
+  /// A Note the Wearer asked to open from a notification; cleared once shown.
+  var openRequest: UUID?
   private(set) var problem: String?
   /// Asks the iPhone to delete a Note too; set once the session link exists.
   @ObservationIgnored var requestDeletion: (UUID) -> Void = { _ in }

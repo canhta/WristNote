@@ -282,6 +282,7 @@ public actor NotePipeline: ModelActor {
         title: note.title,
         oneLiner: note.oneLiner,
         mode: note.mode,
+        isPartial: note.isPartial,
         items: [],
         status: note.status
       ))

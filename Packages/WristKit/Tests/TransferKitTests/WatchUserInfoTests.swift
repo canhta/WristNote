@@ -12,6 +12,7 @@ import TransferKit
     title: "Deck for Lan",
     oneLiner: "Send Lan the revised deck by Friday.",
     mode: .memo,
+    isPartial: true,
     items: [
       ItemContent(
         kind: .commitment,

@@ -9,6 +9,7 @@ struct NoteListView: View {
   @State private var isSettingUpEngine = false
   @State private var isChoosingReminders = false
   @State private var isShowingPrivacy = false
+  @State private var isShowingDoubleTap = false
   @State private var path: [Note] = []
   @Environment(\.retryNote) private var retryNote
   @Environment(EngineSetupModel.self) private var engineSetup
@@ -48,6 +49,9 @@ struct NoteListView: View {
       .sheet(isPresented: $isShowingPrivacy) {
         PrivacySettingsView()
       }
+      .sheet(isPresented: $isShowingDoubleTap) {
+        DoubleTapSettingsView()
+      }
       .task {
         #if DEBUG
           if FixtureRecording.opensFirstNote
@@ -64,6 +68,9 @@ struct NoteListView: View {
         }
         ToolbarItem(placement: .topBarTrailing) {
           Button("Reminders", systemImage: "checklist") { isChoosingReminders = true }
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+          Button("Double Tap", systemImage: "hand.tap") { isShowingDoubleTap = true }
         }
         ToolbarItem(placement: .topBarTrailing) {
           Button("Privacy", systemImage: "hand.raised") { isShowingPrivacy = true }

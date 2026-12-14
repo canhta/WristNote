@@ -3,15 +3,18 @@ import EngineKit
 import NoteKit
 import SwiftData
 import SwiftUI
+import TransferKit
 import os
 
 @main
 struct WristNoteApp: App {
   private let store: Result<ModelContainer, any Error>
   private let reception: ChunkReception?
+  private let notificationActions: NoteNotificationActions
   @State private var engineSetup: EngineSetupModel
   @State private var remindersSetup: RemindersSetupModel
   @State private var privacy: PrivacySettings
+  @State private var doubleTap: DoubleTapSettingsModel
   @Environment(\.scenePhase) private var scenePhase
 
   init() {
@@ -30,11 +33,14 @@ struct WristNoteApp: App {
     let setup = OpenAISetup(keyStore: KeychainKeyStore())
     let reminderStore = EventKitReminderStore()
     let reminderSettings = RemindersSettings()
+    let outbox = WatchOutbox(channel: SessionUserInfoChannel())
+    let doubleTap = DoubleTapSettingsModel(outbox: outbox)
     let reception: ChunkReception?
     do {
       reception = try ChunkReception(
         modelContainer: store.get(), setup: setup,
-        reminders: RemindersDestination(store: reminderStore, settings: reminderSettings))
+        reminders: RemindersDestination(store: reminderStore, settings: reminderSettings),
+        sessionReady: { Task { @MainActor in doubleTap.sendToWatch() } })
       reception?.start()
     } catch {
       reception = nil
@@ -42,6 +48,8 @@ struct WristNoteApp: App {
         "Chunks from the Watch can't be received: \(error)")
     }
     self.reception = reception
+    notificationActions = NoteNotificationActions(reception: reception)
+    _doubleTap = State(initialValue: doubleTap)
     _engineSetup = State(
       initialValue: EngineSetupModel(setup: setup) {
         await reception?.engineBecameReady()
@@ -64,6 +72,7 @@ struct WristNoteApp: App {
           .environment(engineSetup)
           .environment(remindersSetup)
           .environment(privacy)
+          .environment(doubleTap)
           .environment(\.retryNote, RetryNote { noteID in await reception?.retry(noteID: noteID) })
       case .failure:
         ContentUnavailableView(

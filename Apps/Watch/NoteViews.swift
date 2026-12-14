@@ -89,6 +89,7 @@ struct NoteStatusView: View {
 /// out.
 struct NoteDetailView: View {
   let note: NoteSummary
+  @Environment(DoubleTapPreferences.self) private var preferences
 
   private struct Page: Identifiable {
     let id: String
@@ -128,6 +129,10 @@ struct NoteDetailView: View {
       ActionsPage(note: note)
     }
     .tabViewStyle(.verticalPage)
+    .scrollInputBehavior(
+      preferences.settings.noteDetail == .nextPage ? .enabled : .disabled,
+      for: .handGestureShortcut
+    )
     .navigationTitle(note.title.isEmpty ? "Note" : note.title)
   }
 }
@@ -174,6 +179,10 @@ private struct SummaryPage: View {
         Text(note.recordedAt, format: .dateTime.weekday().hour().minute())
           .font(.footnote)
           .foregroundStyle(.secondary)
+        if note.isPartial {
+          Label("Partial: the Recording was cut short.", systemImage: "scissors")
+            .font(.footnote)
+        }
       }
       .frame(maxWidth: .infinity, alignment: .leading)
     }

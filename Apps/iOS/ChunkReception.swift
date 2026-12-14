@@ -15,8 +15,13 @@ final class ChunkReception: Sendable {
   private let link: PhoneChunkLink
   private static let logger = Logger(subsystem: "com.canhta.wristnote", category: "ChunkReception")
 
+  /// - Parameters:
+  ///   - sessionReady: Called whenever the session can reach a Watch app.
   init(
-    modelContainer: ModelContainer, setup: OpenAISetup, reminders: RemindersDestination
+    modelContainer: ModelContainer,
+    setup: OpenAISetup,
+    reminders: RemindersDestination,
+    sessionReady: @escaping @Sendable () -> Void
   ) throws {
     let inbox = ChunkInbox(directory: try PhoneStorage.chunks())
     let pipeline = NotePipeline(
@@ -69,7 +74,8 @@ final class ChunkReception: Sendable {
               "Delivering note \(request.noteID, privacy: .public) failed: \(error)")
           }
         }
-      }
+      },
+      sessionReady: sessionReady
     )
   }
 
@@ -134,6 +140,18 @@ extension ChunkReception {
       try await pipeline.enforceRetention()
     } catch {
       Self.logger.error("Enforcing audio retention failed: \(error)")
+    }
+  }
+}
+
+extension ChunkReception {
+  /// Adds a ready Note's Commitments to Reminders, because the Wearer pressed
+  /// Add to Reminders on its notification.
+  func addToReminders(noteID: UUID) async {
+    do {
+      try await pipeline.deliver(noteID: noteID, to: .reminders)
+    } catch {
+      Self.logger.error("Add to Reminders failed for note \(noteID, privacy: .public): \(error)")
     }
   }
 }

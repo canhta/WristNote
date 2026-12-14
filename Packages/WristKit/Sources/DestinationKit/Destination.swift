@@ -25,6 +25,7 @@ public struct Delivery: Hashable, Sendable {
   public let title: String
   public let oneLiner: String
   public let mode: Mode
+  public let isPartial: Bool
   public let items: [ItemContent]
 
   public init(
@@ -33,6 +34,7 @@ public struct Delivery: Hashable, Sendable {
     title: String,
     oneLiner: String,
     mode: Mode,
+    isPartial: Bool,
     items: [ItemContent]
   ) {
     self.noteID = noteID
@@ -40,6 +42,7 @@ public struct Delivery: Hashable, Sendable {
     self.title = title
     self.oneLiner = oneLiner
     self.mode = mode
+    self.isPartial = isPartial
     self.items = items
   }
 }
@@ -53,6 +56,7 @@ extension Delivery {
       title: note.title,
       oneLiner: note.oneLiner,
       mode: note.mode,
+      isPartial: note.isPartial,
       items: note.orderedItems.map(\.content)
     )
   }
@@ -61,7 +65,7 @@ extension Delivery {
   public func keeping(_ kinds: Set<ItemKind>) -> Delivery {
     Delivery(
       noteID: noteID, recordedAt: recordedAt, title: title, oneLiner: oneLiner, mode: mode,
-      items: items.filter { kinds.contains($0.kind) })
+      isPartial: isPartial, items: items.filter { kinds.contains($0.kind) })
   }
 }
 

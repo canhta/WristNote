@@ -6,13 +6,13 @@
 
   /// Carries the Watch's Chunks over WCSession file transfer and takes the
   /// iPhone's receipts from its user-info queue. Owns the `ChunkSender`,
-  /// which the Recorder uses as its transport. Notes and their statuses arrive
-  /// on the same user-info queue, and deletions, retries and delivery requests
-  /// go back on it.
+  /// which the Recorder uses as its transport. Notes, their statuses and the
+  /// Wearer's Double Tap settings arrive on the same user-info queue, and
+  /// deletions, retries and delivery requests go back on it.
   public final class WatchChunkLink: NSObject, WCSessionDelegate, Sendable {
     public let sender: ChunkSender
     private let fileLocation: @Sendable (ChunkKey) -> URL
-    private let summaryArrived: @Sendable (NoteSummary) -> Void
+    private let inbox: WatchInbox
     private let logger = Logger(subsystem: "com.canhta.wristnote", category: "WatchChunkLink")
 
     /// - Parameters:
@@ -21,14 +21,21 @@
     ///   - acknowledge: Removes a Chunk the iPhone has stored.
     ///   - summaryArrived: Called with each Note, or Note status, the iPhone
     ///     sends.
+    ///   - settingsArrived: Called with the Wearer's Double Tap settings.
     public init(
       fileLocation: @escaping @Sendable (ChunkKey) -> URL,
       acknowledge: @escaping @Sendable (ChunkKey) throws -> Void,
-      summaryArrived: @escaping @Sendable (NoteSummary) -> Void
+      summaryArrived: @escaping @Sendable (NoteSummary) -> Void,
+      settingsArrived: @escaping @Sendable (DoubleTapSettings) -> Void
     ) {
-      sender = ChunkSender(session: SessionFileTransfer(), acknowledge: acknowledge)
+      let sender = ChunkSender(session: SessionFileTransfer(), acknowledge: acknowledge)
+      self.sender = sender
       self.fileLocation = fileLocation
-      self.summaryArrived = summaryArrived
+      inbox = WatchInbox(
+        receiptsArrived: { sender.receiptsArrived($0) },
+        summaryArrived: summaryArrived,
+        settingsArrived: settingsArrived
+      )
       super.init()
     }
 
@@ -62,12 +69,7 @@
     }
 
     public func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any] = [:]) {
-      let receipts = ChunkKey.receipts(in: userInfo)
-      if !receipts.isEmpty { sender.receiptsArrived(receipts) }
-      if let summary = NoteSummary.summary(in: userInfo) {
-        logger.info("Note \(summary.noteID, privacy: .public) arrived")
-        summaryArrived(summary)
-      }
+      inbox.receive(userInfo)
     }
 
     /// Asks the iPhone to deliver a Note to a Destination.
