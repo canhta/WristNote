@@ -19,6 +19,7 @@ struct WristNoteWatchApp: App {
     _recording = State(initialValue: recording)
     #if DEBUG
       FixtureNotes.seedIfAsked(into: notes)
+      FixtureIntents.performIfAsked()
     #endif
   }
 
@@ -40,6 +41,9 @@ struct WristNoteWatchApp: App {
       }
       .environment(notes)
       .environment(recording)
+      .onOpenURL { url in
+        if let command = RecordingCommand(url: url) { RecordingCommands.submit(command) }
+      }
       #if DEBUG
         .task {
           if FixtureNotes.opensFirstNote, let note = notes.recent.first { path = [note] }
