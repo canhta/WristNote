@@ -9,20 +9,27 @@ import WristKitTestSupport
 struct ChunkTransferTests {
   let session = InMemorySession()
   let clock = TestClock()
+  let root: URL
   let watchStore: ChunkStore
   let phoneInbox: ChunkInbox
   let sender: ChunkSender
+  let receipts: ReceiptRelay
+  let receiver: ChunkReceiver
   let noteID = UUID()
 
   init() {
-    let root = FileManager.default.temporaryDirectory
+    root = FileManager.default.temporaryDirectory
       .appending(path: "ChunkTransferTests-\(UUID().uuidString)", directoryHint: .isDirectory)
     let watchStore = ChunkStore(directory: root.appending(path: "Watch"))
     self.watchStore = watchStore
     phoneInbox = ChunkInbox(directory: root.appending(path: "Phone"))
-    sender = ChunkSender(session: session, clock: clock, retryDelay: .seconds(5)) { key in
+    sender = ChunkSender(
+      session: session, clock: clock, retryDelay: .seconds(5), receiptTimeout: .seconds(60)
+    ) { key in
       try watchStore.acknowledge(key)
     }
+    receipts = ReceiptRelay(sender: sender)
+    receiver = ChunkReceiver(inbox: phoneInbox, receipts: receipts)
   }
 
   /// A Chunk the Recorder has closed, with its audio on the Watch.
@@ -37,11 +44,12 @@ struct ChunkTransferTests {
     return Chunk(metadata: metadata, file: file)
   }
 
-  /// The iPhone receives the transfer's file, then the Watch hears it succeeded.
+  /// The iPhone receives the transfer's file and sends its receipt; then the
+  /// Watch hears the transfer succeeded.
   @discardableResult
   func deliver(_ transfer: Chunk) throws -> Chunk? {
-    let received = try phoneInbox.store(
-      transferredFile: transfer.file, metadata: transfer.metadata.transferMetadata)
+    let received = try receiver.receive(
+      file: transfer.file, metadata: transfer.metadata.transferMetadata)
     sender.transferFinished(transfer, error: nil)
     return received
   }
@@ -117,6 +125,7 @@ struct ChunkTransferTests {
 
     #expect(first != nil)
     #expect(second == nil)
+    #expect(receipts.sent == [[chunk.metadata.key], [chunk.metadata.key]])
     #expect(try phoneInbox.progress(noteID: noteID)?.receivedSequences == [0])
     #expect(
       sender.progress(noteID: noteID)
@@ -189,5 +198,59 @@ struct ChunkTransferTests {
     try deliver(chunks[1])
     #expect(sender.progress(noteID: noteID)?.isComplete == true)
     #expect(chunks.allSatisfy { !isOnWatch($0) })
+  }
+
+  @Test func aChunkTheIPhoneFailsToStoreStaysOnTheWatchAndIsResent() async throws {
+    sender.sessionActivated(outstanding: [])
+    let chunk = try recordedChunk(0, isFinal: true)
+    let blocked = root.appending(path: "Blocked")
+    try Data().write(to: blocked)
+    let failingReceiver = ChunkReceiver(inbox: ChunkInbox(directory: blocked), receipts: receipts)
+
+    sender.send(chunk)
+    #expect(throws: (any Error).self) {
+      try failingReceiver.receive(file: chunk.file, metadata: chunk.metadata.transferMetadata)
+    }
+    sender.transferFinished(chunk, error: nil)
+    #expect(receipts.sent.isEmpty)
+    #expect(isOnWatch(chunk))
+    #expect(sender.progress(noteID: noteID)?.deliveredChunks == 0)
+
+    clock.advance(by: .seconds(60))
+    await session.waitForTransfers(2)
+    try deliver(session.transfers[1])
+
+    #expect(!isOnWatch(chunk))
+    #expect(try phoneInbox.progress(noteID: noteID)?.isComplete == true)
+    #expect(sender.progress(noteID: noteID)?.isComplete == true)
+  }
+
+  @Test func aTransferReportedSuccessfulDoesNotDeleteTheChunkWithoutAReceipt() throws {
+    sender.sessionActivated(outstanding: [])
+    let chunk = try recordedChunk(0)
+    sender.send(chunk)
+
+    sender.transferFinished(chunk, error: nil)
+
+    #expect(isOnWatch(chunk))
+  }
+
+  @Test func aReceiptBeforeTheTransferFinishesStillAcknowledges() throws {
+    sender.sessionActivated(outstanding: [])
+    let chunk = try recordedChunk(0)
+    sender.send(chunk)
+
+    sender.receiptsArrived([chunk.metadata.key])
+
+    #expect(!isOnWatch(chunk))
+    #expect(sender.progress(noteID: noteID)?.deliveredChunks == 1)
+  }
+
+  @Test func receiptsSurviveTheUserInfoDictionary() throws {
+    let keys = [ChunkKey(noteID: noteID, sequence: 0), ChunkKey(noteID: UUID(), sequence: 4)]
+    let userInfo = ChunkKey.receiptUserInfo(for: keys)
+    #expect(PropertyListSerialization.propertyList(userInfo, isValidFor: .binary))
+    #expect(ChunkKey.receipts(in: userInfo) == keys)
+    #expect(ChunkKey.receipts(in: ["other": 1]).isEmpty)
   }
 }

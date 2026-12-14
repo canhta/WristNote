@@ -64,9 +64,9 @@ import TransferKit
     let pipeline = pipeline(engine)
 
     for chunk in chunks {
-      let received = try #require(
-        try inbox.store(transferredFile: chunk.file, metadata: chunk.metadata.transferMetadata))
-      try await pipeline.receive(received)
+      try inbox.store(chunk)
+      try await pipeline.receive(
+        Chunk(metadata: chunk.metadata, file: inbox.audioFile(for: chunk.metadata.key)))
     }
 
     #expect(try storedNote(chunks[0].metadata.noteID)?.status == .ready)

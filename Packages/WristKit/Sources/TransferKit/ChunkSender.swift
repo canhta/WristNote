@@ -12,7 +12,7 @@ public protocol FileTransferSession: Sendable {
 /// How far one Recording's Chunks have got to the iPhone: "Syncing x/y".
 public struct SyncProgress: Hashable, Sendable {
   public let noteID: UUID
-  /// Chunks the iPhone has received (x).
+  /// Chunks the iPhone has stored and receipted (x).
   public let deliveredChunks: Int
   /// Chunks handed over for sending so far (y).
   public let sentChunks: Int
@@ -32,12 +32,16 @@ public struct SyncProgress: Hashable, Sendable {
   }
 }
 
-/// Sends each Chunk to the iPhone and acknowledges it once the transfer
-/// reports success, which is the only moment its audio may leave the Watch.
+/// Sends each Chunk to the iPhone and acknowledges it once the iPhone's
+/// receipt says it is stored, which is the only moment its audio may leave
+/// the Watch. A transfer's own success is not enough: the iPhone may still
+/// fail to store the file.
 ///
 /// Chunks handed over before the session is activated wait for it. A failed
 /// transfer is retried after a delay that doubles with each failure, or at
-/// once when the iPhone comes back in range.
+/// once when the iPhone comes back in range. A Chunk whose transfer succeeded
+/// but whose receipt has not come within `receiptTimeout` (doubling likewise)
+/// is sent again; the iPhone stores duplicates once and receipts them again.
 public final class ChunkSender: ChunkTransport {
   private struct Tally {
     var sent: Set<Int> = []
@@ -58,6 +62,8 @@ public final class ChunkSender: ChunkTransport {
     var isActivated = false
     /// Chunks handed over before the session could take them.
     var waiting: [ChunkKey: Chunk] = [:]
+    /// Chunks with no receipt yet.
+    var unacknowledged: [ChunkKey: Chunk] = [:]
     /// Chunks whose last transfer failed, waiting for a retry.
     var failed: [ChunkKey: Chunk] = [:]
     var failures: [ChunkKey: Int] = [:]
@@ -72,6 +78,7 @@ public final class ChunkSender: ChunkTransport {
   private let acknowledge: @Sendable (ChunkKey) throws -> Void
   private let startWaiting: @Sendable (Duration) -> @Sendable () async throws -> Void
   private let retryDelay: Duration
+  private let receiptTimeout: Duration
   private let maximumRetryDelay: Duration
   private let updates: AsyncStream<SyncProgress>.Continuation
   private let state = Mutex(State())
@@ -82,12 +89,14 @@ public final class ChunkSender: ChunkTransport {
     session: any FileTransferSession,
     clock: C = ContinuousClock(),
     retryDelay: Duration = .seconds(5),
-    maximumRetryDelay: Duration = .seconds(300),
+    receiptTimeout: Duration = .seconds(120),
+    maximumRetryDelay: Duration = .seconds(600),
     acknowledge: @escaping @Sendable (ChunkKey) throws -> Void
   ) {
     self.session = session
     self.acknowledge = acknowledge
     self.retryDelay = retryDelay
+    self.receiptTimeout = receiptTimeout
     self.maximumRetryDelay = maximumRetryDelay
     startWaiting = { delay in
       let deadline = clock.now.advanced(by: delay)
@@ -103,6 +112,7 @@ public final class ChunkSender: ChunkTransport {
   public func send(_ chunk: Chunk) {
     let isActivated = state.withLock { state in
       count(chunk.metadata, in: &state)
+      state.unacknowledged[chunk.metadata.key] = chunk
       if !state.isActivated { state.waiting[chunk.metadata.key] = chunk }
       return state.isActivated
     }
@@ -113,7 +123,10 @@ public final class ChunkSender: ChunkTransport {
   /// still holds from before the app relaunched; they need no resending.
   public func sessionActivated(outstanding: [Chunk]) {
     let waiting = state.withLock { state in
-      for chunk in outstanding { count(chunk.metadata, in: &state) }
+      for chunk in outstanding {
+        count(chunk.metadata, in: &state)
+        state.unacknowledged[chunk.metadata.key] = chunk
+      }
       state.isActivated = true
       defer { state.waiting = [:] }
       return Self.inOrder(state.waiting.values)
@@ -125,34 +138,47 @@ public final class ChunkSender: ChunkTransport {
   public func counterpartBecameReachable() {
     let failed = state.withLock { state -> [Chunk] in
       guard state.isActivated else { return [] }
-      for retry in state.retries.values { retry.cancel() }
-      state.retries = [:]
+      for key in state.failed.keys { state.retries.removeValue(forKey: key)?.cancel() }
       defer { state.failed = [:] }
       return Self.inOrder(state.failed.values)
     }
     for chunk in failed { session.transferFile(chunk) }
   }
 
-  /// A transfer ended. Success acknowledges the Chunk; failure schedules a retry.
+  /// A transfer ended. Failure schedules a retry; success starts waiting for
+  /// the iPhone's receipt.
   public func transferFinished(_ chunk: Chunk, error: (any Error)?) {
     let key = chunk.metadata.key
+    let isUnacknowledged = state.withLock { $0.unacknowledged[key] != nil }
+    guard isUnacknowledged else { return }
     if error != nil {
-      scheduleRetry(of: chunk)
-      return
+      logger.info("Chunk \(key.noteID, privacy: .public)/\(key.sequence) transfer failed")
+      scheduleResend(of: chunk, after: retryDelay, failed: true)
+    } else {
+      scheduleResend(of: chunk, after: receiptTimeout, failed: false)
     }
-    do {
-      try acknowledge(key)
-    } catch {
-      logger.error(
-        "Chunk \(key.noteID, privacy: .public)/\(key.sequence) was not removed: \(error)")
-    }
-    state.withLock { state in
-      state.failures[key] = nil
-      count(chunk.metadata, in: &state)
-      var tally = state.tallies[key.noteID] ?? Tally()
-      guard tally.delivered.insert(key.sequence).inserted else { return }
-      state.tallies[key.noteID] = tally
-      updates.yield(tally.progress(noteID: key.noteID))
+  }
+
+  /// The iPhone has stored these Chunks: their audio leaves the Watch.
+  public func receiptsArrived(_ keys: [ChunkKey]) {
+    for key in keys {
+      do {
+        try acknowledge(key)
+      } catch {
+        logger.error(
+          "Chunk \(key.noteID, privacy: .public)/\(key.sequence) was not removed: \(error)")
+      }
+      state.withLock { state in
+        state.unacknowledged[key] = nil
+        state.failed[key] = nil
+        state.failures[key] = nil
+        state.retries.removeValue(forKey: key)?.cancel()
+        var tally = state.tallies[key.noteID] ?? Tally()
+        let isNewlySent = tally.sent.insert(key.sequence).inserted
+        let isNewlyDelivered = tally.delivered.insert(key.sequence).inserted
+        state.tallies[key.noteID] = tally
+        if isNewlySent || isNewlyDelivered { updates.yield(tally.progress(noteID: key.noteID)) }
+      }
     }
   }
 
@@ -160,17 +186,17 @@ public final class ChunkSender: ChunkTransport {
     state.withLock { $0.tallies[noteID]?.progress(noteID: noteID) }
   }
 
-  private func scheduleRetry(of chunk: Chunk) {
+  /// Sends the Chunk again after `base`, doubled for each earlier resend. A
+  /// failed Chunk may also be resent early, when the iPhone is back in range.
+  private func scheduleResend(of chunk: Chunk, after base: Duration, failed: Bool) {
     let key = chunk.metadata.key
     let delay = state.withLock { state -> Duration in
       let failures = (state.failures[key] ?? 0) + 1
       state.failures[key] = failures
-      state.failed[key] = chunk
-      let doubled = retryDelay * (1 << min(failures - 1, 16))
+      if failed { state.failed[key] = chunk }
+      let doubled = base * (1 << min(failures - 1, 16))
       return min(doubled, maximumRetryDelay)
     }
-    logger.info(
-      "Chunk \(key.noteID, privacy: .public)/\(key.sequence) transfer failed, retry in \(delay)")
     let waitForDeadline = startWaiting(delay)
     let retry = Task { [weak self] in
       do {
@@ -189,7 +215,8 @@ public final class ChunkSender: ChunkTransport {
   private func retry(_ key: ChunkKey) {
     let chunk = state.withLock { state -> Chunk? in
       state.retries[key] = nil
-      return state.failed.removeValue(forKey: key)
+      state.failed[key] = nil
+      return state.unacknowledged[key]
     }
     if let chunk { session.transferFile(chunk) }
   }

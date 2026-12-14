@@ -5,16 +5,17 @@
 
   /// Receives the Watch's Chunks over WCSession file transfer. Each file is
   /// stored in the inbox before the delegate call returns (the system deletes
-  /// it afterwards), then handed on.
+  /// it afterwards), receipted to the Watch by `transferUserInfo`, then handed
+  /// on.
   public final class PhoneChunkLink: NSObject, WCSessionDelegate, Sendable {
-    private let inbox: ChunkInbox
+    private let receiver: ChunkReceiver
     private let received: @Sendable (Chunk) -> Void
     private let logger = Logger(subsystem: "com.canhta.wristnote", category: "PhoneChunkLink")
 
     /// - Parameter received: Called with each newly stored Chunk; duplicates
     ///   are dropped.
     public init(inbox: ChunkInbox, received: @escaping @Sendable (Chunk) -> Void) {
-      self.inbox = inbox
+      receiver = ChunkReceiver(inbox: inbox, receipts: SessionReceiptChannel())
       self.received = received
       super.init()
     }
@@ -27,7 +28,7 @@
 
     public func session(_ session: WCSession, didReceive file: WCSessionFile) {
       do {
-        guard let chunk = try inbox.store(transferredFile: file.fileURL, metadata: file.metadata)
+        guard let chunk = try receiver.receive(file: file.fileURL, metadata: file.metadata)
         else { return }
         logger.info(
           "Received Chunk \(chunk.metadata.noteID, privacy: .public)/\(chunk.metadata.sequence)")
@@ -50,6 +51,13 @@
     /// The Wearer switched to another Watch: start a session with it.
     public func sessionDidDeactivate(_ session: WCSession) {
       session.activate()
+    }
+  }
+
+  /// Receipts back to the Watch over the default WCSession's user-info queue.
+  private struct SessionReceiptChannel: ChunkReceiptChannel {
+    func send(_ receipts: [ChunkKey]) {
+      WCSession.default.transferUserInfo(ChunkKey.receiptUserInfo(for: receipts))
     }
   }
 #endif

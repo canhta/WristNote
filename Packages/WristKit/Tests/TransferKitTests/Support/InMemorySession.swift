@@ -40,3 +40,21 @@ final class InMemorySession: FileTransferSession {
     }
   }
 }
+
+/// Stands in for the iPhone's transferUserInfo back to the Watch: hands each
+/// batch of receipts straight to the sender and remembers it.
+final class ReceiptRelay: ChunkReceiptChannel {
+  private let sender: ChunkSender
+  private let batches = Mutex<[[ChunkKey]]>([])
+
+  init(sender: ChunkSender) {
+    self.sender = sender
+  }
+
+  var sent: [[ChunkKey]] { batches.withLock { $0 } }
+
+  func send(_ receipts: [ChunkKey]) {
+    batches.withLock { $0.append(receipts) }
+    sender.receiptsArrived(receipts)
+  }
+}

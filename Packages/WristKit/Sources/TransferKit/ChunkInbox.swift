@@ -167,14 +167,3 @@ enum AudioJoiner {
     return Frames(count: total, sampleRate: first.processingFormat.sampleRate)
   }
 }
-
-extension ChunkInbox {
-  /// Stores a file that arrived over a file transfer, reading its Chunk
-  /// metadata from the transfer's dictionary. Must run before the transfer's
-  /// file is deleted. Returns the stored Chunk, or nil for a duplicate.
-  public func store(transferredFile file: URL, metadata: [String: Any]?) throws -> Chunk? {
-    let metadata = try ChunkMetadata(transferMetadata: metadata)
-    guard try store(Chunk(metadata: metadata, file: file)) else { return nil }
-    return Chunk(metadata: metadata, file: audioFile(for: metadata.key))
-  }
-}
