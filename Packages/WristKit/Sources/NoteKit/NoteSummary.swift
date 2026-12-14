@@ -1,14 +1,18 @@
 import Foundation
 
-/// The part of a ready Note the Watch shows: what the iPhone sends it once the
-/// Note is stored. The Watch never reads the iPhone's store (ADR-0005).
+/// The part of a Note the Watch shows: what the iPhone sends it once the Note
+/// is stored, and a bare one (no title, no Items) with each status the Note
+/// reaches before that. The Watch never reads the iPhone's store (ADR-0005).
 public struct NoteSummary: Codable, Hashable, Sendable, Identifiable {
   public var noteID: UUID
   public var recordedAt: Date
   public var title: String
   public var oneLiner: String
   public var mode: Mode
+  /// The Recording was cut short, so the Note covers only part of it.
+  public var isPartial: Bool
   public var items: [ItemContent]
+  public var status: NoteStatus
 
   public var id: UUID { noteID }
 
@@ -18,14 +22,18 @@ public struct NoteSummary: Codable, Hashable, Sendable, Identifiable {
     title: String,
     oneLiner: String,
     mode: Mode,
-    items: [ItemContent]
+    isPartial: Bool = false,
+    items: [ItemContent],
+    status: NoteStatus = .ready
   ) {
     self.noteID = noteID
     self.recordedAt = recordedAt
     self.title = title
     self.oneLiner = oneLiner
     self.mode = mode
+    self.isPartial = isPartial
     self.items = items
+    self.status = status
   }
 }
 
@@ -50,9 +58,16 @@ public struct NoteSummaryStore: Sendable {
     Array(try all().prefix(limit))
   }
 
-  /// Adds a Note, replacing an earlier copy of the same Note.
+  /// Adds a Note, replacing an earlier copy of the same Note. A status that
+  /// arrives late never replaces a ready Note.
   public func save(_ summary: NoteSummary) throws {
-    var notes = try all().filter { $0.noteID != summary.noteID }
+    let stored = try all()
+    if summary.status != .ready,
+      stored.contains(where: { $0.noteID == summary.noteID && $0.status == .ready })
+    {
+      return
+    }
+    var notes = stored.filter { $0.noteID != summary.noteID }
     notes.append(summary)
     try write(notes)
   }

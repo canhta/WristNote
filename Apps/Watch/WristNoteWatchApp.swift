@@ -6,28 +6,41 @@ struct WristNoteWatchApp: App {
   @State private var notes: WatchNotes
   @State private var recording: RecordingModel
   @State private var evidencePlayer = EvidencePlayer()
+  @State private var preferences: DoubleTapPreferences
   @State private var path: [NoteSummary] = []
+  private let notificationResponder: NotificationResponder
 
   init() {
     let notes = WatchNotes()
+    let preferences = DoubleTapPreferences()
     let recording = RecordingModel(
-      summaryArrived: { summary in
-        Task { @MainActor in notes.received(summary) }
-      },
+      summaryArrived: { summary in Task { @MainActor in notes.received(summary) } },
+      settingsArrived: { settings in Task { @MainActor in preferences.apply(settings) } },
       evidence: notes.evidence,
-      evidenceChanged: { _ in
-        Task { @MainActor in notes.evidenceChanged() }
-      }
+      evidenceChanged: { _ in Task { @MainActor in notes.evidenceChanged() } }
     )
+    notificationResponder = NotificationResponder(notes: notes)
     notes.requestDeletion = { [weak recording] noteID in
       recording?.requestDeletion(noteID: noteID)
     }
+    notes.requestRetry = { [weak recording] noteID in
+      recording?.requestRetry(noteID: noteID)
+    }
     _notes = State(initialValue: notes)
     _recording = State(initialValue: recording)
+    _preferences = State(initialValue: preferences)
     #if DEBUG
       FixtureNotes.seedIfAsked(into: notes)
       FixtureIntents.performIfAsked()
     #endif
+  }
+
+  /// Shows the Note the Wearer opened from a notification, once its summary is here.
+  private func openRequestedNote() {
+    guard let noteID = notes.openRequest, let note = notes.recent.first(where: { $0.id == noteID })
+    else { return }
+    notes.openRequest = nil
+    path = [note]
   }
 
   var body: some Scene {
@@ -39,16 +52,28 @@ struct WristNoteWatchApp: App {
             RecentNotesView()
           }
         }
+        .scrollInputBehavior(
+          preferences.settings.recording.scrollsHome(during: recording.screen.activity)
+            ? .enabled : .disabled,
+          for: .handGestureShortcut
+        )
         #if DEBUG
           .defaultScrollAnchor(FixtureNotes.scrollsToRecent ? .bottom : .top)
         #endif
         .navigationDestination(for: NoteSummary.self) { note in
-          NoteDetailView(note: note)
+          if note.status == .ready {
+            NoteDetailView(note: note)
+          } else {
+            NoteStatusView(note: note)
+          }
         }
       }
       .environment(notes)
       .environment(recording)
       .environment(evidencePlayer)
+      .environment(preferences)
+      .onChange(of: notes.openRequest, initial: true) { openRequestedNote() }
+      .onChange(of: notes.recent) { openRequestedNote() }
       .onOpenURL { url in
         if let command = RecordingCommand(url: url) { RecordingCommands.submit(command) }
       }

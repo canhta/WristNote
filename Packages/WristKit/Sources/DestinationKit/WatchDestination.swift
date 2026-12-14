@@ -11,7 +11,7 @@
   /// (the Watch holds no Recording audio), and a local notification on the
   /// iPhone mirrors to the Watch when the iPhone is locked.
   public struct WatchDestination: Destination {
-    public let id = DestinationID("watch")
+    public let id = DestinationID.watch
     private let logger = Logger(subsystem: "com.canhta.wristnote", category: "WatchDestination")
 
     public init() {}
@@ -23,23 +23,33 @@
     }
 
     private func sendSummary(of delivery: Delivery) -> Bool {
+      let sent = Self.send(
+        NoteSummary(
+          noteID: delivery.noteID,
+          recordedAt: delivery.recordedAt,
+          title: delivery.title,
+          oneLiner: delivery.oneLiner,
+          mode: delivery.mode,
+          isPartial: delivery.isPartial,
+          items: delivery.items
+        ))
+      if sent { sendEvidenceClips(of: delivery, over: WCSession.default) }
+      return sent
+    }
+
+    /// Queues a Note, or a Note's status, for the Watch with
+    /// `transferUserInfo`; false when there is no Watch app to send to.
+    @discardableResult
+    public static func send(_ summary: NoteSummary) -> Bool {
       let session = WCSession.default
       guard WCSession.isSupported(), session.activationState == .activated, session.isPaired,
         session.isWatchAppInstalled
       else {
-        logger.error("Note \(delivery.noteID, privacy: .public) not sent: no Watch app to send to")
+        Logger(subsystem: "com.canhta.wristnote", category: "WatchDestination").error(
+          "Note \(summary.noteID, privacy: .public) not sent: no Watch app to send to")
         return false
       }
-      let summary = NoteSummary(
-        noteID: delivery.noteID,
-        recordedAt: delivery.recordedAt,
-        title: delivery.title,
-        oneLiner: delivery.oneLiner,
-        mode: delivery.mode,
-        items: delivery.items
-      )
       session.transferUserInfo(summary.userInfo)
-      sendEvidenceClips(of: delivery, over: session)
       return true
     }
 
@@ -73,6 +83,7 @@
       content.body = delivery.oneLiner
       content.sound = .default
       content.threadIdentifier = "notes"
+      content.categoryIdentifier = NoteReadyNotification.categoryIdentifier
       content.userInfo = ["noteID": delivery.noteID.uuidString]
       let request = UNNotificationRequest(
         identifier: delivery.noteID.uuidString, content: content, trigger: nil)

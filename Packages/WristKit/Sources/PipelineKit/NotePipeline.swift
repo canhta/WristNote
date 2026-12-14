@@ -13,7 +13,9 @@ import os
 /// splits it into Segments, calls the Engine, validates the draft (mapping its
 /// times back to the Recording), stores the Note and delivers it to each
 /// Destination. While no Engine is set up, a reassembled Recording waits as a
-/// queued Note until `processQueuedNotes()`.
+/// queued Note until `processQueuedNotes()`. When the Engine fails for lack of
+/// a network, the Note stays queued and is tried again on a `BackoffSchedule`;
+/// when it fails for good, the Note is failed until the Wearer calls `retry`.
 public actor NotePipeline: ModelActor {
   public nonisolated let modelContainer: ModelContainer
   public nonisolated let modelExecutor: any ModelExecutor
@@ -22,7 +24,9 @@ public actor NotePipeline: ModelActor {
   private let audioDirectory: URL
   private let engine: @Sendable () throws -> (any Engine)?
   private let destinations: [any Destination]
+  private let backoff: BackoffSchedule
   private let retention: @Sendable () -> AudioRetention
+  private let progress: @Sendable (NoteSummary) -> Void
   private let now: @Sendable () -> Date
   private let timeZone: @Sendable () -> TimeZone
   private let audioRemoved: @Sendable (UUID) -> Void
@@ -35,10 +39,12 @@ public actor NotePipeline: ModelActor {
     audioDirectory: URL,
     engine: @escaping @Sendable () throws -> (any Engine)?,
     destinations: [any Destination],
+    backoff: BackoffSchedule = .standard,
     retention: @escaping @Sendable () -> AudioRetention = { .default },
     now: @escaping @Sendable () -> Date = { .now },
     timeZone: @escaping @Sendable () -> TimeZone = { .current },
-    audioRemoved: @escaping @Sendable (UUID) -> Void = { _ in }
+    audioRemoved: @escaping @Sendable (UUID) -> Void = { _ in },
+    progress: @escaping @Sendable (NoteSummary) -> Void = { _ in }
   ) {
     self.modelContainer = modelContainer
     self.modelExecutor = DefaultSerialModelExecutor(modelContext: ModelContext(modelContainer))
@@ -46,10 +52,12 @@ public actor NotePipeline: ModelActor {
     self.audioDirectory = audioDirectory
     self.engine = engine
     self.destinations = destinations
+    self.backoff = backoff
     self.retention = retention
     self.now = now
     self.timeZone = timeZone
     self.audioRemoved = audioRemoved
+    self.progress = progress
   }
 
   /// Takes one Chunk as delivered by the transport, in any order and any
@@ -63,8 +71,17 @@ public actor NotePipeline: ModelActor {
 
   /// Picks up every Recording in the inbox, such as Chunks stored by the
   /// transport just before the app was suspended or quit: each gets its Note,
-  /// and complete ones are processed.
+  /// and complete ones are processed. Call it once at launch: a Note still
+  /// processing then lost its Engine call when the app quit, so it is queued
+  /// again.
   public func resumeStoredRecordings() async throws {
+    let processing = NoteStatus.processing.rawValue
+    for note in try modelContext.fetch(
+      FetchDescriptor<Note>(predicate: #Predicate { $0.statusName == processing }))
+    {
+      note.status = .queued
+    }
+    try modelContext.save()
     for noteID in try inbox.noteIDs() {
       try await advance(noteID)
     }
@@ -85,18 +102,50 @@ public actor NotePipeline: ModelActor {
     try await process(noteID)
   }
 
-  /// Runs the Engine on every queued Note, such as Recordings that arrived
-  /// before the Wearer set up an Engine.
+  /// Runs the Engine on every queued Note that is not waiting out a backoff:
+  /// Recordings that arrived before the Wearer set up an Engine, and Notes
+  /// whose retry time has come.
   public func processQueuedNotes() async throws {
+    let now = now()
+    for note in try queuedNotes() where note.retryAt.map({ $0 <= now }) ?? true {
+      try await makeNote(note.id)
+    }
+  }
+
+  /// When the next queued Note is due for another attempt; nil when none is
+  /// waiting on a clock.
+  public func nextRetryDate() throws -> Date? {
+    try queuedNotes().compactMap(\.retryAt).min()
+  }
+
+  /// Reprocesses a failed Note from its stored audio, or from its received
+  /// Chunks when it failed before the audio was assembled, with a fresh set
+  /// of attempts. Does nothing for a Note that is not failed.
+  public func retry(noteID: UUID) async throws {
+    guard let note = try note(noteID), note.status == .failed else { return }
+    note.failedAttempts = 0
+    note.retryAt = nil
+    if let recording = note.recording, recording.hasAudio,
+      FileManager.default.fileExists(
+        atPath: audioDirectory.appending(path: recording.audioFileName).path(percentEncoded: false))
+    {
+      note.status = .queued
+      try modelContext.save()
+      try await makeNote(noteID)
+    } else {
+      note.status = .syncing
+      try modelContext.save()
+      try await process(noteID)
+    }
+  }
+
+  private func queuedNotes() throws -> [Note] {
     let queued = NoteStatus.queued.rawValue
-    let notes = try modelContext.fetch(
+    return try modelContext.fetch(
       FetchDescriptor<Note>(
         predicate: #Predicate { $0.statusName == queued },
         sortBy: [SortDescriptor(\.createdAt)]
       ))
-    for note in notes {
-      try await makeNote(note.id)
-    }
   }
 
   /// Reassembles a syncing Recording into a queued Note, then makes the Note.
@@ -118,6 +167,7 @@ public actor NotePipeline: ModelActor {
       // The received Chunks stay in the inbox, so the Recording is not lost.
       note.status = .failed
       try modelContext.save()
+      report(note)
       log.error("Reassembly failed for note \(noteID, privacy: .public)")
       throw error
     }
@@ -143,11 +193,14 @@ public actor NotePipeline: ModelActor {
 
     guard let engine = try engine() else {
       log.info("Note \(noteID, privacy: .public) queued until an Engine is set up")
+      report(note)
       return
     }
     // Set before the first suspension, so a second call finds it taken.
     note.status = .processing
+    note.retryAt = nil
     try modelContext.save()
+    report(note)
 
     let segmentFolder = FileManager.default.temporaryDirectory
       .appending(path: "Segments", directoryHint: .isDirectory)
@@ -175,9 +228,7 @@ public actor NotePipeline: ModelActor {
       )
       result = try await engine.makeNote(from: input)
     } catch {
-      note.status = .failed
-      try modelContext.save()
-      log.error("Processing failed for note \(noteID, privacy: .public)")
+      try engineFailed(note, error)
       return
     }
 
@@ -185,6 +236,7 @@ public actor NotePipeline: ModelActor {
       durationMilliseconds: recording.durationMilliseconds,
       classification: result.draft.mode)
     store(result.draft, mappedThrough: offsetMap, timeZone: input.timeZone, in: note)
+    note.failedAttempts = 0
     note.processedAt = now()
     note.usage = result.usage
     note.status = .ready
@@ -193,22 +245,13 @@ public actor NotePipeline: ModelActor {
       "Note \(noteID, privacy: .public) ready, audio \(result.usage.audioSeconds) s"
     )
 
-    let items = note.orderedItems.map(\.content)
-    let delivery = Delivery(
-      noteID: noteID,
-      recordedAt: note.createdAt,
-      title: note.title,
-      oneLiner: note.oneLiner,
-      mode: note.mode,
-      items: items,
-      evidence: evidence(of: items, in: note)
-    )
     var records: [DeliveryRecord] = []
-    for destination in destinations {
-      let status = await destination.deliver(delivery)
-      records.append(
-        DeliveryRecord(destination: destination.id.rawValue, succeeded: status == .delivered)
-      )
+    for destination in destinations where await destination.isEnabled() {
+      if let record = await deliver(
+        Delivery(note, audioDirectory: audioDirectory), to: destination)
+      {
+        records.append(record)
+      }
     }
     note.deliveries = records
     try modelContext.save()
@@ -218,6 +261,44 @@ public actor NotePipeline: ModelActor {
     } catch {
       log.error("Audio retention failed after note \(noteID, privacy: .public)")
     }
+  }
+
+  /// A network-like failure queues the Note for its next attempt; any other
+  /// failure, or the last attempt, fails it. The audio stays either way.
+  private func engineFailed(_ note: Note, _ error: any Error) throws {
+    note.failedAttempts += 1
+    if let error = error as? EngineError, error.isRetryable,
+      let delay = backoff.delay(afterAttempt: note.failedAttempts)
+    {
+      note.status = .queued
+      note.retryAt = now().addingTimeInterval(delay)
+      log.error(
+        "Engine failed for note \(note.id, privacy: .public), attempt \(note.failedAttempts), next in \(Int(delay)) s"
+      )
+    } else {
+      note.status = .failed
+      note.retryAt = nil
+      log.error(
+        "Engine failed for note \(note.id, privacy: .public), attempt \(note.failedAttempts)")
+    }
+    try modelContext.save()
+    report(note)
+  }
+
+  /// Tells the Watch where a Note is; a ready Note reaches it through the
+  /// Destinations instead.
+  private func report(_ note: Note) {
+    progress(
+      NoteSummary(
+        noteID: note.id,
+        recordedAt: note.createdAt,
+        title: note.title,
+        oneLiner: note.oneLiner,
+        mode: note.mode,
+        isPartial: note.isPartial,
+        items: [],
+        status: note.status
+      ))
   }
 
   /// Deletes the audio and received Chunks of every ready Note whose
@@ -254,6 +335,37 @@ public actor NotePipeline: ModelActor {
     }
     recording.audioFileName = ""
     log.info("Deleted audio of note \(note.id, privacy: .public)")
+  }
+
+  /// Delivers a ready Note to one Destination because the Wearer asked, such
+  /// as from the Watch, even when its off switch is set. A Note the
+  /// Destination already has is not delivered again; a failed delivery is
+  /// tried again and its record replaced.
+  public func deliver(noteID: UUID, to destinationID: DestinationID) async throws {
+    guard let destination = destinations.first(where: { $0.id == destinationID }),
+      let note = try note(noteID), note.status == .ready,
+      !note.deliveries.contains(where: { $0.destination == destinationID.rawValue && $0.succeeded })
+    else { return }
+    guard
+      let record = await deliver(Delivery(note, audioDirectory: audioDirectory), to: destination)
+    else { return }
+    note.deliveries =
+      note.deliveries.filter { $0.destination != record.destination } + [record]
+    try modelContext.save()
+  }
+
+  /// The record of delivering what the Destination takes of a Note; nil when
+  /// the Note has none of it.
+  private func deliver(_ delivery: Delivery, to destination: any Destination) async
+    -> DeliveryRecord?
+  {
+    let delivery = destination.itemKinds.map(delivery.keeping) ?? delivery
+    if destination.itemKinds != nil && delivery.items.isEmpty { return nil }
+    let status = await destination.deliver(delivery)
+    log.info(
+      "Note \(delivery.noteID, privacy: .public) to \(destination.id.rawValue, privacy: .public): \(String(describing: status), privacy: .public)"
+    )
+    return DeliveryRecord(destination: destination.id.rawValue, succeeded: status == .delivered)
   }
 
   /// Deletes a Note the Wearer discarded, with its Recording audio and its
@@ -301,19 +413,6 @@ public actor NotePipeline: ModelActor {
       mappedThrough: offsetMap, recordedAt: note.createdAt, timeZone: timeZone
     )
     .enumerated().map { Item(position: $0.offset, content: $0.element) }
-  }
-
-  /// Where each Item's Evidence replays from, while the Recording audio exists.
-  private func evidence(of items: [ItemContent], in note: Note) -> DeliveredEvidence? {
-    guard let recording = note.recording, recording.hasAudio else { return nil }
-    var replays: [Int: EvidenceReplay] = [:]
-    for (index, item) in items.enumerated() {
-      replays[index] = EvidenceReplay(
-        evidence: item.evidence, segments: note.segments,
-        recordingMilliseconds: recording.durationMilliseconds)
-    }
-    return DeliveredEvidence(
-      audio: audioDirectory.appending(path: recording.audioFileName), replays: replays)
   }
 
   private func note(_ noteID: UUID) throws -> Note? {

@@ -1,12 +1,15 @@
 #if DEBUG
   import AVFoundation
+  import DestinationKit
   import EngineKit
+  import EventKit
   import Foundation
   import NoteKit
   import PipelineKit
   import SwiftData
   import SwiftUI
   import TransferKit
+  import os
 
   /// Debug toolbar action: runs a fixture Recording through the pipeline with a
   /// fake Engine, so the Note list can be checked without a Watch.
@@ -59,7 +62,9 @@
         inbox: ChunkInbox(directory: try PhoneStorage.chunks()),
         audioDirectory: try PhoneStorage.audio(),
         engine: { FixtureEngine() },
-        destinations: [],
+        destinations: [
+          RemindersDestination(store: EventKitReminderStore(), settings: RemindersSettings())
+        ],
         retention: { AudioRetention.stored() }
       )
       let chunks = try writeChunks(noteID: UUID())
@@ -119,15 +124,21 @@
         durationMilliseconds: input.durationMilliseconds,
         text: "I'll send Lan the revised deck before Friday's design review."
       )
-      func item(_ kind: ItemKind, _ text: String, _ wristText: String, owner: Owner) -> DraftItem {
+      func item(
+        _ kind: ItemKind, _ text: String, _ wristText: String, owner: Owner,
+        due: SpokenDate? = nil
+      ) -> DraftItem {
         DraftItem(
-          kind: kind, text: text, wristText: wristText, owner: owner, due: nil, confidence: 0.9,
+          kind: kind, text: text, wristText: wristText, owner: owner, due: due, confidence: 0.9,
           evidence: Evidence(segmentIDs: [0], timestampMilliseconds: 0))
       }
+      let friday = SpokenDate.daysAfterRecording(4)
       let items = [
         item(
           .commitment, "Send Lan the revised deck before Friday's design review.",
-          "Send Lan the revised deck", owner: .me),
+          "Send Lan the revised deck", owner: .me, due: friday),
+        item(
+          .commitment, "Book the review room.", "Book the review room", owner: .me),
         item(
           .ask, "Minh asked for the Q1 budget numbers by Thursday.", "Budget numbers for Minh",
           owner: .named("Minh")),
@@ -148,6 +159,36 @@
         ),
         usage: Usage(audioSeconds: Double(input.durationMilliseconds) / 1000, tokensByModel: [:])
       )
+    }
+  }
+
+  /// Launching with `-printReminders` prints every reminder WristNote can read
+  /// back, to check what the Reminders Destination created on a simulator.
+  enum RemindersReadback {
+    static let launchArgument = "-printReminders"
+
+    static func printAll() async {
+      let store = EKEventStore()
+      let reminders = await withCheckedContinuation { continuation in
+        store.fetchReminders(matching: store.predicateForReminders(in: nil)) {
+          continuation.resume(returning: ($0 ?? []).map(Line.init))
+        }
+      }
+      let logger = Logger(subsystem: "com.canhta.wristnote", category: "RemindersReadback")
+      for line in reminders { logger.notice("\(line.text, privacy: .public)") }
+      logger.notice("Reminders read back: \(reminders.count)")
+    }
+
+    private struct Line: Sendable {
+      let text: String
+
+      init(_ reminder: EKReminder) {
+        let due = reminder.dueDateComponents.map {
+          "\($0.year ?? 0)-\($0.month ?? 0)-\($0.day ?? 0)"
+        }
+        text =
+          "reminder list=\(reminder.calendar.title) title=\(reminder.title ?? "") due=\(due ?? "none") url=\(reminder.url?.absoluteString ?? "none")"
+      }
     }
   }
 #endif

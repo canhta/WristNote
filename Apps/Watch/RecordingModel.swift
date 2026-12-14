@@ -20,6 +20,17 @@ final class RecordingModel {
     case paused(elapsed: TimeInterval)
     case interrupted(elapsed: TimeInterval)
 
+    /// What Double Tap sees on this screen.
+    var activity: RecordingActivity {
+      switch self {
+      case .ready: .ready
+      case .recording: .recording
+      case .stopped: .undoing
+      case .paused: .paused
+      case .interrupted: .interrupted
+      }
+    }
+
     /// A Recording is open: recording, paused or interrupted.
     var isRecordingOpen: Bool {
       switch self {
@@ -56,12 +67,15 @@ final class RecordingModel {
   private var preparation: Task<Void, Never>?
 
   /// - Parameters:
-  ///   - summaryArrived: Called with each ready Note the iPhone sends over
-  ///     the same session.
+  ///   - summaryArrived: Called with each ready Note the iPhone sends over the
+  ///     same session.
+  ///   - settingsArrived: Called with the Double Tap settings the Wearer set
+  ///     on the iPhone.
   ///   - evidence: Where the Evidence clips the iPhone sends are kept.
   ///   - evidenceChanged: Called with a Note whose clips arrived or expired.
   init(
     summaryArrived: @escaping @Sendable (NoteSummary) -> Void,
+    settingsArrived: @escaping @Sendable (DoubleTapSettings) -> Void,
     evidence: EvidenceClipStore,
     evidenceChanged: @escaping @Sendable (UUID) -> Void
   ) {
@@ -73,6 +87,7 @@ final class RecordingModel {
         fileLocation: { store.fileURL(for: $0) },
         acknowledge: { try store.acknowledge($0) },
         summaryArrived: summaryArrived,
+        settingsArrived: settingsArrived,
         evidence: evidence,
         evidenceChanged: evidenceChanged
       )
@@ -115,7 +130,12 @@ final class RecordingModel {
         self?.follow(alert)
       }
     }
-    Task { await alerts.requestAuthorization() }
+    #if DEBUG
+      // The permission alert covers the screen and cannot be dismissed without the GUI.
+      if !SilentSource.isAsked { Task { await alerts.requestAuthorization() } }
+    #else
+      Task { await alerts.requestAuthorization() }
+    #endif
     preparation = Task {
       do {
         try await recorder.recoverStoredRecordings()
@@ -144,6 +164,16 @@ final class RecordingModel {
   /// Asks the iPhone to delete a Note the Wearer deleted here.
   func requestDeletion(noteID: UUID) {
     link?.requestDeletion(noteID: noteID)
+  }
+
+  /// Asks the iPhone to deliver a Note to a Destination, such as Reminders.
+  func requestDelivery(noteID: UUID, destination: String) {
+    link?.requestDelivery(DeliveryRequest(noteID: noteID, destination: destination))
+  }
+
+  /// Asks the iPhone to retry a failed Note.
+  func requestRetry(noteID: UUID) {
+    link?.requestRetry(noteID: noteID)
   }
 
   private func show(_ progress: SyncProgress) {
@@ -177,7 +207,7 @@ final class RecordingModel {
       markCount = 0
       screen = .recording(startedAt: .now)
       watchBattery()
-      WKInterfaceDevice.current().play(.start)
+      RecordingHaptic.start.play()
     } catch {
       problem = "Recording couldn't start."
     }
@@ -190,7 +220,7 @@ final class RecordingModel {
       await recorder.stop()
       let undoUntil = Date.now.addingTimeInterval(Self.undoSeconds)
       screen = .stopped(startedAt: startedAt, undoUntil: undoUntil)
-      WKInterfaceDevice.current().play(.stop)
+      RecordingHaptic.stop.play()
       do {
         try await Task.sleep(for: Self.undoWindow)
       } catch {
@@ -201,7 +231,7 @@ final class RecordingModel {
       }
     case .paused, .interrupted:
       await recorder.stop()
-      WKInterfaceDevice.current().play(.stop)
+      RecordingHaptic.stop.play()
       showReady()
     case .ready, .stopped:
       return
@@ -212,7 +242,7 @@ final class RecordingModel {
     guard let recorder, case .stopped(let startedAt, _) = screen else { return }
     if await recorder.undo() {
       screen = .recording(startedAt: startedAt)
-      WKInterfaceDevice.current().play(.start)
+      RecordingHaptic.start.play()
     } else {
       showReady()
     }
@@ -221,14 +251,14 @@ final class RecordingModel {
   func mark() async {
     guard let recorder, case .recording = screen, await recorder.mark() != nil else { return }
     markCount += 1
-    WKInterfaceDevice.current().play(.success)
+    RecordingHaptic.mark.play()
   }
 
   func pause() async {
     guard let recorder, case .recording(let startedAt) = screen else { return }
     await recorder.pause()
     screen = .paused(elapsed: Date.now.timeIntervalSince(startedAt))
-    WKInterfaceDevice.current().play(.click)
+    RecordingHaptic.pause.play()
   }
 
   /// Continues the Recording after a pause or an interruption. A call that
@@ -245,7 +275,7 @@ final class RecordingModel {
       if try await recorder.resume() {
         problem = nil
         screen = .recording(startedAt: Date.now.addingTimeInterval(-elapsed))
-        WKInterfaceDevice.current().play(.start)
+        RecordingHaptic.start.play()
       }
     } catch {
       problem = "Can't resume yet. Try again when the call ends."

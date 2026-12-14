@@ -6,12 +6,13 @@
 
   /// Carries the Watch's Chunks over WCSession file transfer and takes the
   /// iPhone's receipts from its user-info queue. Owns the `ChunkSender`,
-  /// which the Recorder uses as its transport. Ready Notes arrive on the same
-  /// user-info queue, and deletions go back on it.
+  /// which the Recorder uses as its transport. Notes, their statuses and the
+  /// Wearer's Double Tap settings arrive on the same user-info queue, and
+  /// deletions, retries and delivery requests go back on it.
   public final class WatchChunkLink: NSObject, WCSessionDelegate, Sendable {
     public let sender: ChunkSender
     private let fileLocation: @Sendable (ChunkKey) -> URL
-    private let summaryArrived: @Sendable (NoteSummary) -> Void
+    private let inbox: WatchInbox
     private let evidence: EvidenceClipStore
     private let evidenceChanged: @Sendable (UUID) -> Void
     private let logger = Logger(subsystem: "com.canhta.wristnote", category: "WatchChunkLink")
@@ -20,21 +21,39 @@
     ///   - fileLocation: Where a Chunk's audio lives on the Watch, so a retry
     ///     after relaunch resends the Watch's own copy.
     ///   - acknowledge: Removes a Chunk the iPhone has stored.
-    ///   - summaryArrived: Called with each ready Note the iPhone sends.
+    ///   - summaryArrived: Called with each Note, or Note status, the iPhone
+    ///     sends.
+    ///   - settingsArrived: Called with the Wearer's Double Tap settings.
     ///   - evidence: Where the Evidence clips the iPhone sends are kept.
     ///   - evidenceChanged: Called with a Note whose clips arrived or expired.
     public init(
       fileLocation: @escaping @Sendable (ChunkKey) -> URL,
       acknowledge: @escaping @Sendable (ChunkKey) throws -> Void,
       summaryArrived: @escaping @Sendable (NoteSummary) -> Void,
+      settingsArrived: @escaping @Sendable (DoubleTapSettings) -> Void,
       evidence: EvidenceClipStore,
       evidenceChanged: @escaping @Sendable (UUID) -> Void
     ) {
-      sender = ChunkSender(session: SessionFileTransfer(), acknowledge: acknowledge)
+      let sender = ChunkSender(session: SessionFileTransfer(), acknowledge: acknowledge)
+      self.sender = sender
       self.fileLocation = fileLocation
-      self.summaryArrived = summaryArrived
       self.evidence = evidence
       self.evidenceChanged = evidenceChanged
+      let logger = logger
+      inbox = WatchInbox(
+        receiptsArrived: { sender.receiptsArrived($0) },
+        summaryArrived: summaryArrived,
+        settingsArrived: settingsArrived,
+        evidenceExpired: { noteID in
+          do {
+            try evidence.expire(noteID: noteID)
+            logger.info("Evidence of note \(noteID, privacy: .public) expired")
+          } catch {
+            logger.error("Evidence of note \(noteID, privacy: .public) not deleted: \(error)")
+          }
+          evidenceChanged(noteID)
+        }
+      )
       super.init()
     }
 
@@ -68,21 +87,18 @@
     }
 
     public func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any] = [:]) {
-      let receipts = ChunkKey.receipts(in: userInfo)
-      if !receipts.isEmpty { sender.receiptsArrived(receipts) }
-      if let summary = NoteSummary.summary(in: userInfo) {
-        logger.info("Note \(summary.noteID, privacy: .public) arrived")
-        summaryArrived(summary)
+      inbox.receive(userInfo)
+    }
+
+    /// Asks the iPhone to deliver a Note to a Destination.
+    /// The request waits in the user-info queue until the iPhone is in range.
+    public func requestDelivery(_ request: DeliveryRequest) {
+      guard WCSession.default.activationState == .activated else {
+        logger.error(
+          "Delivery of note \(request.noteID, privacy: .public) not sent: session inactive")
+        return
       }
-      if let noteID = EvidenceClipKey.expiry(in: userInfo) {
-        do {
-          try evidence.expire(noteID: noteID)
-          logger.info("Evidence of note \(noteID, privacy: .public) expired")
-        } catch {
-          logger.error("Evidence of note \(noteID, privacy: .public) not deleted: \(error)")
-        }
-        evidenceChanged(noteID)
-      }
+      WCSession.default.transferUserInfo(request.userInfo)
     }
 
     /// An Evidence clip from the iPhone. It is moved into the store before
@@ -109,6 +125,16 @@
         return
       }
       WCSession.default.transferUserInfo(NoteSummary.deletionUserInfo(noteID: noteID))
+    }
+
+    /// Asks the iPhone to retry a failed Note. The request waits in the
+    /// user-info queue until the iPhone is in range.
+    public func requestRetry(noteID: UUID) {
+      guard WCSession.default.activationState == .activated else {
+        logger.error("Retry of note \(noteID, privacy: .public) not sent: session inactive")
+        return
+      }
+      WCSession.default.transferUserInfo(NoteSummary.retryUserInfo(noteID: noteID))
     }
 
     public func sessionReachabilityDidChange(_ session: WCSession) {

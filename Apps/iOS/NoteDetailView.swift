@@ -1,3 +1,4 @@
+import DestinationKit
 import NoteKit
 import SwiftUI
 
@@ -6,6 +7,7 @@ import SwiftUI
 struct NoteDetailView: View {
   let note: Note
   let player: RecordingPlayer
+  @Environment(\.retryNote) private var retryNote
   @State private var tab = Tab.note
 
   enum Tab: Hashable {
@@ -13,17 +15,7 @@ struct NoteDetailView: View {
     case transcript
   }
 
-  static let sections: [(ItemKind, String)] = [
-    (.commitment, "Commitments"),
-    (.ask, "Asks"),
-    (.followUp, "Follow-ups"),
-    (.decision, "Decisions"),
-    (.keyPoint, "Key Points"),
-    (.term, "Terms"),
-    (.reviewQuestion, "Review Questions"),
-    (.task, "Tasks"),
-    (.openQuestion, "Open Questions"),
-  ]
+  static let sections = ItemKind.allCases.map { ($0, $0.heading) }
 
   private var canReplay: Bool { note.recording?.hasAudio == true }
 
@@ -60,9 +52,53 @@ struct NoteDetailView: View {
       if let problem = player.problem {
         Section { Text(problem).foregroundStyle(.secondary) }
       }
+      if !note.deliveries.isEmpty {
+        Section("Delivered To") {
+          ForEach(note.deliveries, id: \.destination) { record in
+            Label(
+              record.destinationName,
+              systemImage: record.succeeded ? "checkmark.circle" : "exclamationmark.triangle"
+            )
+            .badge(record.succeeded ? "Delivered" : "Failed")
+          }
+        }
+      }
+      if note.status == .queued {
+        Section {
+          if let retryAt = note.retryAt {
+            Text(
+              "No connection to OpenAI. Trying again \(retryAt, format: .relative(presentation: .named))."
+            )
+            .foregroundStyle(.secondary)
+          } else {
+            Text("Waiting for an Engine. Add your OpenAI key to turn this Recording into a Note.")
+              .foregroundStyle(.secondary)
+          }
+        }
+      }
+      if note.status == .failed {
+        Section {
+          Text("This Recording could not be turned into a Note. The audio is still on this iPhone.")
+            .foregroundStyle(.secondary)
+          Button("Retry", systemImage: "arrow.clockwise") {
+            let noteID = note.id
+            Task { await retryNote(noteID) }
+          }
+        }
+      }
     }
     .navigationTitle(note.mode == .auto ? "Note" : note.mode.rawValue.capitalized)
     .navigationBarTitleDisplayMode(.inline)
+    .toolbar {
+      if note.status == .ready {
+        ToolbarItem(placement: .topBarTrailing) {
+          ShareLink(
+            item: ShareText.format(Delivery(note)),
+            subject: Text(note.title.isEmpty ? "Untitled Note" : note.title)
+          )
+        }
+      }
+    }
     .onDisappear { player.stop() }
     #if DEBUG
       .task { if FixtureRecording.showsTranscript { tab = .transcript } }
@@ -82,12 +118,6 @@ struct NoteDetailView: View {
     }
     if note.status == .ready && note.orderedItems.isEmpty {
       Section { Text("Nothing to act on in this Recording.").foregroundStyle(.secondary) }
-    }
-    if note.status == .queued {
-      Section {
-        Text("Waiting for an Engine. Add your OpenAI key to turn this Recording into a Note.")
-          .foregroundStyle(.secondary)
-      }
     }
   }
 
@@ -190,6 +220,17 @@ extension Owner {
     case .others: "Others"
     case .named(let name): name
     case .unknown: "Unknown"
+    }
+  }
+}
+
+extension DeliveryRecord {
+  /// The Destination's name as the Wearer knows it.
+  var destinationName: String {
+    switch DestinationID(destination) {
+    case .reminders: "Reminders"
+    case .watch: "Apple Watch"
+    default: destination
     }
   }
 }

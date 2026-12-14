@@ -20,6 +20,12 @@
     @MainActor static func seedIfAsked(into notes: WatchNotes) {
       guard ProcessInfo.processInfo.arguments.contains(launchArgument) else { return }
       for summary in summaries { notes.received(summary) }
+      if ProcessInfo.processInfo.arguments.contains("-seedFailedNote") {
+        notes.received(
+          NoteSummary(
+            noteID: UUID(), recordedAt: .now, title: "", oneLiner: "", mode: .memo, items: [],
+            status: .failed))
+      }
     }
 
     static func item(
@@ -37,7 +43,7 @@
           noteID: UUID(), recordedAt: now.addingTimeInterval(-60),
           title: "Deck for Lan",
           oneLiner: "Send Lan the revised deck by Friday; Minh wants the budget numbers.",
-          mode: .memo,
+          mode: .memo, isPartial: true,
           items: [
             item(
               .commitment, "Send Lan the revised deck before Friday's design review.",
@@ -53,7 +59,7 @@
         NoteSummary(
           noteID: UUID(), recordedAt: now.addingTimeInterval(-3_600),
           title: "Groceries and pharmacy", oneLiner: "Pick up medicine and milk on the way home.",
-          mode: .memo,
+          mode: .memo, isPartial: false,
           items: [
             item(
               .commitment, "Pick up the prescription at the pharmacy.", "Pick up the prescription")
@@ -61,10 +67,12 @@
         NoteSummary(
           noteID: UUID(), recordedAt: now.addingTimeInterval(-7_200),
           title: "Idea: wrist summaries", oneLiner: "Show Commitments first on the Watch.",
-          mode: .memo, items: []),
+          mode: .memo, isPartial: false, items: []),
         NoteSummary(
           noteID: UUID(), recordedAt: now.addingTimeInterval(-86_400),
-          title: "Older Note", oneLiner: "Not among the three most recent.", mode: .memo, items: []),
+          title: "Older Note", oneLiner: "Not among the three most recent.", mode: .memo,
+          isPartial: false,
+          items: []),
       ]
     }
   }

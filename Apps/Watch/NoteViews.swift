@@ -1,3 +1,4 @@
+import DestinationKit
 import NoteKit
 import SwiftUI
 
@@ -14,13 +15,16 @@ struct RecentNotesView: View {
         ForEach(notes.recent) { note in
           NavigationLink(value: note) {
             VStack(alignment: .leading, spacing: 2) {
-              Text(note.title.isEmpty ? "Untitled Note" : note.title)
+              Text(note.status == .ready ? note.displayTitle : note.status.wristLabel)
                 .font(.headline)
                 .lineLimit(2)
                 .multilineTextAlignment(.leading)
-              Text(note.recordedAt, format: .relative(presentation: .named))
-                .font(.footnote)
-                .foregroundStyle(.secondary)
+              HStack(spacing: 4) {
+                if note.status != .ready { Text("Note ·") }
+                Text(note.recordedAt, format: .relative(presentation: .named))
+              }
+              .font(.footnote)
+              .foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
           }
@@ -35,12 +39,58 @@ struct RecentNotesView: View {
   }
 }
 
+extension NoteSummary {
+  fileprivate var displayTitle: String { title.isEmpty ? "Untitled Note" : title }
+}
+
+extension NoteStatus {
+  /// What the Wearer reads on the wrist for a Note that is not ready yet.
+  fileprivate var wristLabel: String {
+    switch self {
+    case .recording: "Recording"
+    case .syncing: "Syncing"
+    case .queued: "Waiting to process"
+    case .processing: "Processing"
+    case .ready: "Ready"
+    case .failed: "Failed"
+    }
+  }
+}
+
+/// A Note that is not ready: where it is, and Retry when it failed.
+struct NoteStatusView: View {
+  let note: NoteSummary
+  @Environment(WatchNotes.self) private var notes
+  @Environment(\.dismiss) private var dismiss
+
+  var body: some View {
+    VStack(spacing: 8) {
+      Text(note.status.wristLabel)
+        .font(.headline)
+      Text(note.recordedAt, format: .dateTime.weekday().hour().minute())
+        .font(.footnote)
+        .foregroundStyle(.secondary)
+      if note.status == .failed {
+        Text("The Recording is safe on your iPhone.")
+          .font(.footnote)
+          .multilineTextAlignment(.center)
+        Button("Retry", systemImage: "arrow.clockwise") {
+          notes.retry(note)
+          dismiss()
+        }
+      }
+    }
+    .navigationTitle("Note")
+  }
+}
+
 /// One Note as vertical pages: Commitments, Asks, Follow-ups, decisions and
 /// key points, a lecture's terms and review questions, the summary, then
 /// actions. Pages with nothing on them are left out.
 struct NoteDetailView: View {
   let note: NoteSummary
   @Environment(EvidencePlayer.self) private var player
+  @Environment(DoubleTapPreferences.self) private var preferences
 
   private struct Page: Identifiable {
     let id: String
@@ -84,6 +134,10 @@ struct NoteDetailView: View {
       ActionsPage(note: note)
     }
     .tabViewStyle(.verticalPage)
+    .scrollInputBehavior(
+      preferences.settings.noteDetail == .nextPage ? .enabled : .disabled,
+      for: .handGestureShortcut
+    )
     .navigationTitle(note.title.isEmpty ? "Note" : note.title)
     .onDisappear { player.stop() }
   }
@@ -154,6 +208,10 @@ private struct SummaryPage: View {
         Text(note.recordedAt, format: .dateTime.weekday().hour().minute())
           .font(.footnote)
           .foregroundStyle(.secondary)
+        if note.isPartial {
+          Label("Partial: the Recording was cut short.", systemImage: "scissors")
+            .font(.footnote)
+        }
       }
       .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -163,14 +221,28 @@ private struct SummaryPage: View {
 private struct ActionsPage: View {
   let note: NoteSummary
   @Environment(WatchNotes.self) private var notes
+  @Environment(RecordingModel.self) private var recording
   @Environment(\.dismiss) private var dismiss
   @State private var isConfirming = false
+  @State private var askedForReminders = false
 
   var body: some View {
     VStack(spacing: 8) {
       Text("Actions")
         .font(.headline)
         .foregroundStyle(.tint)
+      if note.items.contains(where: { $0.kind == .commitment }) {
+        if askedForReminders {
+          Label("Your iPhone adds them", systemImage: "checkmark.circle")
+            .font(.footnote)
+        } else {
+          Button("Add to Reminders", systemImage: "checklist") {
+            recording.requestDelivery(
+              noteID: note.noteID, destination: DestinationID.reminders.rawValue)
+            askedForReminders = true
+          }
+        }
+      }
       Button("Delete Note", systemImage: "trash", role: .destructive) {
         isConfirming = true
       }

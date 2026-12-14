@@ -20,6 +20,7 @@ import Testing
       title: title,
       oneLiner: "One line.",
       mode: .memo,
+      isPartial: false,
       items: []
     )
   }
@@ -45,6 +46,26 @@ import Testing
     again.title = "Deck for Lan"
     try store.save(again)
 
+    #expect(try store.recent(3).map(\.title) == ["Deck for Lan"])
+  }
+
+  @Test func aStatusReplacesAnEarlierStatusButNeverAReadyNote() throws {
+    let store = NoteSummaryStore(file: file)
+    var note = Self.summary("", minutesAgo: 5)
+    note.status = .failed
+    try store.save(note)
+    note.status = .processing
+    try store.save(note)
+    #expect(try store.recent(3).map(\.status) == [.processing])
+
+    note.status = .ready
+    note.title = "Deck for Lan"
+    try store.save(note)
+    note.status = .queued
+    note.title = ""
+    try store.save(note)
+
+    #expect(try store.recent(3).map(\.status) == [.ready])
     #expect(try store.recent(3).map(\.title) == ["Deck for Lan"])
   }
 
