@@ -55,9 +55,16 @@ final class RecordingModel {
   private var commandWatch: Task<Void, Never>?
   private var preparation: Task<Void, Never>?
 
-  /// - Parameter summaryArrived: Called with each ready Note the iPhone
-  ///   sends over the same session.
-  init(summaryArrived: @escaping @Sendable (NoteSummary) -> Void) {
+  /// - Parameters:
+  ///   - summaryArrived: Called with each ready Note the iPhone sends over
+  ///     the same session.
+  ///   - evidence: Where the Evidence clips the iPhone sends are kept.
+  ///   - evidenceChanged: Called with a Note whose clips arrived or expired.
+  init(
+    summaryArrived: @escaping @Sendable (NoteSummary) -> Void,
+    evidence: EvidenceClipStore,
+    evidenceChanged: @escaping @Sendable (UUID) -> Void
+  ) {
     let (raisedAlerts, raise) = AsyncStream.makeStream(of: RecordingAlert.self)
     let alerts = WatchRecordingAlerts { raise.yield($0) }
     do {
@@ -65,7 +72,9 @@ final class RecordingModel {
       let link = WatchChunkLink(
         fileLocation: { store.fileURL(for: $0) },
         acknowledge: { try store.acknowledge($0) },
-        summaryArrived: summaryArrived
+        summaryArrived: summaryArrived,
+        evidence: evidence,
+        evidenceChanged: evidenceChanged
       )
       self.link = link
       #if DEBUG

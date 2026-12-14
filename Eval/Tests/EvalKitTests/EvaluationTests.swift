@@ -71,7 +71,7 @@ enum EvalFixture {
     NoteDraft(
       title: "t", oneLiner: "o", mode: .memo,
       items: [
-        ItemContent(
+        DraftItem(
           kind: .commitment, text: commitment, wristText: commitment, owner: .me, due: nil,
           confidence: 0.9, evidence: Evidence(segmentIDs: [0], timestampMilliseconds: 0))
       ],

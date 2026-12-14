@@ -25,6 +25,7 @@ public actor NotePipeline: ModelActor {
   private let retention: @Sendable () -> AudioRetention
   private let now: @Sendable () -> Date
   private let timeZone: @Sendable () -> TimeZone
+  private let audioRemoved: @Sendable (UUID) -> Void
   private let segmenter = Segmenter()
   private let log = Logger(subsystem: "com.canhta.wristnote", category: "pipeline")
 
@@ -36,7 +37,8 @@ public actor NotePipeline: ModelActor {
     destinations: [any Destination],
     retention: @escaping @Sendable () -> AudioRetention = { .default },
     now: @escaping @Sendable () -> Date = { .now },
-    timeZone: @escaping @Sendable () -> TimeZone = { .current }
+    timeZone: @escaping @Sendable () -> TimeZone = { .current },
+    audioRemoved: @escaping @Sendable (UUID) -> Void = { _ in }
   ) {
     self.modelContainer = modelContainer
     self.modelExecutor = DefaultSerialModelExecutor(modelContext: ModelContext(modelContainer))
@@ -47,6 +49,7 @@ public actor NotePipeline: ModelActor {
     self.retention = retention
     self.now = now
     self.timeZone = timeZone
+    self.audioRemoved = audioRemoved
   }
 
   /// Takes one Chunk as delivered by the transport, in any order and any
@@ -161,12 +164,12 @@ public actor NotePipeline: ModelActor {
         "Note \(noteID, privacy: .public): \(segmented.segments.count) segments, \(segmented.segments.map(\.durationMilliseconds).reduce(0, +)) ms of \(recording.durationMilliseconds) ms to the engine"
       )
       input = EngineInput(
-          noteID: noteID,
-          segments: segmented.segments,
-          durationMilliseconds: recording.durationMilliseconds,
-          mode: recording.mode,
-          recordedAt: note.createdAt,
-          timeZone: timeZone(),
+        noteID: noteID,
+        segments: segmented.segments,
+        durationMilliseconds: recording.durationMilliseconds,
+        mode: recording.mode,
+        recordedAt: note.createdAt,
+        timeZone: timeZone(),
         // The Wearer's vocabulary arrives with the profile settings.
         vocabulary: []
       )
@@ -190,13 +193,15 @@ public actor NotePipeline: ModelActor {
       "Note \(noteID, privacy: .public) ready, audio \(result.usage.audioSeconds) s"
     )
 
+    let items = note.orderedItems.map(\.content)
     let delivery = Delivery(
       noteID: noteID,
       recordedAt: note.createdAt,
       title: note.title,
       oneLiner: note.oneLiner,
       mode: note.mode,
-      items: note.orderedItems.map(\.content)
+      items: items,
+      evidence: evidence(of: items, in: note)
     )
     var records: [DeliveryRecord] = []
     for destination in destinations {
@@ -229,8 +234,10 @@ public actor NotePipeline: ModelActor {
         policy.isExpired(processedAt: processedAt, now: now)
       else { continue }
       do {
+        let hadAudio = note.recording?.hasAudio == true
         try removeAudio(of: note)
         try inbox.remove(noteID: note.id)
+        if hadAudio { audioRemoved(note.id) }
       } catch {
         // The audio stays, and the next sweep tries again.
         log.error("Audio of note \(note.id, privacy: .public) was not deleted")
@@ -294,6 +301,19 @@ public actor NotePipeline: ModelActor {
       mappedThrough: offsetMap, recordedAt: note.createdAt, timeZone: timeZone
     )
     .enumerated().map { Item(position: $0.offset, content: $0.element) }
+  }
+
+  /// Where each Item's Evidence replays from, while the Recording audio exists.
+  private func evidence(of items: [ItemContent], in note: Note) -> DeliveredEvidence? {
+    guard let recording = note.recording, recording.hasAudio else { return nil }
+    var replays: [Int: EvidenceReplay] = [:]
+    for (index, item) in items.enumerated() {
+      replays[index] = EvidenceReplay(
+        evidence: item.evidence, segments: note.segments,
+        recordingMilliseconds: recording.durationMilliseconds)
+    }
+    return DeliveredEvidence(
+      audio: audioDirectory.appending(path: recording.audioFileName), replays: replays)
   }
 
   private func note(_ noteID: UUID) throws -> Note? {

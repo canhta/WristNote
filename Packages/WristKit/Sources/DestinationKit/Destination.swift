@@ -17,6 +17,9 @@ public struct Delivery: Hashable, Sendable {
   public let oneLiner: String
   public let mode: Mode
   public let items: [ItemContent]
+  /// Where each Item's Evidence can be replayed from, while the Recording
+  /// audio exists.
+  public let evidence: DeliveredEvidence?
 
   public init(
     noteID: UUID,
@@ -24,7 +27,8 @@ public struct Delivery: Hashable, Sendable {
     title: String,
     oneLiner: String,
     mode: Mode,
-    items: [ItemContent]
+    items: [ItemContent],
+    evidence: DeliveredEvidence? = nil
   ) {
     self.noteID = noteID
     self.recordedAt = recordedAt
@@ -32,6 +36,19 @@ public struct Delivery: Hashable, Sendable {
     self.oneLiner = oneLiner
     self.mode = mode
     self.items = items
+    self.evidence = evidence
+  }
+}
+
+/// The Recording audio of a delivered Note and the stretch of it that
+/// replays each Item's Evidence, by the Item's index in `Delivery.items`.
+public struct DeliveredEvidence: Hashable, Sendable {
+  public let audio: URL
+  public let replays: [Int: EvidenceReplay]
+
+  public init(audio: URL, replays: [Int: EvidenceReplay]) {
+    self.audio = audio
+    self.replays = replays
   }
 }
 

@@ -7,8 +7,9 @@
   import os
 
   /// The Destination every ready Note goes to: its summary travels to the
-  /// Watch by `transferUserInfo`, and a local notification on the iPhone
-  /// mirrors to the Watch when the iPhone is locked.
+  /// Watch by `transferUserInfo`, each Item's Evidence clip by `transferFile`
+  /// (the Watch holds no Recording audio), and a local notification on the
+  /// iPhone mirrors to the Watch when the iPhone is locked.
   public struct WatchDestination: Destination {
     public let id = DestinationID("watch")
     private let logger = Logger(subsystem: "com.canhta.wristnote", category: "WatchDestination")
@@ -38,8 +39,33 @@
         items: delivery.items
       )
       session.transferUserInfo(summary.userInfo)
+      sendEvidenceClips(of: delivery, over: session)
       return true
     }
+
+    /// Cuts each Item's Evidence from the Recording and sends it. A clip that
+    /// cannot be cut is skipped: the Item still shows, without replay.
+    private func sendEvidenceClips(of delivery: Delivery, over session: WCSession) {
+      guard let evidence = delivery.evidence else { return }
+      for (item, replay) in evidence.replays.sorted(by: { $0.key < $1.key }) {
+        let key = EvidenceClipKey(noteID: delivery.noteID, item: item)
+        let clip = Self.outgoingClips.appending(
+          path: "\(delivery.noteID.uuidString)-\(item).m4a")
+        do {
+          try replay.writeClip(from: evidence.audio, to: clip)
+          try StoragePolicy.protect(clip)
+          session.transferFile(clip, metadata: key.transferMetadata)
+        } catch {
+          logger.error(
+            "Evidence clip \(item) of note \(delivery.noteID, privacy: .public) not sent: \(error)")
+        }
+      }
+    }
+
+    /// Where clips wait until their transfer finishes; `PhoneChunkLink`
+    /// deletes each one then.
+    static let outgoingClips = FileManager.default.temporaryDirectory
+      .appending(path: "EvidenceClips", directoryHint: .isDirectory)
 
     private func notify(_ delivery: Delivery) async -> Bool {
       let content = UNMutableNotificationContent()

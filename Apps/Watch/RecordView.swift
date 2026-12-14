@@ -191,5 +191,10 @@ extension Mode {
 
 #Preview {
   RecordView()
-    .environment(RecordingModel { _ in })
+    .environment(
+      RecordingModel(
+        summaryArrived: { _ in },
+        evidence: EvidenceClipStore(
+          directory: FileManager.default.temporaryDirectory.appending(path: "Evidence")),
+        evidenceChanged: { _ in }))
 }

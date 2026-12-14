@@ -114,9 +114,8 @@
         durationMilliseconds: input.durationMilliseconds,
         text: "I'll send Lan the revised deck before Friday's design review."
       )
-      func item(_ kind: ItemKind, _ text: String, _ wristText: String, owner: Owner) -> ItemContent
-      {
-        ItemContent(
+      func item(_ kind: ItemKind, _ text: String, _ wristText: String, owner: Owner) -> DraftItem {
+        DraftItem(
           kind: kind, text: text, wristText: wristText, owner: owner, due: nil, confidence: 0.9,
           evidence: Evidence(segmentIDs: [0], timestampMilliseconds: 0))
       }

@@ -12,6 +12,8 @@
     public let sender: ChunkSender
     private let fileLocation: @Sendable (ChunkKey) -> URL
     private let summaryArrived: @Sendable (NoteSummary) -> Void
+    private let evidence: EvidenceClipStore
+    private let evidenceChanged: @Sendable (UUID) -> Void
     private let logger = Logger(subsystem: "com.canhta.wristnote", category: "WatchChunkLink")
 
     /// - Parameters:
@@ -19,14 +21,20 @@
     ///     after relaunch resends the Watch's own copy.
     ///   - acknowledge: Removes a Chunk the iPhone has stored.
     ///   - summaryArrived: Called with each ready Note the iPhone sends.
+    ///   - evidence: Where the Evidence clips the iPhone sends are kept.
+    ///   - evidenceChanged: Called with a Note whose clips arrived or expired.
     public init(
       fileLocation: @escaping @Sendable (ChunkKey) -> URL,
       acknowledge: @escaping @Sendable (ChunkKey) throws -> Void,
-      summaryArrived: @escaping @Sendable (NoteSummary) -> Void
+      summaryArrived: @escaping @Sendable (NoteSummary) -> Void,
+      evidence: EvidenceClipStore,
+      evidenceChanged: @escaping @Sendable (UUID) -> Void
     ) {
       sender = ChunkSender(session: SessionFileTransfer(), acknowledge: acknowledge)
       self.fileLocation = fileLocation
       self.summaryArrived = summaryArrived
+      self.evidence = evidence
+      self.evidenceChanged = evidenceChanged
       super.init()
     }
 
@@ -65,6 +73,31 @@
       if let summary = NoteSummary.summary(in: userInfo) {
         logger.info("Note \(summary.noteID, privacy: .public) arrived")
         summaryArrived(summary)
+      }
+      if let noteID = EvidenceClipKey.expiry(in: userInfo) {
+        do {
+          try evidence.expire(noteID: noteID)
+          logger.info("Evidence of note \(noteID, privacy: .public) expired")
+        } catch {
+          logger.error("Evidence of note \(noteID, privacy: .public) not deleted: \(error)")
+        }
+        evidenceChanged(noteID)
+      }
+    }
+
+    /// An Evidence clip from the iPhone. It is moved into the store before
+    /// this returns, because the system deletes the file afterwards.
+    public func session(_ session: WCSession, didReceive file: WCSessionFile) {
+      guard let key = EvidenceClipKey(transferMetadata: file.metadata) else {
+        logger.error("A received file was not an Evidence clip")
+        return
+      }
+      do {
+        try evidence.save(moving: file.fileURL, as: key)
+        evidenceChanged(key.noteID)
+      } catch {
+        logger.error(
+          "Evidence clip \(key.item) of note \(key.noteID, privacy: .public) not kept: \(error)")
       }
     }
 

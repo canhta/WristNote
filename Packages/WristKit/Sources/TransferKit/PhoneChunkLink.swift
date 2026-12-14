@@ -55,12 +55,56 @@
       }
     }
 
+    /// An Evidence clip reached the Watch, or failed to: either way the
+    /// iPhone's copy is done with, since the Recording audio stays here.
+    public func session(
+      _ session: WCSession, didFinish fileTransfer: WCSessionFileTransfer, error: (any Error)?
+    ) {
+      guard let key = EvidenceClipKey(transferMetadata: fileTransfer.file.metadata) else { return }
+      if let error {
+        logger.error(
+          "Evidence clip \(key.item) of note \(key.noteID, privacy: .public) not delivered: \(error)"
+        )
+      }
+      do {
+        try FileManager.default.removeItem(at: fileTransfer.file.fileURL)
+      } catch {
+        logger.error(
+          "Evidence clip \(key.item) of note \(key.noteID, privacy: .public) not removed")
+      }
+    }
+
+    /// Tells the Watch a Note's Recording audio is gone, so it deletes that
+    /// Note's Evidence clips. The message waits in the user-info queue until
+    /// delivered; before the session is active it waits in the app's
+    /// defaults, and goes once activation completes.
+    public static func sendEvidenceExpiry(noteID: UUID) {
+      guard WCSession.isSupported() else { return }
+      guard WCSession.default.activationState == .activated else {
+        let pending = UserDefaults.standard.stringArray(forKey: pendingExpiriesKey) ?? []
+        UserDefaults.standard.set(pending + [noteID.uuidString], forKey: pendingExpiriesKey)
+        return
+      }
+      WCSession.default.transferUserInfo(EvidenceClipKey.expiryUserInfo(noteID: noteID))
+    }
+
+    private static let pendingExpiriesKey = "pendingEvidenceExpiries"
+
+    private static func sendPendingExpiries(over session: WCSession) {
+      let pending = UserDefaults.standard.stringArray(forKey: pendingExpiriesKey) ?? []
+      UserDefaults.standard.removeObject(forKey: pendingExpiriesKey)
+      for noteID in pending.compactMap(UUID.init(uuidString:)) {
+        session.transferUserInfo(EvidenceClipKey.expiryUserInfo(noteID: noteID))
+      }
+    }
+
     public func session(
       _ session: WCSession,
       activationDidCompleteWith activationState: WCSessionActivationState,
       error: (any Error)?
     ) {
       if let error { logger.error("Session activation failed: \(error)") }
+      if activationState == .activated { Self.sendPendingExpiries(over: session) }
     }
 
     public func sessionDidBecomeInactive(_ session: WCSession) {}

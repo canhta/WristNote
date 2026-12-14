@@ -5,13 +5,20 @@ import SwiftUI
 struct WristNoteWatchApp: App {
   @State private var notes: WatchNotes
   @State private var recording: RecordingModel
+  @State private var evidencePlayer = EvidencePlayer()
   @State private var path: [NoteSummary] = []
 
   init() {
     let notes = WatchNotes()
-    let recording = RecordingModel { summary in
-      Task { @MainActor in notes.received(summary) }
-    }
+    let recording = RecordingModel(
+      summaryArrived: { summary in
+        Task { @MainActor in notes.received(summary) }
+      },
+      evidence: notes.evidence,
+      evidenceChanged: { _ in
+        Task { @MainActor in notes.evidenceChanged() }
+      }
+    )
     notes.requestDeletion = { [weak recording] noteID in
       recording?.requestDeletion(noteID: noteID)
     }
@@ -41,6 +48,7 @@ struct WristNoteWatchApp: App {
       }
       .environment(notes)
       .environment(recording)
+      .environment(evidencePlayer)
       .onOpenURL { url in
         if let command = RecordingCommand(url: url) { RecordingCommands.submit(command) }
       }

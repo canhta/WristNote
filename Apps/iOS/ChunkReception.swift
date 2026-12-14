@@ -23,7 +23,8 @@ final class ChunkReception: Sendable {
       audioDirectory: try PhoneStorage.audio(),
       engine: { try setup.engine() },
       destinations: [WatchDestination()],
-      retention: { AudioRetention.stored() }
+      retention: { AudioRetention.stored() },
+      audioRemoved: { PhoneChunkLink.sendEvidenceExpiry(noteID: $0) }
     )
     self.pipeline = pipeline
     link = PhoneChunkLink(

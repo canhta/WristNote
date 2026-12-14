@@ -63,12 +63,13 @@ actor ListeningEngine: Engine {
   @MainActor func evidenceReplayLandsWithinTwoSecondsOfTheCitedMoment() async throws {
     let chunks = try Fixture.speechChunks(milliseconds: 90_000, speech: Self.speech)
     let audioDirectory = directory.appending(path: "audio")
+    let destination = RecordingDestination()
     let pipeline = NotePipeline(
       modelContainer: container,
       inbox: ChunkInbox(directory: directory.appending(path: "chunks")),
       audioDirectory: audioDirectory,
       engine: { ListeningEngine() },
-      destinations: []
+      destinations: [destination]
     )
     for chunk in chunks { try await pipeline.receive(chunk) }
 
@@ -85,7 +86,9 @@ actor ListeningEngine: Engine {
         recordingMilliseconds: recording.durationMilliseconds))
 
     // Playback on the iPhone starts within 2 s of the cited moment...
-    #expect(abs(replay.startMilliseconds - Self.citedMilliseconds) <= 2_000, "\(replay) for \(item.evidence)")
+    #expect(
+      abs(replay.startMilliseconds - Self.citedMilliseconds) <= 2_000,
+      "\(replay) for \(item.evidence)")
     #expect(replay.startMilliseconds <= Self.citedMilliseconds)
 
     // ...and the clip the Watch plays has the cited moment within its first 2 s.
@@ -98,6 +101,12 @@ actor ListeningEngine: Engine {
     let file = try AVAudioFile(forReading: clip)
     let clipMilliseconds = Int(Double(file.length) / file.processingFormat.sampleRate * 1000)
     #expect(abs(clipMilliseconds - replay.durationMilliseconds) <= 40)
+
+    // Destinations get the same replay and the Recording audio it plays from.
+    let delivery = try #require(await destination.deliveries.first)
+    let evidence = try #require(delivery.evidence)
+    #expect(evidence.audio == audioDirectory.appending(path: recording.audioFileName))
+    #expect(evidence.replays == [0: replay])
   }
 
   // MARK: - The replay window

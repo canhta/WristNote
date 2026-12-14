@@ -29,7 +29,7 @@ struct NoteListView: View {
         }
       }
       .navigationDestination(for: Note.self) { note in
-        NoteDetailView(note: note)
+        NoteDetailView(note: note, player: player)
       }
       .sheet(isPresented: $isSettingUpEngine) {
         EngineSetupView()

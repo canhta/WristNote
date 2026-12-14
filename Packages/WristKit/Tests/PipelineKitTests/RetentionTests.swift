@@ -17,6 +17,7 @@ import TransferKit
   let directory: URL
   let clock = Changeable(RetentionTests.start)
   let retention: Changeable<AudioRetention>
+  let removedAudio = Changeable<[UUID]>([])
 
   init(retention: AudioRetention = .sevenDays) throws {
     container = try Fixture.container()
@@ -30,6 +31,7 @@ import TransferKit
   func pipeline(_ engine: (any Engine)?) -> NotePipeline {
     let clock = clock
     let retention = retention
+    let removedAudio = removedAudio
     return NotePipeline(
       modelContainer: container,
       inbox: ChunkInbox(directory: inboxDirectory),
@@ -37,7 +39,8 @@ import TransferKit
       engine: { engine },
       destinations: [],
       retention: { retention.current },
-      now: { clock.current }
+      now: { clock.current },
+      audioRemoved: { removedAudio.current.append($0) }
     )
   }
 
@@ -99,6 +102,10 @@ import TransferKit
     #expect(note.recording?.hasAudio == false)
     #expect(note.status == .ready)
     #expect(note.orderedItems.map(\.text) == ["Send the deck."])
+    // Told once, so the Watch can drop its Evidence clips.
+    #expect(removedAudio.current == [noteID])
+    try await pipeline.enforceRetention()
+    #expect(removedAudio.current == [noteID])
   }
 
   @Test @MainActor func deleteAfterProcessingRemovesAudioAsSoonAsTheNoteIsReady() async throws {
