@@ -1,3 +1,4 @@
+import NoteKit
 import SwiftUI
 import TransferKit
 
@@ -14,7 +15,7 @@ struct RecordView: View {
         ReadyView { Task { await model.start() } }
       case .recording(let startedAt):
         RecordingView(
-          startedAt: startedAt, markCount: model.markCount,
+          startedAt: startedAt, mode: model.mode, markCount: model.markCount,
           mark: { Task { await model.mark() } },
           pause: { Task { await model.pause() } },
           stop: { Task { await model.stop() } })
@@ -83,6 +84,7 @@ private struct ReadyView: View {
 
 private struct RecordingView: View {
   let startedAt: Date
+  let mode: Mode
   let markCount: Int
   let mark: () -> Void
   let pause: () -> Void
@@ -99,6 +101,11 @@ private struct RecordingView: View {
     }
     .accessibilityElement(children: .combine)
     .accessibilityLabel("Recording")
+    if let title = mode.title {
+      Text(title)
+        .font(.footnote)
+        .foregroundStyle(.secondary)
+    }
     HStack {
       Button(action: mark) {
         Label("Mark", systemImage: "flag.fill")
@@ -167,6 +174,18 @@ private struct StoppedView: View {
     Text(timerInterval: Date.now...undoUntil, countsDown: true)
       .font(.footnote.monospacedDigit())
       .foregroundStyle(.secondary)
+  }
+}
+
+extension Mode {
+  /// Nil for `auto`: the Wearer chose nothing, so there is nothing to say.
+  fileprivate var title: String? {
+    switch self {
+    case .memo: "Quick Memo"
+    case .meeting: "Meeting"
+    case .lecture: "Lecture"
+    case .auto: nil
+    }
   }
 }
 
