@@ -1,0 +1,160 @@
+import AVFAudio
+import CaptureKit
+import Foundation
+import NoteKit
+import Testing
+
+@Suite(.timeLimit(.minutes(1)))
+struct RecorderTests {
+  let source = ScriptedAudioSource()
+  let transport = InMemoryTransport()
+  let clock = TestClock()
+  let store: ChunkStore
+  let recorder: Recorder
+
+  init() {
+    store = ChunkStore(
+      directory: FileManager.default.temporaryDirectory
+        .appending(path: "RecorderTests-\(UUID().uuidString)")
+    )
+    recorder = Recorder(source: source, transport: transport, store: store, clock: clock)
+  }
+
+  /// Stops the Recording and lets the 3-second Undo window run out.
+  func stopAndLetUndoExpire() async -> Chunk {
+    await recorder.stop()
+    clock.advance(by: .seconds(3))
+    return await transport.finalChunk()
+  }
+
+  @Test func chunksAreRotatedEveryThirtySecondsWithNoGap() async throws {
+    let noteID = try await recorder.start(mode: .meeting)
+    await source.emit(seconds: 75)
+    _ = await stopAndLetUndoExpire()
+
+    let chunks = transport.sent
+    #expect(chunks.map(\.sequence) == [0, 1, 2])
+    #expect(chunks.map(\.startMilliseconds) == [0, 30_000, 60_000])
+    #expect(chunks.map(\.durationMilliseconds) == [30_000, 30_000, 15_000])
+    #expect(chunks.map(\.isFinal) == [false, false, true])
+    #expect(chunks.allSatisfy { $0.noteID == noteID && $0.mode == .meeting })
+  }
+
+  @Test func eachChunkIsAPlayableMonoSixteenKilohertzAACFile() async throws {
+    _ = try await recorder.start(mode: .auto)
+    await source.emit(seconds: 45)
+    _ = await stopAndLetUndoExpire()
+
+    let lengths = try transport.sent.map { chunk in
+      let file = try AVAudioFile(forReading: chunk.fileURL)
+      #expect(file.fileFormat.settings[AVFormatIDKey] as? UInt32 == kAudioFormatMPEG4AAC)
+      #expect(file.fileFormat.sampleRate == 16_000)
+      #expect(file.fileFormat.channelCount == 1)
+      return Int(file.length)
+    }
+    #expect(lengths.count == 2)
+    #expect(abs(lengths[0] - 480_000) <= 2_048)
+    #expect(abs(lengths[1] - 240_000) <= 2_048)
+  }
+
+  @Test func theFinalChunkEndsWhereTheWearerStopped() async throws {
+    _ = try await recorder.start(mode: .memo)
+    await source.emit(seconds: 10)
+    await recorder.stop()
+    await source.emit(seconds: 2)
+    clock.advance(by: .seconds(3))
+    let final = await transport.finalChunk()
+
+    #expect(transport.sent == [final])
+    #expect(final.sequence == 0)
+    #expect(final.durationMilliseconds == 10_000)
+    #expect(await recorder.phase == .idle)
+    #expect(await source.isRunning == false)
+  }
+
+  @Test func nothingIsFinalWhileTheUndoWindowIsOpen() async throws {
+    _ = try await recorder.start()
+    await source.emit(seconds: 5)
+    await recorder.stop()
+    clock.advance(by: .milliseconds(2_999))
+
+    #expect(transport.sent.isEmpty)
+    #expect(await source.isRunning)
+  }
+
+  @Test func undoWithinThreeSecondsResumesTheSameRecording() async throws {
+    let noteID = try await recorder.start(mode: .meeting)
+    await source.emit(seconds: 20)
+    await recorder.stop()
+    await source.emit(seconds: 1)
+    clock.advance(by: .milliseconds(2_900))
+    #expect(await recorder.undo())
+    #expect(await recorder.phase == .recording(noteID: noteID))
+    await source.emit(seconds: 31)
+    _ = await stopAndLetUndoExpire()
+
+    let chunks = transport.sent
+    #expect(chunks.allSatisfy { $0.noteID == noteID })
+    #expect(chunks.map(\.sequence) == [0, 1])
+    #expect(chunks.map(\.startMilliseconds) == [0, 30_000])
+    #expect(chunks.map(\.durationMilliseconds) == [30_000, 22_000])
+    #expect(chunks.map(\.isFinal) == [false, true])
+  }
+
+  @Test func undoAfterThreeSecondsDoesNothing() async throws {
+    _ = try await recorder.start()
+    await source.emit(seconds: 5)
+    _ = await stopAndLetUndoExpire()
+
+    #expect(await recorder.undo() == false)
+    #expect(await recorder.phase == .idle)
+    #expect(transport.sent.count == 1)
+  }
+
+  @Test func stoppingOnAChunkBoundaryMarksTheLastFullChunkFinal() async throws {
+    _ = try await recorder.start()
+    await source.emit(seconds: 60)
+    _ = await stopAndLetUndoExpire()
+
+    #expect(transport.sent.map(\.durationMilliseconds) == [30_000, 30_000])
+    #expect(transport.sent.map(\.isFinal) == [false, true])
+  }
+
+  @Test func noChunkIsDeletedUntilTheTransportAcknowledgesIt() async throws {
+    let noteID = try await recorder.start()
+    await source.emit(seconds: 65)
+    _ = await stopAndLetUndoExpire()
+    let chunks = transport.sent
+    let exists = { (chunk: Chunk) in
+      FileManager.default.fileExists(atPath: chunk.fileURL.path(percentEncoded: false))
+    }
+    #expect(chunks.count == 3)
+    #expect(chunks.allSatisfy(exists))
+
+    try store.acknowledge(noteID: noteID, sequence: 1)
+
+    #expect(chunks.map(exists) == [true, false, true])
+  }
+
+  @Test func aSecondRecordingCannotStartWhileOneIsRunning() async throws {
+    let noteID = try await recorder.start()
+    await #expect(throws: Recorder.RecorderError.alreadyRecording) {
+      try await recorder.start()
+    }
+    #expect(await recorder.phase == .recording(noteID: noteID))
+  }
+
+  @Test func aMicrophoneThatWillNotStartLeavesNoRecordingBehind() async throws {
+    let recorder = Recorder(
+      source: ScriptedAudioSource(failsToStart: true), transport: transport, store: store,
+      clock: clock)
+    await #expect(throws: ScriptedAudioSource.StartFailure.self) {
+      try await recorder.start()
+    }
+    #expect(await recorder.phase == .idle)
+    let leftovers = try FileManager.default.subpathsOfDirectory(
+      atPath: store.directory.path(percentEncoded: false)
+    ).filter { $0.hasSuffix(".m4a") }
+    #expect(leftovers.isEmpty)
+  }
+}
