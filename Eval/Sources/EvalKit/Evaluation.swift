@@ -113,6 +113,27 @@ public struct EvalReport: Hashable, Sendable {
 
   public var total: Score { Score.total(scores) }
 
+  /// The kinds of fixture in the run, from the part of each fixture's name
+  /// before its first `-` (`memo`, `meeting`, `lecture`), sorted.
+  public var groups: [String] {
+    Set(results.map { Self.group(of: $0.name) }).sorted()
+  }
+
+  /// The pooled score of one kind of fixture.
+  public func total(group: String) -> Score {
+    Score.total(
+      results.compactMap { result in
+        guard Self.group(of: result.name) == group,
+          case .scored(let score, _, _, _) = result.outcome
+        else { return nil }
+        return score
+      })
+  }
+
+  static func group(of name: String) -> String {
+    String(name.prefix { $0 != "-" })
+  }
+
   /// The summed cost, or `nil` when any scored fixture's cost is unknown.
   public var totalCost: Decimal? {
     var sum = Decimal(0)

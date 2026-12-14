@@ -20,13 +20,13 @@ import Testing
     ]
   )
 
-  private func item(_ kind: ItemKind, _ text: String) -> ItemContent {
-    ItemContent(
+  private func item(_ kind: ItemKind, _ text: String) -> DraftItem {
+    DraftItem(
       kind: kind, text: text, wristText: text, owner: .me, due: nil, confidence: 0.9,
       evidence: Evidence(segmentIDs: [0], timestampMilliseconds: 0))
   }
 
-  private func draft(_ items: [ItemContent]) -> NoteDraft {
+  private func draft(_ items: [DraftItem]) -> NoteDraft {
     NoteDraft(title: "t", oneLiner: "o", mode: .memo, items: items, segments: [])
   }
 

@@ -63,6 +63,8 @@ func run() async -> Int32 {
       "  transcription \(configuration.transcription.id), languages \(OpenAIEngine.languages.joined(separator: "+")), keywords \(options.keywords ? "on" : "off")"
     )
     print("  memo extraction \(configuration.memoExtraction?.id ?? "none")")
+    print("  long extraction \(configuration.longExtraction?.id ?? "none")")
+    print("  prompts \(Prompt.noteExtraction.id), \(Prompt.transcriptionContext.id)")
     print("Fixtures: \(options.fixtures.path())\n")
 
     let report = try await Evaluation(
@@ -80,15 +82,26 @@ func run() async -> Int32 {
           "\(id) in \(tokens.input) (cached \(tokens.cachedInput)) out \(tokens.output)"
         }.joined(separator: ", ")
         print(
-          "\(result.name)  Commitments \(score.recalledCommitments)/\(score.goldCommitments)  hallucinated \(score.hallucinatedItems)/\(score.predictedItems)  audio \(String(format: "%.1f", usage.audioSeconds)) s  \(tokens)  cost \(dollars(cost))  (\(elapsed))"
+          "\(result.name)  mode \(draft.mode.rawValue)  Commitments \(score.recalledCommitments)/\(score.goldCommitments)  hallucinated \(score.hallucinatedItems)/\(score.predictedItems)  audio \(String(format: "%.1f", usage.audioSeconds)) s  \(tokens)  cost \(dollars(cost))  (\(elapsed))"
         )
         if options.showItems {
           for segment in draft.segments { print("    transcript [\(segment.id)] \(segment.text)") }
-          for item in draft.items { print("    \(item.kind.rawValue): \(item.text)") }
+          for item in draft.items {
+            print(
+              "    \(item.kind.rawValue) [\(item.owner) \(item.confidence) due \(String(describing: item.due)) at \(item.evidence.timestampMilliseconds) ms]: \(item.text)"
+            )
+          }
         }
       }
     }
 
+    print("")
+    for group in report.groups {
+      let score = report.total(group: group)
+      print(
+        "\(group): Commitment recall \(percent(score.commitmentRecall)) (\(score.recalledCommitments)/\(score.goldCommitments)), hallucinated \(percent(score.hallucinationRate)) (\(score.hallucinatedItems)/\(score.predictedItems))"
+      )
+    }
     let total = report.total
     print("")
     print(

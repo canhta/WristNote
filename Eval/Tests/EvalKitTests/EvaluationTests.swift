@@ -61,11 +61,11 @@ enum EvalFixture {
     process.waitUntilExit()
   }
 
-  static func gold(commitment: String, mustMention: [String]) -> GoldNote {
+  static func gold(commitment: String, mustMention: [String], mode: Mode = .memo) -> GoldNote {
     GoldNote(
       recordedAt: Date(timeIntervalSince1970: 1_797_213_600),
       timeZone: "Asia/Ho_Chi_Minh",
-      mode: .memo,
+      mode: mode,
       vocabulary: ["Lan"],
       items: [GoldItem(kind: .commitment, text: commitment, mustMention: mustMention)]
     )
@@ -75,7 +75,7 @@ enum EvalFixture {
     NoteDraft(
       title: "t", oneLiner: "o", mode: .memo,
       items: [
-        ItemContent(
+        DraftItem(
           kind: .commitment, text: commitment, wristText: commitment, owner: .me, due: nil,
           confidence: 0.9, evidence: Evidence(segmentIDs: [0], timestampMilliseconds: 0))
       ],
@@ -138,6 +138,33 @@ enum EvalFixture {
     #expect(report.results.first?.outcome == .failed("rateLimited"))
     #expect(report.total.goldCommitments == 1)
     #expect(report.total.commitmentRecall == 1)
+  }
+}
+
+extension EvaluationTests {
+  @Test func meetingsAreScoredOnTheirOwnAsWellAsInTheTotal() async throws {
+    let fixtures = try EvalFixture.folder([
+      "memo-a": EvalFixture.gold(commitment: "Send Lan the deck.", mustMention: ["deck"]),
+      "meeting-a": EvalFixture.gold(
+        commitment: "Book the room.", mustMention: ["room"], mode: .meeting),
+      "meeting-b": EvalFixture.gold(
+        commitment: "Email Minh.", mustMention: ["minh"], mode: .auto),
+    ])
+    let engine = ScriptedEngine(drafts: [
+      "memo-a": EvalFixture.draft(commitment: "Send the deck."),
+      "meeting-a": EvalFixture.draft(commitment: "Book the room."),
+      "meeting-b": EvalFixture.draft(commitment: "Order pizza."),
+    ])
+
+    let report = try await Evaluation(fixtures: fixtures, configuration: .current).run(engine)
+
+    // Grouped by the fixture's name: memo-*, meeting-*, lecture-*.
+    let meetings = report.total(group: "meeting")
+    #expect(meetings.goldCommitments == 2)
+    #expect(meetings.commitmentRecall == 0.5)
+    #expect(meetings.hallucinationRate == 0.5)
+    #expect(report.total(group: "memo").commitmentRecall == 1)
+    #expect(report.groups == ["meeting", "memo"])
   }
 }
 

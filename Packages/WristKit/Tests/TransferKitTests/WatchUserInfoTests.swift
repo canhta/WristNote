@@ -12,6 +12,7 @@ import TransferKit
     title: "Deck for Lan",
     oneLiner: "Send Lan the revised deck by Friday.",
     mode: .memo,
+    isPartial: true,
     items: [
       ItemContent(
         kind: .commitment,
@@ -66,5 +67,23 @@ import TransferKit
     #expect(PropertyListSerialization.propertyList(userInfo, isValidFor: .binary))
     #expect(NoteSummary.deletion(in: userInfo) == noteID)
     #expect(NoteSummary.summary(in: userInfo) == nil)
+  }
+
+  @Test func aDeliveryRequestSurvivesTheUserInfoDictionary() {
+    let noteID = UUID()
+    let userInfo = DeliveryRequest(noteID: noteID, destination: "reminders").userInfo
+
+    #expect(PropertyListSerialization.propertyList(userInfo, isValidFor: .binary))
+    #expect(
+      DeliveryRequest(in: userInfo) == DeliveryRequest(noteID: noteID, destination: "reminders"))
+    #expect(NoteSummary.summary(in: userInfo) == nil)
+    #expect(NoteSummary.deletion(in: userInfo) == nil)
+    #expect(ChunkKey.receipts(in: userInfo).isEmpty)
+  }
+
+  @Test func otherMessagesAreNotDeliveryRequests() {
+    #expect(DeliveryRequest(in: NoteSummary.deletionUserInfo(noteID: UUID())) == nil)
+    #expect(DeliveryRequest(in: Self.summary.userInfo) == nil)
+    #expect(DeliveryRequest(in: ["deliverNote": "not a request"]) == nil)
   }
 }

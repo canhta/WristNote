@@ -7,13 +7,15 @@
   /// Receives the Watch's Chunks over WCSession file transfer. Each file is
   /// stored in the inbox before the delegate call returns (the system deletes
   /// it afterwards), receipted to the Watch by `transferUserInfo`, then handed
-  /// on. Takes the Watch's requests to delete or retry a Note, and its
-  /// questions about a Note, from the same user-info queue.
+  /// on. Takes the Watch's requests to delete, retry or deliver a Note, and
+  /// its questions about a Note, from the same user-info queue.
   public final class PhoneChunkLink: NSObject, WCSessionDelegate, Sendable {
     private let receiver: ChunkReceiver
     private let received: @Sendable (Chunk) -> Void
     private let deletionRequested: @Sendable (UUID) -> Void
+    private let sessionReady: @Sendable () -> Void
     private let retryRequested: @Sendable (UUID) -> Void
+    private let deliveryRequested: @Sendable (DeliveryRequest) -> Void
     private let questionAsked: @Sendable (Question) -> Void
     private let logger = Logger(subsystem: "com.canhta.wristnote", category: "PhoneChunkLink")
 
@@ -23,19 +25,27 @@
     ///   on the Watch.
     /// - Parameter retryRequested: Called with each failed Note the Wearer
     ///   asked to retry on the Watch.
+    /// - Parameter deliveryRequested: Called with each delivery the Wearer
+    ///   asked for on the Watch.
     /// - Parameter questionAsked: Called with each question the Wearer asked
     ///   about a Note on the Watch.
+    /// - Parameter sessionReady: Called whenever the session can reach a
+    ///   Watch app: after activation, and when a Watch app is installed.
     public init(
       inbox: ChunkInbox,
       received: @escaping @Sendable (Chunk) -> Void,
       deletionRequested: @escaping @Sendable (UUID) -> Void,
       retryRequested: @escaping @Sendable (UUID) -> Void,
-      questionAsked: @escaping @Sendable (Question) -> Void
+      deliveryRequested: @escaping @Sendable (DeliveryRequest) -> Void,
+      questionAsked: @escaping @Sendable (Question) -> Void,
+      sessionReady: @escaping @Sendable () -> Void
     ) {
       receiver = ChunkReceiver(inbox: inbox, receipts: SessionReceiptChannel())
       self.received = received
       self.deletionRequested = deletionRequested
+      self.sessionReady = sessionReady
       self.retryRequested = retryRequested
+      self.deliveryRequested = deliveryRequested
       self.questionAsked = questionAsked
       super.init()
     }
@@ -67,6 +77,12 @@
         logger.info("Watch asked to retry note \(noteID, privacy: .public)")
         retryRequested(noteID)
       }
+      if let request = DeliveryRequest(in: userInfo) {
+        logger.info(
+          "Watch asked for note \(request.noteID, privacy: .public) to go to \(request.destination, privacy: .public)"
+        )
+        deliveryRequested(request)
+      }
       if let question = Question.question(in: userInfo) {
         logger.info(
           "Watch asked question \(question.questionID, privacy: .public) about note \(question.noteID, privacy: .public)"
@@ -75,14 +91,51 @@
       }
     }
 
-    /// An Evidence clip the Watch has received is no longer needed here.
+    /// An Evidence clip reached the Watch, or failed to: either way the
+    /// iPhone's copy is done with, since the Recording audio stays here.
     public func session(
       _ session: WCSession, didFinish fileTransfer: WCSessionFileTransfer, error: (any Error)?
     ) {
-      guard AnswerClipMetadata(transferMetadata: fileTransfer.file.metadata) != nil else {
+      if AnswerClipMetadata(transferMetadata: fileTransfer.file.metadata) != nil {
+        try? FileManager.default.removeItem(at: fileTransfer.file.fileURL)
         return
       }
-      try? FileManager.default.removeItem(at: fileTransfer.file.fileURL)
+      guard let key = EvidenceClipKey(transferMetadata: fileTransfer.file.metadata) else { return }
+      if let error {
+        logger.error(
+          "Evidence clip \(key.item) of note \(key.noteID, privacy: .public) not delivered: \(error)"
+        )
+      }
+      do {
+        try FileManager.default.removeItem(at: fileTransfer.file.fileURL)
+      } catch {
+        logger.error(
+          "Evidence clip \(key.item) of note \(key.noteID, privacy: .public) not removed")
+      }
+    }
+
+    /// Tells the Watch a Note's Recording audio is gone, so it deletes that
+    /// Note's Evidence clips. The message waits in the user-info queue until
+    /// delivered; before the session is active it waits in the app's
+    /// defaults, and goes once activation completes.
+    public static func sendEvidenceExpiry(noteID: UUID) {
+      guard WCSession.isSupported() else { return }
+      guard WCSession.default.activationState == .activated else {
+        let pending = UserDefaults.standard.stringArray(forKey: pendingExpiriesKey) ?? []
+        UserDefaults.standard.set(pending + [noteID.uuidString], forKey: pendingExpiriesKey)
+        return
+      }
+      WCSession.default.transferUserInfo(EvidenceClipKey.expiryUserInfo(noteID: noteID))
+    }
+
+    private static let pendingExpiriesKey = "pendingEvidenceExpiries"
+
+    private static func sendPendingExpiries(over session: WCSession) {
+      let pending = UserDefaults.standard.stringArray(forKey: pendingExpiriesKey) ?? []
+      UserDefaults.standard.removeObject(forKey: pendingExpiriesKey)
+      for noteID in pending.compactMap(UUID.init(uuidString:)) {
+        session.transferUserInfo(EvidenceClipKey.expiryUserInfo(noteID: noteID))
+      }
     }
 
     public func session(
@@ -91,6 +144,14 @@
       error: (any Error)?
     ) {
       if let error { logger.error("Session activation failed: \(error)") }
+      if activationState == .activated {
+        Self.sendPendingExpiries(over: session)
+        sessionReady()
+      }
+    }
+
+    public func sessionWatchStateDidChange(_ session: WCSession) {
+      if session.activationState == .activated, session.isWatchAppInstalled { sessionReady() }
     }
 
     public func sessionDidBecomeInactive(_ session: WCSession) {}
@@ -98,6 +159,20 @@
     /// The Wearer switched to another Watch: start a session with it.
     public func sessionDidDeactivate(_ session: WCSession) {
       session.activate()
+    }
+  }
+
+  /// Messages to the Watch over the default WCSession's user-info queue. Sends
+  /// nothing while there is no Watch app to receive it.
+  public struct SessionUserInfoChannel: UserInfoChannel {
+    public init() {}
+
+    public func send(_ userInfo: [String: Any]) {
+      let session = WCSession.default
+      guard WCSession.isSupported(), session.activationState == .activated, session.isPaired,
+        session.isWatchAppInstalled
+      else { return }
+      session.transferUserInfo(userInfo)
     }
   }
 

@@ -15,15 +15,23 @@ final class ChunkReception: Sendable {
   private let link: PhoneChunkLink
   private static let logger = Logger(subsystem: "com.canhta.wristnote", category: "ChunkReception")
 
-  init(modelContainer: ModelContainer, setup: OpenAISetup) throws {
+  /// - Parameters:
+  ///   - sessionReady: Called whenever the session can reach a Watch app.
+  init(
+    modelContainer: ModelContainer,
+    setup: OpenAISetup,
+    reminders: RemindersDestination,
+    sessionReady: @escaping @Sendable () -> Void
+  ) throws {
     let inbox = ChunkInbox(directory: try PhoneStorage.chunks())
     let pipeline = NotePipeline(
       modelContainer: modelContainer,
       inbox: inbox,
       audioDirectory: try PhoneStorage.audio(),
       engine: { try setup.engine() },
-      destinations: [WatchDestination()],
+      destinations: [WatchDestination(), reminders],
       retention: { AudioRetention.stored() },
+      audioRemoved: { PhoneChunkLink.sendEvidenceExpiry(noteID: $0) },
       progress: { WatchDestination.send($0) }
     )
     self.pipeline = pipeline
@@ -62,12 +70,24 @@ final class ChunkReception: Sendable {
           }
         }
       },
+      deliveryRequested: { request in
+        Task {
+          do {
+            try await pipeline.deliver(
+              noteID: request.noteID, to: DestinationID(request.destination))
+          } catch {
+            Self.logger.error(
+              "Delivering note \(request.noteID, privacy: .public) failed: \(error)")
+          }
+        }
+      },
       questionAsked: { question in
         Task {
           let result = await answerer.answer(question)
           await WatchAnswers().send(result.reply, clips: result.clipFiles)
         }
-      }
+      },
+      sessionReady: sessionReady
     )
   }
 
@@ -132,6 +152,18 @@ extension ChunkReception {
       try await pipeline.enforceRetention()
     } catch {
       Self.logger.error("Enforcing audio retention failed: \(error)")
+    }
+  }
+}
+
+extension ChunkReception {
+  /// Adds a ready Note's Commitments to Reminders, because the Wearer pressed
+  /// Add to Reminders on its notification.
+  func addToReminders(noteID: UUID) async {
+    do {
+      try await pipeline.deliver(noteID: noteID, to: .reminders)
+    } catch {
+      Self.logger.error("Add to Reminders failed for note \(noteID, privacy: .public): \(error)")
     }
   }
 }

@@ -28,6 +28,8 @@ public actor NotePipeline: ModelActor {
   private let retention: @Sendable () -> AudioRetention
   private let progress: @Sendable (NoteSummary) -> Void
   private let now: @Sendable () -> Date
+  private let timeZone: @Sendable () -> TimeZone
+  private let audioRemoved: @Sendable (UUID) -> Void
   private let segmenter = Segmenter()
   private let log = Logger(subsystem: "com.canhta.wristnote", category: "pipeline")
 
@@ -40,6 +42,8 @@ public actor NotePipeline: ModelActor {
     backoff: BackoffSchedule = .standard,
     retention: @escaping @Sendable () -> AudioRetention = { .default },
     now: @escaping @Sendable () -> Date = { .now },
+    timeZone: @escaping @Sendable () -> TimeZone = { .current },
+    audioRemoved: @escaping @Sendable (UUID) -> Void = { _ in },
     progress: @escaping @Sendable (NoteSummary) -> Void = { _ in }
   ) {
     self.modelContainer = modelContainer
@@ -51,6 +55,8 @@ public actor NotePipeline: ModelActor {
     self.backoff = backoff
     self.retention = retention
     self.now = now
+    self.timeZone = timeZone
+    self.audioRemoved = audioRemoved
     self.progress = progress
   }
 
@@ -200,6 +206,7 @@ public actor NotePipeline: ModelActor {
       .appending(path: "Segments", directoryHint: .isDirectory)
       .appending(path: noteID.uuidString, directoryHint: .isDirectory)
     defer { removeSegmentAudio(at: segmentFolder) }
+    let input: EngineInput
     let result: EngineResult
     let offsetMap: OffsetMap
     do {
@@ -209,24 +216,26 @@ public actor NotePipeline: ModelActor {
       log.info(
         "Note \(noteID, privacy: .public): \(segmented.segments.count) segments, \(segmented.segments.map(\.durationMilliseconds).reduce(0, +)) ms of \(recording.durationMilliseconds) ms to the engine"
       )
-      result = try await engine.makeNote(
-        from: EngineInput(
-          noteID: noteID,
-          segments: segmented.segments,
-          durationMilliseconds: recording.durationMilliseconds,
-          mode: recording.mode,
-          recordedAt: note.createdAt,
-          timeZone: .current,
-          // The Wearer's vocabulary arrives with the profile settings.
-          vocabulary: []
-        )
+      input = EngineInput(
+        noteID: noteID,
+        segments: segmented.segments,
+        durationMilliseconds: recording.durationMilliseconds,
+        mode: recording.mode,
+        recordedAt: note.createdAt,
+        timeZone: timeZone(),
+        // The Wearer's vocabulary arrives with the profile settings.
+        vocabulary: []
       )
+      result = try await engine.makeNote(from: input)
     } catch {
       try engineFailed(note, error)
       return
     }
 
-    store(result.draft, mappedThrough: offsetMap, in: note)
+    note.mode = recording.mode.resolved(
+      durationMilliseconds: recording.durationMilliseconds,
+      classification: result.draft.mode)
+    store(result.draft, mappedThrough: offsetMap, timeZone: input.timeZone, in: note)
     note.failedAttempts = 0
     note.processedAt = now()
     note.usage = result.usage
@@ -236,20 +245,13 @@ public actor NotePipeline: ModelActor {
       "Note \(noteID, privacy: .public) ready, audio \(result.usage.audioSeconds) s"
     )
 
-    let delivery = Delivery(
-      noteID: noteID,
-      recordedAt: note.createdAt,
-      title: note.title,
-      oneLiner: note.oneLiner,
-      mode: note.mode,
-      items: note.orderedItems.map(\.content)
-    )
     var records: [DeliveryRecord] = []
-    for destination in destinations {
-      let status = await destination.deliver(delivery)
-      records.append(
-        DeliveryRecord(destination: destination.id.rawValue, succeeded: status == .delivered)
-      )
+    for destination in destinations where await destination.isEnabled() {
+      if let record = await deliver(
+        Delivery(note, audioDirectory: audioDirectory), to: destination)
+      {
+        records.append(record)
+      }
     }
     note.deliveries = records
     try modelContext.save()
@@ -293,6 +295,7 @@ public actor NotePipeline: ModelActor {
         title: note.title,
         oneLiner: note.oneLiner,
         mode: note.mode,
+        isPartial: note.isPartial,
         items: [],
         status: note.status
       ))
@@ -312,8 +315,10 @@ public actor NotePipeline: ModelActor {
         policy.isExpired(processedAt: processedAt, now: now)
       else { continue }
       do {
+        let hadAudio = note.recording?.hasAudio == true
         try removeAudio(of: note)
         try inbox.remove(noteID: note.id)
+        if hadAudio { audioRemoved(note.id) }
       } catch {
         // The audio stays, and the next sweep tries again.
         log.error("Audio of note \(note.id, privacy: .public) was not deleted")
@@ -330,6 +335,37 @@ public actor NotePipeline: ModelActor {
     }
     recording.audioFileName = ""
     log.info("Deleted audio of note \(note.id, privacy: .public)")
+  }
+
+  /// Delivers a ready Note to one Destination because the Wearer asked, such
+  /// as from the Watch, even when its off switch is set. A Note the
+  /// Destination already has is not delivered again; a failed delivery is
+  /// tried again and its record replaced.
+  public func deliver(noteID: UUID, to destinationID: DestinationID) async throws {
+    guard let destination = destinations.first(where: { $0.id == destinationID }),
+      let note = try note(noteID), note.status == .ready,
+      !note.deliveries.contains(where: { $0.destination == destinationID.rawValue && $0.succeeded })
+    else { return }
+    guard
+      let record = await deliver(Delivery(note, audioDirectory: audioDirectory), to: destination)
+    else { return }
+    note.deliveries =
+      note.deliveries.filter { $0.destination != record.destination } + [record]
+    try modelContext.save()
+  }
+
+  /// The record of delivering what the Destination takes of a Note; nil when
+  /// the Note has none of it.
+  private func deliver(_ delivery: Delivery, to destination: any Destination) async
+    -> DeliveryRecord?
+  {
+    let delivery = destination.itemKinds.map(delivery.keeping) ?? delivery
+    if destination.itemKinds != nil && delivery.items.isEmpty { return nil }
+    let status = await destination.deliver(delivery)
+    log.info(
+      "Note \(delivery.noteID, privacy: .public) to \(destination.id.rawValue, privacy: .public): \(String(describing: status), privacy: .public)"
+    )
+    return DeliveryRecord(destination: destination.id.rawValue, succeeded: status == .delivered)
   }
 
   /// Deletes a Note the Wearer discarded, with its Recording audio and its
@@ -364,13 +400,19 @@ public actor NotePipeline: ModelActor {
     }
   }
 
-  private func store(_ draft: NoteDraft, mappedThrough offsetMap: OffsetMap, in note: Note) {
+  private func store(
+    _ draft: NoteDraft,
+    mappedThrough offsetMap: OffsetMap,
+    timeZone: TimeZone,
+    in note: Note
+  ) {
     note.title = draft.title
     note.oneLiner = draft.oneLiner
     note.segments = draft.segments(mappedThrough: offsetMap)
-    note.items = draft.validatedItems(mappedThrough: offsetMap).enumerated().map {
-      Item(position: $0.offset, content: $0.element)
-    }
+    note.items = draft.validatedItems(
+      mappedThrough: offsetMap, recordedAt: note.createdAt, timeZone: timeZone
+    )
+    .enumerated().map { Item(position: $0.offset, content: $0.element) }
   }
 
   private func note(_ noteID: UUID) throws -> Note? {
@@ -378,7 +420,7 @@ public actor NotePipeline: ModelActor {
   }
 
   private func insertNote(_ noteID: UUID) throws -> Note {
-    let note = Note(id: noteID)
+    let note = Note(id: noteID, createdAt: now())
     modelContext.insert(note)
     try modelContext.save()
     return note

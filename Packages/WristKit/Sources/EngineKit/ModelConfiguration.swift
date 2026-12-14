@@ -21,11 +21,9 @@ public struct ModelConfiguration: Hashable, Sendable {
 
   /// OpenAI Engine transcription, per Segment.
   public let transcription: TranscriptionModel
-  /// OpenAI Engine extraction for memo Recordings. Provisional: the cheapest
-  /// researched text model with structured output, until the Eval on real
-  /// fixtures (#20) picks one.
+  /// OpenAI Engine extraction for memo Recordings.
   public let memoExtraction: TextModel?
-  /// OpenAI Engine extraction for meetings and lectures; `nil` until the Eval picks one.
+  /// OpenAI Engine extraction for meetings and lectures.
   public let longExtraction: TextModel?
   /// OpenAI Engine answers to the Wearer's questions about a Note. Provisional, like
   /// `memoExtraction`: short input, short output, so the cheapest model.
@@ -53,23 +51,23 @@ public struct ModelConfiguration: Hashable, Sendable {
     return dollars
   }
 
+  /// Provisional extraction for both routes: the cheapest researched text
+  /// model with structured output (400K context), until the Eval on real
+  /// fixtures (#20) picks the model for each route.
+  private static let provisionalExtraction = TextModel(
+    id: "gpt-5.4-mini",
+    dollarsPerMillionInputTokens: Decimal(sign: .plus, exponent: -2, significand: 75),
+    dollarsPerMillionCachedInputTokens: Decimal(sign: .plus, exponent: -3, significand: 75),
+    dollarsPerMillionOutputTokens: Decimal(sign: .plus, exponent: -1, significand: 45)
+  )
+
   public static let current = ModelConfiguration(
     transcription: TranscriptionModel(
       id: "gpt-transcribe",
       dollarsPerAudioMinute: Decimal(sign: .plus, exponent: -4, significand: 45)
     ),
-    memoExtraction: TextModel(
-      id: "gpt-5.4-mini",
-      dollarsPerMillionInputTokens: Decimal(sign: .plus, exponent: -2, significand: 75),
-      dollarsPerMillionCachedInputTokens: Decimal(sign: .plus, exponent: -3, significand: 75),
-      dollarsPerMillionOutputTokens: Decimal(sign: .plus, exponent: -1, significand: 45)
-    ),
-    longExtraction: nil,
-    answer: TextModel(
-      id: "gpt-5.4-mini",
-      dollarsPerMillionInputTokens: Decimal(sign: .plus, exponent: -2, significand: 75),
-      dollarsPerMillionCachedInputTokens: Decimal(sign: .plus, exponent: -3, significand: 75),
-      dollarsPerMillionOutputTokens: Decimal(sign: .plus, exponent: -1, significand: 45)
-    )
+    memoExtraction: provisionalExtraction,
+    longExtraction: provisionalExtraction,
+    answer: provisionalExtraction
   )
 }

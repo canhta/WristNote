@@ -1,0 +1,14 @@
+Teacher: Good morning, everyone. Today we're covering photosynthesis, the process plants use to turn light into chemical energy.
+Teacher: Let's start with a term you need to know. Chlorophyll is the green pigment in plant cells that absorbs light, mostly red and blue light. That's why leaves look green: green light is reflected.
+Teacher: Photosynthesis happens inside the chloroplast, and it has two stages.
+Teacher: The first stage is the light-dependent reactions. They take place in the thylakoid membranes. Here, light energy splits water molecules. Splitting water releases oxygen, which is why plants give off oxygen. The energy is stored in two carrier molecules, ATP and NADPH.
+Teacher: Write this down: ATP is the cell's energy currency. It stores energy in its phosphate bonds.
+Teacher: The second stage is the Calvin cycle. It takes place in the stroma, the fluid around the thylakoids. The Calvin cycle uses ATP and NADPH to fix carbon dioxide from the air into sugar.
+Student: Excuse me, does the Calvin cycle need light?
+Teacher: Good question. Not directly. It's sometimes called the light-independent reactions, but it depends on the ATP and NADPH from the first stage, so in practice it stops in the dark.
+Teacher: So the overall equation is: carbon dioxide plus water, with light, gives glucose and oxygen.
+Teacher: One more idea. The rate of photosynthesis is limited by three factors: light intensity, carbon dioxide concentration, and temperature. Whichever is in shortest supply sets the rate.
+Teacher: Let me give you an example. On a cold, bright winter morning, temperature is the limiting factor. Adding more light would not make the plant grow any faster.
+Teacher: Remember that plants also respire, day and night. Respiration uses some of the sugar that photosynthesis makes.
+Teacher: For Thursday, please read chapter seven of the textbook, and bring your lab report on leaf pigments.
+Teacher: That's all for today. Thank you.

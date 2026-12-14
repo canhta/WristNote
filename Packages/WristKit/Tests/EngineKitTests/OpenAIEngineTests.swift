@@ -98,20 +98,18 @@ import WristKitTestSupport
           id: 0, startMilliseconds: 0, durationMilliseconds: 21_000,
           text: "Send Lan the revised deck by Friday.")
       ])
-    // 2026-12-18 00:00 in Ho Chi Minh City (+07:00).
-    let friday = Date(timeIntervalSince1970: 1_797_526_800)
     #expect(
       draft.items == [
-        ItemContent(
+        DraftItem(
           kind: .commitment,
           text: "Send Lan the revised deck by Friday.",
           wristText: "Send Lan the revised deck",
           owner: .me,
-          due: friday,
+          due: .weekday(6, weeksAhead: 0),
           confidence: 0.9,
           evidence: Evidence(segmentIDs: [0], timestampMilliseconds: 0)
         ),
-        ItemContent(
+        DraftItem(
           kind: .ask,
           text: "Minh asked for the budget numbers.",
           wristText: "Budget numbers for Minh",
@@ -140,32 +138,83 @@ import WristKitTestSupport
         ))
   }
 
-  @Test func anItemWithUnclearOwnershipKeepsAtMostHalfConfidenceAndAnUnreadableDueIsDropped()
-    async throws
-  {
+  @Test func anOwnerNamedWithoutANameIsUnknown() async throws {
     var note = OpenAIReply.memoNote
     note["items"] = [
-      [
-        "kind": "task",
-        "text": "Book the room.",
-        "wristText": "Book the room",
-        "owner": ["kind": "named", "name": " "],
-        "due": "next week",
-        "confidence": 0.95,
-        "segmentIDs": [0],
-      ]
+      Self.item(owner: ["kind": "named", "name": " "], due: OpenAIReply.spokenDate("none"))
     ]
     let transport = StubTransport([
-      OpenAIReply.transcription("Someone should book the room next week."),
+      OpenAIReply.transcription("Someone should book the room."),
       OpenAIReply.extraction(note),
     ])
     let result = try await engine(transport).makeNote(
       from: EngineFixture.input(audio: try EngineFixture.audioFile()))
 
-    let item = try #require(result.draft.items.first)
-    #expect(item.owner == .unknown)
-    #expect(item.confidence == 0.5)
-    #expect(item.due == nil)
+    #expect(result.draft.items.first?.owner == .unknown)
+  }
+
+  /// A due date as the model writes it, and what the Engine should read.
+  struct DueCase: Sendable, CustomTestStringConvertible {
+    var kind: String
+    var year: Int? = nil
+    var month: Int? = nil
+    var day: Int? = nil
+    var days: Int? = nil
+    var weekday: String? = nil
+    var weeksAhead: Int? = nil
+    var expected: SpokenDate?
+
+    var json: [String: Any] {
+      OpenAIReply.spokenDate(
+        kind, year: year, month: month, day: day, days: days, weekday: weekday,
+        weeksAhead: weeksAhead)
+    }
+    var testDescription: String { "\(kind) -> \(String(describing: expected))" }
+  }
+
+  @Test(arguments: [
+    DueCase(kind: "none", expected: nil),
+    DueCase(kind: "ambiguous", expected: .ambiguous),
+    DueCase(kind: "daysAfterRecording", days: 1, expected: .daysAfterRecording(1)),
+    DueCase(
+      kind: "weekday", weekday: "monday", weeksAhead: 1, expected: .weekday(2, weeksAhead: 1)),
+    DueCase(
+      kind: "date", year: 2027, month: 3, day: 31, expected: .date(year: 2027, month: 3, day: 31)),
+    DueCase(kind: "date", month: 3, day: 31, expected: .date(year: nil, month: 3, day: 31)),
+    // A date missing what its kind needs is unclear, not dropped silently.
+    DueCase(kind: "date", month: 3, expected: .ambiguous),
+    DueCase(kind: "weekday", weekday: "someday", weeksAhead: 0, expected: .ambiguous),
+  ])
+  func aDueDateIsReadAsSaidForThePipelineToPlace(_ test: DueCase) async throws {
+    var note = OpenAIReply.memoNote
+    note["items"] = [Self.item(due: test.json)]
+    let transport = StubTransport([
+      OpenAIReply.transcription("Book the room."),
+      OpenAIReply.extraction(note),
+    ])
+    let result = try await engine(transport).makeNote(
+      from: EngineFixture.input(audio: try EngineFixture.audioFile()))
+
+    #expect(result.draft.items.first?.due == test.expected)
+  }
+
+  /// One Item under the Note schema.
+  static func item(
+    owner: [String: Any] = ["kind": "me", "name": NSNull()],
+    due: [String: Any] = OpenAIReply.spokenDate("none"),
+    segmentIDs: [Int] = [0],
+    quote: String = "Book the room"
+  ) -> [String: Any] {
+    [
+      "kind": "task",
+      "text": "Book the room.",
+      "wristText": "Book the room",
+      "owner": owner,
+      "due": due,
+      "confidence": 0.95,
+      "segmentIDs": segmentIDs,
+      "quote": quote,
+    ]
   }
 
   @Test func keywordsAreOneLineWithoutAngleBracketsDeduplicatedAndAtMostFifty() async throws {
@@ -298,18 +347,92 @@ import WristKitTestSupport
     }
   }
 
+  // MARK: Long route
+
+  static func configuration(longExtraction: ModelConfiguration.TextModel?) -> ModelConfiguration {
+    ModelConfiguration(
+      transcription: ModelConfiguration.current.transcription,
+      memoExtraction: ModelConfiguration.current.memoExtraction,
+      longExtraction: longExtraction,
+      answer: ModelConfiguration.current.answer
+    )
+  }
+
+  static let longModel = ModelConfiguration.TextModel(
+    id: "long-model-under-test",
+    dollarsPerMillionInputTokens: 1,
+    dollarsPerMillionCachedInputTokens: 1,
+    dollarsPerMillionOutputTokens: 1
+  )
+
+  static func longInput(mode: Mode, audio: URL) -> EngineInput {
+    let base = EngineFixture.input(audio: audio)
+    return EngineInput(
+      noteID: base.noteID, segments: base.segments, durationMilliseconds: 600_000, mode: mode,
+      recordedAt: base.recordedAt, timeZone: base.timeZone, vocabulary: [])
+  }
+
+  @Test(arguments: [Mode.meeting, .lecture, .auto])
+  func aLongRecordingIsExtractedWithTheLongRecordingModel(mode: Mode) async throws {
+    let transport = StubTransport([
+      OpenAIReply.transcription("Hello."),
+      OpenAIReply.extraction(OpenAIReply.memoNote, model: Self.longModel.id),
+    ])
+    let engine = OpenAIEngine(
+      apiKey: "sk-test-not-a-real-key",
+      configuration: Self.configuration(longExtraction: Self.longModel),
+      transport: transport)
+
+    let result = try await engine.makeNote(
+      from: Self.longInput(mode: mode, audio: try EngineFixture.audioFile()))
+
+    let extraction = try #require(await transport.requests.last)
+    #expect(extraction.jsonBody["model"] as? String == "long-model-under-test")
+    #expect(result.usage.tokensByModel.keys.sorted() == ["long-model-under-test"])
+  }
+
   @Test func aLongRecordingFailsWithoutCallingOpenAIWhileNoLongModelIsConfigured()
     async throws
   {
     let transport = StubTransport([])
-    let audio = try EngineFixture.audioFile()
-    let base = EngineFixture.input(audio: audio)
-    let meeting = EngineInput(
-      noteID: base.noteID, segments: base.segments, durationMilliseconds: 600_000, mode: .auto,
-      recordedAt: base.recordedAt, timeZone: base.timeZone, vocabulary: [])
+    let engine = OpenAIEngine(
+      apiKey: "sk-test-not-a-real-key",
+      configuration: Self.configuration(longExtraction: nil),
+      transport: transport)
     await #expect(throws: EngineError.noExtractionModel) {
-      try await engine(transport).makeNote(from: meeting)
+      try await engine.makeNote(
+        from: Self.longInput(mode: .auto, audio: try EngineFixture.audioFile()))
     }
     #expect(await transport.requests.isEmpty)
+  }
+
+  // MARK: Prompts
+
+  @Test func thePromptsComeFromTheirVersionedResources() async throws {
+    let transport = StubTransport([
+      OpenAIReply.transcription("Hello."),
+      OpenAIReply.extraction(OpenAIReply.memoNote),
+    ])
+    _ = try await engine(transport).makeNote(
+      from: EngineFixture.input(audio: try EngineFixture.audioFile()))
+
+    let requests = await transport.requests
+    let transcription = try #require(requests.first)
+    let extraction = try #require(requests.last)
+    // The prompt files as they are checked in.
+    let prompts = URL(filePath: #filePath)
+      .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+      .appending(path: "Sources/EngineKit/Prompts")
+    let noteResource = try String(
+      contentsOf: prompts.appending(path: "note-extraction.v1.txt"), encoding: .utf8)
+    let contextResource = try String(
+      contentsOf: prompts.appending(path: "transcription-context.v1.txt"), encoding: .utf8)
+    #expect(Prompt.noteExtraction.version == 1)
+    #expect(
+      extraction.jsonBody["instructions"] as? String
+        == noteResource.trimmingCharacters(in: .whitespacesAndNewlines))
+    #expect(
+      transcription.formValues("prompt").first
+        == contextResource.trimmingCharacters(in: .whitespacesAndNewlines))
   }
 }

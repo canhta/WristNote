@@ -94,6 +94,7 @@ private struct WaitingView: View {
 private struct EvidenceList: View {
   let evidence: [EvidenceSegment]
   @Environment(QuestionModel.self) private var questions
+  @Environment(EvidencePlayer.self) private var player
   @Environment(RecordingModel.self) private var recording
 
   var body: some View {
@@ -102,19 +103,23 @@ private struct EvidenceList: View {
         .font(.footnote)
         .foregroundStyle(.secondary)
       ForEach(evidence) { segment in
-        let isPlaying = questions.playing == segment.segmentID
+        let clip = questions.clip(segmentID: segment.segmentID)
+        let isPlaying = clip != nil && player.playing == clip
         Button {
-          questions.togglePlayback(segmentID: segment.segmentID)
+          guard let clip else { return }
+          Task { await player.toggle(clip, isRecordingOpen: recording.screen.isRecordingOpen) }
         } label: {
-          Label(
-            segment.label,
-            systemImage: isPlaying ? "stop.fill" : "play.fill")
+          Label(segment.label, systemImage: isPlaying ? "stop.fill" : "play.fill")
         }
         .accessibilityLabel(
           isPlaying ? "Stop evidence from \(segment.label)" : "Play evidence from \(segment.label)"
         )
-        .disabled(
-          !questions.arrivedClips.contains(segment.segmentID) || recording.screen.isRecordingOpen)
+        .disabled(clip == nil)
+      }
+      if let problem = player.problem {
+        Text(problem)
+          .font(.footnote)
+          .foregroundStyle(.secondary)
       }
     }
   }

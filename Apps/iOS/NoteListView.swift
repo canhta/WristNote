@@ -7,7 +7,9 @@ struct NoteListView: View {
   @Query(sort: \Note.createdAt, order: .reverse) private var notes: [Note]
   @State private var player = RecordingPlayer()
   @State private var isSettingUpEngine = false
+  @State private var isChoosingReminders = false
   @State private var isShowingPrivacy = false
+  @State private var isShowingDoubleTap = false
   @State private var path: [Note] = []
   @Environment(\.retryNote) private var retryNote
   @Environment(EngineSetupModel.self) private var engineSetup
@@ -30,13 +32,25 @@ struct NoteListView: View {
         }
       }
       .navigationDestination(for: Note.self) { note in
-        NoteDetailView(note: note)
+        NoteDetailView(note: note, player: player)
       }
       .sheet(isPresented: $isSettingUpEngine) {
         EngineSetupView()
       }
+      .sheet(isPresented: $isChoosingReminders) {
+        RemindersSettingsView()
+      }
+      .onOpenURL { url in
+        if let noteID = NoteLink.noteID(in: url), let note = notes.first(where: { $0.id == noteID })
+        {
+          path = [note]
+        }
+      }
       .sheet(isPresented: $isShowingPrivacy) {
         PrivacySettingsView()
+      }
+      .sheet(isPresented: $isShowingDoubleTap) {
+        DoubleTapSettingsView()
       }
       .task {
         #if DEBUG
@@ -51,6 +65,12 @@ struct NoteListView: View {
       .toolbar {
         ToolbarItem(placement: .topBarLeading) {
           Button("OpenAI Key", systemImage: "key") { isSettingUpEngine = true }
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+          Button("Reminders", systemImage: "checklist") { isChoosingReminders = true }
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+          Button("Double Tap", systemImage: "hand.tap") { isShowingDoubleTap = true }
         }
         ToolbarItem(placement: .topBarTrailing) {
           Button("Privacy", systemImage: "hand.raised") { isShowingPrivacy = true }
@@ -85,6 +105,9 @@ struct NoteListView: View {
         do {
           try await FixtureRecording.run(in: modelContext.container)
           if FixtureRecording.opensFirstNote, let note = notes.first { path = [note] }
+          if ProcessInfo.processInfo.arguments.contains(RemindersReadback.launchArgument) {
+            await RemindersReadback.printAll()
+          }
         } catch {
           print("Fixture Recording failed: \(error)")
         }

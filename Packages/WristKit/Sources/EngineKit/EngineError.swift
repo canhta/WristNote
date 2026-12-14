@@ -21,6 +21,8 @@ public enum EngineError: Error, Equatable, Sendable {
   case malformedResponse
   /// The model configuration has no extraction model for this route yet.
   case noExtractionModel
+  /// A prompt resource is missing from the app bundle.
+  case missingPrompt(String)
 
   /// Whether another attempt may succeed.
   public var isRetryable: Bool {

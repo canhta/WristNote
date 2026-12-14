@@ -1,9 +1,7 @@
-import AVFAudio
 import Foundation
 import NoteKit
 import Observation
 import TransferKit
-import WatchKit
 import os
 
 /// The Wearer's latest question about a Note and where its answer is. The
@@ -22,8 +20,6 @@ final class QuestionModel {
   private(set) var state: State = .idle
   /// The Evidence Segments whose clip has arrived.
   private(set) var arrivedClips: Set<Int> = []
-  /// The Evidence Segment being played.
-  private(set) var playing: Int?
 
   /// Sends a question to the iPhone; false when it could not be queued.
   @ObservationIgnored var sendQuestion: (Question) -> Bool = { _ in false }
@@ -31,8 +27,6 @@ final class QuestionModel {
 
   @ObservationIgnored private var current: Question?
   @ObservationIgnored private var askedAt = ContinuousClock.now
-  @ObservationIgnored private var player: AVAudioPlayer?
-  @ObservationIgnored private var playback: Task<Void, Never>?
   private let logger = Logger(subsystem: "com.canhta.wristnote", category: "QuestionModel")
 
   init() {
@@ -40,7 +34,7 @@ final class QuestionModel {
       (try? AnswerClipStore.applicationSupport())
       ?? AnswerClipStore(
         directory: FileManager.default.temporaryDirectory.appending(
-          path: "EvidenceClips", directoryHint: .isDirectory))
+          path: "AnswerClips", directoryHint: .isDirectory))
     try? clips.removeAll()
   }
 
@@ -85,32 +79,10 @@ final class QuestionModel {
     arrivedClips.insert(clip.segmentID)
   }
 
-  /// Plays the clip of one Evidence Segment, or stops it if it is playing.
-  func togglePlayback(segmentID: Int) {
-    if playing == segmentID {
-      stopPlayback()
-      return
-    }
-    stopPlayback()
-    guard let current, let file = clips.clip(questionID: current.questionID, segmentID: segmentID)
-    else { return }
-    playback = Task { [weak self] in
-      do {
-        let session = AVAudioSession.sharedInstance()
-        try session.setCategory(.playback, mode: .default)
-        try await session.activate()
-        let player = try AVAudioPlayer(contentsOf: file)
-        self?.player = player
-        self?.playing = segmentID
-        player.play()
-        while player.isPlaying {
-          try await Task.sleep(for: .milliseconds(200))
-        }
-      } catch {
-        self?.logger.error("Evidence clip \(segmentID) did not play: \(error)")
-      }
-      self?.stopPlayback()
-    }
+  /// The clip of one Evidence Segment of the current answer, once it has arrived.
+  func clip(segmentID: Int) -> URL? {
+    guard let current, arrivedClips.contains(segmentID) else { return nil }
+    return clips.clip(questionID: current.questionID, segmentID: segmentID)
   }
 
   private func hasClip(_ segmentID: Int) -> Bool {
@@ -118,16 +90,7 @@ final class QuestionModel {
     return clips.clip(questionID: current.questionID, segmentID: segmentID) != nil
   }
 
-  private func stopPlayback() {
-    playback?.cancel()
-    playback = nil
-    player?.stop()
-    player = nil
-    playing = nil
-  }
-
   private func reset() {
-    stopPlayback()
     arrivedClips = []
     try? clips.removeAll()
   }

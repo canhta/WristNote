@@ -1,0 +1,23 @@
+{
+  "recordedAt": "2026-12-16T03:00:00Z",
+  "timeZone": "Asia/Ho_Chi_Minh",
+  "mode": "auto",
+  "vocabulary": ["Lan", "Minh"],
+  "items": [
+    { "kind": "commitment", "text": "Send Lan my notes on the onboarding screens by Friday.", "mustMention": ["onboarding"] },
+    { "kind": "commitment", "text": "Add the hosting costs to the budget sheet tomorrow.", "mustMention": ["hosting"] },
+    { "kind": "commitment", "text": "Write the new copy for the sync screen and share it with Lan on Monday.", "mustMention": ["copy|wording"] },
+    { "kind": "ask", "text": "Lan asked for my notes on the onboarding screens by Friday.", "mustMention": ["onboarding"] },
+    { "kind": "ask", "text": "Minh asked me to put the hosting costs into the budget sheet by tomorrow.", "mustMention": ["hosting"] },
+    { "kind": "followUp", "text": "Waiting on Minh for the vendor quote for the analytics tool.", "mustMention": ["quote"] },
+    { "kind": "followUp", "text": "Minh will confirm the launch date with marketing.", "mustMention": ["launch"] },
+    { "kind": "decision", "text": "Dark mode moves to the second release.", "mustMention": ["dark mode"] },
+    { "kind": "keyPoint", "text": "Dark mode would double the testing work.", "mustMention": ["testing"] },
+    { "kind": "keyPoint", "text": "Beta testers find the sync screen's progress bar confusing.", "mustMention": ["progress bar|sync screen"] },
+    { "kind": "keyPoint", "text": "Lan finished the new onboarding illustrations.", "mustMention": ["illustration"] },
+    { "kind": "keyPoint", "text": "The second onboarding screen is too busy.", "mustMention": ["busy|second screen"] },
+    { "kind": "task", "text": "Someone should book the big meeting room for the review.", "mustMention": ["room"] },
+    { "kind": "openQuestion", "text": "Nobody owns updating the settings page icons.", "mustMention": ["icon"] },
+    { "kind": "task", "text": "Lan will redesign the progress bar once the new wording is ready.", "mustMention": ["redesign"] }
+  ]
+}

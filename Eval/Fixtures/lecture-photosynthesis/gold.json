@@ -1,0 +1,24 @@
+{
+  "recordedAt": "2026-12-15T02:00:00Z",
+  "timeZone": "Asia/Ho_Chi_Minh",
+  "mode": "auto",
+  "vocabulary": [],
+  "items": [
+    { "kind": "term", "text": "Chlorophyll: the green pigment that absorbs light, mostly red and blue.", "mustMention": ["chlorophyll"] },
+    { "kind": "term", "text": "ATP: the cell's energy currency, storing energy in phosphate bonds.", "mustMention": ["ATP"] },
+    { "kind": "term", "text": "Stroma: the fluid around the thylakoids where the Calvin cycle happens.", "mustMention": ["stroma"] },
+    { "kind": "term", "text": "Thylakoid: the membranes where the light-dependent reactions happen.", "mustMention": ["thylakoid"] },
+    { "kind": "term", "text": "Calvin cycle: fixes carbon dioxide into sugar using ATP and NADPH.", "mustMention": ["calvin"] },
+    { "kind": "term", "text": "Chloroplast: where photosynthesis happens.", "mustMention": ["chloroplast"] },
+    { "kind": "keyPoint", "text": "Photosynthesis turns light into chemical energy in two stages.", "mustMention": ["photosynthesis|two stages"] },
+    { "kind": "keyPoint", "text": "Light-dependent reactions split water and release oxygen.", "mustMention": ["light-dependent|light dependent|oxygen|water"] },
+    { "kind": "keyPoint", "text": "Leaves look green because green light is reflected.", "mustMention": ["green"] },
+    { "kind": "keyPoint", "text": "Carbon dioxide plus water, with light, gives glucose and oxygen.", "mustMention": ["glucose|equation"] },
+    { "kind": "keyPoint", "text": "Light intensity, carbon dioxide and temperature limit the rate of photosynthesis.", "mustMention": ["temperature|limit|rate"] },
+    { "kind": "keyPoint", "text": "NADPH carries energy from the first stage.", "mustMention": ["NADPH"] },
+    { "kind": "keyPoint", "text": "The Calvin cycle stops in the dark in practice.", "mustMention": ["dark|light-independent|light independent"] },
+    { "kind": "keyPoint", "text": "Plants respire day and night, using some of the sugar photosynthesis makes.", "mustMention": ["respir"] },
+    { "kind": "ask", "text": "Read chapter seven of the textbook for Thursday.", "mustMention": ["chapter"] },
+    { "kind": "ask", "text": "Bring the lab report on leaf pigments on Thursday.", "mustMention": ["lab report"] }
+  ]
+}

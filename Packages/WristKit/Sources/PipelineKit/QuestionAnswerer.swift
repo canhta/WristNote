@@ -1,4 +1,3 @@
-import AVFoundation
 import EngineKit
 import Foundation
 import NoteKit
@@ -34,7 +33,7 @@ public actor QuestionAnswerer: ModelActor {
 
   /// Answers `question`; never throws, so the Watch always gets a reply.
   public func answer(_ question: Question) async -> QuestionResult {
-    func reply(_ outcome: QuestionOutcome, clips: [EvidenceClip] = []) -> QuestionResult {
+    func reply(_ outcome: QuestionOutcome, clips: [AnswerClip] = []) -> QuestionResult {
       QuestionResult(
         reply: QuestionReply(
           questionID: question.questionID, noteID: question.noteID, outcome: outcome),
@@ -50,6 +49,7 @@ public actor QuestionAnswerer: ModelActor {
     else { return reply(.failed(.noteNotReady)) }
     let transcript = note.segments
     let recordedAt = note.createdAt
+    let recordingMilliseconds = note.recording?.durationMilliseconds ?? 0
     let audio = note.recording.flatMap { $0.hasAudio ? $0.audioFileName : nil }
       .map { audioDirectory.appending(path: $0) }
 
@@ -81,7 +81,9 @@ public actor QuestionAnswerer: ModelActor {
 
     let answer = Self.validated(result.draft, against: transcript)
     let clips = answer.evidence.compactMap {
-      clip(for: $0, of: audio, questionID: question.questionID)
+      clip(
+        for: $0, of: audio, transcript: transcript, recordingMilliseconds: recordingMilliseconds,
+        questionID: question.questionID)
     }
     log.info(
       "Question \(question.questionID, privacy: .public) on note \(question.noteID, privacy: .public): Engine took \(started.duration(to: .now), privacy: .public), grounded \(answer.isFromTranscript), \(answer.evidence.count) evidence, \(clips.count) clips, tokens \(result.usage.tokensByModel.values.map(\.input).reduce(0, +)) in"
@@ -117,28 +119,28 @@ public actor QuestionAnswerer: ModelActor {
 
   // MARK: - Clips
 
+  /// Cuts the part of the Recording that replays one Evidence Segment, the
+  /// same stretch an Item's Evidence replays (`EvidenceReplay`).
   private func clip(
     for evidence: EvidenceSegment,
     of audio: URL?,
+    transcript: [Segment],
+    recordingMilliseconds: Int,
     questionID: UUID
-  ) -> EvidenceClip? {
-    guard let audio, FileManager.default.fileExists(atPath: audio.path(percentEncoded: false))
+  ) -> AnswerClip? {
+    guard let audio, FileManager.default.fileExists(atPath: audio.path(percentEncoded: false)),
+      let replay = EvidenceReplay(
+        evidence: Evidence(
+          segmentIDs: [evidence.segmentID], timestampMilliseconds: evidence.startMilliseconds),
+        segments: transcript,
+        recordingMilliseconds: recordingMilliseconds)
     else { return nil }
-    let folder = FileManager.default.temporaryDirectory
-      .appending(path: "EvidenceClips", directoryHint: .isDirectory)
-      .appending(path: questionID.uuidString, directoryHint: .isDirectory)
-    let file = folder.appending(path: "\(evidence.segmentID).m4a")
+    let file = Self.outgoingClips.appending(
+      path: "\(questionID.uuidString)-\(evidence.segmentID).m4a")
     do {
-      try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-      let source = try AVAudioFile(forReading: audio)
-      let sampleRate = source.processingFormat.sampleRate
-      let start = AVAudioFramePosition(Double(evidence.startMilliseconds) * sampleRate / 1000)
-      let end = min(
-        start + AVAudioFramePosition(Double(evidence.durationMilliseconds) * sampleRate / 1000),
-        source.length)
-      guard end > start else { return nil }
-      try Segmenter.copy(source, from: start, to: end, into: file)
-      return EvidenceClip(segmentID: evidence.segmentID, file: file)
+      try replay.writeClip(from: audio, to: file)
+      try StoragePolicy.protect(file)
+      return AnswerClip(segmentID: evidence.segmentID, file: file)
     } catch {
       log.error(
         "Question \(questionID, privacy: .public): clip for segment \(evidence.segmentID) not written"
@@ -146,6 +148,11 @@ public actor QuestionAnswerer: ModelActor {
       return nil
     }
   }
+
+  /// Where clips wait until their transfer finishes; `PhoneChunkLink`
+  /// deletes each one then.
+  static let outgoingClips = FileManager.default.temporaryDirectory
+    .appending(path: "AnswerClips", directoryHint: .isDirectory)
 
   private func note(_ noteID: UUID) throws -> Note? {
     try modelContext.fetch(FetchDescriptor<Note>(predicate: #Predicate { $0.id == noteID })).first
@@ -157,7 +164,7 @@ public actor QuestionAnswerer: ModelActor {
 /// them.
 public struct QuestionResult: Sendable {
   public let reply: QuestionReply
-  public let clips: [EvidenceClip]
+  public let clips: [AnswerClip]
 
   /// The clip files by the ID of the Segment each holds.
   public var clipFiles: [Int: URL] {
@@ -166,7 +173,7 @@ public struct QuestionResult: Sendable {
 }
 
 /// A short audio file holding one Evidence Segment.
-public struct EvidenceClip: Hashable, Sendable {
+public struct AnswerClip: Hashable, Sendable {
   public let segmentID: Int
   public let file: URL
 }

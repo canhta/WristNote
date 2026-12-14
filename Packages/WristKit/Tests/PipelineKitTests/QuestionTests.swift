@@ -216,7 +216,9 @@ import Testing
     #expect(result.clips.count == Answer.evidenceLimit)
   }
 
-  @Test func eachEvidenceSegmentComesWithAPlayableClipOfThatSegmentAlone() async throws {
+  @Test func eachEvidenceSegmentComesWithAPlayableClipOfTheSameStretchAnItemsEvidenceReplays()
+    async throws
+  {
     let setup = try setup(
       engine: engine(AnswerDraft(text: "Two things.", isInTranscript: true, segmentIDs: [0, 1])))
 
@@ -227,8 +229,9 @@ import Testing
       let file = try AVAudioFile(forReading: clip.file)
       return Double(file.length) / file.processingFormat.sampleRate
     }
-    #expect(abs(durations[0] - 4.0) < 0.2)
-    #expect(abs(durations[1] - 3.0) < 0.2)
+    // One second of lead-in, then at least five seconds past the Segment's start.
+    #expect(abs(durations[0] - 5.0) < 0.2)
+    #expect(abs(durations[1] - 6.0) < 0.2)
   }
 
   @Test func aNoteWhoseAudioWasDeletedStillAnswersButOffersNoReplay() async throws {

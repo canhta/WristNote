@@ -39,6 +39,10 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSRemindersFullAccessUsageDescription: WristNote adds the things you promised in a Note to your Reminders list, with a link back to the Note.
+        CFBundleURLTypes:
+          - CFBundleURLName: com.canhta.wristnote.note
+            CFBundleURLSchemes: [wristnote]
     dependencies:
       - target: WristNote Watch App
       - package: WristKit
@@ -69,7 +73,7 @@ targets:
     dependencies:
       - target: WristNote Widgets
       - package: WristKit
-        products: [NoteKit, CaptureKit, TransferKit]
+        products: [NoteKit, CaptureKit, TransferKit, DestinationKit]
 
   WristNote Widgets:
     type: app-extension

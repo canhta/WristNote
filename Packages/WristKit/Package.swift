@@ -20,7 +20,7 @@ let package = Package(
     .target(name: "NoteKit"),
     .target(name: "CaptureKit", dependencies: ["NoteKit", "TransferKit"]),
     .target(name: "TransferKit", dependencies: ["NoteKit"]),
-    .target(name: "EngineKit", dependencies: ["NoteKit"]),
+    .target(name: "EngineKit", dependencies: ["NoteKit"], resources: [.copy("Prompts")]),
     .target(name: "DestinationKit", dependencies: ["NoteKit", "TransferKit"]),
     .target(
       name: "PipelineKit",
@@ -40,7 +40,7 @@ let package = Package(
       dependencies: ["TransferKit", "CaptureKit", "NoteKit", "WristKitTestSupport"]
     ),
     .testTarget(name: "EngineKitTests", dependencies: ["EngineKit", "WristKitTestSupport"]),
-    .testTarget(name: "DestinationKitTests", dependencies: ["DestinationKit"]),
+    .testTarget(name: "DestinationKitTests", dependencies: ["DestinationKit", "NoteKit"]),
     .testTarget(
       name: "PipelineKitTests",
       dependencies: [

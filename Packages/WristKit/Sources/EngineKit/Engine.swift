@@ -81,7 +81,7 @@ public struct NoteDraft: Hashable, Sendable {
   public let oneLiner: String
   /// The Engine's classification of the Recording.
   public let mode: Mode
-  public let items: [ItemContent]
+  public let items: [DraftItem]
   /// Per-Segment transcript text; Items may cite only these Segments.
   /// Times are on the Engine's timeline (see `EngineInput`).
   public let segments: [Segment]
@@ -90,7 +90,7 @@ public struct NoteDraft: Hashable, Sendable {
     title: String,
     oneLiner: String,
     mode: Mode,
-    items: [ItemContent],
+    items: [DraftItem],
     segments: [Segment]
   ) {
     self.title = title

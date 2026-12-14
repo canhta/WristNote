@@ -77,7 +77,7 @@ public struct AnswerClipStore: Sendable {
     let folder = try FileManager.default.url(
       for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
     return AnswerClipStore(
-      directory: folder.appending(path: "EvidenceClips", directoryHint: .isDirectory))
+      directory: folder.appending(path: "AnswerClips", directoryHint: .isDirectory))
   }
 
   /// Moves a received clip file into the store. The system deletes a received

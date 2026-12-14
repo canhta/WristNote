@@ -45,3 +45,37 @@ extension NoteSummary {
     return UUID(uuidString: text)
   }
 }
+
+/// The Wearer's request, from the Watch, that the iPhone deliver a Note to a
+/// Destination, named by its identity.
+public struct DeliveryRequest: Hashable, Sendable {
+  private static let field = "deliverNote"
+  private static let noteField = "noteID"
+  private static let destinationField = "destination"
+
+  public let noteID: UUID
+  public let destination: String
+
+  public init(noteID: UUID, destination: String) {
+    self.noteID = noteID
+    self.destination = destination
+  }
+
+  /// The request in a received dictionary; nil when it holds none.
+  public init?(in userInfo: [String: Any]) {
+    guard let request = userInfo[Self.field] as? [String: String],
+      let noteID = request[Self.noteField].flatMap(UUID.init(uuidString:)),
+      let destination = request[Self.destinationField]
+    else { return nil }
+    self.init(noteID: noteID, destination: destination)
+  }
+
+  public var userInfo: [String: Any] {
+    [
+      Self.field: [
+        Self.noteField: noteID.uuidString,
+        Self.destinationField: destination,
+      ]
+    ]
+  }
+}
