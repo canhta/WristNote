@@ -23,9 +23,12 @@ privates/.env            OPENAI_API_KEY for Eval and live tests; gitignored
 
 - `xcodegen generate` after any change to targets or `project.yml`
 - `swift test --package-path Packages/WristKit` — the fast suite; green before every commit
-- `swift format --in-place --recursive Apps Packages Eval`
+- `swift format --in-place --recursive Apps Packages Eval`; `swift format lint --strict --recursive Apps Packages Eval` must print nothing
 - `xcodebuild -scheme WristNote -destination 'platform=iOS Simulator,name=WristNote iPhone' build`
 - `xcodebuild -scheme 'WristNote Watch App' -destination 'platform=watchOS Simulator,name=WristNote Watch' build`
+- The two simulators are a pair. If they are missing:
+  `xcrun simctl pair "$(xcrun simctl create 'WristNote Watch' com.apple.CoreSimulator.SimDeviceType.Apple-Watch-SE-3-44mm)" "$(xcrun simctl create 'WristNote iPhone' com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro)"`
+- CI (`.github/workflows/ci.yml`, runner `xcode-27`) runs the fast suite, the format lint and both builds on every push and fork PR, using generic simulator destinations
 
 ## One version
 

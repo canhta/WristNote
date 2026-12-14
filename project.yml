@@ -1,0 +1,101 @@
+name: WristNote
+
+options:
+  bundleIdPrefix: com.canhta.wristnote
+  deploymentTarget:
+    iOS: "27.0"
+    watchOS: "27.0"
+  createIntermediateGroups: true
+  generateEmptyDirectories: false
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+
+packages:
+  WristKit:
+    path: Packages/WristKit
+
+targets:
+  WristNote:
+    type: application
+    platform: iOS
+    sources: [Apps/iOS]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.canhta.wristnote
+        PRODUCT_NAME: WristNote
+        TARGETED_DEVICE_FAMILY: "1"
+    info:
+      path: Apps/iOS/Info.plist
+      properties:
+        CFBundleDisplayName: WristNote
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+    dependencies:
+      - target: WristNote Watch App
+      - package: WristKit
+        products: [NoteKit, TransferKit, EngineKit, DestinationKit]
+
+  WristNote Watch App:
+    type: application
+    platform: watchOS
+    sources: [Apps/Watch]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.canhta.wristnote.watchkitapp
+        PRODUCT_NAME: WristNote
+    info:
+      path: Apps/Watch/Info.plist
+      properties:
+        CFBundleDisplayName: WristNote
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        WKApplication: true
+        WKCompanionAppBundleIdentifier: com.canhta.wristnote
+    dependencies:
+      - target: WristNote Widgets
+      - package: WristKit
+        products: [NoteKit, CaptureKit, TransferKit]
+
+  WristNote Widgets:
+    type: app-extension
+    platform: watchOS
+    sources: [Apps/Widgets]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.canhta.wristnote.watchkitapp.widgets
+        PRODUCT_NAME: WristNoteWidgets
+    info:
+      path: Apps/Widgets/Info.plist
+      properties:
+        CFBundleDisplayName: WristNote
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+
+schemes:
+  WristNote:
+    build:
+      targets:
+        WristNote: all
+    run:
+      config: Debug
+    archive:
+      config: Release
+  WristNote Watch App:
+    build:
+      targets:
+        WristNote Watch App: all
+    run:
+      config: Debug
+    archive:
+      config: Release
