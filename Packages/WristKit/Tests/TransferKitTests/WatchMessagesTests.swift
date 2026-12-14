@@ -12,6 +12,7 @@ import TransferKit
     var receipts: [[ChunkKey]] = []
     var summaries: [NoteSummary] = []
     var settings: [DoubleTapSettings] = []
+    var replies: [QuestionReply] = []
     var expiries: [UUID] = []
     var prompts: [RecordPrompt] = []
   }
@@ -26,6 +27,7 @@ import TransferKit
         receiptsArrived: { keys in self.received.withLock { $0.receipts.append(keys) } },
         summaryArrived: { note in self.received.withLock { $0.summaries.append(note) } },
         settingsArrived: { settings in self.received.withLock { $0.settings.append(settings) } },
+        replyArrived: { reply in self.received.withLock { $0.replies.append(reply) } },
         evidenceExpired: { noteID in self.received.withLock { $0.expiries.append(noteID) } },
         promptArrived: { prompt in self.received.withLock { $0.prompts.append(prompt) } }
       )
@@ -88,6 +90,14 @@ import TransferKit
     #expect(watch.seen.receipts == [[key]])
     #expect(watch.seen.summaries == [summary])
     #expect(watch.seen.settings == [.standard])
+  }
+
+  @Test func anAnswerToAQuestionReachesOnlyTheAnswerHandler() {
+    watch.inbox.receive(QuestionTransferTests.reply.userInfo)
+
+    #expect(watch.seen.replies == [QuestionTransferTests.reply])
+    #expect(watch.seen.summaries.isEmpty && watch.seen.settings.isEmpty)
+    #expect(watch.seen.receipts.isEmpty && watch.seen.expiries.isEmpty)
   }
 
   @Test func aDictionaryNobodyRecognisesIsIgnored() {

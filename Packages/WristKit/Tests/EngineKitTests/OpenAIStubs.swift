@@ -34,7 +34,8 @@ enum EngineFixture {
   static func input(
     segments: [SegmentAudio],
     mode: Mode = .memo,
-    vocabulary: [String] = ["Lan", "Minh"]
+    vocabulary: [String] = ["Lan", "Minh"],
+    marks: [MarkContext] = []
   ) -> EngineInput {
     EngineInput(
       noteID: UUID(),
@@ -44,7 +45,8 @@ enum EngineFixture {
       mode: mode,
       recordedAt: Date(timeIntervalSince1970: 1_797_213_600),  // 2026-12-14 09:00 +07:00, a Monday
       timeZone: TimeZone(identifier: "Asia/Ho_Chi_Minh") ?? .gmt,
-      vocabulary: vocabulary
+      vocabulary: vocabulary,
+      marks: marks
     )
   }
 }

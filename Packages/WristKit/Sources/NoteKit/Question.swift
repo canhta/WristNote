@@ -1,0 +1,82 @@
+import Foundation
+
+/// The Wearer's question about one Note, dictated on the Watch.
+public struct Question: Codable, Hashable, Sendable {
+  /// The longest question the iPhone reads; dictation can run on.
+  public static let characterLimit = 500
+
+  public var questionID: UUID
+  public var noteID: UUID
+  public var text: String
+
+  public init(questionID: UUID = UUID(), noteID: UUID, text: String) {
+    self.questionID = questionID
+    self.noteID = noteID
+    self.text = text
+  }
+}
+
+/// What the iPhone sends back for one `Question`.
+public struct QuestionReply: Codable, Hashable, Sendable {
+  public var questionID: UUID
+  public var noteID: UUID
+  public var outcome: QuestionOutcome
+
+  public init(questionID: UUID, noteID: UUID, outcome: QuestionOutcome) {
+    self.questionID = questionID
+    self.noteID = noteID
+    self.outcome = outcome
+  }
+}
+
+public enum QuestionOutcome: Codable, Hashable, Sendable {
+  case answered(Answer)
+  case failed(QuestionFailure)
+}
+
+/// Why a question got no answer.
+public enum QuestionFailure: String, Codable, Hashable, Sendable {
+  /// The Note is unknown to the iPhone or has no transcript yet.
+  case noteNotReady
+  /// No Engine is set up on the iPhone.
+  case noEngine
+  /// The Engine could not be reached; asking again later may work.
+  case offline
+  case failed
+}
+
+/// A short answer drawn only from one Note's transcript.
+public struct Answer: Codable, Hashable, Sendable {
+  public static let wordLimit = 60
+  /// What the Wearer reads when the transcript does not hold the answer and
+  /// the Engine did not say so itself.
+  public static let notInTranscriptText = "That isn't in this Note."
+  /// The most Evidence Segments an answer carries.
+  public static let evidenceLimit = 3
+
+  public var text: String
+  /// False when the transcript does not hold the answer; there is no Evidence then.
+  public var isFromTranscript: Bool
+  public var evidence: [EvidenceSegment]
+
+  public init(text: String, isFromTranscript: Bool, evidence: [EvidenceSegment]) {
+    self.text = text
+    self.isFromTranscript = isFromTranscript
+    self.evidence = evidence
+  }
+}
+
+/// One Segment an answer cites, placed in the original Recording audio.
+public struct EvidenceSegment: Codable, Hashable, Sendable, Identifiable {
+  public var segmentID: Int
+  public var startMilliseconds: Int
+  public var durationMilliseconds: Int
+
+  public var id: Int { segmentID }
+
+  public init(segmentID: Int, startMilliseconds: Int, durationMilliseconds: Int) {
+    self.segmentID = segmentID
+    self.startMilliseconds = startMilliseconds
+    self.durationMilliseconds = durationMilliseconds
+  }
+}

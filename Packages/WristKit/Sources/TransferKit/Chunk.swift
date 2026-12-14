@@ -16,6 +16,9 @@ public struct ChunkMetadata: Codable, Hashable, Sendable {
   /// Set on the final Chunk when the Recording was cut short without the
   /// Wearer stopping it, such as an interruption never resumed.
   public let isPartial: Bool
+  /// The Recording played its start sound before capture began. Every Chunk
+  /// of the Recording carries the same value.
+  public let noticeGiven: Bool
   /// The wall-clock time the Recording started, the same on every Chunk of it.
   public let startedAt: Date
 
@@ -28,6 +31,7 @@ public struct ChunkMetadata: Codable, Hashable, Sendable {
     mode: Mode,
     marks: [Int] = [],
     isPartial: Bool = false,
+    noticeGiven: Bool = false,
     startedAt: Date = .now
   ) {
     self.noteID = noteID
@@ -38,6 +42,7 @@ public struct ChunkMetadata: Codable, Hashable, Sendable {
     self.mode = mode
     self.marks = marks
     self.isPartial = isPartial
+    self.noticeGiven = noticeGiven
     self.startedAt = startedAt
   }
 

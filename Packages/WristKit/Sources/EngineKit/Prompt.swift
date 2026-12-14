@@ -9,6 +9,8 @@ public struct Prompt: Hashable, Sendable {
 
   /// The OpenAI Engine's instructions for turning a transcript into a Note.
   public static let noteExtraction = Prompt(name: "note-extraction", version: 1)
+  /// The OpenAI Engine's instructions for answering a question about a Note.
+  public static let answer = Prompt(name: "answer", version: 1)
   /// The context every OpenAI transcription request starts its prompt with.
   public static let transcriptionContext = Prompt(name: "transcription-context", version: 1)
 

@@ -36,6 +36,11 @@ struct NoteDetailView: View {
           }
           .font(.subheadline)
           .foregroundStyle(.secondary)
+          if note.noticeGiven {
+            Label("Start sound played before recording", systemImage: "speaker.wave.2")
+              .font(.caption)
+              .foregroundStyle(.secondary)
+          }
         }
         if !note.segments.isEmpty {
           Picker("Show", selection: $tab) {
@@ -127,6 +132,14 @@ struct NoteDetailView: View {
   }
 
   @ViewBuilder private var items: some View {
+    if !note.flaggedMarks.isEmpty {
+      Section("Flagged") {
+        ForEach(Array(note.flaggedMarks.enumerated()), id: \.offset) { index, flag in
+          FlaggedMarkRow(
+            flag: flag, index: index, replay: replay(of: flag), note: note, player: player)
+        }
+      }
+    }
     ForEach(Self.sections, id: \.0) { kind, heading in
       let items = note.orderedItems.filter { $0.kind == kind }
       if !items.isEmpty {
@@ -152,6 +165,13 @@ struct NoteDetailView: View {
         Text("The audio of this Recording has been deleted.")
       }
     }
+  }
+
+  private func replay(of flag: FlaggedMark) -> EvidenceReplay? {
+    guard canReplay, let recording = note.recording else { return nil }
+    return EvidenceReplay(
+      evidence: flag.evidence, segments: note.segments,
+      recordingMilliseconds: recording.durationMilliseconds)
   }
 
   private func replay(of item: Item) -> EvidenceReplay? {
@@ -187,6 +207,42 @@ private struct ItemRow: View {
       Spacer(minLength: 0)
       if let replay {
         let playback = RecordingPlayer.Playback.evidence(note.id, item: item.position)
+        let isPlaying = player.playing == playback
+        Button(
+          isPlaying ? "Stop" : "Play Evidence",
+          systemImage: isPlaying ? "stop.circle" : "play.circle"
+        ) {
+          player.toggle(playback, of: note, replay: replay)
+        }
+        .labelStyle(.iconOnly)
+        .font(.title2)
+        .buttonStyle(.borderless)
+      }
+    }
+  }
+}
+
+private struct FlaggedMarkRow: View {
+  let flag: FlaggedMark
+  let index: Int
+  let replay: EvidenceReplay?
+  let note: Note
+  let player: RecordingPlayer
+
+  var body: some View {
+    HStack(alignment: .top) {
+      VStack(alignment: .leading, spacing: 4) {
+        Text(flag.summary)
+        Label(
+          Duration.milliseconds(flag.markMilliseconds).formatted(.time(pattern: .minuteSecond)),
+          systemImage: "flag.fill"
+        )
+        .font(.caption.monospacedDigit())
+        .foregroundStyle(.secondary)
+      }
+      Spacer(minLength: 0)
+      if let replay {
+        let playback = RecordingPlayer.Playback.flag(note.id, index: index)
         let isPlaying = player.playing == playback
         Button(
           isPlaying ? "Stop" : "Play Evidence",

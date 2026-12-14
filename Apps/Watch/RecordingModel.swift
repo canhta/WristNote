@@ -54,6 +54,9 @@ final class RecordingModel {
   /// Something the Wearer should know about the Recording that just ended.
   private(set) var notice: String?
   private(set) var markCount = 0
+  /// The Wearer is owed the one-time explanation of their responsibility to
+  /// say they are recording.
+  private(set) var explainsEtiquette = false
   /// The latest Recording's transfer to the iPhone.
   private(set) var sync: SyncProgress?
 
@@ -75,12 +78,15 @@ final class RecordingModel {
   ///     for the calendar event that is about to start.
   ///   - evidence: Where the Evidence clips the iPhone sends are kept.
   ///   - evidenceChanged: Called with a Note whose clips arrived or expired.
+  ///   - questions: Receives the iPhone's answers to the Wearer's questions,
+  ///     and the clips of their Evidence.
   init(
     summaryArrived: @escaping @Sendable (NoteSummary) -> Void,
     settingsArrived: @escaping @Sendable (DoubleTapSettings) -> Void,
     promptArrived: @escaping @Sendable (RecordPrompt) -> Void,
     evidence: EvidenceClipStore,
-    evidenceChanged: @escaping @Sendable (UUID) -> Void
+    evidenceChanged: @escaping @Sendable (UUID) -> Void,
+    questions: QuestionModel
   ) {
     let (raisedAlerts, raise) = AsyncStream.makeStream(of: RecordingAlert.self)
     let alerts = WatchRecordingAlerts { raise.yield($0) }
@@ -92,8 +98,11 @@ final class RecordingModel {
         summaryArrived: summaryArrived,
         settingsArrived: settingsArrived,
         promptArrived: promptArrived,
+        replyArrived: { reply in Task { @MainActor in questions.replyArrived(reply) } },
         evidence: evidence,
-        evidenceChanged: evidenceChanged
+        evidenceChanged: evidenceChanged,
+        answerClips: questions.clips,
+        answerClipArrived: { clip in Task { @MainActor in questions.clipArrived(clip) } }
       )
       self.link = link
       #if DEBUG
@@ -101,11 +110,18 @@ final class RecordingModel {
       #else
         let source: any AudioSource = MicrophoneSource()
       #endif
+      #if DEBUG
+        let startSound: (any StartSound)? = SilentSource.isAsked ? nil : AudibleStartSound()
+      #else
+        let startSound: (any StartSound)? = AudibleStartSound()
+      #endif
       recorder = Recorder(
         source: source,
         transport: link.sender,
         store: store,
         alerts: alerts,
+        startSound: startSound,
+        playsStartSound: { RecordingNotice.playsStartSound() },
         undoWindow: Self.undoWindow
       )
     } catch {
@@ -175,6 +191,11 @@ final class RecordingModel {
     link?.requestDelivery(DeliveryRequest(noteID: noteID, destination: destination))
   }
 
+  /// Sends the Wearer's question about a Note to the iPhone.
+  func sendQuestion(_ question: Question) -> Bool {
+    link?.sendQuestion(question) ?? false
+  }
+
   /// Asks the iPhone to retry a failed Note.
   func requestRetry(noteID: UUID) {
     link?.requestRetry(noteID: noteID)
@@ -209,12 +230,20 @@ final class RecordingModel {
       problem = nil
       notice = nil
       markCount = 0
+      explainsEtiquette = RecordingNotice.explainsEtiquette(before: mode)
       screen = .recording(startedAt: .now)
       watchBattery()
       RecordingHaptic.start.play()
     } catch {
       problem = "Recording couldn't start."
     }
+  }
+
+  /// The Wearer has seen the explanation, however they dismissed it: it is
+  /// not shown again.
+  func acknowledgeEtiquette() {
+    explainsEtiquette = false
+    RecordingNotice.acknowledgeEtiquette()
   }
 
   func stop() async {

@@ -93,7 +93,9 @@
             startMilliseconds: sequence * chunkMilliseconds,
             durationMilliseconds: chunkMilliseconds,
             isFinal: sequence == chunkCount - 1,
-            mode: .auto
+            mode: .auto,
+            marks: sequence == 0 ? [500] : [],
+            noticeGiven: true
           ),
           file: file
         )
@@ -137,6 +139,15 @@
 
   /// A fake Engine returning a fixed memo draft.
   struct FixtureEngine: Engine {
+    func answer(_ input: QuestionInput) async throws -> AnswerResult {
+      AnswerResult(
+        draft: AnswerDraft(
+          text: input.segments.first?.text ?? "", isInTranscript: true,
+          segmentIDs: input.segments.prefix(1).map(\.id)),
+        usage: .none
+      )
+    }
+
     func makeNote(from input: EngineInput) async throws -> EngineResult {
       let segment = Segment(
         id: 0,
@@ -175,7 +186,10 @@
           oneLiner: "Send Lan the revised deck before the design review.",
           mode: .memo,
           items: items,
-          segments: [segment]
+          segments: [segment],
+          flags: input.marks.map {
+            DraftFlag(markIndex: $0.index, summary: "Lan's deck is due before the design review.")
+          }
         ),
         usage: Usage(audioSeconds: Double(input.durationMilliseconds) / 1000, tokensByModel: [:])
       )
