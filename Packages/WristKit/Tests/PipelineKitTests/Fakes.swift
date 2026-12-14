@@ -178,6 +178,8 @@ enum Fixture {
     milliseconds: Int,
     chunkMilliseconds: Int = 30_000,
     mode: Mode = .meeting,
+    marks: [Int] = [],
+    noticeGiven: Bool = false,
     speech: @escaping (Int) -> Bool
   ) throws -> [Chunk] {
     let noteID = UUID()
@@ -196,7 +198,9 @@ enum Fixture {
           startMilliseconds: start,
           durationMilliseconds: duration,
           isFinal: sequence == count - 1,
-          mode: mode
+          mode: mode,
+          marks: marks.filter { (start..<start + duration).contains($0) },
+          noticeGiven: noticeGiven
         ),
         file: file
       )

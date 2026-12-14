@@ -122,6 +122,7 @@ public enum OpenAIReply {
       "title": "Deck for Lan",
       "oneLiner": "Send Lan the revised deck by Friday; Minh wants the budget.",
       "mode": "memo",
+      "flags": [],
       "items": [
         [
           "kind": "commitment",

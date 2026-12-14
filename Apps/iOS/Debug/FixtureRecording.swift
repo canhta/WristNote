@@ -93,7 +93,9 @@
             startMilliseconds: sequence * chunkMilliseconds,
             durationMilliseconds: chunkMilliseconds,
             isFinal: sequence == chunkCount - 1,
-            mode: .auto
+            mode: .auto,
+            marks: sequence == 0 ? [500] : [],
+            noticeGiven: true
           ),
           file: file
         )
@@ -184,7 +186,10 @@
           oneLiner: "Send Lan the revised deck before the design review.",
           mode: .memo,
           items: items,
-          segments: [segment]
+          segments: [segment],
+          flags: input.marks.map {
+            DraftFlag(markIndex: $0.index, summary: "Lan's deck is due before the design review.")
+          }
         ),
         usage: Usage(audioSeconds: Double(input.durationMilliseconds) / 1000, tokensByModel: [:])
       )

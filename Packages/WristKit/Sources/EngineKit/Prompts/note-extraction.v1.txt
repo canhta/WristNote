@@ -35,3 +35,4 @@ Rules:
 - title: at most 60 characters. oneLiner: one sentence, at most 140 characters.
 - mode: memo for a short personal note, meeting for a conversation between people, lecture for one dominant speaker teaching.
 - Do not repeat the same Item under two kinds. Fewer, correct Items beat many.
+- flags: when the Wearer placed Marks (listed above the transcript), give one flag per Mark: mark is the Mark's number and summary is one sentence, at most 200 characters, of what was said in the Segments listed for it, from the Wearer's point of view. Use only those Segments, and write only what they say. With no Marks, flags is empty.

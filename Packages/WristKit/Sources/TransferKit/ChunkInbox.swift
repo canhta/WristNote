@@ -91,6 +91,8 @@ public struct ChunkInbox: Sendable {
       durationMilliseconds: frames.milliseconds,
       missingSequences: missing,
       isPartial: !missing.isEmpty || final?.isPartial != false,
+      marks: stored.flatMap(\.marks).sorted(),
+      noticeGiven: first.noticeGiven,
       startedAt: stored.map(\.startedAt).min() ?? first.startedAt
     )
   }
@@ -132,6 +134,10 @@ public struct ReassembledRecording: Hashable, Sendable {
   public let durationMilliseconds: Int
   public let missingSequences: [Int]
   public let isPartial: Bool
+  /// The Wearer's Marks, in milliseconds from the start of the audio.
+  public let marks: [Int]
+  /// The Recording gave notice that it was recording.
+  public let noticeGiven: Bool
   /// When the Recording started on the Watch's clock.
   public let startedAt: Date
 }
