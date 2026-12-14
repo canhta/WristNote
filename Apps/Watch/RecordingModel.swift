@@ -71,11 +71,14 @@ final class RecordingModel {
   ///     same session.
   ///   - settingsArrived: Called with the Double Tap settings the Wearer set
   ///     on the iPhone.
+  ///   - promptArrived: Called when the iPhone offers a Recording, such as
+  ///     for the calendar event that is about to start.
   ///   - evidence: Where the Evidence clips the iPhone sends are kept.
   ///   - evidenceChanged: Called with a Note whose clips arrived or expired.
   init(
     summaryArrived: @escaping @Sendable (NoteSummary) -> Void,
     settingsArrived: @escaping @Sendable (DoubleTapSettings) -> Void,
+    promptArrived: @escaping @Sendable (RecordPrompt) -> Void,
     evidence: EvidenceClipStore,
     evidenceChanged: @escaping @Sendable (UUID) -> Void
   ) {
@@ -88,6 +91,7 @@ final class RecordingModel {
         acknowledge: { try store.acknowledge($0) },
         summaryArrived: summaryArrived,
         settingsArrived: settingsArrived,
+        promptArrived: promptArrived,
         evidence: evidence,
         evidenceChanged: evidenceChanged
       )

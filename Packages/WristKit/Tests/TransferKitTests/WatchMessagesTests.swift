@@ -13,6 +13,7 @@ import TransferKit
     var summaries: [NoteSummary] = []
     var settings: [DoubleTapSettings] = []
     var expiries: [UUID] = []
+    var prompts: [RecordPrompt] = []
   }
 
   /// The Watch's side: records what its inbox hands on.
@@ -25,7 +26,8 @@ import TransferKit
         receiptsArrived: { keys in self.received.withLock { $0.receipts.append(keys) } },
         summaryArrived: { note in self.received.withLock { $0.summaries.append(note) } },
         settingsArrived: { settings in self.received.withLock { $0.settings.append(settings) } },
-        evidenceExpired: { noteID in self.received.withLock { $0.expiries.append(noteID) } }
+        evidenceExpired: { noteID in self.received.withLock { $0.expiries.append(noteID) } },
+        promptArrived: { prompt in self.received.withLock { $0.prompts.append(prompt) } }
       )
     }
   }
@@ -94,5 +96,26 @@ import TransferKit
 
     let seen = watch.seen
     #expect(seen.receipts.isEmpty && seen.summaries.isEmpty && seen.settings.isEmpty)
+  }
+}
+
+@Suite struct RecordPromptTests {
+  @Test func aPromptSentFromTheiPhoneReachesTheWatchWithItsEventAndMode() {
+    let prompt = RecordPrompt(eventTitle: "Design sync", mode: .meeting)
+    let watch = WatchMessagesTests.Watch()
+    let outbox = WatchOutbox(channel: WatchMessagesTests.Link(inbox: watch.inbox))
+
+    outbox.send(prompt)
+
+    #expect(watch.seen.prompts == [prompt])
+    #expect(watch.seen.settings.isEmpty && watch.seen.summaries.isEmpty)
+  }
+
+  @Test func aMalformedPromptIsIgnored() {
+    let watch = WatchMessagesTests.Watch()
+
+    watch.inbox.receive(["recordPrompt": Data("not json".utf8)])
+
+    #expect(watch.seen.prompts.isEmpty)
   }
 }

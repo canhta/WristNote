@@ -16,6 +16,7 @@ struct WristNoteWatchApp: App {
     let recording = RecordingModel(
       summaryArrived: { summary in Task { @MainActor in notes.received(summary) } },
       settingsArrived: { settings in Task { @MainActor in preferences.apply(settings) } },
+      promptArrived: { prompt in RecordPromptNotification.post(prompt) },
       evidence: notes.evidence,
       evidenceChanged: { _ in Task { @MainActor in notes.evidenceChanged() } }
     )

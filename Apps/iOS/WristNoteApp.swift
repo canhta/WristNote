@@ -15,6 +15,7 @@ struct WristNoteApp: App {
   @State private var engineSetup: EngineSetupModel
   @State private var remindersSetup: RemindersSetupModel
   @State private var calendarSetup: CalendarSetupModel
+  @State private var nextEvent: NextEventModel
   @State private var privacy: PrivacySettings
   @State private var profile = ProfileSettings()
   @State private var doubleTap: DoubleTapSettingsModel
@@ -36,7 +37,14 @@ struct WristNoteApp: App {
     let setup = OpenAISetup(keyStore: KeychainKeyStore())
     let reminderStore = EventKitReminderStore()
     let reminderSettings = RemindersSettings()
-    let calendar = CalendarSetup(source: EventKitCalendarSource(), settings: CalendarSettings())
+    #if DEBUG
+      let calendar =
+        FixtureNextEvent.setup()
+        ?? CalendarSetup(
+          source: EventKitCalendarSource(), settings: CalendarSettings())
+    #else
+      let calendar = CalendarSetup(source: EventKitCalendarSource(), settings: CalendarSettings())
+    #endif
     let outbox = WatchOutbox(channel: SessionUserInfoChannel())
     let doubleTap = DoubleTapSettingsModel(outbox: outbox)
     let reception: ChunkReception?
@@ -63,6 +71,7 @@ struct WristNoteApp: App {
       initialValue: RemindersSetupModel(
         setup: RemindersSetup(store: reminderStore, settings: reminderSettings)))
     _calendarSetup = State(initialValue: CalendarSetupModel(setup: calendar))
+    _nextEvent = State(initialValue: NextEventModel(calendar: calendar, outbox: outbox))
     _privacy = State(
       initialValue: PrivacySettings {
         await reception?.enforceRetention()
@@ -78,6 +87,7 @@ struct WristNoteApp: App {
           .environment(engineSetup)
           .environment(remindersSetup)
           .environment(calendarSetup)
+          .environment(nextEvent)
           .environment(privacy)
           .environment(profile)
           .environment(doubleTap)

@@ -2,7 +2,8 @@ import NoteKit
 import SwiftData
 import SwiftUI
 
-/// Every Note, newest first, with its title and status.
+/// The Notes day by day, or by Series, with search, Mode chips and the next
+/// calendar event on top.
 struct NoteListView: View {
   @Query(sort: \Note.createdAt, order: .reverse) private var notes: [Note]
   @State private var player = RecordingPlayer()
@@ -13,15 +14,44 @@ struct NoteListView: View {
   @State private var isShowingProfile = false
   @State private var isShowingDoubleTap = false
   @State private var path: [Note] = []
-  @Environment(\.retryNote) private var retryNote
+  @State private var searchText = ""
+  @State private var filter = NoteFilter.all
+  @Environment(\.scenePhase) private var scenePhase
   @Environment(EngineSetupModel.self) private var engineSetup
+  @Environment(CalendarSetupModel.self) private var calendarSetup
+  @Environment(NextEventModel.self) private var nextEvent
   #if DEBUG
     @Environment(\.modelContext) private var modelContext
   #endif
 
+  #if DEBUG
+    init() {
+      let arguments = ProcessInfo.processInfo.arguments
+      func value(after flag: String) -> String? {
+        arguments.firstIndex(of: flag).flatMap { index in
+          arguments.indices.contains(index + 1) ? arguments[index + 1] : nil
+        }
+      }
+      _searchText = State(initialValue: value(after: "-searchNotes") ?? "")
+      _filter = State(
+        initialValue: NoteFilter.allCases.first {
+          $0.title.lowercased() == value(after: "-noteFilter")
+        }
+          ?? .all)
+    }
+  #endif
+
+  private var search: NoteSearch { NoteSearch(text: searchText, mode: filter.mode) }
+
   var body: some View {
+    let results = search.results(from: notes)
     NavigationStack(path: $path) {
       List {
+        Section {
+          NoteFilterBar(selection: $filter)
+            .listRowInsets(EdgeInsets())
+            .listRowBackground(Color.clear)
+        }
         if !engineSetup.isReady {
           Section {
             Button("Add Your OpenAI Key", systemImage: "key") { isSettingUpEngine = true }
@@ -29,12 +59,29 @@ struct NoteListView: View {
             Text("Recordings wait on this iPhone until an Engine can turn them into Notes.")
           }
         }
-        ForEach(notes) { note in
-          row(note)
+        if let event = nextEvent.event, search.isEmpty {
+          Section {
+            NextEventCard(event: event, promptSent: nextEvent.promptSent) {
+              nextEvent.recordOnWatch()
+            }
+          }
+        }
+        if filter == .series {
+          seriesGroups(of: results)
+        } else {
+          days(of: results)
         }
       }
+      .searchable(text: $searchText, prompt: "Search Notes and Transcripts")
       .navigationDestination(for: Note.self) { note in
         NoteDetailView(note: note, player: player)
+      }
+      .navigationDestination(for: Series.self) { series in
+        SeriesNotesView(series: series, search: search, player: player)
+      }
+      .task(id: calendarSetup.isOn) { await nextEvent.refresh() }
+      .onChange(of: scenePhase) {
+        if scenePhase == .active { Task { await nextEvent.refresh() } }
       }
       .sheet(isPresented: $isSettingUpEngine) {
         EngineSetupView()
@@ -63,6 +110,7 @@ struct NoteListView: View {
       .task {
         #if DEBUG
           if FixtureRecording.opensFirstNote
+            || ProcessInfo.processInfo.arguments.contains(FixtureTimeline.launchArgument)
             || ProcessInfo.processInfo.arguments.contains("-openPrivacy")
             || ProcessInfo.processInfo.arguments.contains("-openProfile")
           {
@@ -102,6 +150,19 @@ struct NoteListView: View {
       .overlay {
         if notes.isEmpty && engineSetup.isReady {
           ContentUnavailableView("No Notes", systemImage: "applewatch")
+        } else if !notes.isEmpty && results.isEmpty {
+          if search.isEmpty {
+            ContentUnavailableView(
+              "No \(filter.title)", systemImage: "tray",
+              description: Text("Nothing here yet."))
+          } else {
+            ContentUnavailableView.search(text: searchText)
+          }
+        } else if filter == .series && NoteTimeline.series(of: results).isEmpty {
+          ContentUnavailableView(
+            "No Series Yet", systemImage: "rectangle.stack",
+            description: Text("Notes recorded during the same repeating calendar event group here.")
+          )
         }
       }
       .navigationTitle("Notes")
@@ -115,6 +176,9 @@ struct NoteListView: View {
         if arguments.contains(ProtectionReport.launchArgument) { ProtectionReport.run() }
         if arguments.contains("-openPrivacy") { isShowingPrivacy = true }
         if arguments.contains("-openProfile") { isShowingProfile = true }
+        if arguments.contains(FixtureTimeline.launchArgument) {
+          FixtureTimeline.seed(in: modelContext)
+        }
         guard arguments.contains(FixtureRecording.launchArgument) else {
           return
         }
@@ -133,61 +197,39 @@ struct NoteListView: View {
 }
 
 extension NoteListView {
-  fileprivate func row(_ note: Note) -> some View {
-    HStack {
-      NavigationLink(value: note) {
-        VStack(alignment: .leading, spacing: 4) {
-          Text(note.title.isEmpty ? "Untitled Note" : note.title)
-            .font(.headline)
-          if !note.oneLiner.isEmpty {
-            Text(note.oneLiner)
-              .font(.subheadline)
-              .lineLimit(2)
-          }
-          HStack(spacing: 6) {
-            Text(note.status.label)
-            if note.isPartial {
-              Text("· Partial")
-            }
-          }
-          .font(.subheadline)
-          .foregroundStyle(.secondary)
+  @ViewBuilder fileprivate func days(of results: [Note]) -> some View {
+    ForEach(NoteTimeline.days(of: results)) { day in
+      Section(Self.title(of: day.start)) {
+        ForEach(day.notes) { note in
+          NoteRow(note: note, player: player)
         }
-      }
-      if note.status == .failed {
-        Button("Retry", systemImage: "arrow.clockwise") {
-          let noteID = note.id
-          Task { await retryNote(noteID) }
-        }
-        .labelStyle(.iconOnly)
-        .font(.title)
-        .buttonStyle(.borderless)
-      }
-      if note.recording?.hasAudio == true {
-        let isPlaying = player.playingNoteID == note.id
-        Button(
-          isPlaying ? "Stop" : "Play Recording",
-          systemImage: isPlaying ? "stop.circle.fill" : "play.circle.fill"
-        ) {
-          player.toggle(note)
-        }
-        .labelStyle(.iconOnly)
-        .font(.title)
-        .buttonStyle(.borderless)
       }
     }
   }
-}
 
-extension NoteStatus {
-  var label: String {
-    switch self {
-    case .recording: "Recording"
-    case .syncing: "Syncing"
-    case .queued: "Queued"
-    case .processing: "Processing"
-    case .ready: "Ready"
-    case .failed: "Failed"
+  @ViewBuilder fileprivate func seriesGroups(of results: [Note]) -> some View {
+    Section {
+      ForEach(NoteTimeline.series(of: results)) { group in
+        NavigationLink(value: group.series) {
+          VStack(alignment: .leading, spacing: 4) {
+            Text(group.series.title.isEmpty ? "Untitled event" : group.series.title)
+              .font(.headline)
+            if let latest = group.notes.first {
+              Text(
+                "\(group.notes.count) \(group.notes.count == 1 ? "Note" : "Notes") · latest \(latest.createdAt.formatted(.dateTime.month().day()))"
+              )
+              .font(.subheadline)
+              .foregroundStyle(.secondary)
+            }
+          }
+        }
+      }
     }
+  }
+
+  fileprivate static func title(of day: Date, calendar: Calendar = .current) -> String {
+    if calendar.isDateInToday(day) { return "Today" }
+    if calendar.isDateInYesterday(day) { return "Yesterday" }
+    return day.formatted(.dateTime.weekday(.wide).month().day())
   }
 }

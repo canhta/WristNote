@@ -24,6 +24,7 @@
     ///   - summaryArrived: Called with each Note, or Note status, the iPhone
     ///     sends.
     ///   - settingsArrived: Called with the Wearer's Double Tap settings.
+    ///   - promptArrived: Called when the iPhone offers a Recording.
     ///   - evidence: Where the Evidence clips the iPhone sends are kept.
     ///   - evidenceChanged: Called with a Note whose clips arrived or expired.
     public init(
@@ -31,6 +32,7 @@
       acknowledge: @escaping @Sendable (ChunkKey) throws -> Void,
       summaryArrived: @escaping @Sendable (NoteSummary) -> Void,
       settingsArrived: @escaping @Sendable (DoubleTapSettings) -> Void,
+      promptArrived: @escaping @Sendable (RecordPrompt) -> Void,
       evidence: EvidenceClipStore,
       evidenceChanged: @escaping @Sendable (UUID) -> Void
     ) {
@@ -52,7 +54,8 @@
             logger.error("Evidence of note \(noteID, privacy: .public) not deleted: \(error)")
           }
           evidenceChanged(noteID)
-        }
+        },
+        promptArrived: promptArrived
       )
       super.init()
     }
