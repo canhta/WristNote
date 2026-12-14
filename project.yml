@@ -42,7 +42,7 @@ targets:
     dependencies:
       - target: WristNote Watch App
       - package: WristKit
-        products: [NoteKit, TransferKit, EngineKit, DestinationKit]
+        products: [NoteKit, TransferKit, EngineKit, DestinationKit, PipelineKit]
 
   WristNote Watch App:
     type: application

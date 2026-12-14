@@ -1,0 +1,141 @@
+#if DEBUG
+  import AVFoundation
+  import EngineKit
+  import Foundation
+  import NoteKit
+  import PipelineKit
+  import SwiftData
+  import SwiftUI
+  import TransferKit
+
+  /// Debug toolbar action: runs a fixture Recording through the pipeline with a
+  /// fake Engine, so the Note list can be checked without a Watch.
+  struct FixtureRecordingButton: View {
+    @Environment(\.modelContext) private var modelContext
+    @State private var isRunning = false
+    @State private var failed = false
+
+    var body: some View {
+      Button("Run Fixture Recording", systemImage: "waveform.badge.plus") {
+        Task { await run() }
+      }
+      .disabled(isRunning)
+      .alert("The fixture Recording failed", isPresented: $failed) {}
+    }
+
+    private func run() async {
+      isRunning = true
+      do {
+        try await FixtureRecording.run(in: modelContext.container)
+      } catch {
+        failed = true
+      }
+      isRunning = false
+    }
+  }
+
+  enum FixtureRecording {
+    /// Launching with this argument runs one fixture Recording at start, for
+    /// simulator checks without a tap:
+    /// `xcrun simctl launch <device> com.canhta.wristnote -runFixtureRecording`.
+    static let launchArgument = "-runFixtureRecording"
+    static let chunkCount = 3
+    static let chunkMilliseconds = 1_000
+
+    /// Writes tone Chunks for a new Recording and delivers them out of order,
+    /// with a duplicate, as WatchConnectivity might.
+    static func run(in container: ModelContainer) async throws {
+      let fileManager = FileManager.default
+      let support = try fileManager.url(
+        for: .applicationSupportDirectory,
+        in: .userDomainMask,
+        appropriateFor: nil,
+        create: true
+      )
+      let pipeline = NotePipeline(
+        modelContainer: container,
+        inbox: ChunkInbox(
+          directory: support.appending(path: "Chunks", directoryHint: .isDirectory)),
+        audioDirectory: support.appending(path: "Audio", directoryHint: .isDirectory),
+        engine: FixtureEngine(),
+        destinations: []
+      )
+      let chunks = try writeChunks(noteID: UUID())
+      for index in [2, 0, 0, 1] {
+        try await pipeline.receive(chunks[index])
+      }
+    }
+
+    private static func writeChunks(noteID: UUID) throws -> [Chunk] {
+      let folder = FileManager.default.temporaryDirectory
+        .appending(path: "FixtureChunks-\(noteID.uuidString)", directoryHint: .isDirectory)
+      try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+      return try (0..<chunkCount).map { sequence in
+        let file = folder.appending(path: "\(sequence).m4a")
+        try writeTone(to: file)
+        return Chunk(
+          metadata: ChunkMetadata(
+            noteID: noteID,
+            sequence: sequence,
+            startMilliseconds: sequence * chunkMilliseconds,
+            durationMilliseconds: chunkMilliseconds,
+            isFinal: sequence == chunkCount - 1,
+            mode: .auto
+          ),
+          file: file
+        )
+      }
+    }
+
+    private static func writeTone(to url: URL) throws {
+      let settings: [String: Any] = [
+        AVFormatIDKey: kAudioFormatMPEG4AAC,
+        AVSampleRateKey: 16_000,
+        AVNumberOfChannelsKey: 1,
+        AVEncoderBitRateKey: 32_000,
+      ]
+      let file = try AVAudioFile(forWriting: url, settings: settings)
+      let format = file.processingFormat
+      let frames = AVAudioFrameCount(format.sampleRate * Double(chunkMilliseconds) / 1000)
+      guard let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frames),
+        let samples = buffer.floatChannelData?[0]
+      else { throw CocoaError(.fileWriteUnknown) }
+      buffer.frameLength = frames
+      for frame in 0..<Int(frames) {
+        samples[frame] = Float(sin(2 * Double.pi * 440 * Double(frame) / format.sampleRate)) * 0.2
+      }
+      try file.write(from: buffer)
+    }
+  }
+
+  /// A fake Engine returning a fixed memo draft.
+  struct FixtureEngine: Engine {
+    func makeNote(from input: EngineInput) async throws -> EngineResult {
+      let segment = Segment(
+        id: 0,
+        startMilliseconds: 0,
+        durationMilliseconds: input.durationMilliseconds,
+        text: "I'll send Lan the revised deck before Friday's design review."
+      )
+      let commitment = ItemContent(
+        kind: .commitment,
+        text: "Send Lan the revised deck before Friday's design review.",
+        wristText: "Send Lan the revised deck before Friday's design review",
+        owner: .me,
+        due: nil,
+        confidence: 0.9,
+        evidence: Evidence(segmentIDs: [0], timestampMilliseconds: 0)
+      )
+      return EngineResult(
+        draft: NoteDraft(
+          title: "Revised deck for Lan",
+          oneLiner: "Send Lan the revised deck before the design review.",
+          mode: .memo,
+          items: [commitment],
+          segments: [segment]
+        ),
+        usage: Usage(audioSeconds: Double(input.durationMilliseconds) / 1000, tokensByModel: [:])
+      )
+    }
+  }
+#endif
