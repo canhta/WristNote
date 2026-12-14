@@ -165,4 +165,56 @@ import TransferKit
     #expect(reminders.deliveries.isEmpty)
     #expect(try storedNote(noteID)?.deliveries == [])
   }
+
+  /// A Note in each status short of ready, made the way the pipeline makes it.
+  @MainActor func storedNote(in status: NoteStatus, destination: ScriptedDestination) async throws
+    -> UUID
+  {
+    let engine: @Sendable () -> (any Engine)? =
+      switch status {
+      case .failed: { ScriptedEngine(.failure) }
+      case .queued: { nil }
+      default: { ScriptedEngine(draft: Fixture.draft(items: Self.items)) }
+      }
+    let pipeline = NotePipeline(
+      modelContainer: container,
+      inbox: ChunkInbox(directory: directory.appending(path: "chunks")),
+      audioDirectory: directory.appending(path: "audio"),
+      engine: engine,
+      destinations: [destination]
+    )
+    let chunks = try Fixture.chunks(count: 2)
+    let noteID = chunks[0].metadata.noteID
+    try await pipeline.receive(chunks[0])
+    if status != .syncing { try await pipeline.receive(chunks[1]) }
+    if status == .processing {
+      // The app was killed while the Engine ran: the Note stays processing.
+      try #require(try storedNote(noteID)).status = .processing
+      try container.mainContext.save()
+    }
+    #expect(try storedNote(noteID)?.status == status)
+    return noteID
+  }
+
+  @Test(arguments: [NoteStatus.syncing, .queued, .processing, .failed])
+  @MainActor func aRequestedDeliveryOfANoteThatIsNotReadyDeliversNothing(_ status: NoteStatus)
+    async throws
+  {
+    // Takes the whole Note, so an unready Note with no Items is no excuse.
+    let files = ScriptedDestination("files", isEnabled: false)
+    let noteID = try await storedNote(in: status, destination: files)
+
+    let pipeline = NotePipeline(
+      modelContainer: container,
+      inbox: ChunkInbox(directory: directory.appending(path: "chunks")),
+      audioDirectory: directory.appending(path: "audio"),
+      engine: { nil },
+      destinations: [files]
+    )
+    try await pipeline.deliver(noteID: noteID, to: DestinationID("files"))
+
+    #expect(files.deliveries.isEmpty)
+    #expect(try storedNote(noteID)?.deliveries == [])
+    #expect(try storedNote(noteID)?.status == status)
+  }
 }
