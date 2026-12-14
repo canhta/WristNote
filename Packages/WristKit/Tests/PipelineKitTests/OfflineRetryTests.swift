@@ -242,7 +242,8 @@ final class ReportedStatuses: Sendable {
     #expect(note.title == "Send the deck")
     let inputs = await engine.inputs
     #expect(inputs.count == 2)
-    #expect(inputs[0].audio == inputs[1].audio)
+    #expect(inputs[1].noteID == noteID)
+    #expect(inputs[1].durationMilliseconds == inputs[0].durationMilliseconds)
     #expect(reported.statuses == [.processing, .failed, .processing])
   }
 

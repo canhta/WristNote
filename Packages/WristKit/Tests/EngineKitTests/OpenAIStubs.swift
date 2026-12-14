@@ -21,12 +21,27 @@ enum EngineFixture {
     return url
   }
 
+  /// Input whose Recording is one Segment held in `audio`.
   static func input(audio: URL, vocabulary: [String] = ["Lan", "Minh"]) -> EngineInput {
+    input(
+      segments: [
+        SegmentAudio(id: 0, audio: audio, startMilliseconds: 0, durationMilliseconds: 21_000)
+      ],
+      vocabulary: vocabulary
+    )
+  }
+
+  static func input(
+    segments: [SegmentAudio],
+    mode: Mode = .memo,
+    vocabulary: [String] = ["Lan", "Minh"]
+  ) -> EngineInput {
     EngineInput(
       noteID: UUID(),
-      audio: audio,
-      durationMilliseconds: 21_000,
-      mode: .memo,
+      segments: segments,
+      durationMilliseconds: segments.map { $0.startMilliseconds + $0.durationMilliseconds }.max()
+        ?? 0,
+      mode: mode,
       recordedAt: Date(timeIntervalSince1970: 1_797_213_600),  // 2026-12-14 09:00 +07:00, a Monday
       timeZone: TimeZone(identifier: "Asia/Ho_Chi_Minh") ?? .gmt,
       vocabulary: vocabulary

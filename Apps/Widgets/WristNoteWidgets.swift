@@ -1,56 +1,63 @@
+import NoteKit
 import SwiftUI
 import WidgetKit
 
 @main
 struct WristNoteWidgets: WidgetBundle {
   var body: some Widget {
-    LaunchComplication()
+    RecordComplication()
+    StartQuickMemoControl()
+    StartMeetingControl()
+    StartLectureControl()
+    ToggleRecordingControl()
   }
 }
 
-/// A watch-face complication that opens WristNote.
-struct LaunchComplication: Widget {
+/// A watch-face complication that starts a Recording: a tap opens WristNote
+/// through a `StartRequest` link, and the app starts recording.
+struct RecordComplication: Widget {
   var body: some WidgetConfiguration {
-    StaticConfiguration(kind: "LaunchComplication", provider: LaunchProvider()) { _ in
-      LaunchComplicationView()
+    StaticConfiguration(kind: "RecordComplication", provider: RecordProvider()) { _ in
+      RecordComplicationView()
+        .widgetURL(StartRequest(mode: .auto).url)
         .containerBackground(.fill.tertiary, for: .widget)
     }
-    .configurationDisplayName("WristNote")
-    .description("Open WristNote.")
+    .configurationDisplayName("Record")
+    .description("Start a Recording.")
     .supportedFamilies([.accessoryCircular, .accessoryCorner, .accessoryInline])
   }
 }
 
-struct LaunchEntry: TimelineEntry {
+struct RecordEntry: TimelineEntry {
   let date: Date
 }
 
-struct LaunchProvider: TimelineProvider {
-  func placeholder(in context: Context) -> LaunchEntry {
-    LaunchEntry(date: .now)
+struct RecordProvider: TimelineProvider {
+  func placeholder(in context: Context) -> RecordEntry {
+    RecordEntry(date: .now)
   }
 
-  func getSnapshot(in context: Context, completion: @escaping @Sendable (LaunchEntry) -> Void) {
-    completion(LaunchEntry(date: .now))
+  func getSnapshot(in context: Context, completion: @escaping @Sendable (RecordEntry) -> Void) {
+    completion(RecordEntry(date: .now))
   }
 
   func getTimeline(
     in context: Context,
-    completion: @escaping @Sendable (Timeline<LaunchEntry>) -> Void
+    completion: @escaping @Sendable (Timeline<RecordEntry>) -> Void
   ) {
-    completion(Timeline(entries: [LaunchEntry(date: .now)], policy: .never))
+    completion(Timeline(entries: [RecordEntry(date: .now)], policy: .never))
   }
 }
 
-struct LaunchComplicationView: View {
+struct RecordComplicationView: View {
   @Environment(\.widgetFamily) private var family
 
   var body: some View {
     switch family {
     case .accessoryInline:
-      Label("WristNote", systemImage: "waveform")
+      Label("Record", systemImage: "mic.fill")
     default:
-      Image(systemName: "waveform")
+      Image(systemName: "mic.fill")
         .font(.title2)
         .widgetAccentable()
     }
