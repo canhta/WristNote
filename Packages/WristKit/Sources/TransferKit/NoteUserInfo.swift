@@ -54,9 +54,9 @@ public struct DeliveryRequest: Hashable, Sendable {
   private static let destinationField = "destination"
 
   public let noteID: UUID
-  public let destination: String
+  public let destination: DestinationID
 
-  public init(noteID: UUID, destination: String) {
+  public init(noteID: UUID, destination: DestinationID) {
     self.noteID = noteID
     self.destination = destination
   }
@@ -65,16 +65,16 @@ public struct DeliveryRequest: Hashable, Sendable {
   public init?(in userInfo: [String: Any]) {
     guard let request = userInfo[Self.field] as? [String: String],
       let noteID = request[Self.noteField].flatMap(UUID.init(uuidString:)),
-      let destination = request[Self.destinationField]
+      let name = request[Self.destinationField]
     else { return nil }
-    self.init(noteID: noteID, destination: destination)
+    self.init(noteID: noteID, destination: DestinationID(name))
   }
 
   public var userInfo: [String: Any] {
     [
       Self.field: [
         Self.noteField: noteID.uuidString,
-        Self.destinationField: destination,
+        Self.destinationField: destination.rawValue,
       ]
     ]
   }

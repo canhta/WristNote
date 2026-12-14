@@ -239,7 +239,8 @@ import TransferKit
     #expect(delivery.title == "Deck review")
     #expect(delivery.items.map(\.text) == ["Send Lan the deck"])
     let note = try #require(try storedNote(noteID))
-    #expect(note.deliveries == [DeliveryRecord(destination: "recording", succeeded: true)])
+    #expect(
+      note.deliveries == [DeliveryRecord(destination: DestinationID("recording"), succeeded: true)])
   }
 
   @Test @MainActor func unreadableChunkAudioFailsTheNoteAndKeepsTheChunks() async throws {

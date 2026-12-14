@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import DestinationKit
+@testable import NoteKit
 
 @Suite struct DestinationIDTests {
   @Test func aDestinationIDIsStoredAsItsPlainName() throws {

@@ -78,7 +78,7 @@ final class ChunkReception: Sendable {
         Task {
           do {
             try await pipeline.deliver(
-              noteID: request.noteID, to: DestinationID(request.destination))
+              noteID: request.noteID, to: request.destination)
           } catch {
             Self.logger.error(
               "Delivering note \(request.noteID, privacy: .public) failed: \(error)")

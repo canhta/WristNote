@@ -144,10 +144,10 @@ public final class Item {
 
 /// Whether delivery of a Note to one Destination succeeded.
 public struct DeliveryRecord: Codable, Hashable, Sendable {
-  public var destination: String
+  public var destination: DestinationID
   public var succeeded: Bool
 
-  public init(destination: String, succeeded: Bool) {
+  public init(destination: DestinationID, succeeded: Bool) {
     self.destination = destination
     self.succeeded = succeeded
   }

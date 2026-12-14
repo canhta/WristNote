@@ -5,7 +5,7 @@ import Observation
 
 /// A Destination the Wearer can send Notes to from a Rule.
 struct DestinationChoice: Identifiable, Hashable {
-  let id: String
+  let id: DestinationID
   let title: String
 }
 
@@ -20,7 +20,7 @@ final class RulesSettingsModel {
   let destinations: [DestinationChoice]
 
   init(destinations: [any Destination]) {
-    self.destinations = destinations.map { DestinationChoice(id: $0.id.rawValue, title: $0.title) }
+    self.destinations = destinations.map { DestinationChoice(id: $0.id, title: $0.title) }
     rules = Rule.stored()
   }
 
@@ -32,7 +32,7 @@ final class RulesSettingsModel {
     rules.remove(atOffsets: offsets)
   }
 
-  func title(ofDestination id: String) -> String {
-    destinations.first { $0.id == id }?.title ?? id
+  func title(ofDestination id: DestinationID) -> String {
+    destinations.first { $0.id == id }?.title ?? id.rawValue
   }
 }

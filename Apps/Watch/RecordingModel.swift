@@ -187,7 +187,7 @@ final class RecordingModel {
   }
 
   /// Asks the iPhone to deliver a Note to a Destination, such as Reminders.
-  func requestDelivery(noteID: UUID, destination: String) {
+  func requestDelivery(noteID: UUID, destination: DestinationID) {
     link?.requestDelivery(DeliveryRequest(noteID: noteID, destination: destination))
   }
 

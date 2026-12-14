@@ -71,11 +71,11 @@ import TransferKit
 
   @Test func aDeliveryRequestSurvivesTheUserInfoDictionary() {
     let noteID = UUID()
-    let userInfo = DeliveryRequest(noteID: noteID, destination: "reminders").userInfo
+    let userInfo = DeliveryRequest(noteID: noteID, destination: .reminders).userInfo
 
     #expect(PropertyListSerialization.propertyList(userInfo, isValidFor: .binary))
     #expect(
-      DeliveryRequest(in: userInfo) == DeliveryRequest(noteID: noteID, destination: "reminders"))
+      DeliveryRequest(in: userInfo) == DeliveryRequest(noteID: noteID, destination: .reminders))
     #expect(WatchNote.watchNote(in: userInfo) == nil)
     #expect(WatchNote.deletion(in: userInfo) == nil)
     #expect(ChunkKey.receipts(in: userInfo).isEmpty)

@@ -68,8 +68,8 @@ import TransferKit
     let note = try #require(try storedNote(noteID))
     #expect(
       note.deliveries == [
-        DeliveryRecord(destination: "works", succeeded: true),
-        DeliveryRecord(destination: "breaks", succeeded: false),
+        DeliveryRecord(destination: DestinationID("works"), succeeded: true),
+        DeliveryRecord(destination: DestinationID("breaks"), succeeded: false),
       ])
     #expect(note.status == .ready)
   }
@@ -81,7 +81,9 @@ import TransferKit
 
     #expect(off.deliveries.isEmpty)
     #expect(
-      try storedNote(noteID)?.deliveries == [DeliveryRecord(destination: "on", succeeded: true)])
+      try storedNote(noteID)?.deliveries == [
+        DeliveryRecord(destination: DestinationID("on"), succeeded: true)
+      ])
   }
 
   @Test @MainActor func aDestinationWithNoMatchingItemsIsNotCalled() async throws {
@@ -117,7 +119,7 @@ import TransferKit
       ])
     #expect(
       try storedNote(noteID)?.deliveries == [
-        DeliveryRecord(destination: "reminders", succeeded: true)
+        DeliveryRecord(destination: DestinationID("reminders"), succeeded: true)
       ]
     )
   }
@@ -145,8 +147,8 @@ import TransferKit
     #expect(reminders.deliveries.count == 2)
     #expect(
       try storedNote(noteID)?.deliveries == [
-        DeliveryRecord(destination: "watch", succeeded: true),
-        DeliveryRecord(destination: "reminders", succeeded: true),
+        DeliveryRecord(destination: DestinationID("watch"), succeeded: true),
+        DeliveryRecord(destination: DestinationID("reminders"), succeeded: true),
       ])
   }
 

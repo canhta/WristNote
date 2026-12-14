@@ -325,10 +325,10 @@ extension Owner {
 extension DeliveryRecord {
   /// The Destination's name as the Wearer knows it.
   var destinationName: String {
-    switch DestinationID(destination) {
+    switch destination {
     case .reminders: "Reminders"
     case .watch: "Apple Watch"
-    default: destination
+    default: destination.rawValue
     }
   }
 }

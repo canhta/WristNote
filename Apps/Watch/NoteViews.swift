@@ -238,7 +238,7 @@ private struct ActionsPage: View {
         } else {
           Button("Add to Reminders", systemImage: "checklist") {
             recording.requestDelivery(
-              noteID: note.noteID, destination: DestinationID.reminders.rawValue)
+              noteID: note.noteID, destination: .reminders)
             askedForReminders = true
           }
         }

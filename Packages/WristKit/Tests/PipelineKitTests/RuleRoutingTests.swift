@@ -61,7 +61,7 @@ import WristKitTestSupport
 
   @Test @MainActor func aModeRuleSendsMatchingNotesToItsDestination() async throws {
     let notion = ScriptedDestination("notion", isEnabled: false)
-    rules.current = [Rule(when: .mode(.meeting), sendTo: "notion")]
+    rules.current = [Rule(when: .mode(.meeting), sendTo: DestinationID("notion"))]
     let pipeline = pipeline([notion])
 
     let meeting = try await record(through: pipeline, mode: .meeting)
@@ -70,7 +70,7 @@ import WristKitTestSupport
     #expect(notion.deliveries.map(\.noteID) == [meeting])
     #expect(
       try storedNote(meeting)?.deliveries == [
-        DeliveryRecord(destination: "notion", succeeded: true)
+        DeliveryRecord(destination: DestinationID("notion"), succeeded: true)
       ]
     )
   }
@@ -88,7 +88,7 @@ import WristKitTestSupport
     let designSeries = try #require(
       try container.mainContext.fetch(FetchDescriptor<Series>()).first { $0.eventID == "design" })
 
-    rules.current = [Rule(when: .series(designSeries.id), sendTo: "notion")]
+    rules.current = [Rule(when: .series(designSeries.id), sendTo: DestinationID("notion"))]
     let nextDesign = try await record(through: pipeline, mode: .meeting, at: 1)
     let standup = try await record(through: pipeline, mode: .meeting, at: 3_600)
     let loose = try await record(through: pipeline, mode: .meeting, at: 7_200)
@@ -113,7 +113,7 @@ import WristKitTestSupport
     "quarterly planning",  // a phrase
   ]) @MainActor func aWordRuleMatchesWordsAnywhereInTheNote(_ word: String) async throws {
     let notion = ScriptedDestination("notion", isEnabled: false)
-    rules.current = [Rule(when: .word(word), sendTo: "notion")]
+    rules.current = [Rule(when: .word(word), sendTo: DestinationID("notion"))]
 
     let noteID = try await record(through: pipeline([notion], draft: Self.wordDraft))
 
@@ -126,7 +126,7 @@ import WristKitTestSupport
     "   ",  // a blank word matches nothing
   ]) @MainActor func aWordRuleLeavesNotesWithoutTheWordAlone(_ word: String) async throws {
     let notion = ScriptedDestination("notion", isEnabled: false)
-    rules.current = [Rule(when: .word(word), sendTo: "notion")]
+    rules.current = [Rule(when: .word(word), sendTo: DestinationID("notion"))]
 
     let noteID = try await record(through: pipeline([notion], draft: Self.wordDraft))
 
@@ -138,7 +138,7 @@ import WristKitTestSupport
 
   @Test @MainActor func aRuleDeliversEvenWhenTheDestinationIsTurnedOff() async throws {
     let reminders = ScriptedDestination("reminders", isEnabled: false)
-    rules.current = [Rule(when: .mode(.memo), sendTo: "reminders")]
+    rules.current = [Rule(when: .mode(.memo), sendTo: DestinationID("reminders"))]
 
     let noteID = try await record(through: pipeline([reminders]))
 
@@ -149,9 +149,9 @@ import WristKitTestSupport
     let watch = ScriptedDestination("watch")
     let notion = ScriptedDestination("notion", isEnabled: false)
     rules.current = [
-      Rule(when: .mode(.memo), sendTo: "watch"),
-      Rule(when: .word("deck"), sendTo: "notion"),
-      Rule(when: .mode(.memo), sendTo: "notion"),
+      Rule(when: .mode(.memo), sendTo: DestinationID("watch")),
+      Rule(when: .word("deck"), sendTo: DestinationID("notion")),
+      Rule(when: .mode(.memo), sendTo: DestinationID("notion")),
     ]
 
     let noteID = try await record(through: pipeline([watch, notion]))
@@ -160,8 +160,8 @@ import WristKitTestSupport
     #expect(notion.deliveries.count == 1)
     #expect(
       try storedNote(noteID)?.deliveries == [
-        DeliveryRecord(destination: "watch", succeeded: true),
-        DeliveryRecord(destination: "notion", succeeded: true),
+        DeliveryRecord(destination: DestinationID("watch"), succeeded: true),
+        DeliveryRecord(destination: DestinationID("notion"), succeeded: true),
       ])
   }
 
@@ -170,7 +170,7 @@ import WristKitTestSupport
     let draft = Fixture.draft(items: [
       Fixture.item(.commitment, "Book the room."), Fixture.item(.keyPoint, "Launch moves."),
     ])
-    rules.current = [Rule(when: .mode(.memo), sendTo: "reminders")]
+    rules.current = [Rule(when: .mode(.memo), sendTo: DestinationID("reminders"))]
 
     try await record(through: pipeline([reminders], draft: draft))
 
@@ -179,13 +179,13 @@ import WristKitTestSupport
 
   @Test @MainActor func aFailedDeliveryFromARuleIsRecordedAsFailed() async throws {
     let notion = ScriptedDestination("notion", isEnabled: false, status: .failed)
-    rules.current = [Rule(when: .mode(.memo), sendTo: "notion")]
+    rules.current = [Rule(when: .mode(.memo), sendTo: DestinationID("notion"))]
 
     let noteID = try await record(through: pipeline([notion]))
 
     #expect(
       try storedNote(noteID)?.deliveries == [
-        DeliveryRecord(destination: "notion", succeeded: false)
+        DeliveryRecord(destination: DestinationID("notion"), succeeded: false)
       ]
     )
     #expect(try storedNote(noteID)?.status == .ready)
@@ -193,13 +193,15 @@ import WristKitTestSupport
 
   @Test @MainActor func aRuleForADestinationThatIsGoneDeliversNothing() async throws {
     let watch = ScriptedDestination("watch")
-    rules.current = [Rule(when: .mode(.memo), sendTo: "obsidian")]
+    rules.current = [Rule(when: .mode(.memo), sendTo: DestinationID("obsidian"))]
 
     let noteID = try await record(through: pipeline([watch]))
 
     #expect(try storedNote(noteID)?.status == .ready)
     #expect(
-      try storedNote(noteID)?.deliveries == [DeliveryRecord(destination: "watch", succeeded: true)])
+      try storedNote(noteID)?.deliveries == [
+        DeliveryRecord(destination: DestinationID("watch"), succeeded: true)
+      ])
   }
 
   @Test @MainActor func withNoRulesOnlyDestinationsThatAreOnReceiveTheNote() async throws {
@@ -210,6 +212,8 @@ import WristKitTestSupport
 
     #expect(notion.deliveries.isEmpty)
     #expect(
-      try storedNote(noteID)?.deliveries == [DeliveryRecord(destination: "watch", succeeded: true)])
+      try storedNote(noteID)?.deliveries == [
+        DeliveryRecord(destination: DestinationID("watch"), succeeded: true)
+      ])
   }
 }

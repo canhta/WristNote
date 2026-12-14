@@ -282,7 +282,7 @@ public actor NotePipeline: ModelActor {
       }
     }
     for destination in ruleTargets(of: note)
-    where !records.contains(where: { $0.destination == destination.id.rawValue }) {
+    where !records.contains(where: { $0.destination == destination.id }) {
       if let record = await deliver(
         Delivery(note, audioDirectory: audioDirectory), to: destination)
       {
@@ -304,7 +304,7 @@ public actor NotePipeline: ModelActor {
   private func ruleTargets(of note: Note) -> [any Destination] {
     var targets: [any Destination] = []
     for rule in rules() where rule.matches(note) {
-      guard let destination = destinations.first(where: { $0.id.rawValue == rule.destination }),
+      guard let destination = destinations.first(where: { $0.id == rule.destination }),
         !targets.contains(where: { $0.id == destination.id })
       else { continue }
       targets.append(destination)
@@ -418,7 +418,7 @@ public actor NotePipeline: ModelActor {
   public func deliver(noteID: UUID, to destinationID: DestinationID) async throws {
     guard let destination = destinations.first(where: { $0.id == destinationID }),
       let note = try note(noteID), note.status == .ready,
-      !note.deliveries.contains(where: { $0.destination == destinationID.rawValue && $0.succeeded })
+      !note.deliveries.contains(where: { $0.destination == destinationID && $0.succeeded })
     else { return }
     guard
       let record = await deliver(Delivery(note, audioDirectory: audioDirectory), to: destination)
@@ -439,7 +439,7 @@ public actor NotePipeline: ModelActor {
     log.info(
       "Note \(delivery.noteID, privacy: .public) to \(destination.id.rawValue, privacy: .public): \(String(describing: status), privacy: .public)"
     )
-    return DeliveryRecord(destination: destination.id.rawValue, succeeded: status == .delivered)
+    return DeliveryRecord(destination: destination.id, succeeded: status == .delivered)
   }
 
   /// Fixes a word the Engine misheard in one Segment of a Note's transcript,

@@ -79,7 +79,7 @@
       }
       if let request = DeliveryRequest(in: userInfo) {
         logger.info(
-          "Watch asked for note \(request.noteID, privacy: .public) to go to \(request.destination, privacy: .public)"
+          "Watch asked for note \(request.noteID, privacy: .public) to go to \(request.destination.rawValue, privacy: .public)"
         )
         deliveryRequested(request)
       }

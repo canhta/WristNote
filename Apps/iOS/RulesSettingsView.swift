@@ -70,7 +70,7 @@ private struct NewRuleView: View {
   @State private var seriesID: UUID?
   @State private var mode = Mode.meeting
   @State private var word = ""
-  @State private var destination: String?
+  @State private var destination: DestinationID?
 
   private var condition: RuleCondition? {
     switch kind {

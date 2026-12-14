@@ -17,12 +17,11 @@ public enum RuleCondition: Codable, Hashable, Sendable {
 public struct Rule: Codable, Hashable, Sendable, Identifiable {
   public var id: UUID
   public var condition: RuleCondition
-  /// The raw value of the target's `DestinationID`.
-  public var destination: String
+  public var destination: DestinationID
 
   public static let defaultsKey = "rules"
 
-  public init(id: UUID = UUID(), when condition: RuleCondition, sendTo destination: String) {
+  public init(id: UUID = UUID(), when condition: RuleCondition, sendTo destination: DestinationID) {
     self.id = id
     self.condition = condition
     self.destination = destination
