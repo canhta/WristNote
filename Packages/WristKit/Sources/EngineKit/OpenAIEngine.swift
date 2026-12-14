@@ -8,8 +8,6 @@ import NoteKit
 public struct OpenAIEngine: Engine {
   /// The language hints sent with every transcription (ISO 639-1).
   public static let languages = ["en", "vi"]
-  /// The most keywords one transcription request carries.
-  static let keywordLimit = 50
   /// The most Segments transcribed at once.
   static let maxConcurrentTranscriptions = 4
   /// The most characters of the previous Segment's transcript in a prompt.
@@ -97,7 +95,7 @@ public struct OpenAIEngine: Engine {
     context: String,
     vocabulary: [String]
   ) async throws -> [Int: Transcript] {
-    let keywords = Self.keywords(from: vocabulary)
+    let keywords = TranscriptionKeywords.sanitised(vocabulary)
     return try await withThrowingTaskGroup(of: [(Int, Transcript)].self) { group in
       for run in Self.runs(of: segments, count: Self.maxConcurrentTranscriptions) {
         group.addTask {
@@ -184,22 +182,6 @@ public struct OpenAIEngine: Engine {
     }
     guard !tail.isEmpty else { return context }
     return "\(context) The speech continues from: \(tail.joined(separator: " "))"
-  }
-
-  /// The vocabulary as the API accepts keywords: one line each, no angle
-  /// brackets, no duplicates, at most `keywordLimit`.
-  static func keywords(from vocabulary: [String]) -> [String] {
-    var seen = Set<String>()
-    var keywords: [String] = []
-    for term in vocabulary {
-      let cleaned = term.components(separatedBy: .newlines).joined(separator: " ")
-        .filter { $0 != "<" && $0 != ">" }
-        .trimmingCharacters(in: .whitespaces)
-      guard !cleaned.isEmpty, seen.insert(cleaned.lowercased()).inserted else { continue }
-      keywords.append(cleaned)
-      if keywords.count == keywordLimit { break }
-    }
-    return keywords
   }
 
   // MARK: - Extraction

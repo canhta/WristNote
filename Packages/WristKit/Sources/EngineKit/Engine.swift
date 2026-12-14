@@ -22,7 +22,11 @@ public struct EngineInput: Hashable, Sendable {
   public let mode: Mode
   public let recordedAt: Date
   public let timeZone: TimeZone
-  /// Names and terms the Wearer expects to hear, used as transcription hints.
+  /// The Wearer's name and role from their profile; empty when not given.
+  public let wearerName: String
+  public let wearerRole: String
+  /// Names and terms the Wearer expects to hear, used as transcription hints
+  /// (see `TranscriptionKeywords`).
   public let vocabulary: [String]
 
   public init(
@@ -32,6 +36,8 @@ public struct EngineInput: Hashable, Sendable {
     mode: Mode,
     recordedAt: Date,
     timeZone: TimeZone,
+    wearerName: String = "",
+    wearerRole: String = "",
     vocabulary: [String]
   ) {
     self.noteID = noteID
@@ -40,6 +46,8 @@ public struct EngineInput: Hashable, Sendable {
     self.mode = mode
     self.recordedAt = recordedAt
     self.timeZone = timeZone
+    self.wearerName = wearerName
+    self.wearerRole = wearerRole
     self.vocabulary = vocabulary
   }
 }
