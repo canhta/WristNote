@@ -44,7 +44,7 @@ import WristKitTestSupport
     #expect(request.formValues("keywords[]") == ["Lan", "Minh"])
     #expect(request.formValues("prompt").count == 1)
     #expect(request.formValues("response_format") == ["json"])
-    #expect(request.bodyText.contains("name=\"file\"; filename=\"audio.m4a\""))
+    #expect(request.bodyText.contains("name=\"file\"; filename=\"segment-0.m4a\""))
     #expect(request.bodyText.contains("fake-aac-bytes"))
   }
 
@@ -305,7 +305,7 @@ import WristKitTestSupport
     let audio = try EngineFixture.audioFile()
     let base = EngineFixture.input(audio: audio)
     let meeting = EngineInput(
-      noteID: base.noteID, audio: audio, durationMilliseconds: 600_000, mode: .auto,
+      noteID: base.noteID, segments: base.segments, durationMilliseconds: 600_000, mode: .auto,
       recordedAt: base.recordedAt, timeZone: base.timeZone, vocabulary: [])
     await #expect(throws: EngineError.noExtractionModel) {
       try await engine(transport).makeNote(from: meeting)

@@ -20,6 +20,9 @@ struct WristNoteWatchApp: App {
     notes.requestDeletion = { [weak recording] noteID in
       recording?.requestDeletion(noteID: noteID)
     }
+    notes.requestRetry = { [weak recording] noteID in
+      recording?.requestRetry(noteID: noteID)
+    }
     _notes = State(initialValue: notes)
     _recording = State(initialValue: recording)
     _preferences = State(initialValue: preferences)
@@ -55,7 +58,11 @@ struct WristNoteWatchApp: App {
           .defaultScrollAnchor(FixtureNotes.scrollsToRecent ? .bottom : .top)
         #endif
         .navigationDestination(for: NoteSummary.self) { note in
-          NoteDetailView(note: note)
+          if note.status == .ready {
+            NoteDetailView(note: note)
+          } else {
+            NoteStatusView(note: note)
+          }
         }
       }
       .environment(notes)

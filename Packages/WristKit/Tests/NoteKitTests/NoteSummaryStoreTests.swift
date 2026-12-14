@@ -49,6 +49,26 @@ import Testing
     #expect(try store.recent(3).map(\.title) == ["Deck for Lan"])
   }
 
+  @Test func aStatusReplacesAnEarlierStatusButNeverAReadyNote() throws {
+    let store = NoteSummaryStore(file: file)
+    var note = Self.summary("", minutesAgo: 5)
+    note.status = .failed
+    try store.save(note)
+    note.status = .processing
+    try store.save(note)
+    #expect(try store.recent(3).map(\.status) == [.processing])
+
+    note.status = .ready
+    note.title = "Deck for Lan"
+    try store.save(note)
+    note.status = .queued
+    note.title = ""
+    try store.save(note)
+
+    #expect(try store.recent(3).map(\.status) == [.ready])
+    #expect(try store.recent(3).map(\.title) == ["Deck for Lan"])
+  }
+
   @Test func aDeletedNoteIsGoneAndTheNextOneMovesUp() throws {
     let store = NoteSummaryStore(file: file)
     let notes = [("A", 30.0), ("B", 20), ("C", 10), ("D", 1)].map {

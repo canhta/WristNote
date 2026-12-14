@@ -10,19 +10,19 @@ Double Tap needs an Apple Watch Series 9, Ultra 2 or SE 3 or newer. Everything b
 - Notification: the buttons under the "Note ready" notification are ordered by the choice, because watchOS presses the first non-destructive button on Double Tap (Apple: "Adding actions to notifications on watchOS"). Off registers no buttons. Open Note runs in the foreground on the Watch, Add to Reminders in the background on the iPhone.
 - Note pages: Double Tap scrolls a vertical-page TabView by itself; Off sets `scrollInputBehavior(.disabled, for: .handGestureShortcut)`.
 - Haptics (`Apps/Watch/RecordingHaptic.swift`): start `.start`, stop `.stop`, Mark `.success`, interruption `.failure` (Pause `.click`). Resume and Undo use the start haptic.
-- Status on the Watch: recording (timer screen), syncing ("Syncing x/y", "Sent to iPhone"), queued / processing / failed (rows under Recent, kept across relaunches, with the partial flag), ready (the Note itself, "Partial" on its summary page).
+- Status on the Watch: recording (timer screen), syncing ("Syncing x/y", "Sent to iPhone"), queued / processing / failed (Recent rows and `NoteStatusView`, sent by the iPhone as a bare `NoteSummary` with a status, from #25), ready (the Note itself, "Partial" on its summary page when the Recording was cut short).
 
 ## Touch-only walkthrough (simulator, no Double Tap)
 
 Needs the paired simulators from AGENTS.md. Install the Watch app, then launch it. For a run without a GUI, add `-silentMicrophone` (records silence, skips the notification prompt); with the GUI, grant the microphone and notification prompts.
 
-1. Launch with `-seedFixtureNotes -scrollToRecent`. Recent shows three Notes in progress above the ready Notes: "Writing your Note" (processing), "Queued ... Partial: the Recording was cut short." and "Couldn't make this Note ... The audio is safe on your iPhone." (failed, red).
+1. Launch with `-seedFixtureNotes -seedFailedNote -scrollToRecent`. Recent shows the ready Notes and a failed one ("Failed"; tap it for the message and Retry).
 2. Tap the first ready Note ("Deck for Lan"). Swipe up (or turn the Digital Crown) through Commitments, Asks, Follow-ups, Decisions & Key Points, Summary (shows "Partial: the Recording was cut short."), Actions. Tap a line to expand it.
 3. Go back, scroll to the top, tap Record. The timer and red dot show. Tap Mark (the flag): the count shows "1 Mark". Tap Pause: "Paused" with Resume and Stop. Tap Resume.
 4. Tap Stop: "Stopped", Undo and a 3-second countdown. Tap Undo before it ends: the timer comes back. Stop again and wait: the home screen returns and "Syncing" then "Sent to iPhone" show (the simulator cannot run the transfer, so this stays on Syncing).
 5. In iPhone Notes tap the hand icon: Double Tap settings (three pickers) open; change them and close. Nothing on the Watch needs Double Tap for any step above.
 
-What was checked in this change: both apps build; `-seedFixtureNotes` stores the three statuses and the partial flag (`Statuses.json`, `Notes.json` in the Watch app container). The taps above were not run: the Mac's screen was locked, so the simulator could not be driven or screenshotted. A human should walk through steps 1 to 5 and report anything that needs Double Tap.
+What was checked in this change: both apps build; `-seedFixtureNotes` stores Notes with the partial flag (`Notes.json` in the Watch app container). The taps above were not run: the Mac's screen was locked, so the simulator could not be driven or screenshotted. A human should walk through steps 1 to 5 and report anything that needs Double Tap.
 
 ## Device steps for Double Tap (Apple Watch SE 3 paired with the iPhone 14 Pro Max, ready-for-human)
 
@@ -46,6 +46,6 @@ D. Note notification. Record a 10-second memo and put the wrist down. When the "
 
 E. Note pages. Open a Note with several pages. "Next Page": Double Tap moves down one page each time. "Off": Double Tap does not move; touch and Digital Crown still do.
 
-F. Status states. Record a memo with the iPhone out of range (Bluetooth and Wi-Fi off): the Watch shows "Syncing". Bring the iPhone back, with no OpenAI key set up (Reset on the key screen): the Note shows "Queued". Add a key: "Writing your Note", then the Note itself. To force "Couldn't make this Note", save a wrong key and record again. Report each state's wording and whether any state is missing.
+F. Status states. Record a memo with the iPhone out of range (Bluetooth and Wi-Fi off): the Watch shows "Syncing". Bring the iPhone back, with no OpenAI key set up (Reset on the key screen): the Note shows "Waiting to process". Add a key: "Processing", then the Note itself. To force "Couldn't make this Note", save a wrong key and record again. Report each state's wording and whether any state is missing.
 
 Report back on the issue: Watch model and watchOS build, which steps passed, and for each failure what the Watch showed.

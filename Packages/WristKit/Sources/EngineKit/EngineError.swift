@@ -23,7 +23,7 @@ public enum EngineError: Error, Equatable, Sendable {
   case noExtractionModel
 
   /// Whether another attempt may succeed.
-  var isRetryable: Bool {
+  public var isRetryable: Bool {
     switch self {
     case .rateLimited, .serviceUnavailable, .network: true
     default: false

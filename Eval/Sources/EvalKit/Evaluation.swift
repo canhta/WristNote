@@ -2,6 +2,7 @@ import AVFoundation
 import EngineKit
 import Foundation
 import NoteKit
+import PipelineKit
 
 /// Runs an Engine over a folder of fixtures (one folder each, holding
 /// `audio.m4a` and `gold.json`) and scores every draft against its gold Note.
@@ -18,9 +19,16 @@ public struct Evaluation: Sendable {
   }
 
   public func run(_ engine: any Engine) async throws -> EvalReport {
+    let segmentRoot = FileManager.default.temporaryDirectory
+      .appending(path: "eval-segments-\(UUID().uuidString)", directoryHint: .isDirectory)
     var results: [FixtureResult] = []
     for folder in try fixtureFolders() {
-      results.append(try await run(engine, on: folder))
+      let segmentFolder = segmentRoot.appending(
+        path: folder.lastPathComponent, directoryHint: .isDirectory)
+      results.append(try await run(engine, on: folder, segmentFolder: segmentFolder))
+    }
+    if FileManager.default.fileExists(atPath: segmentRoot.path(percentEncoded: false)) {
+      try FileManager.default.removeItem(at: segmentRoot)
     }
     return EvalReport(results: results)
   }
@@ -32,15 +40,21 @@ public struct Evaluation: Sendable {
       .sorted { $0.lastPathComponent < $1.lastPathComponent }
   }
 
-  private func run(_ engine: any Engine, on folder: URL) async throws -> FixtureResult {
+  private func run(
+    _ engine: any Engine,
+    on folder: URL,
+    segmentFolder: URL
+  ) async throws -> FixtureResult {
     let decoder = JSONDecoder()
     decoder.dateDecodingStrategy = .iso8601
     let gold = try decoder.decode(
       GoldNote.self, from: Data(contentsOf: folder.appending(path: "gold.json")))
     let audio = folder.appending(path: "audio.m4a")
+    // The fixture goes to the Engine in Segments, as the pipeline sends it.
+    let segmented = try Segmenter().segment(audio, into: segmentFolder)
     let input = EngineInput(
       noteID: UUID(),
-      audio: audio,
+      segments: segmented.segments,
       durationMilliseconds: try Self.durationMilliseconds(of: audio),
       mode: gold.mode,
       recordedAt: gold.recordedAt,

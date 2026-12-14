@@ -14,13 +14,16 @@ struct RecentNotesView: View {
         ForEach(notes.recent) { note in
           NavigationLink(value: note) {
             VStack(alignment: .leading, spacing: 2) {
-              Text(note.title.isEmpty ? "Untitled Note" : note.title)
+              Text(note.status == .ready ? note.displayTitle : note.status.wristLabel)
                 .font(.headline)
                 .lineLimit(2)
                 .multilineTextAlignment(.leading)
-              Text(note.recordedAt, format: .relative(presentation: .named))
-                .font(.footnote)
-                .foregroundStyle(.secondary)
+              HStack(spacing: 4) {
+                if note.status != .ready { Text("Note ·") }
+                Text(note.recordedAt, format: .relative(presentation: .named))
+              }
+              .font(.footnote)
+              .foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
           }
@@ -32,6 +35,51 @@ struct RecentNotesView: View {
         .font(.footnote)
         .foregroundStyle(.secondary)
     }
+  }
+}
+
+extension NoteSummary {
+  fileprivate var displayTitle: String { title.isEmpty ? "Untitled Note" : title }
+}
+
+extension NoteStatus {
+  /// What the Wearer reads on the wrist for a Note that is not ready yet.
+  fileprivate var wristLabel: String {
+    switch self {
+    case .recording: "Recording"
+    case .syncing: "Syncing"
+    case .queued: "Waiting to process"
+    case .processing: "Processing"
+    case .ready: "Ready"
+    case .failed: "Failed"
+    }
+  }
+}
+
+/// A Note that is not ready: where it is, and Retry when it failed.
+struct NoteStatusView: View {
+  let note: NoteSummary
+  @Environment(WatchNotes.self) private var notes
+  @Environment(\.dismiss) private var dismiss
+
+  var body: some View {
+    VStack(spacing: 8) {
+      Text(note.status.wristLabel)
+        .font(.headline)
+      Text(note.recordedAt, format: .dateTime.weekday().hour().minute())
+        .font(.footnote)
+        .foregroundStyle(.secondary)
+      if note.status == .failed {
+        Text("The Recording is safe on your iPhone.")
+          .font(.footnote)
+          .multilineTextAlignment(.center)
+        Button("Retry", systemImage: "arrow.clockwise") {
+          notes.retry(note)
+          dismiss()
+        }
+      }
+    }
+    .navigationTitle("Note")
   }
 }
 

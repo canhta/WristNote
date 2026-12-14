@@ -64,6 +64,7 @@ struct WristNoteApp: App {
           .environment(engineSetup)
           .environment(privacy)
           .environment(doubleTap)
+          .environment(\.retryNote, RetryNote { noteID in await reception?.retry(noteID: noteID) })
       case .failure:
         ContentUnavailableView(
           "Notes Unavailable",

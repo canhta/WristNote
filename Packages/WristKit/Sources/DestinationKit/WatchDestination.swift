@@ -22,22 +22,30 @@
     }
 
     private func sendSummary(of delivery: Delivery) -> Bool {
+      Self.send(
+        NoteSummary(
+          noteID: delivery.noteID,
+          recordedAt: delivery.recordedAt,
+          title: delivery.title,
+          oneLiner: delivery.oneLiner,
+          mode: delivery.mode,
+          isPartial: delivery.isPartial,
+          items: delivery.items
+        ))
+    }
+
+    /// Queues a Note, or a Note's status, for the Watch with
+    /// `transferUserInfo`; false when there is no Watch app to send to.
+    @discardableResult
+    public static func send(_ summary: NoteSummary) -> Bool {
       let session = WCSession.default
       guard WCSession.isSupported(), session.activationState == .activated, session.isPaired,
         session.isWatchAppInstalled
       else {
-        logger.error("Note \(delivery.noteID, privacy: .public) not sent: no Watch app to send to")
+        Logger(subsystem: "com.canhta.wristnote", category: "WatchDestination").error(
+          "Note \(summary.noteID, privacy: .public) not sent: no Watch app to send to")
         return false
       }
-      let summary = NoteSummary(
-        noteID: delivery.noteID,
-        recordedAt: delivery.recordedAt,
-        title: delivery.title,
-        oneLiner: delivery.oneLiner,
-        mode: delivery.mode,
-        isPartial: delivery.isPartial,
-        items: delivery.items
-      )
       session.transferUserInfo(summary.userInfo)
       return true
     }

@@ -2,7 +2,7 @@ import Foundation
 import NoteKit
 
 /// The Engine that uses OpenAI with the Wearer's own key: `gpt-transcribe` for
-/// the Recording audio, then a text model through the Responses API with
+/// each Segment, then a text model through the Responses API with
 /// JSON-schema structured output for the Note. Request shapes follow
 /// docs/research/openai-audio-models.md and the OpenAI API reference.
 public struct OpenAIEngine: Engine {
@@ -10,6 +10,10 @@ public struct OpenAIEngine: Engine {
   public static let languages = ["en", "vi"]
   /// The most keywords one transcription request carries.
   static let keywordLimit = 50
+  /// The most Segments transcribed at once.
+  static let maxConcurrentTranscriptions = 4
+  /// The most characters of the previous Segment's transcript in a prompt.
+  static let promptTailLimit = 200
   /// Recordings this long or shorter take the memo route when Mode is auto.
   static let memoRouteLimitMilliseconds = 120_000
 
@@ -36,18 +40,20 @@ public struct OpenAIEngine: Engine {
     guard let extractionModel = extractionModel(for: input) else {
       throw EngineError.noExtractionModel
     }
-    let transcript = try await transcribe(input)
-    let segment = Segment(
-      id: 0,
-      startMilliseconds: 0,
-      durationMilliseconds: input.durationMilliseconds,
-      text: transcript.text
-    )
-    let extraction = try await extract(from: [segment], input: input, model: extractionModel)
+    let transcripts = try await transcribe(input.segments, vocabulary: input.vocabulary)
+    let segments = input.segments.map { segment in
+      Segment(
+        id: segment.id,
+        startMilliseconds: segment.startMilliseconds,
+        durationMilliseconds: segment.durationMilliseconds,
+        text: transcripts[segment.id]?.text ?? ""
+      )
+    }
+    let extraction = try await extract(from: segments, input: input, model: extractionModel)
     return EngineResult(
       draft: extraction.draft,
       usage: Usage(
-        audioSeconds: transcript.audioSeconds,
+        audioSeconds: transcripts.values.map(\.audioSeconds).reduce(0, +),
         tokensByModel: [extractionModel.id: extraction.tokens]
       )
     )
@@ -82,19 +88,55 @@ public struct OpenAIEngine: Engine {
     let usage: Usage?
   }
 
-  private func transcribe(_ input: EngineInput) async throws -> Transcript {
-    let audio = try Data(contentsOf: input.audio)
+  /// Transcribes every Segment, at most `maxConcurrentTranscriptions` at
+  /// once. The Segments are split into that many runs of consecutive
+  /// Segments; each run goes in order, so every Segment but the first of its
+  /// run is prompted with the tail of the Segment before it.
+  private func transcribe(
+    _ segments: [SegmentAudio],
+    vocabulary: [String]
+  ) async throws -> [Int: Transcript] {
+    let keywords = Self.keywords(from: vocabulary)
+    return try await withThrowingTaskGroup(of: [(Int, Transcript)].self) { group in
+      for run in Self.runs(of: segments, count: Self.maxConcurrentTranscriptions) {
+        group.addTask {
+          var transcripts: [(Int, Transcript)] = []
+          var previous: String?
+          for segment in run {
+            let transcript = try await transcribe(
+              segment, prompt: Self.prompt(after: previous), keywords: keywords)
+            transcripts.append((segment.id, transcript))
+            previous = transcript.text
+          }
+          return transcripts
+        }
+      }
+      var transcripts: [Int: Transcript] = [:]
+      for try await run in group {
+        for (id, transcript) in run { transcripts[id] = transcript }
+      }
+      return transcripts
+    }
+  }
+
+  private func transcribe(
+    _ segment: SegmentAudio,
+    prompt: String,
+    keywords: [String]
+  ) async throws -> Transcript {
+    let audio = try Data(contentsOf: segment.audio)
     var form = MultipartForm()
     form.addField("model", configuration.transcription.id)
     for language in Self.languages {
       form.addField("languages[]", language)
     }
-    for keyword in Self.keywords(from: input.vocabulary) {
+    for keyword in keywords {
       form.addField("keywords[]", keyword)
     }
-    form.addField("prompt", Self.transcriptionPrompt)
+    form.addField("prompt", prompt)
     form.addField("response_format", "json")
-    form.addFile("file", fileName: "audio.m4a", contentType: "audio/mp4", data: audio)
+    form.addFile(
+      "file", fileName: "segment-\(segment.id).m4a", contentType: "audio/mp4", data: audio)
 
     var request = try makeRequest(path: "audio/transcriptions")
     request.setValue(form.contentType, forHTTPHeaderField: "Content-Type")
@@ -109,8 +151,37 @@ public struct OpenAIEngine: Engine {
       ? reply.usage?.seconds : nil
     return Transcript(
       text: reply.text,
-      audioSeconds: seconds ?? Double(input.durationMilliseconds) / 1000
+      audioSeconds: seconds ?? Double(segment.durationMilliseconds) / 1000
     )
+  }
+
+  /// `items` split into at most `count` runs of consecutive items, as even
+  /// in length as possible.
+  static func runs<Element>(of items: [Element], count: Int) -> [ArraySlice<Element>] {
+    let runCount = min(count, items.count)
+    guard runCount > 0 else { return [] }
+    var runs: [ArraySlice<Element>] = []
+    var start = 0
+    for index in 0..<runCount {
+      let length = items.count / runCount + (index < items.count % runCount ? 1 : 0)
+      runs.append(items[start..<(start + length)])
+      start += length
+    }
+    return runs
+  }
+
+  /// The transcription prompt for a Segment that follows one transcribed as
+  /// `previous`: the context, then the last words of `previous` on one line.
+  static func prompt(after previous: String?) -> String {
+    var tail: [Substring] = []
+    var length = 0
+    for word in (previous ?? "").split(whereSeparator: \.isWhitespace).reversed() {
+      length += word.count + (tail.isEmpty ? 0 : 1)
+      if length > promptTailLimit { break }
+      tail.insert(word, at: 0)
+    }
+    guard !tail.isEmpty else { return transcriptionPrompt }
+    return "\(transcriptionPrompt) The speech continues from: \(tail.joined(separator: " "))"
   }
 
   /// Context for the transcription model. Keeps to plain text on one line.
