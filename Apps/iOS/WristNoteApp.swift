@@ -16,6 +16,7 @@ struct WristNoteApp: App {
   @State private var remindersSetup: RemindersSetupModel
   @State private var calendarSetup: CalendarSetupModel
   @State private var privacy: PrivacySettings
+  @State private var profile = ProfileSettings()
   @State private var doubleTap: DoubleTapSettingsModel
   @Environment(\.scenePhase) private var scenePhase
 
@@ -78,8 +79,15 @@ struct WristNoteApp: App {
           .environment(remindersSetup)
           .environment(calendarSetup)
           .environment(privacy)
+          .environment(profile)
           .environment(doubleTap)
           .environment(\.retryNote, RetryNote { noteID in await reception?.retry(noteID: noteID) })
+          .environment(
+            \.correctWord,
+            CorrectWord { noteID, segmentID, heard, meant in
+              await reception?.correctWord(
+                noteID: noteID, segmentID: segmentID, heard: heard, meant: meant)
+            })
       case .failure:
         ContentUnavailableView(
           "Notes Unavailable",

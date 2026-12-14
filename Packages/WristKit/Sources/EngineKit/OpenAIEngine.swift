@@ -95,7 +95,7 @@ public struct OpenAIEngine: Engine {
     context: String,
     vocabulary: [String]
   ) async throws -> [Int: Transcript] {
-    let keywords = Self.keywords(from: vocabulary)
+    let keywords = TranscriptionKeywords.sanitised(vocabulary)
     return try await withThrowingTaskGroup(of: [(Int, Transcript)].self) { group in
       for run in Self.runs(of: segments, count: Self.maxConcurrentTranscriptions) {
         group.addTask {
@@ -182,11 +182,6 @@ public struct OpenAIEngine: Engine {
     }
     guard !tail.isEmpty else { return context }
     return "\(context) The speech continues from: \(tail.joined(separator: " "))"
-  }
-
-  /// The vocabulary as the API accepts keywords.
-  static func keywords(from vocabulary: [String]) -> [String] {
-    Keywords.sanitised(vocabulary)
   }
 
   // MARK: - Extraction

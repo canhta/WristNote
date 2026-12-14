@@ -207,6 +207,8 @@ private struct TranscriptRow: View {
   let note: Note
   let player: RecordingPlayer
   let canReplay: Bool
+  @Environment(\.correctWord) private var correctWord
+  @State private var isCorrecting = false
 
   var body: some View {
     let playback = RecordingPlayer.Playback.segment(note.id, segment: segment.id)
@@ -230,6 +232,25 @@ private struct TranscriptRow: View {
       .accessibilityLabel(isPlaying ? "Stop" : "Play from here")
       Text(segment.text.isEmpty ? "No words heard." : segment.text)
         .textSelection(.enabled)
+    }
+    .swipeActions {
+      if !segment.text.isEmpty {
+        Button("Correct a Word", systemImage: "pencil") { isCorrecting = true }
+      }
+    }
+    .contextMenu {
+      if !segment.text.isEmpty {
+        Button("Correct a Word", systemImage: "pencil") { isCorrecting = true }
+      }
+    }
+    .sheet(isPresented: $isCorrecting) {
+      CorrectWordView(segment: segment) { heard, meant in
+        let noteID = note.id
+        let segmentID = segment.id
+        Task {
+          await correctWord(noteID: noteID, segmentID: segmentID, heard: heard, meant: meant)
+        }
+      }
     }
   }
 }

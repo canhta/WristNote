@@ -26,6 +26,7 @@ public actor NotePipeline: ModelActor {
   private let destinations: [any Destination]
   private let backoff: BackoffSchedule
   private let retention: @Sendable () -> AudioRetention
+  private let profile: @Sendable () -> Profile
   private let progress: @Sendable (NoteSummary) -> Void
   private let now: @Sendable () -> Date
   private let timeZone: @Sendable () -> TimeZone
@@ -42,6 +43,7 @@ public actor NotePipeline: ModelActor {
     destinations: [any Destination],
     backoff: BackoffSchedule = .standard,
     retention: @escaping @Sendable () -> AudioRetention = { .default },
+    profile: @escaping @Sendable () -> Profile = { Profile() },
     now: @escaping @Sendable () -> Date = { .now },
     timeZone: @escaping @Sendable () -> TimeZone = { .current },
     calendar: @escaping @Sendable () -> (any CalendarSource)? = { nil },
@@ -56,6 +58,7 @@ public actor NotePipeline: ModelActor {
     self.destinations = destinations
     self.backoff = backoff
     self.retention = retention
+    self.profile = profile
     self.now = now
     self.timeZone = timeZone
     self.calendar = calendar
@@ -221,6 +224,7 @@ public actor NotePipeline: ModelActor {
       log.info(
         "Note \(noteID, privacy: .public): \(segmented.segments.count) segments, \(segmented.segments.map(\.durationMilliseconds).reduce(0, +)) ms of \(recording.durationMilliseconds) ms to the engine"
       )
+      let wearer = profile()
       input = EngineInput(
         noteID: noteID,
         segments: segmented.segments,
@@ -228,8 +232,13 @@ public actor NotePipeline: ModelActor {
         mode: recording.mode,
         recordedAt: note.createdAt,
         timeZone: timeZone(),
-        // The Wearer's vocabulary arrives with the profile settings.
-        vocabulary: Keywords.sanitised(event?.attendees ?? [])
+        wearerName: wearer.name,
+        wearerRole: wearer.role,
+        vocabulary: TranscriptionKeywords.make(
+          wearerName: wearer.name,
+          attendees: event?.context.attendees ?? [],
+          vocabulary: wearer.vocabulary,
+          learnedTerms: try learnedTerms())
       )
       result = try await engine.makeNote(from: input)
     } catch {
@@ -400,6 +409,41 @@ public actor NotePipeline: ModelActor {
     return DeliveryRecord(destination: destination.id.rawValue, succeeded: status == .delivered)
   }
 
+  /// Fixes a word the Engine misheard in one Segment of a Note's transcript,
+  /// and remembers the right word so later Recordings listen for it. Replaces
+  /// whole words only. A Segment that does not contain `heard` is left alone
+  /// and nothing is learned.
+  public func correct(noteID: UUID, segmentID: Int, heard: String, meant: String) throws {
+    let heard = heard.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard let note = try note(noteID), !heard.isEmpty,
+      let meant = TranscriptionKeywords.sanitised(meant),
+      let index = note.segments.firstIndex(where: { $0.id == segmentID }),
+      let corrected = note.segments[index].text.replacingWholeWord(heard, with: meant)
+    else { return }
+    note.segments[index].text = corrected
+    try learn(meant)
+    try modelContext.save()
+    log.info("Corrected a word in note \(noteID, privacy: .public)")
+  }
+
+  /// Adds `term`, or makes an already learned one (in any case) the newest.
+  private func learn(_ term: String) throws {
+    let known = try modelContext.fetch(FetchDescriptor<LearnedTerm>())
+      .first { $0.text.caseInsensitiveCompare(term) == .orderedSame }
+    if let known {
+      known.learnedAt = now()
+    } else {
+      modelContext.insert(LearnedTerm(text: term, learnedAt: now()))
+    }
+  }
+
+  /// The terms the Wearer has corrected, newest first.
+  private func learnedTerms() throws -> [String] {
+    try modelContext.fetch(
+      FetchDescriptor<LearnedTerm>(sortBy: [SortDescriptor(\.learnedAt, order: .reverse)])
+    ).map(\.text)
+  }
+
   /// Deletes a Note the Wearer discarded, with its Recording audio and its
   /// received Chunks, so a relaunch does not bring it back.
   public func delete(noteID: UUID) throws {
@@ -456,5 +500,20 @@ public actor NotePipeline: ModelActor {
     modelContext.insert(note)
     try modelContext.save()
     return note
+  }
+}
+
+extension String {
+  /// This text with every whole-word occurrence of `word` replaced, or nil
+  /// when there is none. A word is whole when no letter or digit touches it.
+  fileprivate func replacingWholeWord(_ word: String, with replacement: String) -> String? {
+    let pattern =
+      "(?<![\\p{L}\\p{N}])\(NSRegularExpression.escapedPattern(for: word))(?![\\p{L}\\p{N}])"
+    guard let expression = try? NSRegularExpression(pattern: pattern) else { return nil }
+    let range = NSRange(startIndex..., in: self)
+    guard expression.firstMatch(in: self, range: range) != nil else { return nil }
+    return expression.stringByReplacingMatches(
+      in: self, range: range,
+      withTemplate: NSRegularExpression.escapedTemplate(for: replacement))
   }
 }

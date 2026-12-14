@@ -5,6 +5,7 @@ import SwiftData
 import Synchronization
 import Testing
 import TransferKit
+import WristKitTestSupport
 
 @testable import PipelineKit
 
@@ -200,6 +201,34 @@ extension CalendarEvent {
 
     #expect(recorded.note.calendarEvent?.attendees == crowd)
     #expect(recorded.input.vocabulary == Array(crowd.prefix(50)))
+  }
+
+  @Test @MainActor func attendeesReachTheTranscriptionRequestOfTheOpenAIEngine() async throws {
+    let transport = StubTransport([
+      OpenAIReply.transcription("Linh will send the deck."),
+      OpenAIReply.extraction(OpenAIReply.memoNote),
+    ])
+    let setup = OpenAISetup(keyStore: InMemoryKeyStore(), transport: transport)
+    try setup.accept(OpenAIDisclosure.current, key: "sk-test-not-a-real-key")
+    let event = CalendarEvent.make(
+      from: startedAt.addingTimeInterval(-60), attendees: ["Linh Tran", "Sam <Ortiz>"])
+    let pipeline = NotePipeline(
+      modelContainer: container,
+      inbox: ChunkInbox(directory: directory.appending(path: "chunks")),
+      audioDirectory: directory.appending(path: "audio"),
+      engine: { try setup.engine() },
+      destinations: [],
+      calendar: { FakeCalendar([event]) }
+    )
+    let chunks = try Fixture.chunks(count: 2, mode: .memo, startedAt: startedAt)
+
+    for chunk in chunks { try await pipeline.receive(chunk) }
+
+    let request = try #require(await transport.requests.first)
+    let body = String(decoding: request.httpBody ?? Data(), as: UTF8.self)
+    let keywords = body.components(separatedBy: "name=\"keywords[]\"\r\n\r\n").dropFirst()
+      .map { $0.components(separatedBy: "\r\n--").first ?? "" }
+    #expect(keywords == ["Linh Tran", "Sam Ortiz"])
   }
 
   // MARK: - Series
