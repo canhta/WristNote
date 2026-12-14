@@ -7,11 +7,17 @@ public protocol Engine: Sendable {
   func makeNote(from input: EngineInput) async throws -> EngineResult
 }
 
-/// What an Engine is given: the Recording's audio and its context.
+/// What an Engine is given: the Recording's Segments and its context.
+///
+/// The Segments sit back to back on the Engine's timeline: the Recording with
+/// its long silences removed. Every time an Engine returns (Segment starts,
+/// Evidence timestamps) is on that timeline; the pipeline maps it back to the
+/// original audio.
 public struct EngineInput: Hashable, Sendable {
   public let noteID: UUID
-  /// The reassembled Recording audio.
-  public let audio: URL
+  /// The Recording's speech, in order.
+  public let segments: [SegmentAudio]
+  /// The length of the original Recording.
   public let durationMilliseconds: Int
   public let mode: Mode
   public let recordedAt: Date
@@ -21,7 +27,7 @@ public struct EngineInput: Hashable, Sendable {
 
   public init(
     noteID: UUID,
-    audio: URL,
+    segments: [SegmentAudio],
     durationMilliseconds: Int,
     mode: Mode,
     recordedAt: Date,
@@ -29,12 +35,29 @@ public struct EngineInput: Hashable, Sendable {
     vocabulary: [String]
   ) {
     self.noteID = noteID
-    self.audio = audio
+    self.segments = segments
     self.durationMilliseconds = durationMilliseconds
     self.mode = mode
     self.recordedAt = recordedAt
     self.timeZone = timeZone
     self.vocabulary = vocabulary
+  }
+}
+
+/// One Segment's audio as an Engine receives it.
+public struct SegmentAudio: Hashable, Sendable, Identifiable {
+  public let id: Int
+  /// An AAC file holding just this Segment.
+  public let audio: URL
+  /// Where the Segment starts on the Engine's timeline.
+  public let startMilliseconds: Int
+  public let durationMilliseconds: Int
+
+  public init(id: Int, audio: URL, startMilliseconds: Int, durationMilliseconds: Int) {
+    self.id = id
+    self.audio = audio
+    self.startMilliseconds = startMilliseconds
+    self.durationMilliseconds = durationMilliseconds
   }
 }
 
@@ -57,6 +80,7 @@ public struct NoteDraft: Hashable, Sendable {
   public let mode: Mode
   public let items: [ItemContent]
   /// Per-Segment transcript text; Items may cite only these Segments.
+  /// Times are on the Engine's timeline (see `EngineInput`).
   public let segments: [Segment]
 
   public init(

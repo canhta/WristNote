@@ -13,6 +13,7 @@ let package = Package(
       dependencies: [
         .product(name: "EngineKit", package: "WristKit"),
         .product(name: "NoteKit", package: "WristKit"),
+        .product(name: "PipelineKit", package: "WristKit"),
       ]
     ),
     .executableTarget(
