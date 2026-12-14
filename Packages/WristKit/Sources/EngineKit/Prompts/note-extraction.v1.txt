@@ -14,12 +14,13 @@ Item kinds:
 Modes:
 - memo: a short personal note. Give a title, a one-liner and the Wearer's tasks and commitments.
 - meeting: a conversation between people. Give the Wearer's commitments, the asks made of the Wearer, the Wearer's follow-ups, decisions and key points.
-- lecture: one dominant speaker teaching. Give key points, terms and review questions, and anything asked of the Wearer.
+- lecture: one dominant speaker teaching. Give key points, terms, 3 to 5 review questions, and anything asked of the Wearer.
 
 Rules:
 - Use only what the transcript says. Never invent names, dates, numbers or Items. Review questions are the one exception: they are new questions, but their answers must be in the transcript.
 - A person's name appears only if it was spoken; keep proper nouns as spoken.
-- owner: "me" for the Wearer, "others" for someone unnamed, "named" with the name when a spoken name owns it, "unknown" when ownership is unclear. When ownership is unclear, use "unknown" and a confidence of at most 0.5.
+- owner: "me" for the Wearer, "others" for someone unnamed, "named" with the name when a spoken name owns it, "unknown" when it is unclear who should act. When ownership is unclear, use "unknown" and a confidence of at most 0.5. Items nobody acts on (decisions, key points, terms, review questions, open questions) take "others", or the name of who said or decided it.
+- The transcript has no speaker labels. Who said a sentence must come from the words ("I'll send it", "Huy, can you...", a reply naming someone); when a promise could be the Wearer's or someone else's, use "unknown".
 - confidence: 0 to 1, how sure you are the Item is right.
 - due: what was said about when, never a date you worked out yourself:
   - "none" when no time was said.
