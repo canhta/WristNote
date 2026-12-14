@@ -190,6 +190,7 @@ private struct ActionsPage: View {
       Text("Actions")
         .font(.headline)
         .foregroundStyle(.tint)
+      AskButton(noteID: note.noteID)
       Button("Delete Note", systemImage: "trash", role: .destructive) {
         isConfirming = true
       }

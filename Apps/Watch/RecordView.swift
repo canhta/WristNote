@@ -191,5 +191,5 @@ extension Mode {
 
 #Preview {
   RecordView()
-    .environment(RecordingModel { _ in })
+    .environment(RecordingModel(summaryArrived: { _ in }, questions: QuestionModel()))
 }

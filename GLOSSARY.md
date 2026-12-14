@@ -54,6 +54,14 @@ _Avoid_: Waiting-for, dependency
 The **Segments** and moment in the audio that an **Item** is drawn from.
 _Avoid_: Source, citation, proof
 
+**Question**:
+What the **Wearer** dictates on the Watch about one **Note**. The **Engine** answers it from that **Note**'s transcript alone. Asking is the verb; an **Ask** is an **Item**, never a **Question**.
+_Avoid_: Query, prompt
+
+**Answer**:
+The reply to a **Question**: at most 60 words, with the **Evidence** it comes from, or a statement that the transcript does not hold it.
+_Avoid_: Response, result
+
 ## Organisation
 
 **Series**:

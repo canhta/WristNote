@@ -27,6 +27,11 @@ final class ChunkReception: Sendable {
       progress: { WatchDestination.send($0) }
     )
     self.pipeline = pipeline
+    let answerer = QuestionAnswerer(
+      modelContainer: modelContainer,
+      audioDirectory: try PhoneStorage.audio(),
+      engine: { try setup.engine() }
+    )
     link = PhoneChunkLink(
       inbox: inbox,
       received: { chunk in
@@ -55,6 +60,12 @@ final class ChunkReception: Sendable {
           } catch {
             Self.logger.error("Retrying note \(noteID, privacy: .public) failed: \(error)")
           }
+        }
+      },
+      questionAsked: { question in
+        Task {
+          let result = await answerer.answer(question)
+          await WatchAnswers().send(result.reply, clips: result.clipFiles)
         }
       }
     )

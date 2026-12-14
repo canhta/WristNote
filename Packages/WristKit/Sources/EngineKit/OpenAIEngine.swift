@@ -242,17 +242,62 @@ public struct OpenAIEngine: Engine {
     input: EngineInput,
     model: ModelConfiguration.TextModel
   ) async throws -> Extraction {
+    let reply: StructuredReply<NoteSchema.Note> = try await respond(
+      model: model,
+      instructions: NoteSchema.instructions,
+      input: NoteSchema.userMessage(segments: segments, input: input),
+      schemaName: "note",
+      schema: NoteSchema.jsonSchema
+    )
+    return Extraction(
+      draft: reply.value.draft(segments: segments, timeZone: input.timeZone),
+      tokens: reply.tokens
+    )
+  }
+
+  // MARK: - Answers
+
+  public func answer(_ input: QuestionInput) async throws -> AnswerResult {
+    let model = configuration.answer
+    let reply: StructuredReply<AnswerSchema.Answer> = try await respond(
+      model: model,
+      instructions: AnswerSchema.instructions,
+      input: AnswerSchema.userMessage(input),
+      schemaName: "answer",
+      schema: AnswerSchema.jsonSchema
+    )
+    return AnswerResult(
+      draft: reply.value.draft,
+      usage: Usage(audioSeconds: 0, tokensByModel: [model.id: reply.tokens])
+    )
+  }
+
+  // MARK: - Responses API
+
+  private struct StructuredReply<Value> {
+    let value: Value
+    let tokens: TokenUsage
+  }
+
+  /// One Responses API call under a strict JSON schema, decoded as `Value`.
+  private func respond<Value: Decodable>(
+    model: ModelConfiguration.TextModel,
+    instructions: String,
+    input: String,
+    schemaName: String,
+    schema: [String: Any]
+  ) async throws -> StructuredReply<Value> {
     let body: [String: Any] = [
       "model": model.id,
-      "instructions": NoteSchema.instructions,
-      "input": NoteSchema.userMessage(segments: segments, input: input),
+      "instructions": instructions,
+      "input": input,
       "store": false,
       "text": [
         "format": [
           "type": "json_schema",
-          "name": "note",
+          "name": schemaName,
           "strict": true,
-          "schema": NoteSchema.jsonSchema,
+          "schema": schema,
         ]
       ],
     ]
@@ -274,13 +319,13 @@ public struct OpenAIEngine: Engine {
       throw EngineError.refused
     }
     guard let text = contents.first(where: { $0.type == "output_text" })?.text,
-      let note = try? JSONDecoder().decode(NoteSchema.Note.self, from: Data(text.utf8)),
+      let value = try? JSONDecoder().decode(Value.self, from: Data(text.utf8)),
       let usage = reply.usage
     else {
       throw EngineError.malformedResponse
     }
-    return Extraction(
-      draft: note.draft(segments: segments, timeZone: input.timeZone),
+    return StructuredReply(
+      value: value,
       tokens: TokenUsage(
         input: usage.inputTokens,
         cachedInput: usage.inputTokensDetails?.cachedTokens ?? 0,

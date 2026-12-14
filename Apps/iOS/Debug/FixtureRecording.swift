@@ -107,6 +107,15 @@
 
   /// A fake Engine returning a fixed memo draft.
   struct FixtureEngine: Engine {
+    func answer(_ input: QuestionInput) async throws -> AnswerResult {
+      AnswerResult(
+        draft: AnswerDraft(
+          text: input.segments.first?.text ?? "", isInTranscript: true,
+          segmentIDs: input.segments.prefix(1).map(\.id)),
+        usage: .none
+      )
+    }
+
     func makeNote(from input: EngineInput) async throws -> EngineResult {
       let segment = Segment(
         id: 0,

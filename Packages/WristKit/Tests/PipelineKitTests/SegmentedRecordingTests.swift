@@ -41,6 +41,10 @@ actor EchoEngine: Engine {
       usage: Usage(audioSeconds: 0, tokensByModel: [:])
     )
   }
+
+  func answer(_ input: QuestionInput) async throws -> AnswerResult {
+    throw EngineError.refused
+  }
 }
 
 @Suite struct SegmentedRecordingTests {

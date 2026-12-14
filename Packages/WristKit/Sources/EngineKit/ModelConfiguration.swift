@@ -27,15 +27,18 @@ public struct ModelConfiguration: Hashable, Sendable {
   public let memoExtraction: TextModel?
   /// OpenAI Engine extraction for meetings and lectures; `nil` until the Eval picks one.
   public let longExtraction: TextModel?
+  /// OpenAI Engine answers to the Wearer's questions about a Note. Provisional, like
+  /// `memoExtraction`: short input, short output, so the cheapest model.
+  public let answer: TextModel
 
   public var allModelIDs: [String] {
-    [transcription.id] + [memoExtraction, longExtraction].compactMap { $0?.id }
+    [transcription.id] + [memoExtraction, longExtraction, answer].compactMap { $0?.id }
   }
 
   /// What `usage` cost in dollars at these prices, or `nil` when it names a
   /// text model this configuration does not price.
   public func cost(of usage: Usage) -> Decimal? {
-    let textModels = [memoExtraction, longExtraction].compactMap { $0 }
+    let textModels = [memoExtraction, longExtraction, answer].compactMap { $0 }
     var dollars =
       Decimal(usage.audioSeconds) / 60 * transcription.dollarsPerAudioMinute
     for (id, tokens) in usage.tokensByModel {
@@ -61,6 +64,12 @@ public struct ModelConfiguration: Hashable, Sendable {
       dollarsPerMillionCachedInputTokens: Decimal(sign: .plus, exponent: -3, significand: 75),
       dollarsPerMillionOutputTokens: Decimal(sign: .plus, exponent: -1, significand: 45)
     ),
-    longExtraction: nil
+    longExtraction: nil,
+    answer: TextModel(
+      id: "gpt-5.4-mini",
+      dollarsPerMillionInputTokens: Decimal(sign: .plus, exponent: -2, significand: 75),
+      dollarsPerMillionCachedInputTokens: Decimal(sign: .plus, exponent: -3, significand: 75),
+      dollarsPerMillionOutputTokens: Decimal(sign: .plus, exponent: -1, significand: 45)
+    )
   )
 }

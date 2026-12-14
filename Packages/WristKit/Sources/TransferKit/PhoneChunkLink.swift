@@ -7,13 +7,14 @@
   /// Receives the Watch's Chunks over WCSession file transfer. Each file is
   /// stored in the inbox before the delegate call returns (the system deletes
   /// it afterwards), receipted to the Watch by `transferUserInfo`, then handed
-  /// on. Takes the Watch's requests to delete or retry a Note from the same
-  /// user-info queue.
+  /// on. Takes the Watch's requests to delete or retry a Note, and its
+  /// questions about a Note, from the same user-info queue.
   public final class PhoneChunkLink: NSObject, WCSessionDelegate, Sendable {
     private let receiver: ChunkReceiver
     private let received: @Sendable (Chunk) -> Void
     private let deletionRequested: @Sendable (UUID) -> Void
     private let retryRequested: @Sendable (UUID) -> Void
+    private let questionAsked: @Sendable (Question) -> Void
     private let logger = Logger(subsystem: "com.canhta.wristnote", category: "PhoneChunkLink")
 
     /// - Parameter received: Called with each newly stored Chunk; duplicates
@@ -22,16 +23,20 @@
     ///   on the Watch.
     /// - Parameter retryRequested: Called with each failed Note the Wearer
     ///   asked to retry on the Watch.
+    /// - Parameter questionAsked: Called with each question the Wearer asked
+    ///   about a Note on the Watch.
     public init(
       inbox: ChunkInbox,
       received: @escaping @Sendable (Chunk) -> Void,
       deletionRequested: @escaping @Sendable (UUID) -> Void,
-      retryRequested: @escaping @Sendable (UUID) -> Void
+      retryRequested: @escaping @Sendable (UUID) -> Void,
+      questionAsked: @escaping @Sendable (Question) -> Void
     ) {
       receiver = ChunkReceiver(inbox: inbox, receipts: SessionReceiptChannel())
       self.received = received
       self.deletionRequested = deletionRequested
       self.retryRequested = retryRequested
+      self.questionAsked = questionAsked
       super.init()
     }
 
@@ -62,6 +67,22 @@
         logger.info("Watch asked to retry note \(noteID, privacy: .public)")
         retryRequested(noteID)
       }
+      if let question = Question.question(in: userInfo) {
+        logger.info(
+          "Watch asked question \(question.questionID, privacy: .public) about note \(question.noteID, privacy: .public)"
+        )
+        questionAsked(question)
+      }
+    }
+
+    /// An Evidence clip the Watch has received is no longer needed here.
+    public func session(
+      _ session: WCSession, didFinish fileTransfer: WCSessionFileTransfer, error: (any Error)?
+    ) {
+      guard EvidenceClipMetadata(transferMetadata: fileTransfer.file.metadata) != nil else {
+        return
+      }
+      try? FileManager.default.removeItem(at: fileTransfer.file.fileURL)
     }
 
     public func session(

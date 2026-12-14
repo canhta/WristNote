@@ -28,6 +28,10 @@ actor ScriptedEngine: Engine {
         tokensByModel: ["gpt-5.4-mini": TokenUsage(input: 1_000_000, cachedInput: 0, output: 0)])
     )
   }
+
+  func answer(_ input: QuestionInput) async throws -> AnswerResult {
+    throw EngineError.refused
+  }
 }
 
 enum EvalFixture {

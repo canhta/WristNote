@@ -55,9 +55,12 @@ final class RecordingModel {
   private var commandWatch: Task<Void, Never>?
   private var preparation: Task<Void, Never>?
 
-  /// - Parameter summaryArrived: Called with each ready Note the iPhone
-  ///   sends over the same session.
-  init(summaryArrived: @escaping @Sendable (NoteSummary) -> Void) {
+  /// - Parameters:
+  ///   - summaryArrived: Called with each ready Note the iPhone sends over
+  ///     the same session.
+  ///   - questions: Receives the iPhone's answers to the Wearer's questions, and
+  ///     the audio clips of their Evidence.
+  init(summaryArrived: @escaping @Sendable (NoteSummary) -> Void, questions: QuestionModel) {
     let (raisedAlerts, raise) = AsyncStream.makeStream(of: RecordingAlert.self)
     let alerts = WatchRecordingAlerts { raise.yield($0) }
     do {
@@ -65,7 +68,10 @@ final class RecordingModel {
       let link = WatchChunkLink(
         fileLocation: { store.fileURL(for: $0) },
         acknowledge: { try store.acknowledge($0) },
-        summaryArrived: summaryArrived
+        summaryArrived: summaryArrived,
+        replyArrived: { reply in Task { @MainActor in questions.replyArrived(reply) } },
+        clips: questions.clips,
+        clipArrived: { clip in Task { @MainActor in questions.clipArrived(clip) } }
       )
       self.link = link
       #if DEBUG
@@ -135,6 +141,11 @@ final class RecordingModel {
   /// Asks the iPhone to delete a Note the Wearer deleted here.
   func requestDeletion(noteID: UUID) {
     link?.requestDeletion(noteID: noteID)
+  }
+
+  /// Sends the Wearer's question about a Note to the iPhone.
+  func sendQuestion(_ question: Question) -> Bool {
+    link?.sendQuestion(question) ?? false
   }
 
   /// Asks the iPhone to retry a failed Note.
