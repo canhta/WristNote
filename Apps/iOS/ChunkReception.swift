@@ -15,7 +15,15 @@ final class ChunkReception: Sendable {
   private let link: PhoneChunkLink
   private static let logger = Logger(subsystem: "com.canhta.wristnote", category: "ChunkReception")
 
-  init(modelContainer: ModelContainer, setup: OpenAISetup) throws {
+  /// - Parameters:
+  ///   - outbox: Where the status of each Note on its way goes, to the Watch.
+  ///   - sessionReady: Called whenever the session can reach a Watch app.
+  init(
+    modelContainer: ModelContainer,
+    setup: OpenAISetup,
+    outbox: WatchOutbox,
+    sessionReady: @escaping @Sendable () -> Void
+  ) throws {
     let inbox = ChunkInbox(directory: try PhoneStorage.chunks())
     let pipeline = NotePipeline(
       modelContainer: modelContainer,
@@ -23,7 +31,8 @@ final class ChunkReception: Sendable {
       audioDirectory: try PhoneStorage.audio(),
       engine: { try setup.engine() },
       destinations: [WatchDestination()],
-      retention: { AudioRetention.stored() }
+      retention: { AudioRetention.stored() },
+      statusChanged: { outbox.send($0) }
     )
     self.pipeline = pipeline
     link = PhoneChunkLink(
@@ -46,7 +55,8 @@ final class ChunkReception: Sendable {
             Self.logger.error("Deleting note \(noteID, privacy: .public) failed: \(error)")
           }
         }
-      }
+      },
+      sessionReady: sessionReady
     )
   }
 
@@ -83,6 +93,21 @@ extension ChunkReception {
       try await pipeline.enforceRetention()
     } catch {
       Self.logger.error("Enforcing audio retention failed: \(error)")
+    }
+  }
+}
+
+extension ChunkReception {
+  /// Adds a ready Note's Commitments to Reminders, because the Wearer pressed
+  /// Add to Reminders on its notification.
+  func addToReminders(noteID: UUID) async {
+    do {
+      let status = try await pipeline.deliver(noteID: noteID, to: DestinationID("reminders"))
+      Self.logger.info(
+        "Add to Reminders for note \(noteID, privacy: .public): \(String(describing: status), privacy: .public)"
+      )
+    } catch {
+      Self.logger.error("Add to Reminders failed for note \(noteID, privacy: .public): \(error)")
     }
   }
 }

@@ -8,6 +8,7 @@ struct NoteListView: View {
   @State private var player = RecordingPlayer()
   @State private var isSettingUpEngine = false
   @State private var isShowingPrivacy = false
+  @State private var isShowingDoubleTap = false
   @State private var path: [Note] = []
   @Environment(EngineSetupModel.self) private var engineSetup
   #if DEBUG
@@ -37,6 +38,9 @@ struct NoteListView: View {
       .sheet(isPresented: $isShowingPrivacy) {
         PrivacySettingsView()
       }
+      .sheet(isPresented: $isShowingDoubleTap) {
+        DoubleTapSettingsView()
+      }
       .task {
         #if DEBUG
           if FixtureRecording.opensFirstNote
@@ -50,6 +54,9 @@ struct NoteListView: View {
       .toolbar {
         ToolbarItem(placement: .topBarLeading) {
           Button("OpenAI Key", systemImage: "key") { isSettingUpEngine = true }
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+          Button("Double Tap", systemImage: "hand.tap") { isShowingDoubleTap = true }
         }
         ToolbarItem(placement: .topBarTrailing) {
           Button("Privacy", systemImage: "hand.raised") { isShowingPrivacy = true }

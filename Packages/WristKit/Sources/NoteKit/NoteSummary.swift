@@ -8,6 +8,8 @@ public struct NoteSummary: Codable, Hashable, Sendable, Identifiable {
   public var title: String
   public var oneLiner: String
   public var mode: Mode
+  /// The Recording was cut short, so the Note covers only part of it.
+  public var isPartial: Bool
   public var items: [ItemContent]
 
   public var id: UUID { noteID }
@@ -18,6 +20,7 @@ public struct NoteSummary: Codable, Hashable, Sendable, Identifiable {
     title: String,
     oneLiner: String,
     mode: Mode,
+    isPartial: Bool,
     items: [ItemContent]
   ) {
     self.noteID = noteID
@@ -25,6 +28,7 @@ public struct NoteSummary: Codable, Hashable, Sendable, Identifiable {
     self.title = title
     self.oneLiner = oneLiner
     self.mode = mode
+    self.isPartial = isPartial
     self.items = items
   }
 }

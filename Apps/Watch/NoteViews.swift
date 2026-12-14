@@ -1,16 +1,20 @@
 import NoteKit
 import SwiftUI
 
-/// The three most recent Notes, under the Record button.
+/// The Notes on their way (queued, processing or failed), then the three most
+/// recent ready ones, under the Record button.
 struct RecentNotesView: View {
   @Environment(WatchNotes.self) private var notes
 
   var body: some View {
-    if !notes.recent.isEmpty {
+    if !notes.recent.isEmpty || !notes.inFlight.isEmpty {
       VStack(alignment: .leading, spacing: 6) {
         Text("Recent")
           .font(.footnote)
           .foregroundStyle(.secondary)
+        ForEach(notes.inFlight) { update in
+          NoteStatusRow(update: update)
+        }
         ForEach(notes.recent) { note in
           NavigationLink(value: note) {
             VStack(alignment: .leading, spacing: 2) {
@@ -35,11 +39,72 @@ struct RecentNotesView: View {
   }
 }
 
+/// A Note that is not ready: what is happening to it, and whether the Wearer
+/// needs to do anything. Recording and syncing show on the record screen.
+private struct NoteStatusRow: View {
+  let update: NoteStatusUpdate
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 2) {
+      Label(update.status.wristTitle, systemImage: update.status.symbol)
+        .font(.headline)
+        .foregroundStyle(update.status == .failed ? Color.red : Color.primary)
+      Text(update.detail)
+        .font(.footnote)
+      Text(update.recordedAt, format: .relative(presentation: .named))
+        .font(.footnote)
+        .foregroundStyle(.secondary)
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .accessibilityElement(children: .combine)
+  }
+}
+
+extension NoteStatus {
+  fileprivate var wristTitle: String {
+    switch self {
+    case .recording: "Recording"
+    case .syncing: "Sending to iPhone"
+    case .queued: "Queued"
+    case .processing: "Writing your Note"
+    case .ready: "Ready"
+    case .failed: "Couldn't make this Note"
+    }
+  }
+
+  fileprivate var symbol: String {
+    switch self {
+    case .recording: "mic.fill"
+    case .syncing: "arrow.triangle.2.circlepath"
+    case .queued: "clock"
+    case .processing: "ellipsis"
+    case .ready: "checkmark"
+    case .failed: "exclamationmark.triangle.fill"
+    }
+  }
+}
+
+extension NoteStatusUpdate {
+  fileprivate var detail: String {
+    let base =
+      switch status {
+      case .recording: "Still recording."
+      case .syncing: "The audio is on its way."
+      case .queued: "Waiting on your iPhone."
+      case .processing: "Your iPhone is working on it."
+      case .ready: "Ready on your iPhone."
+      case .failed: "The audio is safe on your iPhone."
+      }
+    return isPartial ? base + " Partial: the Recording was cut short." : base
+  }
+}
+
 /// One Note as vertical pages: Commitments, Asks, Follow-ups, decisions and
 /// key points, the summary, then actions. Pages with nothing on them are left
 /// out.
 struct NoteDetailView: View {
   let note: NoteSummary
+  @Environment(DoubleTapPreferences.self) private var preferences
 
   private struct Page: Identifiable {
     let id: String
@@ -79,6 +144,10 @@ struct NoteDetailView: View {
       ActionsPage(note: note)
     }
     .tabViewStyle(.verticalPage)
+    .scrollInputBehavior(
+      preferences.settings.noteDetail == .nextPage ? .enabled : .disabled,
+      for: .handGestureShortcut
+    )
     .navigationTitle(note.title.isEmpty ? "Note" : note.title)
   }
 }
@@ -125,6 +194,10 @@ private struct SummaryPage: View {
         Text(note.recordedAt, format: .dateTime.weekday().hour().minute())
           .font(.footnote)
           .foregroundStyle(.secondary)
+        if note.isPartial {
+          Label("Partial: the Recording was cut short.", systemImage: "scissors")
+            .font(.footnote)
+        }
       }
       .frame(maxWidth: .infinity, alignment: .leading)
     }

@@ -13,20 +13,25 @@
     private let receiver: ChunkReceiver
     private let received: @Sendable (Chunk) -> Void
     private let deletionRequested: @Sendable (UUID) -> Void
+    private let sessionReady: @Sendable () -> Void
     private let logger = Logger(subsystem: "com.canhta.wristnote", category: "PhoneChunkLink")
 
     /// - Parameter received: Called with each newly stored Chunk; duplicates
     ///   are dropped.
     /// - Parameter deletionRequested: Called with each Note the Wearer deleted
     ///   on the Watch.
+    /// - Parameter sessionReady: Called whenever the session can reach a
+    ///   Watch app: after activation, and when a Watch app is installed.
     public init(
       inbox: ChunkInbox,
       received: @escaping @Sendable (Chunk) -> Void,
-      deletionRequested: @escaping @Sendable (UUID) -> Void
+      deletionRequested: @escaping @Sendable (UUID) -> Void,
+      sessionReady: @escaping @Sendable () -> Void
     ) {
       receiver = ChunkReceiver(inbox: inbox, receipts: SessionReceiptChannel())
       self.received = received
       self.deletionRequested = deletionRequested
+      self.sessionReady = sessionReady
       super.init()
     }
 
@@ -61,6 +66,11 @@
       error: (any Error)?
     ) {
       if let error { logger.error("Session activation failed: \(error)") }
+      if activationState == .activated { sessionReady() }
+    }
+
+    public func sessionWatchStateDidChange(_ session: WCSession) {
+      if session.activationState == .activated, session.isWatchAppInstalled { sessionReady() }
     }
 
     public func sessionDidBecomeInactive(_ session: WCSession) {}
@@ -68,6 +78,20 @@
     /// The Wearer switched to another Watch: start a session with it.
     public func sessionDidDeactivate(_ session: WCSession) {
       session.activate()
+    }
+  }
+
+  /// Messages to the Watch over the default WCSession's user-info queue. Sends
+  /// nothing while there is no Watch app to receive it.
+  public struct SessionUserInfoChannel: UserInfoChannel {
+    public init() {}
+
+    public func send(_ userInfo: [String: Any]) {
+      let session = WCSession.default
+      guard WCSession.isSupported(), session.activationState == .activated, session.isPaired,
+        session.isWatchAppInstalled
+      else { return }
+      session.transferUserInfo(userInfo)
     }
   }
 

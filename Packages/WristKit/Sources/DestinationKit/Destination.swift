@@ -16,6 +16,7 @@ public struct Delivery: Hashable, Sendable {
   public let title: String
   public let oneLiner: String
   public let mode: Mode
+  public let isPartial: Bool
   public let items: [ItemContent]
 
   public init(
@@ -24,6 +25,7 @@ public struct Delivery: Hashable, Sendable {
     title: String,
     oneLiner: String,
     mode: Mode,
+    isPartial: Bool,
     items: [ItemContent]
   ) {
     self.noteID = noteID
@@ -31,6 +33,7 @@ public struct Delivery: Hashable, Sendable {
     self.title = title
     self.oneLiner = oneLiner
     self.mode = mode
+    self.isPartial = isPartial
     self.items = items
   }
 }

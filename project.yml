@@ -69,7 +69,7 @@ targets:
     dependencies:
       - target: WristNote Widgets
       - package: WristKit
-        products: [NoteKit, CaptureKit, TransferKit]
+        products: [NoteKit, CaptureKit, TransferKit, DestinationKit]
 
   WristNote Widgets:
     type: app-extension

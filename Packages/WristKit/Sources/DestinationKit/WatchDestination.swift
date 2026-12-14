@@ -35,6 +35,7 @@
         title: delivery.title,
         oneLiner: delivery.oneLiner,
         mode: delivery.mode,
+        isPartial: delivery.isPartial,
         items: delivery.items
       )
       session.transferUserInfo(summary.userInfo)
@@ -47,6 +48,7 @@
       content.body = delivery.oneLiner
       content.sound = .default
       content.threadIdentifier = "notes"
+      content.categoryIdentifier = NoteReadyNotification.categoryIdentifier
       content.userInfo = ["noteID": delivery.noteID.uuidString]
       let request = UNNotificationRequest(
         identifier: delivery.noteID.uuidString, content: content, trigger: nil)
