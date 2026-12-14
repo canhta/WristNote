@@ -1,5 +1,5 @@
 #if os(watchOS)
-  import AVFAudio
+  import AVFoundation
   import os
 
   /// Plays the `StartChime` on the Watch speaker, or the Wearer's headphones,

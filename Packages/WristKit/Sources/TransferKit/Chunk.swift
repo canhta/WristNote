@@ -19,6 +19,8 @@ public struct ChunkMetadata: Codable, Hashable, Sendable {
   /// The Recording played its start sound before capture began. Every Chunk
   /// of the Recording carries the same value.
   public let noticeGiven: Bool
+  /// The wall-clock time the Recording started, the same on every Chunk of it.
+  public let startedAt: Date
 
   public init(
     noteID: UUID,
@@ -29,7 +31,8 @@ public struct ChunkMetadata: Codable, Hashable, Sendable {
     mode: Mode,
     marks: [Int] = [],
     isPartial: Bool = false,
-    noticeGiven: Bool = false
+    noticeGiven: Bool = false,
+    startedAt: Date = .now
   ) {
     self.noteID = noteID
     self.sequence = sequence
@@ -40,6 +43,7 @@ public struct ChunkMetadata: Codable, Hashable, Sendable {
     self.marks = marks
     self.isPartial = isPartial
     self.noticeGiven = noticeGiven
+    self.startedAt = startedAt
   }
 
   public var key: ChunkKey {

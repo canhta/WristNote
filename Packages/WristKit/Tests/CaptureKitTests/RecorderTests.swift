@@ -2,9 +2,21 @@ import AVFAudio
 import CaptureKit
 import Foundation
 import NoteKit
+import Synchronization
 import Testing
 import TransferKit
 import WristKitTestSupport
+
+final class WallClock: Sendable {
+  private let value: Mutex<Date>
+
+  init(_ date: Date) { value = Mutex(date) }
+
+  var current: Date {
+    get { value.withLock { $0 } }
+    set { value.withLock { $0 = newValue } }
+  }
+}
 
 @Suite(.timeLimit(.minutes(1)))
 struct RecorderTests {
@@ -40,6 +52,23 @@ struct RecorderTests {
     #expect(chunks.map(\.metadata.durationMilliseconds) == [30_000, 30_000, 15_000])
     #expect(chunks.map(\.metadata.isFinal) == [false, false, true])
     #expect(chunks.allSatisfy { $0.metadata.noteID == noteID && $0.metadata.mode == .meeting })
+  }
+
+  @Test func everyChunkCarriesTheWallClockTimeTheRecordingStarted() async throws {
+    let startedAt = Date(timeIntervalSince1970: 1_800_000_000)
+    let wallClock = WallClock(startedAt)
+    let dated = Recorder(
+      source: source, transport: transport, store: store, clock: clock,
+      now: { wallClock.current })
+    _ = try await dated.start(mode: .meeting)
+    wallClock.current = startedAt.addingTimeInterval(40)
+    await source.emit(seconds: 75)
+    await dated.stop()
+    clock.advance(by: .seconds(3))
+    _ = await transport.finalChunk()
+
+    #expect(transport.sent.count == 3)
+    #expect(transport.sent.allSatisfy { $0.metadata.startedAt == startedAt })
   }
 
   @Test func eachChunkIsAPlayableMonoSixteenKilohertzAACFile() async throws {

@@ -18,9 +18,15 @@ enum NoteSchema {
         calendar: calendar
       ))
     let transcript = segments.map { "[\($0.id)] \($0.text)" }.joined(separator: "\n")
+    let header =
+      [
+        "Recording date: \(day) (time zone \(input.timeZone.identifier))",
+        "Mode chosen by the Wearer: \(input.mode.rawValue)",
+      ]
+      + [("Wearer's name", input.wearerName), ("Wearer's role", input.wearerRole)]
+      .filter { !$0.1.isEmpty }.map { "\($0.0): \($0.1)" }
     return """
-      Recording date: \(day) (time zone \(input.timeZone.identifier))
-      Mode chosen by the Wearer: \(input.mode.rawValue)
+      \(header.joined(separator: "\n"))
       \(marksSection(input.marks))
       Transcript Segments:
       \(transcript)

@@ -178,13 +178,16 @@ struct ResilienceTests {
     let noteID = try await recorder.start(mode: .meeting)
     await source.emit(seconds: 45)
     #expect(transport.sent.map(\.metadata.sequence) == [0])
+    let startedAt = transport.sent[0].metadata.startedAt
 
     let relaunchedTransport = InMemoryTransport()
     let relaunched = Recorder(
-      source: ScriptedAudioSource(), transport: relaunchedTransport, store: store, clock: clock)
+      source: ScriptedAudioSource(), transport: relaunchedTransport, store: store, clock: clock,
+      now: { startedAt.addingTimeInterval(3_600) })
     try await relaunched.recoverStoredRecordings()
 
     let chunks = relaunchedTransport.sent
+    #expect(chunks.allSatisfy { $0.metadata.startedAt == startedAt })
     #expect(chunks.map(\.metadata.sequence) == [0, 1])
     #expect(chunks.allSatisfy { $0.metadata.noteID == noteID && $0.metadata.mode == .meeting })
     #expect(chunks.map(\.metadata.isFinal) == [false, true])

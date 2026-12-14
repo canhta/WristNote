@@ -51,6 +51,11 @@
     static var opensFirstNote: Bool {
       ProcessInfo.processInfo.arguments.contains("-openFirstNote")
     }
+    /// Makes the fixture Recording happen during a recurring "Design sync".
+    static var usesFixtureCalendar: Bool {
+      ProcessInfo.processInfo.arguments.contains("-fixtureCalendar")
+    }
+
     static let chunkCount = 3
     static let chunkMilliseconds = 1_000
 
@@ -65,7 +70,8 @@
         destinations: [
           RemindersDestination(store: EventKitReminderStore(), settings: RemindersSettings())
         ],
-        retention: { AudioRetention.stored() }
+        retention: { AudioRetention.stored() },
+        calendar: { usesFixtureCalendar ? FixtureCalendar() : nil }
       )
       let chunks = try writeChunks(noteID: UUID())
       for index in [2, 0, 0, 1] {
@@ -114,6 +120,20 @@
         samples[frame] = Float(sin(2 * Double.pi * 440 * Double(frame) / format.sampleRate)) * 0.2
       }
       try file.write(from: buffer)
+    }
+  }
+
+  /// A calendar holding one recurring event around now.
+  struct FixtureCalendar: CalendarSource {
+    func requestAccess() async throws -> Bool { true }
+
+    func events(from start: Date, to end: Date) async -> [CalendarEvent] {
+      [
+        CalendarEvent(
+          title: "Design sync", start: start.addingTimeInterval(-600),
+          end: end.addingTimeInterval(1_200), isAllDay: false,
+          attendees: ["Lan Nguyen", "Sam Ortiz"], seriesID: "fixture-design-sync")
+      ]
     }
   }
 
