@@ -95,14 +95,16 @@ final class ChunkReception: Sendable {
     )
   }
 
-  /// Activates the session, picks up Chunks stored before a relaunch and
-  /// processes Notes that waited for an Engine or for their retry time, then
-  /// keeps trying Notes as their retry times come.
+  /// Activates the session, picks up Chunks stored before a relaunch,
+  /// finishes Recordings that stopped arriving and processes Notes that
+  /// waited for an Engine or for their retry time, then keeps doing so while
+  /// the app runs.
   func start() {
     link.activate()
     Task { [pipeline] in
       do {
         try await pipeline.resumeStoredRecordings()
+        try await pipeline.finishStalledRecordings()
         try await pipeline.processQueuedNotes()
         try await pipeline.enforceRetention()
       } catch {
@@ -112,7 +114,8 @@ final class ChunkReception: Sendable {
     }
   }
 
-  /// Sleeps until the next queued Note is due, then processes it. A Note
+  /// Sleeps until the next queued Note is due, then processes it, and at
+  /// least once a minute finishes Recordings that stopped arriving. A Note
   /// queued for a network failure while the app runs gets its next attempt
   /// here; one queued while the app is not running gets it at the next launch.
   private static func retryWhenDue(_ pipeline: NotePipeline) async {
@@ -121,6 +124,7 @@ final class ChunkReception: Sendable {
         let next = try await pipeline.nextRetryDate()
         let wait = next.map { max($0.timeIntervalSinceNow, 1) } ?? 60
         try await Task.sleep(for: .seconds(min(wait, 60)))
+        try await pipeline.finishStalledRecordings()
         if let next, next <= .now { try await pipeline.processQueuedNotes() }
       } catch {
         logger.error("Retrying queued Notes failed: \(error)")

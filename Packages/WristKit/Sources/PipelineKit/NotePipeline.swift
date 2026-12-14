@@ -13,7 +13,9 @@ import os
 /// splits it into Segments, calls the Engine, validates the draft (mapping its
 /// times back to the Recording), stores the Note, sends it to the Watch and
 /// delivers it to each Destination. While no Engine is set up, a reassembled Recording waits as a
-/// queued Note until `processQueuedNotes()`. When the Engine fails for lack of
+/// queued Note until `processQueuedNotes()`. A Recording that stops arriving
+/// before it is complete is finished as a partial Note after a `SyncTimeout`,
+/// and made again if the rest turns up. When the Engine fails for lack of
 /// a network, the Note stays queued and is tried again on a `BackoffSchedule`;
 /// when it fails for good, the Note is failed until the Wearer calls `retry`.
 public actor NotePipeline: ModelActor {
@@ -25,6 +27,7 @@ public actor NotePipeline: ModelActor {
   private let engine: @Sendable () throws -> (any Engine)?
   private let destinations: [any Destination]
   private let backoff: BackoffSchedule
+  private let syncTimeout: SyncTimeout
   private let retention: @Sendable () -> AudioRetention
   private let profile: @Sendable () -> Profile
   private let rules: @Sendable () -> [Rule]
@@ -43,6 +46,7 @@ public actor NotePipeline: ModelActor {
     engine: @escaping @Sendable () throws -> (any Engine)?,
     destinations: [any Destination],
     backoff: BackoffSchedule = .standard,
+    syncTimeout: SyncTimeout = .standard,
     retention: @escaping @Sendable () -> AudioRetention = { .default },
     profile: @escaping @Sendable () -> Profile = { Profile() },
     rules: @escaping @Sendable () -> [Rule] = { [] },
@@ -59,6 +63,7 @@ public actor NotePipeline: ModelActor {
     self.engine = engine
     self.destinations = destinations
     self.backoff = backoff
+    self.syncTimeout = syncTimeout
     self.retention = retention
     self.profile = profile
     self.rules = rules
@@ -72,10 +77,15 @@ public actor NotePipeline: ModelActor {
   /// Takes one Chunk as delivered by the transport, in any order and any
   /// number of times, whether or not the transport already stored it in the
   /// inbox. Processes the Recording once every Chunk up to the final one has
-  /// arrived.
+  /// arrived, then finishes any other Recording that has stalled.
   public func receive(_ chunk: Chunk) async throws {
     try inbox.store(chunk)
+    if let note = try note(chunk.metadata.noteID) {
+      note.lastChunkAt = now()
+      try modelContext.save()
+    }
     try await advance(chunk.metadata.noteID)
+    try await finishStalledRecordings()
   }
 
   /// Picks up every Recording in the inbox, such as Chunks stored by the
@@ -106,17 +116,45 @@ public actor NotePipeline: ModelActor {
     }
     guard let progress = try inbox.progress(noteID: noteID) else { return }
     let note = try note(noteID) ?? insertNote(noteID, recordedAt: progress.startedAt)
+    try reopenIfMoreArrived(note, progress)
     guard note.status == .syncing else { return }
     if progress.isComplete {
       try await process(noteID)
     }
   }
 
-  /// Processes a Recording with whatever Chunks have arrived. Missing Chunks
-  /// make the Note partial instead of failing it.
-  public func finish(noteID: UUID) async throws {
-    guard let note = try note(noteID), note.status == .syncing else { return }
-    try await process(noteID)
+  /// A partial Note whose Recording has gained Chunks since it was made,
+  /// such as a missing Chunk that turned up after the `SyncTimeout`, goes
+  /// back to syncing so it is made again from everything that arrived.
+  private func reopenIfMoreArrived(_ note: Note, _ progress: ChunkInbox.Progress) throws {
+    guard note.status == .ready || note.status == .failed, note.isPartial,
+      let recording = note.recording,
+      Set(progress.receivedSequences).isStrictSuperset(of: recording.chunkSequences)
+    else { return }
+    note.status = .syncing
+    try modelContext.save()
+    log.info("More of note \(note.id, privacy: .public) arrived; it is made again")
+  }
+
+  /// Finishes, as partial Notes, the Recordings that stopped arriving before
+  /// they were complete: a Chunk before the final one never came, or the
+  /// final one never did, within the `SyncTimeout` since the newest Chunk was
+  /// stored. Called on every Chunk, at launch and while the app runs.
+  public func finishStalledRecordings() async throws {
+    let syncing = NoteStatus.syncing.rawValue
+    let now = now()
+    for note in try modelContext.fetch(
+      FetchDescriptor<Note>(predicate: #Predicate { $0.statusName == syncing }))
+    {
+      let noteID = note.id
+      guard let progress = try inbox.progress(noteID: noteID),
+        syncTimeout.hasStalled(progress, lastChunkAt: note.lastChunkAt ?? now, now: now)
+      else { continue }
+      log.info(
+        "Note \(noteID, privacy: .public) stalled with \(progress.receivedSequences.count) chunks, final \(progress.finalSequence != nil); finishing it as partial"
+      )
+      try await process(noteID)
+    }
   }
 
   /// Runs the Engine on every queued Note that is not waiting out a backoff:
@@ -196,7 +234,8 @@ public actor NotePipeline: ModelActor {
       durationMilliseconds: recording.durationMilliseconds,
       audioFileName: audioFileName,
       startedAt: recording.startedAt,
-      markMilliseconds: recording.marks
+      markMilliseconds: recording.marks,
+      chunkSequences: recording.sequences
     )
     try modelContext.save()
     log.info(
@@ -282,8 +321,12 @@ public actor NotePipeline: ModelActor {
     )
 
     await watch?.send(Delivery(note, audioDirectory: audioDirectory))
-    var records: [DeliveryRecord] = []
-    for destination in destinations where await destination.isEnabled() {
+    // A Note made again keeps the deliveries that already succeeded, and is
+    // not sent to those Destinations twice.
+    var records = note.deliveries.filter(\.succeeded)
+    for destination in destinations
+    where !records.contains(where: { $0.destination == destination.id }) {
+      guard await destination.isEnabled() else { continue }
       if let record = await deliver(
         Delivery(note, audioDirectory: audioDirectory), to: destination)
       {
@@ -549,6 +592,7 @@ public actor NotePipeline: ModelActor {
 
   private func insertNote(_ noteID: UUID, recordedAt: Date) throws -> Note {
     let note = Note(id: noteID, recordedAt: recordedAt)
+    note.lastChunkAt = now()
     modelContext.insert(note)
     try modelContext.save()
     return note

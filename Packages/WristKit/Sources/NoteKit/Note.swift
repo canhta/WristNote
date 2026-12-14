@@ -12,6 +12,9 @@ public final class Note {
   /// dated, ordered and grouped by it, and spoken dates resolve against it.
   public var recordedAt = Date.now
   public var statusName = NoteStatus.syncing.rawValue
+  /// When the newest Chunk of the Recording reached the pipeline, on the
+  /// iPhone's clock; a syncing Note waits a bounded time from here.
+  public var lastChunkAt: Date?
   public var isPartial = false
   /// The Recording gave notice that it was recording: the meeting start sound
   /// played before capture began.
@@ -82,6 +85,9 @@ public final class Recording {
   public var markMilliseconds: [Int] = []
   /// When the Wearer started recording, on the Watch's clock.
   public var startedAt = Date.now
+  /// The sequences of the Chunks the audio was joined from; a Chunk outside
+  /// them that arrives later makes the Note again.
+  public var chunkSequences: [Int] = []
   public var note: Note?
 
   /// False once audio retention has deleted the audio.
@@ -89,9 +95,10 @@ public final class Recording {
 
   public init(
     mode: Mode, durationMilliseconds: Int, audioFileName: String, startedAt: Date = .now,
-    markMilliseconds: [Int] = []
+    markMilliseconds: [Int] = [], chunkSequences: [Int] = []
   ) {
     self.startedAt = startedAt
+    self.chunkSequences = chunkSequences
     self.modeName = mode.rawValue
     self.durationMilliseconds = durationMilliseconds
     self.audioFileName = audioFileName

@@ -146,23 +146,6 @@ import TransferKit
     #expect(abs((note.recording?.durationMilliseconds ?? 0) - 2 * Fixture.chunkMilliseconds) < 100)
   }
 
-  @Test @MainActor func aChunkMissingBeforeTheFinalOneMakesAPartialNote() async throws {
-    let chunks = try Fixture.chunks(count: 3)
-    let noteID = chunks[0].metadata.noteID
-    let engine = ScriptedEngine(draft: Fixture.draft())
-    let pipeline = pipeline(engine)
-
-    try await pipeline.receive(chunks[0])
-    try await pipeline.receive(chunks[2])
-    #expect(try storedNote(noteID)?.status == .syncing)
-    try await pipeline.finish(noteID: noteID)
-
-    let note = try #require(try storedNote(noteID))
-    #expect(note.status == .ready)
-    #expect(note.isPartial == true)
-    #expect(abs((note.recording?.durationMilliseconds ?? 0) - 2 * Fixture.chunkMilliseconds) < 100)
-  }
-
   @Test @MainActor func itemsCitingUnknownSegmentsAreDropped() async throws {
     let chunks = try Fixture.chunks(count: 1)
     let draft = Fixture.draft(

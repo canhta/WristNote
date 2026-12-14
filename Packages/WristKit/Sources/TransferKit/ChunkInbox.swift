@@ -92,6 +92,7 @@ public struct ChunkInbox: Sendable {
       mode: first.mode,
       audio: destination,
       durationMilliseconds: frames.milliseconds,
+      sequences: stored.map(\.sequence),
       missingSequences: missing,
       isPartial: !missing.isEmpty || final?.isPartial != false,
       marks: stored.flatMap(\.marks).sorted(),
@@ -135,6 +136,8 @@ public struct ReassembledRecording: Hashable, Sendable {
   public let mode: Mode
   public let audio: URL
   public let durationMilliseconds: Int
+  /// The sequences of the Chunks it was joined from.
+  public let sequences: [Int]
   public let missingSequences: [Int]
   public let isPartial: Bool
   /// The Wearer's Marks, in milliseconds from the start of the audio.
