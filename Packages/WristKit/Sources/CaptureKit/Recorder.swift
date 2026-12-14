@@ -1,5 +1,6 @@
 import Foundation
 import NoteKit
+import TransferKit
 import os
 
 /// Records one Recording at a time into gap-free Chunks.
@@ -183,7 +184,7 @@ public actor Recorder {
   }
 
   private func openChunk(noteID: UUID, sequence: Int, startFrame: Int) throws -> OpenChunk {
-    let url = try store.prepareFile(noteID: noteID, sequence: sequence)
+    let url = try store.prepareFile(for: ChunkKey(noteID: noteID, sequence: sequence))
     return OpenChunk(
       sequence: sequence, startFrame: startFrame, fileURL: url,
       writer: try ChunkFileWriter(url: url, format: format))
@@ -195,13 +196,15 @@ public actor Recorder {
     let end = milliseconds(frames: chunk.startFrame + chunk.frameCount)
     transport.send(
       Chunk(
-        noteID: session.noteID,
-        sequence: chunk.sequence,
-        startMilliseconds: start,
-        durationMilliseconds: end - start,
-        isFinal: isFinal,
-        mode: session.mode,
-        fileURL: chunk.fileURL
+        metadata: ChunkMetadata(
+          noteID: session.noteID,
+          sequence: chunk.sequence,
+          startMilliseconds: start,
+          durationMilliseconds: end - start,
+          isFinal: isFinal,
+          mode: session.mode
+        ),
+        file: chunk.fileURL
       ))
   }
 

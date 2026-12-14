@@ -3,6 +3,7 @@ import CaptureKit
 import Foundation
 import NoteKit
 import Testing
+import TransferKit
 
 @Suite(.timeLimit(.minutes(1)))
 struct RecorderTests {
@@ -33,11 +34,11 @@ struct RecorderTests {
     _ = await stopAndLetUndoExpire()
 
     let chunks = transport.sent
-    #expect(chunks.map(\.sequence) == [0, 1, 2])
-    #expect(chunks.map(\.startMilliseconds) == [0, 30_000, 60_000])
-    #expect(chunks.map(\.durationMilliseconds) == [30_000, 30_000, 15_000])
-    #expect(chunks.map(\.isFinal) == [false, false, true])
-    #expect(chunks.allSatisfy { $0.noteID == noteID && $0.mode == .meeting })
+    #expect(chunks.map(\.metadata.sequence) == [0, 1, 2])
+    #expect(chunks.map(\.metadata.startMilliseconds) == [0, 30_000, 60_000])
+    #expect(chunks.map(\.metadata.durationMilliseconds) == [30_000, 30_000, 15_000])
+    #expect(chunks.map(\.metadata.isFinal) == [false, false, true])
+    #expect(chunks.allSatisfy { $0.metadata.noteID == noteID && $0.metadata.mode == .meeting })
   }
 
   @Test func eachChunkIsAPlayableMonoSixteenKilohertzAACFile() async throws {
@@ -46,7 +47,7 @@ struct RecorderTests {
     _ = await stopAndLetUndoExpire()
 
     let lengths = try transport.sent.map { chunk in
-      let file = try AVAudioFile(forReading: chunk.fileURL)
+      let file = try AVAudioFile(forReading: chunk.file)
       #expect(file.fileFormat.settings[AVFormatIDKey] as? UInt32 == kAudioFormatMPEG4AAC)
       #expect(file.fileFormat.sampleRate == 16_000)
       #expect(file.fileFormat.channelCount == 1)
@@ -66,8 +67,8 @@ struct RecorderTests {
     let final = await transport.finalChunk()
 
     #expect(transport.sent == [final])
-    #expect(final.sequence == 0)
-    #expect(final.durationMilliseconds == 10_000)
+    #expect(final.metadata.sequence == 0)
+    #expect(final.metadata.durationMilliseconds == 10_000)
     #expect(await recorder.phase == .idle)
     #expect(await source.isRunning == false)
   }
@@ -94,11 +95,11 @@ struct RecorderTests {
     _ = await stopAndLetUndoExpire()
 
     let chunks = transport.sent
-    #expect(chunks.allSatisfy { $0.noteID == noteID })
-    #expect(chunks.map(\.sequence) == [0, 1])
-    #expect(chunks.map(\.startMilliseconds) == [0, 30_000])
-    #expect(chunks.map(\.durationMilliseconds) == [30_000, 22_000])
-    #expect(chunks.map(\.isFinal) == [false, true])
+    #expect(chunks.allSatisfy { $0.metadata.noteID == noteID })
+    #expect(chunks.map(\.metadata.sequence) == [0, 1])
+    #expect(chunks.map(\.metadata.startMilliseconds) == [0, 30_000])
+    #expect(chunks.map(\.metadata.durationMilliseconds) == [30_000, 22_000])
+    #expect(chunks.map(\.metadata.isFinal) == [false, true])
   }
 
   @Test func undoAfterThreeSecondsDoesNothing() async throws {
@@ -116,8 +117,8 @@ struct RecorderTests {
     await source.emit(seconds: 60)
     _ = await stopAndLetUndoExpire()
 
-    #expect(transport.sent.map(\.durationMilliseconds) == [30_000, 30_000])
-    #expect(transport.sent.map(\.isFinal) == [false, true])
+    #expect(transport.sent.map(\.metadata.durationMilliseconds) == [30_000, 30_000])
+    #expect(transport.sent.map(\.metadata.isFinal) == [false, true])
   }
 
   @Test func noChunkIsDeletedUntilTheTransportAcknowledgesIt() async throws {
@@ -126,12 +127,12 @@ struct RecorderTests {
     _ = await stopAndLetUndoExpire()
     let chunks = transport.sent
     let exists = { (chunk: Chunk) in
-      FileManager.default.fileExists(atPath: chunk.fileURL.path(percentEncoded: false))
+      FileManager.default.fileExists(atPath: chunk.file.path(percentEncoded: false))
     }
     #expect(chunks.count == 3)
     #expect(chunks.allSatisfy(exists))
 
-    try store.acknowledge(noteID: noteID, sequence: 1)
+    try store.acknowledge(ChunkKey(noteID: noteID, sequence: 1))
 
     #expect(chunks.map(exists) == [true, false, true])
   }

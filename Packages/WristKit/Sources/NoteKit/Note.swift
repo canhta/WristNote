@@ -1,0 +1,122 @@
+import Foundation
+import SwiftData
+
+/// What the Wearer gets back from exactly one Recording. CloudKit-compatible
+/// (ADR-0005): every attribute has a default, no unique constraints, and every
+/// relationship is optional with an inverse.
+@Model
+public final class Note {
+  /// The Note ID every Chunk of its Recording carries.
+  public var id = UUID()
+  public var createdAt = Date.now
+  public var statusName = NoteStatus.syncing.rawValue
+  public var isPartial = false
+  public var modeName = Mode.auto.rawValue
+  public var title = ""
+  public var oneLiner = ""
+  public var segments: [Segment] = []
+  public var deliveries: [DeliveryRecord] = []
+
+  @Relationship(deleteRule: .cascade, inverse: \Recording.note)
+  public var recording: Recording?
+
+  @Relationship(deleteRule: .cascade, inverse: \Item.note)
+  public var items: [Item]? = []
+
+  public init(id: UUID, createdAt: Date = .now) {
+    self.id = id
+    self.createdAt = createdAt
+  }
+
+  public var status: NoteStatus {
+    get { NoteStatus(rawValue: statusName) ?? .failed }
+    set { statusName = newValue.rawValue }
+  }
+
+  public var mode: Mode {
+    get { Mode(rawValue: modeName) ?? .auto }
+    set { modeName = newValue.rawValue }
+  }
+
+  /// The Note's Items in the order the Engine drafted them.
+  public var orderedItems: [Item] {
+    (items ?? []).sorted { $0.position < $1.position }
+  }
+}
+
+/// One continuous capture session on the Watch, as the iPhone knows it.
+@Model
+public final class Recording {
+  public var modeName = Mode.auto.rawValue
+  public var durationMilliseconds = 0
+  /// The reassembled audio, relative to the app's audio directory.
+  public var audioFileName = ""
+  public var note: Note?
+
+  public init(mode: Mode, durationMilliseconds: Int, audioFileName: String) {
+    self.modeName = mode.rawValue
+    self.durationMilliseconds = durationMilliseconds
+    self.audioFileName = audioFileName
+  }
+
+  public var mode: Mode {
+    Mode(rawValue: modeName) ?? .auto
+  }
+}
+
+/// One line of a Note, citing the Segments it came from.
+@Model
+public final class Item {
+  public var position = 0
+  public var kindName = ItemKind.keyPoint.rawValue
+  public var text = ""
+  public var wristText = ""
+  public var owner = Owner.unknown
+  public var due: Date?
+  public var confidence = 0.0
+  public var evidence = Evidence(segmentIDs: [], timestampMilliseconds: 0)
+  public var note: Note?
+
+  public init(position: Int, content: ItemContent) {
+    self.position = position
+    self.kindName = content.kind.rawValue
+    self.text = content.text
+    self.wristText = content.wristText
+    self.owner = content.owner
+    self.due = content.due
+    self.confidence = content.confidence
+    self.evidence = content.evidence
+  }
+
+  public var kind: ItemKind {
+    ItemKind(rawValue: kindName) ?? .keyPoint
+  }
+
+  public var content: ItemContent {
+    ItemContent(
+      kind: kind,
+      text: text,
+      wristText: wristText,
+      owner: owner,
+      due: due,
+      confidence: confidence,
+      evidence: evidence
+    )
+  }
+}
+
+/// Whether delivery of a Note to one Destination succeeded.
+public struct DeliveryRecord: Codable, Hashable, Sendable {
+  public var destination: String
+  public var succeeded: Bool
+
+  public init(destination: String, succeeded: Bool) {
+    self.destination = destination
+    self.succeeded = succeeded
+  }
+}
+
+/// The SwiftData schema of everything the iPhone stores.
+public enum NoteStore {
+  public static let schema = Schema([Note.self, Recording.self, Item.self])
+}

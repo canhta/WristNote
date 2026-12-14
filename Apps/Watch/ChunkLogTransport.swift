@@ -1,4 +1,5 @@
 import CaptureKit
+import TransferKit
 import os
 
 /// Keeps every Chunk on the Watch and logs its metadata (IDs and durations
@@ -8,8 +9,9 @@ struct ChunkLogTransport: ChunkTransport {
   private let logger = Logger(subsystem: "com.canhta.wristnote", category: "Chunks")
 
   func send(_ chunk: Chunk) {
+    let metadata = chunk.metadata
     logger.info(
-      "Chunk \(chunk.noteID, privacy: .public)/\(chunk.sequence) start \(chunk.startMilliseconds) ms, \(chunk.durationMilliseconds) ms, final \(chunk.isFinal)"
+      "Chunk \(metadata.noteID, privacy: .public)/\(metadata.sequence) start \(metadata.startMilliseconds) ms, \(metadata.durationMilliseconds) ms, final \(metadata.isFinal)"
     )
   }
 }

@@ -1,5 +1,6 @@
 import CaptureKit
 import Synchronization
+import TransferKit
 
 /// Stands in for WatchConnectivity: records every Chunk handed to it.
 final class InMemoryTransport: ChunkTransport {
@@ -15,7 +16,7 @@ final class InMemoryTransport: ChunkTransport {
   func send(_ chunk: Chunk) {
     let waiters = state.withLock { state in
       state.sent.append(chunk)
-      guard chunk.isFinal else { return [CheckedContinuation<Chunk, Never>]() }
+      guard chunk.metadata.isFinal else { return [CheckedContinuation<Chunk, Never>]() }
       defer { state.finalWaiters = [] }
       return state.finalWaiters
     }
@@ -26,7 +27,7 @@ final class InMemoryTransport: ChunkTransport {
   func finalChunk() async -> Chunk {
     await withCheckedContinuation { continuation in
       let existing = state.withLock { state -> Chunk? in
-        if let final = state.sent.last(where: \.isFinal) { return final }
+        if let final = state.sent.last(where: \.metadata.isFinal) { return final }
         state.finalWaiters.append(continuation)
         return nil
       }

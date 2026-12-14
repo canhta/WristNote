@@ -1,0 +1,82 @@
+import Foundation
+import NoteKit
+
+/// The service that turns a Recording into a Note (ADR-0004). The pipeline
+/// talks only to this protocol; each Engine is one adapter behind it.
+public protocol Engine: Sendable {
+  func makeNote(from input: EngineInput) async throws -> EngineResult
+}
+
+/// What an Engine is given: the Recording's audio and its context.
+public struct EngineInput: Hashable, Sendable {
+  public let noteID: UUID
+  /// The reassembled Recording audio.
+  public let audio: URL
+  public let durationMilliseconds: Int
+  public let mode: Mode
+  public let recordedAt: Date
+  public let timeZone: TimeZone
+
+  public init(
+    noteID: UUID,
+    audio: URL,
+    durationMilliseconds: Int,
+    mode: Mode,
+    recordedAt: Date,
+    timeZone: TimeZone
+  ) {
+    self.noteID = noteID
+    self.audio = audio
+    self.durationMilliseconds = durationMilliseconds
+    self.mode = mode
+    self.recordedAt = recordedAt
+    self.timeZone = timeZone
+  }
+}
+
+/// What an Engine returns: a Note draft and what it cost.
+public struct EngineResult: Hashable, Sendable {
+  public let draft: NoteDraft
+  public let usage: Usage
+
+  public init(draft: NoteDraft, usage: Usage) {
+    self.draft = draft
+    self.usage = usage
+  }
+}
+
+/// The Engine's proposal for a Note, before the pipeline validates it.
+public struct NoteDraft: Hashable, Sendable {
+  public let title: String
+  public let oneLiner: String
+  /// The Engine's classification of the Recording.
+  public let mode: Mode
+  public let items: [ItemContent]
+  /// Per-Segment transcript text; Items may cite only these Segments.
+  public let segments: [Segment]
+
+  public init(
+    title: String,
+    oneLiner: String,
+    mode: Mode,
+    items: [ItemContent],
+    segments: [Segment]
+  ) {
+    self.title = title
+    self.oneLiner = oneLiner
+    self.mode = mode
+    self.items = items
+    self.segments = segments
+  }
+}
+
+/// What one Engine run consumed.
+public struct Usage: Hashable, Sendable {
+  public let audioSeconds: Double
+  public let tokensByModel: [String: Int]
+
+  public init(audioSeconds: Double, tokensByModel: [String: Int]) {
+    self.audioSeconds = audioSeconds
+    self.tokensByModel = tokensByModel
+  }
+}

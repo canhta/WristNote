@@ -15,6 +15,7 @@ Packages/WristKit        all logic, one module per seam:
   TransferKit            Watch→iPhone Chunk transfer and reassembly
   EngineKit              Engine protocol + AppleEngine, OpenAIEngine
   DestinationKit         Destination protocol + Reminders, Share, Shortcuts
+  PipelineKit            iPhone pipeline: Chunks → Engine → stored Note → Destinations
 Eval/                    macOS CLI scoring Engines against fixtures
 privates/.env            OPENAI_API_KEY for Eval and live tests; gitignored
 ```

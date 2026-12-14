@@ -1,0 +1,45 @@
+import Foundation
+import NoteKit
+
+/// What travels with every Chunk of a Recording.
+public struct ChunkMetadata: Codable, Hashable, Sendable {
+  public let noteID: UUID
+  public let sequence: Int
+  public let startMilliseconds: Int
+  public let durationMilliseconds: Int
+  /// Set on the last Chunk of a Recording.
+  public let isFinal: Bool
+  public let mode: Mode
+
+  public init(
+    noteID: UUID,
+    sequence: Int,
+    startMilliseconds: Int,
+    durationMilliseconds: Int,
+    isFinal: Bool,
+    mode: Mode
+  ) {
+    self.noteID = noteID
+    self.sequence = sequence
+    self.startMilliseconds = startMilliseconds
+    self.durationMilliseconds = durationMilliseconds
+    self.isFinal = isFinal
+    self.mode = mode
+  }
+
+  public var key: ChunkKey {
+    ChunkKey(noteID: noteID, sequence: sequence)
+  }
+}
+
+/// A fixed-length slice of a Recording's audio and its metadata.
+public struct Chunk: Hashable, Sendable {
+  public let metadata: ChunkMetadata
+  /// The Chunk's AAC audio file.
+  public let file: URL
+
+  public init(metadata: ChunkMetadata, file: URL) {
+    self.metadata = metadata
+    self.file = file
+  }
+}
