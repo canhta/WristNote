@@ -4,6 +4,7 @@ import SwiftUI
 /// One Note: title and one-liner, then its Items by kind, Commitments first.
 struct NoteDetailView: View {
   let note: Note
+  @Environment(\.retryNote) private var retryNote
 
   static let sections: [(ItemKind, String)] = [
     (.commitment, "Commitments"),
@@ -49,8 +50,25 @@ struct NoteDetailView: View {
       }
       if note.status == .queued {
         Section {
-          Text("Waiting for an Engine. Add your OpenAI key to turn this Recording into a Note.")
+          if let retryAt = note.retryAt {
+            Text(
+              "No connection to OpenAI. Trying again \(retryAt, format: .relative(presentation: .named))."
+            )
             .foregroundStyle(.secondary)
+          } else {
+            Text("Waiting for an Engine. Add your OpenAI key to turn this Recording into a Note.")
+              .foregroundStyle(.secondary)
+          }
+        }
+      }
+      if note.status == .failed {
+        Section {
+          Text("This Recording could not be turned into a Note. The audio is still on this iPhone.")
+            .foregroundStyle(.secondary)
+          Button("Retry", systemImage: "arrow.clockwise") {
+            let noteID = note.id
+            Task { await retryNote(noteID) }
+          }
         }
       }
     }

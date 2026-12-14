@@ -21,6 +21,12 @@ public final class Note {
   public var processedAt: Date?
   /// What the Engine consumed to make this Note.
   public var usage = Usage.none
+  /// How many times the Engine has failed to make this Note since it was
+  /// last queued or retried.
+  public var failedAttempts = 0
+  /// When a Note queued for a network failure is tried again; nil when it is
+  /// not waiting on a clock.
+  public var retryAt: Date?
 
   @Relationship(deleteRule: .cascade, inverse: \Recording.note)
   public var recording: Recording?

@@ -104,6 +104,11 @@ final class RecordingModel {
     link?.requestDeletion(noteID: noteID)
   }
 
+  /// Asks the iPhone to retry a failed Note.
+  func requestRetry(noteID: UUID) {
+    link?.requestRetry(noteID: noteID)
+  }
+
   private func show(_ progress: SyncProgress) {
     if latestNoteID == nil { latestNoteID = progress.noteID }
     guard progress.noteID == latestNoteID else { return }

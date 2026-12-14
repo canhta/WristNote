@@ -54,6 +54,7 @@ struct WristNoteApp: App {
           .modelContainer(modelContainer)
           .environment(engineSetup)
           .environment(privacy)
+          .environment(\.retryNote, RetryNote { noteID in await reception?.retry(noteID: noteID) })
       case .failure:
         ContentUnavailableView(
           "Notes Unavailable",

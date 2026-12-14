@@ -23,7 +23,8 @@ final class ChunkReception: Sendable {
       audioDirectory: try PhoneStorage.audio(),
       engine: { try setup.engine() },
       destinations: [WatchDestination()],
-      retention: { AudioRetention.stored() }
+      retention: { AudioRetention.stored() },
+      progress: { WatchDestination.send($0) }
     )
     self.pipeline = pipeline
     link = PhoneChunkLink(
@@ -46,12 +47,22 @@ final class ChunkReception: Sendable {
             Self.logger.error("Deleting note \(noteID, privacy: .public) failed: \(error)")
           }
         }
+      },
+      retryRequested: { noteID in
+        Task {
+          do {
+            try await pipeline.retry(noteID: noteID)
+          } catch {
+            Self.logger.error("Retrying note \(noteID, privacy: .public) failed: \(error)")
+          }
+        }
       }
     )
   }
 
   /// Activates the session, picks up Chunks stored before a relaunch and
-  /// processes Notes that waited for an Engine.
+  /// processes Notes that waited for an Engine or for their retry time, then
+  /// keeps trying Notes as their retry times come.
   func start() {
     link.activate()
     Task { [pipeline] in
@@ -62,6 +73,33 @@ final class ChunkReception: Sendable {
       } catch {
         Self.logger.error("Resuming stored Recordings failed: \(error)")
       }
+      await Self.retryWhenDue(pipeline)
+    }
+  }
+
+  /// Sleeps until the next queued Note is due, then processes it. A Note
+  /// queued for a network failure while the app runs gets its next attempt
+  /// here; one queued while the app is not running gets it at the next launch.
+  private static func retryWhenDue(_ pipeline: NotePipeline) async {
+    while !Task.isCancelled {
+      do {
+        let next = try await pipeline.nextRetryDate()
+        let wait = next.map { max($0.timeIntervalSinceNow, 1) } ?? 60
+        try await Task.sleep(for: .seconds(min(wait, 60)))
+        if let next, next <= .now { try await pipeline.processQueuedNotes() }
+      } catch {
+        logger.error("Retrying queued Notes failed: \(error)")
+        try? await Task.sleep(for: .seconds(60))
+      }
+    }
+  }
+
+  /// Reprocesses a failed Note from its stored audio.
+  func retry(noteID: UUID) async {
+    do {
+      try await pipeline.retry(noteID: noteID)
+    } catch {
+      Self.logger.error("Retrying note \(noteID, privacy: .public) failed: \(error)")
     }
   }
 

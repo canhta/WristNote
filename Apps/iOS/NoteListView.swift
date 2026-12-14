@@ -9,6 +9,7 @@ struct NoteListView: View {
   @State private var isSettingUpEngine = false
   @State private var isShowingPrivacy = false
   @State private var path: [Note] = []
+  @Environment(\.retryNote) private var retryNote
   @Environment(EngineSetupModel.self) private var engineSetup
   #if DEBUG
     @Environment(\.modelContext) private var modelContext
@@ -113,6 +114,15 @@ extension NoteListView {
           .font(.subheadline)
           .foregroundStyle(.secondary)
         }
+      }
+      if note.status == .failed {
+        Button("Retry", systemImage: "arrow.clockwise") {
+          let noteID = note.id
+          Task { await retryNote(noteID) }
+        }
+        .labelStyle(.iconOnly)
+        .font(.title)
+        .buttonStyle(.borderless)
       }
       if note.recording?.hasAudio == true {
         let isPlaying = player.playingNoteID == note.id
