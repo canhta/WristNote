@@ -9,8 +9,9 @@ import os
 /// The iPhone pipeline: Chunks of a Recording in, a stored Note out.
 ///
 /// It stores each Chunk, keeps the Note's status current, and once the
-/// Recording is complete (or `finish` is called) reassembles the audio, calls
-/// the Engine, validates the draft, stores the Note and delivers it to each
+/// Recording is complete (or `finish` is called) reassembles the audio,
+/// splits it into Segments, calls the Engine, validates the draft (mapping its
+/// times back to the Recording), stores the Note and delivers it to each
 /// Destination. While no Engine is set up, a reassembled Recording waits as a
 /// queued Note until `processQueuedNotes()`.
 public actor NotePipeline: ModelActor {
@@ -23,6 +24,7 @@ public actor NotePipeline: ModelActor {
   private let destinations: [any Destination]
   private let retention: @Sendable () -> AudioRetention
   private let now: @Sendable () -> Date
+  private let segmenter = Segmenter()
   private let log = Logger(subsystem: "com.canhta.wristnote", category: "pipeline")
 
   public init(
@@ -141,12 +143,23 @@ public actor NotePipeline: ModelActor {
     note.status = .processing
     try modelContext.save()
 
+    let segmentFolder = FileManager.default.temporaryDirectory
+      .appending(path: "Segments", directoryHint: .isDirectory)
+      .appending(path: noteID.uuidString, directoryHint: .isDirectory)
+    defer { removeSegmentAudio(at: segmentFolder) }
     let result: EngineResult
+    let offsetMap: OffsetMap
     do {
+      let segmented = try await segment(
+        audioDirectory.appending(path: recording.audioFileName), into: segmentFolder)
+      offsetMap = segmented.offsetMap
+      log.info(
+        "Note \(noteID, privacy: .public): \(segmented.segments.count) segments, \(segmented.segments.map(\.durationMilliseconds).reduce(0, +)) ms of \(recording.durationMilliseconds) ms to the engine"
+      )
       result = try await engine.makeNote(
         from: EngineInput(
           noteID: noteID,
-          audio: audioDirectory.appending(path: recording.audioFileName),
+          segments: segmented.segments,
           durationMilliseconds: recording.durationMilliseconds,
           mode: recording.mode,
           recordedAt: note.createdAt,
@@ -158,11 +171,11 @@ public actor NotePipeline: ModelActor {
     } catch {
       note.status = .failed
       try modelContext.save()
-      log.error("Engine failed for note \(noteID, privacy: .public)")
+      log.error("Processing failed for note \(noteID, privacy: .public)")
       return
     }
 
-    store(result.draft, in: note)
+    store(result.draft, mappedThrough: offsetMap, in: note)
     note.processedAt = now()
     note.usage = result.usage
     note.status = .ready
@@ -242,11 +255,31 @@ public actor NotePipeline: ModelActor {
     log.info("Deleted note \(noteID, privacy: .public)")
   }
 
-  private func store(_ draft: NoteDraft, in note: Note) {
+  /// Splits the Recording audio into Segments off the actor: decoding a long
+  /// Recording takes a while.
+  private func segment(_ audio: URL, into folder: URL) async throws -> SegmentedAudio {
+    let segmenter = segmenter
+    return try await Task.detached { try segmenter.segment(audio, into: folder) }.value
+  }
+
+  /// Segment audio is working material for one Engine run; the Recording
+  /// audio it came from stays.
+  private func removeSegmentAudio(at folder: URL) {
+    guard FileManager.default.fileExists(atPath: folder.path(percentEncoded: false)) else {
+      return
+    }
+    do {
+      try FileManager.default.removeItem(at: folder)
+    } catch {
+      log.error("Could not remove segment audio \(folder.lastPathComponent, privacy: .public)")
+    }
+  }
+
+  private func store(_ draft: NoteDraft, mappedThrough offsetMap: OffsetMap, in note: Note) {
     note.title = draft.title
     note.oneLiner = draft.oneLiner
-    note.segments = draft.segments
-    note.items = draft.validatedItems.enumerated().map {
+    note.segments = draft.segments(mappedThrough: offsetMap)
+    note.items = draft.validatedItems(mappedThrough: offsetMap).enumerated().map {
       Item(position: $0.offset, content: $0.element)
     }
   }
