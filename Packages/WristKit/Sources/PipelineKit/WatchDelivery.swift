@@ -11,4 +11,6 @@ public protocol WatchDelivery: Sendable {
   /// Tells the Watch where a Note that is not ready yet stands: a bare
   /// `WatchNote` with its status.
   func report(_ status: WatchNote)
+  /// Tells the Watch whether a delivery the Wearer asked for there worked.
+  func report(_ result: DeliveryResult)
 }

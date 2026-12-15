@@ -4,6 +4,13 @@ import Observation
 import TransferKit
 import os
 
+/// Where a delivery the Wearer asked for on the Watch stands.
+enum DeliveryState {
+  case asked
+  case added
+  case failed
+}
+
 /// The Notes the iPhone sent this Watch, the three most recent shown on the
 /// home screen.
 @MainActor @Observable
@@ -23,6 +30,11 @@ final class WatchNotes {
   @ObservationIgnored var requestDeletion: (UUID) -> Void = { _ in }
   /// Asks the iPhone to retry a failed Note; set once the session link exists.
   @ObservationIgnored var requestRetry: (UUID) -> Void = { _ in }
+  /// Asks the iPhone to deliver a Note to a Destination; set once the session
+  /// link exists.
+  @ObservationIgnored var requestDelivery: (DeliveryRequest) -> Void = { _ in }
+  /// The deliveries asked for that the iPhone has not answered yet.
+  private var asking: Set<DeliveryRequest> = []
 
   @ObservationIgnored private let store: WatchNoteStore?
   private let logger = Logger(category: "WatchNotes")
@@ -73,6 +85,36 @@ final class WatchNotes {
     var queued = note
     queued.status = .queued
     received(queued)
+  }
+
+  /// Where a delivery the Wearer asked for stands; nil before it was asked
+  /// for.
+  func deliveryState(noteID: UUID, destination: DestinationID) -> DeliveryState? {
+    if asking.contains(DeliveryRequest(noteID: noteID, destination: destination)) {
+      return .asked
+    }
+    let record = recent.first { $0.noteID == noteID }?.deliveries
+      .first { $0.destination == destination }
+    return record.map { $0.succeeded ? .added : .failed }
+  }
+
+  /// Asks the iPhone to deliver a Note to a Destination, and shows it asked
+  /// until the iPhone says whether it worked.
+  func askForDelivery(noteID: UUID, to destination: DestinationID) {
+    let request = DeliveryRequest(noteID: noteID, destination: destination)
+    asking.insert(request)
+    requestDelivery(request)
+  }
+
+  /// The iPhone's answer to a delivery the Wearer asked for.
+  func deliveryArrived(_ result: DeliveryResult) {
+    asking.remove(DeliveryRequest(noteID: result.noteID, destination: result.destination))
+    do {
+      try store?.record(result)
+    } catch {
+      logger.error("Delivery of note \(result.noteID, privacy: .public) not saved: \(error)")
+    }
+    reload()
   }
 
   func delete(_ noteID: UUID) {

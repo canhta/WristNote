@@ -246,6 +246,7 @@ extension Mode {
     .environment(
       RecordingModel(
         noteArrived: { _ in }, settingsArrived: { _ in }, promptArrived: { _ in },
+        deliveryArrived: { _ in },
         evidence: ClipStore(
           directory: FileManager.default.temporaryDirectory.appending(path: "Evidence")),
         evidenceChanged: { _ in }, questions: QuestionModel())

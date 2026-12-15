@@ -32,6 +32,8 @@
     ///     sends.
     ///   - settingsArrived: Called with the Wearer's Double Tap settings.
     ///   - promptArrived: Called when the iPhone offers a Recording.
+    ///   - deliveryArrived: Called with whether a delivery the Wearer asked
+    ///     for reached its Destination.
     ///   - replyArrived: Called with each answer the iPhone sends.
     ///   - evidence: Where the Evidence clips the iPhone sends are kept.
     ///   - evidenceChanged: Called with a Note whose clips arrived or expired.
@@ -43,6 +45,7 @@
       noteArrived: @escaping @Sendable (WatchNote) -> Void,
       settingsArrived: @escaping @Sendable (DoubleTapSettings) -> Void,
       promptArrived: @escaping @Sendable (RecordPrompt) -> Void,
+      deliveryArrived: @escaping @Sendable (DeliveryResult) -> Void,
       replyArrived: @escaping @Sendable (QuestionReply) -> Void,
       evidence: ClipStore,
       evidenceChanged: @escaping @Sendable (UUID) -> Void,
@@ -71,7 +74,8 @@
           }
           evidenceChanged(noteID)
         },
-        promptArrived: promptArrived
+        promptArrived: promptArrived,
+        deliveryArrived: deliveryArrived
       )
       super.init()
     }

@@ -44,3 +44,7 @@ extension DoubleTapSettings: UserInfoMessage {
 extension RecordPrompt: UserInfoMessage {
   public static let userInfoField = "recordPrompt"
 }
+
+extension DeliveryResult: UserInfoMessage {
+  public static let userInfoField = "deliveryResult"
+}
