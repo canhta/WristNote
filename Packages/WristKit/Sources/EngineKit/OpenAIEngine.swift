@@ -17,6 +17,8 @@ public struct OpenAIEngine: Engine {
 
   private let apiKey: String
   private let configuration: ModelConfiguration
+
+  public var takesTemplate: Bool { configuration.extractionPrompt.takesTemplate }
   private let transport: any HTTPTransport
   private let retryPolicy: RetryPolicy
 

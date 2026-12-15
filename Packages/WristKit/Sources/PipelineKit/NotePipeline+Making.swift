@@ -79,10 +79,12 @@ extension NotePipeline {
           classification: result.draft.mode),
         recording: recording, event: event)
       {
-        let rewritten = try await engine.extractNote(
-          from: result.draft.segments, input: input.with(refined.template))
-        result = EngineResult(
-          draft: rewritten.draft, usage: result.usage.adding(rewritten.usage))
+        if engine.takesTemplate {
+          let rewritten = try await engine.extractNote(
+            from: result.draft.segments, input: input.with(refined.template))
+          result = EngineResult(
+            draft: rewritten.draft, usage: result.usage.adding(rewritten.usage))
+        }
         template = refined
       }
     } catch {

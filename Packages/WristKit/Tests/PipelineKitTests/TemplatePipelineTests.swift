@@ -79,9 +79,10 @@ import WristKitTestSupport
     return chunks[0].metadata.recording.noteID
   }
 
-  func engine(_ draft: NoteDraft = sectioned, rewrites: [ScriptedEngine.Script] = [])
-    -> ScriptedEngine
-  {
+  func engine(
+    _ draft: NoteDraft = sectioned, rewrites: [ScriptedEngine.Script] = [],
+    takesTemplate: Bool = true
+  ) -> ScriptedEngine {
     ScriptedEngine(
       .result(
         EngineResult(
@@ -89,7 +90,7 @@ import WristKitTestSupport
           usage: Usage(
             audioSeconds: 1,
             tokensByModel: ["model": TokenUsage(input: 10, cachedInput: 0, output: 5)]))),
-      rewrites: rewrites)
+      rewrites: rewrites, takesTemplate: takesTemplate)
   }
 
   // MARK: - Precedence
@@ -179,6 +180,22 @@ import WristKitTestSupport
     #expect(note.appliedTemplate?.source == .rule)
     // Both Engine runs are counted.
     #expect(note.usage.tokensByModel["model"] == TokenUsage(input: 20, cachedInput: 0, output: 10))
+  }
+
+  @Test @MainActor func anEngineWhosePromptTakesNoTemplateIsNotPaidToWriteItAgain()
+    async throws
+  {
+    rules.current = [Rule(when: .word("deck"), useTemplate: .brainstorm)]
+    let engine = engine(takesTemplate: false)
+    let noteID = try await record(through: pipeline(engine: engine))
+
+    #expect(await engine.inputs.count == 1)
+    #expect(await engine.extractions.isEmpty)
+    let note = try storedNote(noteID)
+    // The Note keeps the Template precedence picked, and only one run is paid for.
+    #expect(note.appliedTemplate?.id == .brainstorm)
+    #expect(note.appliedTemplate?.source == .rule)
+    #expect(note.usage.tokensByModel["model"] == TokenUsage(input: 10, cachedInput: 0, output: 5))
   }
 
   @Test @MainActor func anAutoRecordingGetsTheDefaultOfTheModeItTurnsOutToBe() async throws {

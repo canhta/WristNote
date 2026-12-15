@@ -10,6 +10,8 @@ import Testing
 /// name says. `breaking` picks Templates it obeys too far, as a model
 /// following an adversarial Template would.
 actor TemplateEngine: Engine {
+  nonisolated let takesTemplate = true
+
   enum Misbehaviour: Sendable {
     /// Writes no Items at all.
     case dropsItems
