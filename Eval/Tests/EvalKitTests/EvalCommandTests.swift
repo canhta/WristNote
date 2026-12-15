@@ -9,14 +9,14 @@ import Testing
   @Test func theDevSetIsTheDefault() throws {
     let options = try EvalOptions([])
     #expect(options.fixtureSet == .dev)
-    #expect(try options.fixtures().lastPathComponent == "dev")
-    #expect(try options.fixtures().deletingLastPathComponent().lastPathComponent == "Fixtures")
+    #expect(options.fixtures.lastPathComponent == "dev")
+    #expect(options.fixtures.deletingLastPathComponent().lastPathComponent == "Fixtures")
     #expect(options.results.lastPathComponent == "Results")
   }
 
   @Test func theDevSetIsTheFolderUnderTheFixturesRoot() throws {
     let options = try EvalOptions(["--fixtures", "/tmp/root"])
-    #expect(try options.fixtures().path() == "/tmp/root/dev/")
+    #expect(options.fixtures.path() == "/tmp/root/dev/")
   }
 
   private func envFile(_ text: String) throws -> URL {
@@ -31,13 +31,13 @@ import Testing
       "--set", "golden", "--golden", "/private/golden-set", "--env", "/nonexistent.env",
     ])
     #expect(options.fixtureSet == .golden)
-    #expect(try options.fixtures().path() == "/private/golden-set/")
+    #expect(options.fixtures.path() == "/private/golden-set/")
   }
 
   @Test func withoutTheFlagTheGoldenSetIsTheFolderTheEnvFileNames() throws {
     let env = try envFile("OPENAI_API_KEY=sk-test\nWRISTNOTE_GOLDEN_DIR=\"/private/from-env\"\n")
     let options = try EvalOptions(["--set", "golden", "--env", env.path()])
-    #expect(try options.fixtures().path() == "/private/from-env/")
+    #expect(options.fixtures.path() == "/private/from-env/")
   }
 
   @Test func theGoldenFlagWinsOverTheEnvFile() throws {
@@ -45,21 +45,18 @@ import Testing
     let options = try EvalOptions([
       "--set", "golden", "--env", env.path(), "--golden", "/private/flag",
     ])
-    #expect(try options.fixtures().path() == "/private/flag/")
+    #expect(options.fixtures.path() == "/private/flag/")
   }
 
-  @Test func aGoldenRunWithNoFolderNamedIsAClearError() throws {
+  @Test func withNoOverrideTheGoldenSetIsTheIgnoredFolderUnderTheFixturesRoot() throws {
     let env = try envFile("OPENAI_API_KEY=sk-test\n")
-    for options in [
-      try EvalOptions(["--set", "golden", "--env", env.path()]),
-      try EvalOptions(["--set", "golden", "--env", "/nonexistent.env"]),
+    for arguments in [
+      ["--set", "golden", "--fixtures", "/tmp/root", "--env", env.path()],
+      ["--set", "golden", "--fixtures", "/tmp/root", "--env", "/nonexistent.env"],
     ] {
-      #expect(throws: EvalOptions.NoGoldenFolder.self) { try options.fixtures() }
+      #expect(
+        try EvalOptions(arguments).fixtures.path() == "/tmp/root/\(FixtureSet.golden.rawValue)/")
     }
-    let message = EvalOptions.NoGoldenFolder(envFile: env.path()).description
-    #expect(message.contains("--golden"))
-    #expect(message.contains("WRISTNOTE_GOLDEN_DIR"))
-    #expect(message.contains("outside the repository"))
   }
 
   @Test func theGoldenFlagNeedsAFolder() {
@@ -368,22 +365,6 @@ import Testing
 
     // 1 audio minute x $0.0045 + 1M input tokens x $0.75 for the one fixture.
     #expect(run.text.contains("Per fixture         cost $0.75450"))
-  }
-
-  @Test func aGoldenRunWithNoFolderSaysWhereToPointItAndAsksForNoEngine() async throws {
-    let options = try EvalOptions(["--set", "golden", "--env", "/nonexistent.env"])
-    var errors: [String] = []
-
-    let exit = await EvalCommand(options: options, engine: "Scripted", configuration: .current)
-      .run(
-        makeEngine: {
-          Issue.record("the key was read with no golden folder")
-          return ScriptedEngine(drafts: [:])
-        },
-        print: { _ in }, fail: { errors.append($0) })
-
-    #expect(exit == 2)
-    #expect(errors.joined().contains("WRISTNOTE_GOLDEN_DIR"))
   }
 
   @Test func anEmptyGoldenSetSaysSoAndFailsWithoutAskingForAnEngineOrWritingARecord() async throws {

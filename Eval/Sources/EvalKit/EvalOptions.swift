@@ -8,10 +8,11 @@ import Foundation
 ///       [--reasoning-effort none|low|medium|high|xhigh|max]
 public struct EvalOptions: Sendable {
   public var fixtureSet = FixtureSet.dev
-  /// The folder holding the dev set's folder.
+  /// The folder holding one folder per set.
   public var fixturesRoot = URL(fileURLWithPath: "Eval/Fixtures", isDirectory: true)
-  /// The golden set's folder, outside the repository (ADR-0008). Without it a
-  /// golden run reads `WRISTNOTE_GOLDEN_DIR` from the env file.
+  /// Overrides where the golden set is read from; else `WRISTNOTE_GOLDEN_DIR`
+  /// in the env file, else the golden folder under the fixtures root, which
+  /// git ignores (ADR-0008).
   public var goldenFolder: URL?
   /// Where a golden run writes its record.
   public var results = URL(fileURLWithPath: "Eval/Results", isDirectory: true)
@@ -23,24 +24,19 @@ public struct EvalOptions: Sendable {
   public var extractionModel: String?
   public var reasoningEffort: ReasoningEffort?
 
-  /// The env-file entry naming the golden set's folder.
+  /// The env-file entry that overrides the golden set's folder.
   public static let goldenFolderKey = "WRISTNOTE_GOLDEN_DIR"
 
-  /// The folder of the chosen set: the dev folder under the fixtures root, or
-  /// the golden folder from `--golden` or the env file. Throws
-  /// `NoGoldenFolder` when golden is chosen and neither names one.
-  public func fixtures() throws -> URL {
-    switch fixtureSet {
-    case .dev:
-      return fixturesRoot.appending(path: FixtureSet.dev.rawValue, directoryHint: .isDirectory)
-    case .golden:
-      if let goldenFolder { return goldenFolder }
-      guard
-        let path = try? Secrets.value(named: Self.goldenFolderKey, inEnvFile: envFile)
-      else { throw NoGoldenFolder(envFile: envFile.path()) }
-      return URL(
-        fileURLWithPath: NSString(string: path).expandingTildeInPath, isDirectory: true)
+  /// The folder of the chosen set under the fixtures root. For golden,
+  /// `--golden` or the env file's `WRISTNOTE_GOLDEN_DIR` override it.
+  public var fixtures: URL {
+    let folder = fixturesRoot.appending(path: fixtureSet.rawValue, directoryHint: .isDirectory)
+    guard fixtureSet == .golden else { return folder }
+    if let goldenFolder { return goldenFolder }
+    guard let path = try? Secrets.value(named: Self.goldenFolderKey, inEnvFile: envFile) else {
+      return folder
     }
+    return URL(fileURLWithPath: NSString(string: path).expandingTildeInPath, isDirectory: true)
   }
 
   /// The app's model configuration with the extraction model and reasoning
@@ -104,15 +100,6 @@ public struct EvalOptions: Sendable {
   public struct Usage: Error, CustomStringConvertible {
     public var description: String {
       "usage: eval [--set dev|golden] [--fixtures <root>] [--golden <dir>] [--results <dir>] [--env <file>] [--runs <n>] [--no-keywords] [--show-items] [--extraction-model <id>] [--reasoning-effort <level>]"
-    }
-  }
-
-  /// A golden run named no folder. The golden set lives outside this public
-  /// repository, so there is no default.
-  public struct NoGoldenFolder: Error, CustomStringConvertible {
-    public let envFile: String
-    public var description: String {
-      "no golden folder: pass --golden <dir> or set \(EvalOptions.goldenFolderKey)=<dir> in \(envFile). The golden set lives outside the repository, in a folder only its owner holds (ADR-0008, #9)"
     }
   }
 
