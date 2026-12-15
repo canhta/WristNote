@@ -99,7 +99,7 @@ public struct TemplatesGate: Sendable {
       report(try await Self.calibrationChecks(judge, heldOut: try heldOut()))
       if checks.contains(where: { !$0.passed }) && !options.all {
         return finish(
-          checks, spent: nil, judgeCost: OpenAIJudge.cost(of: await judge.tokens()),
+          checks, spent: nil, judgeCost: ModelConfiguration.judge.cost(of: await judge.tokens()),
           judge: judge.model,
           labels: notes, print: print)
       }
@@ -112,7 +112,7 @@ public struct TemplatesGate: Sendable {
       report(Self.variantChecks(variants))
       if checks.contains(where: { !$0.passed }) && !options.all {
         return finish(
-          checks, spent: spent, judgeCost: OpenAIJudge.cost(of: await judge.tokens()),
+          checks, spent: spent, judgeCost: ModelConfiguration.judge.cost(of: await judge.tokens()),
           judge: judge.model,
           labels: notes, print: print)
       }
@@ -129,7 +129,7 @@ public struct TemplatesGate: Sendable {
       }
       report(try Self.regressionChecks(dev))
       return finish(
-        checks, spent: spent, judgeCost: OpenAIJudge.cost(of: await judge.tokens()),
+        checks, spent: spent, judgeCost: ModelConfiguration.judge.cost(of: await judge.tokens()),
         judge: judge.model,
         labels: notes, print: print)
     } catch {

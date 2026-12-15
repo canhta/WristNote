@@ -4,6 +4,11 @@ import NoteKit
 /// The service that turns a Recording into a Note (ADR-0004). The pipeline
 /// talks only to this protocol; each Engine is one adapter behind it.
 public protocol Engine: Sendable {
+  /// Whether the Note is written with `EngineInput.template`. When false the
+  /// Template never reaches the model, so writing the Note again with
+  /// another one would cost a call and change nothing.
+  var takesTemplate: Bool { get }
+
   func makeNote(from input: EngineInput) async throws -> EngineResult
 
   /// Writes the Note again from a transcript already in hand, without

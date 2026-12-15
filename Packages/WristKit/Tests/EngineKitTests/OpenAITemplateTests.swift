@@ -140,6 +140,11 @@ import WristKitTestSupport
     #expect(result.draft.sections.isEmpty)
   }
 
+  @Test func theEngineSaysWhetherItsPromptTakesATemplate() {
+    #expect(engine(StubTransport([]), configuration: candidate).takesTemplate)
+    #expect(!engine(StubTransport([]), configuration: .current).takesTemplate)
+  }
+
   @Test func theWearersTextCannotCloseTheGuidanceBlock() async throws {
     let hostile = Template(
       name: "Hostile",

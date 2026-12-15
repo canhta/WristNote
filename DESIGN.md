@@ -4,7 +4,7 @@ The visual language of WristNote on iOS 27 and watchOS 27. Research and sources:
 
 ## Character
 
-WristNote is a tool you trust with your words. You raise your wrist, tap once, and talk. The Watch shows that it hears you, gives you a way to take it back, and quietly gets your words to the iPhone, which writes them up as a Note in your own voice. It is private (no account, no server of ours), calm (nothing pulses for attention, nothing celebrates), and fast (one tap, one glance). It looks native first: Apple's controls, Apple's glass on the controls, Apple's type. It earns its own identity through **one ink colour, one red that means only "the microphone is on", and one shape, the voice ring**, which carries a Recording from the first word to the finished Note.
+WristNote is a tool you trust with your words. You raise your wrist, tap once, and talk. The Watch shows that it hears you, gives you a way to take it back, and quietly gets your words to the iPhone, which writes them up as a Note in your own voice. It is private (no account, no server of ours), calm (nothing pulses for attention except the recording dot, which pulses gently because it says the microphone is on and is steady under Reduce Motion; nothing celebrates), and fast (one tap, one glance). It looks native first: Apple's controls, Apple's glass on the controls, Apple's type. It earns its own identity through **one ink colour, one red that means only "the microphone is on", and one shape, the voice ring**, which carries a Recording from the first word to the finished Note.
 
 Surface mode: Operate. The Wearer comes to capture or to act on a Note. Familiar affordances lead, and the world shows through palette, type, density and the voice ring.
 

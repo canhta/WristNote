@@ -79,7 +79,7 @@ public struct EvalCommand: Sendable {
       printSummary(report, print)
       var judgeRecord: JudgeRecord?
       if let judge, let calibration {
-        let cost = OpenAIJudge.cost(of: await judge.tokens())
+        let cost = ModelConfiguration.judge.cost(of: await judge.tokens())
         print(
           "Judge cost          \(Self.dollars(cost))  (\(judge.model): calibration, matching and questions)"
         )

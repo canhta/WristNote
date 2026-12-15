@@ -1123,6 +1123,23 @@
         }
       }
     },
+    "Write an instruction first. Nothing was changed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Write an instruction first. Nothing was changed."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hãy viết hướng dẫn trước. Chưa có gì bị thay đổi."
+          }
+        }
+      }
+    },
     "Write this Note again with %@?": {
       "extractionState": "manual",
       "localizations": {

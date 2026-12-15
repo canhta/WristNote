@@ -281,7 +281,7 @@ extension NoteListView {
         } icon: {
           ZStack {
             VoiceRing(.level(0), tint: Palette.accent, presentation: .resting)
-              .frame(width: 72, height: 72)
+              .frame(width: VoiceRing.emptyStateDiameter, height: VoiceRing.emptyStateDiameter)
             Image(systemName: "applewatch")
               .foregroundStyle(Palette.accent)
           }
@@ -352,7 +352,7 @@ private struct NotesBackground: View {
 
   var body: some View {
     ZStack(alignment: .top) {
-      Color(.systemGroupedBackground)
+      Palette.groupedBackground
       if !reduceTransparency && contrast == .standard {
         LinearGradient(
           colors: [

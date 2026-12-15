@@ -17,6 +17,8 @@ public struct OpenAIEngine: Engine {
 
   private let apiKey: String
   private let configuration: ModelConfiguration
+
+  public var takesTemplate: Bool { configuration.extractionPrompt.takesTemplate }
   private let transport: any HTTPTransport
   private let retryPolicy: RetryPolicy
 
@@ -97,12 +99,10 @@ public struct OpenAIEngine: Engine {
   // MARK: - Route
 
   private func extractionModel(for input: EngineInput) -> ModelConfiguration.TextModel? {
-    switch input.mode {
+    switch input.mode.known(durationMilliseconds: input.durationMilliseconds) {
     case .memo:
       configuration.memoExtraction
-    case .auto where input.durationMilliseconds <= Mode.autoMemoLimitMilliseconds:
-      configuration.memoExtraction
-    case .meeting, .lecture, .auto:
+    case .meeting, .lecture, .auto, nil:
       configuration.longExtraction
     }
   }
@@ -408,12 +408,20 @@ public struct OpenAIEngine: Engine {
     let error: Detail
   }
 
+  /// The codes and types a 429 carries when the account has no credit left,
+  /// as opposed to a rate limit a retry can outlast.
+  private static let outOfCredit: Set<String> = ["insufficient_quota", "credit_balance_exhausted"]
+
+  private static func isOutOfCredit(_ detail: ErrorReply.Detail) -> Bool {
+    [detail.code, detail.type].contains { $0.map(outOfCredit.contains) == true }
+  }
+
   static func error(status: Int, body: Data) -> EngineError {
     let detail = (try? JSONDecoder().decode(ErrorReply.self, from: body))?.error
     switch status {
     case 401:
       return .invalidKey
-    case 429 where detail?.code == "insufficient_quota" || detail?.type == "insufficient_quota":
+    case 429 where detail.map(isOutOfCredit) == true:
       return .quotaExceeded
     case 429:
       return .rateLimited

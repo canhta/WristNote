@@ -28,9 +28,10 @@ public enum RewriteError: Error, Hashable, Sendable {
   case noteNotReady
   /// No Engine is set up.
   case noEngine
-  /// The Template is not among the Wearer's, or the one-off instruction is
-  /// empty.
+  /// The Template is not among the Wearer's.
   case templateNotFound
+  /// The one-off instruction is empty once trimmed.
+  case emptyInstructions
 }
 
 /// Choosing the Template a Note is written with, and re-writing a Note with
@@ -49,22 +50,13 @@ extension NotePipeline {
   func resolveTemplate(
     for note: Note, recording: Recording, event: CalendarEvent?
   ) throws -> ResolvedTemplate {
-    let settings = templates()
     if let kept = note.appliedTemplate, kept.source == .note || kept.source == .oneOff {
       return ResolvedTemplate(template: kept.template, source: kept.source)
     }
-    let mode: Mode? =
-      recording.mode != .auto
-      ? recording.mode
-      : recording.durationMilliseconds <= Mode.autoMemoLimitMilliseconds ? .memo : nil
-    let series = try existingSeries(of: event)
-    return settings.resolve(
-      TemplateContext(
-        chosen: event.flatMap { settings.choice(forEventTitled: $0.title, startingAt: $0.start) },
-        seriesDefault: series?.defaultTemplate,
-        subject: RuleSubject(
-          seriesID: series?.id, mode: mode, event: event?.context, texts: [])),
-      rules: rules(), in: templateLanguage())
+    return try resolvedTemplate(
+      event: event,
+      mode: recording.mode.known(durationMilliseconds: recording.durationMilliseconds),
+      texts: [])
   }
 
   /// The Template once the first draft is in: the Mode is known and the
@@ -75,17 +67,28 @@ extension NotePipeline {
     event: CalendarEvent?
   ) throws -> ResolvedTemplate? {
     guard first.source != .note, first.source != .oneOff else { return nil }
+    let refined = try resolvedTemplate(
+      event: event, mode: mode,
+      texts: [draft.title, draft.oneLiner] + draft.items.map(\.text) + draft.segments.map(\.text))
+    return refined.template == first.template ? nil : refined
+  }
+
+  /// The Template precedence picks for a Recording around `event`, in
+  /// `mode` when it is known, with Rules read against `texts`. A Template
+  /// chosen for the event comes first; a Template chosen for the Note is
+  /// the callers' to keep.
+  private func resolvedTemplate(
+    event: CalendarEvent?, mode: Mode?, texts: [String]
+  ) throws -> ResolvedTemplate {
     let settings = templates()
     let series = try existingSeries(of: event)
-    let refined = settings.resolve(
+    return settings.resolve(
       TemplateContext(
+        chosen: event.flatMap { settings.choice(forEventTitled: $0.title, startingAt: $0.start) },
         seriesDefault: series?.defaultTemplate,
-        subject: RuleSubject(
-          seriesID: series?.id, mode: mode, event: event?.context,
-          texts: [draft.title, draft.oneLiner] + draft.items.map(\.text)
-            + draft.segments.map(\.text))),
+        subject: RuleSubject(seriesID: series?.id, mode: mode, event: event?.context, texts: texts)
+      ),
       rules: rules(), in: templateLanguage())
-    return refined.template == first.template ? nil : refined
   }
 
   /// The Series of a recurring event if it already has one; nothing is made.
@@ -185,10 +188,8 @@ extension NotePipeline {
       }
       return ResolvedTemplate(template: template.limited(), source: .note)
     case .oneOff(let instructions):
-      let template = Template(
-        id: TemplateID("one-off"), name: "", instructions: instructions
-      ).limited()
-      guard !template.instructions.isEmpty else { throw RewriteError.templateNotFound }
+      let template = Template(id: .oneOff, name: "", instructions: instructions).limited()
+      guard !template.instructions.isEmpty else { throw RewriteError.emptyInstructions }
       return ResolvedTemplate(template: template, source: .oneOff)
     }
   }

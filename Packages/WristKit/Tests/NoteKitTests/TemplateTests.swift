@@ -274,6 +274,7 @@ import Testing
     #expect(applied.id == nil)
     #expect(applied.instructions == "Only the numbers.")
     #expect(!applied.isOutdated(comparedWith: oneOff))
+    #expect(applied.template.id == .oneOff)
   }
 }
 

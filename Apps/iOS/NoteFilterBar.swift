@@ -56,7 +56,7 @@ struct NoteFilterBar: View {
       .padding(.vertical, Spacing.s - 1)
       .foregroundStyle(isSelected ? AnyShapeStyle(Palette.accent) : AnyShapeStyle(.primary))
       .background(
-        isSelected ? AnyShapeStyle(Palette.accent.opacity(0.18)) : AnyShapeStyle(.fill.secondary),
+        isSelected ? AnyShapeStyle(Palette.selectedFill) : AnyShapeStyle(.fill.secondary),
         in: .capsule
       )
       // The capsule stays small; the tap area is the HIG's 44 pt.

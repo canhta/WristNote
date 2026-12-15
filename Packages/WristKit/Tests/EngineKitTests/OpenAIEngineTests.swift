@@ -494,6 +494,17 @@ import WristKitTestSupport
           """),
       EngineError.quotaExceeded
     ),
+    // Only the code says the balance is empty.
+    (
+      OpenAIReply.error(status: 429, code: "credit_balance_exhausted"), EngineError.quotaExceeded
+    ),
+    // Only the type says so.
+    (
+      StubTransport.Reply.response(
+        status: 429,
+        body: #"{"error": {"code": null, "param": null, "type": "insufficient_quota"}}"#),
+      EngineError.quotaExceeded
+    ),
     (
       OpenAIReply.error(status: 400, code: "invalid_value", param: "languages"),
       EngineError.rejected(status: 400, code: "invalid_value", param: "languages")
