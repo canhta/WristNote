@@ -85,10 +85,12 @@ public struct EvalCommand: Sendable {
       let record = RunRecord(
         date: now(), set: options.fixtureSet, description: description, report: report,
         judge: judgeRecord)
-      let file = try record.write(under: options.results)
-      print(
-        "Recorded \(file.lastPathComponent) and its Markdown report in \(record.folder(under: options.results).path())"
-      )
+      if let results = options.results {
+        let file = try record.write(under: results)
+        print(
+          "Recorded \(file.lastPathComponent) and its Markdown report in \(record.folder(under: results).path())"
+        )
+      }
       return report.failures == 0 ? 0 : 1
     } catch {
       fail("eval: \(error)")

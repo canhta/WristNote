@@ -48,7 +48,7 @@ func run() async -> Int32 {
   if arguments.first == "compare" { return await compare(Array(arguments.dropFirst())) }
   if arguments.first == "calibrate" { return await calibrate(Array(arguments.dropFirst())) }
   do {
-    let options = try EvalOptions(arguments)
+    let options = try EvalOptions.commandLine(arguments)
     let configuration = try options.configuration()
     return await EvalCommand(
       options: options, engine: "OpenAI", configuration: configuration
@@ -71,7 +71,7 @@ func run() async -> Int32 {
 
 func compare(_ arguments: [String]) async -> Int32 {
   do {
-    let options = try CompareOptions(arguments)
+    let options = try CompareOptions.commandLine(arguments)
     return await CompareCommand(options: options, engine: "OpenAI").run(
       makeEngine: { configuration in
         OpenAIEngine(
@@ -92,7 +92,7 @@ func compare(_ arguments: [String]) async -> Int32 {
 
 func record(_ arguments: [String]) async -> Int32 {
   do {
-    let options = try EvalOptions(arguments)
+    let options = try EvalOptions.commandLine(arguments)
     let configuration = try options.configuration()
     return await RecordCommand(
       options: options, engine: "OpenAI", configuration: configuration
@@ -114,7 +114,7 @@ func record(_ arguments: [String]) async -> Int32 {
 
 func baseline(_ arguments: [String]) -> Int32 {
   do {
-    let options = try EvalOptions(arguments)
+    let options = try EvalOptions.commandLine(arguments)
     let folder = CassetteFolder(root: options.cassettes)
     let baseline = try folder.rewriteBaseline()
     print("Rewrote \(folder.baseline.path()) from \(baseline.fixtures.count) cassettes")

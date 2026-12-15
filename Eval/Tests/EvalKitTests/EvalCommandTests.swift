@@ -11,7 +11,14 @@ import Testing
     #expect(options.fixtureSet == .dev)
     #expect(options.fixtures.lastPathComponent == "dev")
     #expect(options.fixtures.deletingLastPathComponent().lastPathComponent == "Fixtures")
-    #expect(options.results.lastPathComponent == "Results")
+    #expect(options.results == nil)
+  }
+
+  @Test func theCommandLineWritesItsReportsUnderEvalResultsUnlessToldOtherwise() throws {
+    let defaulted = try EvalOptions.commandLine([])
+    #expect(defaulted.results?.relativePath == "Eval/Results")
+    #expect(try EvalOptions.commandLine(["--results", "/tmp/out"]).results?.path() == "/tmp/out/")
+    #expect(try CompareOptions.commandLine(["current", "keywords=off"]).shared.results != nil)
   }
 
   @Test func theDevSetIsTheFolderUnderTheFixturesRoot() throws {
@@ -141,6 +148,22 @@ import Testing
     #expect(run.text.contains("Send the deck to Lan."))
     #expect(run.text.contains("Note on reference"))
     #expect(run.text.contains("Set: dev"))
+  }
+
+  @Test func aRunGivenNoResultsFolderWritesNoReportAnywhere() async throws {
+    let engine = ScriptedEngine(drafts: [
+      "memo-dev": EvalFixture.draft(commitment: "Send the deck to Lan.")
+    ])
+    let options = try EvalOptions(["--fixtures", try twoSets().path()])
+    var lines: [String] = []
+
+    let exit = await EvalCommand(options: options, engine: "Scripted", configuration: .current)
+      .run(
+        makeEngine: { engine }, makeJudge: { KnownJudge() }, print: { lines.append($0) },
+        fail: { _ in })
+
+    #expect(exit == 0)
+    #expect(!lines.contains { $0.hasPrefix("Recorded") })
   }
 
   @Test func aDevRunWritesItsRecordAndMarkdownReportUnderResultsDev() async throws {

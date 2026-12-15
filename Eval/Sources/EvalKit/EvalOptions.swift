@@ -10,8 +10,12 @@ public struct EvalOptions: Sendable {
   public var fixtureSet = FixtureSet.dev
   /// The folder holding one folder per set.
   public var fixturesRoot = URL(fileURLWithPath: "Eval/Fixtures", isDirectory: true)
-  /// Where a golden run writes its record.
-  public var results = URL(fileURLWithPath: "Eval/Results", isDirectory: true)
+  /// Where a run writes its record and report; `nil` writes none. `--results`
+  /// sets it and `commandLine(_:)` defaults it, so code that builds options
+  /// itself, tests above all, never writes into the repository.
+  public var results: URL?
+  /// Where the `eval` command writes reports unless `--results` says otherwise.
+  public static let defaultResults = URL(fileURLWithPath: "Eval/Results", isDirectory: true)
   /// Where `eval record` writes the dev set's cassettes and their baseline.
   public var cassettes = URL(fileURLWithPath: "Eval/Cassettes", isDirectory: true)
   public var envFile = URL(fileURLWithPath: "privates/.env")
@@ -53,6 +57,14 @@ public struct EvalOptions: Sendable {
 
   /// Parses the command line. `comparing` is for `eval compare`, which is a
   /// decision whatever the set.
+  /// The options of a command line: `init(_:)` with the results folder
+  /// defaulted to `defaultResults`.
+  public static func commandLine(_ arguments: [String]) throws -> EvalOptions {
+    var options = try EvalOptions(arguments)
+    options.results = options.results ?? defaultResults
+    return options
+  }
+
   public init(_ arguments: [String], comparing: Bool = false) throws {
     var arguments = arguments[...]
     var filtered = false
