@@ -203,13 +203,14 @@ private enum RecordControl {
   static let ring: CGFloat = 88
   /// The label's size; the glass button draws its circle a little outside it.
   static let button: CGFloat = 44
-  /// Set once the Wearer has used Mark or Pause, which hides their names.
+  /// Set once the Wearer has used Mark or Pause, which hides the hint.
   static let learnedKey = "hasLearnedRecordingControls"
-  /// Mark and Pause: the label; with the glass around it the circle is over 44 pt.
+  /// Stop on the Paused screen: the label; with the glass around it the
+  /// circle is over 44 pt.
   static let secondary: CGFloat = 32
 }
 
-/// The red dot that says the microphone is on: live red, pulsing gently;
+/// The red dot that says the microphone is on: full red, pulsing gently in size;
 /// steady under Reduce Motion and in Always On.
 private struct LiveDot: View {
   @Environment(\.isLuminanceReduced) private var isLuminanceReduced
@@ -220,9 +221,11 @@ private struct LiveDot: View {
       .font(.caption2)
       .foregroundStyle(Palette.live)
       .accessibilityHidden(true)
+    // The pulse is in size, not colour: every frame stays full system red,
+    // so the dot never reads as a dim maroon.
     if motion.playsSymbolEffects && !isLuminanceReduced {
-      dot.phaseAnimator([1.0, 0.55]) { view, opacity in
-        view.opacity(opacity)
+      dot.phaseAnimator([1.0, 0.8]) { view, scale in
+        view.scaleEffect(scale)
       } animation: { _ in
         .easeInOut(duration: 0.9)
       }
@@ -266,6 +269,8 @@ private struct RecordingView: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.isLuminanceReduced) private var isLuminanceReduced
   @Environment(\.motionPolicy) private var motion
+  /// Set once the Wearer has used Mark or Pause; until then a hint names them.
+  @AppStorage(RecordControl.learnedKey) private var hasLearnedControls = false
 
   var body: some View {
     let presentation = LevelPresentation(
@@ -309,42 +314,35 @@ private struct RecordingView: View {
       .handGestureShortcut(.primaryAction, isEnabled: doubleTap == .stop)
       .accessibilityLabel("Stop")
     }
-    HStack(alignment: .top, spacing: Spacing.xl) {
-      SecondaryControl(systemImage: "flag.fill", title: "Mark", action: mark)
+    // Mark and Pause live in the system's bottom toolbar: watchOS keeps it on
+    // screen with full-size targets on every Watch size, and it never
+    // competes with the ring for the middle of the screen.
+    .toolbar {
+      ToolbarItemGroup(placement: .bottomBar) {
+        Button {
+          hasLearnedControls = true
+          mark()
+        } label: {
+          Image(systemName: "flag.fill")
+        }
         .handGestureShortcut(.primaryAction, isEnabled: doubleTap == .mark)
-      SecondaryControl(systemImage: "pause.fill", title: "Pause", action: pause)
+        .accessibilityLabel("Mark")
+        Spacer()
+        Button {
+          hasLearnedControls = true
+          pause()
+        } label: {
+          Image(systemName: "pause.fill")
+        }
         .handGestureShortcut(.primaryAction, isEnabled: doubleTap == .pause)
+        .accessibilityLabel("Pause")
+      }
     }
-  }
-}
-
-/// Mark, Pause or Stop: a glass circle with its glyph. Until the Wearer has
-/// used Mark or Pause once, the circle is named underneath; after that the
-/// glyph is enough and the screen stays the ring and the buttons.
-private struct SecondaryControl: View {
-  let systemImage: String
-  let title: LocalizedStringKey
-  let action: () -> Void
-  @AppStorage(RecordControl.learnedKey) private var hasLearnedControls = false
-
-  var body: some View {
-    VStack(spacing: Spacing.xxs) {
-      Button {
-        hasLearnedControls = true
-        action()
-      } label: {
-        Image(systemName: systemImage)
-          .frame(width: RecordControl.secondary, height: RecordControl.secondary)
-      }
-      .buttonStyle(.glass)
-      .buttonBorderShape(.circle)
-      .accessibilityLabel(Text(title))
-      if !hasLearnedControls {
-        Text(title)
-          .font(.caption2)
-          .foregroundStyle(.secondary)
-          .accessibilityHidden(true)
-      }
+    if !hasLearnedControls {
+      Text("Flag a moment or pause below")
+        .font(.caption2)
+        .foregroundStyle(.secondary)
+        .multilineTextAlignment(.center)
     }
   }
 }
