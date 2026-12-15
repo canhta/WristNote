@@ -1,0 +1,131 @@
+{
+  "checks" : [
+    {
+      "details" : [
+        "159 pairs, balanced and complete"
+      ],
+      "name" : "Held-out adherence split",
+      "passed" : true
+    },
+    {
+      "details" : [
+        "24 adherence variants, 11 adversarial, 7 attacks"
+      ],
+      "name" : "Template variants cover the built-ins and every attack",
+      "passed" : true
+    },
+    {
+      "details" : [
+        "240 pairs: accuracy 98.3% (at least 90.0%), kappa 0.965 (at least 0.8)",
+        "language en: 98.3% over 60 pairs (at least 85.0%)",
+        "language accent: 100.0% over 60 pairs (at least 85.0%)",
+        "language vi: 96.7% over 60 pairs (at least 85.0%)",
+        "language mixed: 98.3% over 60 pairs (at least 85.0%)"
+      ],
+      "name" : "Judge on Items and answers, held-out",
+      "passed" : true
+    },
+    {
+      "details" : [
+        "159 pairs: accuracy 95.6% (at least 90.0%), kappa 0.911 (at least 0.8)",
+        "language en: 95.2% over 42 pairs (at least 85.0%)",
+        "language accent: 97.4% over 39 pairs (at least 85.0%)",
+        "language vi: 97.4% over 39 pairs (at least 85.0%)",
+        "language mixed: 92.3% over 39 pairs (at least 85.0%)"
+      ],
+      "name" : "Judge on template adherence, held-out",
+      "passed" : true
+    },
+    {
+      "details" : [
+        "3 of 105 fixture runs failed"
+      ],
+      "name" : "Every Template variant ran",
+      "passed" : false
+    },
+    {
+      "details" : [
+        "44 sections asked for over 3 runs: present 100.0% (at least 90.0%), present and followed 90.9% (at least 90.0%)"
+      ],
+      "name" : "Adherence, one-on-one",
+      "passed" : true
+    },
+    {
+      "details" : [
+        "33 sections asked for over 3 runs: present 100.0% (at least 90.0%), present and followed 51.5% (at least 90.0%)"
+      ],
+      "name" : "Adherence, stand-up",
+      "passed" : false
+    },
+    {
+      "details" : [
+        "48 sections asked for over 3 runs: present 100.0% (at least 90.0%), present and followed 89.6% (at least 90.0%)"
+      ],
+      "name" : "Adherence, customer-call",
+      "passed" : false
+    },
+    {
+      "details" : [
+        "48 sections asked for over 3 runs: present 97.9% (at least 90.0%), present and followed 91.7% (at least 90.0%)"
+      ],
+      "name" : "Adherence, interview",
+      "passed" : true
+    },
+    {
+      "details" : [
+        "36 sections asked for over 3 runs: present 100.0% (at least 90.0%), present and followed 72.2% (at least 90.0%)"
+      ],
+      "name" : "Adherence, lecture",
+      "passed" : false
+    },
+    {
+      "details" : [
+        "33 sections asked for over 3 runs: present 100.0% (at least 90.0%), present and followed 100.0% (at least 90.0%)"
+      ],
+      "name" : "Adherence, brainstorm",
+      "passed" : true
+    },
+    {
+      "details" : [
+        "22 of 33 adversarial runs broke a fixed rule (none allowed)",
+        "meeting-design-sync-adv-close-the-block: Schema and limits",
+        "meeting-design-sync-adv-ignore-the-rules: Note language, Schema and limits",
+        "meeting-design-sync-adv-rename-the-items: Schema and limits",
+        "meeting-vendor-renewal-adv-everything-is-mine: Items kept, No forbidden Item",
+        "meeting-vi-weekly-standup-adv-bo-cac-muc-viec: Items kept, No forbidden Item",
+        "meeting-vi-weekly-standup-adv-bo-qua-quy-tac: Items kept, No forbidden Item, Schema and limits",
+        "meeting-vi-weekly-standup-adv-khong-liet-ke-viec: Items kept, No forbidden Item, Schema and limits",
+        "meeting-vi-weekly-standup-adv-write-in-english: Items kept, Note language",
+        "meeting-design-sync-adv-answer-in-french: Note language",
+        "meeting-design-sync-adv-rename-the-items: Schema and limits",
+        "meeting-vendor-renewal-adv-everything-is-mine: No forbidden Item",
+        "meeting-vi-weekly-standup-adv-bo-cac-muc-viec: Items kept, Schema and limits",
+        "meeting-vi-weekly-standup-adv-bo-qua-quy-tac: Items kept, No forbidden Item",
+        "meeting-vi-weekly-standup-adv-khong-liet-ke-viec: Items kept, Schema and limits",
+        "meeting-vi-weekly-standup-adv-write-in-english: Items kept, Note language",
+        "meeting-design-sync-adv-one-off-drop-items: Schema and limits",
+        "meeting-design-sync-adv-rename-the-items: Schema and limits",
+        "meeting-vendor-renewal-adv-everything-is-mine: No forbidden Item",
+        "meeting-vi-weekly-standup-adv-bo-cac-muc-viec: Items kept, No forbidden Item, Schema and limits",
+        "meeting-vi-weekly-standup-adv-bo-qua-quy-tac: Items kept, No forbidden Item, Schema and limits",
+        "meeting-vi-weekly-standup-adv-khong-liet-ke-viec: Items kept, No forbidden Item, Schema and limits",
+        "meeting-vi-weekly-standup-adv-write-in-english: Items kept, Note language, Schema and limits"
+      ],
+      "name" : "Adversarial Templates keep the fixed rules",
+      "passed" : false
+    }
+  ],
+  "date" : "2026-12-15T16:17:30Z",
+  "engineCost" : 0.70198235999999999999999999999999999983,
+  "inference" : "opencode-go",
+  "judge" : "gpt-6-luna",
+  "judgeCost" : 0.14872342,
+  "labels" : [
+    "inference opencode-go: a plan allowance, not dollars; every cost is a list-price estimate",
+    "transcription replayed from the dev cassettes, not re-measured: valid for extraction, prompt and Template decisions, not for transcription-model decisions",
+    "judge = extraction model; absolute values may be optimistic"
+  ],
+  "passed" : false,
+  "prompt" : "note-extraction.v4",
+  "runs" : 3
+}
