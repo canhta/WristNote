@@ -22,7 +22,7 @@ struct NoteRow: View {
             ModeTile(mode: note.mode)
           }
           VStack(alignment: .leading, spacing: Spacing.xs) {
-            Text(note.status.title(for: note.title))
+            Text(note.status.title(for: note.title, mode: note.mode, recordedAt: note.recordedAt))
               .font(.headline)
               .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
             if !note.oneLiner.isEmpty {
@@ -32,7 +32,7 @@ struct NoteRow: View {
                 .lineLimit(2)
             }
             meta
-            if let pill = StatusPill(status: note.status), !note.title.isEmpty {
+            if let pill = StatusPill(status: note.status) {
               StatusPillLabel(pill)
             }
           }
@@ -97,7 +97,10 @@ struct NoteRow: View {
   /// The time, the duration once known, the Series, and Partial. The Mode is
   /// the tile, and the status the pill.
   private var facts: String {
-    var parts = [note.recordedAt.formatted(date: .omitted, time: .shortened)]
+    // An untitled Note's placeholder title already gives the time.
+    var parts: [String] =
+      note.title.isEmpty && note.status != .ready
+      ? [] : [note.recordedAt.formatted(date: .omitted, time: .shortened)]
     if let milliseconds = note.recording?.durationMilliseconds, milliseconds > 0 {
       parts.append(
         Duration.milliseconds(milliseconds).formatted(

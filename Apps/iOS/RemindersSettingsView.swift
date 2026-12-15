@@ -1,3 +1,4 @@
+import DesignKit
 import DestinationKit
 import SwiftUI
 
@@ -41,7 +42,7 @@ struct RemindersSettingsView: View {
           }
         }
         if let problem = model.problem {
-          Section { Text(problem).foregroundStyle(.red) }
+          Section { ProblemLabel(problem) }
         }
       }
       .task { await model.load() }

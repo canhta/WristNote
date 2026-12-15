@@ -36,7 +36,7 @@ public struct EvalCommand: Sendable {
     let fixtures = options.fixtures
     let evaluation = Evaluation(
       fixtures: fixtures, configuration: configuration, keywords: options.keywords,
-      runs: options.runs)
+      runs: options.runs, filter: options.filter, sample: options.sample)
     do {
       let count: Int
       do {
@@ -97,7 +97,12 @@ public struct EvalCommand: Sendable {
     print("  prompts \(description.prompts.joined(separator: ", "))")
     switch options.fixtureSet {
     case .dev:
-      print("Set: dev (\(fixtures) fixtures)")
+      let narrowed = [
+        options.filter == .all ? nil : "filtered", options.sample.map { "sampled \($0)" },
+      ].compactMap { $0 }
+      print(
+        "Set: dev (\(fixtures) fixtures\(narrowed.isEmpty ? "" : ", " + narrowed.joined(separator: ", ")))"
+      )
       print("Fixtures: \(folder.path())\n")
     case .golden:
       print("Set: golden (\(fixtures) fixtures)\n")
@@ -224,6 +229,11 @@ public struct EvalCommand: Sendable {
     print(
       "Cost                \(Self.dollars(report.totalCost))  (\(options.runs) \(options.runs == 1 ? "run" : "runs"), \(report.scored) scored, \(report.failures) failed, reference extractions included)"
     )
+    print("Runtime             \(Self.minutes(report.totalSeconds))")
+  }
+
+  static func minutes(_ seconds: Double) -> String {
+    String(format: "%.1f min", seconds / 60)
   }
 
   static func percent(_ value: Double) -> String {

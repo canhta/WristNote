@@ -26,4 +26,16 @@ import Testing
 
     #expect(Profile.stored(in: defaults) == profile)
   }
+
+  @Test func theNoteLanguageIsAutomaticUntilTheWearerChoosesOne() throws {
+    #expect(Profile().noteLanguage == .automatic)
+  }
+
+  @Test func aChosenNoteLanguageComesBackAsSaved() throws {
+    let defaults = try defaults()
+
+    Profile(noteLanguage: .vietnamese).store(in: defaults)
+
+    #expect(Profile.stored(in: defaults).noteLanguage == .vietnamese)
+  }
 }

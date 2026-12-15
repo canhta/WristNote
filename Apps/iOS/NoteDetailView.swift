@@ -46,7 +46,7 @@ struct NoteDetailView: View {
       case .transcript: transcript
       }
       if let problem = player.problem {
-        Section { Text(problem).foregroundStyle(.secondary) }
+        Section { ProblemLabel(problem) }
       }
       if !note.deliveries.isEmpty {
         Section("Delivered To") {
@@ -90,7 +90,8 @@ struct NoteDetailView: View {
         ToolbarItem(placement: .topBarTrailing) {
           ShareLink(
             item: ShareText.format(Delivery(note)),
-            subject: Text(note.status.title(for: note.title))
+            subject: Text(
+              note.status.title(for: note.title, mode: note.mode, recordedAt: note.recordedAt))
           )
         }
       }
@@ -112,7 +113,7 @@ struct NoteDetailView: View {
           .foregroundStyle(Palette.accent)
       }
       .accessibilityElement(children: .combine)
-      Text(note.status.title(for: note.title))
+      Text(note.status.title(for: note.title, mode: note.mode, recordedAt: note.recordedAt))
         .font(.title.bold())
         .accessibilityAddTraits(.isHeader)
       if !note.oneLiner.isEmpty {
@@ -132,14 +133,13 @@ struct NoteDetailView: View {
         if note.isPartial {
           MetaChip(Text("Partial"), systemImage: "scissors")
         }
-        if let pill = StatusPill(status: note.status), !note.title.isEmpty {
+        if note.noticeGiven {
+          MetaChip(Text("Start sound"), systemImage: "speaker.wave.2")
+            .accessibilityLabel("Start sound played before recording")
+        }
+        if let pill = StatusPill(status: note.status) {
           StatusPillLabel(pill)
         }
-      }
-      if note.noticeGiven {
-        Label("Start sound played before recording", systemImage: "speaker.wave.2")
-          .font(.caption)
-          .foregroundStyle(.secondary)
       }
     }
     .padding(.top, Spacing.s)
@@ -171,7 +171,8 @@ struct NoteDetailView: View {
             flag: flag, index: index, replay: replay(of: flag), note: note, player: player)
         }
       } header: {
-        KindHeader(title: "Flagged", systemImage: "flag.fill", tint: AnyShapeStyle(Palette.accent))
+        KindHeader(Text("Flagged"), systemImage: "flag.fill", tint: Palette.accent)
+          .padding(.top, Spacing.s)
       }
     }
     ForEach(Self.sections, id: \.0) { kind, heading in
@@ -182,7 +183,8 @@ struct NoteDetailView: View {
             ItemRow(item: item, replay: replay(of: item), note: note, player: player)
           }
         } header: {
-          KindHeader(title: heading, systemImage: kind.systemImage, tint: kind.tint)
+          KindHeader(Text(heading), systemImage: kind.systemImage, tint: kind.tint)
+            .padding(.top, Spacing.s)
         }
       }
     }
@@ -233,9 +235,9 @@ private struct ItemRow: View {
         // side by side breaks each into fragments.
         Group {
           if dynamicTypeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: 2) { facts }
+            VStack(alignment: .leading, spacing: Spacing.xxs) { facts }
           } else {
-            HStack(spacing: 8) { facts }
+            HStack(spacing: Spacing.s) { facts }
           }
         }
         .font(.caption)
@@ -244,7 +246,9 @@ private struct ItemRow: View {
       Spacer(minLength: 0)
       if let replay {
         let playback = RecordingPlayer.Playback.evidence(note.id, item: item.position)
-        EvidenceButton(replay: replay, isPlaying: player.playing == playback) {
+        EvidenceButton(
+          startMilliseconds: replay.startMilliseconds, isPlaying: player.playing == playback
+        ) {
           player.toggle(playback, of: note, replay: replay)
         }
       }
@@ -277,7 +281,7 @@ private struct FlaggedMarkRow: View {
 
   var body: some View {
     HStack(alignment: .top) {
-      VStack(alignment: .leading, spacing: 4) {
+      VStack(alignment: .leading, spacing: Spacing.xs) {
         Text(flag.summary)
         Label(
           Duration.milliseconds(flag.markMilliseconds).formatted(.time(pattern: .minuteSecond)),
@@ -289,7 +293,9 @@ private struct FlaggedMarkRow: View {
       Spacer(minLength: 0)
       if let replay {
         let playback = RecordingPlayer.Playback.flag(note.id, index: index)
-        EvidenceButton(replay: replay, isPlaying: player.playing == playback) {
+        EvidenceButton(
+          startMilliseconds: replay.startMilliseconds, isPlaying: player.playing == playback
+        ) {
           player.toggle(playback, of: note, replay: replay)
         }
       }
@@ -308,7 +314,7 @@ private struct TranscriptRow: View {
   var body: some View {
     let playback = RecordingPlayer.Playback.segment(note.id, segment: segment.id)
     let isPlaying = player.playing == playback
-    VStack(alignment: .leading, spacing: 4) {
+    VStack(alignment: .leading, spacing: Spacing.xs) {
       Button {
         player.toggle(
           playback, of: note,
@@ -369,55 +375,6 @@ extension DeliveryRecord {
     case .reminders: "Reminders"
     default: destination.rawValue
     }
-  }
-}
-
-/// A section header in a Note: the kind's glyph in its colour, then its name.
-private struct KindHeader: View {
-  let title: String
-  let systemImage: String
-  let tint: AnyShapeStyle
-
-  var body: some View {
-    Label {
-      Text(title)
-        .foregroundStyle(.primary)
-    } icon: {
-      Image(systemName: systemImage)
-        .foregroundStyle(tint)
-    }
-    .font(.headline)
-    .textCase(nil)
-    .padding(.top, Spacing.s)
-  }
-}
-
-/// Plays an Item's Evidence: a capsule with the moment it starts, in ink.
-/// The capsule is small; its tap area is the HIG's 44 pt.
-private struct EvidenceButton: View {
-  let replay: EvidenceReplay
-  let isPlaying: Bool
-  let action: () -> Void
-
-  var body: some View {
-    Button(action: action) {
-      Label {
-        Text(
-          Duration.milliseconds(replay.startMilliseconds), format: .time(pattern: .minuteSecond))
-      } icon: {
-        Image(systemName: isPlaying ? "stop.fill" : "play.fill")
-          .contentTransition(.symbolEffect(.replace))
-      }
-      .font(Typography.liveNumerals(.footnote))
-      .foregroundStyle(Palette.accent)
-      .padding(.horizontal, Spacing.s + Spacing.xxs)
-      .padding(.vertical, Spacing.xs + Spacing.xxs)
-      .background(Palette.accent.opacity(0.14), in: .capsule)
-      .frame(minHeight: 44)
-      .contentShape(.rect)
-    }
-    .buttonStyle(.borderless)
-    .accessibilityLabel(isPlaying ? "Stop" : "Play Evidence")
   }
 }
 

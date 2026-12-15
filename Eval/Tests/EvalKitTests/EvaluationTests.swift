@@ -169,6 +169,25 @@ extension NoteDraft {
     #expect((1900...2300).contains(input.durationMilliseconds))
   }
 
+  @Test func aFilterAndASampleChooseWhichFixturesRun() async throws {
+    let fixtures = try EvalFixture.folder([
+      "memo-a": EvalFixture.gold(commitment: "Send Lan the deck.", mustMention: ["deck"]),
+      "memo-b": EvalFixture.gold(commitment: "Call the dentist.", mustMention: ["dentist"]),
+      "meeting-a": EvalFixture.gold(
+        commitment: "Book the room.", mustMention: ["room"], mode: .meeting, language: .vietnamese),
+    ])
+    func names(_ filter: FixtureFilter, sample: Int? = nil) throws -> [String] {
+      try Evaluation(
+        fixtures: fixtures, configuration: .current, filter: filter, sample: sample
+      ).fixtureNames()
+    }
+
+    #expect(try names(.all) == ["meeting-a", "memo-a", "memo-b"])
+    #expect(try names(FixtureFilter("kind=memo")) == ["memo-a", "memo-b"])
+    #expect(try names(.all, sample: 2) == ["meeting-a", "memo-a"])
+    #expect(throws: NoFixturesMatch.self) { try names(FixtureFilter("lang=mixed")) }
+  }
+
   @Test func theEngineGetsTheFixturesEventTitleAndNoneWhenItHasNone() async throws {
     var meeting = EvalFixture.gold(commitment: "Send Lan the deck.", mustMention: ["lan"])
     meeting.eventTitle = "Design sync"

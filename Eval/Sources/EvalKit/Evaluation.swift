@@ -26,14 +26,21 @@ public struct Evaluation: Sendable {
   public let keywords: Bool
   /// How many times every fixture runs; at least 1.
   public let runs: Int
+  /// Which fixtures of the folder run, by their place in the taxonomy.
+  public let filter: FixtureFilter
+  /// Run only this many fixtures, spread over the taxonomy.
+  public let sample: Int?
 
   public init(
-    fixtures: URL, configuration: ModelConfiguration, keywords: Bool = true, runs: Int = 1
+    fixtures: URL, configuration: ModelConfiguration, keywords: Bool = true, runs: Int = 1,
+    filter: FixtureFilter = .all, sample: Int? = nil
   ) {
     self.fixtures = fixtures
     self.configuration = configuration
     self.keywords = keywords
     self.runs = max(runs, 1)
+    self.filter = filter
+    self.sample = sample
   }
 
   public func run(_ engine: any EvaluatedEngine) async throws -> EvalReport {
@@ -81,7 +88,13 @@ public struct Evaluation: Sendable {
       }
       .sorted { $0.lastPathComponent < $1.lastPathComponent }
     guard !folders.isEmpty else { throw NoFixtures(folder: fixtures.path()) }
-    return folders
+    guard filter != .all || sample != nil else { return folders }
+    let golds = try folders.map { (name: $0.lastPathComponent, gold: try Self.gold(in: $0)) }
+    var chosen = golds.filter { filter.matches($0.gold) }
+    guard !chosen.isEmpty else { throw NoFixturesMatch(folder: fixtures.path()) }
+    if let sample { chosen = FixtureFilter.sample(sample, of: chosen) }
+    let names = Set(chosen.map(\.name))
+    return folders.filter { names.contains($0.lastPathComponent) }
   }
 
   private func run(
@@ -160,6 +173,12 @@ public struct Evaluation: Sendable {
 public struct NoFixtures: Error, CustomStringConvertible {
   public let folder: String
   public var description: String { "no fixtures (folders with a gold.json) in \(folder)" }
+}
+
+/// The folder has fixtures, but none in the cells `--filter` names.
+public struct NoFixturesMatch: Error, CustomStringConvertible {
+  public let folder: String
+  public var description: String { "no fixture in \(folder) matches --filter" }
 }
 
 /// One fixture scored by stage (ADR-0009).
@@ -484,6 +503,13 @@ public struct EvalReport: Hashable, Sendable {
       hours += run.total.recordingHours
     }
     return hours == 0 ? nil : cost / Decimal(hours)
+  }
+
+  /// The seconds making every fixture's Note took in every run, added up.
+  public var totalSeconds: Double {
+    runs.flatMap(\.results).map {
+      Double($0.elapsed.components.seconds) + Double($0.elapsed.components.attoseconds) / 1e18
+    }.reduce(0, +)
   }
 
   /// The seconds making one fixture's Note took, averaged over every fixture

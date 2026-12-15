@@ -120,6 +120,8 @@ struct NoteListView: View {
       }
       .scrollContentBackground(.hidden)
       .background { NotesBackground() }
+      // The last row scrolls clear of the floating search field.
+      .contentMargins(.bottom, Spacing.xxl * 2, for: .scrollContent)
       .navigationDestination(for: Note.self) { note in
         if motion.zoomsIntoNotes {
           NoteDetailView(note: note, player: player)
@@ -186,10 +188,11 @@ struct NoteListView: View {
       }
       .safeAreaInset(edge: .bottom) {
         if let problem = player.problem {
-          Text(problem)
+          ProblemLabel(problem)
             .font(.footnote)
-            .foregroundStyle(.secondary)
-            .padding()
+            .padding(Spacing.l)
+            .glassEffect(.regular, in: .rect(cornerRadius: Radius.card))
+            .padding(.horizontal, Spacing.l)
         }
       }
       .navigationTitle("Notes")

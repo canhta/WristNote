@@ -1,3 +1,4 @@
+import DesignKit
 import NoteKit
 import SwiftData
 import SwiftUI
@@ -20,18 +21,14 @@ struct RulesSettingsView: View {
             Button {
               editing = rule
             } label: {
-              VStack(alignment: .leading, spacing: 2) {
+              VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Text(condition(of: rule))
                 Text("Send to \(model.title(ofDestination: rule.destination))")
                   .font(.subheadline)
                   .foregroundStyle(.secondary)
                 if isOrphaned(rule) {
-                  Label(
-                    "This Series is gone, so the Rule does nothing",
-                    systemImage: "exclamationmark.triangle"
-                  )
-                  .font(.subheadline)
-                  .foregroundStyle(.orange)
+                  ProblemLabel("This Series is gone, so the Rule does nothing")
+                    .font(.subheadline)
                 }
               }
             }

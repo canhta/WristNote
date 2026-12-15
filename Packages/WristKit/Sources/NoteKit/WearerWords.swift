@@ -1,3 +1,5 @@
+import Foundation
+
 /// The words the Wearer reads for a Mode and a status, one wording on the
 /// iPhone, the Watch and the Controls.
 extension Mode {
@@ -25,10 +27,14 @@ extension NoteStatus {
     }
   }
 
-  /// What a Note titled `title` is called in a list: its title, or until it
-  /// has one, where it is; a ready Note without a title is "Untitled Note".
-  public func title(for title: String) -> String {
+  /// What a Note titled `title` is called: its title, or until it has one,
+  /// its Mode and when it was recorded ("Memo · 08:05", "Recording · 08:05"
+  /// while the Mode is not known), which the status pill beside it explains.
+  /// A ready Note without a title is "Untitled Note".
+  public func title(for title: String, mode: Mode, recordedAt: Date) -> String {
     if !title.isEmpty { return title }
-    return self == .ready ? "Untitled Note" : wearerLabel
+    if self == .ready { return "Untitled Note" }
+    return
+      "\(mode.wearerName ?? "Recording") · \(recordedAt.formatted(date: .omitted, time: .shortened))"
   }
 }

@@ -6,7 +6,7 @@ import TransferKit
 /// The Watch's main screen, told by the voice ring (DESIGN.md): the red
 /// record control in an ink ring; while recording, the elapsed time over a
 /// red ring that swells with the microphone's level around Stop, with Mark and
-/// Pause in the bottom toolbar; after Stop, the ring drains over the 3-second
+/// Pause in a row below it; after Stop, the ring drains over the 3-second
 /// Undo; then it fills as the Recording reaches the iPhone. A paused or
 /// interrupted Recording offers Resume.
 ///
@@ -21,7 +21,7 @@ struct RecordView: View {
 
   var body: some View {
     let doubleTap = preferences.settings.recording.control(during: model.screen.activity)
-    VStack(spacing: Spacing.s) {
+    VStack(spacing: Spacing.xs) {
       switch model.screen {
       case .ready:
         ReadyView { Task { await model.start() } }
@@ -53,10 +53,8 @@ struct RecordView: View {
           .multilineTextAlignment(.center)
       }
       if let problem = model.problem {
-        Text(problem)
+        ProblemLabel(problem)
           .font(.footnote)
-          .foregroundStyle(.secondary)
-          .multilineTextAlignment(.center)
       }
     }
     .animation(motion.animation(.state), value: model.screen)
@@ -77,7 +75,11 @@ private struct EtiquetteSheet: View {
 
   var body: some View {
     ScrollView {
-      VStack(spacing: 8) {
+      VStack(spacing: Spacing.s) {
+        Image(systemName: "person.2.wave.2.fill")
+          .font(.title2)
+          .foregroundStyle(Palette.accent)
+          .accessibilityHidden(true)
         Text("Tell people you're recording")
           .font(.headline)
           .multilineTextAlignment(.center)
@@ -86,9 +88,20 @@ private struct EtiquetteSheet: View {
         )
         .font(.footnote)
         Button("Got it", action: acknowledge)
-          .buttonStyle(.borderedProminent)
+          .buttonStyle(.glassProminent)
+          .tint(Palette.accent)
       }
     }
+  }
+}
+
+/// The Watch's few settings, off the main screen.
+struct WatchSettingsView: View {
+  var body: some View {
+    List {
+      StartSoundToggle()
+    }
+    .navigationTitle("Settings")
   }
 }
 
@@ -98,7 +111,6 @@ struct StartSoundToggle: View {
 
   var body: some View {
     Toggle("Meeting start sound", isOn: $playsStartSound)
-      .font(.footnote)
   }
 }
 
@@ -124,6 +136,8 @@ private struct SyncStatusView: View {
         Text("Sending to iPhone")
       }
     }
+    .multilineTextAlignment(.leading)
+    .fixedSize(horizontal: false, vertical: true)
     .font(.footnote)
     .foregroundStyle(.secondary)
     .animation(motion.animation(.state), value: progress.isComplete)
@@ -131,40 +145,81 @@ private struct SyncStatusView: View {
   }
 }
 
-/// The record control at rest: the red microphone in an ink ring, the place
-/// the Wearer's voice will go.
+/// The record control at rest: a neutral glass button with an ink
+/// microphone, in an ink ring, the place the Wearer's voice will go. Red
+/// appears only once the microphone is on.
 private struct ReadyView: View {
   let record: () -> Void
+
+  var body: some View {
+    MicControl(systemImage: "mic.fill", label: "Record", action: record)
+      .padding(.top, Spacing.xs)
+  }
+}
+
+/// The microphone while it is off: an ink glyph on neutral glass, in the ink
+/// ring at rest. Record and Resume both start it.
+private struct MicControl: View {
+  let systemImage: String
+  let label: LocalizedStringKey
+  var doubleTap = false
+  let action: () -> Void
 
   var body: some View {
     ZStack {
       VoiceRing(.level(0), tint: Palette.accent, presentation: .resting)
         .frame(width: RecordControl.ring, height: RecordControl.ring)
-      Button(action: record) {
-        Image(systemName: "mic.fill")
+      Button(action: action) {
+        Image(systemName: systemImage)
           .font(.title)
+          .foregroundStyle(Palette.accent)
           .frame(width: RecordControl.button, height: RecordControl.button)
       }
-      .buttonStyle(.glassProminent)
+      .buttonStyle(.glass)
       .buttonBorderShape(.circle)
-      .tint(Palette.live)
-      .accessibilityLabel("Record")
+      .handGestureShortcut(.primaryAction, isEnabled: doubleTap)
+      .accessibilityLabel(Text(label))
     }
-    .padding(.top, Spacing.xs)
   }
 }
 
 /// Sizes of the Watch's central control: the voice ring and the button in it.
 private enum RecordControl {
-  static let ring: CGFloat = 100
+  static let ring: CGFloat = 88
   /// The label's size; the glass button draws its circle a little outside it.
-  static let button: CGFloat = 56
+  static let button: CGFloat = 44
+  /// Mark and Pause: the label; with the glass around it the circle is over 44 pt.
+  static let secondary: CGFloat = 32
+}
+
+/// The red dot that says the microphone is on: live red, pulsing gently;
+/// steady under Reduce Motion and in Always On.
+private struct LiveDot: View {
+  @Environment(\.isLuminanceReduced) private var isLuminanceReduced
+  @Environment(\.motionPolicy) private var motion
+
+  var body: some View {
+    let dot = Image(systemName: "circle.fill")
+      .font(.caption2)
+      .foregroundStyle(Palette.live)
+      .accessibilityHidden(true)
+    if motion.playsSymbolEffects && !isLuminanceReduced {
+      dot.phaseAnimator([1.0, 0.55]) { view, opacity in
+        view.opacity(opacity)
+      } animation: { _ in
+        .easeInOut(duration: 0.9)
+      }
+    } else {
+      dot
+    }
+  }
 }
 
 /// Seconds since `startedAt`, at display size in rounded numerals; whole
 /// minutes in Always On. The red dot breathes while recording.
 private struct ElapsedView: View {
   let startedAt: Date
+  var mode = Mode.auto
   @Environment(\.isLuminanceReduced) private var isLuminanceReduced
   @Environment(\.motionPolicy) private var motion
 
@@ -175,7 +230,7 @@ private struct ElapsedView: View {
         .font(Typography.liveNumerals(.title2))
         .contentTransition(.numericText())
         .animation(motion.animation(.feedback), value: seconds)
-        .accessibilityLabel("Recording")
+        .accessibilityLabel(mode.wearerName.map { "Recording a \($0)" } ?? "Recording")
         .accessibilityValue(
           Duration.seconds(seconds).formatted(.units(allowed: [.hours, .minutes, .seconds])))
     }
@@ -199,12 +254,8 @@ private struct RecordingView: View {
     let presentation = LevelPresentation(
       reduceMotion: reduceMotion, luminanceReduced: isLuminanceReduced)
     HStack(spacing: Spacing.xs) {
-      Image(systemName: "circle.fill")
-        .font(.caption2)
-        .foregroundStyle(Palette.live)
-        .symbolEffect(.breathe, isActive: motion.playsSymbolEffects && !isLuminanceReduced)
-        .accessibilityHidden(true)
-      ElapsedView(startedAt: startedAt)
+      LiveDot()
+      ElapsedView(startedAt: startedAt, mode: mode)
       if presentation == .stepped {
         Image(systemName: "waveform", variableValue: VoiceRing.steppedLevel(level))
           .font(.footnote)
@@ -241,28 +292,27 @@ private struct RecordingView: View {
       .handGestureShortcut(.primaryAction, isEnabled: doubleTap == .stop)
       .accessibilityLabel("Stop")
     }
-    .navigationTitle(mode.wearerName ?? "")
-    .navigationBarTitleDisplayMode(.inline)
-    .toolbar {
-      ToolbarItemGroup(placement: .bottomBar) {
-        Button(action: mark) {
-          Image(systemName: "flag.fill")
-        }
-        .handGestureShortcut(.primaryAction, isEnabled: doubleTap == .mark)
-        .accessibilityLabel("Mark")
-        Spacer()
-        Button(action: pause) {
-          Image(systemName: "pause.fill")
-        }
-        .handGestureShortcut(.primaryAction, isEnabled: doubleTap == .pause)
-        .accessibilityLabel("Pause")
+    HStack(spacing: Spacing.xl) {
+      Button(action: mark) {
+        Image(systemName: "flag.fill")
+          .frame(width: RecordControl.secondary, height: RecordControl.secondary)
       }
+      .handGestureShortcut(.primaryAction, isEnabled: doubleTap == .mark)
+      .accessibilityLabel("Mark")
+      Button(action: pause) {
+        Image(systemName: "pause.fill")
+          .frame(width: RecordControl.secondary, height: RecordControl.secondary)
+      }
+      .handGestureShortcut(.primaryAction, isEnabled: doubleTap == .pause)
+      .accessibilityLabel("Pause")
     }
+    .buttonStyle(.glass)
+    .buttonBorderShape(.circle)
   }
 }
 
 /// A Recording that is waiting: paused by the Wearer, or interrupted by a call.
-/// The red ring rests, dimmed, around Resume.
+/// The microphone is off, so the ring is ink again, at rest around Resume.
 private struct BreakView: View {
   let title: String
   let detail: String?
@@ -280,20 +330,8 @@ private struct BreakView: View {
         .foregroundStyle(.secondary)
     }
     .accessibilityElement(children: .combine)
-    ZStack {
-      VoiceRing(.level(0), tint: Palette.live, presentation: .resting)
-        .frame(width: RecordControl.ring, height: RecordControl.ring)
-      Button(action: resume) {
-        Image(systemName: "mic.fill")
-          .font(.title)
-          .frame(width: RecordControl.button, height: RecordControl.button)
-      }
-      .buttonStyle(.glassProminent)
-      .buttonBorderShape(.circle)
-      .tint(Palette.live)
-      .handGestureShortcut(.primaryAction, isEnabled: doubleTap == .resume)
-      .accessibilityLabel("Resume")
-    }
+    MicControl(
+      systemImage: "mic.fill", label: "Resume", doubleTap: doubleTap == .resume, action: resume)
     if let detail {
       Text(detail)
         .font(.footnote)

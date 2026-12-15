@@ -613,10 +613,10 @@ import WristKitTestSupport
       .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
       .appending(path: "Sources/EngineKit/Prompts")
     let noteResource = try String(
-      contentsOf: prompts.appending(path: "note-extraction.v2.txt"), encoding: .utf8)
+      contentsOf: prompts.appending(path: "note-extraction.v3.txt"), encoding: .utf8)
     let contextResource = try String(
       contentsOf: prompts.appending(path: "transcription-context.v1.txt"), encoding: .utf8)
-    #expect(Prompt.noteExtraction.version == 2)
+    #expect(Prompt.noteExtraction.version == 3)
     #expect(
       extraction.jsonBody["instructions"] as? String
         == noteResource.trimmingCharacters(in: .whitespacesAndNewlines))

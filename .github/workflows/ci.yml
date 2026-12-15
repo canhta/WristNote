@@ -12,43 +12,179 @@ concurrency:
   group: ci-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  MATCHER: .github/swift-problem-matcher.json
+
 jobs:
-  test-and-build:
+  wristkit:
+    name: WristKit tests
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: xcode-27
-    timeout-minutes: 45
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Restore file times
+        run: .github/scripts/restore-mtimes.sh
+
+      - uses: actions/cache@v6
+        with:
+          path: Packages/WristKit/.build
+          key: spm-wristkit-${{ runner.os }}-${{ hashFiles('Packages/WristKit/Package.swift') }}-${{ github.sha }}
+          restore-keys: spm-wristkit-${{ runner.os }}-${{ hashFiles('Packages/WristKit/Package.swift') }}-
+
+      - name: Fast suite
+        run: |
+          echo "::add-matcher::$MATCHER"
+          swift test --package-path Packages/WristKit 2>&1 | .github/scripts/swift-log.sh | tee "$RUNNER_TEMP/wristkit.log"
+
+      - name: Summary
+        if: always()
+        run: .github/scripts/summarize.sh "WristKit tests" "$RUNNER_TEMP/wristkit.log"
+
+  eval:
+    name: Eval build and tests
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Restore file times
+        run: .github/scripts/restore-mtimes.sh
+
+      - uses: actions/cache@v6
+        with:
+          path: Eval/.build
+          key: spm-eval-${{ runner.os }}-${{ hashFiles('Eval/Package.swift', 'Packages/WristKit/Package.swift') }}-${{ github.sha }}
+          restore-keys: spm-eval-${{ runner.os }}-${{ hashFiles('Eval/Package.swift', 'Packages/WristKit/Package.swift') }}-
+
+      - name: Build Eval
+        run: |
+          echo "::add-matcher::$MATCHER"
+          swift build --package-path Eval 2>&1 | .github/scripts/swift-log.sh | tee "$RUNNER_TEMP/eval-build.log"
+
+      - name: Eval suite
+        run: |
+          echo "::add-matcher::$MATCHER"
+          swift test --package-path Eval 2>&1 | .github/scripts/swift-log.sh | tee "$RUNNER_TEMP/eval-test.log"
+
+      - name: Summary
+        if: always()
+        run: |
+          [ ! -f "$RUNNER_TEMP/eval-build.log" ] || .github/scripts/summarize.sh "Eval build" "$RUNNER_TEMP/eval-build.log"
+          [ ! -f "$RUNNER_TEMP/eval-test.log" ] || .github/scripts/summarize.sh "Eval tests" "$RUNNER_TEMP/eval-test.log"
+
+  format:
+    name: Format lint
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: xcode-27
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
 
-      - name: Toolchain
-        run: xcodebuild -version && swift --version
+      - name: Format
+        run: |
+          echo "::add-matcher::$MATCHER"
+          swift format lint --strict --recursive Apps Packages Eval 2>&1 | tee "$RUNNER_TEMP/format.log"
+          [ ! -s "$RUNNER_TEMP/format.log" ]
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### Format lint"
+            echo
+            if [ -s "$RUNNER_TEMP/format.log" ]; then
+              echo '```'
+              head -n 40 "$RUNNER_TEMP/format.log"
+              echo '```'
+            else
+              echo "Clean."
+            fi
+          } >>"$GITHUB_STEP_SUMMARY"
+
+  iphone:
+    name: iPhone build
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Restore file times
+        run: .github/scripts/restore-mtimes.sh
+
+      - uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/DerivedData
+          key: deriveddata-iphone-${{ runner.os }}-${{ hashFiles('project.yml', 'Packages/WristKit/Package.swift') }}-${{ github.sha }}
+          restore-keys: deriveddata-iphone-${{ runner.os }}-${{ hashFiles('project.yml', 'Packages/WristKit/Package.swift') }}-
 
       - name: Install XcodeGen
         run: brew install xcodegen
-
-      - name: Fast suite
-        run: swift test --package-path Packages/WristKit
-
-      - name: Build Eval
-        run: swift build --package-path Eval
-
-      - name: Eval suite
-        run: swift test --package-path Eval
-
-      - name: Format
-        run: swift format lint --strict --recursive Apps Packages Eval
 
       - name: Generate project
         run: xcodegen generate
 
       - name: Build iPhone app
-        run: >-
-          xcodebuild -scheme WristNote
-          -destination 'generic/platform=iOS Simulator'
-          CODE_SIGNING_ALLOWED=NO build
+        run: |
+          echo "::add-matcher::$MATCHER"
+          xcodebuild -scheme WristNote \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            CODE_SIGNING_ALLOWED=NO build 2>&1 | .github/scripts/swift-log.sh | tee "$RUNNER_TEMP/iphone.log"
+
+      - name: Summary
+        if: always()
+        run: .github/scripts/summarize.sh "iPhone build" "$RUNNER_TEMP/iphone.log"
+
+  watch:
+    name: Watch build
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Restore file times
+        run: .github/scripts/restore-mtimes.sh
+
+      - uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/DerivedData
+          key: deriveddata-watch-${{ runner.os }}-${{ hashFiles('project.yml', 'Packages/WristKit/Package.swift') }}-${{ github.sha }}
+          restore-keys: deriveddata-watch-${{ runner.os }}-${{ hashFiles('project.yml', 'Packages/WristKit/Package.swift') }}-
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate project
+        run: xcodegen generate
 
       - name: Build Watch app
-        run: >-
-          xcodebuild -scheme 'WristNote Watch App'
-          -destination 'generic/platform=watchOS Simulator'
-          CODE_SIGNING_ALLOWED=NO build
+        run: |
+          echo "::add-matcher::$MATCHER"
+          xcodebuild -scheme 'WristNote Watch App' \
+            -destination 'generic/platform=watchOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            CODE_SIGNING_ALLOWED=NO build 2>&1 | .github/scripts/swift-log.sh | tee "$RUNNER_TEMP/watch.log"
+
+      - name: Summary
+        if: always()
+        run: .github/scripts/summarize.sh "Watch build" "$RUNNER_TEMP/watch.log"

@@ -1,3 +1,4 @@
+import DesignKit
 import NoteKit
 import SwiftUI
 
@@ -26,7 +27,7 @@ struct AnswerView: View {
 
   var body: some View {
     ScrollView {
-      VStack(alignment: .leading, spacing: 8) {
+      VStack(alignment: .leading, spacing: Spacing.s) {
         switch questions.state {
         case .idle:
           Text("Ask a question about this Note.")
@@ -46,8 +47,7 @@ struct AnswerView: View {
           }
         case .failed(let question, let failure):
           Question(text: question)
-          Text(failure.wristText)
-            .fixedSize(horizontal: false, vertical: true)
+          ProblemLabel(failure.wristText)
         }
       }
       .frame(maxWidth: .infinity, alignment: .leading)
@@ -57,14 +57,20 @@ struct AnswerView: View {
   }
 }
 
+/// The Wearer's question, set apart from the answer as a quote.
 private struct Question: View {
   let text: String
 
   var body: some View {
-    Text(text)
-      .font(.footnote)
-      .foregroundStyle(.secondary)
-      .fixedSize(horizontal: false, vertical: true)
+    Label {
+      Text(text)
+        .fixedSize(horizontal: false, vertical: true)
+    } icon: {
+      Image(systemName: "quote.opening")
+        .foregroundStyle(Palette.accent)
+    }
+    .font(.footnote)
+    .foregroundStyle(.secondary)
   }
 }
 
@@ -73,9 +79,10 @@ private struct WaitingView: View {
   @State private var isSlow = false
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 4) {
-      HStack(spacing: 6) {
+    VStack(alignment: .leading, spacing: Spacing.xs) {
+      HStack(spacing: Spacing.s) {
         ProgressView()
+          .tint(Palette.accent)
         Text("Asking your iPhone…")
       }
       if isSlow {
@@ -99,38 +106,26 @@ private struct EvidenceList: View {
   @Environment(RecordingModel.self) private var recording
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 4) {
+    VStack(alignment: .leading, spacing: Spacing.xs) {
       Text("Evidence")
         .font(.footnote)
         .foregroundStyle(.secondary)
       ForEach(evidence) { segment in
         let clip = questions.clip(segmentID: segment.segmentID)
-        let isPlaying = clip != nil && player.playing == clip
-        Button {
+        EvidenceButton(
+          startMilliseconds: segment.startMilliseconds,
+          isPlaying: clip != nil && player.playing == clip
+        ) {
           guard let clip else { return }
           Task { await player.toggle(clip, isRecordingOpen: recording.screen.isRecordingOpen) }
-        } label: {
-          Label(segment.label, systemImage: isPlaying ? "stop.fill" : "play.fill")
         }
-        .accessibilityLabel(
-          isPlaying ? "Stop evidence from \(segment.label)" : "Play evidence from \(segment.label)"
-        )
         .disabled(clip == nil)
       }
       if let problem = player.problem {
-        Text(problem)
+        ProblemLabel(problem)
           .font(.footnote)
-          .foregroundStyle(.secondary)
       }
     }
-  }
-}
-
-extension EvidenceSegment {
-  /// Where in the Recording the Segment starts, such as "0:42".
-  fileprivate var label: String {
-    let seconds = startMilliseconds / 1000
-    return "\(seconds / 60):" + String(format: "%02d", seconds % 60)
   }
 }
 

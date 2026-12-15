@@ -1,3 +1,4 @@
+import DesignKit
 import SwiftUI
 
 /// The optional calendar step: the switch that lets a Note take the title and
@@ -22,7 +23,7 @@ struct CalendarSettingsView: View {
           )
         }
         if let problem = model.problem {
-          Section { Text(problem).foregroundStyle(.red) }
+          Section { ProblemLabel(problem) }
         }
       }
       .navigationTitle("Calendar")

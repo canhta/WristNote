@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 
 @testable import NoteKit
@@ -17,13 +18,29 @@ import Testing
     #expect(NoteStatus.failed.wearerLabel == "Failed")
   }
 
-  @Test func anUntitledNoteThatIsNotReadyIsCalledByItsStatus() {
-    #expect(NoteStatus.processing.title(for: "") == "Processing")
-    #expect(NoteStatus.queued.title(for: "") == "Waiting to process")
+  static let eightOhFive = Date(timeIntervalSince1970: 1_800_000_000)
+  static var time: String { eightOhFive.formatted(date: .omitted, time: .shortened) }
+
+  @Test func anUntitledNoteThatIsNotReadyIsCalledByItsModeAndTime() {
+    #expect(
+      NoteStatus.processing.title(for: "", mode: .memo, recordedAt: Self.eightOhFive)
+        == "Memo · \(Self.time)")
+    #expect(
+      NoteStatus.queued.title(for: "", mode: .meeting, recordedAt: Self.eightOhFive)
+        == "Meeting · \(Self.time)")
+  }
+
+  @Test func aRecordingWhoseModeIsNotKnownYetIsCalledARecording() {
+    #expect(
+      NoteStatus.syncing.title(for: "", mode: .auto, recordedAt: Self.eightOhFive)
+        == "Recording · \(Self.time)")
   }
 
   @Test func anUntitledReadyNoteIsUntitledAndATitleAlwaysWins() {
-    #expect(NoteStatus.ready.title(for: "") == "Untitled Note")
-    #expect(NoteStatus.failed.title(for: "Budget review") == "Budget review")
+    #expect(
+      NoteStatus.ready.title(for: "", mode: .memo, recordedAt: Self.eightOhFive) == "Untitled Note")
+    #expect(
+      NoteStatus.failed.title(for: "Budget review", mode: .memo, recordedAt: Self.eightOhFive)
+        == "Budget review")
   }
 }
