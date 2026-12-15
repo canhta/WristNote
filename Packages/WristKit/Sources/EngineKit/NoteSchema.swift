@@ -178,7 +178,8 @@ enum NoteSchema {
               timestampMilliseconds: NoteSchema.timestamp(
                 of: item.quote,
                 in: item.segmentIDs.first.flatMap { id in segments.first { $0.id == id } })
-            )
+            ),
+            quote: item.quote
           )
         },
         segments: segments,

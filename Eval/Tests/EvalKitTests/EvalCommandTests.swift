@@ -80,7 +80,7 @@ import Testing
   private let instant = Date(timeIntervalSince1970: 1_797_213_600)  // 2026-12-14T02:00:00Z
 
   private func run(
-    _ arguments: [String], root: URL, results: URL, engine: any Engine
+    _ arguments: [String], root: URL, results: URL, engine: any EvaluatedEngine
   ) async throws -> Transcript {
     let options = try EvalOptions(
       arguments + [
@@ -122,9 +122,12 @@ import Testing
       ["--show-items"], root: try twoSets(), results: scratch(), engine: engine)
 
     #expect(run.exit == 0)
-    #expect(run.text.contains("memo-dev  mode memo  Commitments 1/1"))
+    #expect(run.text.contains("memo-dev  mode memo  WER "))
+    #expect(run.text.contains("Commitments 1/1"))
+    #expect(run.text.contains("F1 100.0% (ref 100.0%)"))
     #expect(run.text.contains("transcript [0] I will send the deck."))
     #expect(run.text.contains("Send the deck to Lan."))
+    #expect(run.text.contains("Note on reference"))
     #expect(run.text.contains("Set: dev"))
   }
 
@@ -155,7 +158,8 @@ import Testing
     #expect(run.text.contains("meeting:"))
     #expect(run.text.contains("memo:"))
     #expect(run.text.contains("Commitment recall"))
-    #expect(run.text.contains("Hallucinated Items"))
+    #expect(run.text.contains("Critical errors/h"))
+    #expect(run.text.contains("Unsupported Items"))
     for hidden in ["zulu", "yankee", "quokkas", "pizza", "TRANSCRIPT", "dentist", "mode "] {
       #expect(!run.text.contains(hidden), "golden output leaked \(hidden)")
     }
@@ -217,7 +221,7 @@ import Testing
     ])
 
     let run = try await run(
-      ["--set", "golden"], root: try twoSets(), results: scratch(), engine: engine)
+      ["--set", "golden", "--runs", "1"], root: try twoSets(), results: scratch(), engine: engine)
 
     #expect(run.exit == 1)
     #expect(run.text.contains("1 failed"))
@@ -258,10 +262,13 @@ import Testing
     #expect(record.fixtures == 2)
     #expect(record.fixturesByKindAndLanguage == ["meeting/accent": 1, "memo/mixed": 1])
     #expect(record.failed == 0)
-    #expect(record.aggregate.commitmentRecall.perRun == [0.5, 0.5])
-    #expect(record.groups["meeting"]?.commitmentRecall.perRun == [0, 0])
-    #expect(record.groups["memo"]?.commitmentRecall.perRun == [1, 1])
+    #expect(record.aggregate[Metric.commitmentRecall.rawValue]?.perRun == [0.5, 0.5])
+    #expect(record.groups["meeting"]?[Metric.commitmentRecall.rawValue]?.perRun == [0, 0])
+    #expect(record.groups["memo"]?[Metric.commitmentRecall.rawValue]?.perRun == [1, 1])
+    #expect(record.aggregate[Metric.criticalErrorsPerHour.rawValue] != nil)
+    #expect(record.aggregate[Metric.syllableErrorRate.rawValue] == nil)
     #expect(record.cost != nil)
+    #expect(record.costPerRecordingHour != nil)
   }
 
   @Test func theRecordHoldsNoFixtureNamesNoItemsAndNoTranscript() async throws {

@@ -49,6 +49,21 @@ public struct OpenAIEngine: Engine {
     )
   }
 
+  /// Makes the Note from a transcript already in hand instead of the audio,
+  /// with the same route, prompt and model as `makeNote`. Eval runs it on the
+  /// reference transcript to score extraction apart from transcription.
+  public func extractNote(
+    from transcript: [Segment], input: EngineInput
+  ) async throws -> EngineResult {
+    guard let extractionModel = extractionModel(for: input) else {
+      throw EngineError.noExtractionModel
+    }
+    let extraction = try await extract(from: transcript, input: input, model: extractionModel)
+    return EngineResult(
+      draft: extraction.draft,
+      usage: Usage(audioSeconds: 0, tokensByModel: [extractionModel.id: extraction.tokens]))
+  }
+
   /// The transcript of a Recording's Segments.
   public struct Transcription: Hashable, Sendable {
     /// Every Segment with the text heard in it, in order.

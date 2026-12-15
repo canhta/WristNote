@@ -239,7 +239,8 @@ enum Fixture {
       owner: owner,
       due: due,
       confidence: confidence,
-      evidence: Evidence(segmentIDs: segments, timestampMilliseconds: timestampMilliseconds)
+      evidence: Evidence(segmentIDs: segments, timestampMilliseconds: timestampMilliseconds),
+      quote: text
     )
   }
 

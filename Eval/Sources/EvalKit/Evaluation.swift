@@ -4,10 +4,21 @@ import Foundation
 import NoteKit
 import PipelineKit
 
+/// An Engine Eval can score stage by stage: besides making a Note from the
+/// audio, it extracts one from a transcript in hand, so extraction is scored
+/// on the reference transcript apart from transcription (ADR-0009).
+public protocol EvaluatedEngine: Engine {
+  func extractNote(from transcript: [Segment], input: EngineInput) async throws -> EngineResult
+}
+
+extension OpenAIEngine: EvaluatedEngine {}
+
 /// Runs an Engine over a folder of fixtures (one folder each, holding
-/// `audio.m4a` and `gold.json`) and scores every draft against its gold Note.
-/// The whole folder runs `runs` times, because one run hides how much an
-/// Engine varies.
+/// `audio.m4a` and a schema 2 `gold.json`) and scores every fixture by stage:
+/// the Engine's transcript against the reference transcript, its Note
+/// against the gold Note end to end, and a second Note extracted from the
+/// reference transcript. The whole folder runs `runs` times, because one run
+/// hides how much an Engine varies.
 public struct Evaluation: Sendable {
   public let fixtures: URL
   public let configuration: ModelConfiguration
@@ -32,7 +43,7 @@ public struct Evaluation: Sendable {
     self.sample = sample
   }
 
-  public func run(_ engine: any Engine) async throws -> EvalReport {
+  public func run(_ engine: any EvaluatedEngine) async throws -> EvalReport {
     let segmentRoot = FileManager.default.temporaryDirectory
       .appending(path: "eval-segments-\(UUID().uuidString)", directoryHint: .isDirectory)
     var reports: [RunReport] = []
@@ -72,7 +83,9 @@ public struct Evaluation: Sendable {
         at: fixtures, includingPropertiesForKeys: [.isDirectoryKey])) ?? []
     let folders =
       contents
-      .filter { FileManager.default.fileExists(atPath: $0.appending(path: "gold.json").path()) }
+      .filter {
+        FileManager.default.fileExists(atPath: $0.appending(path: GoldNote.fileName).path())
+      }
       .sorted { $0.lastPathComponent < $1.lastPathComponent }
     guard !folders.isEmpty else { throw NoFixtures(folder: fixtures.path()) }
     guard filter != .all || sample != nil else { return folders }
@@ -85,7 +98,7 @@ public struct Evaluation: Sendable {
   }
 
   private func run(
-    _ engine: any Engine,
+    _ engine: any EvaluatedEngine,
     on folder: URL,
     segmentFolder: URL
   ) async throws -> FixtureResult {
@@ -93,10 +106,11 @@ public struct Evaluation: Sendable {
     let audio = folder.appending(path: "audio.m4a")
     // The fixture goes to the Engine in Segments, as the pipeline sends it.
     let segmented = try Segmenter().segment(audio, into: segmentFolder)
+    let duration = try Self.durationMilliseconds(of: audio)
     let input = EngineInput(
       noteID: UUID(),
       segments: segmented.segments,
-      durationMilliseconds: try Self.durationMilliseconds(of: audio),
+      durationMilliseconds: duration,
       mode: gold.mode,
       recordedAt: gold.recordedAt,
       timeZone: gold.recordingTimeZone,
@@ -107,22 +121,59 @@ public struct Evaluation: Sendable {
     let started = ContinuousClock.now
     do {
       let result = try await engine.makeNote(from: input)
-      return FixtureResult(
-        name: name,
-        language: gold.language,
-        outcome: .scored(
-          Score(draft: result.draft, gold: gold),
-          draft: result.draft,
-          verdicts: result.draft.items.map { Score.verdict(of: $0, in: gold) },
-          usage: result.usage,
-          cost: configuration.cost(of: result.usage)
-        ),
-        elapsed: ContinuousClock.now - started
-      )
+      let elapsed = ContinuousClock.now - started
+      let reference = try await engine.extractNote(
+        from: Self.referenceSegments(gold.transcript, durationMilliseconds: duration),
+        input: input)
+      return Self.result(
+        name: name, gold: gold, durationMilliseconds: duration, made: result, reference: reference,
+        elapsed: elapsed, configuration: configuration)
     } catch {
       return FixtureResult(
         name: name, language: gold.language, outcome: .failed(String(describing: error)),
         elapsed: ContinuousClock.now - started)
+    }
+  }
+
+  /// One fixture scored: the Note the Engine made from the audio and the one
+  /// it extracted from the reference transcript, against the gold Note. A
+  /// live run and a replay of a cassette score through this, so there is one
+  /// scorer.
+  static func result(
+    name: String, gold: GoldNote, durationMilliseconds duration: Int, made result: EngineResult,
+    reference: EngineResult, elapsed: Duration, configuration: ModelConfiguration
+  ) -> FixtureResult {
+    let transcript = result.draft.segments.map(\.text).joined(separator: "\n")
+    let score = FixtureScore(
+      transcription: TranscriptionScore(
+        reference: gold.transcript, hypothesis: transcript, entities: gold.entities),
+      endToEnd: ExtractionScore(
+        draft: result.draft, gold: gold,
+        equivalence: .keywords(gold: gold, predicted: result.draft.items)),
+      onReference: ExtractionScore(
+        draft: reference.draft, gold: gold,
+        equivalence: .keywords(gold: gold, predicted: reference.draft.items)),
+      recordingSeconds: Double(duration) / 1000)
+    return FixtureResult(
+      name: name,
+      language: gold.language,
+      outcome: .scored(
+        FixtureResult.Scored(
+          score: score, gold: gold, draft: result.draft, referenceDraft: reference.draft,
+          usage: result.usage, cost: configuration.cost(of: result.usage),
+          referenceCost: configuration.cost(of: reference.usage),
+          referenceUsage: reference.usage)),
+      elapsed: elapsed
+    )
+  }
+
+  /// The reference transcript as Segments, one per line, spread evenly over
+  /// the Recording, so an Engine can extract from it.
+  static func referenceSegments(_ lines: [ReferenceLine], durationMilliseconds: Int) -> [Segment] {
+    let each = lines.isEmpty ? 0 : durationMilliseconds / lines.count
+    return lines.enumerated().map { index, line in
+      Segment(
+        id: index, startMilliseconds: index * each, durationMilliseconds: each, text: line.text)
     }
   }
 
@@ -144,10 +195,48 @@ public struct NoFixturesMatch: Error, CustomStringConvertible {
   public var description: String { "no fixture in \(folder) matches --filter" }
 }
 
+/// One fixture scored by stage (ADR-0009).
+public struct FixtureScore: Codable, Hashable, Sendable {
+  /// The Engine's transcript against the reference transcript.
+  public let transcription: TranscriptionScore
+  /// The Engine's Note from the audio: what the Wearer gets.
+  public let endToEnd: ExtractionScore
+  /// A Note extracted from the reference transcript: the prompt and model
+  /// alone. Its gap to `endToEnd` is what transcription costs.
+  public let onReference: ExtractionScore
+  /// The length of the Recording.
+  public let recordingSeconds: Double
+
+  public init(
+    transcription: TranscriptionScore, endToEnd: ExtractionScore, onReference: ExtractionScore,
+    recordingSeconds: Double
+  ) {
+    self.transcription = transcription
+    self.endToEnd = endToEnd
+    self.onReference = onReference
+    self.recordingSeconds = recordingSeconds
+  }
+}
+
 /// What one fixture produced.
 public struct FixtureResult: Hashable, Sendable {
+  public struct Scored: Hashable, Sendable {
+    public let score: FixtureScore
+    public let gold: GoldNote
+    public let draft: NoteDraft
+    /// The Note extracted from the reference transcript.
+    public let referenceDraft: NoteDraft
+    /// What making the Note from the audio used and cost: the Wearer's cost.
+    public let usage: Usage
+    public let cost: Decimal?
+    /// What the extra extraction from the reference transcript cost.
+    public let referenceCost: Decimal?
+    /// What that extraction used.
+    public let referenceUsage: Usage
+  }
+
   public enum Outcome: Hashable, Sendable {
-    case scored(Score, draft: NoteDraft, verdicts: [Score.Verdict], usage: Usage, cost: Decimal?)
+    case scored(Scored)
     /// The Engine failed; carries the error, never Note content or a key.
     case failed(String)
   }
@@ -155,20 +244,21 @@ public struct FixtureResult: Hashable, Sendable {
   public let name: String
   public let language: LanguageMix
   public let outcome: Outcome
+  /// How long making the Note from the audio took.
   public let elapsed: Duration
+
+  public var scored: Scored? {
+    if case .scored(let scored) = outcome { scored } else { nil }
+  }
 }
 
 /// Every fixture's result in one run and the pooled totals.
 public struct RunReport: Hashable, Sendable {
   public let results: [FixtureResult]
 
-  public var scores: [Score] {
-    results.compactMap {
-      if case .scored(let score, _, _, _, _) = $0.outcome { score } else { nil }
-    }
-  }
+  public var scores: [FixtureScore] { results.compactMap(\.scored?.score) }
 
-  public var total: Score { Score.total(scores) }
+  public var total: RunTotals { RunTotals(scores) }
 
   /// The kinds of fixture in the run, from the part of each fixture's name
   /// before its first `-` (`memo`, `meeting`, `lecture`), sorted.
@@ -176,15 +266,9 @@ public struct RunReport: Hashable, Sendable {
     Set(results.map { Self.group(of: $0.name) }).sorted()
   }
 
-  /// The pooled score of one kind of fixture.
-  public func total(group: String) -> Score {
-    Score.total(
-      results.compactMap { result in
-        guard Self.group(of: result.name) == group,
-          case .scored(let score, _, _, _, _) = result.outcome
-        else { return nil }
-        return score
-      })
+  /// The pooled totals of one kind of fixture.
+  public func total(group: String) -> RunTotals {
+    RunTotals(results.filter { Self.group(of: $0.name) == group }.compactMap(\.scored?.score))
   }
 
   static func group(of name: String) -> String {
@@ -199,11 +283,28 @@ public struct RunReport: Hashable, Sendable {
       uniquingKeysWith: +)
   }
 
-  /// The summed cost, or `nil` when any scored fixture's cost is unknown.
+  /// What making the Notes cost, or `nil` when any scored fixture's cost is
+  /// unknown.
+  public var endToEndCost: Decimal? {
+    Self.sum(results.compactMap(\.scored).map(\.cost))
+  }
+
+  /// Everything the run spent, the reference extractions included.
   public var totalCost: Decimal? {
+    let scored = results.compactMap(\.scored)
+    return Self.sum(scored.map(\.cost) + scored.map(\.referenceCost))
+  }
+
+  /// Making the Notes' cost per hour of Recording.
+  public var costPerRecordingHour: Decimal? {
+    let hours = total.recordingHours
+    guard hours > 0, let endToEndCost else { return nil }
+    return endToEndCost / Decimal(hours)
+  }
+
+  private static func sum(_ costs: [Decimal?]) -> Decimal? {
     var sum = Decimal(0)
-    for result in results {
-      guard case .scored(_, _, _, _, let cost) = result.outcome else { continue }
+    for cost in costs {
       guard let cost else { return nil }
       sum += cost
     }
@@ -211,6 +312,148 @@ public struct RunReport: Hashable, Sendable {
   }
 
   public var failures: Int { results.count - scores.count }
+}
+
+/// Fixture scores pooled: edits, counts and errors summed, so every rate is
+/// over the whole set rather than an average of rates.
+public struct RunTotals: Codable, Hashable, Sendable {
+  public let transcription: TranscriptionScore
+  public let endToEnd: ExtractionTotals
+  public let onReference: ExtractionTotals
+  public let recordingSeconds: Double
+
+  public init(_ scores: [FixtureScore]) {
+    transcription = .total(scores.map(\.transcription))
+    endToEnd = ExtractionTotals(scores.map(\.endToEnd))
+    onReference = ExtractionTotals(scores.map(\.onReference))
+    recordingSeconds = scores.map(\.recordingSeconds).reduce(0, +)
+  }
+
+  public var recordingHours: Double { recordingSeconds / 3600 }
+
+  /// The headline for the Wearer: critical errors per hour of Recording, end
+  /// to end; 0 with no Recording.
+  public var criticalErrorsPerHour: Double {
+    recordingHours == 0 ? 0 : Double(endToEnd.criticalErrors) / recordingHours
+  }
+
+  /// Severity-weighted errors per hour of Recording, end to end.
+  public var weightedErrorsPerHour: Double {
+    recordingHours == 0 ? 0 : Double(endToEnd.weightedErrors) / recordingHours
+  }
+}
+
+/// Extraction scores pooled over fixtures.
+public struct ExtractionTotals: Codable, Hashable, Sendable {
+  /// Counts per kind, keyed by `ItemKind` raw value.
+  public let kinds: [String: KindCounts]
+  public let owner: OwnerCounts
+  public let due: DueCounts
+  public let grounding: GroundingCounts
+  /// Errors per kind of error, keyed by `ItemErrorKind` raw value.
+  public let errors: [String: Int]
+  public let notes: Int
+  /// Notes within every hard limit.
+  public let notesPassing: Int
+
+  public init(_ scores: [ExtractionScore]) {
+    var kinds: [String: KindCounts] = [:]
+    var errors: [String: Int] = [:]
+    for score in scores {
+      kinds.merge(score.kinds, uniquingKeysWith: +)
+      for error in score.errors { errors[error.kind.rawValue, default: 0] += 1 }
+    }
+    self.kinds = kinds
+    self.errors = errors
+    owner = scores.map(\.owner).reduce(.zero, +)
+    due = scores.map(\.due).reduce(.zero, +)
+    grounding = scores.map(\.grounding).reduce(.zero, +)
+    notes = scores.count
+    notesPassing = scores.filter(\.note.passes).count
+  }
+
+  public func counts(of kind: ItemKind) -> KindCounts { kinds[kind.rawValue] ?? .zero }
+
+  public var total: KindCounts { kinds.values.reduce(.zero, +) }
+
+  public func errors(_ severity: Severity) -> Int {
+    errors.filter { ItemErrorKind(rawValue: $0.key)?.severity == severity }.values.reduce(0, +)
+  }
+
+  public var criticalErrors: Int { errors(.critical) }
+
+  public var weightedErrors: Int {
+    errors.compactMap { key, count in
+      ItemErrorKind(rawValue: key).map { $0.severity.weight * count }
+    }
+    .reduce(0, +)
+  }
+}
+
+/// A headline number of a run (ADR-0009), read from its pooled totals.
+public enum Metric: String, CaseIterable, Codable, Sendable {
+  case criticalErrorsPerHour
+  case itemF1
+  case commitmentRecall
+  case unsupportedItemRate
+  case wordErrorRate
+  case syllableErrorRate
+  case foldedSyllableErrorRate
+  case entityRecall
+  case ownerAccuracy
+  case dueAccuracy
+  /// Item F1 of the Note extracted from the reference transcript.
+  case referenceItemF1
+  case notesPassingChecks
+
+  public var label: String {
+    switch self {
+    case .criticalErrorsPerHour: "Critical errors/h"
+    case .itemF1: "Item F1"
+    case .commitmentRecall: "Commitment recall"
+    case .unsupportedItemRate: "Unsupported Items"
+    case .wordErrorRate: "WER (en)"
+    case .syllableErrorRate: "SyER (vi)"
+    case .foldedSyllableErrorRate: "SyER folded (vi)"
+    case .entityRecall: "Entity recall"
+    case .ownerAccuracy: "Owner accuracy"
+    case .dueAccuracy: "Due accuracy"
+    case .referenceItemF1: "Item F1 on ref"
+    case .notesPassingChecks: "Notes within limits"
+    }
+  }
+
+  public var higherIsBetter: Bool {
+    switch self {
+    case .criticalErrorsPerHour, .unsupportedItemRate, .wordErrorRate, .syllableErrorRate,
+      .foldedSyllableErrorRate:
+      false
+    default: true
+    }
+  }
+
+  /// Whether the value is a rate printed as a percentage.
+  public var isRate: Bool { self != .criticalErrorsPerHour }
+
+  /// The value in `totals`, or `nil` when it does not apply (no English for
+  /// a WER, no Vietnamese for a SyER, nothing scored).
+  public func value(in totals: RunTotals) -> Double? {
+    guard totals.endToEnd.notes > 0 else { return nil }
+    return switch self {
+    case .criticalErrorsPerHour: totals.criticalErrorsPerHour
+    case .itemF1: totals.endToEnd.total.f1
+    case .commitmentRecall: totals.endToEnd.counts(of: .commitment).recall
+    case .unsupportedItemRate: totals.endToEnd.grounding.unsupportedRate
+    case .wordErrorRate: totals.transcription.wordErrorRate
+    case .syllableErrorRate: totals.transcription.syllableErrorRate
+    case .foldedSyllableErrorRate: totals.transcription.foldedSyllableErrorRate
+    case .entityRecall: totals.transcription.entityRecall
+    case .ownerAccuracy: totals.endToEnd.owner.accuracy
+    case .dueAccuracy: totals.endToEnd.due.accuracy
+    case .referenceItemF1: totals.onReference.total.f1
+    case .notesPassingChecks: Double(totals.endToEnd.notesPassing) / Double(totals.endToEnd.notes)
+    }
+  }
 }
 
 /// One number across the runs: each run's value, their mean and the worst.
@@ -236,31 +479,16 @@ public struct EvalReport: Hashable, Sendable {
     Set(runs.flatMap(\.groups)).sorted()
   }
 
-  public var commitmentRecall: RunSpread {
-    RunSpread(runs.map(\.total.commitmentRecall), higherIsBetter: true)
+  /// `metric` in every run, or `nil` when it applies to no run. Only one
+  /// kind of fixture (`memo`, `meeting`, `lecture`) when `group` is given.
+  public func spread(of metric: Metric, group: String? = nil) -> RunSpread? {
+    let values = runs.compactMap { run in
+      metric.value(in: group.map(run.total(group:)) ?? run.total)
+    }
+    return values.isEmpty ? nil : RunSpread(values, higherIsBetter: metric.higherIsBetter)
   }
 
-  public var hallucinationRate: RunSpread {
-    RunSpread(runs.map(\.total.hallucinationRate), higherIsBetter: false)
-  }
-
-  public var misattributionRate: RunSpread {
-    RunSpread(runs.map(\.total.misattributionRate), higherIsBetter: false)
-  }
-
-  public func commitmentRecall(group: String) -> RunSpread {
-    RunSpread(runs.map { $0.total(group: group).commitmentRecall }, higherIsBetter: true)
-  }
-
-  public func hallucinationRate(group: String) -> RunSpread {
-    RunSpread(runs.map { $0.total(group: group).hallucinationRate }, higherIsBetter: false)
-  }
-
-  public func misattributionRate(group: String) -> RunSpread {
-    RunSpread(runs.map { $0.total(group: group).misattributionRate }, higherIsBetter: false)
-  }
-
-  /// The cost of every run, or `nil` when any scored fixture's cost is unknown.
+  /// Everything every run spent, or `nil` when any cost is unknown.
   public var totalCost: Decimal? {
     var sum = Decimal(0)
     for run in runs {
@@ -270,22 +498,38 @@ public struct EvalReport: Hashable, Sendable {
     return sum
   }
 
-  /// The cost of one fixture run, averaged, or `nil` when any cost is unknown
-  /// or nothing scored.
+  /// What making one fixture's Note cost, averaged, or `nil` when any cost is
+  /// unknown or nothing scored.
   public var meanCostPerFixture: Decimal? {
-    guard scored > 0, let totalCost else { return nil }
-    return totalCost / Decimal(scored)
+    var sum = Decimal(0)
+    for run in runs {
+      guard let cost = run.endToEndCost else { return nil }
+      sum += cost
+    }
+    return scored == 0 ? nil : sum / Decimal(scored)
   }
 
-  /// The seconds every fixture run of every run took, added up.
+  /// What making the Notes cost per hour of Recording, over every run.
+  public var costPerRecordingHour: Decimal? {
+    var cost = Decimal(0)
+    var hours = 0.0
+    for run in runs {
+      guard let runCost = run.endToEndCost else { return nil }
+      cost += runCost
+      hours += run.total.recordingHours
+    }
+    return hours == 0 ? nil : cost / Decimal(hours)
+  }
+
+  /// The seconds making every fixture's Note took in every run, added up.
   public var totalSeconds: Double {
     runs.flatMap(\.results).map {
       Double($0.elapsed.components.seconds) + Double($0.elapsed.components.attoseconds) / 1e18
     }.reduce(0, +)
   }
 
-  /// The seconds one fixture run took, averaged over every fixture of every
-  /// run, failed ones included.
+  /// The seconds making one fixture's Note took, averaged over every fixture
+  /// of every run, failed ones included.
   public var meanSecondsPerFixture: Double {
     let results = runs.flatMap(\.results)
     guard !results.isEmpty else { return 0 }

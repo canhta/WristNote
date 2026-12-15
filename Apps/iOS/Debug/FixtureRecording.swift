@@ -157,7 +157,7 @@
       ) -> DraftItem {
         DraftItem(
           kind: kind, text: text, wristText: wristText, owner: owner, due: due, confidence: 0.9,
-          evidence: Evidence(segmentIDs: [0], timestampMilliseconds: 0))
+          evidence: Evidence(segmentIDs: [0], timestampMilliseconds: 0), quote: text)
       }
       let friday = SpokenDate.daysAfterRecording(4)
       let items = [

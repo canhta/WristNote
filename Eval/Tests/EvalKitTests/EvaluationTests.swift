@@ -6,27 +6,46 @@ import Testing
 @testable import EvalKit
 
 /// An Engine that returns one scripted draft per fixture, known by the folder
-/// its Segment audio is in, and remembers what it was given.
-actor ScriptedEngine: Engine {
+/// its Segment audio is in, and remembers what it was given. From the
+/// reference transcript it returns the fixture's reference draft (the same
+/// draft unless one is scripted) with that transcript as its Segments.
+actor ScriptedEngine: EvaluatedEngine {
   private let drafts: [String: NoteDraft]
+  private let referenceDrafts: [String: NoteDraft]
   private(set) var inputs: [EngineInput] = []
+  private(set) var referenceTranscripts: [[Segment]] = []
 
-  init(drafts: [String: NoteDraft]) {
+  init(drafts: [String: NoteDraft], referenceDrafts: [String: NoteDraft] = [:]) {
     self.drafts = drafts
+    self.referenceDrafts = referenceDrafts
   }
 
-  struct NoDraft: Error {}
+  static let usage = Usage(
+    audioSeconds: 60,
+    tokensByModel: ["gpt-5.4-mini": TokenUsage(input: 1_000_000, cachedInput: 0, output: 0)])
+
+  static let referenceUsage = Usage(
+    audioSeconds: 0,
+    tokensByModel: ["gpt-5.4-mini": TokenUsage(input: 1_000_000, cachedInput: 0, output: 0)])
+
+  private func fixture(of input: EngineInput) -> String? {
+    input.segments.first?.audio.deletingLastPathComponent().lastPathComponent
+  }
 
   func makeNote(from input: EngineInput) async throws -> EngineResult {
     inputs.append(input)
-    let fixture = input.segments.first?.audio.deletingLastPathComponent().lastPathComponent
-    guard let fixture, let draft = drafts[fixture] else { throw EngineError.rateLimited }
-    return EngineResult(
-      draft: draft,
-      usage: Usage(
-        audioSeconds: 60,
-        tokensByModel: ["gpt-5.4-mini": TokenUsage(input: 1_000_000, cachedInput: 0, output: 0)])
-    )
+    guard let fixture = fixture(of: input), let draft = drafts[fixture] else {
+      throw EngineError.rateLimited
+    }
+    return EngineResult(draft: draft, usage: Self.usage)
+  }
+
+  func extractNote(from transcript: [Segment], input: EngineInput) async throws -> EngineResult {
+    referenceTranscripts.append(transcript)
+    guard let fixture = fixture(of: input),
+      let draft = referenceDrafts[fixture] ?? drafts[fixture]
+    else { throw EngineError.rateLimited }
+    return EngineResult(draft: draft.withSegments(transcript), usage: Self.referenceUsage)
   }
 
   func answer(_ input: QuestionInput) async throws -> AnswerResult {
@@ -65,7 +84,7 @@ enum EvalFixture {
 
   static func gold(
     commitment: String, mustMention: [String], mode: Mode = .memo, reviewed: Bool = true,
-    language: LanguageMix = .english
+    language: LanguageMix = .english, transcript: String? = nil
   ) -> GoldNote {
     GoldNote(
       recordedAt: Date(timeIntervalSince1970: 1_797_213_600),
@@ -74,7 +93,11 @@ enum EvalFixture {
       language: language,
       vocabulary: ["Lan"],
       reviewed: reviewed,
-      items: [GoldItem(kind: .commitment, text: commitment, mustMention: mustMention)]
+      transcript: [ReferenceLine(language: .english, text: transcript ?? "I will \(commitment)")],
+      items: [
+        GoldItem(kind: .commitment, text: commitment, mustMention: mustMention, owner: .me)
+      ],
+      entities: [GoldEntity(kind: .name, text: "Lan")]
     )
   }
 
@@ -92,11 +115,14 @@ enum EvalFixture {
       items: [
         DraftItem(
           kind: .commitment, text: commitment, wristText: commitment, owner: .me, due: nil,
-          confidence: 0.9, evidence: Evidence(segmentIDs: [0], timestampMilliseconds: 0))
+          confidence: 0.9, evidence: Evidence(segmentIDs: [0], timestampMilliseconds: 0),
+          quote: commitment)
       ],
-      segments: transcript.map {
-        [Segment(id: 0, startMilliseconds: 0, durationMilliseconds: 1000, text: $0)]
-      } ?? [])
+      segments: [
+        Segment(
+          id: 0, startMilliseconds: 0, durationMilliseconds: 1000,
+          text: transcript ?? "I will \(commitment)")
+      ])
   }
 }
 
@@ -115,10 +141,16 @@ enum EvalFixture {
 
     #expect(report.runs.count == 1)
     #expect(report.runs[0].results.map(\.name) == ["memo-a", "memo-b"])
-    #expect(report.runs[0].total.commitmentRecall == 0.5)
-    #expect(report.runs[0].total.hallucinationRate == 0.5)
-    // Per fixture: 1 audio minute x $0.0045 + 1M input tokens x $0.75.
-    #expect(report.totalCost == Decimal(string: "1.509"))
+    let total = report.runs[0].total
+    #expect(total.endToEnd.counts(of: .commitment).recall == 0.5)
+    #expect(total.endToEnd.total.f1 == 0.5)
+    #expect(total.endToEnd.criticalErrors == 2)
+    #expect(total.endToEnd.grounding.unsupported == 0)
+    #expect(total.onReference.counts(of: .commitment).recall == 0.5)
+    // Per fixture: 1 audio minute x $0.0045 + 1M input tokens x $0.75 to make
+    // the Note, and 1M input tokens x $0.75 more to extract from the reference.
+    #expect(report.totalCost == Decimal(string: "3.009"))
+    #expect(report.meanCostPerFixture == Decimal(string: "0.7545"))
 
     let inputs = await engine.inputs
     let input = try #require(inputs.first)
@@ -193,8 +225,40 @@ enum EvalFixture {
     let run = report.runs[0]
     #expect(run.results.map(\.name) == ["memo-a", "memo-b"])
     #expect(run.results.first?.outcome == .failed("rateLimited"))
-    #expect(run.total.goldCommitments == 1)
-    #expect(run.total.commitmentRecall == 1)
+    #expect(
+      run.total.endToEnd.counts(of: .commitment)
+        == KindCounts(truePositives: 1, falsePositives: 0, falseNegatives: 0))
+  }
+
+  @Test func eachFixtureIsScoredByStage() async throws {
+    let fixtures = try EvalFixture.folder([
+      "memo-a": EvalFixture.gold(
+        commitment: "Send Lan the deck.", mustMention: ["lan", "deck"],
+        transcript: "I will send Lan the deck.")
+    ])
+    let engine = ScriptedEngine(
+      drafts: [
+        "memo-a": EvalFixture.draft(
+          commitment: "Send the desk to Lan.", transcript: "I will send Lan the desk.")
+      ],
+      referenceDrafts: ["memo-a": EvalFixture.draft(commitment: "Send Lan the deck.")])
+
+    let report = try await Evaluation(fixtures: fixtures, configuration: .current).run(engine)
+
+    let scored = try #require(report.runs[0].results.first?.scored)
+    // Transcription: one word of six wrong.
+    #expect(scored.score.transcription.wordErrorRate == 1.0 / 6)
+    // End to end the desk misses; from the reference transcript the deck is found.
+    #expect(scored.score.endToEnd.counts(of: .commitment).recall == 0)
+    #expect(scored.score.onReference.counts(of: .commitment).recall == 1)
+    #expect(scored.score.recordingSeconds > 1.5)
+    // The reference transcript went to the Engine as Segments.
+    let transcripts = await engine.referenceTranscripts
+    #expect(transcripts.first?.map(\.text) == ["I will send Lan the deck."])
+    #expect(report.spread(of: .referenceItemF1)?.mean == 1)
+    #expect(report.spread(of: .itemF1)?.mean == 0)
+    let hours = scored.score.recordingSeconds / 3600
+    #expect(report.spread(of: .criticalErrorsPerHour)?.mean == 2 / hours)
   }
 }
 
@@ -217,19 +281,20 @@ extension EvaluationTests {
 
     // Grouped by the fixture's name: memo-*, meeting-*, lecture-*.
     let run = report.runs[0]
-    let meetings = run.total(group: "meeting")
-    #expect(meetings.goldCommitments == 2)
-    #expect(meetings.commitmentRecall == 0.5)
-    #expect(meetings.hallucinationRate == 0.5)
-    #expect(run.total(group: "memo").commitmentRecall == 1)
+    let meetings = run.total(group: "meeting").endToEnd.counts(of: .commitment)
+    #expect(meetings == KindCounts(truePositives: 1, falsePositives: 1, falseNegatives: 1))
+    #expect(meetings.recall == 0.5)
+    #expect(run.total(group: "memo").endToEnd.counts(of: .commitment).recall == 1)
     #expect(report.groups == ["meeting", "memo"])
   }
 }
 
 /// An Engine that returns the next scripted draft each time it is asked, so
-/// repeat runs of one fixture can differ.
-actor SequenceEngine: Engine {
+/// repeat runs of one fixture can differ. From the reference transcript it
+/// returns the draft it last made.
+actor SequenceEngine: EvaluatedEngine {
   private var drafts: [NoteDraft]
+  private var last: NoteDraft?
 
   init(drafts: [NoteDraft]) {
     self.drafts = drafts
@@ -237,12 +302,14 @@ actor SequenceEngine: Engine {
 
   func makeNote(from input: EngineInput) async throws -> EngineResult {
     guard !drafts.isEmpty else { throw EngineError.rateLimited }
-    return EngineResult(
-      draft: drafts.removeFirst(),
-      usage: Usage(
-        audioSeconds: 60,
-        tokensByModel: ["gpt-5.4-mini": TokenUsage(input: 1_000_000, cachedInput: 0, output: 0)])
-    )
+    let draft = drafts.removeFirst()
+    last = draft
+    return EngineResult(draft: draft, usage: ScriptedEngine.usage)
+  }
+
+  func extractNote(from transcript: [Segment], input: EngineInput) async throws -> EngineResult {
+    guard let last else { throw EngineError.rateLimited }
+    return EngineResult(draft: last.withSegments(transcript), usage: ScriptedEngine.referenceUsage)
   }
 
   func answer(_ input: QuestionInput) async throws -> AnswerResult {
@@ -276,7 +343,7 @@ actor SequenceEngine: Engine {
     #expect(
       report.runs.map { $0.results.map(\.name) }
         == Array(repeating: ["meeting-a", "memo-a"], count: 3))
-    #expect(report.runs.map(\.total.commitmentRecall) == [1, 0.5, 0.5])
+    #expect(report.spread(of: .commitmentRecall)?.perRun == [1, 0.5, 0.5])
   }
 
   @Test func theReportGivesTheMeanAndTheWorstRunOfEveryNumber() async throws {
@@ -289,18 +356,20 @@ actor SequenceEngine: Engine {
     let report = try await Evaluation(fixtures: try fixtures(), configuration: .current, runs: 2)
       .run(engine)
 
-    let recall = report.commitmentRecall
+    let recall = try #require(report.spread(of: .commitmentRecall))
     #expect(recall.perRun == [1, 0])
     #expect(recall.mean == 0.5)
     #expect(recall.worst == 0)
-    let hallucination = report.hallucinationRate
-    #expect(hallucination.perRun == [0, 1])
-    #expect(hallucination.mean == 0.5)
-    #expect(hallucination.worst == 1)
-    #expect(report.misattributionRate.worst == 0)
-    // 2 runs x 2 fixtures x $0.7545 (1 audio minute + 1M input tokens).
-    #expect(report.totalCost == Decimal(string: "3.018"))
+    let critical = try #require(report.spread(of: .criticalErrorsPerHour))
+    #expect(critical.perRun[0] == 0)
+    #expect(critical.worst == critical.perRun[1])
+    #expect(critical.perRun[1] > 0)
+    // No Vietnamese in the set: no syllable error rate.
+    #expect(report.spread(of: .syllableErrorRate) == nil)
+    // 2 runs x 2 fixtures x ($0.7545 to make the Note + $0.75 from the reference).
+    #expect(report.totalCost == Decimal(string: "6.018"))
     #expect(report.meanCostPerFixture == Decimal(string: "0.7545"))
+    #expect(report.costPerRecordingHour != nil)
     #expect(report.meanSecondsPerFixture >= 0)
   }
 
@@ -315,9 +384,9 @@ actor SequenceEngine: Engine {
       .run(engine)
 
     #expect(report.groups == ["meeting", "memo"])
-    #expect(report.commitmentRecall(group: "meeting").perRun == [1, 0])
-    #expect(report.commitmentRecall(group: "memo").perRun == [0, 1])
-    #expect(report.commitmentRecall(group: "memo").worst == 0)
+    #expect(report.spread(of: .commitmentRecall, group: "meeting")?.perRun == [1, 0])
+    #expect(report.spread(of: .commitmentRecall, group: "memo")?.perRun == [0, 1])
+    #expect(report.spread(of: .commitmentRecall, group: "memo")?.worst == 0)
   }
 
   @Test func aFailedFixtureInOneRunDoesNotStopTheOthers() async throws {
