@@ -1,0 +1,143 @@
+name: Release
+
+# A v* tag archives both apps, uploads the build to TestFlight and publishes a GitHub Release
+# with that version's CHANGELOG section. Signing is manual: provision-signing.sh keeps the
+# certificate and App Store profiles in the secrets below (ADR-0011).
+on:
+  push:
+    tags: ['v*']
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  testflight:
+    name: TestFlight and GitHub Release
+    runs-on: xcode-27
+    timeout-minutes: 60
+    env:
+      TAG: ${{ github.ref_name }}
+      KEYCHAIN: ${{ github.workspace }}/../signing.keychain-db
+      API_KEY_FILE: ${{ github.workspace }}/../AuthKey.p8
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Version from the tag
+        run: |
+          version="${TAG#v}"
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Tag $TAG is not vMAJOR.MINOR.PATCH or vMAJOR.MINOR.PATCH-suffix"
+            exit 1
+          fi
+          {
+            echo "MARKETING_VERSION=${version%%-*}"
+            echo "PRERELEASE=$([[ "$version" == *-* ]] && echo true || echo false)"
+            echo "CHANGELOG_VERSION=$version"
+          } >>"$GITHUB_ENV"
+
+      - name: Release notes from CHANGELOG
+        run: |
+          # A pre-release tag (v0.1.0-rc.1) has no section of its own and uses Unreleased.
+          heading="$CHANGELOG_VERSION"
+          [ "$PRERELEASE" = false ] || heading=Unreleased
+          awk -v heading="## [$heading]" '
+            index($0, heading) == 1 { on = 1; next }
+            /^## \[/ || /^\[[^]]+\]: / { on = 0 }
+            on && (started || NF) { started = 1; print }
+          ' CHANGELOG.md >"$RUNNER_TEMP/release-notes.md"
+          if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/release-notes.md"; then
+            echo "::error::CHANGELOG.md has no entries under $heading"
+            exit 1
+          fi
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate project with manual signing
+        run: xcodegen generate --spec .github/release-signing.yml --project-root . --project .
+
+      - name: Install certificate and profiles
+        env:
+          SIGNING_CERTIFICATE_P12: ${{ secrets.SIGNING_CERTIFICATE_P12 }}
+          SIGNING_CERTIFICATE_PASSWORD: ${{ secrets.SIGNING_CERTIFICATE_PASSWORD }}
+          PROFILE_IOS: ${{ secrets.PROFILE_IOS }}
+          PROFILE_WATCH: ${{ secrets.PROFILE_WATCH }}
+          PROFILE_WIDGETS: ${{ secrets.PROFILE_WIDGETS }}
+        run: |
+          keychain_password=$(uuidgen)
+          echo "::add-mask::$keychain_password"
+          security create-keychain -p "$keychain_password" "$KEYCHAIN"
+          security set-keychain-settings -lut 3600 "$KEYCHAIN"
+          security unlock-keychain -p "$keychain_password" "$KEYCHAIN"
+          printf '%s' "$SIGNING_CERTIFICATE_P12" | base64 --decode >"$RUNNER_TEMP/certificate.p12"
+          security import "$RUNNER_TEMP/certificate.p12" -P "$SIGNING_CERTIFICATE_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN"
+          security set-key-partition-list -S apple-tool:,apple: -k "$keychain_password" "$KEYCHAIN" >/dev/null
+          security list-keychains -d user -s "$KEYCHAIN" login.keychain-db
+          rm "$RUNNER_TEMP/certificate.p12"
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+          for profile in "$PROFILE_IOS" "$PROFILE_WATCH" "$PROFILE_WIDGETS"; do
+            printf '%s' "$profile" | base64 --decode >"$RUNNER_TEMP/profile.mobileprovision"
+            uuid=$(security cms -D -i "$RUNNER_TEMP/profile.mobileprovision" | plutil -extract UUID raw -)
+            mv "$RUNNER_TEMP/profile.mobileprovision" "$HOME/Library/MobileDevice/Provisioning Profiles/$uuid.mobileprovision"
+          done
+          security find-identity -v -p codesigning "$KEYCHAIN"
+
+      - name: Archive
+        run: |
+          echo "::add-matcher::.github/swift-problem-matcher.json"
+          xcodebuild archive -scheme WristNote -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/WristNote.xcarchive" \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            MARKETING_VERSION="$MARKETING_VERSION" \
+            CURRENT_PROJECT_VERSION="${{ github.run_number }}" 2>&1 | .github/scripts/swift-log.sh | tee "$RUNNER_TEMP/archive.log"
+
+      - name: Export for the App Store
+        run: |
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/WristNote.xcarchive" \
+            -exportOptionsPlist .github/ExportOptions.plist \
+            -exportPath "$RUNNER_TEMP/export" 2>&1 | .github/scripts/swift-log.sh | tee "$RUNNER_TEMP/export.log"
+
+      - name: Upload to TestFlight
+        env:
+          ASC_KEY: ${{ secrets.ASC_KEY }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          printf '%s' "$ASC_KEY" >"$API_KEY_FILE"
+          xcrun altool --upload-app -f "$RUNNER_TEMP/export/WristNote.ipa" \
+            --api-key "$ASC_KEY_ID" --api-issuer "$ASC_ISSUER_ID" --p8-file-path "$API_KEY_FILE"
+
+      - name: GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          flags=()
+          [ "$PRERELEASE" = false ] || flags+=(--prerelease)
+          gh release create "$TAG" --verify-tag --title "$TAG" --notes-file "$RUNNER_TEMP/release-notes.md" "${flags[@]}"
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### Release $TAG"
+            echo
+            echo "Version $MARKETING_VERSION, build ${{ github.run_number }}, job status: ${{ job.status }}."
+          } >>"$GITHUB_STEP_SUMMARY"
+          [ ! -f "$RUNNER_TEMP/archive.log" ] || .github/scripts/summarize.sh "Archive" "$RUNNER_TEMP/archive.log"
+
+      - name: Remove signing material
+        if: always()
+        run: |
+          security delete-keychain "$KEYCHAIN" || true
+          rm -f "$API_KEY_FILE"
+          rm -rf "$HOME/Library/MobileDevice/Provisioning Profiles"

@@ -4,8 +4,8 @@ import Foundation
 extension SpokenDate {
   /// The start of the day this means, counted from the day the Recording
   /// was made where it was made; `nil` when the day is unclear or does not
-  /// exist.
-  func resolved(recordedAt: Date, timeZone: TimeZone) -> Date? {
+  /// exist. Eval scores due dates through this same resolution.
+  public func resolved(recordedAt: Date, timeZone: TimeZone) -> Date? {
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = timeZone
     let recordingDay = calendar.startOfDay(for: recordedAt)

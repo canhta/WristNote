@@ -2,18 +2,32 @@ import EngineKit
 import EvalKit
 import Foundation
 
-/// Scores the OpenAI Engine against a set of fixtures and prints Commitment
-/// recall, hallucinated and misattributed Items, and cost. The key is read from
-/// the env file at runtime and never printed.
+/// Scores the OpenAI Engine against a set of fixtures stage by stage
+/// (ADR-0009): transcription, extraction end to end and on the reference
+/// transcript, grounding, severity-weighted errors and cost. Items match by
+/// the calibrated judge, `ModelConfiguration.judge`, or by the keyword rule
+/// with `--no-judge`. The key is read from the env file at runtime and never
+/// printed.
 ///
 ///     swift run --package-path Eval eval [--set dev|golden] [--env privates/.env]
-///       [--runs 3] [--no-keywords] [--show-items] [--extraction-model <id>]
+///       [--runs 3] [--no-keywords] [--no-judge] [--show-items] [--extraction-model <id>]
 ///       [--reasoning-effort none|low|medium|high|xhigh|max]
 ///
 /// `dev` (the default) is for tuning prompts. `golden` is held out for
 /// decisions: it prints scores per kind of fixture and in total only, refuses
 /// `--show-items` and gold Notes not yet reviewed, and records the run under
 /// Eval/Results (ADR-0008).
+///
+///     swift run --package-path Eval eval record [--env privates/.env] [--runs 1] [--filter ...] [--sample n]
+///
+/// saves the Engine's raw responses for the dev fixtures as cassettes under Eval/Cassettes and rewrites
+/// their baseline; `swift test` scores them again offline. `eval baseline` rewrites the baseline
+/// from the cassettes alone, after a change to the scorer.
+///
+///     swift run --package-path Eval eval compare <A> <B> [--set dev|golden] [--runs 3] ...
+///
+/// runs two systems (`current`, or `extraction-model=<id>,reasoning-effort=<level>,keywords=on|off`)
+/// over the same fixtures and compares the headline metrics with a paired bootstrap over fixtures.
 ///
 ///     swift run --package-path Eval eval draft-gold <audio> --kind memo|meeting|lecture
 ///       --language en|accent|vi|mixed [--condition <condition>] [--env privates/.env]
@@ -23,6 +37,9 @@ import Foundation
 func run() async -> Int32 {
   let arguments = Array(CommandLine.arguments.dropFirst())
   if arguments.first == "draft-gold" { return await draftGold(Array(arguments.dropFirst())) }
+  if arguments.first == "record" { return await record(Array(arguments.dropFirst())) }
+  if arguments.first == "baseline" { return baseline(Array(arguments.dropFirst())) }
+  if arguments.first == "compare" { return await compare(Array(arguments.dropFirst())) }
   do {
     let options = try EvalOptions(arguments)
     let configuration = try options.configuration()
@@ -34,10 +51,67 @@ func run() async -> Int32 {
           apiKey: try Secrets.openAIKey(envFile: options.envFile),
           configuration: configuration)
       },
+      makeJudge: {
+        OpenAIJudge(engine: OpenAIEngine(apiKey: try Secrets.openAIKey(envFile: options.envFile)))
+      },
       print: { print($0) },
       fail: { FileHandle.standardError.write(Data("\($0)\n".utf8)) })
   } catch {
     FileHandle.standardError.write(Data("eval: \(error)\n".utf8))
+    return 2
+  }
+}
+
+func compare(_ arguments: [String]) async -> Int32 {
+  do {
+    let options = try CompareOptions(arguments)
+    return await CompareCommand(options: options, engine: "OpenAI").run(
+      makeEngine: { configuration in
+        OpenAIEngine(
+          apiKey: try Secrets.openAIKey(envFile: options.shared.envFile),
+          configuration: configuration)
+      },
+      makeJudge: {
+        OpenAIJudge(
+          engine: OpenAIEngine(apiKey: try Secrets.openAIKey(envFile: options.shared.envFile)))
+      },
+      print: { print($0) },
+      fail: { FileHandle.standardError.write(Data("\($0)\n".utf8)) })
+  } catch {
+    FileHandle.standardError.write(Data("eval compare: \(error)\n".utf8))
+    return 2
+  }
+}
+
+func record(_ arguments: [String]) async -> Int32 {
+  do {
+    let options = try EvalOptions(arguments)
+    let configuration = try options.configuration()
+    return await RecordCommand(options: options, configuration: configuration).run(
+      makeEngine: {
+        OpenAIEngine(
+          apiKey: try Secrets.openAIKey(envFile: options.envFile), configuration: configuration)
+      },
+      makeJudge: {
+        OpenAIJudge(engine: OpenAIEngine(apiKey: try Secrets.openAIKey(envFile: options.envFile)))
+      },
+      print: { print($0) },
+      fail: { FileHandle.standardError.write(Data("\($0)\n".utf8)) })
+  } catch {
+    FileHandle.standardError.write(Data("eval record: \(error)\n".utf8))
+    return 2
+  }
+}
+
+func baseline(_ arguments: [String]) -> Int32 {
+  do {
+    let options = try EvalOptions(arguments)
+    let folder = CassetteFolder(root: options.cassettes)
+    let baseline = try folder.rewriteBaseline()
+    print("Rewrote \(folder.baseline.path()) from \(baseline.fixtures.count) cassettes")
+    return 0
+  } catch {
+    FileHandle.standardError.write(Data("eval baseline: \(error)\n".utf8))
     return 2
   }
 }

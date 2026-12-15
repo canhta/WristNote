@@ -23,6 +23,7 @@ enum NoteSchema {
         "Recording date: \(day) (time zone \(input.timeZone.identifier))",
         "Mode chosen by the Wearer: \(input.mode.rawValue)",
       ]
+      + (input.noteLanguage.promptName.map { ["Note language: \($0)"] } ?? [])
       + [
         ("Wearer's name", input.wearerName), ("Wearer's role", input.wearerRole),
         ("Calendar event", TranscriptionKeywords.sanitised(input.eventTitle) ?? ""),
@@ -177,7 +178,8 @@ enum NoteSchema {
               timestampMilliseconds: NoteSchema.timestamp(
                 of: item.quote,
                 in: item.segmentIDs.first.flatMap { id in segments.first { $0.id == id } })
-            )
+            ),
+            quote: item.quote
           )
         },
         segments: segments,
@@ -241,5 +243,16 @@ enum NoteSchema {
         character.isLetter || character.isNumber ? character : " "
       })
     return lettersAndSpaces.split(separator: " ").joined(separator: " ")
+  }
+}
+
+extension NoteLanguage {
+  /// The name the extraction prompt reads; nil when the speech decides.
+  fileprivate var promptName: String? {
+    switch self {
+    case .automatic: nil
+    case .english: "English"
+    case .vietnamese: "Vietnamese"
+    }
   }
 }

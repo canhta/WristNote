@@ -1,3 +1,4 @@
+import DesignKit
 import PipelineKit
 import SwiftUI
 
@@ -8,10 +9,10 @@ struct NextEventCard: View {
   let record: () -> Void
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 10) {
-      Text(starts)
+    VStack(alignment: .leading, spacing: Spacing.m) {
+      Label(starts, systemImage: "calendar")
         .font(.subheadline.weight(.medium))
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Palette.accent)
       Text(event.title.isEmpty ? "Untitled event" : event.title)
         .font(.title3.bold())
       Text(
@@ -20,14 +21,19 @@ struct NextEventCard: View {
       )
       .font(.subheadline)
       .foregroundStyle(.secondary)
-      Button(promptSent ? "Sent to Your Watch" : "Record on Watch", systemImage: "applewatch") {
+      Button {
         record()
+      } label: {
+        // The glyph would otherwise take the ink tint and vanish into the ink button.
+        Label(promptSent ? "Sent to Your Watch" : "Record on Watch", systemImage: "applewatch")
+          .foregroundStyle(.white)
       }
-      .buttonStyle(.borderedProminent)
+      .buttonStyle(.glassProminent)
+      .tint(Palette.accentFill)
       .disabled(promptSent)
     }
     .frame(maxWidth: .infinity, alignment: .leading)
-    .padding(.vertical, 4)
+    .padding(.vertical, Spacing.xs)
   }
 
   private var starts: String {

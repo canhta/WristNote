@@ -1,0 +1,1 @@
+`judge-heldout.v1.json` is the held-out judge calibration set (#68), written blind by Devin: the judge prompts, judge code and judge notes were never read, only the JSON format of `judge-calibration.v1.json`. Tune the judge on `judge-calibration.v1.json`, never on the held-out file.

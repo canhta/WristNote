@@ -49,6 +49,15 @@ import Testing
       #expect(colour.value(scheme: .dark, contrast: .standard).contrast(with: .black) >= 4.5)
     }
   }
+  @Test func whiteTextReadsOnTheInkFillInEveryAppearance() {
+    for scheme in [ColorScheme.light, .dark] {
+      for contrast in [ColorSchemeContrast.standard, .increased] {
+        #expect(
+          Palette.accentFill.value(scheme: scheme, contrast: contrast).contrast(with: .white) >= 4.5
+        )
+      }
+    }
+  }
 }
 
 @Suite struct MotionPolicyTests {

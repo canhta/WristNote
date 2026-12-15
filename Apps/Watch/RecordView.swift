@@ -19,6 +19,10 @@ struct RecordView: View {
   @Environment(DoubleTapPreferences.self) private var preferences
   @Environment(\.motionPolicy) private var motion
 
+  private var isInUndoWindow: Bool {
+    if case .stopped = model.screen { true } else { false }
+  }
+
   var body: some View {
     let doubleTap = preferences.settings.recording.control(during: model.screen.activity)
     VStack(spacing: Spacing.xs) {
@@ -44,7 +48,9 @@ struct RecordView: View {
           doubleTap: doubleTap,
           resume: { Task { await model.resume() } }, stop: { Task { await model.stop() } })
       }
-      if let sync = model.sync {
+      // Chunks keep going to the iPhone during the Undo window, but the screen
+      // says one thing at a time: Undo first, then where the Recording is.
+      if let sync = model.sync, !isInUndoWindow {
         SyncStatusView(progress: sync)
       }
       if let notice = model.notice {
@@ -53,10 +59,8 @@ struct RecordView: View {
           .multilineTextAlignment(.center)
       }
       if let problem = model.problem {
-        Text(problem)
+        ProblemLabel(problem)
           .font(.footnote)
-          .foregroundStyle(.secondary)
-          .multilineTextAlignment(.center)
       }
     }
     .animation(motion.animation(.state), value: model.screen)
@@ -77,7 +81,11 @@ private struct EtiquetteSheet: View {
 
   var body: some View {
     ScrollView {
-      VStack(spacing: 8) {
+      VStack(spacing: Spacing.s) {
+        Image(systemName: "person.2.wave.2.fill")
+          .font(.title2)
+          .foregroundStyle(Palette.accent)
+          .accessibilityHidden(true)
         Text("Tell people you're recording")
           .font(.headline)
           .multilineTextAlignment(.center)
@@ -86,7 +94,8 @@ private struct EtiquetteSheet: View {
         )
         .font(.footnote)
         Button("Got it", action: acknowledge)
-          .buttonStyle(.borderedProminent)
+          .buttonStyle(.glassProminent)
+          .tint(Palette.accentFill)
       }
     }
   }

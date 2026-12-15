@@ -31,7 +31,8 @@ actor EchoEngine: Engine {
         due: nil,
         confidence: 0.8,
         evidence: Evidence(
-          segmentIDs: [segment.id], timestampMilliseconds: segment.startMilliseconds + 500)
+          segmentIDs: [segment.id], timestampMilliseconds: segment.startMilliseconds + 500),
+        quote: "Point from segment"
       )
     }
     return EngineResult(
