@@ -125,5 +125,6 @@ Each note under [docs/research/](research/) cites primary sources and marks what
 - [watchos-controls.md](research/watchos-controls.md): Controls, the complication and the Action button
 - [note-export.md](research/note-export.md): Destinations
 - [apple-hig.md](research/apple-hig.md): Human Interface Guidelines that apply
+- [apple-design-language.md](research/apple-design-language.md): Apple's current design language and the SwiftUI APIs for it
 - [backend-platform.md](research/backend-platform.md): the server options ADR-0001 set aside
 - [competitors.md](research/competitors.md): other note takers

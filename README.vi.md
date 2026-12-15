@@ -10,10 +10,10 @@ Chạm vào Apple Watch để ghi âm một ghi nhớ nhanh, một cuộc họp 
 [English](README.md)
 
 <p>
-  <img src="docs/images/watch-recording.png" alt="Watch đang ghi một memo: đồng hồ 0:14, nút Mark, nút Tạm dừng và nút Dừng" width="200">
-  <img src="docs/images/iphone-notes-light.png" alt="Danh sách Notes trên iPhone, có sự kiện lịch sắp tới và nút Record on Watch" width="200">
-  <img src="docs/images/iphone-note-dark.png" alt="Một Note ở chế độ tối: một khoảnh khắc đã đánh dấu, các Commitment và Ask, mỗi dòng có nút phát Evidence" width="200">
-  <img src="docs/images/watch-ask-answer.png" alt="Watch trả lời câu hỏi 'What did Minh want by Thursday?' kèm Evidence để nghe lại" width="200">
+  <img src="docs/images/watch-recording.png" alt="Watch đang ghi một memo: đồng hồ 0:14, nút Mark, nút Tạm dừng và nút Dừng" height="260">
+  <img src="docs/images/iphone-notes-light.png" alt="Danh sách Notes trên iPhone, có sự kiện lịch sắp tới và nút Record on Watch" height="260">
+  <img src="docs/images/iphone-note-dark.png" alt="Một Note ở chế độ tối: một khoảnh khắc đã đánh dấu, các Commitment và Ask, mỗi dòng có nút phát Evidence" height="260">
+  <img src="docs/images/watch-ask-answer.png" alt="Watch trả lời câu hỏi 'What did Minh want by Thursday?' kèm Evidence để nghe lại" height="260">
 </p>
 
 WristNote chưa có trên App Store. Khi phát hành, ứng dụng sẽ có tên "WristNote: AI Note Taker".

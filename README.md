@@ -10,10 +10,10 @@ Tap your Apple Watch to record a memo, a meeting or a lecture. Your iPhone turns
 [Tiếng Việt](README.vi.md)
 
 <p>
-  <img src="docs/images/watch-recording.png" alt="Watch recording a memo: timer at 0:14, Mark and Pause buttons, Stop" width="200">
-  <img src="docs/images/iphone-notes-light.png" alt="iPhone Notes list with the next calendar event and a Record on Watch button" width="200">
-  <img src="docs/images/iphone-note-dark.png" alt="A Note in dark mode: a flagged moment, Commitments and Asks, each with a play button for its Evidence" width="200">
-  <img src="docs/images/watch-ask-answer.png" alt="Watch answering the question 'What did Minh want by Thursday?' with Evidence to play" width="200">
+  <img src="docs/images/watch-recording.png" alt="Watch recording a memo: timer at 0:14, Mark and Pause buttons, Stop" height="260">
+  <img src="docs/images/iphone-notes-light.png" alt="iPhone Notes list with the next calendar event and a Record on Watch button" height="260">
+  <img src="docs/images/iphone-note-dark.png" alt="A Note in dark mode: a flagged moment, Commitments and Asks, each with a play button for its Evidence" height="260">
+  <img src="docs/images/watch-ask-answer.png" alt="Watch answering the question 'What did Minh want by Thursday?' with Evidence to play" height="260">
 </p>
 
 WristNote is not on the App Store yet. It will ship under the name "WristNote: AI Note Taker".
