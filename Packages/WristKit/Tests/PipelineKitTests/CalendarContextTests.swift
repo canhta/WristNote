@@ -117,6 +117,19 @@ extension CalendarEvent {
     #expect(recorded.note.calendarEvent?.attendees == ["Linh Tran", "Sam Ortiz"])
   }
 
+  @Test @MainActor func theEngineIsGivenTheEventTitle() async throws {
+    let event = CalendarEvent.make(from: startedAt.addingTimeInterval(-600))
+    let recorded = try await record(calendar: FakeCalendar([event]))
+
+    #expect(recorded.input.eventTitle == "Design sync")
+  }
+
+  @Test @MainActor func withoutAnEventTheEngineGetsNoTitle() async throws {
+    let recorded = try await record(calendar: FakeCalendar())
+
+    #expect(recorded.input.eventTitle.isEmpty)
+  }
+
   @Test @MainActor func theCalendarIsAskedAboutTheTimeTheRecordingRan() async throws {
     let calendar = FakeCalendar()
     _ = try await record(calendar: calendar)
