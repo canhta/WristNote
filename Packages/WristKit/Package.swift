@@ -15,6 +15,7 @@ let package = Package(
     .library(name: "EngineKit", targets: ["EngineKit"]),
     .library(name: "DestinationKit", targets: ["DestinationKit"]),
     .library(name: "PipelineKit", targets: ["PipelineKit"]),
+    .library(name: "DesignKit", targets: ["DesignKit"]),
   ],
   targets: [
     .target(name: "NoteKit"),
@@ -26,7 +27,11 @@ let package = Package(
       name: "PipelineKit",
       dependencies: ["NoteKit", "TransferKit", "EngineKit", "DestinationKit"]
     ),
+    // The design tokens and the views built only from them. The one module
+    // that imports SwiftUI; no domain module depends on it.
+    .target(name: "DesignKit", dependencies: ["NoteKit"]),
     .testTarget(name: "NoteKitTests", dependencies: ["NoteKit"]),
+    .testTarget(name: "DesignKitTests", dependencies: ["DesignKit", "NoteKit"]),
     .target(
       name: "WristKitTestSupport", dependencies: ["CaptureKit", "EngineKit"],
       path: "Tests/WristKitTestSupport"
