@@ -2,6 +2,9 @@ import Foundation
 
 /// What the Wearer is told before any audio goes to OpenAI (App Review
 /// 5.1.2(i)). Accepting records its version, so a changed text asks again.
+/// The words are in `Disclosure.xcstrings` in English and Vietnamese, which
+/// share one version: change either text and `currentVersion` goes up
+/// (`OpenAIDisclosureTests` holds the digest of both).
 public struct OpenAIDisclosure: Hashable, Sendable {
   /// One short fact the Wearer reads before agreeing.
   public struct Fact: Hashable, Sendable {
@@ -9,32 +12,25 @@ public struct OpenAIDisclosure: Hashable, Sendable {
     public let text: String
   }
 
+  /// Both languages' text is this version.
+  public static let currentVersion = 1
+
   public let version: Int
   public let title: String
   public let facts: [Fact]
 
-  public static let current = OpenAIDisclosure(
-    version: 1,
-    title: "Your audio goes to OpenAI",
-    facts: [
+  /// The disclosure in the language of `locale`.
+  public static func current(in locale: Locale = .current) -> OpenAIDisclosure {
+    func fact(_ part: String) -> Fact {
       Fact(
-        title: "What is sent",
-        text: """
-          With your own OpenAI key, every Recording's audio is sent from this iPhone \
-          to OpenAI to be transcribed, and its transcript is sent to OpenAI to write \
-          the Note.
-          """),
-      Fact(
-        title: "Who bills it",
-        text: """
-          OpenAI bills your key for this. WristNote has no server and \
-          never sees your audio, your transcripts or your key.
-          """),
-      Fact(
-        title: "Where your key lives",
-        text: "Your key stays in this iPhone's Keychain and is never synced or shown again."),
-    ]
-  )
+        title: localized(key: "disclosure.\(part).title", in: locale),
+        text: localized(key: "disclosure.\(part).text", in: locale))
+    }
+    return OpenAIDisclosure(
+      version: currentVersion,
+      title: localized(key: "disclosure.title", in: locale),
+      facts: [fact("sent"), fact("billing"), fact("key")])
+  }
 }
 
 /// Whether the OpenAI Engine may run: only once the Wearer has accepted the
@@ -81,7 +77,7 @@ public struct OpenAISetup: Sendable {
   }
 
   private func hasAcceptedCurrentDisclosure() throws -> Bool {
-    try keyStore.value(for: Self.disclosureAccount) == String(OpenAIDisclosure.current.version)
+    try keyStore.value(for: Self.disclosureAccount) == String(OpenAIDisclosure.currentVersion)
   }
 
   public enum SetupError: Error, Equatable {

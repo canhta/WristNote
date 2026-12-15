@@ -3,6 +3,7 @@ import PackageDescription
 
 let package = Package(
   name: "WristKit",
+  defaultLocalization: "en",
   platforms: [
     .iOS(.v27),
     .watchOS(.v27),
@@ -18,18 +19,26 @@ let package = Package(
     .library(name: "DesignKit", targets: ["DesignKit"]),
   ],
   targets: [
-    .target(name: "NoteKit"),
+    .target(
+      name: "NoteKit",
+      resources: [.process("WearerWords.xcstrings"), .process("BuiltInTemplates.xcstrings")]),
     .target(name: "CaptureKit", dependencies: ["NoteKit", "TransferKit"]),
     .target(name: "TransferKit", dependencies: ["NoteKit"]),
-    .target(name: "EngineKit", dependencies: ["NoteKit"], resources: [.copy("Prompts")]),
-    .target(name: "DestinationKit", dependencies: ["NoteKit"]),
+    .target(
+      name: "EngineKit", dependencies: ["NoteKit"],
+      resources: [.copy("Prompts"), .process("Disclosure.xcstrings")]),
+    .target(
+      name: "DestinationKit", dependencies: ["NoteKit"],
+      resources: [.process("Destinations.xcstrings")]),
     .target(
       name: "PipelineKit",
-      dependencies: ["NoteKit", "TransferKit", "EngineKit", "DestinationKit"]
+      dependencies: ["NoteKit", "TransferKit", "EngineKit", "DestinationKit"],
+      resources: [.process("Notifications.xcstrings")]
     ),
     // The design tokens and the views built only from them. The one module
     // that imports SwiftUI; no domain module depends on it.
-    .target(name: "DesignKit", dependencies: ["NoteKit"]),
+    .target(
+      name: "DesignKit", dependencies: ["NoteKit"], resources: [.process("DesignKit.xcstrings")]),
     .testTarget(name: "NoteKitTests", dependencies: ["NoteKit"]),
     .testTarget(name: "DesignKitTests", dependencies: ["DesignKit", "NoteKit"]),
     .target(

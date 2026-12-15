@@ -12,17 +12,18 @@ struct NextEventCard: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: Spacing.m) {
-      Label(starts, systemImage: "calendar")
-        .font(.subheadline.weight(.medium))
-        .foregroundStyle(Palette.accent)
-      Text(event.title.isEmpty ? "Untitled event" : event.title)
+      Label {
+        starts
+      } icon: {
+        Image(systemName: "calendar")
+      }
+      .font(.subheadline.weight(.medium))
+      .foregroundStyle(Palette.accent)
+      Text(eventTitle(event.title))
         .font(.title3.bold())
-      Text(
-        "\(event.start.formatted(date: .omitted, time: .shortened)) to \(event.end.formatted(date: .omitted, time: .shortened))"
-          + (event.attendees.isEmpty ? "" : " · \(event.attendees.count) invited")
-      )
-      .font(.subheadline)
-      .foregroundStyle(.secondary)
+      hours
+        .font(.subheadline)
+        .foregroundStyle(.secondary)
       templateMenu
       Button {
         record()
@@ -33,7 +34,11 @@ struct NextEventCard: View {
         // disabled on a pale grey, where white would wash out, so secondary.
         HStack(spacing: Spacing.s) {
           Image(systemName: "applewatch")
-          Text(promptSent ? "Sent to Your Watch" : "Record on Watch")
+          if promptSent {
+            Text("Sent to Your Watch")
+          } else {
+            Text("Record on Watch")
+          }
         }
         .foregroundStyle(promptSent ? AnyShapeStyle(.secondary) : AnyShapeStyle(.white))
       }
@@ -75,9 +80,18 @@ struct NextEventCard: View {
     }
   }
 
-  private var starts: String {
+  private var starts: Text {
     event.start <= .now
-      ? "Happening now" : "Next event, \(event.start.formatted(.relative(presentation: .named)))"
+      ? Text("Happening now")
+      : Text("Next event, \(event.start, format: .relative(presentation: .named))")
+  }
+
+  /// When the event starts and ends, and how many people are invited.
+  private var hours: Text {
+    let time = Date.FormatStyle(date: .omitted, time: .shortened)
+    let range = Text("\(event.start, format: time) to \(event.end, format: time)")
+    guard !event.attendees.isEmpty else { return range }
+    return Text("\(range) · \(Text("\(event.attendees.count) invited"))")
   }
 }
 

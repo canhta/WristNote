@@ -50,7 +50,9 @@ public struct Answer: Codable, Hashable, Sendable {
   public static let wordLimit = 60
   /// What the Wearer reads when the transcript does not hold the answer and
   /// the Engine did not say so itself.
-  public static let notInTranscriptText = "That isn't in this Note."
+  public static func notInTranscriptText(in locale: Locale = .current) -> String {
+    localized("That isn't in this Note.", table: "WearerWords", in: locale)
+  }
   /// The most Evidence Segments an answer carries.
   public static let evidenceLimit = 3
 

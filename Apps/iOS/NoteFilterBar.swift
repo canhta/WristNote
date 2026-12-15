@@ -21,13 +21,24 @@ enum NoteFilter: Hashable, CaseIterable {
     }
   }
 
-  var title: String {
+  var title: LocalizedStringKey {
     switch self {
     case .all: "All"
     case .memo: "Memos"
     case .meeting: "Meetings"
     case .lecture: "Lectures"
     case .series: "Series"
+    }
+  }
+
+  /// What the list says when the filter finds no Notes.
+  var emptyTitle: LocalizedStringKey {
+    switch self {
+    case .all: "No Notes"
+    case .memo: "No Memos"
+    case .meeting: "No Meetings"
+    case .lecture: "No Lectures"
+    case .series: "No Series"
     }
   }
 }

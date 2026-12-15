@@ -163,12 +163,18 @@
         usage: .none)
     }
 
+    private func pick(_ english: String, _ vietnamese: String) -> String {
+      FixtureLanguage.pick(english, vietnamese)
+    }
+
     func makeNote(from input: EngineInput) async throws -> EngineResult {
       let segment = Segment(
         id: 0,
         startMilliseconds: 0,
         durationMilliseconds: input.durationMilliseconds,
-        text: "I'll send Lan the revised deck before Friday's design review."
+        text: pick(
+          "I'll send Lan the revised deck before Friday's design review.",
+          "Tôi sẽ gửi Lan bản trình bày đã sửa trước buổi xem xét thiết kế thứ Sáu.")
       )
       func item(
         _ kind: ItemKind, _ text: String, _ wristText: String, owner: Owner,
@@ -181,29 +187,48 @@
       let friday = SpokenDate.daysAfterRecording(4)
       let items = [
         item(
-          .commitment, "Send Lan the revised deck before Friday's design review.",
-          "Send Lan the revised deck", owner: .me, due: friday),
+          .commitment,
+          pick(
+            "Send Lan the revised deck before Friday's design review.",
+            "Gửi Lan bản trình bày đã sửa trước buổi xem xét thiết kế thứ Sáu."),
+          pick("Send Lan the revised deck", "Gửi Lan bản đã sửa"), owner: .me, due: friday),
         item(
-          .commitment, "Book the review room.", "Book the review room", owner: .me),
+          .commitment, pick("Book the review room.", "Đặt phòng cho buổi xem xét."),
+          pick("Book the review room", "Đặt phòng xem xét"), owner: .me),
         item(
-          .ask, "Minh asked for the Q1 budget numbers by Thursday.", "Budget numbers for Minh",
-          owner: .named("Minh")),
+          .ask,
+          pick(
+            "Minh asked for the Q1 budget numbers by Thursday.",
+            "Minh xin số liệu ngân sách quý một trước thứ Năm."),
+          pick("Budget numbers for Minh", "Số liệu ngân sách cho Minh"), owner: .named("Minh")),
         item(
-          .followUp, "Waiting on Hoa to confirm the meeting room.", "Hoa confirms the room",
-          owner: .named("Hoa")),
-        item(.decision, "The launch moves to May.", "Launch moves to May", owner: .others),
+          .followUp,
+          pick(
+            "Waiting on Hoa to confirm the meeting room.", "Đang chờ Hoa xác nhận phòng họp."),
+          pick("Hoa confirms the room", "Hoa xác nhận phòng"), owner: .named("Hoa")),
         item(
-          .keyPoint, "The deck needs the new pricing slide.", "New pricing slide", owner: .unknown),
+          .decision, pick("The launch moves to May.", "Ra mắt dời sang tháng Năm."),
+          pick("Launch moves to May", "Ra mắt dời sang tháng Năm"), owner: .others),
+        item(
+          .keyPoint,
+          pick("The deck needs the new pricing slide.", "Bản trình bày cần trang giá mới."),
+          pick("New pricing slide", "Trang giá mới"), owner: .unknown),
       ]
       return EngineResult(
         draft: NoteDraft(
-          title: "Revised deck for Lan",
-          oneLiner: "Send Lan the revised deck before the design review.",
+          title: pick("Revised deck for Lan", "Bản trình bày đã sửa cho Lan"),
+          oneLiner: pick(
+            "Send Lan the revised deck before the design review.",
+            "Gửi Lan bản trình bày đã sửa trước buổi xem xét thiết kế."),
           mode: .memo,
           items: items,
           segments: [segment],
           flags: input.marks.map {
-            DraftFlag(markIndex: $0.index, summary: "Lan's deck is due before the design review.")
+            DraftFlag(
+              markIndex: $0.index,
+              summary: pick(
+                "Lan's deck is due before the design review.",
+                "Bản trình bày của Lan đến hạn trước buổi xem xét thiết kế."))
           }
         ),
         usage: Usage(audioSeconds: Double(input.durationMilliseconds) / 1000, tokensByModel: [:])

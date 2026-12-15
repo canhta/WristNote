@@ -23,8 +23,8 @@ struct RecordComplication: Widget {
         .widgetURL(StartRequest(mode: .auto).url)
         .containerBackground(.fill.tertiary, for: .widget)
     }
-    .configurationDisplayName("Record")
-    .description("Start a Recording.")
+    .configurationDisplayName(LocalizedStringResource("Record"))
+    .description(LocalizedStringResource("Start a Recording."))
     .supportedFamilies([
       .accessoryCircular, .accessoryCorner, .accessoryInline, .accessoryRectangular,
     ])
@@ -83,14 +83,14 @@ struct RecordComplicationView: View {
         .font(.title3)
         .widgetAccentable()
         .widgetLabel("Record")
-        .accessibilityLabel("Record")
+        .accessibilityLabel(Text("Record"))
     default:
       ZStack {
         AccessoryWidgetBackground()
         RestingRing()
           .padding(Spacing.xxs)
       }
-      .accessibilityLabel("Record")
+      .accessibilityLabel(Text("Record"))
     }
   }
 }

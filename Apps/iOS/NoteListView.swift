@@ -45,7 +45,7 @@ struct NoteListView: View {
       _searchText = State(initialValue: value(after: "-searchNotes") ?? "")
       _filter = State(
         initialValue: NoteFilter.allCases.first {
-          $0.title.lowercased() == value(after: "-noteFilter")
+          $0.debugName == value(after: "-noteFilter")
         }
           ?? .all)
     }
@@ -60,6 +60,11 @@ struct NoteListView: View {
         || ProcessInfo.processInfo.arguments.contains("-openPrivacy")
         || ProcessInfo.processInfo.arguments.contains("-openProfile")
         || ProcessInfo.processInfo.arguments.contains("-openRules")
+        || ProcessInfo.processInfo.arguments.contains("-openEngineSetup")
+        || ProcessInfo.processInfo.arguments.contains("-openReminders")
+        || ProcessInfo.processInfo.arguments.contains("-openCalendar")
+        || ProcessInfo.processInfo.arguments.contains("-openDoubleTap")
+        || ProcessInfo.processInfo.arguments.contains("-openOnboarding")
         || ProcessInfo.processInfo.arguments.contains("-openTemplates")
         || ProcessInfo.processInfo.arguments.contains("-openTemplateEditor")
         || ProcessInfo.processInfo.arguments.contains("-openNote")
@@ -225,6 +230,11 @@ struct NoteListView: View {
         if arguments.contains("-openPrivacy") { isShowingPrivacy = true }
         if arguments.contains("-openProfile") { isShowingProfile = true }
         if arguments.contains("-openRules") { isShowingRules = true }
+        if arguments.contains("-openEngineSetup") { isSettingUpEngine = true }
+        if arguments.contains("-openReminders") { isChoosingReminders = true }
+        if arguments.contains("-openCalendar") { isChoosingCalendar = true }
+        if arguments.contains("-openDoubleTap") { isShowingDoubleTap = true }
+        if arguments.contains("-openOnboarding") { isOnboarding = true }
         if arguments.contains("-openTemplates") { isShowingTemplates = true }
         if arguments.contains("-openTemplateEditor") { isShowingTemplateEditor = true }
         if arguments.contains(FixtureTimeline.launchArgument) {
@@ -260,7 +270,7 @@ extension View {
   /// The search field, from the first Note on: before that the empty state
   /// has the screen.
   @ViewBuilder fileprivate func searchableOnceThereAreNotes(
-    _ isShown: Bool, text: Binding<String>, prompt: String
+    _ isShown: Bool, text: Binding<String>, prompt: LocalizedStringKey
   ) -> some View {
     if isShown {
       searchable(text: text, prompt: prompt)
@@ -291,9 +301,15 @@ extension NoteListView {
       }
     } else if !notes.isEmpty && results.isEmpty {
       if search.isEmpty {
-        ContentUnavailableView(
-          "No \(filter.title)", systemImage: "tray",
-          description: Text("Nothing here yet."))
+        ContentUnavailableView {
+          Label {
+            Text(filter.emptyTitle)
+          } icon: {
+            Image(systemName: "tray")
+          }
+        } description: {
+          Text("Nothing here yet.")
+        }
       } else {
         ContentUnavailableView.search(text: searchText)
       }
@@ -319,11 +335,11 @@ extension NoteListView {
       ForEach(NoteTimeline.series(of: results)) { group in
         NavigationLink(value: group.series) {
           VStack(alignment: .leading, spacing: Spacing.xs) {
-            Text(group.series.title.isEmpty ? "Untitled event" : group.series.title)
+            Text(eventTitle(group.series.title))
               .font(.headline)
             if let latest = group.notes.first {
               Text(
-                "\(group.notes.count) \(group.notes.count == 1 ? "Note" : "Notes") · latest \(latest.recordedAt.formatted(.dateTime.month().day()))"
+                "\(Text("\(group.notes.count) Notes")) · latest \(latest.recordedAt, format: .dateTime.month().day())"
               )
               .font(.subheadline)
               .foregroundStyle(.secondary)
@@ -335,8 +351,8 @@ extension NoteListView {
   }
 
   fileprivate static func title(of day: Date, calendar: Calendar = .current) -> String {
-    if calendar.isDateInToday(day) { return "Today" }
-    if calendar.isDateInYesterday(day) { return "Yesterday" }
+    if calendar.isDateInToday(day) { return String(localized: "Today") }
+    if calendar.isDateInYesterday(day) { return String(localized: "Yesterday") }
     return day.formatted(.dateTime.weekday(.wide).month().day())
   }
 }

@@ -13,21 +13,27 @@ public enum ShareText {
         .weekday(.abbreviated))
     var blocks = [
       [
-        note.title.isEmpty ? "Untitled Note" : note.title, note.oneLiner,
-        "Recorded \(when)",
+        note.title.isEmpty
+          ? localized("Untitled Note", table: "Destinations", in: locale) : note.title,
+        note.oneLiner, localized("Recorded \(when)", table: "Destinations", in: locale),
       ].filter { !$0.isEmpty }
     ]
     if !note.flaggedMarks.isEmpty {
-      blocks.append(["Flagged"] + note.flaggedMarks.map { "• \($0.summary)" })
+      blocks.append(
+        [localized("Flagged", table: "Destinations", in: locale)]
+          + note.flaggedMarks.map { "• \($0.summary)" })
     }
     for kind in ItemKind.allCases {
       let items = note.items.filter { $0.kind == kind }
       if items.isEmpty { continue }
       blocks.append(
-        [kind.heading]
+        [kind.heading(in: locale)]
           + items.map { item in
             let due = item.due.map {
-              " (due \($0.formatted(Date.FormatStyle(locale: locale, timeZone: timeZone).weekday(.abbreviated).month(.abbreviated).day())))"
+              " "
+                + localized(
+                  "(due \($0.formatted(Date.FormatStyle(locale: locale, timeZone: timeZone).weekday(.abbreviated).month(.abbreviated).day())))",
+                  table: "Destinations", in: locale)
             }
             return "• \(item.text)\(due ?? "")"
           })

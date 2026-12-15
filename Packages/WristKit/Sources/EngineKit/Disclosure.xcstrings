@@ -1,0 +1,125 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "disclosure.billing.text": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI bills your key for this. WristNote has no server and never sees your audio, your transcripts or your key."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI tính phí khóa của bạn. WristNote không có máy chủ và không bao giờ thấy âm thanh, bản chép lời hay khóa của bạn."
+          }
+        }
+      }
+    },
+    "disclosure.billing.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Who bills it"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ai tính phí"
+          }
+        }
+      }
+    },
+    "disclosure.key.text": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your key stays in this iPhone's Keychain and is never synced or shown again."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khóa của bạn chỉ nằm trong Keychain của iPhone này, không bao giờ được đồng bộ hay hiển thị lại."
+          }
+        }
+      }
+    },
+    "disclosure.key.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Where your key lives"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khóa của bạn nằm ở đâu"
+          }
+        }
+      }
+    },
+    "disclosure.sent.text": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With your own OpenAI key, every Recording's audio is sent from this iPhone to OpenAI to be transcribed, and its transcript is sent to OpenAI to write the Note."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Với khóa OpenAI của riêng bạn, âm thanh của mọi bản ghi âm được gửi từ iPhone này đến OpenAI để chuyển thành văn bản, và bản chép lời được gửi đến OpenAI để viết ghi chú."
+          }
+        }
+      }
+    },
+    "disclosure.sent.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What is sent"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Những gì được gửi"
+          }
+        }
+      }
+    },
+    "disclosure.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your audio goes to OpenAI"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Âm thanh của bạn được gửi đến OpenAI"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

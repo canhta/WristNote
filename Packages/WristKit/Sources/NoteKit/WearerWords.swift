@@ -1,14 +1,15 @@
 import Foundation
 
-/// The words the Wearer reads for a Mode and a status, one wording on the
-/// iPhone, the Watch and the Controls.
+/// The words the Wearer reads for a Mode, a status and a kind of Item, one
+/// wording on the iPhone, the Watch and the Controls, in the language of
+/// `locale` (the interface's, unless a test asks for another).
 extension Mode {
   /// Memo, Meeting or Lecture; nil for `auto`, which the Wearer did not choose.
-  public var wearerName: String? {
+  public func wearerName(in locale: Locale = .current) -> String? {
     switch self {
-    case .memo: "Memo"
-    case .meeting: "Meeting"
-    case .lecture: "Lecture"
+    case .memo: localized("Memo", table: "WearerWords", in: locale)
+    case .meeting: localized("Meeting", table: "WearerWords", in: locale)
+    case .lecture: localized("Lecture", table: "WearerWords", in: locale)
     case .auto: nil
     }
   }
@@ -16,14 +17,14 @@ extension Mode {
 
 extension NoteStatus {
   /// Where the Note is, in the Wearer's words.
-  public var wearerLabel: String {
+  public func wearerLabel(in locale: Locale = .current) -> String {
     switch self {
-    case .recording: "Recording"
-    case .syncing: "Syncing"
-    case .queued: "Waiting to process"
-    case .processing: "Processing"
-    case .ready: "Ready"
-    case .failed: "Failed"
+    case .recording: localized("Recording", table: "WearerWords", in: locale)
+    case .syncing: localized("Syncing", table: "WearerWords", in: locale)
+    case .queued: localized("Waiting to process", table: "WearerWords", in: locale)
+    case .processing: localized("Processing", table: "WearerWords", in: locale)
+    case .ready: localized("Ready", table: "WearerWords", in: locale)
+    case .failed: localized("Failed", table: "WearerWords", in: locale)
     }
   }
 
@@ -31,10 +32,16 @@ extension NoteStatus {
   /// its Mode and when it was recorded ("Memo · 08:05", "Recording · 08:05"
   /// while the Mode is not known), which the status pill beside it explains.
   /// A ready Note without a title is "Untitled Note".
-  public func title(for title: String, mode: Mode, recordedAt: Date) -> String {
+  public func title(
+    for title: String, mode: Mode, recordedAt: Date, in locale: Locale = .current
+  ) -> String {
     if !title.isEmpty { return title }
-    if self == .ready { return "Untitled Note" }
-    return
-      "\(mode.wearerName ?? "Recording") · \(recordedAt.formatted(date: .omitted, time: .shortened))"
+    if self == .ready { return localized("Untitled Note", table: "WearerWords", in: locale) }
+    let time = recordedAt.formatted(
+      Date.FormatStyle(date: .omitted, time: .shortened, locale: locale))
+    guard let name = mode.wearerName(in: locale) else {
+      return localized("Recording · \(time)", table: "WearerWords", in: locale)
+    }
+    return localized("\(name) · \(time)", table: "WearerWords", in: locale)
   }
 }

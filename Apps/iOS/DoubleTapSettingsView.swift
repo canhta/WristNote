@@ -50,10 +50,10 @@ struct DoubleTapSettingsView: View {
 extension RecordingDoubleTap {
   fileprivate var title: String {
     switch self {
-    case .mark: "Mark"
-    case .stop: "Stop"
-    case .pauseResume: "Pause / Resume"
-    case .off: "Off"
+    case .mark: String(localized: "Mark")
+    case .stop: String(localized: "Stop")
+    case .pauseResume: String(localized: "Pause / Resume")
+    case .off: String(localized: "Off")
     }
   }
 }
@@ -61,11 +61,11 @@ extension RecordingDoubleTap {
 extension NoteReadyDoubleTap {
   @MainActor fileprivate var title: String {
     switch self {
-    case .openNote: "Open Note"
+    case .openNote: String(localized: "Open Note")
     case .deliver(let destination):
       DoubleTapSettingsModel.deliverButtons.first { $0.destination == destination }?.title
         ?? destination.rawValue
-    case .off: "Off"
+    case .off: String(localized: "Off")
     }
   }
 }
@@ -73,8 +73,8 @@ extension NoteReadyDoubleTap {
 extension NoteDoubleTap {
   fileprivate var title: String {
     switch self {
-    case .nextPage: "Next Page"
-    case .off: "Off"
+    case .nextPage: String(localized: "Next Page")
+    case .off: String(localized: "Off")
     }
   }
 }

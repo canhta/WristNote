@@ -1,3 +1,4 @@
+import Foundation
 import NoteKit
 import Observation
 import PipelineKit
@@ -8,7 +9,7 @@ import os
 @MainActor @Observable
 final class CalendarSetupModel {
   private(set) var isOn: Bool
-  private(set) var problem: String?
+  private(set) var problem: LocalizedStringResource?
 
   @ObservationIgnored private let setup: CalendarSetup
   private let logger = Logger(category: "CalendarSetup")
@@ -33,6 +34,8 @@ final class CalendarSetupModel {
       logger.error("Asking for calendar access failed: \(error)")
       isOn = false
     }
-    if !isOn { problem = "Allow WristNote full access to Calendars in Settings." }
+    if !isOn {
+      problem = LocalizedStringResource("Allow WristNote full access to Calendars in Settings.")
+    }
   }
 }

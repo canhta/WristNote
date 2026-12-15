@@ -16,8 +16,8 @@ struct StartMemoControl: ControlWidget {
         Label("Record Memo", systemImage: Mode.memo.systemImage)
       }
     }
-    .displayName("Record Memo")
-    .description("Start recording a memo.")
+    .displayName(LocalizedStringResource("Record Memo"))
+    .description(LocalizedStringResource("Start recording a memo."))
   }
 }
 
@@ -28,8 +28,8 @@ struct StartMeetingControl: ControlWidget {
         Label("Record Meeting", systemImage: Mode.meeting.systemImage)
       }
     }
-    .displayName("Record Meeting")
-    .description("Start recording a meeting.")
+    .displayName(LocalizedStringResource("Record Meeting"))
+    .description(LocalizedStringResource("Start recording a meeting."))
   }
 }
 
@@ -40,8 +40,8 @@ struct StartLectureControl: ControlWidget {
         Label("Record Lecture", systemImage: Mode.lecture.systemImage)
       }
     }
-    .displayName("Record Lecture")
-    .description("Start recording a lecture.")
+    .displayName(LocalizedStringResource("Record Lecture"))
+    .description(LocalizedStringResource("Start recording a lecture."))
   }
 }
 
@@ -55,13 +55,15 @@ struct ToggleRecordingControl: ControlWidget {
       ControlWidgetToggle(
         "Record", isOn: isRecording, action: ToggleRecordingIntent()
       ) { isOn in
-        Label(isOn ? "Recording" : "Record", systemImage: isOn ? "stop.fill" : "mic.fill")
+        Label(
+          isOn ? LocalizedStringKey("Recording") : LocalizedStringKey("Record"),
+          systemImage: isOn ? "stop.fill" : "mic.fill")
       }
       // Red only while the microphone is on (DESIGN.md, Colour).
       .tint(Palette.live)
     }
-    .displayName("Record")
-    .description("Start a memo, or stop the Recording.")
+    .displayName(LocalizedStringResource("Record"))
+    .description(LocalizedStringResource("Start a memo, or stop the Recording."))
   }
 
   struct Provider: ControlValueProvider {

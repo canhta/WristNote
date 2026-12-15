@@ -1,3 +1,4 @@
+import Foundation
 import NoteKit
 import UserNotifications
 
@@ -40,10 +41,11 @@ public enum NoteReadyNotification {
   /// where the Destinations live. The button Double Tap should press comes
   /// first: the chosen Destination's, or Open.
   public static func category(
-    for choice: NoteReadyDoubleTap, offering buttons: [DeliverButton]
+    for choice: NoteReadyDoubleTap, offering buttons: [DeliverButton], locale: Locale = .current
   ) -> UNNotificationCategory {
     let open = UNNotificationAction(
-      identifier: openActionIdentifier, title: "Open Note", options: [.foreground])
+      identifier: openActionIdentifier,
+      title: localized("Open Note", table: "Destinations", in: locale), options: [.foreground])
     let deliver = buttons.map {
       UNNotificationAction(
         identifier: deliverActionIdentifier($0.destination), title: $0.title, options: [])

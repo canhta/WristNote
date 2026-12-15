@@ -16,7 +16,7 @@ final class RecordingPlayer: NSObject, AVAudioPlayerDelegate {
   }
 
   private(set) var playing: Playback?
-  private(set) var problem: String?
+  private(set) var problem: LocalizedStringResource?
   @ObservationIgnored private var player: AVAudioPlayer?
   @ObservationIgnored private var stopTask: Task<Void, Never>?
 
@@ -66,7 +66,7 @@ final class RecordingPlayer: NSObject, AVAudioPlayerDelegate {
     } catch {
       Logger(category: "RecordingPlayer").error(
         "Recording for note \(note.id, privacy: .public) did not play: \(error)")
-      problem = "This Recording can't be played."
+      problem = LocalizedStringResource("This Recording can't be played.")
     }
   }
 

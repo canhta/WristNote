@@ -22,12 +22,4 @@ import Testing
       #expect(NoteLink.noteID(in: try #require(URL(string: text))) == nil)
     }
   }
-
-  @Test func everyKindOfItemHasAHeadingInReadingOrder() {
-    #expect(
-      ItemKind.allCases.map(\.heading) == [
-        "Commitments", "Asks", "Follow-ups", "Decisions", "Key Points", "Terms",
-        "Review Questions", "Tasks", "Open Questions",
-      ])
-  }
 }

@@ -50,9 +50,9 @@ final class RecordingModel {
   private(set) var screen: Screen = .ready
   /// The Mode of the Recording that is open or was last started.
   private(set) var mode: Mode = .auto
-  private(set) var problem: String?
+  private(set) var problem: LocalizedStringResource?
   /// Something the Wearer should know about the Recording that just ended.
-  private(set) var notice: String?
+  private(set) var notice: LocalizedStringResource?
   private(set) var markCount = 0
   /// The Wearer is owed the one-time explanation of their responsibility to
   /// say they are recording.
@@ -147,7 +147,7 @@ final class RecordingModel {
     } catch {
       link = nil
       recorder = nil
-      problem = "Can't prepare storage for recordings."
+      problem = LocalizedStringResource("Can't prepare storage for recordings.")
     }
     RecordingState.setRecording(false)
     openWatch = Task { [weak self] in
@@ -238,7 +238,7 @@ final class RecordingModel {
   func start(mode: Mode = .auto) async {
     guard let recorder, screen == .ready else { return }
     guard await AVAudioApplication.requestRecordPermission() else {
-      problem = "Allow microphone access in Settings to record."
+      problem = LocalizedStringResource("Allow microphone access in Settings to record.")
       return
     }
     do {
@@ -255,7 +255,7 @@ final class RecordingModel {
       RecordingHaptic.start.play()
       askForNotifications()
     } catch {
-      problem = "Recording couldn't start."
+      problem = LocalizedStringResource("Recording couldn't start.")
     }
   }
 
@@ -344,7 +344,7 @@ final class RecordingModel {
         RecordingHaptic.start.play()
       }
     } catch {
-      problem = "Can't resume yet. Try again when the call ends."
+      problem = LocalizedStringResource("Can't resume yet. Try again when the call ends.")
     }
   }
 
@@ -365,10 +365,10 @@ final class RecordingModel {
         screen = .recording(startedAt: Date.now.addingTimeInterval(-elapsed))
       }
     case .endedPartial:
-      notice = "Saved. The interruption ran out, so the Note is partial."
+      notice = LocalizedStringResource("Saved. The interruption ran out, so the Note is partial.")
       showReady()
     case .endedOnLowBattery:
-      notice = "Saved. The battery is critically low."
+      notice = LocalizedStringResource("Saved. The battery is critically low.")
       showReady()
     }
   }

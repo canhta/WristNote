@@ -15,7 +15,8 @@ import Testing
   }
 
   func text(
-    for items: [ItemContent], flaggedMarks: [FlaggedMark] = [], title: String = "Deck for Lan"
+    for items: [ItemContent], flaggedMarks: [FlaggedMark] = [], title: String = "Deck for Lan",
+    locale: Locale = ShareTextTests.english
   ) -> String {
     let recordedAt = Date(timeIntervalSince1970: 1_797_235_200)
     let shared = ShareText.format(
@@ -23,7 +24,7 @@ import Testing
         noteID: UUID(), recordedAt: recordedAt, title: title,
         oneLiner: "Send Lan the deck by Friday.", mode: .memo, isPartial: false, items: items,
         flaggedMarks: flaggedMarks),
-      locale: Self.english, timeZone: Self.utc)
+      locale: locale, timeZone: Self.utc)
     return shared.replacingOccurrences(of: "\u{202F}", with: " ")
   }
 
@@ -91,5 +92,25 @@ import Testing
         Commitments
         • Send Lan the deck.
         """)
+  }
+
+  @Test func aNoteIsSharedInVietnameseWithItsHeadingsDatesAndWords() {
+    let friday = Date(timeIntervalSince1970: 1_797_552_000)
+    let shared = text(
+      for: [
+        item(.commitment, "Gửi Lan bản trình bày.", due: friday),
+        item(.keyPoint, "Ra mắt dời sang tháng Năm."),
+      ],
+      flaggedMarks: [
+        FlaggedMark(
+          summary: "Ngân sách đang bị đóng băng.",
+          evidence: Evidence(segmentIDs: [2], timestampMilliseconds: 215_000))
+      ], title: "", locale: Locale(identifier: "vi"))
+
+    #expect(shared.hasPrefix("Ghi chú chưa có tiêu đề\nSend Lan the deck by Friday.\nGhi âm lúc "))
+    #expect(shared.contains("\n\nĐã đánh dấu\n• Ngân sách đang bị đóng băng."))
+    #expect(shared.contains("\n\nCam kết\n• Gửi Lan bản trình bày. (hạn "))
+    #expect(shared.contains("\n\nÝ chính\n• Ra mắt dời sang tháng Năm."))
+    #expect(!shared.contains("Recorded") && !shared.contains("due"))
   }
 }

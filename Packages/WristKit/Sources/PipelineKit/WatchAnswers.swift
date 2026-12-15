@@ -38,7 +38,7 @@
 
     private func notify(_ answer: Answer, for reply: QuestionReply) async {
       let content = UNMutableNotificationContent()
-      content.title = "Answer"
+      content.title = localized("Answer", table: "Notifications", in: .current)
       content.body = answer.text
       content.sound = .default
       content.threadIdentifier = "answers"

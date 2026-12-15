@@ -1,0 +1,40 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSCalendarsFullAccessUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WristNote adds the title and attendees of the calendar event you recorded during to its Note, and groups Notes from the same repeating event into a Series."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WristNote thêm tên và người tham dự của sự kiện trên Lịch mà bạn ghi âm trong lúc đó vào ghi chú, và gom các ghi chú từ cùng một sự kiện lặp lại thành một Chuỗi."
+          }
+        }
+      }
+    },
+    "NSRemindersFullAccessUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WristNote adds the things you promised in a Note to your Reminders list, with a link back to the Note."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WristNote thêm những việc bạn đã hứa trong ghi chú vào Lời nhắc của bạn, kèm liên kết quay lại ghi chú."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

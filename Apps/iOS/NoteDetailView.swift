@@ -17,8 +17,6 @@ struct NoteDetailView: View {
     case transcript
   }
 
-  static let sections = ItemKind.allCases.map { ($0, $0.heading) }
-
   private var canReplay: Bool { note.recording?.hasAudio == true }
 
   var body: some View {
@@ -58,7 +56,7 @@ struct NoteDetailView: View {
               record.destinationName,
               systemImage: record.succeeded ? "checkmark.circle" : "exclamationmark.triangle"
             )
-            .badge(record.succeeded ? "Delivered" : "Failed")
+            .badge(record.succeeded ? Text("Delivered") : Text("Failed"))
           }
         }
       }
@@ -86,7 +84,7 @@ struct NoteDetailView: View {
         }
       }
     }
-    .navigationTitle(note.mode.wearerName ?? "Note")
+    .navigationTitle(note.mode.wearerName() ?? String(localized: "Note"))
     .navigationBarTitleDisplayMode(.inline)
     .toolbar {
       if note.status == .ready {
@@ -111,7 +109,7 @@ struct NoteDetailView: View {
     VStack(alignment: .leading, spacing: Spacing.m) {
       HStack(spacing: Spacing.s) {
         ModeTile(mode: note.mode)
-        Text(note.mode.wearerName ?? "Note")
+        Text(note.mode.wearerName() ?? String(localized: "Note"))
           .font(.subheadline.weight(.semibold))
           .foregroundStyle(Palette.accent)
       }
@@ -151,14 +149,14 @@ struct NoteDetailView: View {
   @ViewBuilder private var eventAndSeries: some View {
     Section {
       if let event = note.calendarEvent {
-        Label(event.title.isEmpty ? "Untitled event" : event.title, systemImage: "calendar")
+        Label(eventTitle(event.title), systemImage: "calendar")
         if !event.attendees.isEmpty {
           Label(event.attendees.formatted(.list(type: .and)), systemImage: "person.2")
         }
       }
       if let series = note.series {
         Label(
-          "Series: \(series.title.isEmpty ? "Untitled event" : series.title)",
+          "Series: \(eventTitle(series.title))",
           systemImage: "rectangle.stack"
         )
         .badge(series.notes?.count ?? 1)
@@ -199,7 +197,7 @@ struct NoteDetailView: View {
           .padding(.top, Spacing.s)
       }
     }
-    ForEach(Self.sections, id: \.0) { kind, heading in
+    ForEach(ItemKind.allCases, id: \.self) { kind in
       let items = note.orderedItems.filter { $0.kind == kind }
       if !items.isEmpty {
         Section {
@@ -207,7 +205,7 @@ struct NoteDetailView: View {
             ItemRow(item: item, replay: replay(of: item), note: note, player: player)
           }
         } header: {
-          KindHeader(Text(heading), systemImage: kind.systemImage, tint: kind.tint)
+          KindHeader(Text(kind.heading()), systemImage: kind.systemImage, tint: kind.tint)
             .padding(.top, Spacing.s)
         }
       }
@@ -354,9 +352,15 @@ private struct TranscriptRow: View {
       }
       .buttonStyle(.borderless)
       .disabled(!canReplay)
-      .accessibilityLabel(isPlaying ? "Stop" : "Play from here")
-      Text(segment.text.isEmpty ? "No words heard." : segment.text)
-        .textSelection(.enabled)
+      .accessibilityLabel(isPlaying ? Text("Stop") : Text("Play from here"))
+      Group {
+        if segment.text.isEmpty {
+          Text("No words heard.")
+        } else {
+          Text(segment.text)
+        }
+      }
+      .textSelection(.enabled)
     }
     .swipeActions {
       if !segment.text.isEmpty {
@@ -384,8 +388,8 @@ extension Owner {
   /// Nil when nobody is known to own it.
   var label: String? {
     switch self {
-    case .me: "Me"
-    case .others: "Others"
+    case .me: String(localized: "Me")
+    case .others: String(localized: "Others")
     case .named(let name): name
     case .unknown: nil
     }
@@ -396,7 +400,7 @@ extension DeliveryRecord {
   /// The Destination's name as the Wearer knows it.
   var destinationName: String {
     switch destination {
-    case .reminders: "Reminders"
+    case .reminders: String(localized: "Reminders")
     default: destination.rawValue
     }
   }

@@ -68,7 +68,7 @@ struct NoteStatusView: View {
         .foregroundStyle(pill.tone.style)
         .accessibilityHidden(true)
     }
-    Text(note.status.wearerLabel)
+    Text(note.status.wearerLabel())
       .font(.headline)
     Text(note.recordedAt, format: .dateTime.weekday().hour().minute())
       .font(.footnote)
@@ -107,18 +107,18 @@ struct NoteDetailView: View {
 
   private var pages: [Page] {
     let groups: [(String, [ItemKind])] = [
-      ("Commitments", [.commitment]),
-      ("Asks", [.ask]),
-      ("Follow-ups", [.followUp]),
-      ("Decisions & Key Points", [.decision, .keyPoint]),
-      ("Terms & Review", [.term, .reviewQuestion]),
+      (ItemKind.commitment.heading(), [.commitment]),
+      (ItemKind.ask.heading(), [.ask]),
+      (ItemKind.followUp.heading(), [.followUp]),
+      (String(localized: "Decisions & Key Points"), [.decision, .keyPoint]),
+      (String(localized: "Terms & Review"), [.term, .reviewQuestion]),
     ]
     return groups.compactMap { heading, kinds in
       let items = note.items.enumerated()
         .filter { kinds.contains($0.element.kind) }
         .map { (index: $0.offset, item: $0.element) }
       return items.isEmpty
-        ? nil : Page(id: heading, heading: heading, kind: kinds[0], items: items)
+        ? nil : Page(id: kinds[0].rawValue, heading: heading, kind: kinds[0], items: items)
     }
   }
 
@@ -147,7 +147,7 @@ struct NoteDetailView: View {
       preferences.settings.noteDetail == .nextPage ? .enabled : .disabled,
       for: .handGestureShortcut
     )
-    .navigationTitle(note.title.isEmpty ? "Note" : note.title)
+    .navigationTitle(note.title.isEmpty ? String(localized: "Note") : note.title)
     .onDisappear { player.stop() }
   }
 }
@@ -179,7 +179,8 @@ private struct WristItemView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
       }
-      .accessibilityHint(isExpanded ? "Shows the short text" : "Shows the full sentence")
+      .accessibilityHint(
+        isExpanded ? Text("Shows the short text") : Text("Shows the full sentence"))
       if isExpanded, let clip = notes.evidenceClip(noteID: noteID, item: index) {
         EvidencePlayControl(clip: clip, startMilliseconds: item.evidence.timestampMilliseconds)
       }
@@ -247,9 +248,11 @@ private struct SummaryPage: View {
   var body: some View {
     ScrollView {
       VStack(alignment: .leading, spacing: Spacing.s) {
-        Label(note.mode.wearerName ?? "Summary", systemImage: note.mode.systemImage)
-          .font(.footnote.weight(.semibold))
-          .foregroundStyle(Palette.accent)
+        Label(
+          note.mode.wearerName() ?? String(localized: "Summary"), systemImage: note.mode.systemImage
+        )
+        .font(.footnote.weight(.semibold))
+        .foregroundStyle(Palette.accent)
         Text(note.status.title(for: note.title, mode: note.mode, recordedAt: note.recordedAt))
           .font(.title3.bold())
           .accessibilityAddTraits(.isHeader)
@@ -321,12 +324,14 @@ private struct RemindersAction: View {
         .font(.footnote)
     case .failed:
       VStack(alignment: .leading, spacing: Spacing.xs) {
-        ProblemLabel("Couldn't add to Reminders. Check WristNote on your iPhone.")
-          .font(.footnote)
-        addButton("Try Again")
+        ProblemLabel(
+          LocalizedStringResource("Couldn't add to Reminders. Check WristNote on your iPhone.")
+        )
+        .font(.footnote)
+        addButton(LocalizedStringKey("Try Again"))
       }
     case nil:
-      addButton("Add to Reminders")
+      addButton(LocalizedStringKey("Add to Reminders"))
     }
   }
 

@@ -20,8 +20,8 @@ struct WatchRecordingAlerts: RecordingAlerts {
     case .interrupted(let noteID):
       RecordingHaptic.interruption.play()
       post(
-        id: noteID, title: "Recording interrupted",
-        body: "Tap to resume. It ends as a partial Note in 15 minutes.")
+        id: noteID, title: String(localized: "Recording interrupted"),
+        body: String(localized: "Tap to resume. It ends as a partial Note in 15 minutes."))
     case .resumed(let noteID):
       RecordingHaptic.start.play()
       remove(id: noteID)
@@ -29,11 +29,13 @@ struct WatchRecordingAlerts: RecordingAlerts {
       RecordingHaptic.stop.play()
       remove(id: noteID)
       post(
-        id: noteID, title: "Recording saved", body: "It was interrupted, so the Note is partial.")
+        id: noteID, title: String(localized: "Recording saved"),
+        body: String(localized: "It was interrupted, so the Note is partial."))
     case .endedOnLowBattery(let noteID):
       RecordingHaptic.stop.play()
       post(
-        id: noteID, title: "Recording saved", body: "The battery is critically low, so it stopped.")
+        id: noteID, title: String(localized: "Recording saved"),
+        body: String(localized: "The battery is critically low, so it stopped."))
     }
     onChange(alert)
   }

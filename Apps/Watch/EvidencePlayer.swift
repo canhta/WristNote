@@ -9,7 +9,7 @@ import os
 @MainActor @Observable
 final class EvidencePlayer: NSObject, AVAudioPlayerDelegate {
   private(set) var playing: URL?
-  private(set) var problem: String?
+  private(set) var problem: LocalizedStringResource?
   @ObservationIgnored private var player: AVAudioPlayer?
   private let logger = Logger(category: "EvidencePlayer")
 
@@ -20,14 +20,14 @@ final class EvidencePlayer: NSObject, AVAudioPlayerDelegate {
     }
     stop()
     guard !isRecordingOpen else {
-      problem = "Stop recording to replay."
+      problem = LocalizedStringResource("Stop recording to replay.")
       return
     }
     do {
       let session = AVAudioSession.sharedInstance()
       try session.setCategory(.playback)
       guard try await session.activate(options: []) else {
-        problem = "No speaker or headphones to play on."
+        problem = LocalizedStringResource("No speaker or headphones to play on.")
         return
       }
       let player = try AVAudioPlayer(contentsOf: clip)
@@ -38,7 +38,7 @@ final class EvidencePlayer: NSObject, AVAudioPlayerDelegate {
       problem = nil
     } catch {
       logger.error("Evidence clip did not play: \(error)")
-      problem = "This Evidence can't be played."
+      problem = LocalizedStringResource("This Evidence can't be played.")
     }
   }
 

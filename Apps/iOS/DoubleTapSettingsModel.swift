@@ -1,4 +1,5 @@
 import DestinationKit
+import Foundation
 import NoteKit
 import Observation
 import TransferKit
@@ -22,7 +23,8 @@ final class DoubleTapSettingsModel {
 
   /// The Destinations the "Note ready" notification offers a button for.
   static let deliverButtons = [
-    NoteReadyNotification.DeliverButton(destination: .reminders, title: "Add to Reminders")
+    NoteReadyNotification.DeliverButton(
+      destination: .reminders, title: String(localized: "Add to Reminders"))
   ]
 
   /// What the Wearer can choose for Double Tap on that notification.

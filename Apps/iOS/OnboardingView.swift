@@ -42,8 +42,11 @@ struct OnboardingView: View {
         Button {
           Task { await advance() }
         } label: {
-          Text(model.step?.isOptional == true ? "Done" : "Continue")
-            .frame(maxWidth: .infinity)
+          Text(
+            model.step?.isOptional == true
+              ? LocalizedStringKey("Done") : LocalizedStringKey("Continue")
+          )
+          .frame(maxWidth: .infinity)
         }
         .buttonStyle(.glassProminent)
         .tint(Palette.accentFill)
@@ -60,7 +63,7 @@ struct OnboardingView: View {
     .sheet(isPresented: $isChoosingReminders) { RemindersSettingsView() }
   }
 
-  private var title: String {
+  private var title: LocalizedStringKey {
     switch model.step {
     case .permissions, nil: "Welcome to WristNote"
     case .engine: "Your OpenAI Key"
@@ -115,11 +118,11 @@ struct OnboardingView: View {
       .foregroundStyle(.secondary)
     VStack(spacing: 0) {
       OnboardingChoice(
-        title: "Calendar", systemImage: "calendar", isOn: calendarSetup.isOn
+        title: LocalizedStringKey("Calendar"), systemImage: "calendar", isOn: calendarSetup.isOn
       ) { isChoosingCalendar = true }
       Divider().padding(.leading, Spacing.l)
       OnboardingChoice(
-        title: "Reminders", systemImage: "checklist", isOn: remindersSetup.isOn
+        title: LocalizedStringKey("Reminders"), systemImage: "checklist", isOn: remindersSetup.isOn
       ) { isChoosingReminders = true }
     }
     .background(.background.secondary, in: .rect(cornerRadius: Radius.card))
@@ -159,7 +162,7 @@ private struct OnboardingChoice: View {
         Label(title, systemImage: systemImage)
           .foregroundStyle(.primary)
         Spacer()
-        Text(isOn ? "On" : "Off")
+        Text(isOn ? LocalizedStringKey("On") : LocalizedStringKey("Off"))
           .foregroundStyle(.secondary)
         Image(systemName: "chevron.right")
           .font(.footnote.weight(.semibold))

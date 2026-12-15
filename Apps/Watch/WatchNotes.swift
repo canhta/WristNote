@@ -22,7 +22,7 @@ final class WatchNotes {
   private(set) var recent: [WatchNote] = []
   /// A Note the Wearer asked to open from a notification; cleared once shown.
   var openRequest: UUID?
-  private(set) var problem: String?
+  private(set) var problem: LocalizedStringResource?
   /// Changes whenever Evidence clips arrive or expire, so views that show a
   /// play control look again.
   private(set) var evidenceRevision = 0
@@ -46,7 +46,7 @@ final class WatchNotes {
       store = try WatchNoteStore.applicationSupport()
     } catch {
       store = nil
-      problem = "Can't open your Notes."
+      problem = LocalizedStringResource("Can't open your Notes.")
       logger.error("Note store unavailable: \(error)")
     }
     do {
@@ -130,7 +130,7 @@ final class WatchNotes {
       try store?.delete(noteID: noteID)
     } catch {
       logger.error("Note \(noteID, privacy: .public) not deleted: \(error)")
-      problem = "The Note couldn't be deleted."
+      problem = LocalizedStringResource("The Note couldn't be deleted.")
       return
     }
     do {
@@ -148,7 +148,7 @@ final class WatchNotes {
       recent = try store?.recent(Self.recentCount) ?? []
     } catch {
       logger.error("Notes unreadable: \(error)")
-      problem = "Can't read your Notes."
+      problem = LocalizedStringResource("Can't read your Notes.")
     }
   }
 }

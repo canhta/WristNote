@@ -39,7 +39,7 @@ import WristKitTestSupport
 
   func acceptedSetup(_ transport: StubTransport) throws -> OpenAISetup {
     let setup = OpenAISetup(keyStore: InMemoryKeyStore(), transport: transport)
-    try setup.accept(OpenAIDisclosure.current, key: Self.key)
+    try setup.accept(OpenAIDisclosure.current(), key: Self.key)
     return setup
   }
 
@@ -125,7 +125,7 @@ import WristKitTestSupport
     let pipeline = pipeline(setup: setup)
     for chunk in chunks { try await pipeline.receive(chunk) }
 
-    try setup.accept(OpenAIDisclosure.current, key: "  \(Self.key)\n")
+    try setup.accept(OpenAIDisclosure.current(), key: "  \(Self.key)\n")
     try await pipeline.processQueuedNotes()
 
     let note = try #require(try storedNote(noteID))
@@ -142,7 +142,7 @@ import WristKitTestSupport
     let setup = OpenAISetup(keyStore: keyStore, transport: StubTransport([]))
 
     #expect(throws: OpenAISetup.SetupError.emptyKey) {
-      try setup.accept(OpenAIDisclosure.current, key: " \n")
+      try setup.accept(OpenAIDisclosure.current(), key: " \n")
     }
     #expect(try setup.isReady() == false)
     #expect(keyStore.allValues.isEmpty)
@@ -153,7 +153,7 @@ import WristKitTestSupport
     let noteID = chunks[0].metadata.recording.noteID
     let keyStore = InMemoryKeyStore()
     let setup = OpenAISetup(keyStore: keyStore, transport: StubTransport(Self.replies))
-    try setup.accept(OpenAIDisclosure.current, key: Self.key)
+    try setup.accept(OpenAIDisclosure.current(), key: Self.key)
     let watch = FakeWatch()
     let pipeline = pipeline(setup: setup, watch: watch)
 

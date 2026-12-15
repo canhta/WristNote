@@ -1,4 +1,5 @@
 import EngineKit
+import Foundation
 import NoteKit
 import Observation
 import os
@@ -9,7 +10,7 @@ import os
 @MainActor @Observable
 final class EngineSetupModel {
   private(set) var isReady = false
-  private(set) var problem: String?
+  private(set) var problem: LocalizedStringResource?
 
   @ObservationIgnored private let setup: OpenAISetup
   @ObservationIgnored private let engineBecameReady: @Sendable () async -> Void
@@ -29,13 +30,13 @@ final class EngineSetupModel {
   /// then processes Notes that were waiting for it.
   func accept(key: String) async {
     do {
-      try setup.accept(OpenAIDisclosure.current, key: key)
+      try setup.accept(OpenAIDisclosure.current(), key: key)
     } catch OpenAISetup.SetupError.emptyKey {
-      problem = "Paste your OpenAI API key."
+      problem = LocalizedStringResource("Paste your OpenAI API key.")
       return
     } catch {
       logger.error("Saving the key failed: \(error)")
-      problem = "The key couldn't be saved in the Keychain."
+      problem = LocalizedStringResource("The key couldn't be saved in the Keychain.")
       return
     }
     problem = nil
@@ -49,7 +50,7 @@ final class EngineSetupModel {
       isReady = false
     } catch {
       logger.error("Removing the key failed: \(error)")
-      problem = "The key couldn't be removed from the Keychain."
+      problem = LocalizedStringResource("The key couldn't be removed from the Keychain.")
     }
   }
 }
