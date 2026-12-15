@@ -12,7 +12,7 @@
     {"speaker": "Me", "language": "vi", "text": "Ghi chú cho hôm nay. Sáng mai mình sẽ gọi cho nhà cung cấp để hỏi lại giá. Anh Hùng nhờ mình gửi bảng chấm công trước thứ Năm. Mình đang chờ chị Lan gửi hợp đồng đã ký. Cả nhóm thống nhất dời buổi họp sang tuần sau. Lỗi máy in thì kỹ thuật viên đã sửa xong rồi."}
   ],
   "marks": [
-    {"milliseconds": 9000, "flag": {"text": "Ghi chú: gọi nhà cung cấp hỏi lại giá, gửi bảng chấm công cho anh Hùng, chờ chị Lan gửi hợp đồng.", "mustMention": ["nhà cung cấp|chấm công|hợp đồng"]}}
+    {"milliseconds": 9000, "flag": {"text": "Đang chờ chị Lan gửi hợp đồng đã ký.", "mustMention": ["hợp đồng"]}}
   ],
   "items": [
     {"kind": "commitment", "text": "Sáng mai gọi cho nhà cung cấp để hỏi lại giá.", "mustMention": ["nhà cung cấp", "giá"], "owner": "me", "due": "2026-12-15"},

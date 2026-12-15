@@ -98,11 +98,23 @@ import Testing
       [onboarding],
       [DraftFlag(markIndex: 0, summary: "Lan finished onboarding; the budget is 8000.")])
 
-    #expect(inside.counts.flagsInWindow == 1 && inside.outcomes[0].unsupportedClaims == [])
+    // Content from another Segment, with no name, number or date to give it away.
+    let phrase = score(
+      [onboarding],
+      [DraftFlag(markIndex: 0, summary: "Lan finished onboarding; dark mode comes later.")])
+    // Words the window uses, and a verb of the other Segments' that no phrase of theirs repeats.
+    let paraphrase = score(
+      [onboarding],
+      [DraftFlag(markIndex: 0, summary: "Lan finished the illustrations and the second notes.")])
+
+    #expect(inside.counts.flagsInWindow == 1 && inside.outcomes[0].contentOutsideWindow == [])
     #expect(leaked.counts.flagsInWindow == 0)
-    #expect(leaked.outcomes[0].unsupportedClaims == ["Minh"])
-    #expect(numbers.outcomes[0].unsupportedClaims == ["8000"])
+    #expect(leaked.outcomes[0].contentOutsideWindow.contains("Minh"))
+    #expect(numbers.outcomes[0].contentOutsideWindow.contains("8000"))
     #expect(leaked.counts.inWindowRate == 0)
+    #expect(phrase.counts.flagsInWindow == 0)
+    #expect(phrase.outcomes[0].contentOutsideWindow == ["dark mode"])
+    #expect(paraphrase.counts.flagsInWindow == 1)
     #expect(inside.counts.inWindowRate == 1)
   }
 

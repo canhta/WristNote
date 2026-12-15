@@ -1,5 +1,6 @@
 import EngineKit
 import Foundation
+import NoteKit
 
 /// How a Note's flags compare with a fixture's Marks (ADR-0009): the Engine
 /// gives one flag per Mark that has speech around it, none for a Mark with
@@ -17,13 +18,13 @@ public struct MarkScore: Codable, Hashable, Sendable {
     public let given: Bool
     /// The flags with a summary that says something.
     public let flags: Int
-    /// Flags whose summary states a name, number or date that the window's
-    /// Segments do not, and every flag of a Mark the Engine was not given: it
-    /// has no window.
+    /// Flags whose summary says something the window's Segments do not: a
+    /// name, number or date they never say, or a phrase only the Segments
+    /// outside the window say. Every flag of a Mark the Engine was not given
+    /// is one: it has no window.
     public let flagsOutsideWindow: Int
-    /// The names, numbers and dates, in every flag, that the window does not
-    /// say.
-    public let unsupportedClaims: [String]
+    /// What those flags say that the window does not, in every flag.
+    public let contentOutsideWindow: [String]
     /// The first flag, the one the pipeline keeps, has every term the gold
     /// flag requires; `false` when no flag is expected.
     public let onTheMoment: Bool
@@ -41,17 +42,21 @@ public struct MarkScore: Codable, Hashable, Sendable {
       }, by: \.markIndex)
     outcomes = marks.enumerated().map { index, mark in
       let context = contexts.first { $0.index == index }
-      let window = draft.segments.filter { context?.segmentIDs.contains($0.id) == true }
-        .map(\.text).joined(separator: "\n")
+      func isInWindow(_ segment: Segment) -> Bool {
+        context?.segmentIDs.contains(segment.id) == true
+      }
+      let window = draft.segments.filter(isInWindow).map(\.text).joined(separator: "\n")
+      let outside = draft.segments.filter { !isInWindow($0) }.map(\.text).joined(separator: "\n")
       let given = flags[index] ?? []
       let claims = given.map {
         Grounding.unsupportedClaims(in: $0.summary, transcript: window)
+          + Grounding.phrasesFromOutside(in: $0.summary, window: window, outside: outside)
       }
       return Outcome(
         mark: index, milliseconds: mark.milliseconds, expectsFlag: mark.flag != nil,
         given: context != nil, flags: given.count,
         flagsOutsideWindow: context == nil ? given.count : claims.filter { !$0.isEmpty }.count,
-        unsupportedClaims: claims.flatMap { $0 },
+        contentOutsideWindow: claims.flatMap { $0 },
         onTheMoment: mark.flag.map { flag in
           given.first.map { GoldItem.mentionsAll(flag.mustMention, in: $0.summary) } ?? false
         } ?? false)
