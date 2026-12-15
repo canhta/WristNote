@@ -4,14 +4,7 @@ Bug reports, questions and pull requests are welcome. For anything larger than a
 
 ## Setup
 
-You need Xcode 27 and XcodeGen (`brew install xcodegen`).
-
-```sh
-xcodegen generate   # again after any change to project.yml
-open WristNote.xcodeproj
-```
-
-The paired simulators, the checks and every other command are under [Commands in AGENTS.md](AGENTS.md#commands). Before you send a change, these must pass (CI runs them too): the WristKit and Eval tests, `swift format lint`, and both app builds.
+Setup, the paired simulators and the checks are under [Commands in AGENTS.md](AGENTS.md#commands). Before you send a change, the WristKit and Eval tests, the format lint and both app builds must pass; CI runs them too.
 
 ## Rules
 

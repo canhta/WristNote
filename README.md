@@ -18,16 +18,6 @@ Not on the App Store yet. It will ship as "WristNote: AI Note Taker".
 
 ## Run it
 
-You need Xcode 27 and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
-
-```sh
-brew install xcodegen
-git clone https://github.com/canhta/WristNote.git && cd WristNote
-xcodegen generate
-swift test --package-path Packages/WristKit
-open WristNote.xcodeproj
-```
-
-Run the `WristNote` scheme on an iPhone paired with a Watch, then add your OpenAI key in the app. Watch-to-iPhone transfer does not work reliably in the simulator.
+Build: see [Commands](AGENTS.md#commands). Run the `WristNote` scheme on an iPhone paired with a Watch, then add your OpenAI key in the app. Watch-to-iPhone transfer does not work reliably in the simulator.
 
 [Architecture](docs/ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [License](LICENSE) · [For AI agents](AGENTS.md)
