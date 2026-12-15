@@ -23,7 +23,7 @@ One circle, on every surface, telling one story:
 | Making the Note | iPhone row | A small ink ring glyph in the status pill | Same |
 | Note ready | iPhone + Watch | Row pill disappears; the Note's Mode tile takes its place | Same |
 
-The app icon is the same ring around a speech mark: `Apps/Icon/AppIcon.icon`, an Icon Composer document authored as two SVG layers (the ring, whose stroke swells toward the lower right, and the speech mark), white Liquid Glass on an ink background (gradient in light, deep ink `#17133A` in dark). The system derives the tinted and clear appearances and the watchOS circle from the same file. Render it from the command line with `ictool AppIcon.icon --export-image --output-file out.png --platform iOS --rendition Default --width 1024 --height 1024 --scale 1` (ictool ships inside Icon Composer.app).
+The app icon is the same ring around a speech mark: `Apps/Icon/AppIcon.icon`, an Icon Composer document authored as two SVG layers (the ring, whose stroke swells toward the lower right, and the speech mark), white Liquid Glass on an ink background (gradient in light, deep ink `#17133A` in dark). The system derives the tinted and clear appearances and the watchOS circle from the same file. Render it from the repo root with Icon Composer's `ictool` (the `ictool` on `PATH` is a different tool): `"/Applications/Xcode.app/Contents/Applications/Icon Composer.app/Contents/Executables/ictool" Apps/Icon/AppIcon.icon --export-image --output-file out.png --platform iOS --rendition Default --width 1024 --height 1024 --scale 1`.
 
 ## Colour
 
