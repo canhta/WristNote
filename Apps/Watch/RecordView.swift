@@ -6,7 +6,7 @@ import TransferKit
 /// The Watch's main screen, told by the voice ring (DESIGN.md): the red
 /// record control in an ink ring; while recording, the elapsed time over a
 /// red ring that swells with the microphone's level around Stop, with Mark and
-/// Pause in a row below it; after Stop, the ring drains over the 3-second
+/// Pause in the bottom toolbar; after Stop, the ring drains over the 3-second
 /// Undo; then it fills as the Recording reaches the iPhone. A paused or
 /// interrupted Recording offers Resume.
 ///
