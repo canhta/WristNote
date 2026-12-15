@@ -150,7 +150,7 @@ private struct SyncStatusView: View {
             )
           }
         }
-        .frame(width: 20, height: 20)
+        .frame(width: VoiceRing.syncStatusDiameter, height: VoiceRing.syncStatusDiameter)
         Text("Sending to iPhone")
       }
     }

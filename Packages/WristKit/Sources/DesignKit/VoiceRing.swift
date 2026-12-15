@@ -31,6 +31,8 @@ public struct VoiceRing: View {
   public static let emptyStateDiameter: CGFloat = 72
   /// The ring at rest in the rectangular complication and the Smart Stack.
   public static let complicationDiameter: CGFloat = 36
+  /// The small ring (or spinner) beside "Sending to iPhone" on the Watch.
+  public static let syncStatusDiameter: CGFloat = 20
 
   /// The stroke width for an input level from 0 (silence) to 1.
   public static func lineWidth(level: Double, presentation: LevelPresentation) -> CGFloat {
