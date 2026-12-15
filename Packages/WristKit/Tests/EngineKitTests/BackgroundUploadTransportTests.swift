@@ -9,11 +9,17 @@ import Testing
 final class ScriptedServer: URLProtocol {
   enum Reply: Sendable {
     case response(status: Int, body: String)
+    /// Answers only once the test calls `release(_:)`.
+    case held(status: Int, body: String)
     case failure(URLError.Code)
   }
 
   private static let replies = Mutex<[String: Reply]>([:])
   private static let bodies = Mutex<[String: Data]>([:])
+  private static let counts = Mutex<[String: Int]>([:])
+  /// Requests to held hosts not yet released, and the hosts released.
+  private static let holds = Mutex<(waiting: [String: [ScriptedServer]], released: Set<String>)>(
+    ([:], []))
 
   /// A host that answers with `reply`.
   static func host(answering reply: Reply) -> String {
@@ -26,6 +32,26 @@ final class ScriptedServer: URLProtocol {
     bodies.withLock { $0[host] }
   }
 
+  /// How many requests reached `host`.
+  static func requestCount(_ host: String) -> Int {
+    counts.withLock { $0[host, default: 0] }
+  }
+
+  /// Lets a held host answer the requests waiting on it and any later ones.
+  static func release(_ host: String) {
+    holds.withLock { holds in
+      holds.released.insert(host)
+      for server in holds.waiting.removeValue(forKey: host) ?? [] { server.answerHeld(host) }
+    }
+  }
+
+  private func answerHeld(_ host: String) {
+    guard let url = request.url,
+      case .held(let status, let body) = Self.replies.withLock({ $0[host] })
+    else { return }
+    answer(url: url, status: status, body: body)
+  }
+
   override static func canInit(with request: URLRequest) -> Bool { true }
   override static func canonicalRequest(for request: URLRequest) -> URLRequest { request }
 
@@ -35,24 +61,37 @@ final class ScriptedServer: URLProtocol {
       return
     }
     Self.bodies.withLock { $0[host] = Self.read(request) }
+    Self.counts.withLock { $0[host, default: 0] += 1 }
     switch Self.replies.withLock({ $0[host] }) {
+    case .held:
+      Self.holds.withLock { holds in
+        if holds.released.contains(host) {
+          answerHeld(host)
+        } else {
+          holds.waiting[host, default: []].append(self)
+        }
+      }
     case .response(let status, let body):
-      guard
-        let response = HTTPURLResponse(
-          url: url, statusCode: status, httpVersion: "HTTP/1.1", headerFields: nil)
-      else { return }
-      client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
-      // Two pieces, as a real reply may arrive.
-      let data = Data(body.utf8)
-      let half = data.count / 2
-      client?.urlProtocol(self, didLoad: data.prefix(half))
-      client?.urlProtocol(self, didLoad: data.dropFirst(half))
-      client?.urlProtocolDidFinishLoading(self)
+      answer(url: url, status: status, body: body)
     case .failure(let code):
       client?.urlProtocol(self, didFailWithError: URLError(code))
     case nil:
       client?.urlProtocol(self, didFailWithError: URLError(.cannotFindHost))
     }
+  }
+
+  private func answer(url: URL, status: Int, body: String) {
+    guard
+      let response = HTTPURLResponse(
+        url: url, statusCode: status, httpVersion: "HTTP/1.1", headerFields: nil)
+    else { return }
+    client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+    // Two pieces, as a real reply may arrive.
+    let data = Data(body.utf8)
+    let half = data.count / 2
+    client?.urlProtocol(self, didLoad: data.prefix(half))
+    client?.urlProtocol(self, didLoad: data.dropFirst(half))
+    client?.urlProtocolDidFinishLoading(self)
   }
 
   override func stopLoading() {}
@@ -85,7 +124,9 @@ final class ScriptedServer: URLProtocol {
       .appending(path: "BackgroundUploadTransportTests-\(UUID().uuidString)")
     let configuration = URLSessionConfiguration.ephemeral
     configuration.protocolClasses = [ScriptedServer.self]
-    transport = try BackgroundUploadTransport(configuration: configuration, uploads: uploads)
+    transport = try BackgroundUploadTransport(
+      configuration: configuration, uploads: uploads,
+      replies: uploads.deletingLastPathComponent().appending(path: "Replies-\(UUID().uuidString)"))
   }
 
   func request(to host: String, body: Data) -> URLRequest {

@@ -283,7 +283,7 @@ public struct OpenAIEngine: Engine {
     ]
     var request = try makeRequest(path: "responses")
     request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-    request.httpBody = try JSONSerialization.data(withJSONObject: body)
+    request.httpBody = try JSONSerialization.data(withJSONObject: body, options: .sortedKeys)
 
     let data = try await send(request)
     let decoder = JSONDecoder()

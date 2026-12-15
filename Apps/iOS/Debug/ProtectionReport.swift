@@ -15,6 +15,7 @@
       do {
         for folder in [
           try PhoneStorage.store(), try PhoneStorage.chunks(), try PhoneStorage.audio(),
+          try PhoneStorage.uploads(), try PhoneStorage.replies(),
         ] {
           let urls =
             [folder]

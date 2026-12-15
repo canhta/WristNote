@@ -27,6 +27,12 @@ enum PhoneStorage {
     try protectedFolder("Uploads")
   }
 
+  /// Engine replies that arrived after the app was quit, kept for a day so
+  /// the Note's next run reuses them instead of paying for them again.
+  static func replies() throws -> URL {
+    try protectedFolder("Replies")
+  }
+
   private static func protectedFolder(_ name: String) throws -> URL {
     let url = try applicationSupport().appending(path: name, directoryHint: .isDirectory)
     try StoragePolicy.createProtectedDirectory(at: url)

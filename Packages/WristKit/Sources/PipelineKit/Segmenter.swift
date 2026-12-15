@@ -175,9 +175,20 @@ public struct Segmenter: Hashable, Sendable {
   // MARK: - Writing
 
   /// Copies samples `start..<end` of `source` into a new file at `url` in
-  /// the source's format. The file is closed when this returns.
+  /// the source's format, with no creation time in it, so the same samples
+  /// always give the same bytes. The file is closed when this returns.
   static func copy(
     _ source: AVAudioFile,
+    from start: AVAudioFramePosition,
+    to end: AVAudioFramePosition,
+    into url: URL
+  ) throws {
+    try writeSamples(of: source, from: start, to: end, into: url)
+    try MediaTimes.clear(in: url)
+  }
+
+  private static func writeSamples(
+    of source: AVAudioFile,
     from start: AVAudioFramePosition,
     to end: AVAudioFramePosition,
     into url: URL

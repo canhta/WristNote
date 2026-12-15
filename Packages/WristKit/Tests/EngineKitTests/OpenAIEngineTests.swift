@@ -81,6 +81,22 @@ import WristKitTestSupport
       schema["required"] as? [String] == ["title", "oneLiner", "mode", "items", "flags"])
   }
 
+  /// The same extraction must be the same bytes in every process, so a reply
+  /// kept from before a relaunch can be matched to it (#49).
+  @Test func theExtractionRequestBodyHasItsKeysInSortedOrder() async throws {
+    let transport = StubTransport([
+      OpenAIReply.transcription("Send Lan the revised deck by Friday."),
+      OpenAIReply.extraction(OpenAIReply.memoNote),
+    ])
+    _ = try await engine(transport).makeNote(
+      from: EngineFixture.input(audio: try EngineFixture.audioFile()))
+
+    let body = try #require(await transport.requests.last?.httpBody)
+    let sorted = try JSONSerialization.data(
+      withJSONObject: JSONSerialization.jsonObject(with: body), options: .sortedKeys)
+    #expect(body == sorted)
+  }
+
   @Test func theWearersNameAndRoleAreToldToTheExtractionModelWhenGiven() async throws {
     let transport = StubTransport([
       OpenAIReply.transcription("Huy, send the deck."),

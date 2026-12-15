@@ -30,7 +30,8 @@ struct WristNoteApp: App {
     self.store = store
     let uploads: BackgroundUploadTransport?
     do {
-      uploads = try BackgroundUploadTransport.background(uploads: PhoneStorage.uploads())
+      uploads = try BackgroundUploadTransport.background(
+        uploads: PhoneStorage.uploads(), replies: PhoneStorage.replies())
     } catch {
       uploads = nil
       Logger(category: "app").error("Background uploads are unavailable: \(error)")

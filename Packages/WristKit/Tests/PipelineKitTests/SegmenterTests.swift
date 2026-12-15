@@ -134,6 +134,21 @@ import Testing
     }
   }
 
+  /// Segmenting the same Recording again gives the same Segment files byte
+  /// for byte, so an Engine request after a relaunch matches the one before
+  /// and a reply kept from it can be reused (#49).
+  @Test func segmentingTheSameRecordingAgainGivesTheSameSegmentAudio() async throws {
+    let audio = try recording(milliseconds: 20_000, speech: [1_000..<8_000, 12_000..<19_000])
+
+    let first = try segment(audio).segments.map { try Data(contentsOf: $0.audio) }
+    // Later, as after a relaunch: a file header that held the time would differ.
+    try await Task.sleep(for: .seconds(2))
+    let second = try segment(audio).segments.map { try Data(contentsOf: $0.audio) }
+
+    #expect(!first.isEmpty)
+    #expect(first == second)
+  }
+
   /// The starts of loud bursts in `audio`, in milliseconds from its start,
   /// measured over 10 ms windows.
   static func onsets(in audio: URL) throws -> [Int] {
