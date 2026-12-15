@@ -6,15 +6,15 @@ Held out. Used only to compare Engines, models or prompt versions for a decision
 
 ## Where the set lives
 
-In a folder the owner controls, outside this repository. Either:
+In the **private** repository [`canhta/WristNote-golden`](https://github.com/canhta/WristNote-golden), cloned outside this repository at `~/Projects/WristNote-golden`. Its own README gives the folder layout and the consent rule. Only the owner has access, plus anyone the owner hands it to for a decision run.
 
-- a **private** GitHub repository such as `canhta/WristNote-golden`, cloned next to this one, or
-- an **encrypted** local folder (an encrypted APFS volume or disk image) that is backed up privately.
-
-`eval --set golden` reads it from `--golden <dir>` or from `WRISTNOTE_GOLDEN_DIR=<dir>` in `privates/.env`. There is no default: a golden run without either stops with an error.
+`eval --set golden` reads it from `--golden <dir>` or from `WRISTNOTE_GOLDEN_DIR` in `privates/.env`. There is no default: a golden run without either stops with an error.
 
 ```sh
-swift run --package-path Eval eval --set golden --golden ~/WristNote-golden --env privates/.env
+# privates/.env
+WRISTNOTE_GOLDEN_DIR=~/Projects/WristNote-golden
+
+swift run --package-path Eval eval --set golden --env privates/.env
 ```
 
 ## What a fixture holds
@@ -104,4 +104,4 @@ To export, with the iPhone connected to the Mac and a build of WristNote install
    - **vocabulary**: names and terms as they should be spelled. **eventTitle**: the calendar event's title for a meeting, or remove the field.
    - Fix mistakes in `transcript.txt` only if they would mislead the next reviewer. It is not scored.
 3. Set `"reviewed": true`.
-4. If the golden folder is a private repository, commit the fixture there. Never copy anything into this repository. Do not run golden to check your work: running it is a decision step (ADR-0008).
+4. Commit the fixture in `~/Projects/WristNote-golden` and push it to the private repository. Never copy anything into this repository. Do not run golden to check your work: running it is a decision step (ADR-0008).
