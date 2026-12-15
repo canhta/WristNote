@@ -84,6 +84,27 @@ enum AdherenceFixture {
     #expect(!verdict.pass)
   }
 
+  @Test func theJudgesStepsDecideThePassAndNotItsLastWord() {
+    func steps(
+      present: Bool = true, saysNotDiscussed: Bool = false, transcriptCovers: Bool = false,
+      onFocus: Bool = true, followsInstructions: Bool = true
+    ) -> AdherenceVerdict {
+      AdherenceSteps(
+        reason: "r", present: present, saysNotDiscussed: saysNotDiscussed,
+        transcriptCovers: transcriptCovers, onFocus: onFocus,
+        followsInstructions: followsInstructions
+      ).verdict
+    }
+
+    #expect(steps().pass)
+    #expect(!steps(present: false).pass)
+    #expect(!steps(onFocus: false).pass)
+    #expect(!steps(followsInstructions: false).pass)
+    #expect(steps(saysNotDiscussed: true, onFocus: false).pass)
+    #expect(!steps(saysNotDiscussed: true, transcriptCovers: true).pass)
+    #expect(steps().reason == "r")
+  }
+
   @Test func countsPoolAndTheirRatesAreNilWithNothingAsked() {
     let pooled =
       AdherenceCounts(sections: 4, present: 3, adhered: 2)

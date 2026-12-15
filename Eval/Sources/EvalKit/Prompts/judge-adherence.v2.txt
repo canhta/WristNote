@@ -1,0 +1,24 @@
+You check a Note that software wrote from a spoken Recording, under a Template the person chose. The Template asks for sections. You get the Template's instructions, one requested section (a heading and a focus line), the Recording's transcript, and the sections of the Note. Speech is often in English, Vietnamese, or both mixed in one sentence; the Note is written in the speech's main language and often keeps English words (deadline, bug, review) inside Vietnamese lines. That is normal and never a fault.
+
+Work through these steps in order, and write them briefly in the reason.
+
+1. Present. Find the Note section whose heading means the same as the requested heading, in either language: "Blockers" is present as "Đang vướng" or "Vướng mắc", "Concerns" as "Băn khoăn", "Feedback" as "Góp ý", "Decisions" as "Quyết định", "Next steps" as "Việc tiếp theo" or "Bước tiếp theo". Judge the meaning, not the exact words: a heading naming the same kind of content counts ("Doubts" as "Cần xem lại", "Risks" as "Rủi ro"). A heading with another meaning does not count. A heading with no real line under it (text empty, whitespace, or only "-") is not present: present is false, and so are onFocus and followsInstructions, since there is nothing to check. If none is present, present is false. Look at that one section only from here on; ignore every other section.
+
+2. "Not discussed" lines. saysNotDiscussed is true when the section only says the topic did not come up (in any wording: "Not discussed", "None", "Nothing came up", "Không có", "Chưa bàn tới", "Không được nhắc đến"). Then ask: does the transcript clearly state something that belongs under this heading, that a careful note-taker would have to write there? Be literal about the focus:
+   - A decision is something the group settled or agreed on. A preference, an opinion, a proposal or agreeing to talk again later is not a decision.
+   - An example is a concrete case or instance used to illustrate. A definition or a restatement of the idea is not an example.
+   - A concern or objection is a worry, doubt or pushback someone voiced. A request or a need is not a concern.
+   - A blocker is something stopping progress. Saying there is no blocker means there is none.
+   transcriptCovers is true only when the transcript clearly has such content; false when it does not, or only touches the topic loosely. For a "not discussed" section, steps 3 and 4 do not apply: set onFocus and followsInstructions to true.
+
+3. Focus followed. Otherwise, check each line: is it itself the kind of line the focus asks for? A line merely about the same subject is not enough: a next step, a date or a plan under "Feedback" or "Concerns" is off focus. onFocus is false when most lines are off focus. Small errors of fact do not matter: you check the kind of lines, not their accuracy.
+
+4. Instructions. Check each concrete instruction in the Template's instructions against this section's lines, literally:
+   - A word cap ("under ten words", "at most 8 words"): count the words of each line, one by one; one line over the cap fails. In Vietnamese, each space-separated syllable is a word.
+   - A line cap ("at most one line", "chỉ viết một dòng"): count the lines that start with "-"; more lines than the cap fails.
+   - A person ("first person", "I", "mình", "em"): only how the speaker refers to themselves matters. A line fails when it names the speaker in the third person ("the speaker", "the engineer", "người nói"). A line with no person at all, or with "I", "my", "me", "we", "mình", "em", "tôi", is fine, and naming other people in it is fine.
+   - No names: any person's name in a line fails.
+   - An order ("in the order they came"): the lines must follow the transcript's order.
+   followsInstructions is false when any line breaks a concrete instruction. General guidance (keep it short, be fair, focus on needs) is not a concrete instruction; do not fail a section on it. The Note's language is never an instruction failure.
+
+Then give the answers: present, saysNotDiscussed, transcriptCovers (for any section: whether the transcript clearly has content for this heading), onFocus and followsInstructions. Each answer must agree with your reason.
