@@ -14,6 +14,14 @@ public enum TemplateRewrite: Hashable, Sendable {
   case oneOff(String)
 }
 
+/// What a Template would make of a Note's title, one-liner and sections, shown
+/// before the Wearer chooses it. Nothing in it is stored.
+public struct NotePreview: Hashable, Sendable {
+  public var title: String
+  public var oneLiner: String
+  public var sections: [NoteSection]
+}
+
 /// Why a Note could not be re-written. The Note is left as it was.
 public enum RewriteError: Error, Hashable, Sendable {
   /// Only a ready Note can be re-written.
@@ -104,29 +112,10 @@ extension NotePipeline {
       throw RewriteError.noteNotReady
     }
     let resolved = try template(for: rewrite)
-    guard let engine = try engine() else { throw RewriteError.noEngine }
-    let wearer = profile()
-    let marks = FlaggedMarks.contexts(
-      marks: note.recording?.markMilliseconds ?? [], segments: note.segments)
-    let input = EngineInput(
-      noteID: noteID,
-      segments: [],
-      durationMilliseconds: note.recording?.durationMilliseconds ?? 0,
-      mode: note.mode,
-      recordedAt: note.recordedAt,
-      timeZone: timeZone(),
-      wearerName: wearer.name,
-      wearerRole: wearer.role,
-      vocabulary: [],
-      marks: marks,
-      eventTitle: note.calendarEvent?.title ?? "",
-      noteLanguage: wearer.noteLanguage,
-      template: resolved.template)
-    let result = try await engine.extractNote(from: note.segments, input: input)
-
+    let (result, marks) = try await extract(note, with: resolved.template)
     let kept = note.orderedItems.filter { !$0.deliveredTo.isEmpty }
     let drafted = result.draft.validatedItems(
-      mappedThrough: OffsetMap(spans: []), recordedAt: note.recordedAt, timeZone: input.timeZone
+      mappedThrough: OffsetMap(spans: []), recordedAt: note.recordedAt, timeZone: timeZone()
     ).filter { content in !kept.contains { $0.repeats(content) } }
     for item in note.orderedItems where item.deliveredTo.isEmpty {
       modelContext.delete(item)
@@ -146,6 +135,49 @@ extension NotePipeline {
     log.info(
       "Note \(noteID, privacy: .public) re-written, kept \(kept.count) delivered items")
     await watch?.send(Delivery(note, audioDirectory: audioDirectory))
+  }
+
+  /// What `template` would make of a ready Note, from its stored transcript
+  /// and without transcribing. The Note is left as it is, apart from the
+  /// call's usage, which is added because it spent the Wearer's key. Nothing
+  /// goes to a Destination or the Watch. `template` is taken by value so the
+  /// editor can preview a Template it has not saved.
+  public func preview(noteID: UUID, template: Template) async throws -> NotePreview {
+    guard let note = try note(noteID), note.status == .ready else {
+      throw RewriteError.noteNotReady
+    }
+    let (result, _) = try await extract(note, with: template.limited())
+    note.usage = note.usage.adding(result.usage)
+    try modelContext.save()
+    log.info("Note \(noteID, privacy: .public) previewed")
+    return NotePreview(
+      title: result.draft.title, oneLiner: result.draft.oneLiner,
+      sections: result.draft.validatedSections)
+  }
+
+  /// Runs extraction on a Note's stored transcript with `template`.
+  private func extract(_ note: Note, with template: Template) async throws -> (
+    EngineResult, [MarkContext]
+  ) {
+    guard let engine = try engine() else { throw RewriteError.noEngine }
+    let wearer = profile()
+    let marks = FlaggedMarks.contexts(
+      marks: note.recording?.markMilliseconds ?? [], segments: note.segments)
+    let input = EngineInput(
+      noteID: note.id,
+      segments: [],
+      durationMilliseconds: note.recording?.durationMilliseconds ?? 0,
+      mode: note.mode,
+      recordedAt: note.recordedAt,
+      timeZone: timeZone(),
+      wearerName: wearer.name,
+      wearerRole: wearer.role,
+      vocabulary: [],
+      marks: marks,
+      eventTitle: note.calendarEvent?.title ?? "",
+      noteLanguage: wearer.noteLanguage,
+      template: template)
+    return (try await engine.extractNote(from: note.segments, input: input), marks)
   }
 
   /// The Template a re-write asks for, in the Wearer's language.
