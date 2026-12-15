@@ -74,7 +74,15 @@ public actor Recorder {
     let hasPassed: @Sendable () -> Bool
   }
 
-  public private(set) var phase: Phase = .idle
+  /// Leaving `.recording` (stop, pause, interruption or the end) drops the
+  /// input level to silence, in the same step that changes the phase.
+  public private(set) var phase: Phase = .idle {
+    didSet {
+      guard case .recording = oldValue else { return }
+      if case .recording = phase { return }
+      inputLevel?(0)
+    }
+  }
 
   private let source: any AudioSource
   private let transport: any ChunkTransport
@@ -186,7 +194,6 @@ public actor Recorder {
     switch phase {
     case .recording(let noteID):
       phase = .stopping(noteID: noteID)
-      inputLevel?(0)
       let deadline = startDeadline(undoWindow)
       undoTimer = Task {
         do {
@@ -225,7 +232,6 @@ public actor Recorder {
     closeOpenChunk(in: &current, isFinal: false, isPartial: false)
     session = current
     phase = .paused(noteID: noteID)
-    inputLevel?(0)
   }
 
   /// Carries on after a pause or an interruption, in the same Recording.
@@ -286,7 +292,6 @@ public actor Recorder {
       }
       session = current
       phase = .interrupted(noteID: noteID)
-      inputLevel?(0)
       // Alert before `source.stop()` suspends: a resume that slips in while
       // the microphone winds down must follow this alert, not precede it.
       alerts?.raise(.interrupted(noteID: noteID))
