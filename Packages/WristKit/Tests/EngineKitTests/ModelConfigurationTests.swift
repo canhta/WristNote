@@ -26,6 +26,14 @@ import Testing
     #expect(ModelConfiguration.current.cost(of: usage) == Decimal(string: "0.0035325"))
   }
 
+  @Test func aTextModelPricesUncachedCachedAndOutputTokensPerMillion() {
+    let model = ModelConfiguration.current.answer
+    // (800 x $0.75 + 100 x $0.075 + 300 x $4.50) / 1M
+    #expect(
+      model.cost(of: TokenUsage(input: 900, cachedInput: 100, output: 300))
+        == Decimal(string: "0.0019575"))
+  }
+
   @Test func costIsUnknownForAModelTheConfigurationDoesNotPrice() {
     let usage = Usage(
       audioSeconds: 5,

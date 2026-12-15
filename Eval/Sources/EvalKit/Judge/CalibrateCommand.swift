@@ -72,7 +72,8 @@ public struct CalibrateCommand: Sendable {
         agreement = calibration.agreement
       }
       print(
-        "Judge cost          \(EvalCommand.dollars(OpenAIJudge.cost(of: await judge.tokens())))")
+        "Judge cost          \(EvalCommand.dollars(ModelConfiguration.judge.cost(of: await judge.tokens())))"
+      )
       return split == .heldOut && !agreement.passesGate ? 1 : 0
     } catch {
       fail("eval calibrate: \(error)")

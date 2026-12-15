@@ -485,7 +485,7 @@ actor KnownJudge: Judge {
     let tokens = await judge.tokens()
     #expect(tokens.input == 2_000_000)
     // 2M input tokens at $2.00 per million.
-    #expect(OpenAIJudge.cost(of: tokens) == Decimal(4))
+    #expect(ModelConfiguration.judge.cost(of: tokens) == Decimal(4))
     let answer = try #require(try await inputs(transport).last)
     #expect(answer["instructions"] as? String == (try JudgePrompt.answer.text()))
     #expect(

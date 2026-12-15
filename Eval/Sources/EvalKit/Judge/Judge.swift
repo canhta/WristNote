@@ -150,13 +150,4 @@ public actor OpenAIJudge: Judge {
       "additionalProperties": false,
     ]
   }
-
-  /// What `tokens` cost at the judge's prices.
-  public static func cost(
-    of tokens: TokenUsage, at model: ModelConfiguration.TextModel = ModelConfiguration.judge
-  ) -> Decimal {
-    (Decimal(tokens.input - tokens.cachedInput) * model.dollarsPerMillionInputTokens
-      + Decimal(tokens.cachedInput) * model.dollarsPerMillionCachedInputTokens
-      + Decimal(tokens.output) * model.dollarsPerMillionOutputTokens) / 1_000_000
-  }
 }

@@ -17,6 +17,17 @@ public struct ModelConfiguration: Hashable, Sendable {
     public let dollarsPerMillionInputTokens: Decimal
     public let dollarsPerMillionCachedInputTokens: Decimal
     public let dollarsPerMillionOutputTokens: Decimal
+
+    /// What `tokens` cost in dollars at this model's prices: uncached input,
+    /// cached input and output, each per million.
+    public func cost(of tokens: TokenUsage) -> Decimal {
+      let uncachedInput = Decimal(tokens.input - tokens.cachedInput)
+      let perMillion =
+        uncachedInput * dollarsPerMillionInputTokens
+        + Decimal(tokens.cachedInput) * dollarsPerMillionCachedInputTokens
+        + Decimal(tokens.output) * dollarsPerMillionOutputTokens
+      return perMillion / 1_000_000
+    }
   }
 
   /// OpenAI Engine transcription, per Segment.
@@ -61,12 +72,7 @@ public struct ModelConfiguration: Hashable, Sendable {
       Decimal(usage.audioSeconds) / 60 * transcription.dollarsPerAudioMinute
     for (id, tokens) in usage.tokensByModel {
       guard let model = textModels.first(where: { $0.id == id }) else { return nil }
-      let uncachedInput = Decimal(tokens.input - tokens.cachedInput)
-      let perToken =
-        uncachedInput * model.dollarsPerMillionInputTokens
-        + Decimal(tokens.cachedInput) * model.dollarsPerMillionCachedInputTokens
-        + Decimal(tokens.output) * model.dollarsPerMillionOutputTokens
-      dollars += perToken / 1_000_000
+      dollars += model.cost(of: tokens)
     }
     return dollars
   }
