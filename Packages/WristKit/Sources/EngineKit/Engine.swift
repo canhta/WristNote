@@ -28,6 +28,8 @@ public struct EngineInput: Hashable, Sendable {
   /// The Wearer's name and role from their profile; empty when not given.
   public let wearerName: String
   public let wearerRole: String
+  /// The language the Wearer chose for their Notes (ADR-0010).
+  public let noteLanguage: NoteLanguage
   /// The title of the calendar event the Recording overlapped; empty when
   /// there was none. Context for extraction, never sent for transcription.
   public let eventTitle: String
@@ -48,7 +50,8 @@ public struct EngineInput: Hashable, Sendable {
     wearerRole: String = "",
     vocabulary: [String],
     marks: [MarkContext] = [],
-    eventTitle: String = ""
+    eventTitle: String = "",
+    noteLanguage: NoteLanguage = .automatic
   ) {
     self.noteID = noteID
     self.segments = segments
@@ -61,6 +64,7 @@ public struct EngineInput: Hashable, Sendable {
     self.vocabulary = vocabulary
     self.marks = marks
     self.eventTitle = eventTitle
+    self.noteLanguage = noteLanguage
   }
 }
 
@@ -111,7 +115,7 @@ public struct EngineResult: Hashable, Sendable {
 }
 
 /// The Engine's proposal for a Note, before the pipeline validates it.
-public struct NoteDraft: Hashable, Sendable {
+public struct NoteDraft: Codable, Hashable, Sendable {
   public let title: String
   public let oneLiner: String
   /// The Engine's classification of the Recording.
@@ -141,7 +145,7 @@ public struct NoteDraft: Hashable, Sendable {
 }
 
 /// What the Engine says was going on around one Mark.
-public struct DraftFlag: Hashable, Sendable {
+public struct DraftFlag: Codable, Hashable, Sendable {
   /// The `MarkContext.index` of the Mark.
   public let markIndex: Int
   public let summary: String

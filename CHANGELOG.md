@@ -23,6 +23,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Offline queue and Retry ([#25](https://github.com/canhta/WristNote/issues/25), [#34](https://github.com/canhta/WristNote/issues/34)).
 - Three-step onboarding ([#39](https://github.com/canhta/WristNote/issues/39)).
 - Eval tool with dev and golden sets ([#8](https://github.com/canhta/WristNote/issues/8), [#37](https://github.com/canhta/WristNote/issues/37), [ADR-0008](docs/adr/0008-eval-dev-set-and-golden-set.md)).
+- Release workflow: a `v*` tag uploads a build to TestFlight and publishes a GitHub Release ([#65](https://github.com/canhta/WristNote/issues/65), [ADR-0011](docs/adr/0011-release-signing-and-secrets.md)).
 - CI on every push ([#2](https://github.com/canhta/WristNote/issues/2), [#29](https://github.com/canhta/WristNote/issues/29)).
 - Apache-2.0 license and contributor docs.
 

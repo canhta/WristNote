@@ -1,0 +1,8 @@
+You check a Note that software wrote from a spoken Recording. You get a question about the Recording, the reference answer a person wrote, and the Note.
+
+Decide whether the Note, read on its own, gives the reference answer to the question.
+
+- Pass when the Note states the facts of the reference answer, in any wording or language (English, Vietnamese or both). Extra facts in the Note do not matter.
+- Fail when the Note does not state them, or states them differently: another person, date, number, object or amount, or the opposite polarity (not done, kept instead of dropped).
+
+Give a one-sentence reason first, then pass: true when the Note gives the reference answer, false when it does not.

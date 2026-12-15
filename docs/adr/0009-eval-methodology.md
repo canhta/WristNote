@@ -61,17 +61,31 @@ The headline number for the Wearer is **critical errors per Recording hour**. Th
 ## Judge
 
 - The judge is `ModelConfiguration.judge`, `gpt-6.2-sol`. It is none of the extraction candidates, so it cannot favour its own output, and it is not the gold drafter.
-- Its prompts are versioned files.
-- It answers pass/fail with a short reason, in structured output.
+- Its prompts are versioned files in `Eval/Sources/EvalKit/Prompts`: `judge-item` (are two Items the same Item?) and `judge-answer` (does the Note give a gold question's answer?).
+- It answers pass/fail with a one-sentence reason, in structured output. The reason comes first.
 - It sees the two Items in random order.
-- **Calibration**: pairs whose answer is known by construction, built from the dev scripts: true paraphrases, plus near-misses that change the owner, the date, the negation or the object. Every run reports the judge's accuracy and Cohen's kappa on them. A golden run refuses the judge below 0.9 accuracy or 0.8 kappa.
+- It sees only the pairs worth judging: those the keyword rule accepts, and those that share a content word. A pair the keyword rule accepts still goes to the judge, which catches near-misses. Each pair is judged once per run.
+- **Calibration**: `Eval/Sources/EvalKit/Calibration/judge-calibration.v1.json`, 54 pairs whose answer is known by construction, built from the dev scripts. 42 are Item pairs and 12 are question pairs, in English and Vietnamese. They are true paraphrases, plus near-misses that change the owner, the date, the negation or the object.
+- Every judged run calibrates first, and reports accuracy, Cohen's kappa and agreement per change.
+- A golden run refuses the judge below 0.9 accuracy or 0.8 kappa, before any fixture runs. A golden run also refuses `--no-judge`. A dev run with `--no-judge` matches by the keyword rule, with no question check.
+- Sol passed the gate on 2026-12-15:
+  - With `judge-item.v1`: 98.1% accuracy, kappa 0.962. It refused one paraphrase ("is dropped" against "decided to drop").
+  - The dev run showed the same miss, plus "by" against "on" the same day. `judge-item.v2` states both rules.
+  - With v2: 100%, kappa 1.000.
+  - A judged dev run costs about $0.47 of judge tokens on top of the Engine.
 
 ## Statistics
 
-- `--runs N`, default 3 for decisions.
-- Mean, a 95% bootstrap confidence interval over fixtures (the Recording is the cluster), and the variance between runs.
-- `eval compare A B` runs a paired bootstrap on the headline metrics over the same fixtures. It names a winner only when the interval excludes zero, and otherwise says "no detectable difference".
-- Every report prints the minimum detectable difference for the set size.
+- `--runs N` repeats the whole set. It defaults to 3 for a decision (a golden run or `eval compare`) and to 1 for a dev run, which is for iterating.
+- Every metric prints its mean over runs, a 95% percentile bootstrap interval over fixtures, and the standard deviation between runs. A resample draws whole fixtures with replacement and keeps each fixture's runs together, because the Recording is the cluster. The generator is seeded, so the same scores print the same interval. A pooled metric (an F1, an error rate per hour) is recomputed from the resampled fixtures' pooled counts, never averaged from per-fixture rates.
+- `eval compare <A> <B>` runs two systems over the same fixtures and runs a paired bootstrap on the headline metrics: both systems' scores are recomputed on the same resampled fixtures, and the interval is of B minus A. A system is a `current` configuration or `extraction-model=<id>,reasoning-effort=<level>,keywords=on|off`. It names a winner only when the interval excludes zero, and otherwise says "no detectable difference". A golden comparison prints aggregates only and records both systems and the comparison under `Eval/Results` as `golden-compare-<time>.json`.
+- Every report prints the minimum detectable difference for the set size: (z_{α/2} + z_β) times the standard error of the difference, at 95% confidence and 80% power. A single report takes the two systems as independent, so it multiplies the standard error by √2. A comparison uses the paired standard error.
+
+## Cassettes and the offline regression test
+
+- `eval record` runs the dev fixtures through the Engine and saves, per fixture, the Engine's responses for each run (a take): the Note made from the audio (its Segments are the transcription) and the Note extracted from the reference transcript, with usage and latency. A cassette also embeds the gold Note it was scored against, so editing a fixture later does not move its scores; only a change to the scorer does. With the judge on (the default), the judge is calibrated first and the cassette keeps the pass or fail of every judge verdict its fixture's scoring needs (cassette schema 2). `eval record` never records the golden set.
+- `swift test --package-path Eval` scores the committed cassettes again with no network, key or audio. Items are matched by the recorded verdicts, through the same pairs a live run would ask the judge about, and the question check is replayed too. A cassette recorded with `--no-judge` scores by the keyword rule. A replay that needs a verdict the cassette lacks fails and asks for a new recording. The test compares every metric per fixture and in total with `Eval/Cassettes/baseline.json`, and fails when they differ. A deliberate scorer change is accepted by running `eval baseline` and committing the new baseline in the same commit.
+- CI runs this test in the Eval job.
 
 ## Consequences
 

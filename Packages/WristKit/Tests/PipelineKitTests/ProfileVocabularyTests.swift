@@ -55,6 +55,15 @@ import TransferKit
     .map(\.text)
   }
 
+  @Test(arguments: NoteLanguage.allCases)
+  func theWearersNoteLanguageReachesTheEngine(language: NoteLanguage) async throws {
+    let engine = ScriptedEngine(draft: Self.draft("Words."))
+
+    try await record(with: pipeline(engine, profile: Profile(noteLanguage: language)))
+
+    #expect(try #require(await engine.inputs.first).noteLanguage == language)
+  }
+
   @Test func theProfileNameRoleAndVocabularyReachTheEngine() async throws {
     let engine = ScriptedEngine(draft: Self.draft("Words."))
     let pipeline = pipeline(

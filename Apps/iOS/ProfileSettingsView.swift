@@ -25,6 +25,15 @@ struct ProfileSettingsView: View {
           Text("Notes are written from your point of view. Your name helps tell what you promised.")
         }
         Section {
+          Picker("Note Language", selection: $settings.profile.noteLanguage) {
+            ForEach(NoteLanguage.allCases, id: \.self) { Text($0.pickerName) }
+          }
+        } footer: {
+          Text(
+            "Automatic writes each Note in the language you mostly spoke in that Recording. Choose a language to always get Notes in it."
+          )
+        }
+        Section {
           ForEach(settings.profile.vocabulary, id: \.self) { Text($0) }
             .onDelete { settings.profile.vocabulary.remove(atOffsets: $0) }
           TextField("Add a Name or Term", text: $newTerm)
@@ -63,5 +72,15 @@ struct ProfileSettingsView: View {
   private func addTerm() {
     settings.addVocabularyTerm(newTerm)
     newTerm = ""
+  }
+}
+
+extension NoteLanguage {
+  fileprivate var pickerName: LocalizedStringKey {
+    switch self {
+    case .automatic: "Automatic"
+    case .english: "English"
+    case .vietnamese: "Tiếng Việt"
+    }
   }
 }

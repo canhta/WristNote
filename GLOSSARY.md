@@ -82,6 +82,10 @@ _Avoid_: Automation, filter, workflow
 What the **Wearer** tells the app about themselves: name, role and a vocabulary list of names and terms.
 _Avoid_: Account, user settings, persona
 
+**Note language**:
+The language a **Note** is written in: the **Profile** setting Automatic (the language the **Wearer** mostly spoke in that **Recording**), English or Vietnamese. It never changes what was said: Evidence quotes stay verbatim.
+_Avoid_: Output language, locale (that is the app's interface language)
+
 **Learned term**:
 A word the **Wearer** corrected in a transcript, remembered so later **Recordings** are transcribed with it.
 _Avoid_: Correction (that is the act), dictionary entry, custom word

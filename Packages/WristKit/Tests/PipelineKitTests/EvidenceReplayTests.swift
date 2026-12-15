@@ -34,7 +34,9 @@ actor ListeningEngine: Engine {
         DraftItem(
           kind: .commitment, text: "I will send the deck.", wristText: "Send the deck",
           owner: .me, due: nil, confidence: 0.9,
-          evidence: Evidence(segmentIDs: [cited.segment], timestampMilliseconds: cited.milliseconds)
+          evidence: Evidence(
+            segmentIDs: [cited.segment], timestampMilliseconds: cited.milliseconds),
+          quote: "Words."
         )
       ]
     }

@@ -29,17 +29,32 @@ public struct RunDescription: Codable, Hashable, Sendable {
   }
 }
 
-/// The result of one golden run, kept under Eval/Results in the public
-/// repository so a decision can cite it. It holds aggregates only: scores per
-/// kind and in total, models, prompt versions, cost, and how many fixtures of
-/// each kind and language mix ran. No fixture name, transcript, Item or
-/// vocabulary (ADR-0008).
-public struct GoldenRunRecord: Codable, Hashable, Sendable {
-  public struct Scores: Codable, Hashable, Sendable {
-    public let commitmentRecall: RunSpread
-    public let hallucinationRate: RunSpread
-    public let misattributionRate: RunSpread
+/// The judge a golden run used and how it did on the calibration set.
+public struct JudgeRecord: Codable, Hashable, Sendable {
+  public let model: String
+  public let prompts: [String]
+  public let calibrationSet: String
+  public let calibration: Agreement
+  /// What every verdict of the run cost, calibration included.
+  public let cost: Decimal
+
+  public init(model: String, calibration: Agreement, cost: Decimal) {
+    self.model = model
+    prompts = JudgePrompt.allCases.map(\.rawValue)
+    calibrationSet = CalibrationSet.fileName
+    self.calibration = calibration
+    self.cost = cost
   }
+}
+
+/// The result of one golden run, kept under Eval/Results in the public
+/// repository so a decision can cite it. It holds aggregates only: every
+/// headline `Metric` per kind and in total, models, prompt versions, cost,
+/// and how many fixtures of each kind and language mix ran. No fixture name,
+/// transcript, Item or vocabulary (ADR-0008).
+public struct GoldenRunRecord: Codable, Hashable, Sendable {
+  /// Each `Metric` that applies, keyed by its raw value.
+  public typealias Scores = [String: RunSpread]
 
   public let date: Date
   public let description: RunDescription
@@ -51,34 +66,38 @@ public struct GoldenRunRecord: Codable, Hashable, Sendable {
   /// Scores by kind of fixture (`memo`, `meeting`, `lecture`).
   public let groups: [String: Scores]
   public let aggregate: Scores
-  /// The cost of every run, or `nil` when a model's price is unknown.
+  /// What every run spent, or `nil` when a model's price is unknown.
   public let cost: Decimal?
   public let meanCostPerFixture: Decimal?
+  public let costPerRecordingHour: Decimal?
   public let meanSecondsPerFixture: Double
+  public let judge: JudgeRecord
 
-  public init(date: Date, description: RunDescription, report: EvalReport) {
+  public init(date: Date, description: RunDescription, report: EvalReport, judge: JudgeRecord) {
     self.date = date
     self.description = description
+    self.judge = judge
     fixtures = report.runs.first?.results.count ?? 0
     fixturesByKindAndLanguage = report.runs.first?.fixturesByKindAndLanguage ?? [:]
     scored = report.scored
     failed = report.failures
     groups = Dictionary(
       uniqueKeysWithValues: report.groups.map { group in
-        (
-          group,
-          Scores(
-            commitmentRecall: report.commitmentRecall(group: group),
-            hallucinationRate: report.hallucinationRate(group: group),
-            misattributionRate: report.misattributionRate(group: group))
-        )
+        (group, Self.scores(report, group: group))
       })
-    aggregate = Scores(
-      commitmentRecall: report.commitmentRecall, hallucinationRate: report.hallucinationRate,
-      misattributionRate: report.misattributionRate)
+    aggregate = Self.scores(report, group: nil)
     cost = report.totalCost
     meanCostPerFixture = report.meanCostPerFixture
+    costPerRecordingHour = report.costPerRecordingHour
     meanSecondsPerFixture = report.meanSecondsPerFixture
+  }
+
+  private static func scores(_ report: EvalReport, group: String?) -> Scores {
+    var scores: Scores = [:]
+    for metric in Metric.allCases {
+      scores[metric.rawValue] = report.spread(of: metric, group: group)
+    }
+    return scores
   }
 
   /// The file name: `golden-<UTC time>.json`.

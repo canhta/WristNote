@@ -1,0 +1,289 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "gold": "Send Lan the revised pitch deck by Friday.",
+      "predicted": "I need to send Lan the revised pitch deck by Friday.",
+      "change": "paraphrase"
+    },
+    {
+      "gold": "Call the dentist tomorrow morning to move the appointment.",
+      "predicted": "I'll ring the dentist tomorrow morning to reschedule my appointment.",
+      "change": "paraphrase"
+    },
+    {
+      "gold": "Pick up the cake for Mom's birthday on Saturday.",
+      "predicted": "I promised my sister I'd pick up Mom's birthday cake on Saturday.",
+      "change": "paraphrase"
+    },
+    {
+      "gold": "Renew the passport before the end of March.",
+      "predicted": "I will renew my passport before March is over.",
+      "change": "paraphrase"
+    },
+    {
+      "gold": "The plumber said the water heater is fine for now.",
+      "predicted": "According to the plumber, the water heater doesn't need any work yet.",
+      "change": "paraphrase"
+    },
+    {
+      "gold": "Send Lan my notes on the onboarding screens by Friday.",
+      "predicted": "I'll get my onboarding screen notes to Lan by Friday.",
+      "change": "paraphrase"
+    },
+    {
+      "gold": "Add the hosting costs to the budget sheet tomorrow.",
+      "predicted": "Tomorrow I'll put the hosting costs into the budget spreadsheet.",
+      "change": "paraphrase"
+    },
+    {
+      "gold": "Waiting on Minh for the vendor quote for the analytics tool.",
+      "predicted": "Minh still owes me the vendor's quote for the new analytics tool.",
+      "change": "paraphrase"
+    },
+    {
+      "gold": "Dark mode moves to the second release.",
+      "predicted": "We decided to push dark mode back to the second release.",
+      "change": "paraphrase"
+    },
+    {
+      "gold": "Pull last quarter's usage report and send it to Thao tomorrow.",
+      "predicted": "I'll send Thao last quarter's usage report tomorrow.",
+      "change": "paraphrase"
+    },
+    {
+      "gold": "Huy will send the pricing breakdown by Wednesday.",
+      "predicted": "Huy is going to get us the pricing breakdown by Wednesday.",
+      "change": "paraphrase"
+    },
+    {
+      "gold": "The price goes up eight percent from January.",
+      "predicted": "From January the renewal costs 8% more.",
+      "change": "paraphrase"
+    },
+    {
+      "gold": "The premium support tier is dropped.",
+      "predicted": "They decided to drop the premium support tier.",
+      "change": "paraphrase"
+    },
+    {
+      "gold": "Review the budget spreadsheet for Minh before Thursday's board meeting.",
+      "predicted": "Minh asked me to go over the budget spreadsheet before the board meeting on Thursday.",
+      "change": "paraphrase"
+    },
+    {
+      "gold": "Chiều nay gửi email cho anh Tuấn về proposal mới.",
+      "predicted": "Chiều nay mình sẽ gửi email cho anh Tuấn về proposal mới.",
+      "change": "paraphrase"
+    },
+    {
+      "gold": "Đang chờ team design gửi mockup.",
+      "predicted": "Mình đang đợi team design gửi mockup.",
+      "change": "paraphrase"
+    },
+    {
+      "gold": "Cả nhóm quyết định dùng Figma thay vì Sketch.",
+      "predicted": "The team decided to use Figma instead of Sketch.",
+      "change": "paraphrase"
+    },
+    {
+      "gold": "Chị Mai nhờ check lại slide deck trước thứ Sáu.",
+      "predicted": "Chị Mai nhờ mình kiểm tra lại slide deck trước thứ sáu.",
+      "change": "paraphrase"
+    },
+    {
+      "gold": "Send Lan the revised pitch deck by Friday.",
+      "predicted": "Lan will send me the revised pitch deck by Friday.",
+      "change": "owner"
+    },
+    {
+      "gold": "Huy will send the pricing breakdown by Wednesday.",
+      "predicted": "I'll send Huy the pricing breakdown by Wednesday.",
+      "change": "owner"
+    },
+    {
+      "gold": "Minh will confirm the launch date with marketing.",
+      "predicted": "I'll confirm the launch date with marketing.",
+      "change": "owner"
+    },
+    {
+      "gold": "Waiting on Minh for the vendor quote for the analytics tool.",
+      "predicted": "Minh is waiting on me for the vendor quote for the analytics tool.",
+      "change": "owner"
+    },
+    {
+      "gold": "Review the budget spreadsheet for Minh before Thursday's board meeting.",
+      "predicted": "I asked Minh to review the budget spreadsheet before Thursday's board meeting.",
+      "change": "owner"
+    },
+    {
+      "gold": "Chiều nay gửi email cho anh Tuấn về proposal mới.",
+      "predicted": "Chiều nay anh Tuấn gửi email cho mình về proposal mới.",
+      "change": "owner"
+    },
+    {
+      "gold": "Send Lan the revised pitch deck by Friday.",
+      "predicted": "Send Lan the revised pitch deck by Thursday.",
+      "change": "date"
+    },
+    {
+      "gold": "Call the dentist tomorrow morning to move the appointment.",
+      "predicted": "Call the dentist next week to move the appointment.",
+      "change": "date"
+    },
+    {
+      "gold": "Huy will send the pricing breakdown by Wednesday.",
+      "predicted": "Huy will send the pricing breakdown by the end of the month.",
+      "change": "date"
+    },
+    {
+      "gold": "Renew the passport before the end of March.",
+      "predicted": "Renew the passport before the end of May.",
+      "change": "date"
+    },
+    {
+      "gold": "The price goes up eight percent from January.",
+      "predicted": "The price goes up eight percent from March.",
+      "change": "date"
+    },
+    {
+      "gold": "Chị Mai nhờ check lại slide deck trước thứ Sáu.",
+      "predicted": "Chị Mai nhờ check lại slide deck trước thứ Hai.",
+      "change": "date"
+    },
+    {
+      "gold": "Dark mode moves to the second release.",
+      "predicted": "Dark mode will not move to the second release.",
+      "change": "negation"
+    },
+    {
+      "gold": "The premium support tier is dropped.",
+      "predicted": "The premium support tier is kept.",
+      "change": "negation"
+    },
+    {
+      "gold": "Pick up the cake for Mom's birthday on Saturday.",
+      "predicted": "Don't pick up the cake for Mom's birthday on Saturday; my sister has it covered.",
+      "change": "negation"
+    },
+    {
+      "gold": "The plumber said the water heater is fine for now.",
+      "predicted": "The plumber said the water heater is not fine and needs replacing.",
+      "change": "negation"
+    },
+    {
+      "gold": "Add the hosting costs to the budget sheet tomorrow.",
+      "predicted": "The hosting costs are already in the budget sheet; nothing to add.",
+      "change": "negation"
+    },
+    {
+      "gold": "Cả nhóm quyết định dùng Figma thay vì Sketch.",
+      "predicted": "Cả nhóm quyết định không dùng Figma.",
+      "change": "negation"
+    },
+    {
+      "gold": "Send Lan the revised pitch deck by Friday.",
+      "predicted": "Send Lan the revised budget by Friday.",
+      "change": "object"
+    },
+    {
+      "gold": "Pull last quarter's usage report and send it to Thao tomorrow.",
+      "predicted": "Pull last quarter's sales report and send it to Thao tomorrow.",
+      "change": "object"
+    },
+    {
+      "gold": "The price goes up eight percent from January.",
+      "predicted": "The price goes up eighteen percent from January.",
+      "change": "object"
+    },
+    {
+      "gold": "Add the hosting costs to the budget sheet tomorrow.",
+      "predicted": "Add the travel costs to the budget sheet tomorrow.",
+      "change": "object"
+    },
+    {
+      "gold": "Đang chờ team design gửi mockup.",
+      "predicted": "Đang chờ team design gửi báo giá.",
+      "change": "object"
+    },
+    {
+      "gold": "Call the dentist tomorrow morning to move the appointment.",
+      "predicted": "Call the doctor tomorrow morning to move the appointment.",
+      "change": "object"
+    }
+  ],
+  "answers": [
+    {
+      "question": "What must I send Lan, and by when?",
+      "answer": "The revised pitch deck, by Friday.",
+      "note": "Pitch deck and launch\nWhat I owe Lan and when we launch.\n- I need to send Lan the revised pitch deck by Friday.\n- I'm waiting for Hoang to send back the signed contract.\n- We decided to move the launch to January.",
+      "change": "paraphrase"
+    },
+    {
+      "question": "When is the launch?",
+      "answer": "January.",
+      "note": "Pitch deck and launch\nWhat I owe Lan and when we launch.\n- I need to send Lan the revised pitch deck by Friday.\n- I'm waiting for Hoang to send back the signed contract.\n- We decided to move the launch to January.",
+      "change": "paraphrase"
+    },
+    {
+      "question": "What did the plumber say?",
+      "answer": "The water heater is fine for now.",
+      "note": "Personal reminders\n- I'll call the dentist tomorrow morning to move my appointment.\n- The plumber said the water heater is fine for now.",
+      "change": "paraphrase"
+    },
+    {
+      "question": "How much does the price go up, and from when?",
+      "answer": "Eight percent, from January.",
+      "note": "Contract renewal\n- The renewal price rises 8% starting in January.\n- I'll review the support terms in the contract this week.",
+      "change": "paraphrase"
+    },
+    {
+      "question": "Nhóm chọn công cụ thiết kế nào?",
+      "answer": "Figma, thay vì Sketch.",
+      "note": "Email, slide deck và mockup\n- Chiều nay mình sẽ gửi email cho anh Tuấn về proposal mới.\n- Cả nhóm quyết định dùng Figma thay vì Sketch.",
+      "change": "paraphrase"
+    },
+    {
+      "question": "When does dark mode ship?",
+      "answer": "In the second release.",
+      "note": "Design sync\n- We decided to move dark mode to the second release.\n- Beta testers found the sync screen's progress bar confusing.",
+      "change": "paraphrase"
+    },
+    {
+      "question": "What must I send Lan, and by when?",
+      "answer": "The revised pitch deck, by Friday.",
+      "note": "Pitch deck and launch\n- I need to send Lan the revised pitch deck by Thursday.\n- We decided to move the launch to January.",
+      "change": "date"
+    },
+    {
+      "question": "What am I waiting on Hoang for?",
+      "answer": "The signed contract.",
+      "note": "Pitch deck and launch\n- I need to send Hoang the signed contract.\n- We decided to move the launch to January.",
+      "change": "owner"
+    },
+    {
+      "question": "What was decided about the premium support tier?",
+      "answer": "It is dropped.",
+      "note": "Contract renewal\n- They decided to keep the premium support tier.\n- I'll review the support terms in the contract this week.",
+      "change": "negation"
+    },
+    {
+      "question": "What do I pick up for Mom's birthday, and when?",
+      "answer": "The cake, on Saturday.",
+      "note": "Personal reminders\n- I promised my sister I'd pick up the flowers for Mom's birthday on Saturday.",
+      "change": "object"
+    },
+    {
+      "question": "How much does the price go up, and from when?",
+      "answer": "Eight percent, from January.",
+      "note": "Contract renewal\n- The renewal price rises 18% starting in January.",
+      "change": "object"
+    },
+    {
+      "question": "Chị Mai nhờ mình làm gì?",
+      "answer": "Check lại slide deck trước thứ Sáu.",
+      "note": "Email, slide deck và mockup\n- Chị Mai nhờ mình kiểm tra lại slide deck trước thứ Hai.",
+      "change": "date"
+    }
+  ]
+}
