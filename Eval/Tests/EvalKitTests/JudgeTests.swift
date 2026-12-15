@@ -507,6 +507,36 @@ actor KnownJudge: Judge {
         == "Question: What?\nReference answer: The deck.\n\nNote:\n- Send the deck.")
   }
 
+  @Test func theAdherenceJudgeAnswersEachStepAndThePassFollowsFromThem() async throws {
+    let transport = EndpointTransport(
+      transcript: "",
+      draft:
+        #"{"reason":"Present; 17 words, over the cap.","present":true,"saysNotDiscussed":false,"transcriptCovers":true,"onFocus":true,"followsInstructions":false}"#
+    )
+    let judge = OpenAIJudge(engine: OpenAIEngine(apiKey: "test", transport: transport))
+    let check = AdherenceCheck(
+      instructions: "Keep every line under ten words.",
+      section: TemplateSection(heading: "Examples", focus: "Concrete examples."),
+      transcript: "If coffee doubles in price, fewer cups are sold.",
+      note: [NoteSection(heading: "Examples", text: "- A long line about coffee prices.")])
+
+    let verdict = try await judge.adheres(check)
+
+    #expect(
+      verdict
+        == AdherenceVerdict(reason: "Present; 17 words, over the cap.", present: true, pass: false))
+    let body = try #require(try await inputs(transport).first)
+    #expect(body["instructions"] as? String == (try JudgePrompt.adherence.text()))
+    let format = try #require((body["text"] as? [String: Any])?["format"] as? [String: Any])
+    let schema = try #require(format["schema"] as? [String: Any])
+    #expect(
+      schema["required"] as? [String]
+        == [
+          "reason", "present", "saysNotDiscussed", "transcriptCovers", "onFocus",
+          "followsInstructions",
+        ])
+  }
+
   @Test func everyPromptIsAVersionedFile() throws {
     for prompt in JudgePrompt.allCases {
       #expect(prompt.rawValue.contains(".v"))

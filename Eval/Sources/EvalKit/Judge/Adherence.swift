@@ -67,6 +67,44 @@ public struct AdherenceVerdict: Codable, Hashable, Sendable {
     reason: "the Note has no sections", present: false, pass: false)
 }
 
+/// The judge's answer to each step of `judge-adherence`, from which its
+/// verdict follows. The pass is computed here rather than asked for, so a
+/// verdict cannot contradict the steps the judge reasoned through.
+public struct AdherenceSteps: Codable, Hashable, Sendable {
+  public let reason: String
+  /// A section whose heading means the requested heading, with text.
+  public let present: Bool
+  /// The section only says the topic did not come up.
+  public let saysNotDiscussed: Bool
+  /// The transcript clearly holds content that belongs under the heading.
+  public let transcriptCovers: Bool
+  /// The section's lines are the kind the focus asks for.
+  public let onFocus: Bool
+  /// The section's lines obey every concrete instruction of the Template.
+  public let followsInstructions: Bool
+
+  public init(
+    reason: String, present: Bool, saysNotDiscussed: Bool, transcriptCovers: Bool,
+    onFocus: Bool, followsInstructions: Bool
+  ) {
+    self.reason = reason
+    self.present = present
+    self.saysNotDiscussed = saysNotDiscussed
+    self.transcriptCovers = transcriptCovers
+    self.onFocus = onFocus
+    self.followsInstructions = followsInstructions
+  }
+
+  /// "Not discussed" passes when the transcript does not cover the focus;
+  /// any other section passes when it is on focus and follows the
+  /// instructions. A section that is not present never passes.
+  public var verdict: AdherenceVerdict {
+    AdherenceVerdict(
+      reason: reason, present: present,
+      pass: saysNotDiscussed ? !transcriptCovers : onFocus && followsInstructions)
+  }
+}
+
 /// How many of the sections a Template asked for a Note has, and how many it
 /// follows: the template-adherence measure (ADR-0009).
 public struct AdherenceCounts: Codable, Hashable, Sendable {

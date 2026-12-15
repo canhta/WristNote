@@ -16,6 +16,7 @@ actor ScriptedEngine: Engine {
   private let referenceDrafts: [String: NoteDraft]
   private(set) var inputs: [EngineInput] = []
   private(set) var referenceTranscripts: [[Segment]] = []
+  private(set) var referenceInputs: [EngineInput] = []
 
   init(drafts: [String: NoteDraft], referenceDrafts: [String: NoteDraft] = [:]) {
     self.drafts = drafts
@@ -44,6 +45,7 @@ actor ScriptedEngine: Engine {
 
   func extractNote(from transcript: [Segment], input: EngineInput) async throws -> EngineResult {
     referenceTranscripts.append(transcript)
+    referenceInputs.append(input)
     guard let fixture = fixture(of: input),
       let draft = referenceDrafts[fixture] ?? drafts[fixture]
     else { throw EngineError.rateLimited }
@@ -161,6 +163,58 @@ enum EvalFixture {
     #expect(input.timeZone.identifier == "Asia/Ho_Chi_Minh")
     #expect(input.recordedAt == Date(timeIntervalSince1970: 1_797_213_600))
     #expect((1900...2300).contains(input.durationMilliseconds))
+  }
+
+  @Test func theEngineGetsTheMarksThatHaveSpeechAroundThemAndTheirFlagsAreScored() async throws {
+    var gold = EvalFixture.gold(commitment: "Send Lan the deck.", mustMention: ["deck"])
+    gold.marks = [
+      GoldMark(
+        milliseconds: 1000, flag: GoldFlag(text: "The deck.", mustMention: ["deck"])),
+      GoldMark(milliseconds: 90_000),
+    ]
+    let fixtures = try EvalFixture.folder(["memo-a": gold])
+    var draft = EvalFixture.draft(commitment: "Send Lan the deck.")
+    draft = NoteDraft(
+      title: draft.title, oneLiner: draft.oneLiner, mode: draft.mode, items: draft.items,
+      segments: draft.segments, flags: [DraftFlag(markIndex: 0, summary: "Send the deck to Lan.")])
+    let engine = ScriptedEngine(drafts: ["memo-a": draft])
+
+    let report = try await Evaluation(fixtures: fixtures, configuration: .current).run(engine)
+
+    // The audio has speech detected (or is kept whole) around 1 s, and nothing near 90 s.
+    let input = try #require(await engine.inputs.first)
+    #expect(input.marks == [MarkContext(index: 0, milliseconds: 1000, segmentIDs: [0])])
+    // The Note extracted from the reference transcript has no Segments of the audio to cite.
+    #expect(try #require(await engine.referenceInputs.first).marks.isEmpty)
+    let scored = try #require(report.runs[0].results.first?.scored)
+    #expect(scored.markContexts == input.marks)
+    let marks = try #require(scored.score.marks)
+    #expect(marks.counts.flaggedOnce == 1 && marks.counts.marks == 1)
+    #expect(marks.counts.quietMarks == 1 && marks.counts.quietUnflagged == 1)
+    #expect(marks.counts.onTheMoment == 1)
+    #expect(report.spread(of: .marksFlaggedOnce)?.mean == 1)
+    #expect(report.spread(of: .quietMarksUnflagged)?.mean == 1)
+    #expect(report.spread(of: .flagsInWindow)?.mean == 1)
+    #expect(report.spread(of: .flagsOnTheMoment)?.mean == 1)
+  }
+
+  @Test func aFixtureWithoutMarksHasNoMarkScoreOrMarkMetrics() async throws {
+    let fixtures = try EvalFixture.folder([
+      "memo-a": EvalFixture.gold(commitment: "Send Lan the deck.", mustMention: ["deck"])
+    ])
+    let engine = ScriptedEngine(drafts: [
+      "memo-a": EvalFixture.draft(commitment: "Send Lan the deck.")
+    ])
+
+    let report = try await Evaluation(fixtures: fixtures, configuration: .current).run(engine)
+
+    #expect(try #require(report.runs[0].results.first?.scored).score.marks == nil)
+    #expect(try #require(await engine.inputs.first).marks.isEmpty)
+    for metric in [
+      Metric.marksFlaggedOnce, .quietMarksUnflagged, .flagsInWindow, .flagsOnTheMoment,
+    ] {
+      #expect(report.spread(of: metric) == nil)
+    }
   }
 
   @Test func aFilterAndASampleChooseWhichFixturesRun() async throws {

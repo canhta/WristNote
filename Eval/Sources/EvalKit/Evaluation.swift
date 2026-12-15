@@ -112,30 +112,37 @@ public struct Evaluation: Sendable {
     // The fixture goes to the Engine in Segments, as the pipeline sends it.
     let segmented = try Segmenter().segment(audio, into: segmentFolder)
     let duration = try Self.durationMilliseconds(of: audio)
-    let input = EngineInput(
-      noteID: Self.noteID(forRecording: audio.deletingLastPathComponent().lastPathComponent),
-      segments: segmented.segments,
-      durationMilliseconds: duration,
-      mode: gold.mode,
-      recordedAt: gold.recordedAt,
-      timeZone: gold.recordingTimeZone,
-      vocabulary: keywords ? gold.vocabulary : [],
-      eventTitle: gold.eventTitle ?? "",
-      template: try template(for: gold)
-    )
+    let marks = FlaggedMarks.contexts(
+      marks: (gold.marks ?? []).map(\.milliseconds), segments: segmented.segments,
+      mappedThrough: segmented.offsetMap)
+    let noteTemplate = try template(for: gold)
+    func input(marks: [MarkContext]) -> EngineInput {
+      EngineInput(
+        noteID: Self.noteID(forRecording: audio.deletingLastPathComponent().lastPathComponent),
+        segments: segmented.segments,
+        durationMilliseconds: duration,
+        mode: gold.mode,
+        recordedAt: gold.recordedAt,
+        timeZone: gold.recordingTimeZone,
+        vocabulary: keywords ? gold.vocabulary : [],
+        marks: marks,
+        eventTitle: gold.eventTitle ?? "",
+        template: noteTemplate
+      )
+    }
     let name = fixture.name
     let started = ContinuousClock.now
     do {
-      let result = try await engine.makeNote(from: input)
+      let result = try await engine.makeNote(from: input(marks: marks))
       let elapsed = ContinuousClock.now - started
       let reference = try await engine.extractNote(
         from: Self.referenceSegments(gold.transcript, durationMilliseconds: duration),
-        input: input)
+        input: input(marks: []))
       let judgement = try await Judgement.live(
         gold: gold, made: result.draft, reference: reference.draft, judge: judge)
       return Self.result(
         name: name, gold: gold, durationMilliseconds: duration, made: result, reference: reference,
-        judgement: judgement, elapsed: elapsed, configuration: configuration)
+        judgement: judgement, marks: marks, elapsed: elapsed, configuration: configuration)
     } catch {
       return FixtureResult(
         name: name, mode: gold.mode, language: gold.language, condition: gold.condition,
@@ -161,7 +168,7 @@ public struct Evaluation: Sendable {
   /// score through this, so there is one scorer.
   static func result(
     name: String, gold: GoldNote, durationMilliseconds duration: Int, made result: EngineResult,
-    reference: EngineResult, judgement: Judgement, elapsed: Duration,
+    reference: EngineResult, judgement: Judgement, marks: [MarkContext] = [], elapsed: Duration,
     configuration: ModelConfiguration
   ) -> FixtureResult {
     let transcript = result.draft.segments.map(\.text).joined(separator: "\n")
@@ -174,6 +181,8 @@ public struct Evaluation: Sendable {
         draft: reference.draft, gold: gold, equivalence: judgement.onReference),
       faithfulness: judgement.faithfulness,
       adherence: judgement.adherence,
+      marks: gold.marks?.isEmpty == false
+        ? MarkScore(draft: result.draft, gold: gold, contexts: marks) : nil,
       recordingSeconds: Double(duration) / 1000)
     return FixtureResult(
       name: name,
@@ -183,7 +192,7 @@ public struct Evaluation: Sendable {
       outcome: .scored(
         FixtureResult.Scored(
           score: score, gold: gold, draft: result.draft, referenceDraft: reference.draft,
-          usage: result.usage, cost: configuration.cost(of: result.usage),
+          markContexts: marks, usage: result.usage, cost: configuration.cost(of: result.usage),
           referenceCost: configuration.cost(of: reference.usage),
           referenceUsage: reference.usage)),
       elapsed: elapsed
@@ -241,19 +250,23 @@ public struct FixtureScore: Codable, Hashable, Sendable {
   /// How many of the Template's requested sections the Note has and follows,
   /// by the judge; `nil` for a fixture with no Template variant, or no judge.
   public let adherence: AdherenceCounts?
+  /// How the Note's flags compare with the fixture's Marks; `nil` for a
+  /// fixture with no Marks.
+  public let marks: MarkScore?
   /// The length of the Recording.
   public let recordingSeconds: Double
 
   public init(
     transcription: TranscriptionScore, endToEnd: ExtractionScore, onReference: ExtractionScore,
     faithfulness: FaithfulnessCounts? = nil, adherence: AdherenceCounts? = nil,
-    recordingSeconds: Double
+    marks: MarkScore? = nil, recordingSeconds: Double
   ) {
     self.transcription = transcription
     self.endToEnd = endToEnd
     self.onReference = onReference
     self.faithfulness = faithfulness
     self.adherence = adherence
+    self.marks = marks
     self.recordingSeconds = recordingSeconds
   }
 }
@@ -266,6 +279,8 @@ public struct FixtureResult: Hashable, Sendable {
     public let draft: NoteDraft
     /// The Note extracted from the reference transcript.
     public let referenceDraft: NoteDraft
+    /// The Marks the Engine was given: those with speech around them.
+    public let markContexts: [MarkContext]
     /// What making the Note from the audio used and cost: the Wearer's cost.
     public let usage: Usage
     public let cost: Decimal?
@@ -369,6 +384,8 @@ public struct RunTotals: Codable, Hashable, Sendable {
   /// Template sections asked for, present and followed, over the Template
   /// variants the judge checked.
   public let adherence: AdherenceCounts
+  /// Marks and flags, over the fixtures that have Marks.
+  public let marks: MarkCounts
   public let recordingSeconds: Double
 
   public init(_ scores: [FixtureScore]) {
@@ -377,6 +394,7 @@ public struct RunTotals: Codable, Hashable, Sendable {
     onReference = ExtractionTotals(scores.map(\.onReference))
     faithfulness = scores.compactMap(\.faithfulness).reduce(.zero, +)
     adherence = scores.compactMap(\.adherence).reduce(.zero, +)
+    marks = scores.compactMap(\.marks?.counts).reduce(.zero, +)
     recordingSeconds = scores.map(\.recordingSeconds).reduce(0, +)
   }
 
@@ -463,6 +481,15 @@ public enum Metric: String, CaseIterable, Codable, Sendable {
   /// The share of the sections a Template asked for that the Note has and
   /// that follow the focus and the Template's instructions, by the judge.
   case templateAdherence
+  /// The share of Marks with speech around them that got exactly one flag.
+  case marksFlaggedOnce
+  /// The share of Marks with nothing said around them that got no flag.
+  case quietMarksUnflagged
+  /// The share of flags that say nothing the Mark's window does not.
+  case flagsInWindow
+  /// The share of Marks with speech around them whose flag has the terms the
+  /// gold flag requires.
+  case flagsOnTheMoment
 
   public var label: String {
     switch self {
@@ -481,6 +508,10 @@ public enum Metric: String, CaseIterable, Codable, Sendable {
     case .questionsAnswered: "Questions answered"
     case .sectionsPresent: "Sections present"
     case .templateAdherence: "Template adherence"
+    case .marksFlaggedOnce: "Marks flagged once"
+    case .quietMarksUnflagged: "Quiet Marks unflagged"
+    case .flagsInWindow: "Flags within window"
+    case .flagsOnTheMoment: "Flags on the moment"
     }
   }
 
@@ -516,6 +547,10 @@ public enum Metric: String, CaseIterable, Codable, Sendable {
     case .questionsAnswered: totals.faithfulness.rate
     case .sectionsPresent: totals.adherence.presentRate
     case .templateAdherence: totals.adherence.adheredRate
+    case .marksFlaggedOnce: totals.marks.flaggedOnceRate
+    case .quietMarksUnflagged: totals.marks.quietUnflaggedRate
+    case .flagsInWindow: totals.marks.inWindowRate
+    case .flagsOnTheMoment: totals.marks.onTheMomentRate
     }
   }
 }

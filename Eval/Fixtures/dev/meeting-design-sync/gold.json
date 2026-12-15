@@ -35,6 +35,10 @@
     {"speaker": "Minh", "language": "en", "text": "We can look at the icons after the release."},
     {"speaker": "Me", "language": "en", "text": "Okay. Thanks everyone. See you at the review."}
   ],
+  "marks": [
+    {"milliseconds": 17000, "flag": {"text": "The second onboarding screen is too busy, and the notes on it are due by Friday.", "mustMention": ["busy|second screen"]}},
+    {"milliseconds": 101000, "flag": {"text": "Someone has to book the big meeting room for the review.", "mustMention": ["room"]}}
+  ],
   "items": [
     {"kind": "commitment", "text": "Send Lan my notes on the onboarding screens by Friday.", "mustMention": ["onboarding"], "owner": "me", "due": "2026-12-18"},
     {"kind": "commitment", "text": "Add the hosting costs to the budget sheet tomorrow.", "mustMention": ["hosting"], "owner": "me", "due": "2026-12-17"},

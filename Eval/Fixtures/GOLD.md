@@ -27,7 +27,11 @@ A gold Note without `"schema": 2` fails to load. `eval draft-gold` writes every 
     {"kind": "commitment", "text": "Send the pricing breakdown.", "mustMention": ["breakdown"], "reason": "someoneElses"}
   ],
   "entities": [{"kind": "name", "text": "Thao|Thảo"}, {"kind": "amount", "text": "eight percent|8%"}],
-  "questions": [{"question": "When will Huy send the pricing breakdown?", "answer": "By Wednesday."}]
+  "questions": [{"question": "When will Huy send the pricing breakdown?", "answer": "By Wednesday."}],
+  "marks": [
+    {"milliseconds": 15000, "flag": {"text": "Huy will send the pricing breakdown by Wednesday.", "mustMention": ["breakdown"]}},
+    {"milliseconds": 240000}
+  ]
 }
 ```
 
@@ -95,6 +99,13 @@ These say which cell of the fixture taxonomy the fixture fills. `--filter` reads
   - `kind` is `name`, `number`, `date` or `amount`.
   - `text` is the entity as spoken, with alternatives as `a|b` (`eight percent|8%`).
 - `questions`: 2–5 questions a reader would ask of the Note, each with its short answer, in the Note's language. The judge checks the Note's answer to each against the gold answer (QAG faithfulness).
+- `marks`: optional, the Marks the Wearer placed in the Recording (#45), oldest first, with no two at the same time (a gold Note that lists them otherwise fails to load). A Mark is named by its position, as the Engine names it. The Engine is given the Marks that have speech around them: `FlaggedMarks.contexts`, the Segments within 20 s either side of the Mark. Each entry has:
+  - `milliseconds`: where the Mark is, from the start of the Recording.
+  - `flag`: the flag a correct Note has for it. Absent when nothing was said around the Mark, so a correct Note has none.
+    - `text`: one sentence on what was said at the Mark, the few seconds around the moment the Wearer flagged.
+    - `mustMention`: 1–3 terms a flag for that moment contains (`a|b`, as in `items`). Write the words said at the Mark, not what the window says elsewhere: a Segment is a whole stretch of speech between silences of 2 s or more, up to 60 s, and a flag about another part of it is a flag about the wrong moment.
+  - What the scorer counts is in ADR-0009: one flag per Mark, no flag when nothing was said, no content outside the window. A Mark with nothing said near it needs a Recording with no speech for 20 s either side of it, or no speech at all: the Segmenter keeps noisy audio whole (`silence-room-tone`, `music-only-piano`), where the Engine is given the Mark and a Segment with no text.
+  - To make the leak check mean something, place a Mark in a Recording with several Segments (`meeting-design-sync`: four) and with names or numbers said only outside its window.
 
 ## Dates
 

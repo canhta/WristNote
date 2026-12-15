@@ -29,6 +29,29 @@ public enum Grounding {
     }.map(\.word)
   }
 
+  /// The two-word phrases of `summary` that the Segments outside a Mark's
+  /// window say and the window does not, as written folded: content taken from
+  /// elsewhere in the Recording, which the name, number and date check does not
+  /// see. A phrase counts only when neither of its words is in the window at
+  /// all, so a phrase with a word the window uses, as any ordinary two-word
+  /// phrase has, is never a leak.
+  public static func phrasesFromOutside(
+    in summary: String, window: String, outside: String
+  ) -> [String] {
+    func pairs(_ text: String) -> [[String]] {
+      let tokens = TranscriptTokens.tokens(text, folded: true)
+      return zip(tokens, tokens.dropFirst()).map { [$0, $1] }
+    }
+    let windowWords = Set(TranscriptTokens.tokens(window, folded: true))
+    let windowPairs = Set(pairs(window))
+    let outsidePairs = Set(pairs(outside))
+    var seen = Set<[String]>()
+    return pairs(summary).filter { pair in
+      outsidePairs.contains(pair) && !windowPairs.contains(pair)
+        && pair.allSatisfy { !windowWords.contains($0) } && seen.insert(pair).inserted
+    }.map { $0.joined(separator: " ") }
+  }
+
   struct Claim: Hashable {
     let word: String
     let isNumber: Bool
