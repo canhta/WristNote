@@ -185,7 +185,7 @@ struct RecorderTests {
     #expect(await recorder.phase == .idle)
     let leftovers = try FileManager.default.subpathsOfDirectory(
       atPath: store.directory.path(percentEncoded: false)
-    ).filter { $0.hasSuffix(".m4a") }
+    ).filter { $0.hasSuffix(".m4a") || $0.hasSuffix(".caf") }
     #expect(leftovers.isEmpty)
   }
 

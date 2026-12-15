@@ -16,9 +16,11 @@ import os
 /// the time between does not count towards Mark times or Chunk offsets. An
 /// interruption not resumed within `interruptionTimeout` ends the Recording as
 /// partial; a critically low battery ends it at once. Every closed Chunk and
-/// the Recording's journal are saved in the `ChunkStore`, so after the app is
-/// killed `recoverStoredRecordings()` finishes the Recording as partial and
-/// resends every Chunk the iPhone has not acknowledged.
+/// the Recording's journal are saved in the `ChunkStore`, and the open Chunk
+/// is written as PCM that stays readable, so after the app is killed
+/// `recoverStoredRecordings()` turns the open Chunk's audio into the
+/// Recording's partial final Chunk and resends every Chunk the iPhone has not
+/// acknowledged.
 public actor Recorder {
   public enum Phase: Equatable, Sendable {
     case idle
@@ -38,8 +40,9 @@ public actor Recorder {
   private struct OpenChunk {
     let sequence: Int
     let startFrame: Int
-    let fileURL: URL
-    let writer: ChunkFileWriter
+    /// The PCM file the audio is written to until the Chunk closes.
+    let openFileURL: URL
+    let writer: OpenChunkFile
     var frameCount = 0
     var marks: [Int] = []
   }
@@ -146,7 +149,7 @@ public actor Recorder {
     } catch {
       if let chunk = session?.chunk {
         chunk.writer.close()
-        discardUnusedFile(chunk.fileURL)
+        discardUnusedFile(chunk.openFileURL)
       }
       session = nil
       phase = .idle
@@ -244,7 +247,7 @@ public actor Recorder {
       } catch {
         if var failed = session, let chunk = failed.chunk {
           chunk.writer.close()
-          discardUnusedFile(chunk.fileURL)
+          discardUnusedFile(chunk.openFileURL)
           failed.chunk = nil
           failed.nextSequence -= 1
           session = failed
@@ -320,16 +323,31 @@ public actor Recorder {
     chunk.marks.append(time)
     current.chunk = chunk
     session = current
+    do {
+      try store.save(
+        RecordingJournal(
+          noteID: current.noteID, mode: current.mode, noticeGiven: current.noticeGiven,
+          startedAt: current.startedAt, nextSequence: chunk.sequence,
+          endMilliseconds: milliseconds(frames: chunk.startFrame),
+          openChunkMarks: chunk.marks))
+    } catch {
+      logger.error("Recording \(current.noteID, privacy: .public) did not save a Mark: \(error)")
+    }
     return time
   }
 
   /// After a relaunch: ends every Recording the app's death left open, as
-  /// partial, then sends every Chunk the iPhone has not acknowledged. The
+  /// partial, with the audio of the Chunk it was recording as its final
+  /// Chunk, then sends every Chunk the iPhone has not acknowledged. The
   /// iPhone stores a Chunk it already has once, so resending is safe. Call it
   /// before the transport's session is activated.
   public func recoverStoredRecordings() throws {
     guard phase == .idle else { return }
     for journal in try store.journals() where !journal.isFinished {
+      if recoverOpenChunk(of: journal) {
+        logger.info("Recording \(journal.noteID, privacy: .public) ended partial after a relaunch")
+        continue
+      }
       emptyFinalChunk(
         noteID: journal.noteID, mode: journal.mode, noticeGiven: journal.noticeGiven,
         startedAt: journal.startedAt,
@@ -340,6 +358,40 @@ public actor Recorder {
     for chunk in try store.unacknowledgedChunks(logger: logger) {
       transport.send(chunk)
     }
+  }
+
+  /// Encodes the audio the killed app left in its open Chunk into the
+  /// Recording's partial final Chunk. Returns false when there was no audio
+  /// to keep, so the Recording ends with an empty final Chunk instead.
+  private func recoverOpenChunk(of journal: RecordingJournal) -> Bool {
+    let key = ChunkKey(noteID: journal.noteID, sequence: journal.nextSequence)
+    let open = store.openFileURL(for: key)
+    guard FileManager.default.fileExists(atPath: open.path(percentEncoded: false)) else {
+      return false
+    }
+    let audio = store.fileURL(for: key)
+    let frames: Int
+    do {
+      frames = try ChunkEncoding.encode(open, to: audio, format: format)
+    } catch {
+      logger.fault(
+        "Chunk \(key.noteID, privacy: .public)/\(key.sequence) could not be recovered: \(error)")
+      return false
+    }
+    guard frames > 0 else {
+      discardUnusedFile(open)
+      return false
+    }
+    let duration = milliseconds(frames: frames)
+    recordClosed(
+      ChunkMetadata(
+        noteID: journal.noteID, sequence: key.sequence,
+        startMilliseconds: journal.endMilliseconds, durationMilliseconds: duration,
+        isFinal: true, mode: journal.mode, marks: journal.openChunkMarks, isPartial: true,
+        noticeGiven: journal.noticeGiven, startedAt: journal.startedAt),
+      audio: audio, endMilliseconds: journal.endMilliseconds + duration)
+    discardUnusedFile(open)
+    return true
   }
 
   private func interruptionTimedOut(noteID: UUID) async {
@@ -421,15 +473,18 @@ public actor Recorder {
 
   private func openChunk(in session: inout Session) throws -> OpenChunk {
     let sequence = session.nextSequence
-    let url = try store.prepareFile(for: ChunkKey(noteID: session.noteID, sequence: sequence))
+    let url = try store.prepareOpenFile(
+      for: ChunkKey(noteID: session.noteID, sequence: sequence))
     let chunk = OpenChunk(
-      sequence: sequence, startFrame: session.closedFrames, fileURL: url,
-      writer: try ChunkFileWriter(url: url, format: format))
+      sequence: sequence, startFrame: session.closedFrames, openFileURL: url,
+      writer: try OpenChunkFile(url: url, format: format))
     session.nextSequence += 1
     return chunk
   }
 
-  /// Closes the open Chunk, saves it and the journal, and hands it to the transport.
+  /// Closes the open Chunk, encodes it, saves it and the journal, and hands
+  /// it to the transport. The PCM file goes only once the encoded Chunk is
+  /// in the journal; if encoding fails it stays, and nothing is sent.
   private func closeOpenChunk(in session: inout Session, isFinal: Bool, isPartial: Bool) {
     guard let chunk = session.chunk else { return }
     chunk.writer.close()
@@ -437,6 +492,16 @@ public actor Recorder {
     session.closedFrames = chunk.startFrame + chunk.frameCount
     let start = milliseconds(frames: chunk.startFrame)
     let end = milliseconds(frames: session.closedFrames)
+    let audio = store.fileURL(for: ChunkKey(noteID: session.noteID, sequence: chunk.sequence))
+    do {
+      _ = try ChunkEncoding.encode(chunk.openFileURL, to: audio, format: format)
+    } catch {
+      let noteID = session.noteID
+      logger.fault(
+        "Chunk \(noteID, privacy: .public)/\(chunk.sequence) could not be encoded: \(error)")
+      return
+    }
+    defer { discardUnusedFile(chunk.openFileURL) }
     transport.send(
       recordClosed(
         ChunkMetadata(
@@ -444,7 +509,7 @@ public actor Recorder {
           durationMilliseconds: end - start, isFinal: isFinal, mode: session.mode,
           marks: chunk.marks, isPartial: isPartial, noticeGiven: session.noticeGiven,
           startedAt: session.startedAt),
-        audio: chunk.fileURL, endMilliseconds: end))
+        audio: audio, endMilliseconds: end))
   }
 
   /// Ends a Recording that has no open Chunk with a Chunk of no audio, which
@@ -470,7 +535,7 @@ public actor Recorder {
   ) -> Chunk? {
     do {
       let url = try store.prepareFile(for: ChunkKey(noteID: noteID, sequence: sequence))
-      try ChunkFileWriter(url: url, format: format).close()
+      try ChunkEncoding.writeEmpty(to: url, format: format)
       return recordClosed(
         ChunkMetadata(
           noteID: noteID, sequence: sequence, startMilliseconds: startMilliseconds,
@@ -503,7 +568,8 @@ public actor Recorder {
     return Chunk(metadata: metadata, file: audio)
   }
 
-  /// Removes the empty first Chunk of a Recording that never started.
+  /// Removes an open Chunk's PCM file once it has been encoded, or the empty
+  /// first one of a Recording that never started.
   private func discardUnusedFile(_ url: URL) {
     do {
       try FileManager.default.removeItem(at: url)
