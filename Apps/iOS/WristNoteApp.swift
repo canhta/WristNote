@@ -14,6 +14,7 @@ struct WristNoteApp: App {
   private let reception: ChunkReception?
   private let uploads: BackgroundUploadTransport?
   private let notificationActions: NoteNotificationActions
+  @State private var onboarding = OnboardingModel()
   @State private var engineSetup: EngineSetupModel
   @State private var remindersSetup: RemindersSetupModel
   @State private var calendarSetup: CalendarSetupModel
@@ -93,6 +94,7 @@ struct WristNoteApp: App {
       case .success(let modelContainer):
         NoteListView()
           .modelContainer(modelContainer)
+          .environment(onboarding)
           .environment(engineSetup)
           .environment(remindersSetup)
           .environment(calendarSetup)

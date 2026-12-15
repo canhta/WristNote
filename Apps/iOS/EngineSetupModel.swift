@@ -1,7 +1,6 @@
 import EngineKit
 import NoteKit
 import Observation
-import UserNotifications
 import os
 
 /// Whether the OpenAI Engine is set up, and the Wearer's actions on it. The
@@ -41,7 +40,6 @@ final class EngineSetupModel {
     }
     problem = nil
     isReady = true
-    await requestNotifications()
     await engineBecameReady()
   }
 
@@ -52,17 +50,6 @@ final class EngineSetupModel {
     } catch {
       logger.error("Removing the key failed: \(error)")
       problem = "The key couldn't be removed from the Keychain."
-    }
-  }
-
-  /// A ready Note is announced by a notification that mirrors to the Watch.
-  private func requestNotifications() async {
-    do {
-      _ = try await UNUserNotificationCenter.current().requestAuthorization(options: [
-        .alert, .sound,
-      ])
-    } catch {
-      logger.error("Notification authorization failed: \(error)")
     }
   }
 }
