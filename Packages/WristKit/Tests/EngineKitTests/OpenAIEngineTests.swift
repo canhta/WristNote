@@ -485,6 +485,15 @@ import WristKitTestSupport
   @Test(arguments: [
     (OpenAIReply.error(status: 401, code: "invalid_api_key"), EngineError.invalidKey),
     (OpenAIReply.error(status: 429, code: "insufficient_quota"), EngineError.quotaExceeded),
+    // The body the API sends when the balance is empty: the code is not insufficient_quota, the type is.
+    (
+      StubTransport.Reply.response(
+        status: 429,
+        body: """
+          {"error": {"code": "credit_balance_exhausted", "message": "You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.", "param": null, "type": "insufficient_quota"}}
+          """),
+      EngineError.quotaExceeded
+    ),
     (
       OpenAIReply.error(status: 400, code: "invalid_value", param: "languages"),
       EngineError.rejected(status: 400, code: "invalid_value", param: "languages")

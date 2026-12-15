@@ -396,6 +396,7 @@ public struct OpenAIEngine: Engine {
     struct Detail: Decodable {
       let code: String?
       let param: String?
+      let type: String?
     }
     let error: Detail
   }
@@ -405,7 +406,7 @@ public struct OpenAIEngine: Engine {
     switch status {
     case 401:
       return .invalidKey
-    case 429 where detail?.code == "insufficient_quota":
+    case 429 where detail?.code == "insufficient_quota" || detail?.type == "insufficient_quota":
       return .quotaExceeded
     case 429:
       return .rateLimited

@@ -176,7 +176,7 @@
         "language" : "en",
         "name" : "memo-0",
         "recordingSeconds" : 2.101,
-        "seconds" : 1.2972000000000002e-05,
+        "seconds" : 1.1972333333333334e-05,
         "unsupportedItemRate" : 0,
         "weightedErrors" : 0,
         "wordErrorRate" : 0
@@ -190,7 +190,7 @@
         "language" : "en",
         "name" : "memo-1",
         "recordingSeconds" : 2.101,
-        "seconds" : 1.2430666666666664e-05,
+        "seconds" : 1.3347333333333333e-05,
         "unsupportedItemRate" : 0,
         "weightedErrors" : 0,
         "wordErrorRate" : 0
@@ -204,7 +204,7 @@
         "language" : "en",
         "name" : "memo-2",
         "recordingSeconds" : 2.101,
-        "seconds" : 1.2958666666666667e-05,
+        "seconds" : 1.2305666666666666e-05,
         "unsupportedItemRate" : 0,
         "weightedErrors" : 0,
         "wordErrorRate" : 0
@@ -218,7 +218,7 @@
         "language" : "en",
         "name" : "memo-3",
         "recordingSeconds" : 2.101,
-        "seconds" : 1.4152333333333335e-05,
+        "seconds" : 1.2152666666666668e-05,
         "unsupportedItemRate" : 0,
         "weightedErrors" : 0,
         "wordErrorRate" : 0
@@ -232,7 +232,7 @@
         "language" : "en",
         "name" : "memo-4",
         "recordingSeconds" : 2.101,
-        "seconds" : 1.4083666666666667e-05,
+        "seconds" : 1.1652666666666666e-05,
         "unsupportedItemRate" : 0,
         "weightedErrors" : 0,
         "wordErrorRate" : 0
@@ -246,7 +246,7 @@
         "language" : "en",
         "name" : "memo-5",
         "recordingSeconds" : 2.101,
-        "seconds" : 1.2139e-05,
+        "seconds" : 1.2097333333333332e-05,
         "unsupportedItemRate" : 0,
         "weightedErrors" : 0,
         "wordErrorRate" : 0
@@ -260,7 +260,7 @@
         "language" : "en",
         "name" : "memo-6",
         "recordingSeconds" : 2.101,
-        "seconds" : 1.3958333333333333e-05,
+        "seconds" : 1.3291666666666667e-05,
         "unsupportedItemRate" : 0,
         "weightedErrors" : 0,
         "wordErrorRate" : 0
@@ -274,7 +274,7 @@
         "language" : "en",
         "name" : "memo-7",
         "recordingSeconds" : 2.101,
-        "seconds" : 1.3000333333333333e-05,
+        "seconds" : 1.2167e-05,
         "unsupportedItemRate" : 0,
         "weightedErrors" : 0,
         "wordErrorRate" : 0
@@ -673,16 +673,16 @@
     ]
   },
   "meanCostPerFixture" : 0.7545,
-  "meanSecondsPerFixture" : 1.3211875000000001e-05,
+  "meanSecondsPerFixture" : 1.2373333333333334e-05,
   "operations" : {
     "failedRuns" : 0,
     "failureRate" : 0,
     "fixtureRuns" : 24,
     "judgeCost" : 2,
-    "latencyP50Seconds" : 1.3187000000000001e-05,
-    "latencyP95Seconds" : 1.602955e-05,
+    "latencyP50Seconds" : 1.19795e-05,
+    "latencyP95Seconds" : 1.45644e-05,
     "schemaFailureRate" : 0,
-    "totalSeconds" : 0.00031708500000000004
+    "totalSeconds" : 0.00029696
   },
   "scored" : 24,
   "set" : "dev",
