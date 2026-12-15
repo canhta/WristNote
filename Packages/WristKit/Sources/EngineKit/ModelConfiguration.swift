@@ -78,6 +78,18 @@ public struct ModelConfiguration: Hashable, Sendable {
     ),
   ]
 
+  /// The text model `eval draft-gold` drafts gold Notes with, for a human to
+  /// correct (#9). It is deliberately none of the `extractionCandidates`, so
+  /// gold Notes do not lean towards the model a golden run is judging. OpenAI's
+  /// flagship model ("Our flagship model for your hardest projects"), Standard
+  /// short-context prices. Source: docs/research/openai-audio-models.md.
+  public static let goldDrafting = TextModel(
+    id: "gpt-6.3-astra",
+    dollarsPerMillionInputTokens: Decimal(8),
+    dollarsPerMillionCachedInputTokens: Decimal(sign: .plus, exponent: -2, significand: 40),
+    dollarsPerMillionOutputTokens: Decimal(40)
+  )
+
   /// `modelID` is not in `extractionCandidates`.
   public struct UnknownExtractionModel: Error, CustomStringConvertible {
     public let modelID: String

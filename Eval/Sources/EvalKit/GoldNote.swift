@@ -13,17 +13,21 @@ public struct GoldNote: Codable, Hashable, Sendable {
   public var vocabulary: [String]
   /// The calendar event the Recording overlapped, when the fixture has one.
   public var eventTitle: String?
+  /// A human has checked every Item against the Recording. `eval draft-gold`
+  /// writes `false`; a golden run refuses a gold Note until it is `true`.
+  public var reviewed: Bool
   public var items: [GoldItem]
 
   public init(
     recordedAt: Date, timeZone: String, mode: Mode, vocabulary: [String],
-    eventTitle: String? = nil, items: [GoldItem]
+    eventTitle: String? = nil, reviewed: Bool, items: [GoldItem]
   ) {
     self.recordedAt = recordedAt
     self.timeZone = timeZone
     self.mode = mode
     self.vocabulary = vocabulary
     self.eventTitle = eventTitle
+    self.reviewed = reviewed
     self.items = items
   }
 }

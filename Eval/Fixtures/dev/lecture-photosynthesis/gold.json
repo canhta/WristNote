@@ -2,6 +2,7 @@
   "recordedAt": "2026-12-15T02:00:00Z",
   "timeZone": "Asia/Ho_Chi_Minh",
   "mode": "auto",
+  "reviewed": true,
   "vocabulary": [],
   "items": [
     { "kind": "term", "text": "Chlorophyll: the green pigment that absorbs light, mostly red and blue.", "mustMention": ["chlorophyll"] },

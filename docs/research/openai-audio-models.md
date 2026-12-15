@@ -30,6 +30,7 @@ Legend: **CONFIRMED**, **PARTLY CONFIRMED** (correct, but with a caveat that mat
 - [S19] GPT-5.6 Luna model page: https://developers.openai.com/api/docs/models/gpt-5.6-luna
 - [S20] Using GPT-5.6 (reasoning effort guidance): https://developers.openai.com/api/docs/guides/latest-model/gpt-5.6
 - [S21] GPT-5.6 announcement (price update of 2026-07-30): https://openai.com/index/gpt-5-6/
+- [S22] Models overview: https://developers.openai.com/api/docs/models
 
 ## Claim 1: legacy transcription models and translations shut down on 2027-02-26. CONFIRMED
 
@@ -95,6 +96,7 @@ Caveat: snapshot `gpt-4o-mini-transcribe-2025-03-20` shuts down earlier, on
 | `gpt-6.2-sol` | $2.00 | $0.10 | $10.00 | [S2][S8] |
 | `gpt-6.1-terra` | $1.00 | $0.05 | $5.00 | [S2][S10] |
 | `gpt-5.6-terra` | $2.00 | $0.20 | $12.00 | [S2] |
+| `gpt-6.3-astra` (text input) | $8.00 | $0.40 | $40.00 | [S2][S7] |
 
 - "Terra" exists as a model family (`gpt-6.1-terra`, `gpt-5.6-terra`,
   `gpt-6.1-terra-healthcare`) [S2]. No model has the bare ID `terra`. The spec should
@@ -105,6 +107,14 @@ Caveat: snapshot `gpt-4o-mini-transcribe-2025-03-20` shuts down earlier, on
   EU only: on 2026-11-18, OpenAI deprecated GPT-5.4 mini with EU data residency plus
   `service_tier: fast/priority`, with shutdown on 2027-01-11 [S1].
 - None of these text models accepts audio input [S8][S9][S10].
+- `gpt-6.3-astra` is OpenAI's top model, and it also takes text: "Input modalities: text,
+  image, audio" [S7]. Its page calls it "Our flagship model for your hardest projects",
+  and the models overview says "If you're not sure where to start, use GPT-6.3 Astra, our
+  flagship model for complex reasoning and coding" [S22]. Sol is "Our go-to model for
+  everyday work" [S8]. Astra lists `v1/responses` and structured outputs, accepts
+  `reasoning.effort` `low` to `max` (not `none`), and has a 1,050,000-token context
+  (922,000 max input) [S7]. Checked 2026-12-15. `ModelConfiguration.goldDrafting` uses
+  it to draft gold Notes for #9 because it is none of the extraction candidates.
 
 ## Claim 5: Responses API structured output (JSON schema). CONFIRMED
 

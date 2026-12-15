@@ -50,6 +50,18 @@ public struct Evaluation: Sendable {
     try fixtureFolders().map(\.lastPathComponent)
   }
 
+  /// How many fixtures' gold Notes a human has not reviewed yet.
+  public func unreviewedFixtureCount() throws -> Int {
+    try fixtureFolders().filter { try !Self.gold(in: $0).reviewed }.count
+  }
+
+  static func gold(in folder: URL) throws -> GoldNote {
+    let decoder = JSONDecoder()
+    decoder.dateDecodingStrategy = .iso8601
+    return try decoder.decode(
+      GoldNote.self, from: Data(contentsOf: folder.appending(path: "gold.json")))
+  }
+
   private func fixtureFolders() throws -> [URL] {
     let contents =
       (try? FileManager.default.contentsOfDirectory(
@@ -67,10 +79,7 @@ public struct Evaluation: Sendable {
     on folder: URL,
     segmentFolder: URL
   ) async throws -> FixtureResult {
-    let decoder = JSONDecoder()
-    decoder.dateDecodingStrategy = .iso8601
-    let gold = try decoder.decode(
-      GoldNote.self, from: Data(contentsOf: folder.appending(path: "gold.json")))
+    let gold = try Self.gold(in: folder)
     let audio = folder.appending(path: "audio.m4a")
     // The fixture goes to the Engine in Segments, as the pipeline sends it.
     let segmented = try Segmenter().segment(audio, into: segmentFolder)

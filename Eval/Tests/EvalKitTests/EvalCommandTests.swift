@@ -157,6 +157,54 @@ import Testing
     }
   }
 
+  @Test func aGoldenRunRefusesAGoldNoteNotYetReviewedAndNamesNoFixture() async throws {
+    let root = try EvalFixture.root(
+      dev: [:],
+      golden: [
+        "memo-zulu": EvalFixture.gold(commitment: "Call the dentist.", mustMention: ["dentist"]),
+        "meeting-yankee": EvalFixture.gold(
+          commitment: "Book the room.", mustMention: ["room"], mode: .meeting, reviewed: false),
+      ])
+    let options = try EvalOptions(["--set", "golden", "--fixtures", root.path()])
+    var transcript = Transcript()
+    var madeEngine = false
+
+    transcript.exit = await EvalCommand(
+      options: options, engine: "Scripted", configuration: .current
+    ).run(
+      makeEngine: {
+        madeEngine = true
+        return ScriptedEngine(drafts: [:])
+      },
+      print: { transcript.lines.append($0) },
+      fail: { transcript.errors.append($0) })
+
+    #expect(transcript.exit == 2)
+    #expect(!madeEngine)
+    #expect(
+      transcript.errors.joined().contains("1 of 2 gold Notes in the golden set are not reviewed"))
+    #expect(!transcript.errors.joined().contains("yankee"))
+    #expect(transcript.lines.isEmpty)
+  }
+
+  @Test func aDevRunTakesAGoldNoteNotYetReviewed() async throws {
+    let root = try EvalFixture.root(
+      dev: [
+        "memo-dev": EvalFixture.gold(
+          commitment: "Send Lan the deck.", mustMention: ["deck"], reviewed: false)
+      ],
+      golden: [:])
+    let options = try EvalOptions(["--fixtures", root.path()])
+    let engine = ScriptedEngine(drafts: [
+      "memo-dev": EvalFixture.draft(commitment: "Send the deck to Lan.")
+    ])
+
+    let exit = await EvalCommand(options: options, engine: "Scripted", configuration: .current)
+      .run(makeEngine: { engine }, print: { _ in }, fail: { _ in })
+
+    #expect(exit == 0)
+  }
+
   @Test func aGoldenRunWithAFailedFixtureDoesNotNameItOrItsError() async throws {
     let engine = ScriptedEngine(drafts: [
       "memo-zulu": EvalFixture.draft(commitment: "Call the dentist.")

@@ -36,24 +36,45 @@ public struct OpenAIEngine: Engine {
     guard let extractionModel = extractionModel(for: input) else {
       throw EngineError.noExtractionModel
     }
-    let transcripts = try await transcribe(
-      input.segments, context: try Prompt.transcriptionContext.text(),
-      vocabulary: input.vocabulary, for: input.noteID)
-    let segments = input.segments.map { segment in
-      Segment(
-        id: segment.id,
-        startMilliseconds: segment.startMilliseconds,
-        durationMilliseconds: segment.durationMilliseconds,
-        text: transcripts[segment.id]?.text ?? ""
-      )
-    }
-    let extraction = try await extract(from: segments, input: input, model: extractionModel)
+    let transcription = try await transcribe(
+      input.segments, vocabulary: input.vocabulary, for: input.noteID)
+    let extraction = try await extract(
+      from: transcription.segments, input: input, model: extractionModel)
     return EngineResult(
       draft: extraction.draft,
       usage: Usage(
-        audioSeconds: transcripts.values.map(\.audioSeconds).reduce(0, +),
+        audioSeconds: transcription.audioSeconds,
         tokensByModel: [extractionModel.id: extraction.tokens]
       )
+    )
+  }
+
+  /// The transcript of a Recording's Segments.
+  public struct Transcription: Hashable, Sendable {
+    /// Every Segment with the text heard in it, in order.
+    public let segments: [Segment]
+    /// The audio billed for, in seconds.
+    public let audioSeconds: Double
+  }
+
+  /// Transcribes every Segment with the configured transcription model, the
+  /// same way `makeNote` does. Eval also drafts gold Notes from it.
+  public func transcribe(
+    _ segments: [SegmentAudio], vocabulary: [String], for noteID: UUID
+  ) async throws -> Transcription {
+    let transcripts = try await transcribe(
+      segments, context: try Prompt.transcriptionContext.text(), vocabulary: vocabulary,
+      for: noteID)
+    return Transcription(
+      segments: segments.map { segment in
+        Segment(
+          id: segment.id,
+          startMilliseconds: segment.startMilliseconds,
+          durationMilliseconds: segment.durationMilliseconds,
+          text: transcripts[segment.id]?.text ?? ""
+        )
+      },
+      audioSeconds: transcripts.values.map(\.audioSeconds).reduce(0, +)
     )
   }
 
@@ -260,13 +281,15 @@ public struct OpenAIEngine: Engine {
 
   // MARK: - Responses API
 
-  private struct StructuredReply<Value> {
-    let value: Value
-    let tokens: TokenUsage
+  /// A structured reply and the tokens it took.
+  public struct StructuredReply<Value> {
+    public let value: Value
+    public let tokens: TokenUsage
   }
 
   /// One Responses API call under a strict JSON schema, decoded as `Value`.
-  private func respond<Value: Decodable>(
+  /// Eval also drafts gold Notes through it.
+  public func respond<Value: Decodable>(
     model: ModelConfiguration.TextModel,
     instructions: String,
     input: String,

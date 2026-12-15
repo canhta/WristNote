@@ -2,6 +2,7 @@
   "recordedAt": "2026-12-14T02:00:00Z",
   "timeZone": "Asia/Ho_Chi_Minh",
   "mode": "memo",
+  "reviewed": true,
   "vocabulary": ["Tuấn", "Mai", "Figma", "Sketch"],
   "items": [
     { "kind": "commitment", "text": "Chiều nay gửi email cho anh Tuấn về proposal mới.", "mustMention": ["tuấn", "proposal|đề xuất"] },

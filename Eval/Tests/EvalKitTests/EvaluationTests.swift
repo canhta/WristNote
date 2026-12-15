@@ -63,12 +63,15 @@ enum EvalFixture {
     process.waitUntilExit()
   }
 
-  static func gold(commitment: String, mustMention: [String], mode: Mode = .memo) -> GoldNote {
+  static func gold(
+    commitment: String, mustMention: [String], mode: Mode = .memo, reviewed: Bool = true
+  ) -> GoldNote {
     GoldNote(
       recordedAt: Date(timeIntervalSince1970: 1_797_213_600),
       timeZone: "Asia/Ho_Chi_Minh",
       mode: mode,
       vocabulary: ["Lan"],
+      reviewed: reviewed,
       items: [GoldItem(kind: .commitment, text: commitment, mustMention: mustMention)]
     )
   }

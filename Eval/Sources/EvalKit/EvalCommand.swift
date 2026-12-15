@@ -44,6 +44,13 @@ public struct EvalCommand: Sendable {
         fail(emptyMessage)
         return 2
       }
+      if options.fixtureSet == .golden {
+        let unreviewed = try evaluation.unreviewedFixtureCount()
+        guard unreviewed == 0 else {
+          fail(unreviewedMessage(unreviewed, of: count))
+          return 2
+        }
+      }
       let engine = try makeEngine()
       printHeader(fixtures: count, print)
       let report = try await evaluation.run(engine)
@@ -71,6 +78,11 @@ public struct EvalCommand: Sendable {
     case .golden:
       "eval: the golden set is empty: no fixture folder with a gold.json in \(options.fixtures.path()). It holds real recordings with human-reviewed gold Notes (#9); see \(options.fixtures.appending(path: "README.md").path())"
     }
+  }
+
+  /// Names no fixture: a golden fixture stays unnamed in every output.
+  private func unreviewedMessage(_ unreviewed: Int, of count: Int) -> String {
+    "eval: \(unreviewed) of \(count) gold Notes in the golden set are not reviewed (\"reviewed\": false). A golden run scores against human-reviewed gold Notes only: check each drafted Item against its Recording, then set \"reviewed\": true (#9)"
   }
 
   private func printHeader(fixtures: Int, _ print: (String) -> Void) {
@@ -167,7 +179,7 @@ public struct EvalCommand: Sendable {
     return "\(name)mean \(percent(spread.mean))  worst \(percent(spread.worst))  runs: \(runs)"
   }
 
-  static func dollars(_ value: Decimal?) -> String {
+  public static func dollars(_ value: Decimal?) -> String {
     guard let value else { return "unknown" }
     return "$" + String(format: "%.5f", NSDecimalNumber(decimal: value).doubleValue)
   }
