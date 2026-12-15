@@ -29,6 +29,7 @@ struct RecentNotesView: View {
           }
         }
       }
+      .hiddenInAlwaysOn()
     }
     if let problem = notes.problem {
       Text(problem)
@@ -137,6 +138,7 @@ struct NoteDetailView: View {
       ActionsPage(note: note)
     }
     .tabViewStyle(.verticalPage)
+    .hiddenInAlwaysOn()
     .scrollInputBehavior(
       preferences.settings.noteDetail == .nextPage ? .enabled : .disabled,
       for: .handGestureShortcut

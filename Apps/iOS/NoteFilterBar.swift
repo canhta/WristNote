@@ -54,6 +54,9 @@ struct NoteFilterBar: View {
       .padding(.vertical, 7)
       .foregroundStyle(isSelected ? Color.white : Color.primary)
       .background(isSelected ? Color.accentColor : Color(.secondarySystemFill), in: .capsule)
+      // The capsule stays small; the tap area is the HIG's 44 pt.
+      .frame(minHeight: 44)
+      .contentShape(.rect)
       .buttonStyle(.plain)
       .accessibilityAddTraits(isSelected ? .isSelected : [])
   }

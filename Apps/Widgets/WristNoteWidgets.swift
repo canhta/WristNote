@@ -24,7 +24,9 @@ struct RecordComplication: Widget {
     }
     .configurationDisplayName("Record")
     .description("Start a Recording.")
-    .supportedFamilies([.accessoryCircular, .accessoryCorner, .accessoryInline])
+    .supportedFamilies([
+      .accessoryCircular, .accessoryCorner, .accessoryInline, .accessoryRectangular,
+    ])
   }
 }
 
@@ -56,10 +58,22 @@ struct RecordComplicationView: View {
     switch family {
     case .accessoryInline:
       Label("Record", systemImage: "mic.fill")
+    case .accessoryRectangular:
+      // Also what the Smart Stack shows.
+      VStack(alignment: .leading, spacing: 2) {
+        Label("Record", systemImage: "mic.fill")
+          .font(.headline)
+          .widgetAccentable()
+        Text("Start a Recording")
+          .font(.caption)
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .accessibilityElement(children: .combine)
     default:
       Image(systemName: "mic.fill")
         .font(.title2)
         .widgetAccentable()
+        .accessibilityLabel("Record")
     }
   }
 }

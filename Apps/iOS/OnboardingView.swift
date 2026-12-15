@@ -26,8 +26,10 @@ struct OnboardingView: View {
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .confirmationAction) {
-          Button(model.step?.isOptional == true ? "Done" : "Continue") { advance() }
-            .disabled(!model.canAdvance(engineReady: engineSetup.isReady))
+          Button(model.step?.isOptional == true ? "Done" : "Continue") {
+            Task { await advance() }
+          }
+          .disabled(!model.canAdvance(engineReady: engineSetup.isReady))
         }
       }
     }
@@ -41,12 +43,12 @@ struct OnboardingView: View {
     switch model.step {
     case .permissions, nil: "Welcome"
     case .engine: "Engine"
-    case .calendarAndReminders: "Optional"
+    case .calendarAndReminders: "Calendar & Reminders"
     }
   }
 
-  private func advance() {
-    model.advance()
+  private func advance() async {
+    await model.advance()
     if model.isFinished { dismiss() }
   }
 
@@ -55,9 +57,8 @@ struct OnboardingView: View {
       Label("Notifications", systemImage: "bell.badge")
         .font(.headline)
       Text(
-        "A Note is announced by a notification, which also reaches your Watch. The Watch asks for the microphone the first time you record."
+        "A Note is announced by a notification, which also reaches your Watch. Continue asks to send you notifications. The Watch asks for the microphone the first time you record."
       )
-      Button("Allow Notifications") { Task { await model.allowNotifications() } }
     }
   }
 

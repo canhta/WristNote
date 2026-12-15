@@ -51,10 +51,20 @@ import Testing
     #expect(Onboarding(in: defaults).step == .permissions)
   }
 
-  @Test func aRequiredStepMovesOnOnlyOnceDoneAndTheOptionalOneAnyway() throws {
+  /// The HIG's screen before a system alert has one button, Continue, and
+  /// that button opens the alert: the Wearer never has to do something first.
+  @Test func thePermissionsStepAsksOnContinueSoItAlwaysMovesOn() throws {
+    let onboarding = Onboarding(in: try defaults())
+
+    #expect(onboarding.step == .permissions)
+    #expect(onboarding.step?.asksPermissionOnContinue == true)
+    #expect(onboarding.canAdvance(stepDone: false))
+    #expect(
+      Onboarding.Step.allCases.filter(\.asksPermissionOnContinue) == [.permissions])
+  }
+
+  @Test func theEngineStepMovesOnOnlyOnceDoneAndTheOptionalOneAnyway() throws {
     var onboarding = Onboarding(in: try defaults())
-    #expect(!onboarding.canAdvance(stepDone: false))
-    #expect(onboarding.canAdvance(stepDone: true))
 
     onboarding.advance()
     #expect(onboarding.step == .engine)

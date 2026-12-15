@@ -208,13 +208,13 @@ private struct ItemRow: View {
       if let replay {
         let playback = RecordingPlayer.Playback.evidence(note.id, item: item.position)
         let isPlaying = player.playing == playback
-        Button(
-          isPlaying ? "Stop" : "Play Evidence",
-          systemImage: isPlaying ? "stop.circle" : "play.circle"
-        ) {
+        Button {
           player.toggle(playback, of: note, replay: replay)
+        } label: {
+          IconButtonLabel(
+            title: isPlaying ? "Stop" : "Play Evidence",
+            systemImage: isPlaying ? "stop.circle" : "play.circle")
         }
-        .labelStyle(.iconOnly)
         .font(.title2)
         .buttonStyle(.borderless)
       }
@@ -244,13 +244,13 @@ private struct FlaggedMarkRow: View {
       if let replay {
         let playback = RecordingPlayer.Playback.flag(note.id, index: index)
         let isPlaying = player.playing == playback
-        Button(
-          isPlaying ? "Stop" : "Play Evidence",
-          systemImage: isPlaying ? "stop.circle" : "play.circle"
-        ) {
+        Button {
           player.toggle(playback, of: note, replay: replay)
+        } label: {
+          IconButtonLabel(
+            title: isPlaying ? "Stop" : "Play Evidence",
+            systemImage: isPlaying ? "stop.circle" : "play.circle")
         }
-        .labelStyle(.iconOnly)
         .font(.title2)
         .buttonStyle(.borderless)
       }

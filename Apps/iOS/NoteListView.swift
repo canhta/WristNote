@@ -142,26 +142,18 @@ struct NoteListView: View {
       }
       .task { showPrompt() }
       .toolbar {
-        ToolbarItem(placement: .topBarLeading) {
-          Button("OpenAI Key", systemImage: "key") { isSettingUpEngine = true }
-        }
+        // One Settings menu instead of a button per screen (HIG, designing
+        // for iOS: limit onscreen controls).
         ToolbarItem(placement: .topBarTrailing) {
-          Button("Profile", systemImage: "person.crop.circle") { isShowingProfile = true }
-        }
-        ToolbarItem(placement: .topBarTrailing) {
-          Button("Reminders", systemImage: "checklist") { isChoosingReminders = true }
-        }
-        ToolbarItem(placement: .topBarTrailing) {
-          Button("Rules", systemImage: "arrow.triangle.branch") { isShowingRules = true }
-        }
-        ToolbarItem(placement: .topBarTrailing) {
-          Button("Calendar", systemImage: "calendar") { isChoosingCalendar = true }
-        }
-        ToolbarItem(placement: .topBarTrailing) {
-          Button("Double Tap", systemImage: "hand.tap") { isShowingDoubleTap = true }
-        }
-        ToolbarItem(placement: .topBarTrailing) {
-          Button("Privacy", systemImage: "hand.raised") { isShowingPrivacy = true }
+          Menu("Settings", systemImage: "gearshape") {
+            Button("OpenAI Key", systemImage: "key") { isSettingUpEngine = true }
+            Button("Profile", systemImage: "person.crop.circle") { isShowingProfile = true }
+            Button("Reminders", systemImage: "checklist") { isChoosingReminders = true }
+            Button("Calendar", systemImage: "calendar") { isChoosingCalendar = true }
+            Button("Rules", systemImage: "arrow.triangle.branch") { isShowingRules = true }
+            Button("Double Tap", systemImage: "hand.tap") { isShowingDoubleTap = true }
+            Button("Privacy", systemImage: "hand.raised") { isShowingPrivacy = true }
+          }
         }
       }
       .safeAreaInset(edge: .bottom) {

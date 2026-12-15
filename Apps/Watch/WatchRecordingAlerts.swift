@@ -26,7 +26,7 @@ struct WatchRecordingAlerts: RecordingAlerts {
       RecordingHaptic.start.play()
       remove(id: noteID)
     case .endedPartial(let noteID):
-      RecordingHaptic.interruption.play()
+      RecordingHaptic.stop.play()
       remove(id: noteID)
       post(
         id: noteID, title: "Recording saved", body: "It was interrupted, so the Note is partial.")

@@ -19,6 +19,11 @@ public struct Onboarding {
 
     /// Whether the Wearer can go on without doing anything here.
     public var isOptional: Bool { self == .calendarAndReminders }
+
+    /// Whether the step's Continue opens a system permission alert. Such a
+    /// step offers no other button (HIG, privacy: pre-alert screens), so the
+    /// Wearer can always go on; the answer to the alert does not matter.
+    public var asksPermissionOnContinue: Bool { self == .permissions }
   }
 
   private static let finishedKey = "onboarding.finished"
@@ -39,9 +44,9 @@ public struct Onboarding {
   public var isFinished: Bool { step == nil }
 
   /// Whether the Wearer may move on from the current step: a step that is
-  /// not optional must be done first.
+  /// not optional must be done first, unless its Continue is what asks.
   public func canAdvance(stepDone: Bool) -> Bool {
-    stepDone || step?.isOptional == true
+    stepDone || step?.isOptional == true || step?.asksPermissionOnContinue == true
   }
 
   /// What to show when the app opens: onboarding until it is finished, then

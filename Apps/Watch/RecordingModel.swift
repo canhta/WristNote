@@ -61,6 +61,11 @@ final class RecordingModel {
   private(set) var sync: SyncProgress?
 
   private let recorder: Recorder?
+  private let alerts: WatchRecordingAlerts
+  /// Whether this launch has asked for notifications. They are asked for
+  /// once a Recording is running, where the alerts they carry are about
+  /// (HIG, privacy: ask in context, not at launch).
+  private var notificationsAsked = false
   private let link: WatchChunkLink?
   private var latestNoteID: UUID?
   private var batteryWatch: Task<Void, Never>?
@@ -93,6 +98,7 @@ final class RecordingModel {
   ) {
     let (raisedAlerts, raise) = AsyncStream.makeStream(of: RecordingAlert.self)
     let alerts = WatchRecordingAlerts { raise.yield($0) }
+    self.alerts = alerts
     do {
       let store = try ChunkStore.applicationSupport()
       let link = WatchChunkLink(
@@ -154,12 +160,6 @@ final class RecordingModel {
         self?.follow(alert)
       }
     }
-    #if DEBUG
-      // The permission alert covers the screen and cannot be dismissed without the GUI.
-      if !SilentSource.isAsked { Task { await alerts.requestAuthorization() } }
-    #else
-      Task { await alerts.requestAuthorization() }
-    #endif
     preparation = Task {
       do {
         try await recorder.recoverStoredRecordings()
@@ -238,9 +238,23 @@ final class RecordingModel {
       screen = .recording(startedAt: .now)
       watchBattery()
       RecordingHaptic.start.play()
+      askForNotifications()
     } catch {
       problem = "Recording couldn't start."
     }
+  }
+
+  /// Asks once per launch, after the first Recording starts. The system
+  /// shows its alert only the first time, so later asks change nothing.
+  private func askForNotifications() {
+    guard !notificationsAsked else { return }
+    notificationsAsked = true
+    #if DEBUG
+      // The permission alert covers the screen and cannot be dismissed without the GUI.
+      if SilentSource.isAsked { return }
+    #endif
+    let alerts = alerts
+    Task { await alerts.requestAuthorization() }
   }
 
   /// The Wearer has seen the explanation, however they dismissed it: it is

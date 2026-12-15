@@ -10,30 +10,26 @@ final class OnboardingModel {
   private var onboarding = Onboarding()
   private let logger = Logger(category: "Onboarding")
 
-  /// The Wearer has answered the notification request, whatever the answer.
-  private(set) var notificationsAsked = false
-
   var step: Onboarding.Step? { onboarding.step }
   var isFinished: Bool { onboarding.isFinished }
 
   func canAdvance(engineReady: Bool) -> Bool {
-    let done =
-      switch step {
-      case .permissions: notificationsAsked
-      case .engine: engineReady
-      case .calendarAndReminders, nil: true
-      }
-    return onboarding.canAdvance(stepDone: done)
+    onboarding.canAdvance(stepDone: step == .engine && engineReady)
   }
 
-  func advance() { onboarding.advance() }
+  /// Moves on. A step whose Continue asks for a permission shows the system
+  /// alert first, whatever the Wearer answers.
+  func advance() async {
+    if step?.asksPermissionOnContinue == true { await allowNotifications() }
+    onboarding.advance()
+  }
 
   func prompt(engineReady: Bool, hasQueuedNotes: Bool) -> Onboarding.Prompt? {
     onboarding.prompt(engineReady: engineReady, hasQueuedNotes: hasQueuedNotes)
   }
 
   /// A ready Note is announced by a notification that mirrors to the Watch.
-  func allowNotifications() async {
+  private func allowNotifications() async {
     do {
       _ = try await UNUserNotificationCenter.current().requestAuthorization(options: [
         .alert, .sound,
@@ -41,6 +37,5 @@ final class OnboardingModel {
     } catch {
       logger.error("Notification authorization failed: \(error)")
     }
-    notificationsAsked = true
   }
 }

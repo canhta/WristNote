@@ -51,6 +51,7 @@ struct AnswerView: View {
         }
       }
       .frame(maxWidth: .infinity, alignment: .leading)
+      .hiddenInAlwaysOn()
     }
     .navigationTitle("Ask")
   }
