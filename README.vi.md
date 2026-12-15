@@ -136,7 +136,7 @@ CI chạy tất cả các lệnh trên và build cả hai ứng dụng cho mỗi
 `Eval/` là công cụ dòng lệnh trên macOS, chấm điểm một Engine trên các bản ghi mẫu có ghi chú chuẩn (gold Note): tỉ lệ bắt được Commitment, số Item bịa ra, loại và người phụ trách của Item, và chi phí. Có hai bộ mẫu ([ADR-0008](docs/adr/0008-eval-dev-set-and-golden-set.md)):
 
 - dev: bản ghi tổng hợp. Prompt được chỉnh trên bộ này, mọi bản chép lời và Item đều xem được.
-- golden: bản ghi thật có ghi chú chuẩn đã được người duyệt, chỉ dùng khi cần quyết định giữa các Engine, model hoặc phiên bản prompt. Vì có giọng nói của người khác, bộ này được giữ bên ngoài repository công khai này và được truyền vào bằng `--golden <dir>`. Lần chạy golden chỉ in tổng điểm và lưu một bản ghi vào `Eval/Results/`.
+- golden: bản ghi thật có ghi chú chuẩn đã được người duyệt, chỉ dùng khi cần quyết định giữa các Engine, model hoặc phiên bản prompt. Vì có giọng nói của người khác, bộ này chỉ nằm trong thư mục `Eval/Fixtures/golden` (git bỏ qua) trên máy của người bảo trì và không bao giờ được commit. Lần chạy golden chỉ in tổng điểm và lưu một bản ghi vào `Eval/Results/`.
 
 Chạy thật sẽ gọi OpenAI và cần khoá trong `privates/.env` (git bỏ qua tệp này):
 

@@ -23,7 +23,7 @@ v1 is built against the spec in [#1](https://github.com/canhta/WristNote/issues/
 - Audio retention settings, the disclosure before data leaves the device, and a monthly usage meter for the Wearer's key that counts Questions too ([#24](https://github.com/canhta/WristNote/issues/24), [#41](https://github.com/canhta/WristNote/issues/41)).
 - An offline queue, automatic retry when the network returns, and Retry for failed Notes ([#25](https://github.com/canhta/WristNote/issues/25), [#34](https://github.com/canhta/WristNote/issues/34)).
 - Three-step onboarding, including Calendar ([#39](https://github.com/canhta/WristNote/issues/39)).
-- The Eval tool, with Item kind and owner scoring, repeat runs, a dev set for tuning and a held-out golden set for decisions, kept outside the public repository, and `eval draft-gold` for drafting gold Notes ([#8](https://github.com/canhta/WristNote/issues/8), [#37](https://github.com/canhta/WristNote/issues/37), [ADR-0008](docs/adr/0008-eval-dev-set-and-golden-set.md)).
+- The Eval tool, with Item kind and owner scoring, repeat runs, a dev set for tuning and a held-out golden set for decisions, kept out of git, and `eval draft-gold` for drafting gold Notes ([#8](https://github.com/canhta/WristNote/issues/8), [#37](https://github.com/canhta/WristNote/issues/37), [ADR-0008](docs/adr/0008-eval-dev-set-and-golden-set.md)).
 - CI on every push: the WristKit and Eval test suites, the format lint and both app builds ([#2](https://github.com/canhta/WristNote/issues/2), [#29](https://github.com/canhta/WristNote/issues/29)).
 - Apache-2.0 license, contributor docs, issue forms and a security policy.
 

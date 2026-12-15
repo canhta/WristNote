@@ -100,7 +100,7 @@ The rest of the app talks to one `Engine` protocol and one `Destination` protoco
 
 ## Eval
 
-`Eval/` is a macOS command-line tool that runs an Engine over fixture Recordings and scores the Notes against gold Notes. Fixtures are split into a dev set for tuning prompts (`Eval/Fixtures/dev`) and a golden set of real recordings held out for decisions, which is kept outside this public repository ([ADR-0008](adr/0008-eval-dev-set-and-golden-set.md)). Usage is in the [README](../README.md#tests-and-eval) and [AGENTS.md](../AGENTS.md#commands).
+`Eval/` is a macOS command-line tool that runs an Engine over fixture Recordings and scores the Notes against gold Notes. Fixtures are split into a dev set for tuning prompts (`Eval/Fixtures/dev`) and a golden set of real recordings held out for decisions, which stays in the git-ignored `Eval/Fixtures/golden` and is never committed ([ADR-0008](adr/0008-eval-dev-set-and-golden-set.md)). Usage is in the [README](../README.md#tests-and-eval) and [AGENTS.md](../AGENTS.md#commands).
 
 ## Decision records
 
