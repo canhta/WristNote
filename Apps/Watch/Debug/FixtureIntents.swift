@@ -7,7 +7,9 @@
   /// (several, comma-separated, run three seconds apart) runs those Controls'
   /// intents inside the app, as the system does (`open-link` sends the
   /// complication's lecture link):
-  /// `xcrun simctl launch <device> com.canhta.wristnote.watchkitapp -performIntent toggle-on,toggle-off`.
+  ///
+  ///     xcrun simctl launch <device> com.canhta.wristnote.watchkitapp \
+  ///       -performIntent toggle-on,toggle-off
   enum FixtureIntents {
     static func performIfAsked() {
       let arguments = ProcessInfo.processInfo.arguments

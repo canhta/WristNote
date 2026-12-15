@@ -3,7 +3,9 @@
 
   /// Runs the Shortcuts actions in the app process and prints what they
   /// return, for simulator checks without the Shortcuts app:
-  /// `xcrun simctl launch --console <device> com.canhta.wristnote -performShortcut get-latest-note,get-notes-in-series`.
+  ///
+  ///     xcrun simctl launch --console <device> com.canhta.wristnote \
+  ///       -performShortcut get-latest-note,get-notes-in-series
   enum FixtureShortcuts {
     static let launchArgument = "-performShortcut"
 

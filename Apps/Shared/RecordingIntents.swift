@@ -46,7 +46,8 @@ struct StartRecordingIntent: AppIntent {
   }
 }
 
-/// The ToggleRecording Control and the Action button: on starts a Quick Memo, off stops the Recording.
+/// The ToggleRecording Control and the Action button: on starts a Quick Memo,
+/// off stops the Recording.
 struct ToggleRecordingIntent: SetValueIntent {
   static let title: LocalizedStringResource = "Toggle Recording"
   static let supportedModes: IntentModes = .foreground(.immediate)

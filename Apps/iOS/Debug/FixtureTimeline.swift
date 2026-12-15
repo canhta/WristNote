@@ -6,7 +6,8 @@
 
   /// Simulator checks of the home screen without a Watch: a week of Notes in
   /// every Mode, some in Series, and an event starting soon.
-  /// `-seedTimelineNotes`, `-searchNotes <text>` and `-noteFilter <all|memos|meetings|lectures|series>`.
+  /// `-seedTimelineNotes`, `-searchNotes <text>` and
+  /// `-noteFilter <all|memos|meetings|lectures|series>`.
   enum FixtureTimeline {
     static let launchArgument = "-seedTimelineNotes"
 
