@@ -27,6 +27,12 @@ jobs:
       - name: Fast suite
         run: swift test --package-path Packages/WristKit
 
+      - name: Build Eval
+        run: swift build --package-path Eval
+
+      - name: Eval suite
+        run: swift test --package-path Eval
+
       - name: Format
         run: swift format lint --strict --recursive Apps Packages Eval
 
