@@ -210,6 +210,8 @@ private enum RecordControl {
   /// Stop on the Paused screen: the label; with the glass around it the
   /// circle is over 44 pt.
   static let secondary: CGFloat = 32
+  /// How far in from each edge the bottom toolbar's Mark and Pause reach.
+  static let toolbarInset: CGFloat = 44
 }
 
 /// The red dot that says the microphone is on: full red, pulsing gently in size;
@@ -340,6 +342,9 @@ private struct RecordingView: View {
         .font(.caption2)
         .foregroundStyle(.secondary)
         .lineLimit(1)
+        // Between Mark and Pause, which sit on the same line on a 41 mm Watch:
+        // a long name is cut short instead of going behind a button.
+        .padding(.horizontal, RecordControl.toolbarInset)
         .accessibilityLabel(Text("Template: \(templateName)", tableName: "Templates"))
     }
   }
