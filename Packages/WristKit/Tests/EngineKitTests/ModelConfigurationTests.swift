@@ -55,15 +55,14 @@ import Testing
     #expect(current.extractionReasoningEffort == ReasoningEffort.off)
   }
 
-  @Test func theJudgeIsSolAtItsListedPriceAndJudgesNoneOfItsOwnOutput() {
+  @Test func theJudgeIsGPT6LunaAtItsListedPriceAndNotTheGoldDrafter() {
     let judge = ModelConfiguration.judge
-    #expect(judge.id == "gpt-6.2-sol")
-    #expect(judge.dollarsPerMillionInputTokens == Decimal(2))
-    #expect(judge.dollarsPerMillionCachedInputTokens == Decimal(string: "0.10"))
-    #expect(judge.dollarsPerMillionOutputTokens == Decimal(10))
-    #expect(!ModelConfiguration.extractionCandidates.map(\.id).contains(judge.id))
+    #expect(judge.id == "gpt-6-luna")
+    #expect(judge == ModelConfiguration.extractionCandidates[1])
+    #expect(judge.dollarsPerMillionInputTokens == Decimal(string: "0.10"))
+    #expect(judge.dollarsPerMillionCachedInputTokens == Decimal(string: "0.01"))
+    #expect(judge.dollarsPerMillionOutputTokens == Decimal(string: "0.50"))
     #expect(judge.id != ModelConfiguration.goldDrafting.id)
-    #expect(!ModelConfiguration.current.allModelIDs.contains(judge.id))
   }
 
   @Test func theAnswerModelStaysOnGPT54Mini() {

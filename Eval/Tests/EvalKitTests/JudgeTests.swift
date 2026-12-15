@@ -9,7 +9,7 @@ import Testing
 /// `wrong` of them wrong, and otherwise passes a prediction that mentions
 /// every content word of the gold text. It remembers what it was asked.
 actor KnownJudge: Judge {
-  nonisolated let model = "known-judge"
+  nonisolated let model: String
   /// Enough wrong answers to fail the gate on the held-out split.
   static let belowTheGate = 40
   private let wrong: Int
@@ -22,7 +22,8 @@ actor KnownJudge: Judge {
 
   /// `adherence` are template-adherence pairs whose answers it knows besides
   /// the bundled tuning split's.
-  init(wrong: Int = 0, adherence extra: [AdherencePair] = []) {
+  init(wrong: Int = 0, adherence extra: [AdherencePair] = [], model: String = "known-judge") {
+    self.model = model
     self.wrong = wrong
     var pairs: [String: Bool] = [:]
     let bundled = (try? AdherenceSet.bundled(.tuning))?.adherence ?? []
@@ -439,7 +440,7 @@ actor KnownJudge: Judge {
     return bodies
   }
 
-  @Test func theJudgeAsksSolUnderAStrictSchemaWithTheVersionedPrompt() async throws {
+  @Test func theJudgeAsksItsModelUnderAStrictSchemaWithTheVersionedPrompt() async throws {
     let transport = verdictTransport(pass: true)
     let judge = OpenAIJudge(
       engine: OpenAIEngine(apiKey: "test", transport: transport), coin: { true })
@@ -448,13 +449,26 @@ actor KnownJudge: Judge {
 
     #expect(verdict == JudgeVerdict(reason: "Same action and owner.", pass: true))
     let body = try #require(try await inputs(transport).first)
-    #expect(body["model"] as? String == "gpt-6.2-sol")
+    #expect(body["model"] as? String == "gpt-6-luna")
+    #expect(body["reasoning"] == nil)
     #expect(body["instructions"] as? String == (try JudgePrompt.item.text()))
     let format = try #require((body["text"] as? [String: Any])?["format"] as? [String: Any])
     #expect(format["strict"] as? Bool == true)
     let schema = try #require(format["schema"] as? [String: Any])
     #expect(schema["required"] as? [String] == ["reason", "pass"])
     #expect(judge.model == ModelConfiguration.judge.id)
+  }
+
+  @Test func aJudgeCanBeToldNotToReason() async throws {
+    let transport = verdictTransport(pass: true)
+    let judge = OpenAIJudge(
+      engine: OpenAIEngine(apiKey: "test", transport: transport), reasoningEffort: .off,
+      coin: { true })
+
+    _ = try await judge.sameItem(gold: "A", predicted: "B")
+
+    let body = try #require(try await inputs(transport).first)
+    #expect((body["reasoning"] as? [String: Any])?["effort"] as? String == "none")
   }
 
   @Test func theCoinDecidesWhichItemComesFirst() async throws {
@@ -484,8 +498,8 @@ actor KnownJudge: Judge {
     #expect(await transport.requests.count == 2)
     let tokens = await judge.tokens()
     #expect(tokens.input == 2_000_000)
-    // 2M input tokens at $2.00 per million.
-    #expect(OpenAIJudge.cost(of: tokens) == Decimal(4))
+    // 2M input tokens at gpt-6-luna's $0.10 per million.
+    #expect(OpenAIJudge.cost(of: tokens) == Decimal(string: "0.2"))
     let answer = try #require(try await inputs(transport).last)
     #expect(answer["instructions"] as? String == (try JudgePrompt.answer.text()))
     #expect(

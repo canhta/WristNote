@@ -160,6 +160,39 @@ import Testing
     #expect(run.text.contains("only when the interval of B - A excludes zero"))
   }
 
+  @Test func aComparisonAcrossExtractionModelsRefusesAJudgeThatIsOneOfThem() async throws {
+    let root = try EvalFixture.root(dev: golds(), golden: [:])
+    let (run, configurations) = try await compare(
+      ["current", "extraction-model=gpt-5.4-mini"], root: root,
+      judge: KnownJudge(model: "gpt-6-luna")
+    ) { _ in engine(findingIt: true) }
+
+    #expect(run.exit == 2)
+    #expect(configurations.isEmpty)
+    let message = run.errors.joined()
+    #expect(message.contains("none of the compared models"))
+    #expect(message.contains("gpt-6-luna"))
+  }
+
+  @Test func aComparisonOnOneExtractionModelMayBeJudgedByIt() async throws {
+    let root = try EvalFixture.root(dev: golds(), golden: [:])
+    let (run, _) = try await compare(
+      ["current", "keywords=off", "--runs", "1"], root: root, judge: KnownJudge(model: "gpt-6-luna")
+    ) { _ in engine(findingIt: true) }
+
+    #expect(run.exit == 0, "\(run.errors)")
+  }
+
+  @Test func aComparisonAcrossModelsMayBeJudgedByAThirdModel() async throws {
+    let root = try EvalFixture.root(dev: golds(), golden: [:])
+    let (run, _) = try await compare(
+      ["current", "extraction-model=gpt-5.4-mini", "--runs", "1"], root: root,
+      judge: KnownJudge(model: "gpt-6.2-sol")
+    ) { _ in engine(findingIt: true) }
+
+    #expect(run.exit == 0, "\(run.errors)")
+  }
+
   @Test func aDevComparisonWritesItsRecordAndReportUnderResultsDev() async throws {
     let root = try EvalFixture.root(dev: golds(), golden: [:])
     let results = scratch()

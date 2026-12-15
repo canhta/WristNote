@@ -116,3 +116,8 @@ Read speech (Common Voice, FLEURS) tests Vietnamese transcription and the SyER. 
 - Sol is a candidate for none of those roles and is a quarter of Astra's price. That keeps a dev run with the judge on under the ~$2 budget.
 - The calibration gate decides whether it is good enough. If Sol fails the gate, the next choice is Astra, at about 4× the judge cost. That change would be recorded in ADR-0009.
 - Result, 2026-12-15: Sol passed the gate on the held-out split (ADR-0009, #68): 240 pairs, accuracy 98.3% [96.2%, 99.6%], kappa 0.965 [0.925, 0.992], with `judge-item.v2`. Its 100% on the tuning split, which the prompt was tuned on, is not the gate's measure.
+
+### Update, 2026-12-15: the judge while the OpenAI balance is empty
+
+- The judge is now `gpt-6-luna`, which is also the app's extraction model: OpenCode Go serves it and not Sol. [E4] says a judge favours its own output, so this is only acceptable for a paired comparison of two systems on the same extraction model, where the favour is the same on both sides and cancels in the difference. Absolute scores may be optimistic and a comparison across extraction models needs a judge that is none of them (ADR-0009).
+- It passed the held-out gate (accuracy 98.8%, kappa 0.974, no language group under 98.3%), recorded in ADR-0009.
