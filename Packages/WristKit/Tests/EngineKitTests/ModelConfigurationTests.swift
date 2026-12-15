@@ -22,7 +22,7 @@ import Testing
       audioSeconds: 21,
       tokensByModel: ["gpt-5.4-mini": TokenUsage(input: 900, cachedInput: 100, output: 300)]
     )
-    // 21/60 min x $0.0045 + (800 x $0.75 + 100 x $0.075 + 300 x $4.50) / 1M
+    // The answer model's price: 21/60 min x $0.0045 + (800 x $0.75 + 100 x $0.075 + 300 x $4.50) / 1M
     #expect(ModelConfiguration.current.cost(of: usage) == Decimal(string: "0.0035325"))
   }
 
@@ -33,10 +33,10 @@ import Testing
     #expect(ModelConfiguration.current.cost(of: usage) == nil)
   }
 
-  @Test func theCandidateExtractionModelsAreTheProvisionalModelAndBothLunas() {
+  @Test func theCandidateExtractionModelsAreTheAnswerModelAndBothLunas() {
     let candidates = ModelConfiguration.extractionCandidates
     #expect(candidates.map(\.id) == ["gpt-5.4-mini", "gpt-6-luna", "gpt-5.6-luna"])
-    #expect(candidates.first == ModelConfiguration.current.memoExtraction)
+    #expect(candidates.first == ModelConfiguration.current.answer)
     let luna = candidates[1]
     #expect(luna.dollarsPerMillionInputTokens == Decimal(string: "0.10"))
     #expect(luna.dollarsPerMillionCachedInputTokens == Decimal(string: "0.01"))
@@ -47,10 +47,24 @@ import Testing
     #expect(lunaFiveSix.dollarsPerMillionOutputTokens == Decimal(string: "1.20"))
   }
 
-  @Test func theAppStaysOnTheProvisionalModelWithTheAPIsDefaultReasoning() {
-    #expect(ModelConfiguration.current.memoExtraction?.id == "gpt-5.4-mini")
-    #expect(ModelConfiguration.current.longExtraction?.id == "gpt-5.4-mini")
-    #expect(ModelConfiguration.current.extractionReasoningEffort == nil)
+  @Test func bothExtractionRoutesRunGPT6LunaWithNoReasoning() {
+    let current = ModelConfiguration.current
+    #expect(current.memoExtraction?.id == "gpt-6-luna")
+    #expect(current.longExtraction?.id == "gpt-6-luna")
+    #expect(current.memoExtraction == ModelConfiguration.extractionCandidates[1])
+    #expect(current.extractionReasoningEffort == ReasoningEffort.off)
+  }
+
+  @Test func theAnswerModelStaysOnGPT54Mini() {
+    #expect(ModelConfiguration.current.answer.id == "gpt-5.4-mini")
+  }
+
+  @Test func extractionIsPricedAtGPT6LunaRates() {
+    let usage = Usage(
+      audioSeconds: 0,
+      tokensByModel: ["gpt-6-luna": TokenUsage(input: 1_000_000, cachedInput: 0, output: 1_000_000)]
+    )
+    #expect(ModelConfiguration.current.cost(of: usage) == Decimal(string: "0.6"))
   }
 
   @Test func extractingWithACandidateSwapsBothRoutesAndKeepsTheRest() throws {

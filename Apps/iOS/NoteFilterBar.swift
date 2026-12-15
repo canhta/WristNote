@@ -1,3 +1,4 @@
+import DesignKit
 import NoteKit
 import SwiftUI
 
@@ -31,13 +32,14 @@ enum NoteFilter: Hashable, CaseIterable {
   }
 }
 
-/// The filter chips under the navigation title.
+/// The filter chips under the navigation title. The selected chip is inked:
+/// ink text on an ink tint, bold, so it reads in every appearance.
 struct NoteFilterBar: View {
   @Binding var selection: NoteFilter
 
   var body: some View {
     ScrollView(.horizontal, showsIndicators: false) {
-      HStack(spacing: 6) {
+      HStack(spacing: Spacing.s) {
         ForEach(NoteFilter.allCases, id: \.self) { filter in
           chip(filter)
         }
@@ -50,10 +52,13 @@ struct NoteFilterBar: View {
     let isSelected = selection == filter
     return Button(filter.title) { selection = filter }
       .font(.subheadline.weight(isSelected ? .semibold : .regular))
-      .padding(.horizontal, 10)
-      .padding(.vertical, 7)
-      .foregroundStyle(isSelected ? Color.white : Color.primary)
-      .background(isSelected ? Color.accentColor : Color(.secondarySystemFill), in: .capsule)
+      .padding(.horizontal, Spacing.m)
+      .padding(.vertical, Spacing.s - 1)
+      .foregroundStyle(isSelected ? AnyShapeStyle(Palette.accent) : AnyShapeStyle(.primary))
+      .background(
+        isSelected ? AnyShapeStyle(Palette.accent.opacity(0.18)) : AnyShapeStyle(.fill.secondary),
+        in: .capsule
+      )
       // The capsule stays small; the tap area is the HIG's 44 pt.
       .frame(minHeight: 44)
       .contentShape(.rect)

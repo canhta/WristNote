@@ -1,3 +1,4 @@
+import DesignKit
 import NoteKit
 import SwiftData
 import SwiftUI
@@ -18,6 +19,8 @@ struct NoteListView: View {
   @State private var path: [Note] = []
   @State private var searchText = ""
   @State private var filter = NoteFilter.all
+  @Namespace private var zoom
+  @Environment(\.motionPolicy) private var motion
   @Environment(\.scenePhase) private var scenePhase
   @Environment(OnboardingModel.self) private var onboarding
   @Environment(EngineSetupModel.self) private var engineSetup
@@ -71,10 +74,12 @@ struct NoteListView: View {
     let results = search.results(from: notes)
     NavigationStack(path: $path) {
       List {
-        Section {
-          NoteFilterBar(selection: $filter)
-            .listRowInsets(EdgeInsets())
-            .listRowBackground(Color.clear)
+        if !notes.isEmpty {
+          Section {
+            NoteFilterBar(selection: $filter)
+              .listRowInsets(EdgeInsets())
+              .listRowBackground(Color.clear)
+          }
         }
         if !engineSetup.isReady {
           Section {
@@ -104,9 +109,26 @@ struct NoteListView: View {
         }
         .listRowBackground(Color.clear)
       }
-      .searchable(text: $searchText, prompt: "Search Notes and Transcripts")
+      .searchableOnceThereAreNotes(
+        !notes.isEmpty, text: $searchText, prompt: "Search Notes and Transcripts"
+      )
+      .onChange(of: notes.isEmpty) {
+        if notes.isEmpty {
+          filter = .all
+          searchText = ""
+        }
+      }
+      .scrollContentBackground(.hidden)
+      .background { NotesBackground() }
+      // The last row scrolls clear of the floating search field.
+      .contentMargins(.bottom, Spacing.xxl * 2, for: .scrollContent)
       .navigationDestination(for: Note.self) { note in
-        NoteDetailView(note: note, player: player)
+        if motion.zoomsIntoNotes {
+          NoteDetailView(note: note, player: player)
+            .navigationTransition(.zoom(sourceID: note.id, in: zoom))
+        } else {
+          NoteDetailView(note: note, player: player)
+        }
       }
       .navigationDestination(for: Series.self) { series in
         SeriesNotesView(series: series, search: search, player: player)
@@ -204,15 +226,39 @@ struct NoteListView: View {
   }
 }
 
+extension View {
+  /// The search field, from the first Note on: before that the empty state
+  /// has the screen.
+  @ViewBuilder fileprivate func searchableOnceThereAreNotes(
+    _ isShown: Bool, text: Binding<String>, prompt: String
+  ) -> some View {
+    if isShown {
+      searchable(text: text, prompt: prompt)
+    } else {
+      self
+    }
+  }
+}
+
 extension NoteListView {
   /// What the list says when it shows no Notes: how to make the first one,
   /// that a filter or search found none, or how Series come about.
   @ViewBuilder fileprivate func emptyState(results: [Note]) -> some View {
     if notes.isEmpty && engineSetup.isReady {
-      ContentUnavailableView(
-        "No Notes Yet", systemImage: "applewatch",
-        description: Text(
-          "Tap Record on your Apple Watch. The Note appears here soon after you stop."))
+      ContentUnavailableView {
+        Label {
+          Text("No Notes Yet")
+        } icon: {
+          ZStack {
+            VoiceRing(.level(0), tint: Palette.accent, presentation: .resting)
+              .frame(width: 72, height: 72)
+            Image(systemName: "applewatch")
+              .foregroundStyle(Palette.accent)
+          }
+        }
+      } description: {
+        Text("Tap Record on your Apple Watch. The Note appears here soon after you stop.")
+      }
     } else if !notes.isEmpty && results.isEmpty {
       if search.isEmpty {
         ContentUnavailableView(
@@ -232,7 +278,7 @@ extension NoteListView {
     ForEach(NoteTimeline.days(of: results)) { day in
       Section(Self.title(of: day.start)) {
         ForEach(day.notes) { note in
-          NoteRow(note: note, player: player)
+          NoteRow(note: note, player: player, zoom: zoom)
         }
       }
     }
@@ -242,7 +288,7 @@ extension NoteListView {
     Section {
       ForEach(NoteTimeline.series(of: results)) { group in
         NavigationLink(value: group.series) {
-          VStack(alignment: .leading, spacing: 4) {
+          VStack(alignment: .leading, spacing: Spacing.xs) {
             Text(group.series.title.isEmpty ? "Untitled event" : group.series.title)
               .font(.headline)
             if let latest = group.notes.first {
@@ -262,5 +308,32 @@ extension NoteListView {
     if calendar.isDateInToday(day) { return "Today" }
     if calendar.isDateInYesterday(day) { return "Yesterday" }
     return day.formatted(.dateTime.weekday(.wide).month().day())
+  }
+}
+
+/// The Notes list's sense of place: a soft ink wash at the top that fades
+/// into the grouped background. Flat under Reduce Transparency and Increase
+/// Contrast, which ask for less blending, not more.
+private struct NotesBackground: View {
+  @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+  @Environment(\.colorSchemeContrast) private var contrast
+  @Environment(\.colorScheme) private var scheme
+  @Environment(\.self) private var environment
+
+  var body: some View {
+    ZStack(alignment: .top) {
+      Color(.systemGroupedBackground)
+      if !reduceTransparency && contrast == .standard {
+        LinearGradient(
+          colors: [
+            Palette.accent.resolve(in: environment).opacity(scheme == .dark ? 0.22 : 0.14),
+            .clear,
+          ],
+          startPoint: .top, endPoint: .bottom
+        )
+        .frame(height: 320)
+      }
+    }
+    .ignoresSafeArea()
   }
 }

@@ -18,7 +18,15 @@ struct EngineSetupView: View {
         Section {
           Label(disclosure.title, systemImage: "waveform.badge.exclamationmark")
             .font(.headline)
-          Text(disclosure.text)
+          ForEach(disclosure.facts, id: \.title) { fact in
+            VStack(alignment: .leading, spacing: 4) {
+              Text(fact.title)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.secondary)
+              Text(fact.text)
+            }
+            .accessibilityElement(children: .combine)
+          }
         }
         if model.isReady {
           Section {

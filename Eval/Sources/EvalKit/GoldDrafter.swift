@@ -3,16 +3,18 @@ import Foundation
 import NoteKit
 import PipelineKit
 
-/// Drafts a gold Note for a real Recording, for a human to correct (#9): the
-/// Recording is transcribed with the app's transcription model, then
-/// `ModelConfiguration.goldDrafting`, a model none of the extraction
-/// candidates, drafts the Items from the transcript. The draft is written next
-/// to the audio as `gold.json`, marked `"reviewed": false` so no golden run
-/// scores against it before the human has checked it, with the transcript
-/// beside it as `transcript.txt`. Nothing is printed of either.
+/// Drafts a schema 2 gold Note for a real Recording, for a human to correct
+/// (#9): the Recording is transcribed with the app's transcription model,
+/// then `ModelConfiguration.goldDrafting`, a model none of the extraction
+/// candidates, drafts the Items, owners, due days, forbidden Items, entities
+/// and QAG questions from the transcript. The draft is written next to the
+/// audio as `gold.json`, with the transcript as its reference transcript
+/// (one line per Segment, its language recognised on the Mac), marked
+/// `"reviewed": false` so no golden run scores against it before the human
+/// has checked it. Nothing of it is printed.
 public struct GoldDrafter: Sendable {
-  /// The drafting instructions, `Prompts/gold-draft.v1.txt`.
-  public static let prompt = "gold-draft.v1"
+  /// The drafting instructions, `Prompts/gold-draft.v2.txt`.
+  public static let prompt = "gold-draft.v2"
 
   private let engine: OpenAIEngine
   private let model: ModelConfiguration.TextModel
@@ -32,7 +34,6 @@ public struct GoldDrafter: Sendable {
   /// What a draft wrote and cost.
   public struct Drafted: Hashable, Sendable {
     public let gold: URL
-    public let transcript: URL
     public let items: Int
     public let audioSeconds: Double
     public let cost: Decimal
@@ -46,10 +47,11 @@ public struct GoldDrafter: Sendable {
     }
   }
 
-  public func draft(audio: URL, kind: Mode, language: LanguageMix) async throws -> Drafted {
+  public func draft(
+    audio: URL, kind: Mode, language: LanguageMix, condition: Condition = .clean
+  ) async throws -> Drafted {
     let folder = audio.deletingLastPathComponent()
-    let goldFile = folder.appending(path: "gold.json")
-    let transcriptFile = folder.appending(path: "transcript.txt")
+    let goldFile = folder.appending(path: GoldNote.fileName)
     guard !FileManager.default.fileExists(atPath: goldFile.path(percentEncoded: false)) else {
       throw GoldNoteExists(file: goldFile)
     }
@@ -62,37 +64,46 @@ public struct GoldDrafter: Sendable {
     let transcription = try await engine.transcribe(
       segmented.segments, vocabulary: [], for: noteID)
 
+    let recordedAt = Self.recordedAt(audio)
+    let timeZone = TimeZone.current
     let reply: OpenAIEngine.StructuredReply<GoldDraftSchema.Draft> = try await engine.respond(
       model: model,
       instructions: try Self.instructions(),
-      input: GoldDraftSchema.userMessage(kind: kind, segments: transcription.segments),
+      input: GoldDraftSchema.userMessage(
+        kind: kind, recordedAt: recordedAt, timeZone: timeZone,
+        segments: transcription.segments),
       schemaName: "gold_note",
       schema: GoldDraftSchema.jsonSchema,
       reasoningEffort: nil,
       for: noteID
     )
 
+    let draft = reply.value
     let gold = GoldNote(
-      recordedAt: Self.recordedAt(audio),
-      timeZone: TimeZone.current.identifier,
+      recordedAt: recordedAt,
+      timeZone: timeZone.identifier,
       mode: kind,
       language: language,
-      vocabulary: reply.value.vocabulary,
+      condition: condition,
+      expectedLanguage: draft.expectedLanguage,
+      vocabulary: draft.vocabulary,
       reviewed: false,
-      items: reply.value.items.map {
-        GoldItem(kind: $0.kind, text: $0.text, mustMention: $0.mustMention)
-      }
+      transcript: GoldDraftSchema.referenceLines(transcription.segments),
+      items: draft.items.map {
+        GoldItem(
+          kind: $0.kind, text: $0.text, mustMention: $0.mustMention,
+          owner: $0.owner.map(GoldOwner.init(word:)), due: $0.due)
+      },
+      forbidden: draft.forbidden.map {
+        ForbiddenItem(kind: $0.kind, text: $0.text, mustMention: $0.mustMention, reason: $0.reason)
+      },
+      entities: draft.entities,
+      questions: draft.questions
     )
-    let encoder = JSONEncoder()
-    encoder.dateEncodingStrategy = .iso8601
-    encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
-    try encoder.encode(gold).write(to: goldFile, options: .withoutOverwriting)
-    try GoldDraftSchema.transcriptText(transcription.segments)
-      .write(to: transcriptFile, atomically: true, encoding: .utf8)
+    try gold.write(into: folder)
 
     return Drafted(
       gold: goldFile,
-      transcript: transcriptFile,
       items: gold.items.count,
       audioSeconds: transcription.audioSeconds,
       cost: Decimal(transcription.audioSeconds) / 60 * transcriptionModel.dollarsPerAudioMinute
@@ -134,50 +145,114 @@ enum GoldDraftSchema {
       let kind: ItemKind
       let text: String
       let mustMention: [String]
+      let owner: String?
+      let due: GoldDay?
+    }
+    struct Forbidden: Decodable {
+      let kind: ItemKind?
+      let text: String
+      let mustMention: [String]
+      let reason: ForbiddenReason
     }
     let vocabulary: [String]
+    let expectedLanguage: SpokenLanguage
     let items: [Item]
+    let forbidden: [Forbidden]
+    let entities: [GoldEntity]
+    let questions: [GoldQuestion]
   }
 
   /// The kinds a gold Note lists: every kind but review questions, which are
   /// written fresh each time and so cannot be listed in advance.
   static let kinds = ItemKind.allCases.filter { $0 != .reviewQuestion }.map(\.rawValue)
 
-  static func userMessage(kind: Mode, segments: [Segment]) -> String {
-    """
-    Kind of Recording: \(kind.rawValue)
-    Transcript:
-    \(segments.map(\.text).filter { !$0.isEmpty }.joined(separator: "\n"))
-    """
+  static func userMessage(
+    kind: Mode, recordedAt: Date, timeZone: TimeZone, segments: [Segment]
+  ) -> String {
+    let day = recordedAt.formatted(
+      Date.VerbatimFormatStyle(
+        format:
+          "\(year: .defaultDigits)-\(month: .twoDigits)-\(day: .twoDigits), \(weekday: .wide)",
+        locale: Locale(identifier: "en_US_POSIX"), timeZone: timeZone,
+        calendar: Calendar(identifier: .gregorian)))
+    return """
+      Kind of Recording: \(kind.rawValue)
+      Recorded on: \(day)
+      Time zone: \(timeZone.identifier)
+      Transcript:
+      \(segments.map(\.text).filter { !$0.isEmpty }.joined(separator: "\n"))
+      """
   }
 
-  /// One line per Segment: its start as minutes and seconds, then its text.
-  static func transcriptText(_ segments: [Segment]) -> String {
-    segments.map { segment in
-      let seconds = segment.startMilliseconds / 1000
-      return "[\(seconds / 60):\(String(format: "%02d", seconds % 60))] \(segment.text)"
-    }.joined(separator: "\n") + "\n"
+  /// One reference line per Segment with words in it, in the language the
+  /// Mac recognises it as (English or Vietnamese), for the human to correct.
+  static func referenceLines(_ segments: [Segment]) -> [ReferenceLine] {
+    segments.compactMap { segment in
+      let text = segment.text.trimmingCharacters(in: .whitespacesAndNewlines)
+      guard !text.isEmpty else { return nil }
+      return ReferenceLine(language: SpokenLanguage.recognised(in: text), text: text)
+    }
   }
 
   static var jsonSchema: [String: Any] {
     let strings: [String: Any] = ["type": "array", "items": ["type": "string"]]
+    let nullableString: [String: Any] = ["type": ["string", "null"]]
     let item: [String: Any] = [
       "type": "object",
       "properties": [
         "kind": ["type": "string", "enum": kinds],
         "text": ["type": "string"],
         "mustMention": strings,
+        "owner": nullableString,
+        "due": nullableString,
       ],
-      "required": ["kind", "text", "mustMention"],
+      "required": ["kind", "text", "mustMention", "owner", "due"],
+      "additionalProperties": false,
+    ]
+    let forbidden: [String: Any] = [
+      "type": "object",
+      "properties": [
+        "kind": ["type": ["string", "null"], "enum": (kinds as [Any]) + [NSNull()]],
+        "text": ["type": "string"],
+        "mustMention": strings,
+        "reason": ["type": "string", "enum": ForbiddenReason.allCases.map(\.rawValue)],
+      ],
+      "required": ["kind", "text", "mustMention", "reason"],
+      "additionalProperties": false,
+    ]
+    let entity: [String: Any] = [
+      "type": "object",
+      "properties": [
+        "kind": ["type": "string", "enum": EntityKind.allCases.map(\.rawValue)],
+        "text": ["type": "string"],
+      ],
+      "required": ["kind", "text"],
+      "additionalProperties": false,
+    ]
+    let question: [String: Any] = [
+      "type": "object",
+      "properties": [
+        "question": ["type": "string"],
+        "answer": ["type": "string"],
+      ],
+      "required": ["question", "answer"],
       "additionalProperties": false,
     ]
     return [
       "type": "object",
       "properties": [
         "vocabulary": strings,
+        "expectedLanguage": [
+          "type": "string", "enum": SpokenLanguage.allCases.map(\.rawValue),
+        ],
         "items": ["type": "array", "items": item],
+        "forbidden": ["type": "array", "items": forbidden],
+        "entities": ["type": "array", "items": entity],
+        "questions": ["type": "array", "items": question],
       ],
-      "required": ["vocabulary", "items"],
+      "required": [
+        "vocabulary", "expectedLanguage", "items", "forbidden", "entities", "questions",
+      ],
       "additionalProperties": false,
     ]
   }

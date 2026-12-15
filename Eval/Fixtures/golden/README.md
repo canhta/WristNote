@@ -9,10 +9,9 @@ Real recordings with reviewed gold Notes. They are used only to decide between E
 One folder per fixture, `<kind>-<nn>-<language>`, for example `meeting-07-mixed`:
 
 - `audio.m4a`: the Recording
-- `transcript.txt`: written by `eval draft-gold`
-- `gold.json`: the gold Note, with `"language"` and `"reviewed"`
+- `gold.json`: the gold Note, schema 2 (`../GOLD.md`): its reference transcript, Items with owners and due days, forbidden Items, entities and questions, with `"language"`, `"condition"` and `"reviewed"`
 
-Kinds: `memo`, `meeting`, `lecture`. Languages: `en`, `accent` (Vietnamese-accented English), `mixed` (Vietnamese and English). Don't use names or topics in folder names.
+Kinds: `memo`, `meeting`, `lecture`. Languages: `en`, `accent` (Vietnamese-accented English), `vi`, `mixed` (Vietnamese and English). Don't use names or topics in folder names.
 
 ## What to record
 
@@ -39,10 +38,13 @@ If someone later asks to be removed: delete the fixture in a new commit, note it
    ```sh
    swift run --package-path Eval eval draft-gold Eval/Fixtures/golden/<fixture>/audio.m4a --kind meeting --language mixed --env privates/.env
    ```
-4. Review `gold.json` against the audio:
-   - Items: nothing missing, nothing invented. A commitment is yours; a follow-up is someone else's promise to you.
+4. Review `gold.json` against the audio (every field is described in `../GOLD.md`):
+   - `transcript`: correct each line to what was said, and its language.
+   - Items: nothing missing, nothing invented. A commitment is yours; a follow-up is someone else's promise to you. An agreed request is a commitment only.
+   - `owner` and `due` on each commitment, ask and follow-up.
    - `mustMention`: 1 to 3 distinctive terms, with `a|b` for alternative spellings.
-   - `recordedAt` and `timeZone`.
+   - `forbidden`, `entities` and `questions`.
+   - `recordedAt`, `timeZone` and `condition`.
    - `eventTitle` for meetings.
 
    Then set `"reviewed": true`.

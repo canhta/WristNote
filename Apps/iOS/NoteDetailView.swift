@@ -1,9 +1,11 @@
+import DesignKit
 import DestinationKit
 import NoteKit
 import SwiftUI
 
-/// One Note: title and one-liner, then either its Items by kind, Commitments
-/// first, or its full transcript.
+/// One Note, read like a document: its Mode, title and one-liner with meta
+/// chips, then either its Items by kind, Commitments first, each kind headed
+/// by its glyph and colour, or its full transcript.
 struct NoteDetailView: View {
   let note: Note
   let player: RecordingPlayer
@@ -19,40 +21,21 @@ struct NoteDetailView: View {
 
   private var canReplay: Bool { note.recording?.hasAudio == true }
 
-  /// When it was recorded, then the status while it is not ready and the
-  /// title does not already say it, and Partial.
-  private var headerDetail: String {
-    var parts = [note.recordedAt.formatted(.dateTime.weekday().day().month().hour().minute())]
-    if note.status != .ready && !note.title.isEmpty { parts.append(note.status.wearerLabel) }
-    if note.isPartial { parts.append("Partial") }
-    return parts.joined(separator: " · ")
-  }
-
   var body: some View {
     List {
       Section {
-        VStack(alignment: .leading, spacing: 6) {
-          Text(note.status.title(for: note.title))
-            .font(.title2.bold())
-          if !note.oneLiner.isEmpty {
-            Text(note.oneLiner)
-          }
-          // One Text, so at large sizes it wraps as a sentence.
-          Text(headerDetail)
-            .font(.subheadline)
-            .foregroundStyle(.secondary)
-          if note.noticeGiven {
-            Label("Start sound played before recording", systemImage: "speaker.wave.2")
-              .font(.caption)
-              .foregroundStyle(.secondary)
-          }
-        }
+        header
+          .listRowBackground(Color.clear)
+          .listRowInsets(
+            EdgeInsets(top: 0, leading: Spacing.xs, bottom: Spacing.s, trailing: Spacing.xs))
         if !note.segments.isEmpty {
           Picker("Show", selection: $tab) {
             Text("Note").tag(Tab.note)
             Text("Transcript").tag(Tab.transcript)
           }
           .pickerStyle(.segmented)
+          .listRowBackground(Color.clear)
+          .listRowInsets(EdgeInsets(top: 0, leading: Spacing.xs, bottom: 0, trailing: Spacing.xs))
         }
       }
       if note.calendarEvent != nil || note.series != nil {
@@ -107,7 +90,8 @@ struct NoteDetailView: View {
         ToolbarItem(placement: .topBarTrailing) {
           ShareLink(
             item: ShareText.format(Delivery(note)),
-            subject: Text(note.status.title(for: note.title))
+            subject: Text(
+              note.status.title(for: note.title, mode: note.mode, recordedAt: note.recordedAt))
           )
         }
       }
@@ -116,6 +100,49 @@ struct NoteDetailView: View {
     #if DEBUG
       .task { if FixtureRecording.showsTranscript { tab = .transcript } }
     #endif
+  }
+
+  /// The Mode, the title at display size, the one-liner, then when, how long
+  /// and where the Note stands as chips.
+  private var header: some View {
+    VStack(alignment: .leading, spacing: Spacing.m) {
+      HStack(spacing: Spacing.s) {
+        ModeTile(mode: note.mode)
+        Text(note.mode.wearerName ?? "Note")
+          .font(.subheadline.weight(.semibold))
+          .foregroundStyle(Palette.accent)
+      }
+      .accessibilityElement(children: .combine)
+      Text(note.status.title(for: note.title, mode: note.mode, recordedAt: note.recordedAt))
+        .font(.title.bold())
+        .accessibilityAddTraits(.isHeader)
+      if !note.oneLiner.isEmpty {
+        Text(note.oneLiner)
+          .font(.body)
+      }
+      FlowLayout(spacing: Spacing.s) {
+        MetaChip(
+          Text(note.recordedAt, format: .dateTime.weekday().day().month().hour().minute()),
+          systemImage: "calendar")
+        if let milliseconds = note.recording?.durationMilliseconds, milliseconds > 0 {
+          MetaChip(
+            Text(Duration.milliseconds(milliseconds), format: .time(pattern: .minuteSecond))
+              .font(Typography.liveNumerals(.footnote)),
+            systemImage: "stopwatch")
+        }
+        if note.isPartial {
+          MetaChip(Text("Partial"), systemImage: "scissors")
+        }
+        if note.noticeGiven {
+          MetaChip(Text("Start sound"), systemImage: "speaker.wave.2")
+            .accessibilityLabel("Start sound played before recording")
+        }
+        if let pill = StatusPill(status: note.status) {
+          StatusPillLabel(pill)
+        }
+      }
+    }
+    .padding(.top, Spacing.s)
   }
 
   @ViewBuilder private var eventAndSeries: some View {
@@ -138,20 +165,24 @@ struct NoteDetailView: View {
 
   @ViewBuilder private var items: some View {
     if !note.flaggedMarks.isEmpty {
-      Section("Flagged") {
+      Section {
         ForEach(Array(note.flaggedMarks.enumerated()), id: \.offset) { index, flag in
           FlaggedMarkRow(
             flag: flag, index: index, replay: replay(of: flag), note: note, player: player)
         }
+      } header: {
+        KindHeader(title: "Flagged", systemImage: "flag.fill", tint: AnyShapeStyle(Palette.accent))
       }
     }
     ForEach(Self.sections, id: \.0) { kind, heading in
       let items = note.orderedItems.filter { $0.kind == kind }
       if !items.isEmpty {
-        Section(heading) {
+        Section {
           ForEach(items) { item in
             ItemRow(item: item, replay: replay(of: item), note: note, player: player)
           }
+        } header: {
+          KindHeader(title: heading, systemImage: kind.systemImage, tint: kind.tint)
         }
       }
     }
@@ -195,8 +226,8 @@ private struct ItemRow: View {
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   var body: some View {
-    HStack(alignment: .top) {
-      VStack(alignment: .leading, spacing: 4) {
+    HStack(alignment: .top, spacing: Spacing.m) {
+      VStack(alignment: .leading, spacing: Spacing.xs) {
         Text(item.text)
         // Side by side, or one under another at accessibility sizes, where
         // side by side breaks each into fragments.
@@ -213,16 +244,9 @@ private struct ItemRow: View {
       Spacer(minLength: 0)
       if let replay {
         let playback = RecordingPlayer.Playback.evidence(note.id, item: item.position)
-        let isPlaying = player.playing == playback
-        Button {
+        EvidenceButton(replay: replay, isPlaying: player.playing == playback) {
           player.toggle(playback, of: note, replay: replay)
-        } label: {
-          IconButtonLabel(
-            title: isPlaying ? "Stop" : "Play Evidence",
-            systemImage: isPlaying ? "stop.circle" : "play.circle")
         }
-        .font(.title2)
-        .buttonStyle(.borderless)
       }
     }
   }
@@ -259,22 +283,15 @@ private struct FlaggedMarkRow: View {
           Duration.milliseconds(flag.markMilliseconds).formatted(.time(pattern: .minuteSecond)),
           systemImage: "flag.fill"
         )
-        .font(.caption.monospacedDigit())
+        .font(Typography.liveNumerals(.caption))
         .foregroundStyle(.secondary)
       }
       Spacer(minLength: 0)
       if let replay {
         let playback = RecordingPlayer.Playback.flag(note.id, index: index)
-        let isPlaying = player.playing == playback
-        Button {
+        EvidenceButton(replay: replay, isPlaying: player.playing == playback) {
           player.toggle(playback, of: note, replay: replay)
-        } label: {
-          IconButtonLabel(
-            title: isPlaying ? "Stop" : "Play Evidence",
-            systemImage: isPlaying ? "stop.circle" : "play.circle")
         }
-        .font(.title2)
-        .buttonStyle(.borderless)
       }
     }
   }
@@ -303,7 +320,7 @@ private struct TranscriptRow: View {
           Duration.milliseconds(segment.startMilliseconds).formatted(.time(pattern: .minuteSecond)),
           systemImage: isPlaying ? "stop.fill" : "play.fill"
         )
-        .font(.caption.monospacedDigit())
+        .font(Typography.liveNumerals(.caption))
       }
       .buttonStyle(.borderless)
       .disabled(!canReplay)
@@ -352,5 +369,108 @@ extension DeliveryRecord {
     case .reminders: "Reminders"
     default: destination.rawValue
     }
+  }
+}
+
+/// A section header in a Note: the kind's glyph in its colour, then its name.
+private struct KindHeader: View {
+  let title: String
+  let systemImage: String
+  let tint: AnyShapeStyle
+
+  var body: some View {
+    Label {
+      Text(title)
+        .foregroundStyle(.primary)
+    } icon: {
+      Image(systemName: systemImage)
+        .foregroundStyle(tint)
+    }
+    .font(.headline)
+    .textCase(nil)
+    .padding(.top, Spacing.s)
+  }
+}
+
+/// Plays an Item's Evidence: a capsule with the moment it starts, in ink.
+/// The capsule is small; its tap area is the HIG's 44 pt.
+private struct EvidenceButton: View {
+  let replay: EvidenceReplay
+  let isPlaying: Bool
+  let action: () -> Void
+
+  var body: some View {
+    Button(action: action) {
+      Label {
+        Text(
+          Duration.milliseconds(replay.startMilliseconds), format: .time(pattern: .minuteSecond))
+      } icon: {
+        Image(systemName: isPlaying ? "stop.fill" : "play.fill")
+          .contentTransition(.symbolEffect(.replace))
+      }
+      .font(Typography.liveNumerals(.footnote))
+      .foregroundStyle(Palette.accent)
+      .padding(.horizontal, Spacing.s + Spacing.xxs)
+      .padding(.vertical, Spacing.xs + Spacing.xxs)
+      .background(Palette.accent.opacity(0.14), in: .capsule)
+      .frame(minHeight: 44)
+      .contentShape(.rect)
+    }
+    .buttonStyle(.borderless)
+    .accessibilityLabel(isPlaying ? "Stop" : "Play Evidence")
+  }
+}
+
+/// Lays chips out in rows, wrapping to the next row when one is full.
+struct FlowLayout: Layout {
+  var spacing: CGFloat
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    let rows = arrange(subviews, width: proposal.width ?? .infinity)
+    let height = rows.map(\.height).reduce(0, +) + spacing * CGFloat(max(rows.count - 1, 0))
+    let width = rows.map(\.width).max() ?? 0
+    return CGSize(width: proposal.width ?? width, height: height)
+  }
+
+  func placeSubviews(
+    in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
+  ) {
+    var y = bounds.minY
+    for row in arrange(subviews, width: bounds.width) {
+      var x = bounds.minX
+      for index in row.indices {
+        let size = subviews[index].sizeThatFits(ProposedViewSize(width: bounds.width, height: nil))
+        subviews[index].place(
+          at: CGPoint(x: x, y: y),
+          proposal: ProposedViewSize(width: size.width, height: size.height))
+        x += size.width + spacing
+      }
+      y += row.height + spacing
+    }
+  }
+
+  private struct Row {
+    var indices: [Int] = []
+    var width: CGFloat = 0
+    var height: CGFloat = 0
+  }
+
+  private func arrange(_ subviews: Subviews, width: CGFloat) -> [Row] {
+    var rows: [Row] = []
+    var current = Row()
+    for index in subviews.indices {
+      let size = subviews[index].sizeThatFits(ProposedViewSize(width: width, height: nil))
+      let widthWithItem =
+        current.indices.isEmpty ? size.width : current.width + spacing + size.width
+      if !current.indices.isEmpty && widthWithItem > width {
+        rows.append(current)
+        current = Row()
+      }
+      current.width = current.indices.isEmpty ? size.width : current.width + spacing + size.width
+      current.height = max(current.height, size.height)
+      current.indices.append(index)
+    }
+    if !current.indices.isEmpty { rows.append(current) }
+    return rows
   }
 }

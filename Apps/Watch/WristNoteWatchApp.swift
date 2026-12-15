@@ -9,6 +9,7 @@ struct WristNoteWatchApp: App {
   @State private var evidencePlayer = EvidencePlayer()
   @State private var preferences: DoubleTapPreferences
   @State private var path: [WatchNote] = []
+  @State private var isShowingSettings = false
   private let notificationResponder: NotificationResponder
 
   init() {
@@ -63,8 +64,19 @@ struct WristNoteWatchApp: App {
           VStack(spacing: 12) {
             RecordView()
             RecentNotesView()
-            StartSoundToggle()
           }
+        }
+        .toolbar {
+          // The main screen is the record control and its ring; settings
+          // wait in a corner, and not at all while a Recording is open.
+          if !recording.screen.isRecordingOpen {
+            ToolbarItem(placement: .topBarLeading) {
+              Button("Settings", systemImage: "gearshape") { isShowingSettings = true }
+            }
+          }
+        }
+        .sheet(isPresented: $isShowingSettings) {
+          WatchSettingsView()
         }
         .scrollInputBehavior(
           preferences.settings.recording.scrollsHome(during: recording.screen.activity)

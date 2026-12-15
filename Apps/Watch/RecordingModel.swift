@@ -59,6 +59,9 @@ final class RecordingModel {
   private(set) var explainsEtiquette = false
   /// The latest Recording's transfer to the iPhone.
   private(set) var sync: SyncProgress?
+  /// How loud the microphone hears the Wearer, 0 to 1, while recording; 0
+  /// otherwise. The voice ring draws it.
+  private(set) var inputLevel: Double = 0
 
   private let recorder: Recorder?
   private let alerts: WatchRecordingAlerts
@@ -97,6 +100,8 @@ final class RecordingModel {
     questions: QuestionModel
   ) {
     let (raisedAlerts, raise) = AsyncStream.makeStream(of: RecordingAlert.self)
+    let (levels, reportLevel) = AsyncStream.makeStream(
+      of: Double.self, bufferingPolicy: .bufferingNewest(1))
     let alerts = WatchRecordingAlerts { raise.yield($0) }
     self.alerts = alerts
     do {
@@ -132,7 +137,8 @@ final class RecordingModel {
         alerts: alerts,
         startSound: startSound,
         playsStartSound: { RecordingNotice.playsStartSound() },
-        undoWindow: Self.undoWindow
+        undoWindow: Self.undoWindow,
+        inputLevel: { reportLevel.yield($0) }
       )
     } catch {
       link = nil
@@ -153,6 +159,11 @@ final class RecordingModel {
     Task { [weak self] in
       for await progress in link.sender.progressUpdates {
         self?.show(progress)
+      }
+    }
+    Task { [weak self] in
+      for await level in levels {
+        self?.inputLevel = level
       }
     }
     Task { [weak self] in

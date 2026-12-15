@@ -66,7 +66,7 @@ import WristKitTestSupport
     #expect(request.value(forHTTPHeaderField: "Authorization") == "Bearer sk-test-not-a-real-key")
     #expect(request.value(forHTTPHeaderField: "Content-Type") == "application/json")
     let body = request.jsonBody
-    #expect(body["model"] as? String == "gpt-5.4-mini")
+    #expect(body["model"] as? String == "gpt-6-luna")
     #expect(body["store"] as? Bool == false)
     let input = try #require(body["input"] as? String)
     #expect(input.contains("[0] Send Lan the revised deck by Friday."))
@@ -81,12 +81,30 @@ import WristKitTestSupport
       schema["required"] as? [String] == ["title", "oneLiner", "mode", "items", "flags"])
   }
 
-  @Test func theExtractionRequestAsksForNoReasoningEffortUnlessOneIsConfigured() async throws {
+  @Test func theAppsExtractionRequestAsksForNoReasoning() async throws {
     let transport = StubTransport([
       OpenAIReply.transcription("Hello."), OpenAIReply.extraction(OpenAIReply.memoNote),
     ])
     _ = try await engine(transport).makeNote(
       from: EngineFixture.input(audio: try EngineFixture.audioFile()))
+
+    let extraction = try #require(await transport.requests.last)
+    #expect((extraction.jsonBody["reasoning"] as? [String: Any])?["effort"] as? String == "none")
+  }
+
+  @Test func theExtractionRequestLeavesReasoningAloneWhenNoneIsConfigured() async throws {
+    let current = ModelConfiguration.current
+    let configuration = ModelConfiguration(
+      transcription: current.transcription, memoExtraction: current.memoExtraction,
+      longExtraction: current.longExtraction, answer: current.answer,
+      extractionReasoningEffort: nil)
+    let transport = StubTransport([
+      OpenAIReply.transcription("Hello."), OpenAIReply.extraction(OpenAIReply.memoNote),
+    ])
+    let engine = OpenAIEngine(
+      apiKey: "sk-test-not-a-real-key", configuration: configuration, transport: transport)
+
+    _ = try await engine.makeNote(from: EngineFixture.input(audio: try EngineFixture.audioFile()))
 
     let extraction = try #require(await transport.requests.last)
     #expect(extraction.jsonBody["reasoning"] == nil)
@@ -279,7 +297,7 @@ import WristKitTestSupport
       result.usage
         == Usage(
           audioSeconds: 21,
-          tokensByModel: ["gpt-5.4-mini": TokenUsage(input: 900, cachedInput: 100, output: 300)]
+          tokensByModel: ["gpt-6-luna": TokenUsage(input: 900, cachedInput: 100, output: 300)]
         ))
   }
 

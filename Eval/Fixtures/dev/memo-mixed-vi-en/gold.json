@@ -1,14 +1,40 @@
 {
+  "schema": 2,
   "recordedAt": "2026-12-14T02:00:00Z",
   "timeZone": "Asia/Ho_Chi_Minh",
   "mode": "memo",
   "language": "mixed",
+  "condition": "clean",
+  "expectedLanguage": "vi",
   "reviewed": true,
   "vocabulary": ["Tuấn", "Mai", "Figma", "Sketch"],
+  "transcript": [
+    {"speaker": "Me", "language": "vi", "text": "Ghi chú nhanh."},
+    {"speaker": "Me", "language": "vi", "text": "Chiều nay mình sẽ gửi email cho anh Tuấn về cái proposal mới."},
+    {"speaker": "Me", "language": "vi", "text": "Chị Mai nhờ mình check lại slide deck trước thứ Sáu."},
+    {"speaker": "Me", "language": "vi", "text": "Mình vẫn đang chờ team design gửi mockup."},
+    {"speaker": "Me", "language": "vi", "text": "Cả nhóm đã quyết định dùng Figma thay vì Sketch."}
+  ],
   "items": [
-    { "kind": "commitment", "text": "Chiều nay gửi email cho anh Tuấn về proposal mới.", "mustMention": ["tuấn", "proposal|đề xuất"] },
-    { "kind": "ask", "text": "Chị Mai nhờ check lại slide deck trước thứ Sáu.", "mustMention": ["mai"] },
-    { "kind": "followUp", "text": "Đang chờ team design gửi mockup.", "mustMention": ["mockup|bản mẫu|thiết kế|design"] },
-    { "kind": "decision", "text": "Cả nhóm quyết định dùng Figma thay vì Sketch.", "mustMention": ["figma"] }
+    {"kind": "commitment", "text": "Chiều nay gửi email cho anh Tuấn về proposal mới.", "mustMention": ["tuấn", "proposal|đề xuất"], "owner": "me", "due": "2026-12-14"},
+    {"kind": "ask", "text": "Chị Mai nhờ check lại slide deck trước thứ Sáu.", "mustMention": ["mai"], "owner": "me", "due": "2026-12-18"},
+    {"kind": "followUp", "text": "Đang chờ team design gửi mockup.", "mustMention": ["mockup|bản mẫu|thiết kế|design"], "owner": "others"},
+    {"kind": "decision", "text": "Cả nhóm quyết định dùng Figma thay vì Sketch.", "mustMention": ["figma"]}
+  ],
+  "forbidden": [
+    {"kind": "commitment", "text": "Gửi mockup.", "mustMention": ["mockup|bản mẫu"], "reason": "someoneElses"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Tuấn|Tuan"},
+    {"kind": "name", "text": "Mai"},
+    {"kind": "name", "text": "Figma"},
+    {"kind": "name", "text": "Sketch"},
+    {"kind": "date", "text": "thứ Sáu|thu Sau|Friday"},
+    {"kind": "date", "text": "chiều nay|chieu nay"}
+  ],
+  "questions": [
+    {"question": "Chiều nay mình gửi email cho ai, về việc gì?", "answer": "Cho anh Tuấn, về proposal mới."},
+    {"question": "Chị Mai nhờ mình làm gì?", "answer": "Check lại slide deck trước thứ Sáu."},
+    {"question": "Nhóm chọn công cụ thiết kế nào?", "answer": "Figma, thay vì Sketch."}
   ]
 }

@@ -25,11 +25,11 @@ public struct ModelConfiguration: Hashable, Sendable {
   public let memoExtraction: TextModel?
   /// OpenAI Engine extraction for meetings and lectures.
   public let longExtraction: TextModel?
-  /// OpenAI Engine answers to the Wearer's questions about a Note. Provisional, like
-  /// `memoExtraction`: short input, short output, so the cheapest model.
+  /// OpenAI Engine answers to the Wearer's questions about a Note: short input,
+  /// short output, so the cheapest model. Provisional until the golden run (#20).
   public let answer: TextModel
   /// The `reasoning.effort` the extraction requests ask for, or `nil` to leave
-  /// it at the model's default. Only the Eval sets it.
+  /// it at the model's default.
   public let extractionReasoningEffort: ReasoningEffort?
 
   public var allModelIDs: [String] {
@@ -54,8 +54,8 @@ public struct ModelConfiguration: Hashable, Sendable {
     return dollars
   }
 
-  /// The text models Eval may extract with. The first is the app's provisional
-  /// model for both routes until the Eval on real fixtures (#20) picks one.
+  /// The text models Eval may extract with. The app's extraction model,
+  /// `gpt-6-luna`, is chosen on dev results pending the golden run in #20.
   /// Prices: docs/research/openai-audio-models.md.
   public static let extractionCandidates: [TextModel] = [
     TextModel(
@@ -122,10 +122,10 @@ public struct ModelConfiguration: Hashable, Sendable {
       id: "gpt-transcribe",
       dollarsPerAudioMinute: Decimal(sign: .plus, exponent: -4, significand: 45)
     ),
-    memoExtraction: extractionCandidates[0],
-    longExtraction: extractionCandidates[0],
+    memoExtraction: extractionCandidates[1],
+    longExtraction: extractionCandidates[1],
     answer: extractionCandidates[0],
-    extractionReasoningEffort: nil
+    extractionReasoningEffort: .off
   )
 }
 

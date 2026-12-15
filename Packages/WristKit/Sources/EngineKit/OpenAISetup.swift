@@ -3,20 +3,37 @@ import Foundation
 /// What the Wearer is told before any audio goes to OpenAI (App Review
 /// 5.1.2(i)). Accepting records its version, so a changed text asks again.
 public struct OpenAIDisclosure: Hashable, Sendable {
+  /// One short fact the Wearer reads before agreeing.
+  public struct Fact: Hashable, Sendable {
+    public let title: String
+    public let text: String
+  }
+
   public let version: Int
   public let title: String
-  public let text: String
+  public let facts: [Fact]
 
   public static let current = OpenAIDisclosure(
     version: 1,
     title: "Your audio goes to OpenAI",
-    text: """
-      With your own OpenAI key, every Recording's audio is sent from this iPhone \
-      to OpenAI to be transcribed, and its transcript is sent to OpenAI to write \
-      the Note. OpenAI bills your key for this. WristNote has no server and \
-      never sees your audio, your transcripts or your key. Your key stays in this \
-      iPhone's Keychain and is never synced or shown again.
-      """
+    facts: [
+      Fact(
+        title: "What is sent",
+        text: """
+          With your own OpenAI key, every Recording's audio is sent from this iPhone \
+          to OpenAI to be transcribed, and its transcript is sent to OpenAI to write \
+          the Note.
+          """),
+      Fact(
+        title: "Who bills it",
+        text: """
+          OpenAI bills your key for this. WristNote has no server and \
+          never sees your audio, your transcripts or your key.
+          """),
+      Fact(
+        title: "Where your key lives",
+        text: "Your key stays in this iPhone's Keychain and is never synced or shown again."),
+    ]
   )
 }
 

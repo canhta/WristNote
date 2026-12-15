@@ -1,3 +1,4 @@
+import DesignKit
 import NoteKit
 import SwiftUI
 
@@ -14,13 +15,21 @@ struct RecentNotesView: View {
         ForEach(notes.recent) { note in
           NavigationLink(value: note) {
             VStack(alignment: .leading, spacing: 2) {
-              Text(note.status.title(for: note.status == .ready ? note.title : ""))
-                .font(.headline)
-                .lineLimit(2)
-                .multilineTextAlignment(.leading)
-              Text(note.recordedAt, format: .relative(presentation: .named))
-                .font(.footnote)
-                .foregroundStyle(.secondary)
+              Text(
+                note.status.title(
+                  for: note.status == .ready ? note.title : "", mode: note.mode,
+                  recordedAt: note.recordedAt)
+              )
+              .font(.headline)
+              .lineLimit(2)
+              .multilineTextAlignment(.leading)
+              if let pill = StatusPill(status: note.status) {
+                StatusPillLabel(pill)
+              } else {
+                Text(note.recordedAt, format: .relative(presentation: .named))
+                  .font(.footnote)
+                  .foregroundStyle(.secondary)
+              }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
           }
@@ -239,7 +248,7 @@ private struct SummaryPage: View {
         Text("Summary")
           .font(.headline)
           .foregroundStyle(.tint)
-        Text(note.status.title(for: note.title))
+        Text(note.status.title(for: note.title, mode: note.mode, recordedAt: note.recordedAt))
           .font(.headline)
         if !note.oneLiner.isEmpty {
           Text(note.oneLiner)
