@@ -23,6 +23,11 @@ import TransferKit
         confidence: 0.9,
         evidence: Evidence(segmentIDs: [0], timestampMilliseconds: 0)
       )
+    ],
+    flaggedMarks: [
+      FlaggedMark(
+        summary: "Pricing was the open question.",
+        evidence: Evidence(segmentIDs: [0], timestampMilliseconds: 10_000))
     ]
   )
 

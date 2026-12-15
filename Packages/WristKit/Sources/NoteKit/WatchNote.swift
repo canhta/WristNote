@@ -12,6 +12,8 @@ public struct WatchNote: Codable, Hashable, Sendable, Identifiable {
   /// The Recording was cut short, so the Note covers only part of it.
   public var isPartial: Bool
   public var items: [ItemContent]
+  /// The Wearer's flagged Marks, in the order they were placed.
+  public var flaggedMarks: [FlaggedMark]
   public var status: NoteStatus
 
   public var id: UUID { noteID }
@@ -24,6 +26,7 @@ public struct WatchNote: Codable, Hashable, Sendable, Identifiable {
     mode: Mode,
     isPartial: Bool = false,
     items: [ItemContent],
+    flaggedMarks: [FlaggedMark] = [],
     status: NoteStatus = .ready
   ) {
     self.noteID = noteID
@@ -33,6 +36,7 @@ public struct WatchNote: Codable, Hashable, Sendable, Identifiable {
     self.mode = mode
     self.isPartial = isPartial
     self.items = items
+    self.flaggedMarks = flaggedMarks
     self.status = status
   }
 }

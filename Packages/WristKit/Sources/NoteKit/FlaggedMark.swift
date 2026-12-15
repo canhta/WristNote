@@ -5,6 +5,12 @@ public struct FlaggedMark: Codable, Hashable, Sendable {
   /// How far either side of a Mark the summary reaches.
   public static let windowMilliseconds = 20_000
 
+  /// Where a flagged Mark's Evidence replay sits among a Note's replays:
+  /// after the Items', by position in the Note.
+  public static func evidenceIndex(at position: Int, itemCount: Int) -> Int {
+    itemCount + position
+  }
+
   public var summary: String
   public var evidence: Evidence
 

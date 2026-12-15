@@ -80,6 +80,34 @@ import TransferKit
     #expect(note.flaggedMarks.map(\.evidence.segmentIDs) == [[0], [1], [1], [2]])
   }
 
+  @Test @MainActor func theFlaggedMarksReachTheWatchAndWholeNoteDestinationsButNotItemOnesOnly()
+    async throws
+  {
+    let engine = ScriptedEngine(
+      draft: draft(flags: [
+        DraftFlag(markIndex: 0, summary: "Pricing was the open question."),
+        DraftFlag(markIndex: 3, summary: "Vendor call moved to Friday."),
+      ]))
+    let wholeNote = ScriptedDestination("files")
+    let itemsOnly = ScriptedDestination("reminders", itemKinds: [.commitment])
+    let watch = FakeWatch()
+    let pipeline = NotePipeline(
+      modelContainer: container,
+      inbox: ChunkInbox(directory: directory.appending(path: "chunks")),
+      audioDirectory: directory.appending(path: "audio"),
+      engine: { engine },
+      destinations: [wholeNote, itemsOnly],
+      watch: watch
+    )
+    let chunks = try chunks()
+    for chunk in chunks { try await pipeline.receive(chunk) }
+
+    let summaries = ["Pricing was the open question.", "Vendor call moved to Friday."]
+    #expect(wholeNote.deliveries.map { $0.flaggedMarks.map(\.summary) } == [summaries])
+    #expect(watch.notes.map { $0.flaggedMarks.map(\.summary) } == [summaries])
+    #expect(itemsOnly.deliveries.isEmpty)
+  }
+
   @Test @MainActor func theEngineIsToldWhichSegmentsSitWithin20SecondsOfEachMark() async throws {
     let engine = ScriptedEngine(draft: draft(flags: []))
     let pipeline = pipeline { engine }

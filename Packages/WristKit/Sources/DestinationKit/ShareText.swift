@@ -17,6 +17,9 @@ public enum ShareText {
         "Recorded \(when)",
       ].filter { !$0.isEmpty }
     ]
+    if !note.flaggedMarks.isEmpty {
+      blocks.append(["Flagged"] + note.flaggedMarks.map { "• \($0.summary)" })
+    }
     for kind in ItemKind.allCases {
       let items = note.items.filter { $0.kind == kind }
       if items.isEmpty { continue }

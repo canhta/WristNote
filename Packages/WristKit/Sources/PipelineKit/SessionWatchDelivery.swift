@@ -8,8 +8,8 @@
   import os
 
   /// `WatchDelivery` over the default WCSession: a ready Note travels to the
-  /// Watch by `transferUserInfo`, each Item's Evidence clip by `transferFile`
-  /// (the Watch holds no Recording audio), and a local notification on the
+  /// Watch by `transferUserInfo`, each Item's and flagged Mark's Evidence clip by
+  /// `transferFile` (the Watch holds no Recording audio), and a local notification on the
   /// iPhone mirrors to the Watch when the iPhone is locked. Statuses go by
   /// `transferUserInfo` alone.
   public struct SessionWatchDelivery: WatchDelivery {
@@ -18,18 +18,7 @@
     public init() {}
 
     public func send(_ note: Delivery) async {
-      guard
-        send(
-          WatchNote(
-            noteID: note.noteID,
-            recordedAt: note.recordedAt,
-            title: note.title,
-            oneLiner: note.oneLiner,
-            mode: note.mode,
-            isPartial: note.isPartial,
-            items: note.items
-          ))
-      else { return }
+      guard send(WatchNote(note)) else { return }
       sendEvidenceClips(of: note, over: WCSession.default)
       await notify(note)
     }
@@ -53,8 +42,9 @@
       return true
     }
 
-    /// Cuts each Item's Evidence from the Recording and sends it. A clip that
-    /// cannot be cut is skipped: the Item still shows, without replay.
+    /// Cuts each Item's and flagged Mark's Evidence from the Recording and
+    /// sends it. A clip that cannot be cut is skipped: the entry still shows,
+    /// without replay.
     private func sendEvidenceClips(of note: Delivery, over session: WCSession) {
       guard let evidence = note.evidence else { return }
       for (item, replay) in evidence.replays.sorted(by: { $0.key < $1.key }) {

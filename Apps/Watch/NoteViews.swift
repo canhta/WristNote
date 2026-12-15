@@ -84,9 +84,10 @@ struct NoteStatusView: View {
   }
 }
 
-/// One Note as vertical pages: Commitments, Asks, Follow-ups, decisions and
-/// key points, a lecture's terms and review questions, the summary, then
-/// actions. Pages with nothing on them are left out.
+/// One Note as vertical pages: the Wearer's flagged Marks, Commitments, Asks,
+/// Follow-ups, decisions and key points, a lecture's terms and review
+/// questions, the summary, then actions. Pages with nothing on them are left
+/// out.
 struct NoteDetailView: View {
   let note: WatchNote
   @Environment(EvidencePlayer.self) private var player
@@ -117,6 +118,9 @@ struct NoteDetailView: View {
 
   var body: some View {
     TabView {
+      if !note.flaggedMarks.isEmpty {
+        FlaggedPage(note: note)
+      }
       ForEach(pages) { page in
         ScrollView {
           VStack(alignment: .leading, spacing: 8) {
@@ -150,8 +154,6 @@ private struct WristItemView: View {
   let noteID: UUID
   let index: Int
   @Environment(WatchNotes.self) private var notes
-  @Environment(EvidencePlayer.self) private var player
-  @Environment(RecordingModel.self) private var recording
   @State private var isExpanded = false
 
   var body: some View {
@@ -173,20 +175,68 @@ private struct WristItemView: View {
       }
       .accessibilityHint(isExpanded ? "Shows the short text" : "Shows the full sentence")
       if isExpanded, let clip = notes.evidenceClip(noteID: noteID, item: index) {
-        let isPlaying = player.playing == clip
-        Button(
-          isPlaying ? "Stop" : "Play Evidence",
-          systemImage: isPlaying ? "stop.fill" : "play.fill"
-        ) {
-          Task { await player.toggle(clip, isRecordingOpen: recording.screen.isRecordingOpen) }
-        }
-        .font(.footnote)
-        if let problem = player.problem {
-          Text(problem)
-            .font(.footnote)
+        EvidencePlayControl(clip: clip)
+      }
+    }
+  }
+}
+
+/// The Wearer's flagged Marks: what was said around each, with a control that
+/// replays its Evidence while the iPhone still has the audio.
+private struct FlaggedPage: View {
+  let note: WatchNote
+  @Environment(WatchNotes.self) private var notes
+
+  var body: some View {
+    ScrollView {
+      VStack(alignment: .leading, spacing: 8) {
+        Text("Flagged")
+          .font(.headline)
+          .foregroundStyle(.tint)
+        ForEach(Array(note.flaggedMarks.enumerated()), id: \.offset) { position, flag in
+          VStack(alignment: .leading, spacing: 4) {
+            Text(flag.summary)
+              .fixedSize(horizontal: false, vertical: true)
+            Text(
+              Duration.milliseconds(flag.markMilliseconds)
+                .formatted(.time(pattern: .minuteSecond))
+            )
+            .font(.footnote.monospacedDigit())
             .foregroundStyle(.secondary)
+            if let clip = notes.evidenceClip(
+              noteID: note.noteID,
+              item: FlaggedMark.evidenceIndex(at: position, itemCount: note.items.count))
+            {
+              EvidencePlayControl(clip: clip)
+            }
+          }
+          .frame(maxWidth: .infinity, alignment: .leading)
         }
       }
+      .frame(maxWidth: .infinity, alignment: .leading)
+    }
+  }
+}
+
+/// Plays or stops one Evidence clip, and says when it cannot play.
+private struct EvidencePlayControl: View {
+  let clip: URL
+  @Environment(EvidencePlayer.self) private var player
+  @Environment(RecordingModel.self) private var recording
+
+  var body: some View {
+    let isPlaying = player.playing == clip
+    Button(
+      isPlaying ? "Stop" : "Play Evidence",
+      systemImage: isPlaying ? "stop.fill" : "play.fill"
+    ) {
+      Task { await player.toggle(clip, isRecordingOpen: recording.screen.isRecordingOpen) }
+    }
+    .font(.footnote)
+    if let problem = player.problem {
+      Text(problem)
+        .font(.footnote)
+        .foregroundStyle(.secondary)
     }
   }
 }
