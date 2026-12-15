@@ -1,0 +1,44 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-03-08T22:45:13Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "OK, so"},
+    {"language": "en", "text": "I did collect an agenda. So I'm gonna go first."},
+    {"language": "en", "text": "Mwa-ha-ha! It shouldn't take too long."},
+    {"language": "en", "text": "so we're pretty much out of digits. We've gone once through the set."},
+    {"language": "en", "text": "so the only thing I have to do"},
+    {"language": "en", "text": "Yeah, that's right."},
+    {"language": "en", "text": "so I I just have to go through them and"},
+    {"language": "en", "text": "pick out the ones that have problems, and either correct them or have them re-read. So we probably have like"},
+    {"language": "en", "text": "four or five more forms to be read, to be once through the set."},
+    {"language": "en", "text": "I've also extracted out about an hour's worth. We have about two hours worth."},
+    {"language": "en", "text": "I extracted out about an hour's worth which are the f- digits with for which"},
+    {"language": "en", "text": "whose speaker have speaker forms, have filled out speaker forms. Not everyone's filled out a speaker form. So I extracted one"},
+    {"language": "en", "text": "for speakers who have speaker forms"},
+    {"language": "en", "text": "and for meetings in which the \"key\" file and the transcript files are parsable."},
+    {"language": "en", "text": "Some of the early key files, it looks like, were done by hand, and so they're not automatically parsable and I have to go back and fix those."}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Go through the digits forms, pick out the ones with problems and correct them or have them re-read.", "mustMention": ["re-read|correct"], "owner": "me"},
+    {"kind": "keyPoint", "text": "Four or five more forms complete one pass through the digits set.", "mustMention": ["forms"]},
+    {"kind": "keyPoint", "text": "About an hour of digits, from speakers with speaker forms and parsable files, has been extracted out of about two hours.", "mustMention": ["hour"]},
+    {"kind": "commitment", "text": "Fix the early hand-made key files that cannot be parsed.", "mustMention": ["key"], "owner": "me"}
+  ],
+  "forbidden": [],
+  "entities": [
+    {"kind": "number", "text": "four or five"},
+    {"kind": "number", "text": "an hour"},
+    {"kind": "number", "text": "two hours"}
+  ],
+  "questions": [
+    {"question": "What remains for the digits?", "answer": "Correcting or re-reading the problem forms; four or five more forms complete the set."},
+    {"question": "What has to be fixed?", "answer": "The early key files made by hand, which cannot be parsed."}
+  ]
+}

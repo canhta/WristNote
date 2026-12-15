@@ -1,0 +1,48 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-06-14T22:28:31Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["DARPA"],
+  "transcript": [
+    {"language": "en", "text": "I think basically it- it's none of those. It's that the meeting is in July so they so DARPA just said do an annual report. So."},
+    {"language": "en", "text": "So."},
+    {"language": "en", "text": "So anyway, I'll be putting together stuff. I'll do it,"},
+    {"language": "en", "text": "you know, as much as I can without bothering people, just by looking at at papers and status reports. I mean, the status reports you do are very helpful."},
+    {"language": "en", "text": "so I can grab stuff there. And if, if I have some questions I'll"},
+    {"language": "en", "text": "Yeah. If people could do it as soon as as you can, if you haven't done one si- recently."},
+    {"language": "en", "text": "but, you know, I'm I'm sure before it's all done, I'll end up bugging people for for more clarification about stuff."},
+    {"language": "en", "text": "But, I don't know, I guess I guess I know"},
+    {"language": "en", "text": "pretty much what people have been doing. We have these meetings and and there's the status reports."},
+    {"language": "en", "text": "But,"},
+    {"language": "en", "text": "Yeah. So that wasn't a long one. Just to tell you that. And if something"},
+    {"language": "en", "text": "hasn't, I'll be talking to her late"},
+    {"language": "en", "text": "tomorrow afternoon, and if something hasn't been in a status report and you think it's important thing to mention on"},
+    {"language": "en", "text": "this kind of thing, just pop me a one-liner and and and I'll I'll have it in front of me for the phone conversation."},
+    {"language": "en", "text": "I guess, you- you're still"},
+    {"language": "en", "text": "pecking away at the demos and all that, probably."},
+    {"language": "en", "text": "Oh, that's right."}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Put together the annual report for DARPA from papers and status reports.", "mustMention": ["report"], "owner": "me"},
+    {"kind": "followUp", "text": "People who have not written a status report recently should write one as soon as they can.", "mustMention": ["status report"], "owner": "others"},
+    {"kind": "commitment", "text": "Talk to her late tomorrow afternoon.", "mustMention": ["afternoon"], "owner": "me", "due": "2001-06-15"},
+    {"kind": "followUp", "text": "Anyone with something important that is not in a status report sends a one-liner before that call.", "mustMention": ["one-liner"], "owner": "others"},
+    {"kind": "keyPoint", "text": "The DARPA meeting is in July.", "mustMention": ["July"]}
+  ],
+  "forbidden": [],
+  "entities": [
+    {"kind": "name", "text": "DARPA"},
+    {"kind": "date", "text": "July"},
+    {"kind": "date", "text": "tomorrow afternoon"}
+  ],
+  "questions": [
+    {"question": "What is the speaker putting together?", "answer": "The annual report for DARPA."},
+    {"question": "When will the speaker talk to her?", "answer": "Late tomorrow afternoon."},
+    {"question": "What should people send if something important is missing?", "answer": "A one-liner."}
+  ]
+}

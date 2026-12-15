@@ -1,10 +1,12 @@
 # Attribution
 
-Eval fixtures may include speech, noise and music from third-party sources, but only material released under **CC0**, **CC BY** or the public domain. Non-commercial (NC), share-alike (SA) and no-derivatives (ND) material is never committed. Licences were checked against primary sources in docs/research/eval-methodology.md §6, and the noise and music licences against the file pages named below.
+Eval fixtures, dev and golden, may include speech, noise and music from third-party sources, but only material released under **CC0**, **CC BY** or the public domain. Non-commercial (NC), share-alike (SA) and no-derivatives (ND) material is never committed, and neither is a Standard YouTube Licence video. Licences were checked against primary sources in docs/research/eval-methodology.md §6 (dev corpora) and docs/research/golden-sources.md (golden sources), and the noise and music licences against the file pages named below.
 
 | Corpus | Licence | Allowed |
 |---|---|---|
 | AMI Meeting Corpus (signals, transcripts, manual annotations) | CC BY 4.0 | Yes, attribution below |
+| ICSI Meeting Corpus (signals, transcripts) | CC BY 4.0 | Yes, attribution below (golden) |
+| YODAS2 (`espnet/yodas2.1`), videos released under CC BY | CC BY 4.0 (dataset), CC BY 3.0 (videos) | Yes, attribution below (golden) |
 | Mozilla Common Voice, Vietnamese | CC0-1.0 | Yes |
 | FLEURS (`vi_vn`, `en_us`) | CC BY 4.0 | Yes, attribution below |
 | VIVOS | CC BY-NC-SA 4.0 | **No** |
@@ -45,6 +47,52 @@ Every fixture built from a corpus has a `source.json` that says which clips it h
 | Fixture |
 |---|
 | `memo-commonvoice-vi-set1`, `memo-commonvoice-vi-set2` |
+
+### ICSI Meeting Corpus (CC BY 4.0), golden
+
+- Credit: the ICSI Meeting Corpus, International Computer Science Institute, Berkeley; Janin et al., "The ICSI Meeting Corpus", ICASSP 2003. Licence: <https://creativecommons.org/licenses/by/4.0/>. Corpus and licence statement: <https://groups.inf.ed.ac.uk/ami/icsi/>.
+- Audio: the headset mix (`ICSIsignals/NXT/<meeting>.interaction.wav`), one desktop PZM channel, or one participant's own headset channel (`ICSIsignals/SPH/<meeting>/<channel>.sph`), from groups.inf.ed.ac.uk. Transcript: the original MRT transcripts (`ICSI_original_transcripts.zip`).
+- Gold Items: written for this repository from the transcript. Speakers are named only as the speech names them.
+- Changes: each fixture is one window of the meeting, converted to mono 16 kHz AAC; a memo keeps only its speaker's headset, silent outside their segments; the transcript is the corpus's segments that fall wholly inside the window, without digit-reading segments, annotations and fillers, with spelled letters joined (O_ K → OK).
+
+| Fixture | Meeting | Window | Microphone |
+|---|---|---|---|
+| `meeting-01-en` | Bed006 | 3085 s to 3740 s | headset mix |
+| `meeting-02-en` | Bed014 | 2128 s to 2560 s | headset mix |
+| `meeting-03-en` | Bmr029 | 1421 s to 1900 s | headset mix |
+| `meeting-04-en` | Bns003 | 26 s to 546 s | headset mix |
+| `meeting-05-en` | Bed012 | 1878 s to 2420 s | headset mix |
+| `meeting-06-en` | Bed010 | 2700 s to 3175 s | headset mix |
+| `meeting-07-en` | Bmr002 | 1241 s to 1720 s | headset mix |
+| `meeting-08-en` | Btr002 | 1167 s to 1700 s | desktop PZM, chanA |
+| `meeting-09-en` | Bro007 | 1039 s to 1500 s | desktop PZM, chanE |
+| `meeting-10-en` | Buw001 | 2200 s to 4010 s (30 min) | headset mix |
+| `memo-01-en` | Bmr023 | 1067 s to 1192 s | headset of me018 |
+| `memo-02-en` | Bmr027 | 2311 s to 2393 s | headset of me013 |
+| `memo-03-en` | Bed005 | 1989 s to 2045 s | headset of me010 |
+| `memo-04-en` | Bmr012 | 2146 s to 2221 s | headset of mn009 |
+| `memo-05-en` | Bmr006 | 1645 s to 1751 s | headset of mn005 |
+| `memo-06-en` | Bro027 | 4037 s to 4109 s | headset of me013 |
+| `memo-07-en` | Bro024 | 446 s to 504 s | headset of me026 |
+| `memo-08-en` | Bro014 | 248 s to 359 s | headset of me018 |
+| `memo-09-en` | Bmr016 | 13 s to 78 s | headset of me011 |
+| `memo-10-en` | Bmr013 | 2139 s to 2257 s | headset of fe008 |
+| `memo-11-en` | Bro019 | 731 s to 851 s | headset of mn052 |
+
+### YODAS2 (CC BY 4.0; videos CC BY 3.0), golden
+
+- Credit: Li et al., "YODAS: YouTube-Oriented Dataset for Audio and Speech", ASRU 2023, <https://arxiv.org/abs/2406.00899>; dataset `espnet/yodas2.1` (<https://huggingface.co/datasets/espnet/yodas2.1>), CC BY 4.0, <https://creativecommons.org/licenses/by/4.0/>. The videos were released on YouTube by their original uploaders under CC BY 3.0, <https://creativecommons.org/licenses/by/3.0/>. YODAS's ids are not YouTube ids, so the uploaders can only be credited as "the original YouTube uploader": the channel of the voter meeting below, and the channel Hà Viết Blog (named in its speech).
+- Audio and text: shard `vi000` (subtitles the channel uploaded), from Hugging Face; never from YouTube.
+- Gold Items: written for this repository from the captions.
+- Changes: each fixture is one window of the video, converted to mono 16 kHz AAC; the transcript is the captions that fall wholly inside the window, without list dashes, speaker labels ("Chủ tọa:", "Cử tri:"), notes and glosses in brackets, ellipses and quotation marks.
+
+| Fixture | YODAS id (text file) | Window |
+|---|---|---|
+| `meeting-11-vi` | `ltgd-OVucHM` (`00000084`), a ward voter meeting in Hà Nội, 2016 | 3103 s to 3840 s |
+| `memo-12-vi` | `ltgd-OVucHM` (`00000084`), a nominee's statement | 2660 s to 2760 s |
+| `memo-13-mixed` | `y_RjIcIvAHI` (`00000131`), Hà Viết Blog | 0 s to 125 s |
+| `memo-14-mixed` | `y_RjIcIvAHI` (`00000131`), Hà Viết Blog | 416 s to 531 s |
+| `lecture-01-mixed` | `y_RjIcIvAHI` (`00000131`), Hà Viết Blog | 531 s to 1060 s |
 
 ## Noise and music in `noise/` (CC0)
 

@@ -1,0 +1,41 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-03-12T23:33:09Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["construction grammar"],
+  "transcript": [
+    {"language": "en", "text": "Or you can say \"how -\" you know, \"how do I get back? \""},
+    {"language": "en", "text": "OK."},
+    {"language": "en", "text": "And, again, it's just a question of which of these things,"},
+    {"language": "en", "text": "people want to"},
+    {"language": "en", "text": "dive into. What,"},
+    {"language": "en", "text": "I think I'm gonna try to do,"},
+    {"language": "en", "text": "and I guess, pwww!"},
+    {"language": "en", "text": "let's say that by the end of spring break,"},
+    {"language": "en", "text": "I'll try to come up with some"},
+    {"language": "en", "text": "general story about,"},
+    {"language": "en", "text": "construction grammar, and what constructions we'd use and how all this might"},
+    {"language": "en", "text": "fit together. There's this whole framework problem that I'm feeling really uncomfortable about."},
+    {"language": "en", "text": "And I haven't had a chance to"},
+    {"language": "en", "text": "think about it seriously. But I I want to"},
+    {"language": "en", "text": "I want to do that early, rather than late."},
+    {"language": "en", "text": "And you and I will probably have to talk about this some."}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "By the end of spring break, come up with a general story about construction grammar and how the constructions fit together.", "mustMention": ["construction"], "owner": "me"},
+    {"kind": "keyPoint", "text": "The framework problem is uncomfortable and should be tackled early rather than late.", "mustMention": ["framework"]}
+  ],
+  "forbidden": [],
+  "entities": [
+    {"kind": "date", "text": "end of spring break"}
+  ],
+  "questions": [
+    {"question": "What will the speaker produce by the end of spring break?", "answer": "A general story about construction grammar and how the constructions fit together."},
+    {"question": "Which problem worries the speaker?", "answer": "The framework problem."}
+  ]
+}

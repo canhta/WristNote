@@ -1,0 +1,58 @@
+{
+  "schema": 2,
+  "recordedAt": "2020-06-01T17:00:00Z",
+  "timeZone": "America/Vancouver",
+  "mode": "memo",
+  "language": "mixed",
+  "condition": "clean",
+  "expectedLanguage": "vi",
+  "reviewed": false,
+  "vocabulary": ["Hà Viết Blog", "Data Analyst", "Vancouver"],
+  "transcript": [
+    {"language": "vi", "text": "Hello, hello! Chào mừng mọi người đã đến với channel Hà Viết Blog."},
+    {"language": "vi", "text": "Mình tên là Hà"},
+    {"language": "vi", "text": "và hiện tại mình đang làm Data Analyst ở một công ty công nghệ ở Vancouver, Canada."},
+    {"language": "vi", "text": "Channel này được lập ra với tiêu chí chia sẻ"},
+    {"language": "vi", "text": "những trải nghiệm đi làm của một Data Analyst cho bạn nào muốn quan tâm ha."},
+    {"language": "vi", "text": "Nếu bạn muốn nghe thêm về những chủ đề này,"},
+    {"language": "vi", "text": "hãy comment ở dưới và cho mình xin ý kiến nhé!"},
+    {"language": "vi", "text": "Như bạn thấy thì trời Vancouver bắt đầu chuyển hè."},
+    {"language": "vi", "text": "Cuối cùng đã chuyển hè! Mấy tuần trước vẫn còn hơi lạnh"},
+    {"language": "vi", "text": "nhưng bây giờ đã nóng lên"},
+    {"language": "vi", "text": "nên đó là lí do tại sao mình mặc áo ngắn tay, mà mấy tuần trước lại mặc dài tay."},
+    {"language": "vi", "text": "Đó là chuyện ngoài lề"},
+    {"language": "vi", "text": "Tuần vừa rồi mình có đưa ra câu hỏi trên Facebook của mình"},
+    {"language": "vi", "text": "để chưng cầu ý kiến của các bạn"},
+    {"language": "vi", "text": "xem bạn có muốn nghe thêm chủ đề mỗi ngày làm việc của Data Analyst hay không."},
+    {"language": "vi", "text": "Các bạn vote cho chủ đề này cũng khá nhiều."},
+    {"language": "vi", "text": "Hôm nay mình sẽ chia sẻ công việc hàng ngày của mình làm Data Analyst nhé!"},
+    {"language": "vi", "text": "Công việc Data Analyst của mình khá là hybrid"},
+    {"language": "vi", "text": "và mình sẽ giải thích thêm là vì sao."},
+    {"language": "vi", "text": "Trong xuyên suốt cả video này,"},
+    {"language": "vi", "text": "mình sẽ nói rất nhiều từ tiếng Anh,"},
+    {"language": "vi", "text": "tại vì mình không biết dịch những từ chuyên môn đó như thế nào"},
+    {"language": "vi", "text": "ngành data cũng khá là mới"},
+    {"language": "vi", "text": "nên mình nghĩ có những từ nó được sử dụng nhiều ở Bắc Mỹ, những châu lục khác và kể cả ở VN"},
+    {"language": "vi", "text": "Cho nên mình sẽ nói nhiều từ tiếng Anh chuyên môn nhé."},
+    {"language": "vi", "text": "Nhưng nếu bạn không hiểu từ nào, hãy comment và mình sẽ cố gắng giải thích nhé!"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Hà là Data Analyst ở một công ty công nghệ ở Vancouver, Canada.", "mustMention": ["Data Analyst"]},
+    {"kind": "keyPoint", "text": "Hôm nay video chia sẻ công việc hàng ngày của một Data Analyst, chủ đề được nhiều bạn vote trên Facebook.", "mustMention": ["hàng ngày"]},
+    {"kind": "keyPoint", "text": "Công việc Data Analyst của Hà khá hybrid.", "mustMention": ["hybrid"]},
+    {"kind": "keyPoint", "text": "Video dùng nhiều từ chuyên môn tiếng Anh vì khó dịch và ngành data còn khá mới.", "mustMention": ["tiếng Anh"]}
+  ],
+  "forbidden": [],
+  "entities": [
+    {"kind": "name", "text": "Hà Viết Blog"},
+    {"kind": "name", "text": "Hà"},
+    {"kind": "name", "text": "Vancouver"},
+    {"kind": "name", "text": "Canada"},
+    {"kind": "name", "text": "Facebook"}
+  ],
+  "questions": [
+    {"question": "Hà làm công việc gì, ở đâu?", "answer": "Data Analyst ở một công ty công nghệ ở Vancouver, Canada."},
+    {"question": "Video hôm nay nói về gì?", "answer": "Công việc hàng ngày của một Data Analyst."},
+    {"question": "Vì sao video dùng nhiều từ tiếng Anh?", "answer": "Vì khó dịch các từ chuyên môn và ngành data còn mới."}
+  ]
+}

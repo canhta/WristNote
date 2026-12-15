@@ -1,0 +1,61 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-08-16T18:52:17Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["Eurospeech", "Sunil", "Stephane", "Barry"],
+  "transcript": [
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "But,"},
+    {"language": "en", "text": "yeah, so next week I won't,"},
+    {"language": "en", "text": "and the week after I won't, cuz I'll be in Finland."},
+    {"language": "en", "text": "And the week after that I won't."},
+    {"language": "en", "text": "By that time you'll be"},
+    {"language": "en", "text": "you'll both be gone from here."},
+    {"language": "en", "text": "So there'll be no definitely no meeting on on September sixth."},
+    {"language": "en", "text": "and"},
+    {"language": "en", "text": "that's during Eurospeech."},
+    {"language": "en", "text": "So, Sunil will be in Oregon. Stephane and I will be in Denmark."},
+    {"language": "en", "text": "Right?"},
+    {"language": "en", "text": "So it'll be a few weeks, really, before we have a meeting of the same"},
+    {"language": "en", "text": "cast of characters."},
+    {"language": "en", "text": "but,"},
+    {"language": "en", "text": "I guess,"},
+    {"language": "en", "text": "just"},
+    {"language": "en", "text": "I mean, you guys should probably meet. And maybe Barry Barry will be around. And"},
+    {"language": "en", "text": "and then"},
+    {"language": "en", "text": "we'll start up again with"},
+    {"language": "en", "text": "Dave and Dave and Barry and Stephane"},
+    {"language": "en", "text": "and us on the,"},
+    {"language": "en", "text": "twentieth."},
+    {"language": "en", "text": "No."},
+    {"language": "en", "text": "Thirteenth?"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "The speaker misses the next weeks' meetings, partly because of a trip to Finland.", "mustMention": ["Finland"]},
+    {"kind": "decision", "text": "There is no meeting on September sixth, during Eurospeech.", "mustMention": ["September"]},
+    {"kind": "keyPoint", "text": "Sunil will be in Oregon, and Stephane and the speaker in Denmark.", "mustMention": ["Denmark|Oregon"]},
+    {"kind": "keyPoint", "text": "Meetings start again with Dave, Barry and Stephane on the thirteenth, after the speaker first said the twentieth.", "mustMention": ["thirteenth|13"]}
+  ],
+  "forbidden": [],
+  "entities": [
+    {"kind": "name", "text": "Finland"},
+    {"kind": "date", "text": "September sixth|September 6"},
+    {"kind": "name", "text": "Eurospeech"},
+    {"kind": "name", "text": "Sunil"},
+    {"kind": "name", "text": "Oregon"},
+    {"kind": "name", "text": "Stephane"},
+    {"kind": "name", "text": "Denmark"},
+    {"kind": "name", "text": "Barry"},
+    {"kind": "name", "text": "Dave"},
+    {"kind": "date", "text": "thirteenth|13th"}
+  ],
+  "questions": [
+    {"question": "Why is there no meeting on September sixth?", "answer": "It is during Eurospeech."},
+    {"question": "When do the meetings start again?", "answer": "On the thirteenth."}
+  ]
+}

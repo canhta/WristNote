@@ -1,0 +1,56 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-04-05T17:34:08Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["HTK", "Linux", "Sparc", "CSHRC"],
+  "transcript": [
+    {"language": "en", "text": "I I have to look to see what the exact numbers were. I I thought was, like,"},
+    {"language": "en", "text": "three, two, two, five, but I- I'll I'll double check. It was over a week ago that I did it, so I can't remember exactly. But,"},
+    {"language": "en", "text": "but it's so much faster."},
+    {"language": "en", "text": "I- it makes a big difference. So we could do a lot more experiments and throw a lot more stuff in there."},
+    {"language": "en", "text": "Oh, the other thing that I did was, I compiled the HTK stuff for the Linux boxes."},
+    {"language": "en", "text": "So we have this"},
+    {"language": "en", "text": "big thing that we got from IBM, which is a five-processor machine."},
+    {"language": "en", "text": "Really fast, but it's running Linux. So, you can now run your experiments on that machine and you can run five at a time and it runs,"},
+    {"language": "en", "text": "as fast as, you know, five different machines."},
+    {"language": "en", "text": "So, I've forgotten now what the name of that machine is but I can"},
+    {"language": "en", "text": "I can send email around about it."},
+    {"language": "en", "text": "And so we've got it now HTK's compiled for both the Linux and for, the Sparcs."},
+    {"language": "en", "text": "you have to make"},
+    {"language": "en", "text": "you have to make sure that in your dot CSHRC,"},
+    {"language": "en", "text": "it detects whether you're running on the Linux or a a Sparc and points to the right executables."},
+    {"language": "en", "text": "and you may not have had that in your dot CSHRC before, if you were always just running the Sparc. So,"},
+    {"language": "en", "text": "I can I can tell you exactly what you need to do to get all of that to work."},
+    {"language": "en", "text": "But it'll it really increases what we can run on. So,"},
+    {"language": "en", "text": "together with the fact that we've got these faster Linux boxes and that it takes less time to do these, we should be able to crank through a lot more experiments."},
+    {"language": "en", "text": "So."},
+    {"language": "en", "text": "So after I did that, then what I wanted to do was try increasing the number of mixtures, just to see,"},
+    {"language": "en", "text": "see how how that affects performance."},
+    {"language": "en", "text": "So."}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Double-check the exact numbers.", "mustMention": ["numbers"], "owner": "me"},
+    {"kind": "keyPoint", "text": "HTK is now compiled for the Linux boxes and the Sparcs, so experiments can run on the five-processor machine from IBM.", "mustMention": ["HTK"]},
+    {"kind": "commitment", "text": "Send email around about the five-processor Linux machine.", "mustMention": ["email"], "owner": "me"},
+    {"kind": "commitment", "text": "Tell people what to put in their .cshrc so that it picks the right executables.", "mustMention": ["CSHRC|cshrc"], "owner": "me"},
+    {"kind": "commitment", "text": "Try increasing the number of mixtures.", "mustMention": ["mixtures"], "owner": "me"}
+  ],
+  "forbidden": [],
+  "entities": [
+    {"kind": "name", "text": "HTK"},
+    {"kind": "name", "text": "IBM"},
+    {"kind": "name", "text": "Linux"},
+    {"kind": "name", "text": "Sparc"},
+    {"kind": "number", "text": "five"}
+  ],
+  "questions": [
+    {"question": "Where can experiments run now?", "answer": "On the five-processor Linux machine from IBM, five at a time."},
+    {"question": "What do people need to change?", "answer": "Their .cshrc, so it detects Linux or Sparc."},
+    {"question": "What will the speaker try next?", "answer": "Increasing the number of mixtures."}
+  ]
+}

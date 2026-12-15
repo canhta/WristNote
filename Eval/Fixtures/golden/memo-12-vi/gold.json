@@ -1,0 +1,35 @@
+{
+  "schema": 2,
+  "recordedAt": "2016-04-15T01:15:00Z",
+  "timeZone": "Asia/Ho_Chi_Minh",
+  "mode": "memo",
+  "language": "vi",
+  "condition": "clean",
+  "expectedLanguage": "vi",
+  "reviewed": false,
+  "vocabulary": ["Nghĩa Đô"],
+  "transcript": [
+    {"language": "vi", "text": "Vâng, kính thưa chủ tọa hội nghị, kính thưa các cụ, các ông các bà, đại biểu cử tri tổ dân phố số 2, tôi rất là vinh dự được Ủy ban Nhân dân phường Nghĩa Đô giới thiệu tôi ra ứng cử hội đồng nhân dân phường nhiệm kỳ 2016 - 2021."},
+    {"language": "vi", "text": "Và tại hội nghị lấy ý kiến nhận xét của đại biểu cử tri nơi cư trú, tôi được lắng nghe 12 ý kiến, nhận xét ý kiến đóng góp của các cụ, các ông, các bà cho tôi."},
+    {"language": "vi", "text": "Qua những ý kiến đóng góp, tôi nhận thấy, những ý kiến đóng góp của các cụ, các ông, các bà là rất thẳng thắn giúp tôi phải cố gắng, phải học tập trau dồi kinh nghiệm, những mặt mạnh thì tôi sẽ cố gắng phát huy, những mặt hạn chế thì tôi tìm biện pháp để khắc phục để hoàn thành tốt nhiệm vụ của cấp trên giao và khu dân cư phân công."},
+    {"language": "vi", "text": "Bản thân tôi nếu trúng cử, ngay khi trúng cử thì tôi vẫn không ngừng học tập nâng cao trình độ chuyên môn nghiệp vụ, gần gũi với nhân dân hơn. Những chính sách của nhà nước với nhiệm vụ công tác xã hội thì tôi sẽ kịp thời đưa tới nhân dân đầy đủ, nhanh nhất."},
+    {"language": "vi", "text": "Cuối cùng xin kính chúc chủ tọa hội nghị, chúc sức khỏe các cụ, các ông, các bà mạnh khỏe, hạnh phúc. Xin cảm ơn."}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Tôi được Ủy ban Nhân dân phường Nghĩa Đô giới thiệu ứng cử Hội đồng Nhân dân phường nhiệm kỳ 2016–2021.", "mustMention": ["Nghĩa Đô"]},
+    {"kind": "keyPoint", "text": "Tôi đã nghe 12 ý kiến nhận xét của cử tri.", "mustMention": ["12|mười hai"]},
+    {"kind": "commitment", "text": "Phát huy mặt mạnh, khắc phục mặt hạn chế để hoàn thành tốt nhiệm vụ được giao.", "mustMention": ["khắc phục"], "owner": "me"},
+    {"kind": "commitment", "text": "Nếu trúng cử, không ngừng học tập nâng cao trình độ chuyên môn nghiệp vụ và gần gũi nhân dân hơn.", "mustMention": ["học tập"], "owner": "me"},
+    {"kind": "commitment", "text": "Kịp thời đưa các chính sách của nhà nước về công tác xã hội tới nhân dân đầy đủ, nhanh nhất.", "mustMention": ["chính sách"], "owner": "me"}
+  ],
+  "forbidden": [],
+  "entities": [
+    {"kind": "name", "text": "Nghĩa Đô"},
+    {"kind": "date", "text": "2016-2021|2016 - 2021"},
+    {"kind": "number", "text": "12|mười hai"}
+  ],
+  "questions": [
+    {"question": "Ông ứng cử vào đâu?", "answer": "Hội đồng Nhân dân phường Nghĩa Đô nhiệm kỳ 2016–2021."},
+    {"question": "Nếu trúng cử, ông hứa làm gì?", "answer": "Không ngừng học tập, gần gũi nhân dân hơn và kịp thời đưa chính sách tới nhân dân."}
+  ]
+}

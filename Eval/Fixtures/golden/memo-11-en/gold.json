@@ -1,0 +1,60 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-05-24T17:42:11Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["LDA"],
+  "transcript": [
+    {"language": "en", "text": "because we didn't have any speech enhancement system in in ours. So"},
+    {"language": "en", "text": "So I tried"},
+    {"language": "en", "text": "And u-"},
+    {"language": "en", "text": "First I tried just LDA. And then I found that"},
+    {"language": "en", "text": "I mean, if if I combine it with LDA, it gives improvement over theirs."},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "So,"},
+    {"language": "en", "text": "just just the LDA filters. I just plug in"},
+    {"language": "en", "text": "I just take the cepstral coefficients coming from their system and then plug in LDA on top of that."},
+    {"language": "en", "text": "But the LDA filter that I used was different from what we submitted in the proposal. What I did was"},
+    {"language": "en", "text": "I took the LDA filter's design using clean speech,"},
+    {"language": "en", "text": "mainly because the speech is already cleaned up after the enhancement so, instead of using this,"},
+    {"language": "en", "text": "narrow narrow band LDA filter that we submitted"},
+    {"language": "en", "text": "I got new filters. So"},
+    {"language": "en", "text": "that seems to be giving"},
+    {"language": "en", "text": "improving over their system."},
+    {"language": "en", "text": "Slightly. But, not very significantly."},
+    {"language": "en", "text": "And that was"},
+    {"language": "en", "text": "showing any improvement over final by plugging in an LDA."},
+    {"language": "en", "text": "And"},
+    {"language": "en", "text": "so then after after that I I added on-line normalization also on top of that. And that"},
+    {"language": "en", "text": "there there also I n-"},
+    {"language": "en", "text": "I found that I have to make some changes to their"},
+    {"language": "en", "text": "time constant that I used"},
+    {"language": "en", "text": "because th- it has a a mean and variance update time constant and"},
+    {"language": "en", "text": "which is not"},
+    {"language": "en", "text": "suitable for the enhanced speech,"},
+    {"language": "en", "text": "and whatever we try it on with proposal-one."},
+    {"language": "en", "text": "But"},
+    {"language": "en", "text": "I didn't I didn't play with that time constant a lot, I just t- g-"},
+    {"language": "en", "text": "I just found that I have to reduce the value I mean, I have to increase the time constant, or reduce the value of the update value."},
+    {"language": "en", "text": "That's all I found So I have to ."},
+    {"language": "en", "text": "Yeah."}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Adding LDA on top of other submissions' systems improves on them slightly.", "mustMention": ["LDA"]},
+    {"kind": "keyPoint", "text": "The LDA filters were designed on clean speech, because the speech is already enhanced.", "mustMention": ["clean"]},
+    {"kind": "keyPoint", "text": "On-line normalization needed a longer time constant for the enhanced speech.", "mustMention": ["time constant"]}
+  ],
+  "forbidden": [],
+  "entities": [
+    {"kind": "name", "text": "LDA"}
+  ],
+  "questions": [
+    {"question": "What did the speaker add to the other systems?", "answer": "LDA filters, then on-line normalization."},
+    {"question": "What had to change in on-line normalization?", "answer": "The time constant had to be increased."}
+  ]
+}

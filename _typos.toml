@@ -1,6 +1,7 @@
 [files]
-# The AMI transcripts are the corpus's own words, with its truncated words ("whic", "som").
-extend-exclude = ["Eval/Fixtures/dev/meeting-ami-*/gold.json", "Eval/Cassettes/dev/meeting-ami-*.json"]
+# The AMI and ICSI transcripts are the corpus's own words, with its truncated words ("whic", "thr-").
+# The English golden fixtures are all ICSI.
+extend-exclude = ["Eval/Fixtures/dev/meeting-ami-*/gold.json", "Eval/Cassettes/dev/meeting-ami-*.json", "Eval/Fixtures/golden/*-en/gold.json"]
 
 [default.extend-words]
 # CAF is the Core Audio Format.
@@ -15,6 +16,9 @@ thi = "thi"
 # "vai" (role, shoulder) in the Vietnamese cassettes.
 vai = "vai"
 nam = "nam"
+# "tung" (tung ra, to launch) and "alo" (hello, into a microphone) in the Vietnamese golden captions.
+tung = "tung"
+alo = "alo"
 tham = "tham"
 # "muc", folded "mục" (item), in the Vietnamese Template fixtures' names.
 muc = "muc"
