@@ -19,4 +19,4 @@ The human, or an agent running a ticket that is a decision between Engines, mode
 
 ## Consequences
 
-Dev numbers are directional: they say a change helped on fixtures we have seen. A model or prompt choice is made from a golden run. When golden is empty (until #9 lands) there is no basis for such a choice, and anything decided before is provisional (`ModelConfiguration` keeps its provisional extraction model until then).
+Dev numbers are directional: they say a change helped on fixtures we have seen. A model or prompt choice is made from a golden run. When golden is empty (until #9 lands) there is no basis for such a choice, and anything decided before is provisional (`ModelConfiguration`'s extraction model is chosen on dev results until then).

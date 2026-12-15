@@ -152,14 +152,14 @@ Step 1 transcription: per segment gpt-transcribe with languages ["en","vi"]; key
 Step 2 extraction: Responses API, structured output (NoteResult).
 | Route | Default model | Env |
 |---|---|---|
-| memo | gpt-5.4-mini | MODEL_MEMO |
-| meeting / lecture | gpt-6.2-sol | MODEL_LONG |
+| memo | gpt-6-luna, reasoning none | MODEL_MEMO |
+| meeting / lecture | gpt-6-luna, reasoning none | MODEL_LONG |
 | escalation | gpt-6.3-astra | MODEL_AUDIO |
 Input: labeled transcript `[seg_id|mm:ss|ME/OTHERS/UNSURE] text`, marks, profile, calendar.
 
 Step 3 validation: JSON schema; drop items with nonexistent segmentIds; truncate wristText to 8 words; map timestamps through offsetMap.
 
-On-demand: /ask (transcript + question → MODEL_MEMO, ≤ 60 words, evidence ids); /escalate (unsure item, ±10 s clip ≤ 2 min → MODEL_AUDIO → me|others|unknown + reason); /regenerate (same transcript, different mode/profile; never re-transcribes).
+On-demand: /ask (transcript + question → gpt-5.4-mini, ≤ 60 words, evidence ids); /escalate (unsure item, ±10 s clip ≤ 2 min → MODEL_AUDIO → me|others|unknown + reason); /regenerate (same transcript, different mode/profile; never re-transcribes).
 
 ## 8. Data model and API contracts
 ```swift

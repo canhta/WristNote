@@ -54,7 +54,7 @@ public enum OpenAIReply {
 
   public static func extraction(
     _ note: [String: Any],
-    model: String = "gpt-5.4-mini",
+    model: String = "gpt-6-luna",
     inputTokens: Int = 900,
     cachedTokens: Int = 100,
     outputTokens: Int = 300
