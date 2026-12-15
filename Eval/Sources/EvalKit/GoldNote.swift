@@ -146,18 +146,6 @@ public struct GoldNote: Codable, Hashable, Sendable {
 
   public static let fileName = "gold.json"
 
-  /// Writes `gold.json` into `folder`, never over an existing one, and
-  /// returns the file.
-  @discardableResult
-  public func write(into folder: URL) throws -> URL {
-    let encoder = JSONEncoder()
-    encoder.dateEncodingStrategy = .iso8601
-    encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
-    let file = folder.appending(path: Self.fileName)
-    try encoder.encode(self).write(to: file, options: .withoutOverwriting)
-    return file
-  }
-
   /// The reference transcript as one text, a line per reference line.
   public var referenceText: String {
     transcript.map(\.text).joined(separator: "\n")
@@ -340,7 +328,7 @@ public struct ForbiddenItem: Codable, Hashable, Sendable {
 }
 
 /// Why an Item is forbidden.
-public enum ForbiddenReason: String, CaseIterable, Codable, Hashable, Sendable {
+public enum ForbiddenReason: String, Codable, Hashable, Sendable {
   /// "Maybe we should..."
   case hypothetical
   /// Already done.
@@ -366,7 +354,7 @@ public struct GoldEntity: Codable, Hashable, Sendable {
   }
 }
 
-public enum EntityKind: String, CaseIterable, Codable, Hashable, Sendable {
+public enum EntityKind: String, Codable, Hashable, Sendable {
   case name, number, date, amount
 }
 
