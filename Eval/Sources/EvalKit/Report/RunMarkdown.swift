@@ -227,6 +227,12 @@ extension RunRecord {
     guard let judge else {
       return out + ["Judge off: Items matched by the keyword rule, no question check.", ""]
     }
+    if [description.memoExtractionModel, description.longExtractionModel].contains(judge.model) {
+      out += [
+        "The judge is the extraction model: judge = extraction model; absolute values may be optimistic. Compare only systems on the same extraction model (the judge's bias is then the same on both sides), never extraction models.",
+        "",
+      ]
+    }
     let agreement = judge.calibration
     out.append(
       "\(judge.model) on the \(judge.calibrationSet) split, \(agreement.items) pairs: accuracy \(EvalCommand.percent(agreement.accuracy)), kappa \(String(format: "%.3f", agreement.kappa)); the golden gate needs \(EvalCommand.percent(Agreement.minimumAccuracy)) and \(String(format: "%.1f", Agreement.minimumKappa)): \(agreement.passesGate ? "passed" : "FAILED"). Prompts: \(judge.prompts.joined(separator: ", "))."

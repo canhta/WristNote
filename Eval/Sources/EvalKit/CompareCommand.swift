@@ -213,6 +213,10 @@ public struct CompareCommand: Sendable {
         }
       }
       let judge = shared.judge ? try makeJudge() : nil
+      if let judge, let refusal = Self.judgeRefusal(judge.model, configurations: configurations) {
+        fail("eval compare: \(refusal)")
+        return 2
+      }
       var calibration: Calibration?
       if let judge {
         let calibrated = try await CalibrationSplit.heldOut.calibrate(judge)
@@ -263,6 +267,17 @@ public struct CompareCommand: Sendable {
       fail("eval compare: \(error)")
       return 2
     }
+  }
+
+  /// Why `model` may not judge a comparison of `configurations`: two systems on
+  /// different extraction models, one of which is the judge, would be judged
+  /// by one of the systems (ADR-0009). `nil` when it may.
+  static func judgeRefusal(_ model: String, configurations: [ModelConfiguration]) -> String? {
+    let extractors = Set(
+      configurations.flatMap { [$0.memoExtraction?.id, $0.longExtraction?.id] }.compactMap { $0 })
+    guard extractors.count > 1, extractors.contains(model) else { return nil }
+    return
+      "the judge \(model) is one of the compared extraction models (\(extractors.sorted().joined(separator: ", "))); a comparison across extraction models needs a judge that is none of the compared models (--judge-model, or --no-judge)"
   }
 
   private func printComparison(
