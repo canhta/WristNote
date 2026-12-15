@@ -1,0 +1,262 @@
+import EngineKit
+import Foundation
+
+/// One system in `eval compare`: the app's configuration with some changes,
+/// written `key=value,key=value` (`extraction-model=gpt-6-luna,keywords=off`)
+/// or `current` for the app's configuration as it is.
+public struct SystemSpec: Hashable, Sendable {
+  public let text: String
+  public let extractionModel: String?
+  public let reasoningEffort: ReasoningEffort?
+  public let keywords: Bool?
+
+  public init(_ text: String) throws {
+    self.text = text
+    var extractionModel: String?
+    var reasoningEffort: ReasoningEffort?
+    var keywords: Bool?
+    if text != "current" {
+      for pair in text.split(separator: ",") {
+        let parts = pair.split(separator: "=", maxSplits: 1).map(String.init)
+        guard parts.count == 2 else { throw Invalid(text: text) }
+        switch parts[0] {
+        case "extraction-model": extractionModel = parts[1]
+        case "reasoning-effort":
+          guard let effort = ReasoningEffort(rawValue: parts[1]) else { throw Invalid(text: text) }
+          reasoningEffort = effort
+        case "keywords":
+          guard ["on", "off"].contains(parts[1]) else { throw Invalid(text: text) }
+          keywords = parts[1] == "on"
+        default: throw Invalid(text: text)
+        }
+      }
+      guard extractionModel != nil || reasoningEffort != nil || keywords != nil else {
+        throw Invalid(text: text)
+      }
+    }
+    self.extractionModel = extractionModel
+    self.reasoningEffort = reasoningEffort
+    self.keywords = keywords
+  }
+
+  public struct Invalid: Error, CustomStringConvertible {
+    public let text: String
+    public var description: String {
+      "not a system: \"\(text)\". Write `current` or key=value pairs of extraction-model, reasoning-effort and keywords (on|off), separated by commas"
+    }
+  }
+
+  /// `options` with this system's changes applied.
+  func apply(to options: EvalOptions) -> EvalOptions {
+    var options = options
+    options.extractionModel = extractionModel ?? options.extractionModel
+    options.reasoningEffort = reasoningEffort ?? options.reasoningEffort
+    options.keywords = keywords ?? options.keywords
+    return options
+  }
+}
+
+/// The `eval compare` command line:
+///
+///     eval compare <A> <B> [--set dev|golden] [--fixtures <root>] [--results <dir>]
+///       [--env <file>] [--runs <n>] [--filter ...] [--sample <n>] [--no-judge]
+///
+/// A and B are `SystemSpec`s. The options other than the systems apply to both.
+public struct CompareOptions: Sendable {
+  public let a: SystemSpec
+  public let b: SystemSpec
+  /// The options both systems share: the set, the runs, the filter.
+  public let shared: EvalOptions
+
+  public init(_ arguments: [String]) throws {
+    guard arguments.count >= 2, !arguments[0].hasPrefix("--"), !arguments[1].hasPrefix("--") else {
+      throw Usage()
+    }
+    a = try SystemSpec(arguments[0])
+    b = try SystemSpec(arguments[1])
+    shared = try EvalOptions(Array(arguments.dropFirst(2)), comparing: true)
+  }
+
+  public struct Usage: Error, CustomStringConvertible {
+    public var description: String {
+      "usage: eval compare <A> <B> [--set dev|golden] [--fixtures <root>] [--results <dir>] [--env <file>] [--runs <n>] [--filter kind=<k>,lang=<l>,cond=<c>] [--sample <n>] [--no-judge], where A and B are `current` or key=value pairs of extraction-model, reasoning-effort and keywords (on|off)"
+    }
+  }
+
+  func options(of side: Side) -> EvalOptions {
+    (side == .a ? a : b).apply(to: shared)
+  }
+}
+
+/// What a golden comparison leaves under Eval/Results: both systems' runs as
+/// aggregates, and the paired comparison. No fixture name, transcript or
+/// Item (ADR-0008).
+public struct GoldenComparisonRecord: Codable, Hashable, Sendable {
+  public let date: Date
+  public let a: GoldenRunRecord
+  public let b: GoldenRunRecord
+  public let comparison: Comparison
+
+  public var fileName: String {
+    "golden-compare-" + a.fileName.dropFirst("golden-".count)
+  }
+
+  public func write(to folder: URL) throws -> URL {
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    let encoder = JSONEncoder()
+    encoder.dateEncodingStrategy = .iso8601
+    encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+    let file = folder.appending(path: fileName)
+    try encoder.encode(self).write(to: file, options: .atomic)
+    return file
+  }
+}
+
+/// `eval compare`: runs two systems over the same fixtures, `runs` times
+/// each, and compares the headline metrics with a paired bootstrap over
+/// fixtures (ADR-0009). A winner is named only when the interval of the
+/// difference excludes zero. One judge, calibrated first, judges both
+/// systems, so a pair both produce gets the same verdict.
+public struct CompareCommand: Sendable {
+  public let options: CompareOptions
+  let engine: String
+  let now: @Sendable () -> Date
+
+  public init(
+    options: CompareOptions, engine: String, now: @escaping @Sendable () -> Date = { Date() }
+  ) {
+    self.options = options
+    self.engine = engine
+    self.now = now
+  }
+
+  /// Runs and returns the exit code: 0 when every fixture scored, 1 when
+  /// some failed, 2 when the comparison could not start. `makeEngine` builds
+  /// the Engine for a system's configuration; it is not called unless the set
+  /// can run, nor `makeJudge` when the judge is off. A golden comparison
+  /// refuses a judge below the calibration gate before any fixture runs.
+  public func run(
+    makeEngine: (ModelConfiguration) throws -> any EvaluatedEngine,
+    makeJudge: () throws -> any Judge,
+    print: (String) -> Void,
+    fail: (String) -> Void
+  ) async -> Int32 {
+    let shared = options.shared
+    do {
+      let sides = [options.options(of: .a), options.options(of: .b)]
+      let configurations = try sides.map { try $0.configuration() }
+      let evaluations = zip(sides, configurations).map { side, configuration in
+        Evaluation(
+          fixtures: shared.fixtures, configuration: configuration, keywords: side.keywords,
+          runs: shared.runs, filter: shared.filter, sample: shared.sample)
+      }
+      let count: Int
+      do {
+        count = try evaluations[0].fixtureNames().count
+      } catch is NoFixtures {
+        fail("eval compare: no fixtures (folders with a gold.json) in \(shared.fixtures.path())")
+        return 2
+      }
+      if shared.fixtureSet == .golden {
+        let unreviewed = try evaluations[0].unreviewedFixtureCount()
+        guard unreviewed == 0 else {
+          fail(
+            "eval compare: \(unreviewed) of \(count) gold Notes in the golden set are not reviewed (\"reviewed\": false)"
+          )
+          return 2
+        }
+      }
+      let judge = shared.judge ? try makeJudge() : nil
+      var calibration: Calibration?
+      if let judge {
+        let calibrated = try await CalibrationSet.bundled().calibrate(judge)
+        EvalCommand.calibrationLines(calibrated, disagreements: false).forEach(print)
+        if shared.fixtureSet == .golden && !calibrated.agreement.passesGate {
+          fail("eval compare: " + EvalCommand.gateMessage(calibrated.agreement, model: judge.model))
+          return 2
+        }
+        calibration = calibrated
+      }
+      var reports: [EvalReport] = []
+      for (evaluation, configuration) in zip(evaluations, configurations) {
+        reports.append(try await evaluation.run(try makeEngine(configuration), judge: judge))
+      }
+      let comparison = try reports[0].compare(to: reports[1])
+      printComparison(comparison, fixtures: count, print)
+      var judgeRecord: JudgeRecord?
+      if let judge, let calibration {
+        let cost = OpenAIJudge.cost(of: await judge.tokens())
+        print(
+          "Judge cost          \(EvalCommand.dollars(cost))  (\(judge.model): calibration, matching and questions, both systems)"
+        )
+        judgeRecord = JudgeRecord(
+          model: judge.model, calibration: calibration.agreement, cost: cost)
+      }
+      if shared.fixtureSet == .golden, let judgeRecord {
+        let date = now()
+        let records = (0..<2).map { index in
+          GoldenRunRecord(
+            date: date,
+            description: RunDescription(
+              engine: engine, configuration: configurations[index],
+              keywords: sides[index].keywords, runs: shared.runs),
+            report: reports[index], judge: judgeRecord)
+        }
+        let record = GoldenComparisonRecord(
+          date: date, a: records[0], b: records[1], comparison: comparison)
+        let file = try record.write(to: shared.results)
+        print("Recorded \(file.lastPathComponent) in \(shared.results.path())")
+      }
+      return reports.allSatisfy { $0.failures == 0 } ? 0 : 1
+    } catch {
+      fail("eval compare: \(error)")
+      return 2
+    }
+  }
+
+  private func printComparison(
+    _ comparison: Comparison, fixtures: Int, _ print: (String) -> Void
+  ) {
+    let shared = options.shared
+    print("A: \(options.a.text)")
+    print("B: \(options.b.text)")
+    print(
+      "Set: \(shared.fixtureSet.rawValue) (\(fixtures) fixtures, \(comparison.fixtures) paired), \(comparison.runsA) runs each, paired bootstrap of \(comparison.bootstrap) resamples over fixtures\n"
+    )
+    let header = [
+      "Metric".padding(toLength: 20, withPad: " ", startingAt: 0),
+      "A".padding(toLength: 9, withPad: " ", startingAt: 0),
+      "B".padding(toLength: 9, withPad: " ", startingAt: 0),
+      "B - A".padding(toLength: 9, withPad: " ", startingAt: 0),
+      "95% CI of B - A".padding(toLength: 22, withPad: " ", startingAt: 0),
+      "Min detectable".padding(toLength: 16, withPad: " ", startingAt: 0), "Verdict",
+    ].joined()
+    print(header)
+    for row in comparison.comparisons {
+      let metric = row.metric
+      func format(_ value: Double) -> String { EvalCommand.format(value, of: metric) }
+      func signed(_ value: Double) -> String { (value >= 0 ? "+" : "") + format(value) }
+      let interval = "[\(signed(row.interval.low)), \(signed(row.interval.high))]"
+      let verdict =
+        switch row.verdict {
+        case .better(.a): "A better"
+        case .better(.b): "B better"
+        case .noDetectableDifference: "no detectable difference"
+        }
+      print(
+        [
+          metric.label.padding(toLength: 20, withPad: " ", startingAt: 0),
+          format(row.a).padding(toLength: 9, withPad: " ", startingAt: 0),
+          format(row.b).padding(toLength: 9, withPad: " ", startingAt: 0),
+          signed(row.difference).padding(toLength: 9, withPad: " ", startingAt: 0),
+          interval.padding(toLength: 22, withPad: " ", startingAt: 0),
+          format(row.minimumDetectableDifference).padding(
+            toLength: 16, withPad: " ", startingAt: 0),
+          verdict,
+        ].joined())
+    }
+    print(
+      "\nA winner is named only when the interval of B - A excludes zero. Min detectable is the smallest difference these \(comparison.fixtures) fixtures resolve (95% confidence, 80% power); a difference below it needs more fixtures, not more runs."
+    )
+  }
+}

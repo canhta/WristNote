@@ -18,6 +18,11 @@ import Foundation
 /// `--show-items` and gold Notes not yet reviewed, and records the run under
 /// Eval/Results (ADR-0008).
 ///
+///     swift run --package-path Eval eval compare <A> <B> [--set dev|golden] [--runs 3] ...
+///
+/// runs two systems (`current`, or `extraction-model=<id>,reasoning-effort=<level>,keywords=on|off`)
+/// over the same fixtures and compares the headline metrics with a paired bootstrap over fixtures.
+///
 ///     swift run --package-path Eval eval draft-gold <audio> --kind memo|meeting|lecture
 ///       --language en|accent|vi|mixed [--condition <condition>] [--env privates/.env]
 ///
@@ -26,6 +31,7 @@ import Foundation
 func run() async -> Int32 {
   let arguments = Array(CommandLine.arguments.dropFirst())
   if arguments.first == "draft-gold" { return await draftGold(Array(arguments.dropFirst())) }
+  if arguments.first == "compare" { return await compare(Array(arguments.dropFirst())) }
   do {
     let options = try EvalOptions(arguments)
     let configuration = try options.configuration()
@@ -44,6 +50,27 @@ func run() async -> Int32 {
       fail: { FileHandle.standardError.write(Data("\($0)\n".utf8)) })
   } catch {
     FileHandle.standardError.write(Data("eval: \(error)\n".utf8))
+    return 2
+  }
+}
+
+func compare(_ arguments: [String]) async -> Int32 {
+  do {
+    let options = try CompareOptions(arguments)
+    return await CompareCommand(options: options, engine: "OpenAI").run(
+      makeEngine: { configuration in
+        OpenAIEngine(
+          apiKey: try Secrets.openAIKey(envFile: options.shared.envFile),
+          configuration: configuration)
+      },
+      makeJudge: {
+        OpenAIJudge(
+          engine: OpenAIEngine(apiKey: try Secrets.openAIKey(envFile: options.shared.envFile)))
+      },
+      print: { print($0) },
+      fail: { FileHandle.standardError.write(Data("\($0)\n".utf8)) })
+  } catch {
+    FileHandle.standardError.write(Data("eval compare: \(error)\n".utf8))
     return 2
   }
 }

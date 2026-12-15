@@ -29,20 +29,20 @@ actor KnownJudge: Judge {
     calibration = known
   }
 
-  private func decide(_ key: String, otherwise: Bool) -> Verdict {
-    guard let known = calibration[key] else { return Verdict(reason: "fake", pass: otherwise) }
+  private func decide(_ key: String, otherwise: Bool) -> JudgeVerdict {
+    guard let known = calibration[key] else { return JudgeVerdict(reason: "fake", pass: otherwise) }
     answered += 1
-    return Verdict(reason: "known", pass: answered <= wrong ? !known : known)
+    return JudgeVerdict(reason: "known", pass: answered <= wrong ? !known : known)
   }
 
-  func sameItem(gold: String, predicted: String) -> Verdict {
+  func sameItem(gold: String, predicted: String) -> JudgeVerdict {
     itemPairs.append([gold, predicted])
     let words = ItemEquivalence.contentWords(gold)
     let said = Set(TranscriptTokens.tokens(predicted, folded: true))
     return decide(gold + "|" + predicted, otherwise: words.isSubset(of: said))
   }
 
-  func answers(_ question: GoldQuestion, in note: String) -> Verdict {
+  func answers(_ question: GoldQuestion, in note: String) -> JudgeVerdict {
     questions.append(question.question)
     let said = Set(TranscriptTokens.tokens(note, folded: true))
     return decide(
@@ -53,39 +53,42 @@ actor KnownJudge: Judge {
   func tokens() -> TokenUsage { TokenUsage(input: 1_000_000, cachedInput: 0, output: 0) }
 }
 
-@Suite struct AgreementTests {
-  @Test func accuracyAndKappaFollowCohen() {
-    // 20 both pass, 15 both fail, 10 false passes, 5 false fails: observed
-    // 0.7; chance 0.5 x 0.6 + 0.5 x 0.4 = 0.5; kappa (0.7 - 0.5) / 0.5 = 0.4.
-    let agreement = Agreement(bothPass: 20, bothFail: 15, falsePass: 10, falseFail: 5)
-    #expect(agreement.pairs == 50)
-    #expect(abs(agreement.accuracy - 0.7) < 1e-12)
-    #expect(abs(agreement.kappa - 0.4) < 1e-12)
-    #expect(!agreement.passesGate)
-  }
-
-  @Test func kappaDiscountsAJudgeThatAlwaysPasses() {
-    // 90% accurate on a set that is 90% paraphrases, by passing everything.
-    let agreement = Agreement(bothPass: 9, bothFail: 0, falsePass: 1, falseFail: 0)
-    #expect(agreement.accuracy == 0.9)
-    #expect(agreement.kappa == 0)
-    #expect(!agreement.passesGate)
-  }
-
-  @Test func oneLabelThroughoutIsKappaOneOnlyWhenAllAgree() {
-    #expect(Agreement(bothPass: 4, bothFail: 0, falsePass: 0, falseFail: 0).kappa == 1)
-    #expect(Agreement(bothPass: 0, bothFail: 0, falsePass: 0, falseFail: 0).kappa == 0)
+@Suite struct JudgeGateTests {
+  /// Agreement with these counts of judged pairs.
+  static func agreement(bothPass: Int, bothFail: Int, falsePass: Int, falseFail: Int) -> Agreement {
+    let pairs: [(reference: Bool, rated: Bool)] =
+      Array(repeating: (true, true), count: bothPass)
+      + Array(repeating: (false, false), count: bothFail)
+      + Array(repeating: (false, true), count: falsePass)
+      + Array(repeating: (true, false), count: falseFail)
+    return Agreement(pairs: pairs)
   }
 
   @Test func theGoldenGateIsNinetyPercentAndKappaPointEight() {
     #expect(Agreement.minimumAccuracy == 0.9)
     #expect(Agreement.minimumKappa == 0.8)
     // 46 of 50 right, balanced: accuracy 0.92, kappa 0.84.
-    let passing = Agreement(bothPass: 23, bothFail: 23, falsePass: 2, falseFail: 2)
+    let passing = Self.agreement(bothPass: 23, bothFail: 23, falsePass: 2, falseFail: 2)
+    #expect(abs(passing.kappa - 0.84) < 1e-12)
     #expect(passing.passesGate)
-    let accurateButBiased = Agreement(bothPass: 45, bothFail: 1, falsePass: 4, falseFail: 0)
-    #expect(accurateButBiased.accuracy >= 0.9)
-    #expect(!accurateButBiased.passesGate)
+  }
+
+  @Test func anAccurateJudgeThatPassesTooMuchFailsTheGateOnKappa() {
+    let biased = Self.agreement(bothPass: 45, bothFail: 1, falsePass: 4, falseFail: 0)
+    #expect(biased.accuracy >= 0.9)
+    #expect(biased.kappa < 0.8)
+    #expect(!biased.passesGate)
+    // Passing everything on a set that is 90% paraphrases: kappa 0.
+    let alwaysPasses = Self.agreement(bothPass: 9, bothFail: 0, falsePass: 1, falseFail: 0)
+    #expect(alwaysPasses.accuracy == 0.9)
+    #expect(alwaysPasses.kappa == 0)
+    #expect(!alwaysPasses.passesGate)
+  }
+
+  @Test func aJudgeBelowNinetyPercentFailsTheGateWhateverItsKappa() {
+    let agreement = Self.agreement(bothPass: 22, bothFail: 22, falsePass: 3, falseFail: 3)
+    #expect(agreement.accuracy == 0.88)
+    #expect(!agreement.passesGate)
   }
 }
 
@@ -122,9 +125,9 @@ actor KnownJudge: Judge {
     #expect(await judge.itemPairs.count == set.items.count)
     #expect(await judge.questions.count == set.answers.count)
     #expect(calibration.disagreements.count == 3)
-    #expect(calibration.agreement.pairs == set.items.count + set.answers.count)
-    let byChange = calibration.agreementByChange.values.map(\.pairs).reduce(0, +)
-    #expect(byChange == calibration.agreement.pairs)
+    #expect(calibration.agreement.items == set.items.count + set.answers.count)
+    let byChange = calibration.agreementByChange.values.map(\.items).reduce(0, +)
+    #expect(byChange == calibration.agreement.items)
   }
 
   @Test func aJudgeThatKnowsTheAnswersPassesTheGate() async throws {
@@ -164,11 +167,11 @@ actor KnownJudge: Judge {
   @Test func aPairTheKeywordsAcceptIsStillTheJudgesToRefuse() async throws {
     struct Refuses: Judge {
       let model = "refuses"
-      func sameItem(gold: String, predicted: String) -> Verdict {
-        Verdict(reason: "the owner changed", pass: false)
+      func sameItem(gold: String, predicted: String) -> JudgeVerdict {
+        JudgeVerdict(reason: "the owner changed", pass: false)
       }
-      func answers(_ question: GoldQuestion, in note: String) -> Verdict {
-        Verdict(reason: "", pass: false)
+      func answers(_ question: GoldQuestion, in note: String) -> JudgeVerdict {
+        JudgeVerdict(reason: "", pass: false)
       }
       func tokens() -> TokenUsage { TokenUsage(input: 0, cachedInput: 0, output: 0) }
     }
@@ -186,11 +189,11 @@ actor KnownJudge: Judge {
   @Test func aParaphraseTheKeywordsMissIsTheJudgesToAccept() async throws {
     struct Accepts: Judge {
       let model = "accepts"
-      func sameItem(gold: String, predicted: String) -> Verdict {
-        Verdict(reason: "same Item", pass: true)
+      func sameItem(gold: String, predicted: String) -> JudgeVerdict {
+        JudgeVerdict(reason: "same Item", pass: true)
       }
-      func answers(_ question: GoldQuestion, in note: String) -> Verdict {
-        Verdict(reason: "", pass: true)
+      func answers(_ question: GoldQuestion, in note: String) -> JudgeVerdict {
+        JudgeVerdict(reason: "", pass: true)
       }
       func tokens() -> TokenUsage { TokenUsage(input: 0, cachedInput: 0, output: 0) }
     }
@@ -284,7 +287,7 @@ actor KnownJudge: Judge {
 
     let verdict = try await judge.sameItem(gold: "Send Lan the deck.", predicted: "Deck to Lan.")
 
-    #expect(verdict == Verdict(reason: "Same action and owner.", pass: true))
+    #expect(verdict == JudgeVerdict(reason: "Same action and owner.", pass: true))
     let body = try #require(try await inputs(transport).first)
     #expect(body["model"] as? String == "gpt-6.2-sol")
     #expect(body["instructions"] as? String == (try JudgePrompt.item.text()))

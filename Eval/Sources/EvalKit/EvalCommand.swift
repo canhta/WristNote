@@ -61,9 +61,9 @@ public struct EvalCommand: Sendable {
       var calibration: Calibration?
       if let judge {
         let calibrated = try await CalibrationSet.bundled().calibrate(judge)
-        printCalibration(calibrated, print)
+        Self.calibrationLines(calibrated, disagreements: options.showItems).forEach(print)
         if options.fixtureSet == .golden && !calibrated.agreement.passesGate {
-          fail(gateMessage(calibrated.agreement, model: judge.model))
+          fail("eval: " + Self.gateMessage(calibrated.agreement, model: judge.model))
           return 2
         }
         calibration = calibrated
@@ -111,30 +111,32 @@ public struct EvalCommand: Sendable {
     "eval: \(unreviewed) of \(count) gold Notes in the golden set are not reviewed (\"reviewed\": false). A golden run scores against human-reviewed gold Notes only: check each drafted Item against its Recording, then set \"reviewed\": true (#9)"
   }
 
-  private func gateMessage(_ agreement: Agreement, model: String) -> String {
-    "eval: the judge \(model) agrees with \(Self.percent(agreement.accuracy)) of the calibration pairs, kappa \(String(format: "%.3f", agreement.kappa)); a golden run needs at least \(Self.percent(Agreement.minimumAccuracy)) and \(String(format: "%.1f", Agreement.minimumKappa)) (ADR-0009). Fix the judge prompt on the calibration set, or choose another judge model."
+  /// Why a golden run refuses the judge.
+  static func gateMessage(_ agreement: Agreement, model: String) -> String {
+    "the judge \(model) agrees with \(percent(agreement.accuracy)) of the calibration pairs, kappa \(String(format: "%.3f", agreement.kappa)); a golden run needs at least \(percent(Agreement.minimumAccuracy)) and \(String(format: "%.1f", Agreement.minimumKappa)) (ADR-0009). Fix the judge prompt on the calibration set, or choose another judge model."
   }
 
-  /// The judge's agreement with the calibration set, every run.
-  private func printCalibration(_ calibration: Calibration, _ print: (String) -> Void) {
+  /// The judge's agreement with the calibration set, printed every run;
+  /// with `disagreements`, each pair it got wrong.
+  static func calibrationLines(_ calibration: Calibration, disagreements: Bool) -> [String] {
     let agreement = calibration.agreement
-    print(
-      "Judge calibration   \(agreement.pairs) pairs (\(CalibrationSet.fileName)): accuracy \(Self.percent(agreement.accuracy)), kappa \(String(format: "%.3f", agreement.kappa)), golden gate \(agreement.passesGate ? "passed" : "FAILED")"
-    )
+    var lines = [
+      "Judge calibration   \(agreement.items) pairs (\(CalibrationSet.fileName)): accuracy \(percent(agreement.accuracy)), kappa \(String(format: "%.3f", agreement.kappa)), golden gate \(agreement.passesGate ? "passed" : "FAILED")"
+    ]
     let changes = CalibrationSet.Change.allCases.compactMap { change in
       calibration.agreementByChange[change.rawValue].map {
-        "\(change.rawValue) \($0.bothPass + $0.bothFail)/\($0.pairs)"
+        "\(change.rawValue) \($0.agreed)/\($0.items)"
       }
     }
-    print("  agreed by change: \(changes.joined(separator: ", "))")
-    if options.showItems {
+    lines.append("  agreed by change: \(changes.joined(separator: ", "))")
+    if disagreements {
       for outcome in calibration.disagreements {
-        print(
+        lines.append(
           "  DISAGREES [\(outcome.task.rawValue), \(outcome.change.rawValue)] \(outcome.first) | \(outcome.second.replacingOccurrences(of: "\n", with: " / ")) | judge: \(outcome.verdict.pass ? "pass" : "fail"), \(outcome.verdict.reason)"
         )
       }
     }
-    print("")
+    return lines + [""]
   }
 
   private func printHeader(
@@ -267,19 +269,26 @@ public struct EvalCommand: Sendable {
   private func printGroups(_ report: EvalReport, _ print: (String) -> Void) {
     for group in report.groups {
       print("\(group):")
+      let estimates = report.estimates(group: group)
       for metric in Metric.allCases {
-        guard let spread = report.spread(of: metric, group: group) else { continue }
-        print("  \(Self.line(metric, spread))")
+        guard let spread = report.spread(of: metric, group: group),
+          let estimate = estimates[metric]
+        else { continue }
+        print("  \(Self.line(metric, spread, estimate))")
       }
     }
     print("")
   }
 
   private func printSummary(_ report: EvalReport, _ print: (String) -> Void) {
+    let estimates = report.estimates()
     for metric in Metric.allCases {
-      guard let spread = report.spread(of: metric) else { continue }
-      print(Self.line(metric, spread))
+      guard let spread = report.spread(of: metric), let estimate = estimates[metric] else {
+        continue
+      }
+      print(Self.line(metric, spread, estimate))
     }
+    printDetectableDifferences(estimates, print)
     print(
       "\("Per fixture".padding(toLength: 20, withPad: " ", startingAt: 0))cost \(Self.dollars(report.meanCostPerFixture))  latency \(String(format: "%.1f", report.meanSecondsPerFixture)) s"
     )
@@ -300,13 +309,33 @@ public struct EvalCommand: Sendable {
     String(format: "%.1f%%", value * 100)
   }
 
-  static func line(_ metric: Metric, _ spread: RunSpread) -> String {
-    let name = metric.label.padding(toLength: 20, withPad: " ", startingAt: 0)
-    func format(_ value: Double) -> String {
-      metric.isRate ? percent(value) : String(format: "%.1f", value)
+  /// What the set can resolve: a difference between two systems smaller than
+  /// this is indistinguishable from the fixtures' own variation.
+  private func printDetectableDifferences(
+    _ estimates: [Metric: MetricEstimate], _ print: (String) -> Void
+  ) {
+    guard let fixtures = estimates.values.first?.fixtures else { return }
+    let differences = Metric.headline.compactMap { metric in
+      estimates[metric].map {
+        "\(metric.label) \(Self.format($0.minimumDetectableDifference, of: metric))"
+      }
     }
+    print(
+      "Minimum detectable difference between two systems on \(fixtures) fixtures (95% confidence, 80% power): \(differences.joined(separator: ", "))"
+    )
+  }
+
+  static func format(_ value: Double, of metric: Metric) -> String {
+    metric.isRate ? percent(value) : String(format: "%.1f", value)
+  }
+
+  static func line(_ metric: Metric, _ spread: RunSpread, _ estimate: MetricEstimate) -> String {
+    let name = metric.label.padding(toLength: 20, withPad: " ", startingAt: 0)
+    func format(_ value: Double) -> String { Self.format(value, of: metric) }
     let runs = spread.perRun.map(format).joined(separator: "  ")
-    return "\(name)mean \(format(spread.mean))  worst \(format(spread.worst))  runs: \(runs)"
+    let interval = "[\(format(estimate.interval.low)), \(format(estimate.interval.high))]"
+    return
+      "\(name)mean \(format(spread.mean))  95% CI \(interval)  run SD \(format(estimate.runStandardDeviation))  worst \(format(spread.worst))  runs: \(runs)"
   }
 
   public static func dollars(_ value: Decimal?) -> String {

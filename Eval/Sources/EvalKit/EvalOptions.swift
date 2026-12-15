@@ -18,6 +18,8 @@ public struct EvalOptions: Sendable {
   /// questions; off, Items match by the keyword rule (ADR-0009).
   public var judge = true
   public var showItems = false
+  /// How many times every fixture runs: 3 for a decision (a golden run or a
+  /// comparison), 1 for a dev run, unless `--runs` says otherwise.
   public var runs = 1
   /// Only the dev fixtures in these cells of the taxonomy run.
   public var filter = FixtureFilter.all
@@ -44,9 +46,15 @@ public struct EvalOptions: Sendable {
     return try current.extracting(with: id, reasoningEffort: reasoningEffort)
   }
 
-  public init(_ arguments: [String]) throws {
+  /// The runs a decision takes (ADR-0009): the Engine varies from run to run.
+  public static let decisionRuns = 3
+
+  /// Parses the command line. `comparing` is for `eval compare`, which is a
+  /// decision whatever the set.
+  public init(_ arguments: [String], comparing: Bool = false) throws {
     var arguments = arguments[...]
     var filtered = false
+    var requestedRuns: Int?
     while let argument = arguments.popFirst() {
       switch argument {
       case "--set":
@@ -67,7 +75,7 @@ public struct EvalOptions: Sendable {
         guard let count = arguments.popFirst().flatMap({ Int($0) }), count >= 1 else {
           throw Usage()
         }
-        runs = count
+        requestedRuns = count
       case "--filter":
         guard let text = arguments.popFirst() else { throw Usage() }
         filter = try FixtureFilter(text)
@@ -95,6 +103,7 @@ public struct EvalOptions: Sendable {
         throw Usage()
       }
     }
+    runs = requestedRuns ?? (comparing || fixtureSet == .golden ? Self.decisionRuns : 1)
     if fixtureSet == .golden && showItems { throw ShowItemsOnGolden() }
     if fixtureSet == .golden && !judge { throw JudgeOffOnGolden() }
     if fixtureSet == .golden && (filtered || sample != nil) { throw FilterOnGolden() }

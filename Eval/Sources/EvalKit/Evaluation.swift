@@ -150,7 +150,8 @@ public struct Evaluation: Sendable {
           FixtureResult.Scored(
             score: score, gold: gold, draft: result.draft, referenceDraft: reference.draft,
             usage: result.usage, cost: configuration.cost(of: result.usage),
-            referenceCost: configuration.cost(of: reference.usage))),
+            referenceCost: configuration.cost(of: reference.usage),
+            referenceUsage: reference.usage)),
         elapsed: elapsed
       )
     } catch {
@@ -242,6 +243,8 @@ public struct FixtureResult: Hashable, Sendable {
     public let cost: Decimal?
     /// What the extra extraction from the reference transcript cost.
     public let referenceCost: Decimal?
+    /// What that extraction used.
+    public let referenceUsage: Usage
   }
 
   public enum Outcome: Hashable, Sendable {

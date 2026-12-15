@@ -3,7 +3,7 @@ import Foundation
 import NoteKit
 
 /// A judge's pass/fail decision and its one-sentence reason.
-public struct Verdict: Codable, Hashable, Sendable {
+public struct JudgeVerdict: Codable, Hashable, Sendable {
   public let reason: String
   public let pass: Bool
 
@@ -35,9 +35,9 @@ public protocol Judge: Sendable {
   /// The model behind the verdicts, for the report.
   var model: String { get }
   /// Whether `predicted` states the same Item as `gold`.
-  func sameItem(gold: String, predicted: String) async throws -> Verdict
+  func sameItem(gold: String, predicted: String) async throws -> JudgeVerdict
   /// Whether `note` gives `question`'s reference answer.
-  func answers(_ question: GoldQuestion, in note: String) async throws -> Verdict
+  func answers(_ question: GoldQuestion, in note: String) async throws -> JudgeVerdict
   /// The tokens every verdict so far took.
   func tokens() async -> TokenUsage
 }
@@ -50,7 +50,7 @@ public actor OpenAIJudge: Judge {
   private let engine: OpenAIEngine
   private let textModel: ModelConfiguration.TextModel
   private let coin: @Sendable () -> Bool
-  private var verdicts: [String: Verdict] = [:]
+  private var verdicts: [String: JudgeVerdict] = [:]
   private var spent = TokenUsage(input: 0, cachedInput: 0, output: 0)
 
   /// `coin` decides, per pair, whether the gold Item is shown first.
@@ -65,7 +65,7 @@ public actor OpenAIJudge: Judge {
     self.coin = coin
   }
 
-  public func sameItem(gold: String, predicted: String) async throws -> Verdict {
+  public func sameItem(gold: String, predicted: String) async throws -> JudgeVerdict {
     let key = "item\u{1F}\(gold)\u{1F}\(predicted)"
     if let verdict = verdicts[key] { return verdict }
     let (first, second) = coin() ? (gold, predicted) : (predicted, gold)
@@ -74,7 +74,7 @@ public actor OpenAIJudge: Judge {
     return verdict
   }
 
-  public func answers(_ question: GoldQuestion, in note: String) async throws -> Verdict {
+  public func answers(_ question: GoldQuestion, in note: String) async throws -> JudgeVerdict {
     let key = "answer\u{1F}\(question.question)\u{1F}\(question.answer)\u{1F}\(note)"
     if let verdict = verdicts[key] { return verdict }
     let verdict = try await ask(
@@ -86,8 +86,8 @@ public actor OpenAIJudge: Judge {
 
   public func tokens() -> TokenUsage { spent }
 
-  private func ask(_ prompt: JudgePrompt, _ input: String) async throws -> Verdict {
-    let reply: OpenAIEngine.StructuredReply<Verdict> = try await engine.respond(
+  private func ask(_ prompt: JudgePrompt, _ input: String) async throws -> JudgeVerdict {
+    let reply: OpenAIEngine.StructuredReply<JudgeVerdict> = try await engine.respond(
       model: textModel,
       instructions: try prompt.text(),
       input: input,

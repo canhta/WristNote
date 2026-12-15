@@ -81,78 +81,34 @@ public struct Calibration: Hashable, Sendable {
     public let change: CalibrationSet.Change
     public let first: String
     public let second: String
-    public let verdict: Verdict
+    public let verdict: JudgeVerdict
 
     public var agrees: Bool { verdict.pass == change.shouldPass }
   }
 
   public let outcomes: [Outcome]
 
-  public var agreement: Agreement {
-    Agreement(outcomes.map { (expected: $0.change.shouldPass, judged: $0.verdict.pass) })
-  }
+  public var agreement: Agreement { Self.agreement(outcomes) }
 
   /// Agreement on the pairs of one change, keyed by its raw value.
   public var agreementByChange: [String: Agreement] {
-    Dictionary(grouping: outcomes, by: \.change.rawValue).mapValues {
-      Agreement($0.map { (expected: $0.change.shouldPass, judged: $0.verdict.pass) })
-    }
+    Dictionary(grouping: outcomes, by: \.change.rawValue).mapValues(Self.agreement)
+  }
+
+  /// The judge's verdicts against the known answers, pair by pair.
+  static func agreement(_ outcomes: [Outcome]) -> Agreement {
+    Agreement(
+      pairs: outcomes.map { (reference: $0.change.shouldPass, rated: $0.verdict.pass) })
   }
 
   public var disagreements: [Outcome] { outcomes.filter { !$0.agrees } }
 }
 
-/// How often a judge agrees with known answers: accuracy and Cohen's kappa,
-/// which discounts the agreement chance alone would give.
-public struct Agreement: Codable, Hashable, Sendable {
-  /// Both say pass.
-  public let bothPass: Int
-  /// Both say fail.
-  public let bothFail: Int
-  /// The judge passes a pair that should fail.
-  public let falsePass: Int
-  /// The judge fails a pair that should pass.
-  public let falseFail: Int
-
-  /// The least accuracy and kappa a golden run accepts (ADR-0009).
+extension Agreement {
+  /// The least accuracy and kappa a golden run accepts of the judge on the
+  /// calibration set (ADR-0009).
   public static let minimumAccuracy = 0.9
   public static let minimumKappa = 0.8
-
-  public init(bothPass: Int, bothFail: Int, falsePass: Int, falseFail: Int) {
-    self.bothPass = bothPass
-    self.bothFail = bothFail
-    self.falsePass = falsePass
-    self.falseFail = falseFail
-  }
-
-  public init(_ labels: [(expected: Bool, judged: Bool)]) {
-    self.init(
-      bothPass: labels.filter { $0.expected && $0.judged }.count,
-      bothFail: labels.filter { !$0.expected && !$0.judged }.count,
-      falsePass: labels.filter { !$0.expected && $0.judged }.count,
-      falseFail: labels.filter { $0.expected && !$0.judged }.count)
-  }
-
-  public var pairs: Int { bothPass + bothFail + falsePass + falseFail }
-
-  public var accuracy: Double {
-    pairs == 0 ? 0 : Double(bothPass + bothFail) / Double(pairs)
-  }
-
-  /// Cohen's kappa: (observed − chance) / (1 − chance), where chance is the
-  /// agreement two raters with these pass rates would reach at random. When
-  /// chance is certain (one label throughout) it is 1 for full agreement and
-  /// 0 otherwise.
-  public var kappa: Double {
-    guard pairs > 0 else { return 0 }
-    let n = Double(pairs)
-    let observed = accuracy
-    let expectedPass = Double(bothPass + falseFail) / n
-    let judgedPass = Double(bothPass + falsePass) / n
-    let chance = expectedPass * judgedPass + (1 - expectedPass) * (1 - judgedPass)
-    guard chance < 1 else { return observed == 1 ? 1 : 0 }
-    return (observed - chance) / (1 - chance)
-  }
 
   /// Whether a golden run may use the judge.
   public var passesGate: Bool {
