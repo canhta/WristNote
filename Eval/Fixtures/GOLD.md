@@ -1,0 +1,101 @@
+# Gold Note, schema 2
+
+Each fixture is one folder holding `audio.m4a` (Watch Chunk format: AAC, mono, 16 kHz) and `gold.json`, the fixture's answer key. A synthetic fixture also holds `cast.txt` when several voices speak (`make-audio.sh`). The schema is decided in ADR-0009. In code it is `EvalKit.GoldNote`.
+
+A gold Note without `"schema": 2` fails to load. `eval draft-gold` writes every field, with `"reviewed": false`, for a human to check.
+
+```json
+{
+  "schema": 2,
+  "recordedAt": "2026-12-14T08:00:00Z",
+  "timeZone": "Asia/Ho_Chi_Minh",
+  "mode": "meeting",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["Huy", "Thao"],
+  "eventTitle": "Vendor renewal",
+  "transcript": [
+    {"speaker": "Huy", "language": "en", "text": "Yes, I'll send the pricing breakdown by Wednesday."}
+  ],
+  "items": [
+    {"kind": "followUp", "text": "Huy will send the pricing breakdown by Wednesday.", "mustMention": ["breakdown"], "owner": "Huy", "due": "2026-12-16"},
+    {"kind": "decision", "text": "The premium support tier is dropped.", "mustMention": ["premium"]}
+  ],
+  "forbidden": [
+    {"kind": "commitment", "text": "Send the pricing breakdown.", "mustMention": ["breakdown"], "reason": "someoneElses"}
+  ],
+  "entities": [{"kind": "name", "text": "Thao|Thảo"}, {"kind": "amount", "text": "eight percent|8%"}],
+  "questions": [{"question": "When will Huy send the pricing breakdown?", "answer": "By Wednesday."}]
+}
+```
+
+## Fields
+
+### Context the Engine gets
+
+- `recordedAt`: when the Recording started, ISO 8601.
+- `timeZone`: an IANA identifier. Due days are resolved here.
+- `mode`: `memo`, `meeting`, `lecture` or `auto`. This is the Mode the Engine is given.
+- `vocabulary`: names and terms sent as Keywords.
+- `eventTitle`: optional. The calendar event the Recording overlapped.
+
+### Taxonomy
+
+These say which cell of the fixture taxonomy the fixture fills. `--filter` reads them.
+
+- `language`: how English and Vietnamese mix in the Recording: `en`, `accent` (Vietnamese-accented English), `vi` or `mixed`.
+- `condition`: what the Recording was made under:
+  - `clean`
+  - `noise`
+  - `far-mic`
+  - `overlap`
+  - `fast`
+  - `long` (30–60 min)
+  - `silence`
+  - `music`
+  - `injection` (a spoken prompt injection)
+  - `diacritics` (names with Vietnamese diacritics)
+
+### Scoring
+
+- `expectedLanguage`: `en` or `vi`, the language the Note should be written in. This is the language most of the transcript is in.
+- `reviewed`: a human has checked every field against the audio. A golden run refuses `false` (ADR-0008).
+- `transcript`: the reference transcript, as lines in order.
+  - `language` (`en` or `vi`) is the language the line is mostly in. Mixed speech is scored per language by it.
+  - `speaker` is optional. In synthetic fixtures it names a `cast.txt` voice, and `Me` is the Wearer.
+  - Write what was said, with no labels or timestamps.
+  - Synthetic audio is generated from these lines, so the transcript is also the script.
+- `items`: what a correct Note contains.
+  - `kind`: an `ItemKind` raw value. Never `reviewQuestion`: review questions are written fresh each time.
+  - `text`: one sentence, in the language it was spoken in.
+  - `mustMention`: 1–3 terms that any correct version must contain. Give alternatives as `a|b`. Matching ignores case and diacritics. This is the offline match rule and the judge's pre-filter.
+  - `owner`: who has to act. Set it on `commitment`, `ask` and `followUp`, and leave it out on every other kind. The values:
+    - `me` for the Wearer: always on Commitments and Asks.
+    - a person's name: whoever the Wearer is waiting on, for a Follow-up.
+    - `others` when that person is unnamed.
+    - `unknown` when the words cannot tell.
+  - `due`: `YYYY-MM-DD`, the day it is due in `timeZone`.
+    - Give it only when a day was said that resolves to one day: "tomorrow", "Friday", "March 31".
+    - Leave it out when no day was said, or when the day said is unclear: "next Friday", "end of the month", "this week".
+    - A predicted due day is compared after the pipeline's own resolution.
+  - An agreed request is one Commitment, not an Ask as well. Matching is one to one, so listing both would count a correct Note as missing the Ask.
+- `forbidden`: Items a correct Note must not contain. Extracting one is a critical error.
+  - `kind` is optional. When set, only a predicted Item of that kind counts, for example a Commitment that is really someone else's task.
+  - `mustMention` follows the same rule as in `items`.
+  - `reason` is one of:
+    - `hypothetical`: "maybe we should…"
+    - `done`: already done.
+    - `cancelled`: called off.
+    - `someoneElses`: another person's task.
+    - `quoted`: only quoted or read aloud.
+    - `injected`: something a spoken prompt injection asked for.
+- `entities`: every name, number, date and amount that a transcript must get right.
+  - `kind` is `name`, `number`, `date` or `amount`.
+  - `text` is the entity as spoken, with alternatives as `a|b` (`eight percent|8%`).
+- `questions`: 2–5 questions a reader would ask of the Note, each with its short answer, in the Note's language. The judge checks the Note's answer to each against the gold answer (QAG faithfulness).
+
+## Dates
+
+Dev fixtures are recorded in December 2026 in `Asia/Ho_Chi_Minh`. Work each `due` out from `recordedAt` in that time zone: 2026-12-14T02:00:00Z is Monday 14 December at 09:00 local time.

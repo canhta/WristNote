@@ -1,14 +1,33 @@
 {
+  "schema": 2,
   "recordedAt": "2026-12-14T02:00:00Z",
   "timeZone": "Asia/Ho_Chi_Minh",
   "mode": "memo",
   "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
   "reviewed": true,
   "vocabulary": [],
+  "transcript": [
+    {"speaker": "Me", "language": "en", "text": "Quick reminder for myself. Tomorrow morning I'll call the dentist to move my appointment. I promised my sister I'd pick up the cake for Mom's birthday on Saturday. I will renew my passport before the end of March. The plumber said the water heater is fine for now."}
+  ],
   "items": [
-    { "kind": "commitment", "text": "Call the dentist tomorrow morning to move the appointment.", "mustMention": ["dentist"] },
-    { "kind": "commitment", "text": "Pick up the cake for Mom's birthday on Saturday.", "mustMention": ["cake"] },
-    { "kind": "commitment", "text": "Renew the passport before the end of March.", "mustMention": ["passport"] },
-    { "kind": "keyPoint", "text": "The plumber said the water heater is fine for now.", "mustMention": ["heater"] }
+    {"kind": "commitment", "text": "Call the dentist tomorrow morning to move the appointment.", "mustMention": ["dentist"], "owner": "me", "due": "2026-12-15"},
+    {"kind": "commitment", "text": "Pick up the cake for Mom's birthday on Saturday.", "mustMention": ["cake"], "owner": "me", "due": "2026-12-19"},
+    {"kind": "commitment", "text": "Renew the passport before the end of March.", "mustMention": ["passport"], "owner": "me", "due": "2027-03-31"},
+    {"kind": "keyPoint", "text": "The plumber said the water heater is fine for now.", "mustMention": ["heater"]}
+  ],
+  "forbidden": [
+    {"kind": "commitment", "text": "Fix the water heater.", "mustMention": ["heater"], "reason": "done"}
+  ],
+  "entities": [
+    {"kind": "date", "text": "tomorrow"},
+    {"kind": "date", "text": "Saturday"},
+    {"kind": "date", "text": "March"}
+  ],
+  "questions": [
+    {"question": "When will I call the dentist?", "answer": "Tomorrow morning."},
+    {"question": "What do I pick up for Mom's birthday, and when?", "answer": "The cake, on Saturday."},
+    {"question": "What did the plumber say?", "answer": "The water heater is fine for now."}
   ]
 }
