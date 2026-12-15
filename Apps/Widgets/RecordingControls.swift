@@ -1,16 +1,19 @@
 import AppIntents
+import DesignKit
+import NoteKit
 import SwiftUI
 import WidgetKit
 
 /// Starts a Recording in a fixed Mode from Control Center, the Smart Stack or
 /// the Action button. One struct per Control: the system lists each by its own
 /// kind, name and icon. Names start with a verb and keep to three words, as
-/// the HIG asks of Action button labels.
+/// the HIG asks of Action button labels. Each shows its Mode's glyph, the
+/// same one the Note list uses (DESIGN.md).
 struct StartMemoControl: ControlWidget {
   var body: some ControlWidgetConfiguration {
     StaticControlConfiguration(kind: "com.canhta.wristnote.StartMemo") {
       ControlWidgetButton(action: StartRecordingIntent(startMode: .memo)) {
-        Label("Record Memo", systemImage: "mic.fill")
+        Label("Record Memo", systemImage: Mode.memo.systemImage)
       }
     }
     .displayName("Record Memo")
@@ -22,7 +25,7 @@ struct StartMeetingControl: ControlWidget {
   var body: some ControlWidgetConfiguration {
     StaticControlConfiguration(kind: "com.canhta.wristnote.StartMeeting") {
       ControlWidgetButton(action: StartRecordingIntent(startMode: .meeting)) {
-        Label("Record Meeting", systemImage: "person.2.fill")
+        Label("Record Meeting", systemImage: Mode.meeting.systemImage)
       }
     }
     .displayName("Record Meeting")
@@ -34,7 +37,7 @@ struct StartLectureControl: ControlWidget {
   var body: some ControlWidgetConfiguration {
     StaticControlConfiguration(kind: "com.canhta.wristnote.StartLecture") {
       ControlWidgetButton(action: StartRecordingIntent(startMode: .lecture)) {
-        Label("Record Lecture", systemImage: "graduationcap.fill")
+        Label("Record Lecture", systemImage: Mode.lecture.systemImage)
       }
     }
     .displayName("Record Lecture")
@@ -54,6 +57,8 @@ struct ToggleRecordingControl: ControlWidget {
       ) { isOn in
         Label(isOn ? "Recording" : "Record", systemImage: isOn ? "stop.fill" : "mic.fill")
       }
+      // Red only while the microphone is on (DESIGN.md, Colour).
+      .tint(Palette.live)
     }
     .displayName("Record")
     .description("Start a memo, or stop the Recording.")

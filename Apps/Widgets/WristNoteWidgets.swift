@@ -1,3 +1,4 @@
+import DesignKit
 import NoteKit
 import SwiftUI
 import WidgetKit
@@ -51,6 +52,9 @@ struct RecordProvider: TimelineProvider {
   }
 }
 
+/// The record control on the watch face: the voice ring at rest around an
+/// ink microphone, as on the Watch's home screen (DESIGN.md). Ink, not red:
+/// the microphone is off until the tap.
 struct RecordComplicationView: View {
   @Environment(\.widgetFamily) private var family
 
@@ -60,20 +64,48 @@ struct RecordComplicationView: View {
       Label("Record", systemImage: "mic.fill")
     case .accessoryRectangular:
       // Also what the Smart Stack shows.
-      VStack(alignment: .leading, spacing: 2) {
-        Label("Record", systemImage: "mic.fill")
-          .font(.headline)
-          .widgetAccentable()
-        Text("Start a Recording")
-          .font(.caption)
+      HStack(spacing: Spacing.s) {
+        RestingRing()
+          .frame(width: 36, height: 36)
+        VStack(alignment: .leading, spacing: Spacing.xxs) {
+          Text("Record")
+            .font(.headline)
+            .widgetAccentable()
+          Text("Start a Recording")
+            .font(.caption)
+            .foregroundStyle(.secondary)
+        }
       }
       .frame(maxWidth: .infinity, alignment: .leading)
       .accessibilityElement(children: .combine)
-    default:
+    case .accessoryCorner:
       Image(systemName: "mic.fill")
-        .font(.title2)
+        .font(.title3)
         .widgetAccentable()
+        .widgetLabel("Record")
         .accessibilityLabel("Record")
+    default:
+      ZStack {
+        AccessoryWidgetBackground()
+        RestingRing()
+          .padding(Spacing.xxs)
+      }
+      .accessibilityLabel("Record")
+    }
+  }
+}
+
+/// The voice ring at rest with the microphone in it, accented so it takes the
+/// watch face's tint in tinted and vibrant faces.
+private struct RestingRing: View {
+  var body: some View {
+    ZStack {
+      Circle()
+        .strokeBorder(lineWidth: 3)
+        .foregroundStyle(Palette.accent)
+        .widgetAccentable()
+      Image(systemName: "mic.fill")
+        .font(.body.weight(.semibold))
     }
   }
 }

@@ -1,3 +1,4 @@
+import DesignKit
 import EngineKit
 import SwiftUI
 
@@ -19,7 +20,7 @@ struct EngineSetupView: View {
           Label(disclosure.title, systemImage: "waveform.badge.exclamationmark")
             .font(.headline)
           ForEach(disclosure.facts, id: \.title) { fact in
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: Spacing.xs) {
               Text(fact.title)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.secondary)
@@ -56,7 +57,7 @@ struct EngineSetupView: View {
           }
         }
         if let problem = model.problem {
-          Section { Text(problem).foregroundStyle(.red) }
+          Section { ProblemLabel(problem) }
         }
       }
       .navigationTitle("OpenAI")

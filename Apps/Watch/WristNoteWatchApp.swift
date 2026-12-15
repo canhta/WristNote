@@ -1,3 +1,4 @@
+import DesignKit
 import NoteKit
 import SwiftUI
 
@@ -61,7 +62,7 @@ struct WristNoteWatchApp: App {
     WindowGroup {
       NavigationStack(path: $path) {
         ScrollView {
-          VStack(spacing: 12) {
+          VStack(spacing: Spacing.m) {
             RecordView()
             RecentNotesView()
           }

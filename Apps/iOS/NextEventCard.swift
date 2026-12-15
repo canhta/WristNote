@@ -1,3 +1,4 @@
+import DesignKit
 import PipelineKit
 import SwiftUI
 
@@ -8,10 +9,10 @@ struct NextEventCard: View {
   let record: () -> Void
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 10) {
-      Text(starts)
+    VStack(alignment: .leading, spacing: Spacing.m) {
+      Label(starts, systemImage: "calendar")
         .font(.subheadline.weight(.medium))
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Palette.accent)
       Text(event.title.isEmpty ? "Untitled event" : event.title)
         .font(.title3.bold())
       Text(
@@ -23,11 +24,11 @@ struct NextEventCard: View {
       Button(promptSent ? "Sent to Your Watch" : "Record on Watch", systemImage: "applewatch") {
         record()
       }
-      .buttonStyle(.borderedProminent)
+      .buttonStyle(.glassProminent)
       .disabled(promptSent)
     }
     .frame(maxWidth: .infinity, alignment: .leading)
-    .padding(.vertical, 4)
+    .padding(.vertical, Spacing.xs)
   }
 
   private var starts: String {

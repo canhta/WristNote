@@ -188,10 +188,11 @@ struct NoteListView: View {
       }
       .safeAreaInset(edge: .bottom) {
         if let problem = player.problem {
-          Text(problem)
+          ProblemLabel(problem)
             .font(.footnote)
-            .foregroundStyle(.secondary)
-            .padding()
+            .padding(Spacing.l)
+            .glassEffect(.regular, in: .rect(cornerRadius: Radius.card))
+            .padding(.horizontal, Spacing.l)
         }
       }
       .navigationTitle("Notes")
