@@ -92,7 +92,7 @@ Scenario: a watchOS 26 app records a meeting of up to about 60 minutes with the 
   - The developer API for choosing mic modes, `AVCaptureDevice.MicrophoneMode` (`.voiceIsolation`), is iOS/macOS/tvOS only, **not watchOS**. [MicrophoneMode](https://developer.apple.com/documentation/avfoundation/avcapturedevice/microphonemode)
   - Treat it as **not available** to a WristNote recording. **UNVERIFIED** that the system never applies it.
 - **AVAudioSession modes:**
-  - `.measurement` is available on watchOS 2.0+. It minimizes "system-supplied signal processing" and uses the primary mic. [measurement](https://developer.apple.com/documentation/avfoundation/avaudiosession/mode-swift.struct/measurement)
+  - `.measurement` is available on watchOS 2.0+. It minimizes "system-supplied signal processing" and uses the primary mic. [measurement](https://developer.apple.com/documentation/avfaudio/avaudiosession/mode-swift.struct/measurement)
   - The Mode list also includes `default`, `spokenAudio`, `voiceChat`, `videoRecording` and others. [AVAudioSession.Mode](https://developer.apple.com/documentation/avfaudio/avaudiosession/mode-swift.struct)
   - Per-mode watchOS availability was checked only for `.measurement`.
 

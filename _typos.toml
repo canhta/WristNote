@@ -1,0 +1,9 @@
+[default.extend-words]
+# CAF is the Core Audio Format.
+caf = "caf"
+# Vietnamese in README.vi.md and the Eval fixtures.
+thay = "thay"
+# The iPhone, split by camel case in test names ("TheiPhone").
+thei = "thei"
+# MP4 atom name.
+trak = "trak"

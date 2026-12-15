@@ -1,0 +1,10 @@
+accept = ["200..=299", "429"]
+max_retries = 3
+retry_wait_time = 5
+timeout = 30
+cache = true
+max_cache_age = "1d"
+exclude = [
+  # Cited as evidence that the listing returns 404 (docs/research/competitors.md).
+  '^https://apps\.apple\.com/app/id6737710033$',
+]
