@@ -1,0 +1,223 @@
+import DestinationKit
+import EngineKit
+import Foundation
+import NoteKit
+import SwiftData
+import TransferKit
+import os
+
+/// The iPhone pipeline: Chunks of a Recording in, a stored Note out.
+///
+/// It stores each Chunk, keeps the Note's status current, and once the
+/// Recording is complete (or `finish` is called) reassembles the audio,
+/// splits it into Segments, calls the Engine, validates the draft (mapping its
+/// times back to the Recording), stores the Note, sends it to the Watch and
+/// delivers it to each Destination. While no Engine is set up, a reassembled Recording waits as a
+/// queued Note until `processQueuedNotes()`. A Recording that stops arriving
+/// before it is complete is finished as a partial Note after a `SyncTimeout`,
+/// and made again if the rest turns up. When the Engine fails for lack of
+/// a network, the Note stays queued and is tried again on a `BackoffSchedule`;
+/// when it fails for good, the Note is failed until the Wearer calls `retry`.
+///
+/// This file takes Chunks in; the rest lives beside it by concern:
+/// `NotePipeline+Making` (Engine run), `+Retry` (queued and failed Notes),
+/// `+Delivery`, `+Retention`, `+Correction` and `+Deletion`.
+public actor NotePipeline: ModelActor {
+  public nonisolated let modelContainer: ModelContainer
+  public nonisolated let modelExecutor: any ModelExecutor
+
+  let inbox: ChunkInbox
+  let audioDirectory: URL
+  let engine: @Sendable () throws -> (any Engine)?
+  let destinations: [any Destination]
+  let backoff: BackoffSchedule
+  let syncTimeout: SyncTimeout
+  let retention: @Sendable () -> AudioRetention
+  let profile: @Sendable () -> Profile
+  let rules: @Sendable () -> [Rule]
+  let watch: (any WatchDelivery)?
+  let now: @Sendable () -> Date
+  let timeZone: @Sendable () -> TimeZone
+  let calendar: @Sendable () -> (any CalendarSource)?
+  let audioRemoved: @Sendable (UUID) -> Void
+  /// Told when a Note is deleted or its audio retention ends, so whatever an
+  /// Engine keeps for it outside the pipeline (such as request bodies and
+  /// replies kept for a rerun) goes too. The pipeline does not know what that
+  /// is (ADR-0004).
+  let noteDataRemoved: @Sendable (UUID) throws -> Void
+  let segmenter = Segmenter()
+  let log = Logger(category: "pipeline")
+
+  public init(
+    modelContainer: ModelContainer,
+    inbox: ChunkInbox,
+    audioDirectory: URL,
+    engine: @escaping @Sendable () throws -> (any Engine)?,
+    destinations: [any Destination],
+    backoff: BackoffSchedule = .standard,
+    syncTimeout: SyncTimeout = .standard,
+    retention: @escaping @Sendable () -> AudioRetention = { .default },
+    profile: @escaping @Sendable () -> Profile = { Profile() },
+    rules: @escaping @Sendable () -> [Rule] = { [] },
+    now: @escaping @Sendable () -> Date = { .now },
+    timeZone: @escaping @Sendable () -> TimeZone = { .current },
+    calendar: @escaping @Sendable () -> (any CalendarSource)? = { nil },
+    audioRemoved: @escaping @Sendable (UUID) -> Void = { _ in },
+    watch: (any WatchDelivery)? = nil,
+    noteDataRemoved: @escaping @Sendable (UUID) throws -> Void = { _ in }
+  ) {
+    self.modelContainer = modelContainer
+    self.modelExecutor = DefaultSerialModelExecutor(modelContext: ModelContext(modelContainer))
+    self.inbox = inbox
+    self.audioDirectory = audioDirectory
+    self.engine = engine
+    self.destinations = destinations
+    self.backoff = backoff
+    self.syncTimeout = syncTimeout
+    self.retention = retention
+    self.profile = profile
+    self.rules = rules
+    self.now = now
+    self.timeZone = timeZone
+    self.calendar = calendar
+    self.audioRemoved = audioRemoved
+    self.watch = watch
+    self.noteDataRemoved = noteDataRemoved
+  }
+
+  /// Takes one Chunk as delivered by the transport, in any order and any
+  /// number of times, whether or not the transport already stored it in the
+  /// inbox. Processes the Recording once every Chunk up to the final one has
+  /// arrived, then finishes any other Recording that has stalled.
+  public func receive(_ chunk: Chunk) async throws {
+    try inbox.store(chunk)
+    if let note = try note(chunk.metadata.recording.noteID) {
+      note.lastChunkAt = now()
+      try modelContext.save()
+    }
+    try await advance(chunk.metadata.recording.noteID)
+    try await finishStalledRecordings()
+  }
+
+  /// Picks up every Recording in the inbox, such as Chunks stored by the
+  /// transport just before the app was suspended or quit: each gets its Note,
+  /// and complete ones are processed. Call it once at launch: a Note still
+  /// processing then lost its Engine call when the app quit, so it is queued
+  /// again.
+  public func resumeStoredRecordings() async throws {
+    let processing = NoteStatus.processing.rawValue
+    for note in try modelContext.fetch(
+      FetchDescriptor<Note>(predicate: #Predicate { $0.statusName == processing }))
+    {
+      note.status = .queued
+    }
+    try modelContext.save()
+    for noteID in try inbox.noteIDs() {
+      try await advance(noteID)
+    }
+  }
+
+  func advance(_ noteID: UUID) async throws {
+    if try wasDeleted(noteID) {
+      // A late or resent Chunk of a deleted Note: the transport has receipted
+      // it, so the Watch lets it go; here it is dropped.
+      try inbox.remove(noteID: noteID)
+      log.info("Dropped a Chunk of deleted note \(noteID, privacy: .public)")
+      return
+    }
+    guard let progress = try inbox.progress(noteID: noteID) else { return }
+    let note = try note(noteID) ?? insertNote(noteID, recordedAt: progress.startedAt)
+    try reopenIfMoreArrived(note, progress)
+    guard note.status == .syncing else { return }
+    if progress.isComplete {
+      try await process(noteID)
+    }
+  }
+
+  /// A partial Note whose Recording has gained Chunks since it was made,
+  /// such as a missing Chunk that turned up after the `SyncTimeout`, goes
+  /// back to syncing so it is made again from everything that arrived.
+  func reopenIfMoreArrived(_ note: Note, _ progress: ChunkInbox.Progress) throws {
+    guard note.status == .ready || note.status == .failed, note.isPartial,
+      let recording = note.recording,
+      Set(progress.receivedSequences).isStrictSuperset(of: recording.chunkSequences)
+    else { return }
+    note.status = .syncing
+    try modelContext.save()
+    log.info("More of note \(note.id, privacy: .public) arrived; it is made again")
+  }
+
+  /// Finishes, as partial Notes, the Recordings that stopped arriving before
+  /// they were complete: a Chunk before the final one never came, or the
+  /// final one never did, within the `SyncTimeout` since the newest Chunk was
+  /// stored. Called on every Chunk, at launch and while the app runs.
+  public func finishStalledRecordings() async throws {
+    let syncing = NoteStatus.syncing.rawValue
+    let now = now()
+    for note in try modelContext.fetch(
+      FetchDescriptor<Note>(predicate: #Predicate { $0.statusName == syncing }))
+    {
+      let noteID = note.id
+      guard let progress = try inbox.progress(noteID: noteID),
+        syncTimeout.hasStalled(progress, lastChunkAt: note.lastChunkAt ?? now, now: now)
+      else { continue }
+      log.info(
+        "Note \(noteID, privacy: .public) stalled with \(progress.receivedSequences.count) chunks, final \(progress.finalSequence != nil); finishing it as partial"
+      )
+      try await process(noteID)
+    }
+  }
+
+  /// Reassembles a syncing Recording into a queued Note, then makes the Note.
+  /// Reassembly does not suspend, so no other call sees the Note half-done.
+  func process(_ noteID: UUID) async throws {
+    guard let note = try note(noteID), note.status == .syncing else { return }
+
+    note.status = .queued
+    try modelContext.save()
+
+    let audioFileName = "\(noteID.uuidString).m4a"
+    let recording: ReassembledRecording
+    do {
+      try StoragePolicy.createProtectedDirectory(at: audioDirectory)
+      let audio = audioDirectory.appending(path: audioFileName)
+      recording = try inbox.reassemble(noteID: noteID, to: audio)
+      try StoragePolicy.protect(audio)
+    } catch {
+      // The received Chunks stay in the inbox, so the Recording is not lost.
+      note.status = .failed
+      try modelContext.save()
+      report(note)
+      log.error("Reassembly failed for note \(noteID, privacy: .public)")
+      throw error
+    }
+    note.isPartial = recording.isPartial
+    note.noticeGiven = recording.noticeGiven
+    note.mode = recording.mode
+    note.recording = Recording(
+      mode: recording.mode,
+      durationMilliseconds: recording.durationMilliseconds,
+      audioFileName: audioFileName,
+      startedAt: recording.startedAt,
+      markMilliseconds: recording.marks,
+      chunkSequences: recording.sequences
+    )
+    try modelContext.save()
+    log.info(
+      "Reassembled note \(noteID, privacy: .public), \(recording.durationMilliseconds) ms, partial \(recording.isPartial)"
+    )
+    try await makeNote(noteID)
+  }
+
+  func note(_ noteID: UUID) throws -> Note? {
+    try modelContext.fetch(FetchDescriptor<Note>(predicate: #Predicate { $0.id == noteID })).first
+  }
+
+  func insertNote(_ noteID: UUID, recordedAt: Date) throws -> Note {
+    let note = Note(id: noteID, recordedAt: recordedAt)
+    note.lastChunkAt = now()
+    modelContext.insert(note)
+    try modelContext.save()
+    return note
+  }
+}

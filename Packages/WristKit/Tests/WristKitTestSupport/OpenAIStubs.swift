@@ -1,0 +1,182 @@
+import EngineKit
+import Foundation
+
+/// An HTTP layer that answers each request with the next scripted reply and
+/// remembers every request it was sent.
+public actor StubTransport: HTTPTransport {
+  public enum Reply: Sendable {
+    case response(status: Int, body: String)
+    case networkFailure
+  }
+
+  private var replies: [Reply]
+  public private(set) var requests: [URLRequest] = []
+  /// The Note each request was made for, in order.
+  public private(set) var noteIDs: [UUID] = []
+
+  public init(_ replies: [Reply]) {
+    self.replies = replies
+  }
+
+  public func send(
+    _ request: URLRequest, for noteID: UUID
+  ) async throws -> (Data, HTTPURLResponse) {
+    requests.append(request)
+    noteIDs.append(noteID)
+    guard !replies.isEmpty else { throw URLError(.resourceUnavailable) }
+    switch replies.removeFirst() {
+    case .networkFailure:
+      throw URLError(.networkConnectionLost)
+    case .response(let status, let body):
+      let response = HTTPURLResponse(
+        url: request.url ?? URL(fileURLWithPath: "/"),
+        statusCode: status,
+        httpVersion: "HTTP/1.1",
+        headerFields: ["Content-Type": "application/json"]
+      )
+      guard let response else { throw URLError(.badServerResponse) }
+      return (Data(body.utf8), response)
+    }
+  }
+}
+
+/// Replies shaped like the documented OpenAI responses
+/// (developers.openai.com/api/reference: audio transcriptions, responses).
+public enum OpenAIReply {
+  public static func transcription(_ text: String, seconds: Double = 21) -> StubTransport.Reply {
+    let body: [String: Any] = [
+      "text": text,
+      "languages": [["code": "en"]],
+      "usage": ["type": "duration", "seconds": seconds],
+    ]
+    return .response(status: 200, body: json(body))
+  }
+
+  public static func extraction(
+    _ note: [String: Any],
+    model: String = "gpt-5.4-mini",
+    inputTokens: Int = 900,
+    cachedTokens: Int = 100,
+    outputTokens: Int = 300
+  ) -> StubTransport.Reply {
+    let body: [String: Any] = [
+      "id": "resp_1",
+      "object": "response",
+      "status": "completed",
+      "model": model,
+      "output": [
+        [
+          "id": "msg_1",
+          "type": "message",
+          "status": "completed",
+          "role": "assistant",
+          "content": [["type": "output_text", "annotations": [], "text": json(note)]],
+        ]
+      ],
+      "usage": [
+        "input_tokens": inputTokens,
+        "input_tokens_details": ["cached_tokens": cachedTokens],
+        "output_tokens": outputTokens,
+        "output_tokens_details": ["reasoning_tokens": 0],
+        "total_tokens": inputTokens + outputTokens,
+      ],
+    ]
+    return .response(status: 200, body: json(body))
+  }
+
+  public static func refusal() -> StubTransport.Reply {
+    let body: [String: Any] = [
+      "id": "resp_1",
+      "status": "completed",
+      "output": [
+        [
+          "type": "message",
+          "role": "assistant",
+          "content": [["type": "refusal", "refusal": "I can't help with that."]],
+        ]
+      ],
+      "usage": ["input_tokens": 10, "output_tokens": 5, "total_tokens": 15],
+    ]
+    return .response(status: 200, body: json(body))
+  }
+
+  public static func incomplete() -> StubTransport.Reply {
+    let body: [String: Any] = [
+      "id": "resp_1",
+      "status": "incomplete",
+      "incomplete_details": ["reason": "max_output_tokens"],
+      "output": [],
+      "usage": ["input_tokens": 10, "output_tokens": 5, "total_tokens": 15],
+    ]
+    return .response(status: 200, body: json(body))
+  }
+
+  public static func error(status: Int, code: String?, param: String? = nil) -> StubTransport.Reply
+  {
+    var error: [String: Any] = [
+      "message": "Something went wrong.", "type": "invalid_request_error",
+    ]
+    error["code"] = code ?? NSNull()
+    error["param"] = param ?? NSNull()
+    return .response(status: status, body: json(["error": error]))
+  }
+
+  /// A memo Note as the extraction model returns it under the Note schema.
+  public static var memoNote: [String: Any] {
+    [
+      "title": "Deck for Lan",
+      "oneLiner": "Send Lan the revised deck by Friday; Minh wants the budget.",
+      "mode": "memo",
+      "flags": [],
+      "items": [
+        [
+          "kind": "commitment",
+          "text": "Send Lan the revised deck by Friday.",
+          "wristText": "Send Lan the revised deck",
+          "owner": ["kind": "me", "name": NSNull()],
+          "due": spokenDate("weekday", weekday: "friday", weeksAhead: 0),
+          "confidence": 0.9,
+          "segmentIDs": [0],
+          "quote": "Send Lan the revised deck",
+        ],
+        [
+          "kind": "ask",
+          "text": "Minh asked for the budget numbers.",
+          "wristText": "Budget numbers for Minh",
+          "owner": ["kind": "named", "name": "Minh"],
+          "due": spokenDate("none"),
+          "confidence": 0.7,
+          "segmentIDs": [0],
+          "quote": "Minh wants the budget",
+        ],
+      ],
+    ]
+  }
+
+  /// A due date under the Note schema: every field present, unused ones null.
+  public static func spokenDate(
+    _ kind: String,
+    year: Int? = nil,
+    month: Int? = nil,
+    day: Int? = nil,
+    days: Int? = nil,
+    weekday: String? = nil,
+    weeksAhead: Int? = nil
+  ) -> [String: Any] {
+    [
+      "kind": kind,
+      "year": year ?? NSNull(),
+      "month": month ?? NSNull(),
+      "day": day ?? NSNull(),
+      "days": days ?? NSNull(),
+      "weekday": weekday ?? NSNull(),
+      "weeksAhead": weeksAhead ?? NSNull(),
+    ]
+  }
+
+  public static func json(_ object: Any) -> String {
+    guard let data = try? JSONSerialization.data(withJSONObject: object, options: [.sortedKeys])
+    else { return "{}" }
+    return String(decoding: data, as: UTF8.self)
+  }
+}

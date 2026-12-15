@@ -1,0 +1,175 @@
+import Foundation
+import SwiftData
+
+/// What the Wearer gets back from exactly one Recording. CloudKit-compatible
+/// (ADR-0005): every attribute has a default, no unique constraints, and every
+/// relationship is optional with an inverse.
+@Model
+public final class Note {
+  /// The Note ID every Chunk of its Recording carries.
+  public var id = UUID()
+  /// When the Wearer started the Recording, on the Watch's clock. Notes are
+  /// dated, ordered and grouped by it, and spoken dates resolve against it.
+  public var recordedAt = Date.now
+  public var statusName = NoteStatus.syncing.rawValue
+  /// When the newest Chunk of the Recording reached the pipeline, on the
+  /// iPhone's clock; a syncing Note waits a bounded time from here.
+  public var lastChunkAt: Date?
+  public var isPartial = false
+  /// The Recording gave notice that it was recording: the meeting start sound
+  /// played before capture began.
+  public var noticeGiven = false
+  public var modeName = Mode.auto.rawValue
+  public var title = ""
+  public var oneLiner = ""
+  public var segments: [Segment] = []
+  /// One entry per Mark with speech around it, in the order the Marks were
+  /// placed.
+  public var flaggedMarks: [FlaggedMark] = []
+  public var deliveries: [DeliveryRecord] = []
+  /// When the Engine finished this Note; nil until then. The audio retention
+  /// period and the usage month both count from here.
+  public var processedAt: Date?
+  /// What the Engine consumed to make this Note.
+  public var usage = Usage.none
+  /// How many times the Engine has failed to make this Note since it was
+  /// last queued or retried.
+  public var failedAttempts = 0
+  /// When a Note queued for a network failure is tried again; nil when it is
+  /// not waiting on a clock.
+  public var retryAt: Date?
+  /// Whether a queued Note waits because the Engine could not reach the
+  /// network, so it is tried again as soon as the network returns rather
+  /// than when `retryAt` comes.
+  public var waitsForNetwork = false
+  /// The calendar event the Recording overlapped; nil when it overlapped none
+  /// or the Wearer does not share a calendar.
+  public var calendarEvent: CalendarContext?
+
+  /// The Series of the recurring event this Note was recorded in; nil for any
+  /// other Note.
+  @Relationship(inverse: \Series.notes)
+  public var series: Series?
+
+  @Relationship(deleteRule: .cascade, inverse: \Recording.note)
+  public var recording: Recording?
+
+  @Relationship(deleteRule: .cascade, inverse: \Item.note)
+  public var items: [Item]? = []
+
+  public init(id: UUID, recordedAt: Date = .now) {
+    self.id = id
+    self.recordedAt = recordedAt
+  }
+
+  public var status: NoteStatus {
+    get { NoteStatus(rawValue: statusName) ?? .failed }
+    set { statusName = newValue.rawValue }
+  }
+
+  public var mode: Mode {
+    get { Mode(rawValue: modeName) ?? .auto }
+    set { modeName = newValue.rawValue }
+  }
+
+  /// The Note's Items in the order the Engine drafted them.
+  public var orderedItems: [Item] {
+    (items ?? []).sorted { $0.position < $1.position }
+  }
+}
+
+/// One continuous capture session on the Watch, as the iPhone knows it.
+@Model
+public final class Recording {
+  public var modeName = Mode.auto.rawValue
+  public var durationMilliseconds = 0
+  /// The reassembled audio, relative to the app's audio directory.
+  public var audioFileName = ""
+  /// The Wearer's Marks, in milliseconds from the start of the audio.
+  public var markMilliseconds: [Int] = []
+  /// When the Wearer started recording, on the Watch's clock.
+  public var startedAt = Date.now
+  /// The sequences of the Chunks the audio was joined from; a Chunk outside
+  /// them that arrives later makes the Note again.
+  public var chunkSequences: [Int] = []
+  public var note: Note?
+
+  /// False once audio retention has deleted the audio.
+  public var hasAudio: Bool { !audioFileName.isEmpty }
+
+  public init(
+    mode: Mode, durationMilliseconds: Int, audioFileName: String, startedAt: Date = .now,
+    markMilliseconds: [Int] = [], chunkSequences: [Int] = []
+  ) {
+    self.startedAt = startedAt
+    self.chunkSequences = chunkSequences
+    self.modeName = mode.rawValue
+    self.durationMilliseconds = durationMilliseconds
+    self.audioFileName = audioFileName
+    self.markMilliseconds = markMilliseconds
+  }
+
+  public var mode: Mode {
+    Mode(rawValue: modeName) ?? .auto
+  }
+}
+
+/// One line of a Note, citing the Segments it came from.
+@Model
+public final class Item {
+  public var position = 0
+  public var kindName = ItemKind.keyPoint.rawValue
+  public var text = ""
+  public var wristText = ""
+  public var owner = Owner.unknown
+  public var due: Date?
+  public var confidence = 0.0
+  public var evidence = Evidence(segmentIDs: [], timestampMilliseconds: 0)
+  public var note: Note?
+
+  public init(position: Int, content: ItemContent) {
+    self.position = position
+    self.kindName = content.kind.rawValue
+    self.text = content.text
+    self.wristText = content.wristText
+    self.owner = content.owner
+    self.due = content.due
+    self.confidence = content.confidence
+    self.evidence = content.evidence
+  }
+
+  public var kind: ItemKind {
+    ItemKind(rawValue: kindName) ?? .keyPoint
+  }
+
+  public var content: ItemContent {
+    ItemContent(
+      kind: kind,
+      text: text,
+      wristText: wristText,
+      owner: owner,
+      due: due,
+      confidence: confidence,
+      evidence: evidence
+    )
+  }
+}
+
+/// Whether delivery of a Note to one Destination succeeded.
+public struct DeliveryRecord: Codable, Hashable, Sendable {
+  public var destination: DestinationID
+  public var succeeded: Bool
+
+  public init(destination: DestinationID, succeeded: Bool) {
+    self.destination = destination
+    self.succeeded = succeeded
+  }
+}
+
+/// The SwiftData schema of everything the iPhone stores.
+public enum NoteStore {
+  public static let schema = Schema([
+    Note.self, Recording.self, Item.self, Series.self, LearnedTerm.self, DeletedNote.self,
+    QuestionUsage.self,
+  ])
+}

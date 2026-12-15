@@ -1,0 +1,266 @@
+import NoteKit
+import SwiftData
+import SwiftUI
+
+/// The Notes day by day, or by Series, with search, Mode chips and the next
+/// calendar event on top.
+struct NoteListView: View {
+  @Query(sort: \Note.recordedAt, order: .reverse) private var notes: [Note]
+  @State private var player = RecordingPlayer()
+  @State private var isOnboarding = false
+  @State private var isSettingUpEngine = false
+  @State private var isChoosingReminders = false
+  @State private var isChoosingCalendar = false
+  @State private var isShowingPrivacy = false
+  @State private var isShowingProfile = false
+  @State private var isShowingRules = false
+  @State private var isShowingDoubleTap = false
+  @State private var path: [Note] = []
+  @State private var searchText = ""
+  @State private var filter = NoteFilter.all
+  @Environment(\.scenePhase) private var scenePhase
+  @Environment(OnboardingModel.self) private var onboarding
+  @Environment(EngineSetupModel.self) private var engineSetup
+  @Environment(CalendarSetupModel.self) private var calendarSetup
+  @Environment(NextEventModel.self) private var nextEvent
+  #if DEBUG
+    @Environment(\.modelContext) private var modelContext
+  #endif
+
+  #if DEBUG
+    init() {
+      let arguments = ProcessInfo.processInfo.arguments
+      func value(after flag: String) -> String? {
+        arguments.firstIndex(of: flag).flatMap { index in
+          arguments.indices.contains(index + 1) ? arguments[index + 1] : nil
+        }
+      }
+      _searchText = State(initialValue: value(after: "-searchNotes") ?? "")
+      _filter = State(
+        initialValue: NoteFilter.allCases.first {
+          $0.title.lowercased() == value(after: "-noteFilter")
+        }
+          ?? .all)
+    }
+  #endif
+
+  /// Onboarding for a new Wearer; later, the Engine setup with its
+  /// disclosure whenever Notes wait for an Engine that is not set up.
+  private func showPrompt() {
+    #if DEBUG
+      if FixtureRecording.opensFirstNote
+        || ProcessInfo.processInfo.arguments.contains(FixtureTimeline.launchArgument)
+        || ProcessInfo.processInfo.arguments.contains("-openPrivacy")
+        || ProcessInfo.processInfo.arguments.contains("-openProfile")
+      {
+        return
+      }
+    #endif
+    switch onboarding.prompt(
+      engineReady: engineSetup.isReady, hasQueuedNotes: notes.contains { $0.status == .queued })
+    {
+    case .onboarding: isOnboarding = true
+    case .engineSetup: isSettingUpEngine = true
+    case nil: break
+    }
+  }
+
+  private var search: NoteSearch { NoteSearch(text: searchText, mode: filter.mode) }
+
+  var body: some View {
+    let results = search.results(from: notes)
+    NavigationStack(path: $path) {
+      List {
+        Section {
+          NoteFilterBar(selection: $filter)
+            .listRowInsets(EdgeInsets())
+            .listRowBackground(Color.clear)
+        }
+        if !engineSetup.isReady {
+          Section {
+            Button("Add Your OpenAI Key", systemImage: "key") { isSettingUpEngine = true }
+          } footer: {
+            Text("Until you add one, your Recordings wait safely on this iPhone.")
+          }
+        }
+        if let event = nextEvent.event, search.isEmpty {
+          Section {
+            NextEventCard(event: event, promptSent: nextEvent.promptSent) {
+              nextEvent.recordOnWatch()
+            }
+          }
+        }
+        if filter == .series {
+          seriesGroups(of: results)
+        } else {
+          days(of: results)
+        }
+        // In the list, not over it, so it never covers the rows above it.
+        Section {
+          emptyState(results: results)
+            // A row would otherwise cut the title to one line at large sizes.
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity)
+        }
+        .listRowBackground(Color.clear)
+      }
+      .searchable(text: $searchText, prompt: "Search Notes and Transcripts")
+      .navigationDestination(for: Note.self) { note in
+        NoteDetailView(note: note, player: player)
+      }
+      .navigationDestination(for: Series.self) { series in
+        SeriesNotesView(series: series, search: search, player: player)
+      }
+      .task(id: calendarSetup.isOn) { await nextEvent.refresh() }
+      .onChange(of: scenePhase) {
+        if scenePhase == .active {
+          Task { await nextEvent.refresh() }
+          showPrompt()
+        }
+      }
+      .sheet(isPresented: $isOnboarding) {
+        OnboardingView()
+      }
+      .sheet(isPresented: $isSettingUpEngine) {
+        EngineSetupView()
+      }
+      .sheet(isPresented: $isChoosingReminders) {
+        RemindersSettingsView()
+      }
+      .sheet(isPresented: $isChoosingCalendar) {
+        CalendarSettingsView()
+      }
+      .onOpenURL { url in
+        if let noteID = NoteLink.noteID(in: url), let note = notes.first(where: { $0.id == noteID })
+        {
+          path = [note]
+        }
+      }
+      .sheet(isPresented: $isShowingPrivacy) {
+        PrivacySettingsView()
+      }
+      .sheet(isPresented: $isShowingDoubleTap) {
+        DoubleTapSettingsView()
+      }
+      .sheet(isPresented: $isShowingProfile) {
+        ProfileSettingsView()
+      }
+      .sheet(isPresented: $isShowingRules) {
+        RulesSettingsView()
+      }
+      .task { showPrompt() }
+      .toolbar {
+        // One Settings menu instead of a button per screen (HIG, designing
+        // for iOS: limit onscreen controls).
+        ToolbarItem(placement: .topBarTrailing) {
+          Menu("Settings", systemImage: "gearshape") {
+            Button("OpenAI Key", systemImage: "key") { isSettingUpEngine = true }
+            Button("Profile", systemImage: "person.crop.circle") { isShowingProfile = true }
+            Button("Reminders", systemImage: "checklist") { isChoosingReminders = true }
+            Button("Calendar", systemImage: "calendar") { isChoosingCalendar = true }
+            Button("Rules", systemImage: "arrow.triangle.branch") { isShowingRules = true }
+            Button("Double Tap", systemImage: "hand.tap") { isShowingDoubleTap = true }
+            Button("Privacy", systemImage: "hand.raised") { isShowingPrivacy = true }
+          }
+        }
+      }
+      .safeAreaInset(edge: .bottom) {
+        if let problem = player.problem {
+          Text(problem)
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+            .padding()
+        }
+      }
+      .navigationTitle("Notes")
+      #if DEBUG
+        .toolbar { FixtureRecordingButton() }
+      #endif
+    }
+    #if DEBUG
+      .task { await FixtureShortcuts.run() }
+      .task {
+        let arguments = ProcessInfo.processInfo.arguments
+        if arguments.contains(ProtectionReport.launchArgument) { ProtectionReport.run() }
+        if arguments.contains("-openPrivacy") { isShowingPrivacy = true }
+        if arguments.contains("-openProfile") { isShowingProfile = true }
+        if arguments.contains(FixtureTimeline.launchArgument) {
+          FixtureTimeline.seed(in: modelContext)
+        }
+        guard arguments.contains(FixtureRecording.launchArgument) else {
+          return
+        }
+        do {
+          try await FixtureRecording.run(in: modelContext.container)
+          if FixtureRecording.opensFirstNote, let note = notes.first { path = [note] }
+          if ProcessInfo.processInfo.arguments.contains(RemindersReadback.launchArgument) {
+            await RemindersReadback.printAll()
+          }
+        } catch {
+          print("Fixture Recording failed: \(error)")
+        }
+      }
+    #endif
+  }
+}
+
+extension NoteListView {
+  /// What the list says when it shows no Notes: how to make the first one,
+  /// that a filter or search found none, or how Series come about.
+  @ViewBuilder fileprivate func emptyState(results: [Note]) -> some View {
+    if notes.isEmpty && engineSetup.isReady {
+      ContentUnavailableView(
+        "No Notes Yet", systemImage: "applewatch",
+        description: Text(
+          "Tap Record on your Apple Watch. The Note appears here soon after you stop."))
+    } else if !notes.isEmpty && results.isEmpty {
+      if search.isEmpty {
+        ContentUnavailableView(
+          "No \(filter.title)", systemImage: "tray",
+          description: Text("Nothing here yet."))
+      } else {
+        ContentUnavailableView.search(text: searchText)
+      }
+    } else if filter == .series && NoteTimeline.series(of: results).isEmpty {
+      ContentUnavailableView(
+        "No Series Yet", systemImage: "rectangle.stack",
+        description: Text("Notes recorded during the same repeating calendar event group here."))
+    }
+  }
+
+  @ViewBuilder fileprivate func days(of results: [Note]) -> some View {
+    ForEach(NoteTimeline.days(of: results)) { day in
+      Section(Self.title(of: day.start)) {
+        ForEach(day.notes) { note in
+          NoteRow(note: note, player: player)
+        }
+      }
+    }
+  }
+
+  @ViewBuilder fileprivate func seriesGroups(of results: [Note]) -> some View {
+    Section {
+      ForEach(NoteTimeline.series(of: results)) { group in
+        NavigationLink(value: group.series) {
+          VStack(alignment: .leading, spacing: 4) {
+            Text(group.series.title.isEmpty ? "Untitled event" : group.series.title)
+              .font(.headline)
+            if let latest = group.notes.first {
+              Text(
+                "\(group.notes.count) \(group.notes.count == 1 ? "Note" : "Notes") · latest \(latest.recordedAt.formatted(.dateTime.month().day()))"
+              )
+              .font(.subheadline)
+              .foregroundStyle(.secondary)
+            }
+          }
+        }
+      }
+    }
+  }
+
+  fileprivate static func title(of day: Date, calendar: Calendar = .current) -> String {
+    if calendar.isDateInToday(day) { return "Today" }
+    if calendar.isDateInYesterday(day) { return "Yesterday" }
+    return day.formatted(.dateTime.weekday(.wide).month().day())
+  }
+}

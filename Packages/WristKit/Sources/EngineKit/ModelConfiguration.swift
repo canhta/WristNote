@@ -1,0 +1,126 @@
+import Foundation
+import NoteKit
+
+/// The single home for every model ID and price the app and Eval use.
+/// Code never names a model inline; it reads `ModelConfiguration.current`.
+/// Sources: docs/research/openai-audio-models.md.
+public struct ModelConfiguration: Hashable, Sendable {
+  /// A transcription model billed per minute of audio.
+  public struct TranscriptionModel: Hashable, Sendable {
+    public let id: String
+    public let dollarsPerAudioMinute: Decimal
+  }
+
+  /// A text model billed per million tokens (Standard tier, short context).
+  public struct TextModel: Hashable, Sendable {
+    public let id: String
+    public let dollarsPerMillionInputTokens: Decimal
+    public let dollarsPerMillionCachedInputTokens: Decimal
+    public let dollarsPerMillionOutputTokens: Decimal
+  }
+
+  /// OpenAI Engine transcription, per Segment.
+  public let transcription: TranscriptionModel
+  /// OpenAI Engine extraction for memo Recordings.
+  public let memoExtraction: TextModel?
+  /// OpenAI Engine extraction for meetings and lectures.
+  public let longExtraction: TextModel?
+  /// OpenAI Engine answers to the Wearer's questions about a Note. Provisional, like
+  /// `memoExtraction`: short input, short output, so the cheapest model.
+  public let answer: TextModel
+  /// The `reasoning.effort` the extraction requests ask for, or `nil` to leave
+  /// it at the model's default. Only the Eval sets it.
+  public let extractionReasoningEffort: ReasoningEffort?
+
+  public var allModelIDs: [String] {
+    [transcription.id] + [memoExtraction, longExtraction, answer].compactMap { $0?.id }
+  }
+
+  /// What `usage` cost in dollars at these prices, or `nil` when it names a
+  /// text model this configuration does not price.
+  public func cost(of usage: Usage) -> Decimal? {
+    let textModels = [memoExtraction, longExtraction, answer].compactMap { $0 }
+    var dollars =
+      Decimal(usage.audioSeconds) / 60 * transcription.dollarsPerAudioMinute
+    for (id, tokens) in usage.tokensByModel {
+      guard let model = textModels.first(where: { $0.id == id }) else { return nil }
+      let uncachedInput = Decimal(tokens.input - tokens.cachedInput)
+      let perToken =
+        uncachedInput * model.dollarsPerMillionInputTokens
+        + Decimal(tokens.cachedInput) * model.dollarsPerMillionCachedInputTokens
+        + Decimal(tokens.output) * model.dollarsPerMillionOutputTokens
+      dollars += perToken / 1_000_000
+    }
+    return dollars
+  }
+
+  /// The text models Eval may extract with. The first is the app's provisional
+  /// model for both routes until the Eval on real fixtures (#20) picks one.
+  /// Prices: docs/research/openai-audio-models.md.
+  public static let extractionCandidates: [TextModel] = [
+    TextModel(
+      id: "gpt-5.4-mini",
+      dollarsPerMillionInputTokens: Decimal(sign: .plus, exponent: -2, significand: 75),
+      dollarsPerMillionCachedInputTokens: Decimal(sign: .plus, exponent: -3, significand: 75),
+      dollarsPerMillionOutputTokens: Decimal(sign: .plus, exponent: -1, significand: 45)
+    ),
+    TextModel(
+      id: "gpt-6-luna",
+      dollarsPerMillionInputTokens: Decimal(sign: .plus, exponent: -1, significand: 1),
+      dollarsPerMillionCachedInputTokens: Decimal(sign: .plus, exponent: -2, significand: 1),
+      dollarsPerMillionOutputTokens: Decimal(sign: .plus, exponent: -1, significand: 5)
+    ),
+    TextModel(
+      id: "gpt-5.6-luna",
+      dollarsPerMillionInputTokens: Decimal(sign: .plus, exponent: -1, significand: 2),
+      dollarsPerMillionCachedInputTokens: Decimal(sign: .plus, exponent: -2, significand: 2),
+      dollarsPerMillionOutputTokens: Decimal(sign: .plus, exponent: -1, significand: 12)
+    ),
+  ]
+
+  /// `modelID` is not in `extractionCandidates`.
+  public struct UnknownExtractionModel: Error, CustomStringConvertible {
+    public let modelID: String
+
+    public init(modelID: String) {
+      self.modelID = modelID
+    }
+
+    public var description: String {
+      "\(modelID) is not a configured extraction model; candidates: "
+        + ModelConfiguration.extractionCandidates.map(\.id).joined(separator: ", ")
+    }
+  }
+
+  /// This configuration with both extraction routes on one of the candidates,
+  /// asking for `reasoningEffort` when given.
+  public func extracting(
+    with modelID: String, reasoningEffort: ReasoningEffort? = nil
+  ) throws -> ModelConfiguration {
+    guard let model = Self.extractionCandidates.first(where: { $0.id == modelID }) else {
+      throw UnknownExtractionModel(modelID: modelID)
+    }
+    return ModelConfiguration(
+      transcription: transcription, memoExtraction: model, longExtraction: model, answer: answer,
+      extractionReasoningEffort: reasoningEffort)
+  }
+
+  public static let current = ModelConfiguration(
+    transcription: TranscriptionModel(
+      id: "gpt-transcribe",
+      dollarsPerAudioMinute: Decimal(sign: .plus, exponent: -4, significand: 45)
+    ),
+    memoExtraction: extractionCandidates[0],
+    longExtraction: extractionCandidates[0],
+    answer: extractionCandidates[0],
+    extractionReasoningEffort: nil
+  )
+}
+
+/// How much a text model reasons before it answers: the API's
+/// `reasoning.effort`, from `none` (lowest) to `max`. The lowest is `off`
+/// here so that `.none` never reads as an absent `ReasoningEffort?`.
+public enum ReasoningEffort: String, CaseIterable, Codable, Sendable {
+  case off = "none"
+  case low, medium, high, xhigh, max
+}

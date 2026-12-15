@@ -13,11 +13,11 @@ One continuous capture session, from start to stop, on the Watch. Pause and resu
 _Avoid_: Session, capture, clip
 
 **Mode**:
-What kind of **Recording** it is: memo, meeting or lecture, chosen at start or inferred afterwards (auto).
-_Avoid_: Type, template, route
+What kind of **Recording** it is: memo, meeting or lecture, chosen at start or inferred afterwards (auto). The **Wearer** reads them as Memo, Meeting and Lecture on every surface (iPhone, Watch, Controls, Shortcuts).
+_Avoid_: Type, template, route, Quick Memo
 
 **Mark**:
-A moment the **Wearer** flags during a **Recording** as important.
+A moment the **Wearer** flags during a **Recording** as important. What the **Note** says about it is a **Flagged Mark**.
 _Avoid_: Bookmark, flag, star, highlight
 
 **Chunk**:
@@ -54,6 +54,18 @@ _Avoid_: Waiting-for, dependency
 The **Segments** and moment in the audio that an **Item** is drawn from.
 _Avoid_: Source, citation, proof
 
+**Flagged Mark**:
+A **Note**'s entry for one **Mark**: a summary of what was said around it, with its **Evidence**, timed at the **Mark**. Listed with the **Note**, apart from its **Items**. "Flagged" names only this entry; the moment itself is a **Mark**.
+_Avoid_: Flag, highlight, bookmark summary
+
+**Question**:
+What the **Wearer** dictates on the Watch about one **Note**. The **Engine** answers it from that **Note**'s transcript alone. Asking is the verb; an **Ask** is an **Item**, never a **Question**.
+_Avoid_: Query, prompt
+
+**Answer**:
+The reply to a **Question**: at most 60 words, with the **Evidence** it comes from, or a statement that the transcript does not hold it.
+_Avoid_: Response, result
+
 ## Organisation
 
 **Series**:
@@ -64,6 +76,20 @@ _Avoid_: Folder, project, collection, thread
 A condition the **Wearer** sets (on **Series**, **Mode** or words in the **Note**) that sends matching **Notes** to a **Destination**.
 _Avoid_: Automation, filter, workflow
 
+## Vocabulary
+
+**Profile**:
+What the **Wearer** tells the app about themselves: name, role and a vocabulary list of names and terms.
+_Avoid_: Account, user settings, persona
+
+**Learned term**:
+A word the **Wearer** corrected in a transcript, remembered so later **Recordings** are transcribed with it.
+_Avoid_: Correction (that is the act), dictionary entry, custom word
+
+**Keywords**:
+The up-to-50 names and terms sent with transcription: the **Wearer**'s name, the attendees, the **Profile** vocabulary and the **Learned terms**.
+_Avoid_: Vocabulary (that is the **Profile**'s own list), hints
+
 ## Delivery
 
 **Destination**:
@@ -71,5 +97,5 @@ A place outside WristNote that a **Note**, or some of its **Items**, is delivere
 _Avoid_: Integration, export target, connector, sink
 
 **Engine**:
-The service that turns a **Recording** into a **Note**: Apple's models by default, or OpenAI with the **Wearer**'s own key.
+The service that turns a **Recording** into a **Note**: Apple's models by default, or OpenAI with the **Wearer**'s own key. A word for code and docs: what the **Wearer** reads names the Engine itself ("OpenAI", "your OpenAI key"), never "Engine".
 _Avoid_: Provider, backend, model

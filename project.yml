@@ -1,0 +1,121 @@
+name: WristNote
+
+options:
+  bundleIdPrefix: com.canhta.wristnote
+  deploymentTarget:
+    iOS: "27.0"
+    watchOS: "27.0"
+  createIntermediateGroups: true
+  generateEmptyDirectories: false
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+
+packages:
+  WristKit:
+    path: Packages/WristKit
+
+targets:
+  WristNote:
+    type: application
+    platform: iOS
+    sources: [Apps/iOS]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.canhta.wristnote
+        PRODUCT_NAME: WristNote
+        TARGETED_DEVICE_FAMILY: "1"
+    info:
+      path: Apps/iOS/Info.plist
+      properties:
+        CFBundleDisplayName: WristNote
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSRemindersFullAccessUsageDescription: WristNote adds the things you promised in a Note to your Reminders list, with a link back to the Note.
+        NSCalendarsFullAccessUsageDescription: WristNote adds the title and attendees of the calendar event you recorded during to its Note, and groups Notes from the same repeating event into a Series.
+        UIBackgroundModes: [processing]
+        BGTaskSchedulerPermittedIdentifiers: [com.canhta.wristnote.retryQueuedNotes]
+        CFBundleURLTypes:
+          - CFBundleURLName: com.canhta.wristnote.note
+            CFBundleURLSchemes: [wristnote]
+    dependencies:
+      - target: WristNote Watch App
+      - package: WristKit
+        products: [NoteKit, TransferKit, EngineKit, DestinationKit, PipelineKit]
+
+  WristNote Watch App:
+    type: application
+    platform: watchOS
+    sources: [Apps/Watch, Apps/Shared]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.canhta.wristnote.watchkitapp
+        PRODUCT_NAME: WristNote
+    info:
+      path: Apps/Watch/Info.plist
+      properties:
+        CFBundleDisplayName: WristNote
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        WKApplication: true
+        WKCompanionAppBundleIdentifier: com.canhta.wristnote
+        UIBackgroundModes: [audio]
+        NSMicrophoneUsageDescription: WristNote records what you say so your iPhone can turn it into a Note.
+    entitlements:
+      path: Apps/Watch/WristNote.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.canhta.wristnote]
+    dependencies:
+      - target: WristNote Widgets
+      - package: WristKit
+        products: [NoteKit, CaptureKit, TransferKit, DestinationKit]
+
+  WristNote Widgets:
+    type: app-extension
+    platform: watchOS
+    sources: [Apps/Widgets, Apps/Shared]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.canhta.wristnote.watchkitapp.widgets
+        PRODUCT_NAME: WristNoteWidgets
+    info:
+      path: Apps/Widgets/Info.plist
+      properties:
+        CFBundleDisplayName: WristNote
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: Apps/Widgets/WristNoteWidgets.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.canhta.wristnote]
+    dependencies:
+      - package: WristKit
+        products: [NoteKit]
+
+schemes:
+  WristNote:
+    build:
+      targets:
+        WristNote: all
+    run:
+      config: Debug
+    archive:
+      config: Release
+  WristNote Watch App:
+    build:
+      targets:
+        WristNote Watch App: all
+    run:
+      config: Debug
+    archive:
+      config: Release

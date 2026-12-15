@@ -1,0 +1,40 @@
+#if DEBUG
+  import Foundation
+  import NoteKit
+
+  /// The simulator cannot tap a Control, so launching with
+  /// `-performIntent start-memo|start-meeting|start-lecture|toggle-on|toggle-off|open-link`
+  /// (several, comma-separated, run three seconds apart) runs those Controls'
+  /// intents inside the app, as the system does (`open-link` sends the
+  /// complication's lecture link):
+  ///
+  ///     xcrun simctl launch <device> com.canhta.wristnote.watchkitapp \
+  ///       -performIntent toggle-on,toggle-off
+  enum FixtureIntents {
+    static func performIfAsked() {
+      let arguments = ProcessInfo.processInfo.arguments
+      guard let flag = arguments.firstIndex(of: "-performIntent"),
+        arguments.indices.contains(flag + 1)
+      else { return }
+      let names = arguments[flag + 1].split(separator: ",").map(String.init)
+      Task { @MainActor in
+        for name in names {
+          switch name {
+          case "start-memo": _ = try? await StartRecordingIntent(startMode: .memo).perform()
+          case "start-meeting": _ = try? await StartRecordingIntent(startMode: .meeting).perform()
+          case "start-lecture": _ = try? await StartRecordingIntent(startMode: .lecture).perform()
+          case "toggle-on", "toggle-off":
+            let intent = ToggleRecordingIntent()
+            intent.value = name == "toggle-on"
+            _ = try? await intent.perform()
+          case "open-link":
+            let link = StartRequest(mode: .lecture).url
+            if let command = RecordingCommand(url: link) { RecordingCommands.submit(command) }
+          default: break
+          }
+          try? await Task.sleep(for: .seconds(3))
+        }
+      }
+    }
+  }
+#endif

@@ -1,0 +1,78 @@
+import Foundation
+import NoteKit
+import Testing
+import WristKitTestSupport
+
+@testable import EngineKit
+
+/// Flagged Marks through the OpenAI Engine: what the model is told about each
+/// Mark, and how its summaries come back.
+@Suite struct OpenAIFlagTests {
+  static let marks = [
+    MarkContext(index: 0, milliseconds: 10_000, segmentIDs: [0]),
+    MarkContext(index: 2, milliseconds: 105_000, segmentIDs: [1, 2]),
+  ]
+
+  private func extraction(
+    marks: [MarkContext], flags: [[String: Any]] = []
+  ) async throws -> (request: URLRequest, draft: NoteDraft) {
+    var note = OpenAIReply.memoNote
+    note["flags"] = flags
+    let transport = StubTransport([
+      OpenAIReply.transcription("Send Lan the revised deck by Friday."),
+      OpenAIReply.extraction(note),
+    ])
+    let engine = OpenAIEngine(apiKey: "sk-test-not-a-real-key", transport: transport)
+    let result = try await engine.makeNote(
+      from: EngineFixture.input(
+        segments: [
+          SegmentAudio(
+            id: 0, audio: try EngineFixture.audioFile(), startMilliseconds: 0,
+            durationMilliseconds: 21_000)
+        ], marks: marks))
+    return (try #require(await transport.requests.last), result.draft)
+  }
+
+  @Test func theModelIsToldEachMarkAndTheSegmentsAroundIt() async throws {
+    let (request, _) = try await extraction(marks: Self.marks)
+
+    let input = try #require(request.jsonBody["input"] as? String)
+    #expect(input.contains("Mark 0 at 0:10: Segments 0"))
+    #expect(input.contains("Mark 2 at 1:45: Segments 1, 2"))
+  }
+
+  @Test func aRecordingWithoutMarksSaysNothingAboutThem() async throws {
+    let (request, _) = try await extraction(marks: [])
+
+    let input = try #require(request.jsonBody["input"] as? String)
+    #expect(!input.contains("Mark"))
+  }
+
+  @Test func theSchemaAsksForOneSummaryPerMark() async throws {
+    let (request, _) = try await extraction(marks: Self.marks)
+
+    let format = try #require(
+      (request.jsonBody["text"] as? [String: Any])?["format"] as? [String: Any])
+    let schema = try #require(format["schema"] as? [String: Any])
+    let properties = try #require(schema["properties"] as? [String: Any])
+    let flags = try #require(properties["flags"] as? [String: Any])
+    let flag = try #require(flags["items"] as? [String: Any])
+    #expect(flag["required"] as? [String] == ["mark", "summary"])
+    #expect(flag["additionalProperties"] as? Bool == false)
+  }
+
+  @Test func theSummariesComeBackAsFlagsOnTheDraft() async throws {
+    let (_, draft) = try await extraction(
+      marks: Self.marks,
+      flags: [
+        ["mark": 0, "summary": "Pricing was the open question."],
+        ["mark": 2, "summary": "Lan owns the vendor call."],
+      ])
+
+    #expect(
+      draft.flags == [
+        DraftFlag(markIndex: 0, summary: "Pricing was the open question."),
+        DraftFlag(markIndex: 2, summary: "Lan owns the vendor call."),
+      ])
+  }
+}

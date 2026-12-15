@@ -1,0 +1,19 @@
+{
+  "recordedAt": "2026-12-14T08:00:00Z",
+  "timeZone": "Asia/Ho_Chi_Minh",
+  "mode": "meeting",
+  "vocabulary": ["Huy", "Thao"],
+  "eventTitle": "Vendor renewal",
+  "items": [
+    { "kind": "commitment", "text": "Review the support terms in the contract this week.", "mustMention": ["support terms"] },
+    { "kind": "commitment", "text": "Pull last quarter's usage report and send it to Thao tomorrow.", "mustMention": ["usage report"] },
+    { "kind": "commitment", "text": "Check with my manager about the on-site training and get back to Huy.", "mustMention": ["training"] },
+    { "kind": "ask", "text": "Thao asked me for last quarter's usage report.", "mustMention": ["usage report"] },
+    { "kind": "followUp", "text": "Huy will send the pricing breakdown by Wednesday.", "mustMention": ["breakdown"] },
+    { "kind": "followUp", "text": "Huy will send an updated proposal without the premium support tier.", "mustMention": ["proposal"] },
+    { "kind": "decision", "text": "The premium support tier is dropped.", "mustMention": ["premium"] },
+    { "kind": "keyPoint", "text": "The price goes up eight percent from January.", "mustMention": ["eight|8"] },
+    { "kind": "openQuestion", "text": "Is the on-site training in March still needed?", "mustMention": ["training"] },
+    { "kind": "keyPoint", "text": "Thao thinks the price increase is too much.", "mustMention": ["too much|price increase"] }
+  ]
+}

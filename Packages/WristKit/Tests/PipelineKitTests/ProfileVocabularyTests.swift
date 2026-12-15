@@ -1,0 +1,178 @@
+import EngineKit
+import Foundation
+import NoteKit
+import SwiftData
+import Testing
+import TransferKit
+
+@testable import PipelineKit
+
+/// What the Engine is told about the Wearer: the profile, the terms learned
+/// from corrections, and how both reach transcription as keywords.
+@Suite struct ProfileVocabularyTests {
+  let container: ModelContainer
+  let directory: URL
+
+  init() throws {
+    container = try Fixture.container()
+    directory = try Fixture.directory()
+  }
+
+  func pipeline(_ engine: any Engine, profile: Profile = Profile()) -> NotePipeline {
+    NotePipeline(
+      modelContainer: container,
+      inbox: ChunkInbox(directory: directory.appending(path: "chunks")),
+      audioDirectory: directory.appending(path: "audio"),
+      engine: { engine },
+      destinations: [],
+      profile: { profile }
+    )
+  }
+
+  static func draft(_ text: String) -> NoteDraft {
+    Fixture.draft(segments: [Fixture.segment(0, text)])
+  }
+
+  /// Records one Recording and returns its Note ID.
+  @discardableResult
+  func record(with pipeline: NotePipeline) async throws -> UUID {
+    let chunks = try Fixture.chunks(count: 1)
+    for chunk in chunks { try await pipeline.receive(chunk) }
+    return chunks[0].metadata.recording.noteID
+  }
+
+  @MainActor func storedNote(_ noteID: UUID) throws -> Note? {
+    try container.mainContext.fetch(
+      FetchDescriptor<Note>(predicate: #Predicate { $0.id == noteID })
+    )
+    .first
+  }
+
+  @MainActor func learnedTerms() throws -> [String] {
+    try container.mainContext.fetch(
+      FetchDescriptor<LearnedTerm>(sortBy: [SortDescriptor(\.learnedAt)])
+    )
+    .map(\.text)
+  }
+
+  @Test func theProfileNameRoleAndVocabularyReachTheEngine() async throws {
+    let engine = ScriptedEngine(draft: Self.draft("Words."))
+    let pipeline = pipeline(
+      engine,
+      profile: Profile(name: "Huy", role: "Product manager", vocabulary: ["Kubernetes", "Lan"]))
+
+    try await record(with: pipeline)
+
+    let input = try #require(await engine.inputs.first)
+    #expect(input.wearerName == "Huy")
+    #expect(input.wearerRole == "Product manager")
+    #expect(input.vocabulary == ["Huy", "Kubernetes", "Lan"])
+  }
+
+  @Test @MainActor func aCorrectionAddsALearnedTermAndTheNextEngineRequestIncludesIt() async throws
+  {
+    let engine = ScriptedEngine(draft: Self.draft("Send the deck to Lann by Friday."))
+    let pipeline = pipeline(engine, profile: Profile(vocabulary: ["Kubernetes"]))
+    let noteID = try await record(with: pipeline)
+
+    try await pipeline.correct(noteID: noteID, segmentID: 0, heard: "Lann", meant: "Lan")
+    try await record(with: pipeline)
+
+    #expect(try learnedTerms() == ["Lan"])
+    let note = try #require(try storedNote(noteID))
+    #expect(note.segments.first?.text == "Send the deck to Lan by Friday.")
+    let inputs = await engine.inputs
+    #expect(inputs.count == 2)
+    #expect(inputs[0].vocabulary == ["Kubernetes"])
+    #expect(inputs[1].vocabulary == ["Kubernetes", "Lan"])
+  }
+
+  @Test @MainActor func aLearnedTermStaysForEveryLaterNoteAndIsNotLearnedTwice() async throws {
+    let engine = ScriptedEngine(draft: Self.draft("Ask Minhh and minhh again."))
+    let pipeline = pipeline(engine)
+    let noteID = try await record(with: pipeline)
+
+    try await pipeline.correct(noteID: noteID, segmentID: 0, heard: "Minhh", meant: "Minh")
+    try await pipeline.correct(noteID: noteID, segmentID: 0, heard: "minhh", meant: "minh")
+    try await record(with: pipeline)
+    try await record(with: pipeline)
+
+    #expect(try learnedTerms().count == 1)
+    let inputs = await engine.inputs
+    #expect(inputs.suffix(2).map(\.vocabulary) == [["Minh"], ["Minh"]])
+  }
+
+  @Test @MainActor func aCorrectionReplacesWholeWordsOnlyAndLeavesOtherSegmentsAlone() async throws
+  {
+    let engine = ScriptedEngine(
+      draft: Fixture.draft(segments: [
+        Fixture.segment(0, "Lan, Lana and Lan."), Fixture.segment(1, "Lan again."),
+      ]))
+    let pipeline = pipeline(engine)
+    let noteID = try await record(with: pipeline)
+
+    try await pipeline.correct(noteID: noteID, segmentID: 0, heard: "Lan", meant: "Lân")
+
+    let note = try #require(try storedNote(noteID))
+    let texts = note.segments.sorted { $0.id < $1.id }.map(\.text)
+    #expect(texts == ["Lân, Lana and Lân.", "Lan again."])
+    #expect(try learnedTerms() == ["Lân"])
+  }
+
+  @Test @MainActor func aWordTheSegmentDoesNotContainChangesAndLearnsNothing() async throws {
+    let engine = ScriptedEngine(draft: Self.draft("Send the deck."))
+    let pipeline = pipeline(engine)
+    let noteID = try await record(with: pipeline)
+
+    try await pipeline.correct(noteID: noteID, segmentID: 0, heard: "Lann", meant: "Lan")
+    try await pipeline.correct(noteID: noteID, segmentID: 9, heard: "deck", meant: "Deck")
+    try await pipeline.correct(noteID: UUID(), segmentID: 0, heard: "deck", meant: "Deck")
+
+    #expect(try learnedTerms().isEmpty)
+    let note = try #require(try storedNote(noteID))
+    #expect(note.segments.first?.text == "Send the deck.")
+  }
+
+  @Test func theKeywordListIsCappedAtFiftyAndSanitisedFromEveryGroup() async throws {
+    let engine = ScriptedEngine(draft: Self.draft("Ask Minhh."))
+    let vocabulary =
+      ["<Kubernetes>", "Lan\nNguyen", "lan nguyen", " "] + (1...60).map { "term\($0)" }
+    let pipeline = pipeline(engine, profile: Profile(name: "Huy", vocabulary: vocabulary))
+    let noteID = try await record(with: pipeline)
+    try await pipeline.correct(noteID: noteID, segmentID: 0, heard: "Minhh", meant: "Minh")
+    try await record(with: pipeline)
+
+    let keywords = try #require(await engine.inputs.last).vocabulary
+    #expect(keywords.count == 50)
+    #expect(Array(keywords.prefix(4)) == ["Huy", "Kubernetes", "Lan Nguyen", "term1"])
+    #expect(keywords.allSatisfy { !$0.contains("<") && !$0.contains(">") && !$0.contains("\n") })
+    #expect(Set(keywords.map { $0.lowercased() }).count == 50)
+  }
+
+  @Test @MainActor func theNewestLearnedTermsComeFirstWhenThereAreTooManyToSend() async throws {
+    let engine = ScriptedEngine(
+      draft: Self.draft(
+        (1...60).map { "word\($0)" }.joined(separator: " ")))
+    let clock = Changeable(Date(timeIntervalSince1970: 1_000))
+    let pipeline = NotePipeline(
+      modelContainer: container,
+      inbox: ChunkInbox(directory: directory.appending(path: "chunks")),
+      audioDirectory: directory.appending(path: "audio"),
+      engine: { engine },
+      destinations: [],
+      now: { clock.current }
+    )
+    let noteID = try await record(with: pipeline)
+    for number in 1...60 {
+      clock.current += 1
+      try await pipeline.correct(
+        noteID: noteID, segmentID: 0, heard: "word\(number)", meant: "Word\(number)")
+    }
+    try await record(with: pipeline)
+
+    let keywords = try #require(await engine.inputs.last).vocabulary
+    #expect(keywords.count == 50)
+    #expect(keywords.first == "Word60")
+    #expect(keywords.last == "Word11")
+  }
+}

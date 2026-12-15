@@ -109,7 +109,7 @@ Screens
 
 Wrist rules: show wristText (≤ 8 words); tap expands. Each item has ▶ to play evidence audio at t, if audio still on device.
 
-Controls: StartQuickMemo, StartMeeting, StartLecture, ToggleRecording — AppIntents opening the app recording in that mode.
+Controls: StartMemo, StartMeeting, StartLecture, ToggleRecording — AppIntents opening the app recording in that mode.
 
 Double Tap (.handGestureShortcut(.primaryAction)), per context:
 | Context | Default | Options |

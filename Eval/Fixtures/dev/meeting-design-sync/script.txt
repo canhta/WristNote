@@ -1,0 +1,24 @@
+Me: Okay, let's start the design sync. I'm recording this so I don't lose anything.
+Lan: Sounds good. First thing, the onboarding screens. I finished the new illustrations yesterday.
+Me: Great. I looked at them this morning, and I think the second screen is too busy.
+Lan: Fair enough. Can you send me your notes on the onboarding screens by Friday? Then I can fix them before the review.
+Me: Yes, I'll send you my notes on the onboarding screens by Friday.
+Minh: On the budget side, finance wants the first quarter numbers. Can you put the hosting costs into the budget sheet by tomorrow?
+Me: Sure, I'll add the hosting costs to the budget sheet tomorrow.
+Minh: Thanks. I'm still waiting on the vendor quote for the new analytics tool. I'll forward it to you when it arrives.
+Me: Okay, so I'm waiting on you for that vendor quote.
+Lan: One decision we need today. Do we ship dark mode in the first release, or later?
+Minh: I'd say later. It doubles the testing work.
+Me: Agreed. Let's decide that dark mode moves to the second release.
+Lan: Fine with me. Dark mode goes in the second release, then.
+Minh: Another thing. The beta testers said the sync screen is confusing. Most of them didn't understand the progress bar.
+Lan: I can redesign the progress bar, but I need the new wording first.
+Me: I'll write the new copy for the sync screen and share it with Lan on Monday.
+Lan: Perfect. And someone should book the big meeting room for the review next week.
+Minh: Not me, I'm out next week.
+Lan: Let's figure that out later.
+Me: One more thing. Minh, could you confirm the launch date with the marketing team?
+Minh: Yes, I'll confirm the launch date with marketing and let you know.
+Lan: Oh, and the icons for the settings page are still the old ones. Nobody owns that yet.
+Minh: We can look at the icons after the release.
+Me: Okay. Thanks everyone. See you at the review.

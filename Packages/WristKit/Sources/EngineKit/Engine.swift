@@ -1,0 +1,203 @@
+import Foundation
+import NoteKit
+
+/// The service that turns a Recording into a Note (ADR-0004). The pipeline
+/// talks only to this protocol; each Engine is one adapter behind it.
+public protocol Engine: Sendable {
+  func makeNote(from input: EngineInput) async throws -> EngineResult
+
+  /// Answers a question about one Note from its transcript alone.
+  func answer(_ input: QuestionInput) async throws -> AnswerResult
+}
+
+/// What an Engine is given: the Recording's Segments and its context.
+///
+/// The Segments sit back to back on the Engine's timeline: the Recording with
+/// its long silences removed. Every time an Engine returns (Segment starts,
+/// Evidence timestamps) is on that timeline; the pipeline maps it back to the
+/// original audio.
+public struct EngineInput: Hashable, Sendable {
+  public let noteID: UUID
+  /// The Recording's speech, in order.
+  public let segments: [SegmentAudio]
+  /// The length of the original Recording.
+  public let durationMilliseconds: Int
+  public let mode: Mode
+  public let recordedAt: Date
+  public let timeZone: TimeZone
+  /// The Wearer's name and role from their profile; empty when not given.
+  public let wearerName: String
+  public let wearerRole: String
+  /// The title of the calendar event the Recording overlapped; empty when
+  /// there was none. Context for extraction, never sent for transcription.
+  public let eventTitle: String
+  /// Names and terms the Wearer expects to hear, used as transcription hints
+  /// (see `TranscriptionKeywords`).
+  public let vocabulary: [String]
+  /// The Wearer's Marks that have speech around them.
+  public let marks: [MarkContext]
+
+  public init(
+    noteID: UUID,
+    segments: [SegmentAudio],
+    durationMilliseconds: Int,
+    mode: Mode,
+    recordedAt: Date,
+    timeZone: TimeZone,
+    wearerName: String = "",
+    wearerRole: String = "",
+    vocabulary: [String],
+    marks: [MarkContext] = [],
+    eventTitle: String = ""
+  ) {
+    self.noteID = noteID
+    self.segments = segments
+    self.durationMilliseconds = durationMilliseconds
+    self.mode = mode
+    self.recordedAt = recordedAt
+    self.timeZone = timeZone
+    self.wearerName = wearerName
+    self.wearerRole = wearerRole
+    self.vocabulary = vocabulary
+    self.marks = marks
+    self.eventTitle = eventTitle
+  }
+}
+
+/// A Mark the Wearer placed, and the Segments spoken within
+/// `FlaggedMark.windowMilliseconds` either side of it. The Engine summarises
+/// what was said there; a Mark with nothing said around it is not given.
+public struct MarkContext: Hashable, Sendable {
+  /// Position among all the Recording's Marks, oldest first. A draft's flag
+  /// names its Mark by this.
+  public let index: Int
+  /// Where the Mark is, in milliseconds from the start of the Recording.
+  public let milliseconds: Int
+  public let segmentIDs: [Int]
+
+  public init(index: Int, milliseconds: Int, segmentIDs: [Int]) {
+    self.index = index
+    self.milliseconds = milliseconds
+    self.segmentIDs = segmentIDs
+  }
+}
+
+/// One Segment's audio as an Engine receives it.
+public struct SegmentAudio: Hashable, Sendable, Identifiable {
+  public let id: Int
+  /// An AAC file holding just this Segment.
+  public let audio: URL
+  /// Where the Segment starts on the Engine's timeline.
+  public let startMilliseconds: Int
+  public let durationMilliseconds: Int
+
+  public init(id: Int, audio: URL, startMilliseconds: Int, durationMilliseconds: Int) {
+    self.id = id
+    self.audio = audio
+    self.startMilliseconds = startMilliseconds
+    self.durationMilliseconds = durationMilliseconds
+  }
+}
+
+/// What an Engine returns: a Note draft and what it cost.
+public struct EngineResult: Hashable, Sendable {
+  public let draft: NoteDraft
+  public let usage: Usage
+
+  public init(draft: NoteDraft, usage: Usage) {
+    self.draft = draft
+    self.usage = usage
+  }
+}
+
+/// The Engine's proposal for a Note, before the pipeline validates it.
+public struct NoteDraft: Hashable, Sendable {
+  public let title: String
+  public let oneLiner: String
+  /// The Engine's classification of the Recording.
+  public let mode: Mode
+  public let items: [DraftItem]
+  /// Per-Segment transcript text; Items may cite only these Segments.
+  /// Times are on the Engine's timeline (see `EngineInput`).
+  public let segments: [Segment]
+  /// A summary for each Mark in `EngineInput.marks`.
+  public let flags: [DraftFlag]
+
+  public init(
+    title: String,
+    oneLiner: String,
+    mode: Mode,
+    items: [DraftItem],
+    segments: [Segment],
+    flags: [DraftFlag] = []
+  ) {
+    self.title = title
+    self.oneLiner = oneLiner
+    self.mode = mode
+    self.items = items
+    self.segments = segments
+    self.flags = flags
+  }
+}
+
+/// What the Engine says was going on around one Mark.
+public struct DraftFlag: Hashable, Sendable {
+  /// The `MarkContext.index` of the Mark.
+  public let markIndex: Int
+  public let summary: String
+
+  public init(markIndex: Int, summary: String) {
+    self.markIndex = markIndex
+    self.summary = summary
+  }
+}
+
+/// A question about one Note and the transcript that may answer it.
+public struct QuestionInput: Hashable, Sendable {
+  public let noteID: UUID
+  public let question: String
+  /// The Note's transcript; an answer may cite only these Segments.
+  public let segments: [Segment]
+  public let recordedAt: Date
+  public let timeZone: TimeZone
+
+  public init(
+    noteID: UUID,
+    question: String,
+    segments: [Segment],
+    recordedAt: Date,
+    timeZone: TimeZone
+  ) {
+    self.noteID = noteID
+    self.question = question
+    self.segments = segments
+    self.recordedAt = recordedAt
+    self.timeZone = timeZone
+  }
+}
+
+/// What an Engine returns for a question: a draft answer and what it cost.
+public struct AnswerResult: Hashable, Sendable {
+  public let draft: AnswerDraft
+  public let usage: Usage
+
+  public init(draft: AnswerDraft, usage: Usage) {
+    self.draft = draft
+    self.usage = usage
+  }
+}
+
+/// The Engine's proposed answer, before the pipeline validates it.
+public struct AnswerDraft: Hashable, Sendable {
+  public let text: String
+  /// False when the Engine found no answer in the transcript.
+  public let isInTranscript: Bool
+  /// The Segments the answer is drawn from.
+  public let segmentIDs: [Int]
+
+  public init(text: String, isInTranscript: Bool, segmentIDs: [Int]) {
+    self.text = text
+    self.isInTranscript = isInTranscript
+    self.segmentIDs = segmentIDs
+  }
+}

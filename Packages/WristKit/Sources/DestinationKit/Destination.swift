@@ -1,0 +1,141 @@
+import Foundation
+import NoteKit
+
+/// A place outside WristNote that a Note, or some of its Items, is delivered
+/// to (ADR-0004). Each Destination is one adapter behind this protocol.
+public protocol Destination: Sendable {
+  var id: DestinationID { get }
+  /// What the Wearer calls this Destination when choosing one for a Rule.
+  var title: String { get }
+  /// The kinds of Item this Destination takes; nil takes the whole Note.
+  var itemKinds: Set<ItemKind>? { get }
+  /// The Wearer's off switch: whether Notes go here without being asked.
+  func isEnabled() async -> Bool
+  func deliver(_ delivery: Delivery) async -> DeliveryStatus
+}
+
+extension Destination {
+  public var itemKinds: Set<ItemKind>? { nil }
+  public func isEnabled() async -> Bool { true }
+}
+
+/// A Note, or selected Items of it, handed to a Destination.
+public struct Delivery: Hashable, Sendable {
+  public let noteID: UUID
+  /// When the Note's Recording was made.
+  public let recordedAt: Date
+  public let title: String
+  public let oneLiner: String
+  public let mode: Mode
+  public let isPartial: Bool
+  public let items: [ItemContent]
+  /// The Wearer's flagged Marks. They are not Items: a Destination that takes
+  /// only some kinds of Item is given none.
+  public let flaggedMarks: [FlaggedMark]
+  /// Where each Item's and flagged Mark's Evidence can be replayed from, while
+  /// the Recording audio exists.
+  public let evidence: DeliveredEvidence?
+
+  public init(
+    noteID: UUID,
+    recordedAt: Date,
+    title: String,
+    oneLiner: String,
+    mode: Mode,
+    isPartial: Bool,
+    items: [ItemContent],
+    flaggedMarks: [FlaggedMark] = [],
+    evidence: DeliveredEvidence? = nil
+  ) {
+    self.noteID = noteID
+    self.recordedAt = recordedAt
+    self.title = title
+    self.oneLiner = oneLiner
+    self.mode = mode
+    self.isPartial = isPartial
+    self.items = items
+    self.flaggedMarks = flaggedMarks
+    self.evidence = evidence
+  }
+}
+
+/// The Recording audio of a delivered Note and the stretch of it that
+/// replays each Item's Evidence, by the Item's index in `Delivery.items`, and
+/// each flagged Mark's, by `FlaggedMark.evidenceIndex`.
+public struct DeliveredEvidence: Hashable, Sendable {
+  public let audio: URL
+  public let replays: [Int: EvidenceReplay]
+
+  public init(audio: URL, replays: [Int: EvidenceReplay]) {
+    self.audio = audio
+    self.replays = replays
+  }
+}
+
+extension Delivery {
+  /// A Note as its Destinations receive it. Given the folder its Recording
+  /// audio is in, and while the audio exists, it carries each Item's Evidence
+  /// replay too.
+  public init(_ note: Note, audioDirectory: URL? = nil) {
+    let items = note.orderedItems.map(\.content)
+    var evidence: DeliveredEvidence?
+    if let audioDirectory, let recording = note.recording, recording.hasAudio {
+      var replays: [Int: EvidenceReplay] = [:]
+      func replay(of evidence: Evidence) -> EvidenceReplay? {
+        EvidenceReplay(
+          evidence: evidence, segments: note.segments,
+          recordingMilliseconds: recording.durationMilliseconds)
+      }
+      for (index, item) in items.enumerated() {
+        replays[index] = replay(of: item.evidence)
+      }
+      for (position, flag) in note.flaggedMarks.enumerated() {
+        replays[FlaggedMark.evidenceIndex(at: position, itemCount: items.count)] = replay(
+          of: flag.evidence)
+      }
+      evidence = DeliveredEvidence(
+        audio: audioDirectory.appending(path: recording.audioFileName), replays: replays)
+    }
+    self.init(
+      noteID: note.id,
+      recordedAt: note.recordedAt,
+      title: note.title,
+      oneLiner: note.oneLiner,
+      mode: note.mode,
+      isPartial: note.isPartial,
+      items: items,
+      flaggedMarks: note.flaggedMarks,
+      evidence: evidence
+    )
+  }
+
+  /// The same delivery holding only the Items of the given kinds, without
+  /// flagged Marks or Evidence replays (they are by position in the whole
+  /// Note).
+  public func keeping(_ kinds: Set<ItemKind>) -> Delivery {
+    Delivery(
+      noteID: noteID, recordedAt: recordedAt, title: title, oneLiner: oneLiner, mode: mode,
+      isPartial: isPartial, items: items.filter { kinds.contains($0.kind) })
+  }
+}
+
+public enum DeliveryStatus: Hashable, Sendable {
+  case delivered
+  case failed
+}
+
+extension WatchNote {
+  /// A ready Note as the Watch shows it.
+  public init(_ delivery: Delivery) {
+    self.init(
+      noteID: delivery.noteID,
+      recordedAt: delivery.recordedAt,
+      title: delivery.title,
+      oneLiner: delivery.oneLiner,
+      mode: delivery.mode,
+      isPartial: delivery.isPartial,
+      items: delivery.items,
+      flaggedMarks: delivery.flaggedMarks
+    )
+  }
+}

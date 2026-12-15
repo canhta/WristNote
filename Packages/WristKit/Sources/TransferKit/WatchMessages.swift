@@ -1,0 +1,84 @@
+import Foundation
+import NoteKit
+
+/// The iPhone's way to the Watch for small messages, such as WCSession
+/// `transferUserInfo`: queued, delivered in order, and kept until the Watch is
+/// in range.
+public protocol UserInfoChannel: Sendable {
+  func send(_ userInfo: [String: Any])
+}
+
+/// The iPhone asking the Watch to offer a Recording: the Wearer tapped the
+/// record shortcut on the next event's card. The Watch shows a notification;
+/// tapping it starts the Recording, because only the Watch app in the
+/// foreground can start one.
+public struct RecordPrompt: Codable, Equatable, Sendable {
+  public var eventTitle: String
+  public var mode: Mode
+
+  public init(eventTitle: String, mode: Mode) {
+    self.eventTitle = eventTitle
+    self.mode = mode
+  }
+
+}
+
+/// What the iPhone tells the Watch besides Notes and their statuses: the
+/// Wearer's Double Tap settings and prompts to record.
+public struct WatchOutbox: Sendable {
+  private let channel: any UserInfoChannel
+
+  public init(channel: any UserInfoChannel) {
+    self.channel = channel
+  }
+
+  public func send(_ settings: DoubleTapSettings) {
+    channel.send(settings.userInfo)
+  }
+
+  public func send(_ prompt: RecordPrompt) {
+    channel.send(prompt.userInfo)
+  }
+}
+
+/// Sorts what arrives on the Watch's user-info queue and hands each message
+/// to the part of the Watch that wants it. A dictionary of another kind, or a
+/// malformed one, is ignored.
+public struct WatchInbox: Sendable {
+  private let receiptsArrived: @Sendable ([ChunkKey]) -> Void
+  private let noteArrived: @Sendable (WatchNote) -> Void
+  private let settingsArrived: @Sendable (DoubleTapSettings) -> Void
+  private let replyArrived: @Sendable (QuestionReply) -> Void
+  private let evidenceExpired: @Sendable (UUID) -> Void
+  private let promptArrived: @Sendable (RecordPrompt) -> Void
+  private let deliveryArrived: @Sendable (DeliveryResult) -> Void
+
+  public init(
+    receiptsArrived: @escaping @Sendable ([ChunkKey]) -> Void,
+    noteArrived: @escaping @Sendable (WatchNote) -> Void,
+    settingsArrived: @escaping @Sendable (DoubleTapSettings) -> Void,
+    replyArrived: @escaping @Sendable (QuestionReply) -> Void,
+    evidenceExpired: @escaping @Sendable (UUID) -> Void,
+    promptArrived: @escaping @Sendable (RecordPrompt) -> Void,
+    deliveryArrived: @escaping @Sendable (DeliveryResult) -> Void
+  ) {
+    self.receiptsArrived = receiptsArrived
+    self.noteArrived = noteArrived
+    self.settingsArrived = settingsArrived
+    self.replyArrived = replyArrived
+    self.evidenceExpired = evidenceExpired
+    self.promptArrived = promptArrived
+    self.deliveryArrived = deliveryArrived
+  }
+
+  public func receive(_ userInfo: [String: Any]) {
+    let receipts = ChunkKey.receipts(in: userInfo)
+    if !receipts.isEmpty { receiptsArrived(receipts) }
+    if let note = WatchNote(userInfo: userInfo) { noteArrived(note) }
+    if let settings = DoubleTapSettings(userInfo: userInfo) { settingsArrived(settings) }
+    if let reply = QuestionReply(userInfo: userInfo) { replyArrived(reply) }
+    if let noteID = EvidenceClipKey.expiry(in: userInfo) { evidenceExpired(noteID) }
+    if let prompt = RecordPrompt(userInfo: userInfo) { promptArrived(prompt) }
+    if let result = DeliveryResult(userInfo: userInfo) { deliveryArrived(result) }
+  }
+}

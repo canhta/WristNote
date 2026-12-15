@@ -26,6 +26,10 @@ Legend: **CONFIRMED**, **PARTLY CONFIRMED** (correct, but with a caveat that mat
 - [S15] Whisper README and per-language WER chart: https://github.com/openai/whisper#available-models-and-languages
 - [S16] Whisper tokenizer language list: https://github.com/openai/whisper/blob/main/whisper/tokenizer.py
 - [S17] gpt-live-transcribe model page: https://developers.openai.com/api/docs/models/gpt-live-transcribe
+- [S18] GPT-6 Luna model page: https://developers.openai.com/api/docs/models/gpt-6-luna
+- [S19] GPT-5.6 Luna model page: https://developers.openai.com/api/docs/models/gpt-5.6-luna
+- [S20] Using GPT-5.6 (reasoning effort guidance): https://developers.openai.com/api/docs/guides/latest-model/gpt-5.6
+- [S21] GPT-5.6 announcement (price update of 2026-07-30): https://openai.com/index/gpt-5-6/
 
 ## Claim 1: legacy transcription models and translations shut down on 2027-02-26. CONFIRMED
 
@@ -112,6 +116,35 @@ Caveat: snapshot `gpt-4o-mini-transcribe-2025-03-20` shuts down earlier, on
   are unsupported [S11].
 - UNVERIFIED: whether structured output works when the input is audio. [S6] does not
   mention it. [S7] lists structured outputs as a model feature without restriction.
+
+## Claim 4b: the Luna text models (checked 2026-12-15)
+
+Luna is OpenAI's cheapest text tier. Two models carry the name, and both are on the API
+[S18][S19]:
+
+| Model ID | Input | Cached input | Output (per 1M, Standard) | Context | Max output | Source |
+|---|---|---|---|---|---|---|
+| `gpt-6-luna` | $0.10 | $0.01 | $0.50 | 1,050,000 (922,000 max input) | 128,000 | [S2][S18] |
+| `gpt-5.6-luna` | $0.20 | $0.02 | $1.20 | 1,050,000 (922,000 max input) | 128,000 | [S2][S19] |
+
+- Both pages list `v1/responses` as supported and "Structured outputs" as a supported
+  feature, so `text.format` with `type: "json_schema"` and `strict: true` applies as in
+  Claim 5 [S18][S19]. Neither accepts audio input: their input modalities are text and
+  image [S18][S19].
+- `reasoning.effort` takes `none`, `low`, `medium` (the default), `high`, `xhigh` and
+  `max` on both [S18][S19]. [S20] says to start from the current setting and test it and
+  one level lower; it names `none` as the latency baseline and `low` for latency-sensitive
+  work. On the Responses API the parameter is `reasoning: { effort: "..." }` [S18].
+- Prompts over 272K input tokens cost 2x input and 1.5x output for the whole request
+  [S18][S19]. A Recording's transcript is far below that. `gpt-6-luna` cache writes
+  are billed at $0.125/1M (1.25x input) [S18]; `ModelConfiguration.cost(of:)` prices
+  uncached, cached and output tokens only, so a cache write is billed as uncached input.
+- OpenAI cut `gpt-5.6-luna` by 80% on 2026-07-30 [S21]; the $0.20/$1.20 above are the
+  current page values [S19]. `gpt-5.4-nano` has the same input price and
+  $1.25 output, so Luna replaces it at the bottom of the range [S19].
+- UNVERIFIED: whether Luna meets recall >= 90% and hallucination <= 3% on Commitment
+  extraction, and whether `none` reasoning is enough for it. Only the Eval answers that
+  (#20).
 
 ## Claim 6: zero data retention (ZDR)
 

@@ -1,0 +1,52 @@
+name: CI
+
+# One run per commit: pushes to this repo's branches (their checks show on any PR
+# from that branch), plus pull requests from forks, which never push here.
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-and-build:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Toolchain
+        run: xcodebuild -version && swift --version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Fast suite
+        run: swift test --package-path Packages/WristKit
+
+      - name: Build Eval
+        run: swift build --package-path Eval
+
+      - name: Eval suite
+        run: swift test --package-path Eval
+
+      - name: Format
+        run: swift format lint --strict --recursive Apps Packages Eval
+
+      - name: Generate project
+        run: xcodegen generate
+
+      - name: Build iPhone app
+        run: >-
+          xcodebuild -scheme WristNote
+          -destination 'generic/platform=iOS Simulator'
+          CODE_SIGNING_ALLOWED=NO build
+
+      - name: Build Watch app
+        run: >-
+          xcodebuild -scheme 'WristNote Watch App'
+          -destination 'generic/platform=watchOS Simulator'
+          CODE_SIGNING_ALLOWED=NO build

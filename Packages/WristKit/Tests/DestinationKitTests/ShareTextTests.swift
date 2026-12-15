@@ -1,0 +1,95 @@
+import Foundation
+import NoteKit
+import Testing
+
+@testable import DestinationKit
+
+@Suite struct ShareTextTests {
+  static let utc = TimeZone(identifier: "UTC") ?? .gmt
+  static let english = Locale(identifier: "en_US")
+
+  func item(_ kind: ItemKind, _ text: String, due: Date? = nil) -> ItemContent {
+    ItemContent(
+      kind: kind, text: text, wristText: text, owner: .me, due: due, confidence: 0.9,
+      evidence: Evidence(segmentIDs: [0], timestampMilliseconds: 0))
+  }
+
+  func text(
+    for items: [ItemContent], flaggedMarks: [FlaggedMark] = [], title: String = "Deck for Lan"
+  ) -> String {
+    let recordedAt = Date(timeIntervalSince1970: 1_797_235_200)
+    let shared = ShareText.format(
+      Delivery(
+        noteID: UUID(), recordedAt: recordedAt, title: title,
+        oneLiner: "Send Lan the deck by Friday.", mode: .memo, isPartial: false, items: items,
+        flaggedMarks: flaggedMarks),
+      locale: Self.english, timeZone: Self.utc)
+    return shared.replacingOccurrences(of: "\u{202F}", with: " ")
+  }
+
+  @Test func aNoteIsSharedAsTitleSummaryAndItsItemsUnderTheirHeadings() throws {
+    let friday = Date(timeIntervalSince1970: 1_797_552_000)
+    let shared = text(
+      for: [
+        item(.keyPoint, "Launch moves to May."),
+        item(.commitment, "Send Lan the deck.", due: friday),
+        item(.commitment, "Book the room."),
+        item(.ask, "Minh wants the budget numbers."),
+      ])
+
+    #expect(
+      shared == """
+        Deck for Lan
+        Send Lan the deck by Friday.
+        Recorded Mon, Dec 14, 2026 at 8:00 AM
+
+        Commitments
+        • Send Lan the deck. (due Fri, Dec 18)
+        • Book the room.
+
+        Asks
+        • Minh wants the budget numbers.
+
+        Key Points
+        • Launch moves to May.
+        """)
+  }
+
+  @Test func aNoteWithoutItemsOrTitleStillSharesWhatItHas() {
+    let shared = text(for: [], title: "")
+
+    #expect(
+      shared == """
+        Untitled Note
+        Send Lan the deck by Friday.
+        Recorded Mon, Dec 14, 2026 at 8:00 AM
+        """)
+  }
+
+  @Test func flaggedMarksAreSharedAsTheirSummariesBeforeTheItems() {
+    let shared = text(
+      for: [item(.commitment, "Send Lan the deck.")],
+      flaggedMarks: [
+        FlaggedMark(
+          summary: "Pricing was the open question.",
+          evidence: Evidence(segmentIDs: [0], timestampMilliseconds: 10_000)),
+        FlaggedMark(
+          summary: "Budget is frozen.",
+          evidence: Evidence(segmentIDs: [2], timestampMilliseconds: 215_000)),
+      ])
+
+    #expect(
+      shared == """
+        Deck for Lan
+        Send Lan the deck by Friday.
+        Recorded Mon, Dec 14, 2026 at 8:00 AM
+
+        Flagged
+        • Pricing was the open question.
+        • Budget is frozen.
+
+        Commitments
+        • Send Lan the deck.
+        """)
+  }
+}
