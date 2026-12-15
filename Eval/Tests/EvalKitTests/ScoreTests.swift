@@ -10,6 +10,7 @@ import Testing
     recordedAt: Date(timeIntervalSince1970: 0),
     timeZone: "Asia/Ho_Chi_Minh",
     mode: .memo,
+    language: .english,
     vocabulary: [],
     reviewed: true,
     items: [
@@ -77,6 +78,7 @@ import Testing
   @Test func aCommitmentThatMatchesAGoldFollowUpIsMisattributedNotHallucinated() {
     let gold = GoldNote(
       recordedAt: Date(timeIntervalSince1970: 0), timeZone: "Asia/Ho_Chi_Minh", mode: .meeting,
+      language: .english,
       vocabulary: [],
       reviewed: true,
       items: [
@@ -111,6 +113,7 @@ import Testing
   @Test func aFollowUpOwnedByTheWearerIsMisattributed() {
     let gold = GoldNote(
       recordedAt: Date(timeIntervalSince1970: 0), timeZone: "Asia/Ho_Chi_Minh", mode: .meeting,
+      language: .english,
       vocabulary: [],
       reviewed: true,
       items: [GoldItem(kind: .followUp, text: "Huy sends the quote.", mustMention: ["quote"])])
@@ -132,6 +135,7 @@ import Testing
   @Test func oneAgreeingGoldItemIsEnoughWhenAPredictedItemMatchesSeveral() {
     let gold = GoldNote(
       recordedAt: Date(timeIntervalSince1970: 0), timeZone: "Asia/Ho_Chi_Minh", mode: .meeting,
+      language: .english,
       vocabulary: [],
       reviewed: true,
       items: [

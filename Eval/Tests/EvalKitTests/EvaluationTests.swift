@@ -64,19 +64,22 @@ enum EvalFixture {
   }
 
   static func gold(
-    commitment: String, mustMention: [String], mode: Mode = .memo, reviewed: Bool = true
+    commitment: String, mustMention: [String], mode: Mode = .memo, reviewed: Bool = true,
+    language: LanguageMix = .english
   ) -> GoldNote {
     GoldNote(
       recordedAt: Date(timeIntervalSince1970: 1_797_213_600),
       timeZone: "Asia/Ho_Chi_Minh",
       mode: mode,
+      language: language,
       vocabulary: ["Lan"],
       reviewed: reviewed,
       items: [GoldItem(kind: .commitment, text: commitment, mustMention: mustMention)]
     )
   }
 
-  /// A fixtures root with a `dev` and a `golden` folder, as the CLI reads it.
+  /// A fixtures root with a `dev` folder, as the CLI reads it, and a `golden`
+  /// folder beside it, which a test passes with `--golden`.
   static func root(dev: [String: GoldNote], golden: [String: GoldNote]) throws -> URL {
     let root = FileManager.default.temporaryDirectory.appending(path: "eval-\(UUID().uuidString)")
     _ = try folder(dev, in: root.appending(path: FixtureSet.dev.rawValue))
