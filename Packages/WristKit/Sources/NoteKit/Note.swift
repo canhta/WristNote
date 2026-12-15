@@ -22,6 +22,12 @@ public final class Note {
   public var modeName = Mode.auto.rawValue
   public var title = ""
   public var oneLiner = ""
+  /// The sections the Note's Template asked the summary for, in its order;
+  /// empty for a Note written with Default.
+  public var sections: [NoteSection] = []
+  /// The Template the Note was written with, as it was then (ADR-0012); nil
+  /// until the Note is written.
+  public var appliedTemplate: AppliedTemplate?
   public var segments: [Segment] = []
   /// One entry per Mark with speech around it, in the order the Marks were
   /// placed.
@@ -125,6 +131,10 @@ public final class Item {
   public var due: Date?
   public var confidence = 0.0
   public var evidence = Evidence(segmentIDs: [], timestampMilliseconds: 0)
+  /// The Destinations this Item has reached. Re-writing the Note keeps such
+  /// an Item as it is, so it is never sent again nor changed under the copy a
+  /// Destination holds (ADR-0012).
+  public var deliveredTo: [DestinationID] = []
   public var note: Note?
 
   public init(position: Int, content: ItemContent) {

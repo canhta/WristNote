@@ -90,9 +90,20 @@ extension NotePipeline {
     let delivery = destination.itemKinds.map(delivery.keeping) ?? delivery
     if destination.itemKinds != nil && delivery.items.isEmpty { return nil }
     let status = await destination.deliver(delivery)
+    if status == .delivered { markDelivered(delivery, to: destination.id) }
     log.info(
       "Note \(delivery.noteID, privacy: .public) to \(destination.id.rawValue, privacy: .public): \(String(describing: status), privacy: .public)"
     )
     return DeliveryRecord(destination: destination.id, succeeded: status == .delivered)
+  }
+
+  /// Records on each Item the Destination received that it has it, so a
+  /// re-write keeps that Item as it is (ADR-0012).
+  private func markDelivered(_ delivery: Delivery, to destination: DestinationID) {
+    guard let note = try? note(delivery.noteID) else { return }
+    for item in note.orderedItems
+    where delivery.items.contains(item.content) && !item.deliveredTo.contains(destination) {
+      item.deliveredTo.append(destination)
+    }
   }
 }

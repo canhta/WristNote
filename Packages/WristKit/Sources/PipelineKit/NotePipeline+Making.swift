@@ -32,11 +32,13 @@ extension NotePipeline {
       .appending(path: noteID.uuidString, directoryHint: .isDirectory)
     defer { removeSegmentAudio(at: segmentFolder) }
     let input: EngineInput
-    let result: EngineResult
+    var result: EngineResult
+    var template: ResolvedTemplate
     let offsetMap: OffsetMap
     let markContexts: [MarkContext]
     let event = await calendarEvent(of: recording)
     do {
+      template = try resolveTemplate(for: note, recording: recording, event: event)
       let segmented = try await segment(
         audioDirectory.appending(path: recording.audioFileName), into: segmentFolder)
       offsetMap = segmented.offsetMap
@@ -63,9 +65,26 @@ extension NotePipeline {
           learnedTerms: try learnedTerms()),
         marks: markContexts,
         eventTitle: event?.title ?? "",
-        noteLanguage: wearer.noteLanguage
+        noteLanguage: wearer.noteLanguage,
+        template: template.template
       )
       result = try await engine.makeNote(from: input)
+      // Once the Mode and the words are known, a Rule or Mode default may
+      // pick another Template: the Note is written again from the same
+      // transcript, without transcribing.
+      if let refined = try refinedTemplate(
+        template, draft: result.draft,
+        mode: recording.mode.resolved(
+          durationMilliseconds: recording.durationMilliseconds,
+          classification: result.draft.mode),
+        recording: recording, event: event)
+      {
+        let rewritten = try await engine.extractNote(
+          from: result.draft.segments, input: input.with(refined.template))
+        result = EngineResult(
+          draft: rewritten.draft, usage: result.usage.adding(rewritten.usage))
+        template = refined
+      }
     } catch {
       try engineFailed(note, error)
       return
@@ -77,6 +96,7 @@ extension NotePipeline {
     store(
       result.draft, mappedThrough: offsetMap, timeZone: input.timeZone, marks: markContexts,
       in: note)
+    note.appliedTemplate = template.applied
     note.calendarEvent = event?.context
     note.series = try series(of: event)
     note.failedAttempts = 0
@@ -190,6 +210,7 @@ extension NotePipeline {
   ) {
     note.title = draft.title
     note.oneLiner = draft.oneLiner
+    note.sections = draft.validatedSections
     note.segments = draft.segments(mappedThrough: offsetMap)
     note.items = draft.validatedItems(
       mappedThrough: offsetMap, recordedAt: note.recordedAt, timeZone: timeZone

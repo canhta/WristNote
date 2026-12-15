@@ -25,6 +25,26 @@ import Testing
     }
   }
 
+  @Test func theTemplatePromptCandidateIsChosenByVersionAndTheAppsStaysTheDefault() throws {
+    let spec = try SystemSpec("extraction-prompt=4")
+    #expect(spec.extractionPrompt == .noteExtractionCandidate)
+    let options = spec.apply(to: try EvalOptions([], comparing: true))
+    #expect(try options.configuration().extractionPrompt == .noteExtractionCandidate)
+    #expect(
+      try EvalOptions([], comparing: true).configuration().extractionPrompt == .noteExtraction)
+    let direct = try EvalOptions(["--extraction-prompt", "4", "--extraction-model", "gpt-5.4-mini"])
+    #expect(try direct.configuration().extractionPrompt == .noteExtractionCandidate)
+    #expect(try direct.configuration().memoExtraction?.id == "gpt-5.4-mini")
+    #expect(
+      RunDescription(
+        engine: "OpenAI", configuration: try direct.configuration(), keywords: true, runs: 1
+      ).prompts.first == "note-extraction.v4")
+    for text in ["extraction-prompt=2", "extraction-prompt=v4", "extraction-prompt="] {
+      #expect(throws: SystemSpec.Invalid.self, "\(text)") { try SystemSpec(text) }
+    }
+    #expect(throws: EvalOptions.Usage.self) { try EvalOptions(["--extraction-prompt", "5"]) }
+  }
+
   @Test func aSystemChangesOnlyWhatItNames() throws {
     let base = try EvalOptions(["--no-keywords", "--reasoning-effort", "high"], comparing: true)
     let options = try SystemSpec("extraction-model=gpt-6-luna").apply(to: base)
@@ -98,7 +118,7 @@ import Testing
 
   private func compare(
     _ arguments: [String], root: URL, results: URL? = nil, judge: KnownJudge = KnownJudge(),
-    engines: @escaping @Sendable (ModelConfiguration) -> any EvaluatedEngine
+    engines: @escaping @Sendable (ModelConfiguration) -> any Engine
   ) async throws -> (Transcript, [ModelConfiguration]) {
     let options = try CompareOptions(
       arguments + ["--fixtures", root.path(), "--results", (results ?? scratch()).path()])

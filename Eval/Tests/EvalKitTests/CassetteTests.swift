@@ -41,7 +41,7 @@ import Testing
   }
 
   private func record(
-    _ arguments: [String], root: URL, cassettes: URL, engine: any EvaluatedEngine,
+    _ arguments: [String], root: URL, cassettes: URL, engine: any Engine,
     judge: any Judge = KnownJudge()
   ) async throws -> Transcript {
     let options = try EvalOptions(

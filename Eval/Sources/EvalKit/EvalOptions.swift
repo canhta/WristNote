@@ -5,7 +5,7 @@ import Foundation
 ///
 ///     eval [--set dev|golden] [--fixtures <root>] [--results <dir>] [--cassettes <dir>] [--env <file>]
 ///       [--runs <n>] [--filter kind=<k>,lang=<l>,cond=<c>] [--sample <n>] [--no-keywords] [--no-judge] [--show-items] [--extraction-model <id>]
-///       [--reasoning-effort none|low|medium|high|xhigh|max]
+///       [--reasoning-effort none|low|medium|high|xhigh|max] [--extraction-prompt 3|4]
 public struct EvalOptions: Sendable {
   public var fixtureSet = FixtureSet.dev
   /// The folder holding one folder per set.
@@ -34,6 +34,17 @@ public struct EvalOptions: Sendable {
   /// A configured candidate to extract with, instead of the app's model.
   public var extractionModel: String?
   public var reasoningEffort: ReasoningEffort?
+  /// The note-extraction prompt to send instead of the app's: the candidate
+  /// that writes Templates (ADR-0012) runs here until its gate passes (#77).
+  public var extractionPrompt: Prompt?
+
+  /// The note-extraction prompts a run may choose, by version.
+  public static let extractionPrompts = [Prompt.noteExtraction, .noteExtractionCandidate]
+
+  /// The note-extraction prompt with `version`; nil for any other.
+  static func extractionPrompt(version text: String) -> Prompt? {
+    extractionPrompts.first { "\($0.version)" == text }
+  }
 
   /// The folder of the chosen set under the fixtures root.
   public var fixtures: URL {
@@ -44,7 +55,8 @@ public struct EvalOptions: Sendable {
   /// effort this run asks for. Throws when the model is not a configured
   /// candidate.
   public func configuration() throws -> ModelConfiguration {
-    let current = ModelConfiguration.current
+    var current = ModelConfiguration.current
+    if let extractionPrompt { current = current.extracting(with: extractionPrompt) }
     guard extractionModel != nil || reasoningEffort != nil else { return current }
     guard let id = extractionModel ?? current.memoExtraction?.id else {
       throw ModelConfiguration.UnknownExtractionModel(modelID: "none")
@@ -110,6 +122,11 @@ public struct EvalOptions: Sendable {
           throw Usage()
         }
         reasoningEffort = effort
+      case "--extraction-prompt":
+        guard let prompt = arguments.popFirst().flatMap(Self.extractionPrompt(version:)) else {
+          throw Usage()
+        }
+        extractionPrompt = prompt
       case "--no-keywords":
         keywords = false
       case "--no-judge":
@@ -128,7 +145,7 @@ public struct EvalOptions: Sendable {
 
   public struct Usage: Error, CustomStringConvertible {
     public var description: String {
-      "usage: eval [--set dev|golden] [--fixtures <root>] [--results <dir>] [--cassettes <dir>] [--env <file>] [--runs <n>] [--filter kind=<k>,lang=<l>,cond=<c>] [--sample <n>] [--no-keywords] [--no-judge] [--show-items] [--extraction-model <id>] [--reasoning-effort <level>]"
+      "usage: eval [--set dev|golden] [--fixtures <root>] [--results <dir>] [--cassettes <dir>] [--env <file>] [--runs <n>] [--filter kind=<k>,lang=<l>,cond=<c>] [--sample <n>] [--no-keywords] [--no-judge] [--show-items] [--extraction-model <id>] [--reasoning-effort <level>] [--extraction-prompt 3|4]"
     }
   }
 

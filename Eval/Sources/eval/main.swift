@@ -11,7 +11,7 @@ import Foundation
 ///
 ///     swift run --package-path Eval eval [--set dev|golden] [--env privates/.env]
 ///       [--runs 3] [--no-keywords] [--no-judge] [--show-items] [--extraction-model <id>]
-///       [--reasoning-effort none|low|medium|high|xhigh|max]
+///       [--reasoning-effort none|low|medium|high|xhigh|max] [--extraction-prompt 3|4]
 ///
 /// `dev` (the default) is for tuning prompts. `golden` is held out for
 /// decisions: it prints scores per kind of fixture and in total only, refuses
@@ -26,7 +26,7 @@ import Foundation
 ///
 ///     swift run --package-path Eval eval compare <A> <B> [--set dev|golden] [--runs 3] ...
 ///
-/// runs two systems (`current`, or `extraction-model=<id>,reasoning-effort=<level>,keywords=on|off`)
+/// runs two systems (`current`, or `extraction-model=<id>,reasoning-effort=<level>,extraction-prompt=3|4,keywords=on|off`)
 /// over the same fixtures and compares the headline metrics with a paired bootstrap over fixtures.
 ///
 ///     swift run --package-path Eval eval calibrate [--split tuning|held-out] [--env privates/.env]

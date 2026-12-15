@@ -23,7 +23,7 @@ struct RulesSettingsView: View {
             } label: {
               VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Text(condition(of: rule))
-                Text("Send to \(model.title(ofDestination: rule.destination))")
+                Text(action(of: rule))
                   .font(.subheadline)
                   .foregroundStyle(.secondary)
                 if isOrphaned(rule) {
@@ -68,6 +68,16 @@ struct RulesSettingsView: View {
       "When a Note is in the Series “\(series.first { $0.id == id }?.title ?? "Deleted Series")”"
     case .mode(let mode): "When a Note is a \(mode.wearerName ?? "Note")"
     case .word(let word): "When a Note contains “\(word)”"
+    case .eventWord(let word): "When the event title contains “\(word)”"
+    case .attendee(let name): "When “\(name)” is invited"
+    }
+  }
+
+  private func action(of rule: Rule) -> String {
+    switch rule.action {
+    case .send(let destination): "Send to \(model.title(ofDestination: destination))"
+    case .useTemplate(let template):
+      "Write with the Template “\(model.title(ofTemplate: template))”"
     }
   }
 }
@@ -79,6 +89,8 @@ private struct RuleEditorView: View {
     case series = "Series"
     case mode = "Mode"
     case word = "Word"
+    case eventWord = "Event Title"
+    case attendee = "Attendee"
 
     var id: Self { self }
   }
@@ -109,6 +121,12 @@ private struct RuleEditorView: View {
     case .word(let editedWord):
       kind = .word
       word = editedWord
+    case .eventWord(let editedWord):
+      kind = .eventWord
+      word = editedWord
+    case .attendee(let editedName):
+      kind = .attendee
+      word = editedName
     case nil:
       break
     }
@@ -123,10 +141,16 @@ private struct RuleEditorView: View {
     switch kind {
     case .series: seriesID.map(RuleCondition.series)
     case .mode: .mode(mode)
-    case .word:
-      word.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : .word(word)
+    case .word, .eventWord, .attendee:
+      word.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        ? nil
+        : kind == .word ? .word(word) : kind == .eventWord ? .eventWord(word) : .attendee(word)
     }
   }
+
+  /// A Rule that picks a Template keeps its action here; the Template is
+  /// chosen where Templates are edited.
+  private var keepsTemplate: Bool { editing?.template != nil }
 
   var body: some View {
     NavigationStack {
@@ -149,16 +173,22 @@ private struct RuleEditorView: View {
                 Text($0.wearerName ?? "Auto")
               }
             }
-          case .word:
+          case .word, .eventWord:
             TextField("Word or Phrase", text: $word)
               .textInputAutocapitalization(.never)
               .autocorrectionDisabled()
+          case .attendee:
+            TextField("Name", text: $word)
+              .textInputAutocapitalization(.words)
+              .autocorrectionDisabled()
           }
         }
-        Section("Send It To") {
-          Picker("Destination", selection: $destination) {
-            Text("Choose").tag(DestinationID?.none)
-            ForEach(model.destinations) { Text($0.title).tag(Optional($0.id)) }
+        if !keepsTemplate {
+          Section("Send It To") {
+            Picker("Destination", selection: $destination) {
+              Text("Choose").tag(DestinationID?.none)
+              ForEach(model.destinations) { Text($0.title).tag(Optional($0.id)) }
+            }
           }
         }
       }
@@ -170,18 +200,24 @@ private struct RuleEditorView: View {
         }
         ToolbarItem(placement: .confirmationAction) {
           Button(editing == nil ? "Add" : "Save") {
-            if let condition, let destination {
+            guard let condition else { return }
+            if var rule = editing, keepsTemplate {
+              rule.condition = condition
+              model.update(rule)
+            } else if let destination {
               if var rule = editing {
                 rule.condition = condition
-                rule.destination = destination
+                rule.action = .send(destination)
                 model.update(rule)
               } else {
                 model.add(Rule(when: condition, sendTo: destination))
               }
-              dismiss()
+            } else {
+              return
             }
+            dismiss()
           }
-          .disabled(condition == nil || destination == nil)
+          .disabled(condition == nil || (destination == nil && !keepsTemplate))
         }
       }
     }

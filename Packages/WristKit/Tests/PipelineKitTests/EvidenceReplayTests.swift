@@ -17,6 +17,10 @@ actor ListeningEngine: Engine {
     throw EngineError.refused
   }
 
+  func extractNote(from transcript: [Segment], input: EngineInput) async throws -> EngineResult {
+    throw EngineError.refused
+  }
+
   func makeNote(from input: EngineInput) async throws -> EngineResult {
     var cited: (segment: Int, milliseconds: Int)?
     for segment in input.segments where cited == nil {

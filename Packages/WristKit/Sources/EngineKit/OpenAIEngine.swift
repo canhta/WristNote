@@ -50,8 +50,9 @@ public struct OpenAIEngine: Engine {
   }
 
   /// Makes the Note from a transcript already in hand instead of the audio,
-  /// with the same route, prompt and model as `makeNote`. Eval runs it on the
-  /// reference transcript to score extraction apart from transcription.
+  /// with the same route, prompt and model as `makeNote`. The pipeline
+  /// re-writes a Note with it; Eval runs it on the reference transcript to
+  /// score extraction apart from transcription.
   public func extractNote(
     from transcript: [Segment], input: EngineInput
   ) async throws -> EngineResult {
@@ -260,12 +261,18 @@ public struct OpenAIEngine: Engine {
     input: EngineInput,
     model: ModelConfiguration.TextModel
   ) async throws -> Extraction {
+    let prompt = configuration.extractionPrompt
+    var instructions = try prompt.text()
+    if prompt.takesTemplate {
+      let guidance = NoteSchema.guidance(input.template)
+      if !guidance.isEmpty { instructions += "\n\n" + guidance }
+    }
     let reply: StructuredReply<NoteSchema.Note> = try await respond(
       model: model,
-      instructions: try Prompt.noteExtraction.text(),
+      instructions: instructions,
       input: NoteSchema.userMessage(segments: segments, input: input),
       schemaName: "note",
-      schema: NoteSchema.jsonSchema,
+      schema: NoteSchema.jsonSchema(withSections: prompt.takesTemplate),
       reasoningEffort: configuration.extractionReasoningEffort,
       for: input.noteID
     )

@@ -73,8 +73,12 @@ All **Notes** whose **Recordings** overlapped the same recurring calendar event,
 _Avoid_: Folder, project, collection, thread
 
 **Rule**:
-A condition the **Wearer** sets (on **Series**, **Mode** or words in the **Note**) that sends matching **Notes** to a **Destination**.
+A condition the **Wearer** sets (on **Series**, **Mode**, words in the **Note**, words in the calendar event's title, or who is invited) that sends matching **Notes** to a **Destination**, or has them written with a **Template**.
 _Avoid_: Automation, filter, workflow
+
+**Template**:
+A named set of instructions for how a **Note** is written: which sections the summary has, what to focus on and how long it is. Built in, or written by the **Wearer**. It shapes the summary and its sections, never the **Items**.
+_Avoid_: Prompt, preset, style, format
 
 ## Vocabulary
 

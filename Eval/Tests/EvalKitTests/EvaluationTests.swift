@@ -9,7 +9,7 @@ import Testing
 /// its Segment audio is in, and remembers what it was given. From the
 /// reference transcript it returns the fixture's reference draft (the same
 /// draft unless one is scripted) with that transcript as its Segments.
-actor ScriptedEngine: EvaluatedEngine {
+actor ScriptedEngine: Engine {
   private let drafts: [String: NoteDraft]
   private let referenceDrafts: [String: NoteDraft]
   private(set) var inputs: [EngineInput] = []
@@ -335,7 +335,7 @@ extension EvaluationTests {
 /// An Engine that returns the next scripted draft each time it is asked, so
 /// repeat runs of one fixture can differ. From the reference transcript it
 /// returns the draft it last made.
-actor SequenceEngine: EvaluatedEngine {
+actor SequenceEngine: Engine {
   private var drafts: [NoteDraft]
   private var last: NoteDraft?
 

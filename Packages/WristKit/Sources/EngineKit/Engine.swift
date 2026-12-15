@@ -6,6 +6,12 @@ import NoteKit
 public protocol Engine: Sendable {
   func makeNote(from input: EngineInput) async throws -> EngineResult
 
+  /// Writes the Note again from a transcript already in hand, without
+  /// transcribing: re-writing a Note with another Template, and Eval's
+  /// extraction-only scoring. `input.segments` may be empty; the transcript's
+  /// times are the ones the draft's Evidence is on.
+  func extractNote(from transcript: [Segment], input: EngineInput) async throws -> EngineResult
+
   /// Answers a question about one Note from its transcript alone.
   func answer(_ input: QuestionInput) async throws -> AnswerResult
 }
@@ -38,6 +44,10 @@ public struct EngineInput: Hashable, Sendable {
   public let vocabulary: [String]
   /// The Wearer's Marks that have speech around them.
   public let marks: [MarkContext]
+  /// The Template the Note is written with, already resolved and cut to its
+  /// limits (ADR-0012). Its text is the Wearer's own words: an Engine never
+  /// logs it.
+  public let template: Template
 
   public init(
     noteID: UUID,
@@ -51,7 +61,8 @@ public struct EngineInput: Hashable, Sendable {
     vocabulary: [String],
     marks: [MarkContext] = [],
     eventTitle: String = "",
-    noteLanguage: NoteLanguage = .automatic
+    noteLanguage: NoteLanguage = .automatic,
+    template: Template = .default(in: .english)
   ) {
     self.noteID = noteID
     self.segments = segments
@@ -65,6 +76,16 @@ public struct EngineInput: Hashable, Sendable {
     self.marks = marks
     self.eventTitle = eventTitle
     self.noteLanguage = noteLanguage
+    self.template = template
+  }
+
+  /// The same input written with another Template.
+  public func with(_ template: Template) -> EngineInput {
+    EngineInput(
+      noteID: noteID, segments: segments, durationMilliseconds: durationMilliseconds, mode: mode,
+      recordedAt: recordedAt, timeZone: timeZone, wearerName: wearerName, wearerRole: wearerRole,
+      vocabulary: vocabulary, marks: marks, eventTitle: eventTitle, noteLanguage: noteLanguage,
+      template: template)
   }
 }
 
@@ -126,6 +147,8 @@ public struct NoteDraft: Codable, Hashable, Sendable {
   public let segments: [Segment]
   /// A summary for each Mark in `EngineInput.marks`.
   public let flags: [DraftFlag]
+  /// The sections the Template asked for; empty with Default.
+  public let sections: [NoteSection]
 
   public init(
     title: String,
@@ -133,7 +156,8 @@ public struct NoteDraft: Codable, Hashable, Sendable {
     mode: Mode,
     items: [DraftItem],
     segments: [Segment],
-    flags: [DraftFlag] = []
+    flags: [DraftFlag] = [],
+    sections: [NoteSection] = []
   ) {
     self.title = title
     self.oneLiner = oneLiner
@@ -141,6 +165,38 @@ public struct NoteDraft: Codable, Hashable, Sendable {
     self.items = items
     self.segments = segments
     self.flags = flags
+    self.sections = sections
+  }
+}
+
+extension NoteDraft {
+  private enum CodingKeys: String, CodingKey {
+    case title, oneLiner, mode, items, segments, flags, sections
+  }
+
+  /// A draft without sections is stored without the key, as every draft
+  /// written with Default is: an absent key reads as no sections.
+  public init(from decoder: any Decoder) throws {
+    let container = try decoder.container(keyedBy: CodingKeys.self)
+    self.init(
+      title: try container.decode(String.self, forKey: .title),
+      oneLiner: try container.decode(String.self, forKey: .oneLiner),
+      mode: try container.decode(Mode.self, forKey: .mode),
+      items: try container.decode([DraftItem].self, forKey: .items),
+      segments: try container.decode([Segment].self, forKey: .segments),
+      flags: try container.decode([DraftFlag].self, forKey: .flags),
+      sections: try container.decodeIfPresent([NoteSection].self, forKey: .sections) ?? [])
+  }
+
+  public func encode(to encoder: any Encoder) throws {
+    var container = encoder.container(keyedBy: CodingKeys.self)
+    try container.encode(title, forKey: .title)
+    try container.encode(oneLiner, forKey: .oneLiner)
+    try container.encode(mode, forKey: .mode)
+    try container.encode(items, forKey: .items)
+    try container.encode(segments, forKey: .segments)
+    try container.encode(flags, forKey: .flags)
+    if !sections.isEmpty { try container.encode(sections, forKey: .sections) }
   }
 }
 

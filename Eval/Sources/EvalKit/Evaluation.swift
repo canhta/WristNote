@@ -4,15 +4,6 @@ import Foundation
 import NoteKit
 import PipelineKit
 
-/// An Engine Eval can score stage by stage: besides making a Note from the
-/// audio, it extracts one from a transcript in hand, so extraction is scored
-/// on the reference transcript apart from transcription (ADR-0009).
-public protocol EvaluatedEngine: Engine {
-  func extractNote(from transcript: [Segment], input: EngineInput) async throws -> EngineResult
-}
-
-extension OpenAIEngine: EvaluatedEngine {}
-
 /// Runs an Engine over a folder of fixtures (one folder each, holding
 /// `audio.m4a` and a schema 2 `gold.json`) and scores every fixture by stage:
 /// the Engine's transcript against the reference transcript, its Note
@@ -45,7 +36,7 @@ public struct Evaluation: Sendable {
     self.sample = sample
   }
 
-  public func run(_ engine: any EvaluatedEngine, judge: (any Judge)? = nil) async throws
+  public func run(_ engine: any Engine, judge: (any Judge)? = nil) async throws
     -> EvalReport
   {
     let segmentRoot = FileManager.default.temporaryDirectory
@@ -103,7 +94,7 @@ public struct Evaluation: Sendable {
   }
 
   private func run(
-    _ engine: any EvaluatedEngine,
+    _ engine: any Engine,
     judge: (any Judge)?,
     on folder: URL,
     segmentFolder: URL

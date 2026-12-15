@@ -21,7 +21,8 @@ import os
 ///
 /// This file takes Chunks in; the rest lives beside it by concern:
 /// `NotePipeline+Making` (Engine run), `+Retry` (queued and failed Notes),
-/// `+Delivery`, `+Retention`, `+Correction` and `+Deletion`.
+/// `+Delivery`, `+Templates` (resolving and re-writing), `+Retention`,
+/// `+Correction` and `+Deletion`.
 public actor NotePipeline: ModelActor {
   public nonisolated let modelContainer: ModelContainer
   public nonisolated let modelExecutor: any ModelExecutor
@@ -35,6 +36,10 @@ public actor NotePipeline: ModelActor {
   let retention: @Sendable () -> AudioRetention
   let profile: @Sendable () -> Profile
   let rules: @Sendable () -> [Rule]
+  let templates: @Sendable () -> TemplateSettings
+  /// The language of the app's interface, for built-in Templates when the
+  /// Wearer's Note language is Automatic.
+  let interfaceLanguage: @Sendable () -> TemplateLanguage
   let watch: (any WatchDelivery)?
   let now: @Sendable () -> Date
   let timeZone: @Sendable () -> TimeZone
@@ -59,6 +64,10 @@ public actor NotePipeline: ModelActor {
     retention: @escaping @Sendable () -> AudioRetention = { .default },
     profile: @escaping @Sendable () -> Profile = { Profile() },
     rules: @escaping @Sendable () -> [Rule] = { [] },
+    templates: @escaping @Sendable () -> TemplateSettings = { TemplateSettings() },
+    interfaceLanguage: @escaping @Sendable () -> TemplateLanguage = {
+      TemplateLanguage(locale: .current)
+    },
     now: @escaping @Sendable () -> Date = { .now },
     timeZone: @escaping @Sendable () -> TimeZone = { .current },
     calendar: @escaping @Sendable () -> (any CalendarSource)? = { nil },
@@ -77,6 +86,8 @@ public actor NotePipeline: ModelActor {
     self.retention = retention
     self.profile = profile
     self.rules = rules
+    self.templates = templates
+    self.interfaceLanguage = interfaceLanguage
     self.now = now
     self.timeZone = timeZone
     self.calendar = calendar

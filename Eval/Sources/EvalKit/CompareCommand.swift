@@ -9,12 +9,14 @@ public struct SystemSpec: Hashable, Sendable {
   public let extractionModel: String?
   public let reasoningEffort: ReasoningEffort?
   public let keywords: Bool?
+  public let extractionPrompt: Prompt?
 
   public init(_ text: String) throws {
     self.text = text
     var extractionModel: String?
     var reasoningEffort: ReasoningEffort?
     var keywords: Bool?
+    var extractionPrompt: Prompt?
     if text != "current" {
       for pair in text.split(separator: ",") {
         let parts = pair.split(separator: "=", maxSplits: 1).map(String.init)
@@ -27,22 +29,31 @@ public struct SystemSpec: Hashable, Sendable {
         case "keywords":
           guard ["on", "off"].contains(parts[1]) else { throw Invalid(text: text) }
           keywords = parts[1] == "on"
+        case "extraction-prompt":
+          guard let prompt = EvalOptions.extractionPrompt(version: parts[1]) else {
+            throw Invalid(text: text)
+          }
+          extractionPrompt = prompt
         default: throw Invalid(text: text)
         }
       }
-      guard extractionModel != nil || reasoningEffort != nil || keywords != nil else {
+      guard
+        extractionModel != nil || reasoningEffort != nil || keywords != nil
+          || extractionPrompt != nil
+      else {
         throw Invalid(text: text)
       }
     }
     self.extractionModel = extractionModel
     self.reasoningEffort = reasoningEffort
     self.keywords = keywords
+    self.extractionPrompt = extractionPrompt
   }
 
   public struct Invalid: Error, CustomStringConvertible {
     public let text: String
     public var description: String {
-      "not a system: \"\(text)\". Write `current` or key=value pairs of extraction-model, reasoning-effort and keywords (on|off), separated by commas"
+      "not a system: \"\(text)\". Write `current` or key=value pairs of extraction-model, reasoning-effort, extraction-prompt (3|4) and keywords (on|off), separated by commas"
     }
   }
 
@@ -52,6 +63,7 @@ public struct SystemSpec: Hashable, Sendable {
     options.extractionModel = extractionModel ?? options.extractionModel
     options.reasoningEffort = reasoningEffort ?? options.reasoningEffort
     options.keywords = keywords ?? options.keywords
+    options.extractionPrompt = extractionPrompt ?? options.extractionPrompt
     return options
   }
 }
@@ -87,7 +99,7 @@ public struct CompareOptions: Sendable {
 
   public struct Usage: Error, CustomStringConvertible {
     public var description: String {
-      "usage: eval compare <A> <B> [--set dev|golden] [--fixtures <root>] [--results <dir>] [--env <file>] [--runs <n>] [--filter kind=<k>,lang=<l>,cond=<c>] [--sample <n>] [--no-judge], where A and B are `current` or key=value pairs of extraction-model, reasoning-effort and keywords (on|off)"
+      "usage: eval compare <A> <B> [--set dev|golden] [--fixtures <root>] [--results <dir>] [--env <file>] [--runs <n>] [--filter kind=<k>,lang=<l>,cond=<c>] [--sample <n>] [--no-judge], where A and B are `current` or key=value pairs of extraction-model, reasoning-effort, extraction-prompt (3|4) and keywords (on|off)"
     }
   }
 
@@ -153,7 +165,7 @@ public struct CompareCommand: Sendable {
   /// can run, nor `makeJudge` when the judge is off. A golden comparison
   /// refuses a judge below the calibration gate before any fixture runs.
   public func run(
-    makeEngine: (ModelConfiguration) throws -> any EvaluatedEngine,
+    makeEngine: (ModelConfiguration) throws -> any Engine,
     makeJudge: () throws -> any Judge,
     print: (String) -> Void,
     fail: (String) -> Void

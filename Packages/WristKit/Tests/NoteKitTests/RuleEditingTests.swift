@@ -16,7 +16,7 @@ import Testing
 
     var edited = second
     edited.condition = .word("deck")
-    edited.destination = notion
+    edited.action = .send(notion)
     rules.update(edited)
 
     #expect(rules.map(\.id) == [first.id, second.id, third.id])

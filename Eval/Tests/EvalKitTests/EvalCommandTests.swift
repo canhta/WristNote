@@ -98,7 +98,7 @@ import Testing
   private let instant = Date(timeIntervalSince1970: 1_797_213_600)  // 2026-12-14T02:00:00Z
 
   private func run(
-    _ arguments: [String], root: URL, results: URL, engine: any EvaluatedEngine,
+    _ arguments: [String], root: URL, results: URL, engine: any Engine,
     judge: KnownJudge = KnownJudge()
   ) async throws -> Transcript {
     let options = try EvalOptions(

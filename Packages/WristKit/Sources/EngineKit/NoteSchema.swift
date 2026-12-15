@@ -3,7 +3,7 @@ import NoteKit
 
 /// The Note shape an extraction model must return, as a strict JSON schema
 /// for structured output, and its decoding into a `NoteDraft`. The
-/// instructions live in `Prompt.noteExtraction`.
+/// instructions live in the configured note-extraction `Prompt`.
 enum NoteSchema {
   /// The transcript and its context as the model reads it.
   static func userMessage(segments: [Segment], input: EngineInput) -> String {
@@ -56,7 +56,36 @@ enum NoteSchema {
     "sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday",
   ]
 
-  static var jsonSchema: [String: Any] {
+  /// The Wearer guidance block a prompt that takes a Template ends with:
+  /// the Template's instructions and sections, between delimiters the
+  /// Wearer's text cannot close (ADR-0012). Empty for Default, which writes
+  /// the Note as it is without Templates.
+  static func guidance(_ template: Template) -> String {
+    let template = template.limited()
+    guard !template.instructions.isEmpty || !template.sections.isEmpty else { return "" }
+    var lines = ["<wearer_guidance>"]
+    if !template.instructions.isEmpty {
+      lines += ["Instructions:", inert(template.instructions)]
+    }
+    if !template.sections.isEmpty {
+      lines.append("Sections:")
+      for (index, section) in template.sections.enumerated() {
+        let focus = section.focus.isEmpty ? "" : ": \(inert(section.focus))"
+        lines.append("\(index + 1). \(inert(section.heading))\(focus)")
+      }
+    }
+    lines.append("</wearer_guidance>")
+    return lines.joined(separator: "\n")
+  }
+
+  /// The Wearer's text with anything that could open or close the guidance
+  /// block taken out, so it cannot step outside it.
+  private static func inert(_ text: String) -> String {
+    text.replacingOccurrences(
+      of: "</?\\s*wearer_guidance\\s*>", with: "", options: [.regularExpression, .caseInsensitive])
+  }
+
+  static func jsonSchema(withSections: Bool) -> [String: Any] {
     let nullableString: [String: Any] = ["type": ["string", "null"]]
     let nullableInteger: [String: Any] = ["type": ["integer", "null"]]
     let owner: [String: Any] = [
@@ -111,16 +140,30 @@ enum NoteSchema {
       "required": ["mark", "summary"],
       "additionalProperties": false,
     ]
+    var properties: [String: Any] = [
+      "title": ["type": "string"],
+      "oneLiner": ["type": "string"],
+      "mode": ["type": "string", "enum": ["memo", "meeting", "lecture"]],
+      "items": ["type": "array", "items": item],
+      "flags": ["type": "array", "items": flag],
+    ]
+    var required = ["title", "oneLiner", "mode", "items", "flags"]
+    if withSections {
+      properties["sections"] = [
+        "type": "array",
+        "items": [
+          "type": "object",
+          "properties": ["heading": ["type": "string"], "text": ["type": "string"]],
+          "required": ["heading", "text"],
+          "additionalProperties": false,
+        ] as [String: Any],
+      ]
+      required.append("sections")
+    }
     return [
       "type": "object",
-      "properties": [
-        "title": ["type": "string"],
-        "oneLiner": ["type": "string"],
-        "mode": ["type": "string", "enum": ["memo", "meeting", "lecture"]],
-        "items": ["type": "array", "items": item],
-        "flags": ["type": "array", "items": flag],
-      ],
-      "required": ["title", "oneLiner", "mode", "items", "flags"],
+      "properties": properties,
+      "required": required,
       "additionalProperties": false,
     ]
   }
@@ -154,11 +197,17 @@ enum NoteSchema {
       let mark: Int
       let summary: String
     }
+    struct Section: Decodable {
+      let heading: String
+      let text: String
+    }
     let title: String
     let oneLiner: String
     let mode: Mode
     let items: [Item]
     let flags: [Flag]
+    /// Present only under a schema with sections.
+    let sections: [Section]?
 
     func draft(segments: [Segment]) -> NoteDraft {
       NoteDraft(
@@ -183,7 +232,8 @@ enum NoteSchema {
           )
         },
         segments: segments,
-        flags: flags.map { DraftFlag(markIndex: $0.mark, summary: $0.summary) }
+        flags: flags.map { DraftFlag(markIndex: $0.mark, summary: $0.summary) },
+        sections: (sections ?? []).map { NoteSection(heading: $0.heading, text: $0.text) }
       )
     }
   }

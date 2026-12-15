@@ -31,6 +31,23 @@ public struct ModelConfiguration: Hashable, Sendable {
   /// The `reasoning.effort` the extraction requests ask for, or `nil` to leave
   /// it at the model's default.
   public let extractionReasoningEffort: ReasoningEffort?
+  /// The instructions the extraction requests send. The app keeps
+  /// `Prompt.noteExtraction` until the Templates gate passes (#77); Eval may
+  /// run `Prompt.noteExtractionCandidate`.
+  public let extractionPrompt: Prompt
+
+  public init(
+    transcription: TranscriptionModel, memoExtraction: TextModel?, longExtraction: TextModel?,
+    answer: TextModel, extractionReasoningEffort: ReasoningEffort?,
+    extractionPrompt: Prompt = .noteExtraction
+  ) {
+    self.transcription = transcription
+    self.memoExtraction = memoExtraction
+    self.longExtraction = longExtraction
+    self.answer = answer
+    self.extractionReasoningEffort = extractionReasoningEffort
+    self.extractionPrompt = extractionPrompt
+  }
 
   public var allModelIDs: [String] {
     [transcription.id] + [memoExtraction, longExtraction, answer].compactMap { $0?.id }
@@ -128,7 +145,15 @@ public struct ModelConfiguration: Hashable, Sendable {
     }
     return ModelConfiguration(
       transcription: transcription, memoExtraction: model, longExtraction: model, answer: answer,
-      extractionReasoningEffort: reasoningEffort)
+      extractionReasoningEffort: reasoningEffort, extractionPrompt: extractionPrompt)
+  }
+
+  /// This configuration with its extraction requests sending `prompt`.
+  public func extracting(with prompt: Prompt) -> ModelConfiguration {
+    ModelConfiguration(
+      transcription: transcription, memoExtraction: memoExtraction,
+      longExtraction: longExtraction, answer: answer,
+      extractionReasoningEffort: extractionReasoningEffort, extractionPrompt: prompt)
   }
 
   public static let current = ModelConfiguration(
@@ -139,7 +164,8 @@ public struct ModelConfiguration: Hashable, Sendable {
     memoExtraction: extractionCandidates[1],
     longExtraction: extractionCandidates[1],
     answer: extractionCandidates[0],
-    extractionReasoningEffort: .off
+    extractionReasoningEffort: .off,
+    extractionPrompt: .noteExtraction
   )
 }
 

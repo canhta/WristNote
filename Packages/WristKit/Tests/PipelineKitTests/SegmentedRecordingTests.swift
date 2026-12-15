@@ -12,6 +12,10 @@ import TransferKit
 actor EchoEngine: Engine {
   private(set) var inputs: [EngineInput] = []
 
+  func extractNote(from transcript: [Segment], input: EngineInput) async throws -> EngineResult {
+    throw EngineError.refused
+  }
+
   func makeNote(from input: EngineInput) async throws -> EngineResult {
     inputs.append(input)
     let segments = input.segments.map {

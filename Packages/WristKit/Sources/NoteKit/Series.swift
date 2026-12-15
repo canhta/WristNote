@@ -12,11 +12,20 @@ public final class Series {
   public var eventID = ""
   /// The event's title when the first Note joined.
   public var title = ""
+  /// The raw value of the Template every Note of this Series is written
+  /// with, unless one is chosen for the Note itself; empty for none.
+  public var templateIDName = ""
   public var notes: [Note]? = []
 
   public init(eventID: String, title: String) {
     self.eventID = eventID
     self.title = title
+  }
+
+  /// The Template this Series' Notes are written with; nil when it has none.
+  public var defaultTemplate: TemplateID? {
+    get { templateIDName.isEmpty ? nil : TemplateID(templateIDName) }
+    set { templateIDName = newValue?.rawValue ?? "" }
   }
 
   /// The Series' Notes, newest first.

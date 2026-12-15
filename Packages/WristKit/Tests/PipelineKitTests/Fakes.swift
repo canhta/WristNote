@@ -20,12 +20,20 @@ actor ScriptedEngine: Engine {
 
   private let script: Script
   private let answerScript: AnswerScript
+  /// What each `extractNote` call returns in turn; once it runs out, the
+  /// scripted result with the transcript it was given.
+  private var rewrites: [Script]
   private(set) var inputs: [EngineInput] = []
   private(set) var questions: [QuestionInput] = []
+  /// Every transcript `extractNote` was given, with its input.
+  private(set) var extractions: [(transcript: [Segment], input: EngineInput)] = []
 
-  init(_ script: Script, answers: AnswerScript = .failure(Failure())) {
+  init(
+    _ script: Script, answers: AnswerScript = .failure(Failure()), rewrites: [Script] = []
+  ) {
     self.script = script
     self.answerScript = answers
+    self.rewrites = rewrites
   }
 
   /// What `answer` does: reply with a scripted draft, or throw.
@@ -43,6 +51,21 @@ actor ScriptedEngine: Engine {
     inputs.append(input)
     switch script {
     case .result(let result): return result
+    case .failure: throw Failure()
+    }
+  }
+
+  func extractNote(from transcript: [Segment], input: EngineInput) async throws -> EngineResult {
+    extractions.append((transcript, input))
+    let next = rewrites.isEmpty ? script : rewrites.removeFirst()
+    switch next {
+    case .result(let result):
+      let draft = result.draft
+      return EngineResult(
+        draft: NoteDraft(
+          title: draft.title, oneLiner: draft.oneLiner, mode: draft.mode, items: draft.items,
+          segments: transcript, flags: draft.flags, sections: draft.sections),
+        usage: Usage(audioSeconds: 0, tokensByModel: result.usage.tokensByModel))
     case .failure: throw Failure()
     }
   }

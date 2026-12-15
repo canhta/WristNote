@@ -144,6 +144,23 @@
       )
     }
 
+    /// The same Note from a transcript in hand: a re-write keeps the
+    /// fixture's Items, citing the first Segment of the transcript.
+    func extractNote(from transcript: [Segment], input: EngineInput) async throws
+      -> EngineResult
+    {
+      let made = try await makeNote(from: input)
+      let draft = made.draft
+      return EngineResult(
+        draft: NoteDraft(
+          title: draft.title, oneLiner: draft.oneLiner, mode: draft.mode, items: draft.items,
+          segments: transcript.isEmpty ? draft.segments : transcript, flags: draft.flags,
+          sections: input.template.sections.map {
+            NoteSection(heading: $0.heading, text: "- \(draft.oneLiner)")
+          }),
+        usage: .none)
+    }
+
     func makeNote(from input: EngineInput) async throws -> EngineResult {
       let segment = Segment(
         id: 0,

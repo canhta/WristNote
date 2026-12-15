@@ -65,7 +65,7 @@ public struct RecordCommand: Sendable {
   /// when the recording could not start. `makeEngine` is not called unless
   /// there is something to record, nor `makeJudge` with `--no-judge`.
   public func run(
-    makeEngine: () throws -> any EvaluatedEngine,
+    makeEngine: () throws -> any Engine,
     makeJudge: () throws -> any Judge,
     print: (String) -> Void,
     fail: (String) -> Void

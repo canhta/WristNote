@@ -31,7 +31,7 @@ public struct EvalCommand: Sendable {
   /// `makeEngine` is not called unless the set can run, nor `makeJudge`
   /// when the judge is off. The judge is calibrated before any fixture runs.
   public func run(
-    makeEngine: () throws -> any EvaluatedEngine,
+    makeEngine: () throws -> any Engine,
     makeJudge: () throws -> any Judge,
     print: (String) -> Void,
     fail: (String) -> Void

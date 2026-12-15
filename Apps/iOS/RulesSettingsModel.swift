@@ -39,4 +39,10 @@ final class RulesSettingsModel {
   func title(ofDestination id: DestinationID) -> String {
     destinations.first { $0.id == id }?.title ?? id.rawValue
   }
+
+  /// What the Wearer calls a Template a Rule picks, in the app's language.
+  func title(ofTemplate id: TemplateID) -> String {
+    TemplateSettings.stored().template(id, in: TemplateLanguage(locale: .current))?.name
+      ?? "Deleted Template"
+  }
 }
