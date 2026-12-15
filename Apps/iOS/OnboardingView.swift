@@ -1,7 +1,7 @@
 import NoteKit
 import SwiftUI
 
-/// First run: notifications, the Engine, then the optional Calendar and
+/// First run: notifications, the Engine (its OpenAI key), then the optional Calendar and
 /// Reminders, each shown in the settings sheet it is also reachable from.
 struct OnboardingView: View {
   @Environment(OnboardingModel.self) private var model
@@ -42,7 +42,7 @@ struct OnboardingView: View {
   private var title: String {
     switch model.step {
     case .permissions, nil: "Welcome"
-    case .engine: "Engine"
+    case .engine: "OpenAI Key"
     case .calendarAndReminders: "Calendar & Reminders"
     }
   }
@@ -64,11 +64,15 @@ struct OnboardingView: View {
 
   private var engine: some View {
     Section {
-      Label("OpenAI", systemImage: "key")
+      Label("Your OpenAI Key", systemImage: "key")
         .font(.headline)
-      Text("Recordings wait on this iPhone until an Engine can turn them into Notes.")
-      Button(engineSetup.isReady ? "OpenAI Key Saved" : "Add Your OpenAI Key") {
-        isSettingUpEngine = true
+      Text(
+        "OpenAI turns your Recordings into Notes, with your own key. Until you add one, your Recordings wait safely on this iPhone."
+      )
+      if engineSetup.isReady {
+        Button("Key Saved", systemImage: "checkmark.circle.fill") { isSettingUpEngine = true }
+      } else {
+        Button("Add Your OpenAI Key") { isSettingUpEngine = true }
       }
     }
   }

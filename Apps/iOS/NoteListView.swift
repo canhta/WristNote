@@ -80,7 +80,7 @@ struct NoteListView: View {
           Section {
             Button("Add Your OpenAI Key", systemImage: "key") { isSettingUpEngine = true }
           } footer: {
-            Text("Recordings wait on this iPhone until an Engine can turn them into Notes.")
+            Text("Until you add one, your Recordings wait safely on this iPhone.")
           }
         }
         if let event = nextEvent.event, search.isEmpty {
@@ -95,6 +95,11 @@ struct NoteListView: View {
         } else {
           days(of: results)
         }
+        // In the list, not over it, so it never covers the rows above it.
+        Section {
+          emptyState(results: results)
+        }
+        .listRowBackground(Color.clear)
       }
       .searchable(text: $searchText, prompt: "Search Notes and Transcripts")
       .navigationDestination(for: Note.self) { note in
@@ -164,24 +169,6 @@ struct NoteListView: View {
             .padding()
         }
       }
-      .overlay {
-        if notes.isEmpty && engineSetup.isReady {
-          ContentUnavailableView("No Notes", systemImage: "applewatch")
-        } else if !notes.isEmpty && results.isEmpty {
-          if search.isEmpty {
-            ContentUnavailableView(
-              "No \(filter.title)", systemImage: "tray",
-              description: Text("Nothing here yet."))
-          } else {
-            ContentUnavailableView.search(text: searchText)
-          }
-        } else if filter == .series && NoteTimeline.series(of: results).isEmpty {
-          ContentUnavailableView(
-            "No Series Yet", systemImage: "rectangle.stack",
-            description: Text("Notes recorded during the same repeating calendar event group here.")
-          )
-        }
-      }
       .navigationTitle("Notes")
       #if DEBUG
         .toolbar { FixtureRecordingButton() }
@@ -215,6 +202,29 @@ struct NoteListView: View {
 }
 
 extension NoteListView {
+  /// What the list says when it shows no Notes: how to make the first one,
+  /// that a filter or search found none, or how Series come about.
+  @ViewBuilder fileprivate func emptyState(results: [Note]) -> some View {
+    if notes.isEmpty && engineSetup.isReady {
+      ContentUnavailableView(
+        "No Notes Yet", systemImage: "applewatch",
+        description: Text(
+          "Tap Record on your Apple Watch. The Note appears here soon after you stop."))
+    } else if !notes.isEmpty && results.isEmpty {
+      if search.isEmpty {
+        ContentUnavailableView(
+          "No \(filter.title)", systemImage: "tray",
+          description: Text("Nothing here yet."))
+      } else {
+        ContentUnavailableView.search(text: searchText)
+      }
+    } else if filter == .series && NoteTimeline.series(of: results).isEmpty {
+      ContentUnavailableView(
+        "No Series Yet", systemImage: "rectangle.stack",
+        description: Text("Notes recorded during the same repeating calendar event group here."))
+    }
+  }
+
   @ViewBuilder fileprivate func days(of results: [Note]) -> some View {
     ForEach(NoteTimeline.days(of: results)) { day in
       Section(Self.title(of: day.start)) {

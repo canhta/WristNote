@@ -19,23 +19,28 @@ struct NoteDetailView: View {
 
   private var canReplay: Bool { note.recording?.hasAudio == true }
 
+  /// When it was recorded, then the status while it is not ready and the
+  /// title does not already say it, and Partial.
+  private var headerDetail: String {
+    var parts = [note.recordedAt.formatted(.dateTime.weekday().day().month().hour().minute())]
+    if note.status != .ready && !note.title.isEmpty { parts.append(note.status.wearerLabel) }
+    if note.isPartial { parts.append("Partial") }
+    return parts.joined(separator: " · ")
+  }
+
   var body: some View {
     List {
       Section {
         VStack(alignment: .leading, spacing: 6) {
-          Text(note.title.isEmpty ? "Untitled Note" : note.title)
+          Text(note.status.title(for: note.title))
             .font(.title2.bold())
           if !note.oneLiner.isEmpty {
             Text(note.oneLiner)
           }
-          HStack(spacing: 6) {
-            Text(note.recordedAt, format: .dateTime.weekday().day().month().hour().minute())
-            Text("·")
-            Text(note.status.label)
-            if note.isPartial { Text("· Partial") }
-          }
-          .font(.subheadline)
-          .foregroundStyle(.secondary)
+          // One Text, so at large sizes it wraps as a sentence.
+          Text(headerDetail)
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
           if note.noticeGiven {
             Label("Start sound played before recording", systemImage: "speaker.wave.2")
               .font(.caption)
@@ -79,7 +84,7 @@ struct NoteDetailView: View {
             )
             .foregroundStyle(.secondary)
           } else {
-            Text("Waiting for an Engine. Add your OpenAI key to turn this Recording into a Note.")
+            Text("Waiting for your OpenAI key. Add it to turn this Recording into a Note.")
               .foregroundStyle(.secondary)
           }
         }
@@ -95,14 +100,14 @@ struct NoteDetailView: View {
         }
       }
     }
-    .navigationTitle(note.mode == .auto ? "Note" : note.mode.rawValue.capitalized)
+    .navigationTitle(note.mode.wearerName ?? "Note")
     .navigationBarTitleDisplayMode(.inline)
     .toolbar {
       if note.status == .ready {
         ToolbarItem(placement: .topBarTrailing) {
           ShareLink(
             item: ShareText.format(Delivery(note)),
-            subject: Text(note.title.isEmpty ? "Untitled Note" : note.title)
+            subject: Text(note.status.title(for: note.title))
           )
         }
       }
@@ -192,14 +197,10 @@ private struct ItemRow: View {
     HStack(alignment: .top) {
       VStack(alignment: .leading, spacing: 4) {
         Text(item.text)
-        HStack(spacing: 8) {
-          Label(item.owner.label, systemImage: "person")
-          if let due = item.due {
-            Label(due.formatted(.dateTime.weekday().day().month()), systemImage: "calendar")
-          }
-          if item.confidence <= 0.5 {
-            Label("Unsure", systemImage: "questionmark.circle")
-          }
+        // Side by side while they fit, else one under another.
+        ViewThatFits(in: .horizontal) {
+          HStack(spacing: 8) { facts }
+          VStack(alignment: .leading, spacing: 2) { facts }
         }
         .font(.caption)
         .foregroundStyle(.secondary)
@@ -218,6 +219,22 @@ private struct ItemRow: View {
         .font(.title2)
         .buttonStyle(.borderless)
       }
+    }
+  }
+}
+
+extension ItemRow {
+  /// Who, by when, and whether the Engine was unsure. An unknown owner says
+  /// nothing, so it is left out.
+  @ViewBuilder fileprivate var facts: some View {
+    if let owner = item.owner.label {
+      Label(owner, systemImage: "person")
+    }
+    if let due = item.due {
+      Label(due.formatted(.dateTime.weekday().day().month()), systemImage: "calendar")
+    }
+    if item.confidence <= 0.5 {
+      Label("Unsure", systemImage: "questionmark.circle")
     }
   }
 }
@@ -312,12 +329,13 @@ private struct TranscriptRow: View {
 }
 
 extension Owner {
-  var label: String {
+  /// Nil when nobody is known to own it.
+  var label: String? {
     switch self {
     case .me: "Me"
     case .others: "Others"
     case .named(let name): name
-    case .unknown: "Unknown"
+    case .unknown: nil
     }
   }
 }

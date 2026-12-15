@@ -6,15 +6,15 @@ import WidgetKit
 /// the Action button. One struct per Control: the system lists each by its own
 /// kind, name and icon. Names start with a verb and keep to three words, as
 /// the HIG asks of Action button labels.
-struct StartQuickMemoControl: ControlWidget {
+struct StartMemoControl: ControlWidget {
   var body: some ControlWidgetConfiguration {
-    StaticControlConfiguration(kind: "com.canhta.wristnote.StartQuickMemo") {
+    StaticControlConfiguration(kind: "com.canhta.wristnote.StartMemo") {
       ControlWidgetButton(action: StartRecordingIntent(startMode: .memo)) {
         Label("Record Memo", systemImage: "mic.fill")
       }
     }
     .displayName("Record Memo")
-    .description("Start a Quick Memo.")
+    .description("Start recording a memo.")
   }
 }
 
@@ -42,7 +42,7 @@ struct StartLectureControl: ControlWidget {
   }
 }
 
-/// Starts a Quick Memo, or stops the Recording that is open. Assign it to the
+/// Starts a memo, or stops the Recording that is open. Assign it to the
 /// Action button on Apple Watch Ultra to record without looking.
 struct ToggleRecordingControl: ControlWidget {
   var body: some ControlWidgetConfiguration {
@@ -56,7 +56,7 @@ struct ToggleRecordingControl: ControlWidget {
       }
     }
     .displayName("Record")
-    .description("Start a Quick Memo, or stop the Recording.")
+    .description("Start a memo, or stop the Recording.")
   }
 
   struct Provider: ControlValueProvider {

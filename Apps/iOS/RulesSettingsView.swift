@@ -41,7 +41,7 @@ struct RulesSettingsView: View {
           Button("Add Rule", systemImage: "plus") { isAdding = true }
         } footer: {
           Text(
-            "A Destination's off switch stops automatic delivery; a Rule is your own instruction, so it still delivers."
+            "A Rule sends matching Notes even when that app's own switch, such as Add Commitments to Reminders, is off."
           )
         }
       }
@@ -69,7 +69,7 @@ struct RulesSettingsView: View {
     switch rule.condition {
     case .series(let id):
       "When a Note is in the Series “\(series.first { $0.id == id }?.title ?? "Deleted Series")”"
-    case .mode(let mode): "When a Note is a \(mode.rawValue.capitalized)"
+    case .mode(let mode): "When a Note is a \(mode.wearerName ?? "Note")"
     case .word(let word): "When a Note contains “\(word)”"
     }
   }
@@ -149,7 +149,7 @@ private struct RuleEditorView: View {
           case .mode:
             Picker("Mode", selection: $mode) {
               ForEach([Mode.memo, .meeting, .lecture], id: \.self) {
-                Text($0.rawValue.capitalized)
+                Text($0.wearerName ?? "Auto")
               }
             }
           case .word:
@@ -160,7 +160,7 @@ private struct RuleEditorView: View {
         }
         Section("Send It To") {
           Picker("Destination", selection: $destination) {
-            Text("Choose").tag(String?.none)
+            Text("Choose").tag(DestinationID?.none)
             ForEach(model.destinations) { Text($0.title).tag(Optional($0.id)) }
           }
         }

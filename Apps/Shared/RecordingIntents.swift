@@ -9,7 +9,7 @@ enum StartMode: String, AppEnum {
 
   static let typeDisplayRepresentation: TypeDisplayRepresentation = "Mode"
   static let caseDisplayRepresentations: [StartMode: DisplayRepresentation] = [
-    .memo: "Quick Memo",
+    .memo: "Memo",
     .meeting: "Meeting",
     .lecture: "Lecture",
   ]
@@ -46,7 +46,7 @@ struct StartRecordingIntent: AppIntent {
   }
 }
 
-/// The ToggleRecording Control and the Action button: on starts a Quick Memo,
+/// The ToggleRecording Control and the Action button: on starts a memo,
 /// off stops the Recording.
 struct ToggleRecordingIntent: SetValueIntent {
   static let title: LocalizedStringResource = "Toggle Recording"

@@ -46,8 +46,11 @@ struct PrivacySettingsView: View {
         "Audio", value: usage.audioMinutes.formatted(.number.precision(.fractionLength(1))) + " min"
       )
       ForEach(usage.tokensByModel.sorted { $0.key < $1.key }, id: \.key) { model, tokens in
-        LabeledContent(model) {
+        LabeledContent {
           Text("\(tokens.input) in · \(tokens.output) out")
+        } label: {
+          Text("Tokens")
+          Text(model)
         }
       }
       if let cost = EngineKit.ModelConfiguration.current.cost(of: usage) {
