@@ -49,7 +49,7 @@ targets:
     dependencies:
       - target: WristNote Watch App
       - package: WristKit
-        products: [NoteKit, TransferKit, EngineKit, DestinationKit, PipelineKit]
+        products: [NoteKit, TransferKit, EngineKit, DestinationKit, PipelineKit, DesignKit]
 
   WristNote Watch App:
     type: application
@@ -76,7 +76,7 @@ targets:
     dependencies:
       - target: WristNote Widgets
       - package: WristKit
-        products: [NoteKit, CaptureKit, TransferKit, DestinationKit]
+        products: [NoteKit, CaptureKit, TransferKit, DestinationKit, DesignKit]
 
   WristNote Widgets:
     type: app-extension
@@ -100,7 +100,7 @@ targets:
         com.apple.security.application-groups: [group.com.canhta.wristnote]
     dependencies:
       - package: WristKit
-        products: [NoteKit]
+        products: [NoteKit, DesignKit]
 
 schemes:
   WristNote:

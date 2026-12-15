@@ -1,3 +1,4 @@
+import DesignKit
 import DestinationKit
 import EngineKit
 import NoteKit
@@ -103,6 +104,7 @@ struct WristNoteApp: App {
       switch store {
       case .success(let modelContainer):
         NoteListView()
+          .tint(Palette.accent)
           .modelContainer(modelContainer)
           .environment(onboarding)
           .environment(engineSetup)
