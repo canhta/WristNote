@@ -47,6 +47,11 @@ import Foundation
 ///
 /// drafts an unreviewed schema 2 gold Note next to a real Recording,
 /// for the human to correct (#9).
+/// What the run spent on OpenCode Go, when it used it.
+func printUsage(of setup: InferenceSetup?) async {
+  for line in await setup?.usageLines() ?? [] { print(line) }
+}
+
 func run() async -> Int32 {
   let arguments = Array(CommandLine.arguments.dropFirst())
   if arguments.first == "draft-gold" { return await draftGold(Array(arguments.dropFirst())) }
@@ -58,19 +63,20 @@ func run() async -> Int32 {
   do {
     let options = try EvalOptions.commandLine(arguments)
     let configuration = try options.configuration()
-    return await EvalCommand(
+    var setup: InferenceSetup?
+    let exit = await EvalCommand(
       options: options, engine: "OpenAI", configuration: configuration
     ).run(
       makeEngine: {
-        OpenAIEngine(
-          apiKey: try Secrets.openAIKey(envFile: options.envFile),
-          configuration: configuration)
+        let made = try InferenceSetup(options: options)
+        setup = made
+        return made.engine(configuration: configuration)
       },
-      makeJudge: {
-        OpenAIJudge(engine: OpenAIEngine(apiKey: try Secrets.openAIKey(envFile: options.envFile)))
-      },
+      makeJudge: { try (setup ?? InferenceSetup(options: options)).judge() },
       print: { print($0) },
       fail: { FileHandle.standardError.write(Data("\($0)\n".utf8)) })
+    await printUsage(of: setup)
+    return exit
   } catch {
     FileHandle.standardError.write(Data("eval: \(error)\n".utf8))
     return 2
@@ -80,18 +86,18 @@ func run() async -> Int32 {
 func compare(_ arguments: [String]) async -> Int32 {
   do {
     let options = try CompareOptions.commandLine(arguments)
-    return await CompareCommand(options: options, engine: "OpenAI").run(
+    var setup: InferenceSetup?
+    let exit = await CompareCommand(options: options, engine: "OpenAI").run(
       makeEngine: { configuration in
-        OpenAIEngine(
-          apiKey: try Secrets.openAIKey(envFile: options.shared.envFile),
-          configuration: configuration)
+        let made = try setup ?? InferenceSetup(options: options.shared)
+        setup = made
+        return made.engine(configuration: configuration)
       },
-      makeJudge: {
-        OpenAIJudge(
-          engine: OpenAIEngine(apiKey: try Secrets.openAIKey(envFile: options.shared.envFile)))
-      },
+      makeJudge: { try (setup ?? InferenceSetup(options: options.shared)).judge() },
       print: { print($0) },
       fail: { FileHandle.standardError.write(Data("\($0)\n".utf8)) })
+    await printUsage(of: setup)
+    return exit
   } catch {
     FileHandle.standardError.write(Data("eval compare: \(error)\n".utf8))
     return 2
@@ -121,18 +127,20 @@ func record(_ arguments: [String]) async -> Int32 {
   do {
     let options = try EvalOptions.commandLine(arguments)
     let configuration = try options.configuration()
-    return await RecordCommand(
+    var setup: InferenceSetup?
+    let exit = await RecordCommand(
       options: options, engine: "OpenAI", configuration: configuration
     ).run(
       makeEngine: {
-        OpenAIEngine(
-          apiKey: try Secrets.openAIKey(envFile: options.envFile), configuration: configuration)
+        let made = try InferenceSetup(options: options)
+        setup = made
+        return made.engine(configuration: configuration)
       },
-      makeJudge: {
-        OpenAIJudge(engine: OpenAIEngine(apiKey: try Secrets.openAIKey(envFile: options.envFile)))
-      },
+      makeJudge: { try (setup ?? InferenceSetup(options: options)).judge() },
       print: { print($0) },
       fail: { FileHandle.standardError.write(Data("\($0)\n".utf8)) })
+    await printUsage(of: setup)
+    return exit
   } catch {
     FileHandle.standardError.write(Data("eval record: \(error)\n".utf8))
     return 2
@@ -155,12 +163,17 @@ func baseline(_ arguments: [String]) -> Int32 {
 func calibrate(_ arguments: [String]) async -> Int32 {
   do {
     let command = try CalibrateCommand(arguments)
-    return await command.run(
+    var setup: InferenceSetup?
+    let exit = await command.run(
       makeJudge: {
-        OpenAIJudge(engine: OpenAIEngine(apiKey: try Secrets.openAIKey(envFile: command.envFile)))
+        let made = try InferenceSetup(options: command.options)
+        setup = made
+        return try made.judge()
       },
       print: { print($0) },
       fail: { FileHandle.standardError.write(Data("\($0)\n".utf8)) })
+    await printUsage(of: setup)
+    return exit
   } catch {
     FileHandle.standardError.write(Data("eval calibrate: \(error)\n".utf8))
     return 2

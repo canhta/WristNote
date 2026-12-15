@@ -37,13 +37,23 @@ extension RunRecord {
       "reasoning effort \(description.extractionReasoningEffort ?? "default")",
       "keywords \(description.keywords ? "on" : "off")",
     ].joined(separator: ", ")
+    var notes: [String] = []
+    if description.inference != Inference.openai.rawValue {
+      notes.append(
+        "- Inference: \(description.inference) (a plan allowance, not dollars: every cost below is a list-price estimate)"
+      )
+    }
+    if description.transcriptionReplayed {
+      notes.append(
+        "- Note: transcription replayed from the cassettes, not re-measured: WER, SyER and entity recall repeat the recording run, and the audio cost is the recorded one"
+      )
+    }
     return [
       "\(date.formatted(.iso8601)) · \(description.engine) · \(fixtures) fixtures, \(description.runs) \(description.runs == 1 ? "run" : "runs"), \(scored) scored, \(failed) failed",
       "",
       "- Models: \(configuration)",
       "- Prompts: \(description.prompts.joined(separator: ", "))",
-      "",
-    ]
+    ] + notes + [""]
   }
 
   func value(_ metric: Metric, _ value: Double?) -> String {
@@ -91,7 +101,7 @@ extension RunRecord {
     var out = [
       "## Stages", "", "Each stage scored on its own, pooled over every fixture and run.", "",
       "| Stage | Number | Value |", "|---|---|---|",
-      "| Transcription | WER (en) | \(value(.wordErrorRate, transcription.wordErrorRate)) |",
+      "| Transcription\(description.transcriptionReplayed ? " (replayed)" : "") | WER (en) | \(value(.wordErrorRate, transcription.wordErrorRate)) |",
       "| | SyER (vi), tones counted | \(value(.syllableErrorRate, transcription.syllableErrorRate)) |",
       "| | SyER (vi), folded | \(value(.foldedSyllableErrorRate, transcription.foldedSyllableErrorRate)) |",
       "| | Entity recall | \(value(.entityRecall, transcription.entityRecall)) of \(transcription.entities) |",
