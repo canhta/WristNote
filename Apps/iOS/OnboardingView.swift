@@ -46,6 +46,7 @@ struct OnboardingView: View {
             .frame(maxWidth: .infinity)
         }
         .buttonStyle(.glassProminent)
+        .tint(Palette.accentFill)
         .controlSize(.large)
         .disabled(!model.canAdvance(engineReady: engineSetup.isReady))
         .padding(.horizontal, Spacing.xl)

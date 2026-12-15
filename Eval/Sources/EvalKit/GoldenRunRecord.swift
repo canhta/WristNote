@@ -29,6 +29,24 @@ public struct RunDescription: Codable, Hashable, Sendable {
   }
 }
 
+/// The judge a golden run used and how it did on the calibration set.
+public struct JudgeRecord: Codable, Hashable, Sendable {
+  public let model: String
+  public let prompts: [String]
+  public let calibrationSet: String
+  public let calibration: Agreement
+  /// What every verdict of the run cost, calibration included.
+  public let cost: Decimal
+
+  public init(model: String, calibration: Agreement, cost: Decimal) {
+    self.model = model
+    prompts = JudgePrompt.allCases.map(\.rawValue)
+    calibrationSet = CalibrationSet.fileName
+    self.calibration = calibration
+    self.cost = cost
+  }
+}
+
 /// The result of one golden run, kept under Eval/Results in the public
 /// repository so a decision can cite it. It holds aggregates only: every
 /// headline `Metric` per kind and in total, models, prompt versions, cost,
@@ -53,10 +71,12 @@ public struct GoldenRunRecord: Codable, Hashable, Sendable {
   public let meanCostPerFixture: Decimal?
   public let costPerRecordingHour: Decimal?
   public let meanSecondsPerFixture: Double
+  public let judge: JudgeRecord
 
-  public init(date: Date, description: RunDescription, report: EvalReport) {
+  public init(date: Date, description: RunDescription, report: EvalReport, judge: JudgeRecord) {
     self.date = date
     self.description = description
+    self.judge = judge
     fixtures = report.runs.first?.results.count ?? 0
     fixturesByKindAndLanguage = report.runs.first?.fixturesByKindAndLanguage ?? [:]
     scored = report.scored

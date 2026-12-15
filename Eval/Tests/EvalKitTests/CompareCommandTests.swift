@@ -97,7 +97,7 @@ import Testing
   }
 
   private func compare(
-    _ arguments: [String], root: URL, results: URL? = nil,
+    _ arguments: [String], root: URL, results: URL? = nil, judge: KnownJudge = KnownJudge(),
     engines: @escaping @Sendable (ModelConfiguration) -> any EvaluatedEngine
   ) async throws -> (Transcript, [ModelConfiguration]) {
     let options = try CompareOptions(
@@ -110,6 +110,7 @@ import Testing
           configurations.append($0)
           return engines($0)
         },
+        makeJudge: { judge },
         print: { transcript.lines.append($0) },
         fail: { transcript.errors.append($0) })
     return (transcript, configurations)
@@ -209,7 +210,39 @@ import Testing
     #expect(record.a.description.keywords && !record.b.description.keywords)
     #expect(record.comparison.fixtures == 6)
     #expect(record.comparison.runsA == 2)
+    #expect(record.a.judge == record.b.judge)
+    #expect(record.a.judge.model == "known-judge")
+    #expect(record.a.judge.calibration.passesGate)
+    #expect(run.text.contains("Judge calibration"))
     _ = wrong
+  }
+
+  @Test func aGoldenComparisonRefusesAJudgeBelowTheGateBeforeAnyFixtureRuns() async throws {
+    let results = scratch()
+    let root = try EvalFixture.root(dev: [:], golden: golds())
+    let (run, configurations) = try await compare(
+      ["current", "keywords=off", "--set", "golden"], root: root, results: results,
+      judge: KnownJudge(wrong: 6)
+    ) { _ in engine(findingIt: true) }
+
+    #expect(run.exit == 2)
+    #expect(run.errors.joined().contains("a golden run needs at least 90.0% and 0.8"))
+    #expect(configurations.isEmpty)
+    #expect(!FileManager.default.fileExists(atPath: results.path()))
+  }
+
+  @Test func oneJudgeJudgesBothSystems() async throws {
+    let judge = KnownJudge()
+    let root = try EvalFixture.root(dev: golds(), golden: [:])
+    let (run, _) = try await compare(
+      ["current", "keywords=off", "--runs", "1"], root: root, judge: judge
+    ) { _ in engine(findingIt: true) }
+
+    #expect(run.exit == 0, "\(run.errors)")
+    let calibration = try CalibrationSet.bundled().items.count
+    // 8 fixtures x 2 Notes (end to end, on the reference) x 2 systems.
+    #expect(await judge.itemPairs.count == calibration + 8 * 2 * 2)
+    #expect(run.text.contains("Judge cost"))
   }
 
   @Test func aSingleRunPrintsTheIntervalAndWhatTheSetCanResolve() async throws {
@@ -219,7 +252,8 @@ import Testing
     transcript.exit = await EvalCommand(
       options: options, engine: "Scripted", configuration: .current, now: { instant }
     ).run(
-      makeEngine: { engine(findingIt: true) }, print: { transcript.lines.append($0) },
+      makeEngine: { engine(findingIt: true) }, makeJudge: { KnownJudge() },
+      print: { transcript.lines.append($0) },
       fail: { transcript.errors.append($0) })
 
     let recall = try #require(transcript.lines.first { $0.hasPrefix("Commitment recall") })

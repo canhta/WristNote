@@ -13,11 +13,18 @@ public struct Agreement: Codable, Hashable, Sendable {
   /// they do not label the same number of items.
   public init?<Label: Hashable>(reference: [Label], rated: [Label]) {
     guard reference.count == rated.count else { return nil }
-    items = reference.count
-    agreed = zip(reference, rated).filter { $0 == $1 }.count
+    self.init(pairs: zip(reference, rated).map { (reference: $0, rated: $1) })
+  }
+
+  /// Agreement over items each labelled by both raters.
+  public init<Label: Hashable>(pairs: [(reference: Label, rated: Label)]) {
+    items = pairs.count
+    agreed = pairs.filter { $0.reference == $0.rated }.count
     var counts: [Label: (reference: Int, rated: Int)] = [:]
-    for label in reference { counts[label, default: (0, 0)].reference += 1 }
-    for label in rated { counts[label, default: (0, 0)].rated += 1 }
+    for pair in pairs {
+      counts[pair.reference, default: (0, 0)].reference += 1
+      counts[pair.rated, default: (0, 0)].rated += 1
+    }
     let total = Double(items)
     expected =
       items == 0

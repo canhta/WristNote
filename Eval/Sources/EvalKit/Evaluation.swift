@@ -17,7 +17,9 @@ extension OpenAIEngine: EvaluatedEngine {}
 /// `audio.m4a` and a schema 2 `gold.json`) and scores every fixture by stage:
 /// the Engine's transcript against the reference transcript, its Note
 /// against the gold Note end to end, and a second Note extracted from the
-/// reference transcript. The whole folder runs `runs` times, because one run
+/// reference transcript. With a judge, Items match by its verdicts and the
+/// judge checks each Note against the gold questions (QAG); without one, by
+/// the keyword rule. The whole folder runs `runs` times, because one run
 /// hides how much an Engine varies.
 public struct Evaluation: Sendable {
   public let fixtures: URL
@@ -43,7 +45,9 @@ public struct Evaluation: Sendable {
     self.sample = sample
   }
 
-  public func run(_ engine: any EvaluatedEngine) async throws -> EvalReport {
+  public func run(_ engine: any EvaluatedEngine, judge: (any Judge)? = nil) async throws
+    -> EvalReport
+  {
     let segmentRoot = FileManager.default.temporaryDirectory
       .appending(path: "eval-segments-\(UUID().uuidString)", directoryHint: .isDirectory)
     var reports: [RunReport] = []
@@ -52,7 +56,8 @@ public struct Evaluation: Sendable {
       for folder in try fixtureFolders() {
         let segmentFolder = segmentRoot.appending(path: "run-\(run)", directoryHint: .isDirectory)
           .appending(path: folder.lastPathComponent, directoryHint: .isDirectory)
-        results.append(try await self.run(engine, on: folder, segmentFolder: segmentFolder))
+        results.append(
+          try await self.run(engine, judge: judge, on: folder, segmentFolder: segmentFolder))
       }
       reports.append(RunReport(results: results))
     }
@@ -99,6 +104,7 @@ public struct Evaluation: Sendable {
 
   private func run(
     _ engine: any EvaluatedEngine,
+    judge: (any Judge)?,
     on folder: URL,
     segmentFolder: URL
   ) async throws -> FixtureResult {
@@ -125,9 +131,11 @@ public struct Evaluation: Sendable {
       let reference = try await engine.extractNote(
         from: Self.referenceSegments(gold.transcript, durationMilliseconds: duration),
         input: input)
+      let judgement = try await Judgement.live(
+        gold: gold, made: result.draft, reference: reference.draft, judge: judge)
       return Self.result(
         name: name, gold: gold, durationMilliseconds: duration, made: result, reference: reference,
-        elapsed: elapsed, configuration: configuration)
+        judgement: judgement, elapsed: elapsed, configuration: configuration)
     } catch {
       return FixtureResult(
         name: name, language: gold.language, outcome: .failed(String(describing: error)),
@@ -136,23 +144,23 @@ public struct Evaluation: Sendable {
   }
 
   /// One fixture scored: the Note the Engine made from the audio and the one
-  /// it extracted from the reference transcript, against the gold Note. A
-  /// live run and a replay of a cassette score through this, so there is one
-  /// scorer.
+  /// it extracted from the reference transcript, against the gold Note, with
+  /// Items matched as `judgement` says. A live run and a replay of a cassette
+  /// score through this, so there is one scorer.
   static func result(
     name: String, gold: GoldNote, durationMilliseconds duration: Int, made result: EngineResult,
-    reference: EngineResult, elapsed: Duration, configuration: ModelConfiguration
+    reference: EngineResult, judgement: Judgement, elapsed: Duration,
+    configuration: ModelConfiguration
   ) -> FixtureResult {
     let transcript = result.draft.segments.map(\.text).joined(separator: "\n")
     let score = FixtureScore(
       transcription: TranscriptionScore(
         reference: gold.transcript, hypothesis: transcript, entities: gold.entities),
       endToEnd: ExtractionScore(
-        draft: result.draft, gold: gold,
-        equivalence: .keywords(gold: gold, predicted: result.draft.items)),
+        draft: result.draft, gold: gold, equivalence: judgement.endToEnd),
       onReference: ExtractionScore(
-        draft: reference.draft, gold: gold,
-        equivalence: .keywords(gold: gold, predicted: reference.draft.items)),
+        draft: reference.draft, gold: gold, equivalence: judgement.onReference),
+      faithfulness: judgement.faithfulness,
       recordingSeconds: Double(duration) / 1000)
     return FixtureResult(
       name: name,
@@ -204,16 +212,20 @@ public struct FixtureScore: Codable, Hashable, Sendable {
   /// A Note extracted from the reference transcript: the prompt and model
   /// alone. Its gap to `endToEnd` is what transcription costs.
   public let onReference: ExtractionScore
+  /// How many gold questions the end-to-end Note answers, by the judge
+  /// (QAG); `nil` when the run has no judge.
+  public let faithfulness: FaithfulnessCounts?
   /// The length of the Recording.
   public let recordingSeconds: Double
 
   public init(
     transcription: TranscriptionScore, endToEnd: ExtractionScore, onReference: ExtractionScore,
-    recordingSeconds: Double
+    faithfulness: FaithfulnessCounts? = nil, recordingSeconds: Double
   ) {
     self.transcription = transcription
     self.endToEnd = endToEnd
     self.onReference = onReference
+    self.faithfulness = faithfulness
     self.recordingSeconds = recordingSeconds
   }
 }
@@ -320,12 +332,15 @@ public struct RunTotals: Codable, Hashable, Sendable {
   public let transcription: TranscriptionScore
   public let endToEnd: ExtractionTotals
   public let onReference: ExtractionTotals
+  /// Gold questions answered, over the fixtures the judge checked.
+  public let faithfulness: FaithfulnessCounts
   public let recordingSeconds: Double
 
   public init(_ scores: [FixtureScore]) {
     transcription = .total(scores.map(\.transcription))
     endToEnd = ExtractionTotals(scores.map(\.endToEnd))
     onReference = ExtractionTotals(scores.map(\.onReference))
+    faithfulness = scores.compactMap(\.faithfulness).reduce(.zero, +)
     recordingSeconds = scores.map(\.recordingSeconds).reduce(0, +)
   }
 
@@ -405,6 +420,8 @@ public enum Metric: String, CaseIterable, Codable, Sendable {
   /// Item F1 of the Note extracted from the reference transcript.
   case referenceItemF1
   case notesPassingChecks
+  /// Gold questions the Note answers, by the judge (QAG faithfulness).
+  case questionsAnswered
 
   public var label: String {
     switch self {
@@ -420,6 +437,7 @@ public enum Metric: String, CaseIterable, Codable, Sendable {
     case .dueAccuracy: "Due accuracy"
     case .referenceItemF1: "Item F1 on ref"
     case .notesPassingChecks: "Notes within limits"
+    case .questionsAnswered: "Questions answered"
     }
   }
 
@@ -452,6 +470,7 @@ public enum Metric: String, CaseIterable, Codable, Sendable {
     case .dueAccuracy: totals.endToEnd.due.accuracy
     case .referenceItemF1: totals.onReference.total.f1
     case .notesPassingChecks: Double(totals.endToEnd.notesPassing) / Double(totals.endToEnd.notes)
+    case .questionsAnswered: totals.faithfulness.rate
     }
   }
 }

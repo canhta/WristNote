@@ -14,11 +14,13 @@ public struct RecordedResult: Codable, Hashable, Sendable {
 /// gold Note it was scored against, so a later edit to a fixture does not
 /// move a cassette's scores: only a change to the scorer does.
 ///
-/// Each take is one run of the fixture. Cassettes of the dev set only: the
-/// golden set is never recorded (ADR-0008).
+/// Each take is one run of the fixture. With the judge on, the cassette also
+/// keeps every judge verdict its scoring needs, so a replay scores judged
+/// matching and the question check offline. Cassettes of the dev set only:
+/// the golden set is never recorded (ADR-0008).
 public struct Cassette: Codable, Hashable, Sendable {
   /// The only schema Eval reads.
-  public static let currentSchema = 1
+  public static let currentSchema = 2
 
   public enum Outcome: Codable, Hashable, Sendable {
     /// The Note made from the audio, and the Note extracted from the
@@ -39,15 +41,24 @@ public struct Cassette: Codable, Hashable, Sendable {
   public let durationMilliseconds: Int
   public let gold: GoldNote
   public let takes: [Take]
+  /// The judge's verdicts on this fixture, or `nil` when it was recorded
+  /// with `--no-judge` and scores by the keyword rule.
+  public let verdicts: VerdictBook?
 
-  /// The cassette of one fixture from its results in every run, in run order.
+  /// The cassette of one fixture from its results in every run, in run
+  /// order, with the verdicts `book` holds for it.
   public init(
-    fixture: String, gold: GoldNote, durationMilliseconds: Int, results: [FixtureResult]
+    fixture: String, gold: GoldNote, durationMilliseconds: Int, results: [FixtureResult],
+    verdicts book: VerdictBook? = nil
   ) {
     schema = Self.currentSchema
     self.fixture = fixture
     self.gold = gold
     self.durationMilliseconds = durationMilliseconds
+    let scored = results.compactMap(\.scored)
+    verdicts = book?.verdicts(
+      for: gold, drafts: scored.flatMap { [$0.draft, $0.referenceDraft] },
+      made: scored.map(\.draft))
     takes = results.map { result in
       let seconds = Double(result.elapsed.components.seconds)
       let elapsed = Int(
@@ -71,21 +82,23 @@ public struct Cassette: Codable, Hashable, Sendable {
   public var fileName: String { "\(fixture).\(Self.fileExtension)" }
 
   /// This cassette's fixture scored again, one result per take.
-  func results(configuration: ModelConfiguration) -> [FixtureResult] {
+  func results(configuration: ModelConfiguration) throws -> [FixtureResult] {
     let reference = Evaluation.referenceSegments(
       gold.transcript, durationMilliseconds: durationMilliseconds)
-    return takes.map { take in
+    return try takes.map { take in
       let elapsed = Duration.milliseconds(take.elapsedMilliseconds)
       switch take.outcome {
       case .failed(let error):
         return FixtureResult(
           name: fixture, language: gold.language, outcome: .failed(error), elapsed: elapsed)
       case .recorded(let made, let referenced):
+        let referenceDraft = referenced.draft.withSegments(reference)
         return Evaluation.result(
           name: fixture, gold: gold, durationMilliseconds: durationMilliseconds,
           made: EngineResult(draft: made.draft, usage: made.usage),
-          reference: EngineResult(
-            draft: referenced.draft.withSegments(reference), usage: referenced.usage),
+          reference: EngineResult(draft: referenceDraft, usage: referenced.usage),
+          judgement: try Judgement.recorded(
+            gold: gold, made: made.draft, reference: referenceDraft, book: verdicts),
           elapsed: elapsed, configuration: configuration)
       }
     }
@@ -166,7 +179,7 @@ public struct Replay: Sendable {
 
   /// The report: one run per take.
   public func report() throws -> EvalReport {
-    let results = cassettes.map { $0.results(configuration: configuration) }
+    let results = try cassettes.map { try $0.results(configuration: configuration) }
     let runs = results.first?.count ?? 0
     if let uneven = zip(cassettes, results).first(where: { $0.1.count != runs }) {
       throw UnevenTakes(fixture: uneven.0.fixture)

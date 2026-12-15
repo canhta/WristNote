@@ -4,7 +4,7 @@ import Foundation
 /// The `eval` command line:
 ///
 ///     eval [--set dev|golden] [--fixtures <root>] [--results <dir>] [--cassettes <dir>] [--env <file>]
-///       [--runs <n>] [--filter kind=<k>,lang=<l>,cond=<c>] [--sample <n>] [--no-keywords] [--show-items] [--extraction-model <id>]
+///       [--runs <n>] [--filter kind=<k>,lang=<l>,cond=<c>] [--sample <n>] [--no-keywords] [--no-judge] [--show-items] [--extraction-model <id>]
 ///       [--reasoning-effort none|low|medium|high|xhigh|max]
 public struct EvalOptions: Sendable {
   public var fixtureSet = FixtureSet.dev
@@ -16,6 +16,9 @@ public struct EvalOptions: Sendable {
   public var cassettes = URL(fileURLWithPath: "Eval/Cassettes", isDirectory: true)
   public var envFile = URL(fileURLWithPath: "privates/.env")
   public var keywords = true
+  /// Whether the judge matches Items and checks the Notes against the gold
+  /// questions; off, Items match by the keyword rule (ADR-0009).
+  public var judge = true
   public var showItems = false
   /// How many times every fixture runs: 3 for a decision (a golden run or a
   /// comparison), 1 for a dev run, unless `--runs` says otherwise.
@@ -97,6 +100,8 @@ public struct EvalOptions: Sendable {
         reasoningEffort = effort
       case "--no-keywords":
         keywords = false
+      case "--no-judge":
+        judge = false
       case "--show-items":
         showItems = true
       default:
@@ -105,12 +110,13 @@ public struct EvalOptions: Sendable {
     }
     runs = requestedRuns ?? (comparing || fixtureSet == .golden ? Self.decisionRuns : 1)
     if fixtureSet == .golden && showItems { throw ShowItemsOnGolden() }
+    if fixtureSet == .golden && !judge { throw JudgeOffOnGolden() }
     if fixtureSet == .golden && (filtered || sample != nil) { throw FilterOnGolden() }
   }
 
   public struct Usage: Error, CustomStringConvertible {
     public var description: String {
-      "usage: eval [--set dev|golden] [--fixtures <root>] [--results <dir>] [--cassettes <dir>] [--env <file>] [--runs <n>] [--filter kind=<k>,lang=<l>,cond=<c>] [--sample <n>] [--no-keywords] [--show-items] [--extraction-model <id>] [--reasoning-effort <level>]"
+      "usage: eval [--set dev|golden] [--fixtures <root>] [--results <dir>] [--cassettes <dir>] [--env <file>] [--runs <n>] [--filter kind=<k>,lang=<l>,cond=<c>] [--sample <n>] [--no-keywords] [--no-judge] [--show-items] [--extraction-model <id>] [--reasoning-effort <level>]"
     }
   }
 
@@ -118,6 +124,13 @@ public struct EvalOptions: Sendable {
   public struct FilterOnGolden: Error, CustomStringConvertible {
     public var description: String {
       "--filter and --sample are refused for the golden set: it reports per kind and in total only (ADR-0008)"
+    }
+  }
+
+  /// A decision is made on the calibrated judge, never on the keyword rule.
+  public struct JudgeOffOnGolden: Error, CustomStringConvertible {
+    public var description: String {
+      "--no-judge is refused for the golden set: a decision is scored by the calibrated judge (ADR-0009)"
     }
   }
 

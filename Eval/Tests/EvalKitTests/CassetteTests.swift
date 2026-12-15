@@ -41,13 +41,14 @@ import Testing
   }
 
   private func record(
-    _ arguments: [String], root: URL, cassettes: URL, engine: any EvaluatedEngine
+    _ arguments: [String], root: URL, cassettes: URL, engine: any EvaluatedEngine,
+    judge: any Judge = KnownJudge()
   ) async throws -> Transcript {
     let options = try EvalOptions(
       arguments + ["--fixtures", root.path(), "--cassettes", cassettes.path()])
     var transcript = Transcript()
     transcript.exit = await RecordCommand(options: options, configuration: .current).run(
-      makeEngine: { engine }, print: { transcript.lines.append($0) },
+      makeEngine: { engine }, makeJudge: { judge }, print: { transcript.lines.append($0) },
       fail: { transcript.errors.append($0) })
     return transcript
   }
@@ -70,7 +71,7 @@ import Testing
     ])
     let live = try await Evaluation(
       fixtures: root.appending(path: "dev"), configuration: .current
-    ).run(engine)
+    ).run(engine, judge: KnownJudge())
 
     let run = try await record([], root: root, cassettes: cassettes, engine: engine)
 
@@ -142,7 +143,7 @@ import Testing
       makeEngine: {
         Issue.record("an Engine was made for the golden set")
         return ScriptedEngine(drafts: [:])
-      }, print: { _ in }, fail: { errors.append($0) })
+      }, makeJudge: { KnownJudge() }, print: { _ in }, fail: { errors.append($0) })
 
     #expect(exit == 2)
     #expect(errors.joined().contains("ADR-0008"))
@@ -163,6 +164,71 @@ import Testing
     try Data("{}".utf8).write(to: root.appending(path: "dev/memo-a/gold.json"))
 
     #expect(try CassetteFolder(root: cassettes).replay().runs[0].scores == before.runs[0].scores)
+  }
+
+  /// A judge that says yes to every pair it is asked about.
+  struct LenientJudge: Judge {
+    let model = "lenient"
+    func sameItem(gold: String, predicted: String) -> JudgeVerdict {
+      JudgeVerdict(reason: "same", pass: true)
+    }
+    func answers(_ question: GoldQuestion, in note: String) -> JudgeVerdict {
+      JudgeVerdict(reason: "answered", pass: true)
+    }
+    func tokens() -> TokenUsage { TokenUsage(input: 0, cachedInput: 0, output: 0) }
+  }
+
+  @Test func aCassetteKeepsTheJudgesVerdictsAndReplaysJudgedMatchingOffline() async throws {
+    var gold = EvalFixture.gold(commitment: "Send Lan the deck.", mustMention: ["deck", "friday"])
+    gold.questions = [GoldQuestion(question: "What do I send Lan?", answer: "The deck.")]
+    let root = try EvalFixture.root(dev: ["memo-a": gold], golden: [:])
+    let cassettes = scratch()
+    let engine = ScriptedEngine(drafts: [
+      "memo-a": EvalFixture.draft(commitment: "Send the deck to Lan.")
+    ])
+
+    let run = try await record(
+      [], root: root, cassettes: cassettes, engine: engine, judge: LenientJudge())
+
+    #expect(run.exit == 0, "\(run.errors)")
+    #expect(run.text.contains("Judge calibration"))
+    let folder = CassetteFolder(root: cassettes)
+    let cassette = try #require(try Cassette.load(folder: folder.dev).first)
+    let book = try #require(cassette.verdicts)
+    #expect(book.model == "lenient")
+    // Only this fixture's verdicts: no calibration pair.
+    #expect(book.items.allSatisfy { $0.gold == "Send Lan the deck." })
+    #expect(book.answers.map(\.question) == ["What do I send Lan?"])
+    // The keyword rule wants "friday"; the recorded judge said yes.
+    try FileManager.default.removeItem(at: root)
+    let score = try #require(try folder.replay().runs[0].results.first?.scored?.score)
+    #expect(score.endToEnd.counts(of: .commitment).recall == 1)
+    #expect(score.faithfulness == FaithfulnessCounts(questions: 1, answered: 1))
+  }
+
+  @Test func aCassetteRecordedWithoutTheJudgeReplaysByTheKeywordRule() async throws {
+    let root = try devRoot(["memo-a"])
+    let cassettes = scratch()
+    let engine = ScriptedEngine(drafts: [
+      "memo-a": EvalFixture.draft(commitment: "Send Lan the deck.")
+    ])
+
+    _ = try await record(["--no-judge"], root: root, cassettes: cassettes, engine: engine)
+
+    let folder = CassetteFolder(root: cassettes)
+    #expect(try Cassette.load(folder: folder.dev).first?.verdicts == nil)
+    let score = try #require(try folder.replay().runs[0].results.first?.scored?.score)
+    #expect(score.endToEnd.counts(of: .commitment).recall == 1)
+    #expect(score.faithfulness == nil)
+  }
+
+  @Test func aReplayThatNeedsAVerdictTheCassetteLacksFails() {
+    let gold = EvalFixture.gold(commitment: "Send Lan the deck.", mustMention: ["deck"])
+    let draft = EvalFixture.draft(commitment: "Send the deck to Lan.")
+    #expect(throws: VerdictBook.Unrecorded.self) {
+      try Judgement.recorded(
+        gold: gold, made: draft, reference: draft, book: VerdictBook(model: "empty"))
+    }
   }
 
   @Test func aCassetteFromAnotherSchemaIsRefused() throws {
@@ -211,7 +277,7 @@ import Testing
     ])
     let options = try EvalOptions(["--fixtures", root.path(), "--cassettes", cassettes.path()])
     let exit = await RecordCommand(options: options, configuration: .current).run(
-      makeEngine: { engine }, print: { _ in }, fail: { _ in })
+      makeEngine: { engine }, makeJudge: { KnownJudge() }, print: { _ in }, fail: { _ in })
     #expect(exit == 0)
     return CassetteFolder(root: cassettes)
   }
@@ -233,11 +299,12 @@ import Testing
     let folder = try await recorded()
     let recorded = try Baseline.load(folder.baseline)
 
-    // A scorer that matched differently: the keyword rule now needs "plants".
+    // A scorer that matched differently: the recorded judge now refuses the
+    // pair it accepted.
     let file = folder.dev.appending(path: "memo-a.json")
     var text = try String(contentsOf: file, encoding: .utf8)
-    text = text.replacingOccurrences(
-      of: #""mustMention":["lan","deck"]"#, with: #""mustMention":["plants"]"#)
+    #expect(text.contains(#""pass":true"#))
+    text = text.replacingOccurrences(of: #""pass":true"#, with: #""pass":false"#)
     try text.write(to: file, atomically: true, encoding: .utf8)
 
     let differences = Baseline(report: try folder.replay()).differences(from: recorded)

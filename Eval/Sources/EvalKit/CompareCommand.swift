@@ -59,7 +59,7 @@ public struct SystemSpec: Hashable, Sendable {
 /// The `eval compare` command line:
 ///
 ///     eval compare <A> <B> [--set dev|golden] [--fixtures <root>] [--results <dir>]
-///       [--env <file>] [--runs <n>] [--filter ...] [--sample <n>]
+///       [--env <file>] [--runs <n>] [--filter ...] [--sample <n>] [--no-judge]
 ///
 /// A and B are `SystemSpec`s. The options other than the systems apply to both.
 public struct CompareOptions: Sendable {
@@ -79,7 +79,7 @@ public struct CompareOptions: Sendable {
 
   public struct Usage: Error, CustomStringConvertible {
     public var description: String {
-      "usage: eval compare <A> <B> [--set dev|golden] [--fixtures <root>] [--results <dir>] [--env <file>] [--runs <n>] [--filter kind=<k>,lang=<l>,cond=<c>] [--sample <n>], where A and B are `current` or key=value pairs of extraction-model, reasoning-effort and keywords (on|off)"
+      "usage: eval compare <A> <B> [--set dev|golden] [--fixtures <root>] [--results <dir>] [--env <file>] [--runs <n>] [--filter kind=<k>,lang=<l>,cond=<c>] [--sample <n>] [--no-judge], where A and B are `current` or key=value pairs of extraction-model, reasoning-effort and keywords (on|off)"
     }
   }
 
@@ -115,7 +115,8 @@ public struct GoldenComparisonRecord: Codable, Hashable, Sendable {
 /// `eval compare`: runs two systems over the same fixtures, `runs` times
 /// each, and compares the headline metrics with a paired bootstrap over
 /// fixtures (ADR-0009). A winner is named only when the interval of the
-/// difference excludes zero.
+/// difference excludes zero. One judge, calibrated first, judges both
+/// systems, so a pair both produce gets the same verdict.
 public struct CompareCommand: Sendable {
   public let options: CompareOptions
   let engine: String
@@ -132,9 +133,11 @@ public struct CompareCommand: Sendable {
   /// Runs and returns the exit code: 0 when every fixture scored, 1 when
   /// some failed, 2 when the comparison could not start. `makeEngine` builds
   /// the Engine for a system's configuration; it is not called unless the set
-  /// can run.
+  /// can run, nor `makeJudge` when the judge is off. A golden comparison
+  /// refuses a judge below the calibration gate before any fixture runs.
   public func run(
     makeEngine: (ModelConfiguration) throws -> any EvaluatedEngine,
+    makeJudge: () throws -> any Judge,
     print: (String) -> Void,
     fail: (String) -> Void
   ) async -> Int32 {
@@ -163,13 +166,33 @@ public struct CompareCommand: Sendable {
           return 2
         }
       }
+      let judge = shared.judge ? try makeJudge() : nil
+      var calibration: Calibration?
+      if let judge {
+        let calibrated = try await CalibrationSet.bundled().calibrate(judge)
+        EvalCommand.calibrationLines(calibrated, disagreements: false).forEach(print)
+        if shared.fixtureSet == .golden && !calibrated.agreement.passesGate {
+          fail("eval compare: " + EvalCommand.gateMessage(calibrated.agreement, model: judge.model))
+          return 2
+        }
+        calibration = calibrated
+      }
       var reports: [EvalReport] = []
       for (evaluation, configuration) in zip(evaluations, configurations) {
-        reports.append(try await evaluation.run(try makeEngine(configuration)))
+        reports.append(try await evaluation.run(try makeEngine(configuration), judge: judge))
       }
       let comparison = try reports[0].compare(to: reports[1])
       printComparison(comparison, fixtures: count, print)
-      if shared.fixtureSet == .golden {
+      var judgeRecord: JudgeRecord?
+      if let judge, let calibration {
+        let cost = OpenAIJudge.cost(of: await judge.tokens())
+        print(
+          "Judge cost          \(EvalCommand.dollars(cost))  (\(judge.model): calibration, matching and questions, both systems)"
+        )
+        judgeRecord = JudgeRecord(
+          model: judge.model, calibration: calibration.agreement, cost: cost)
+      }
+      if shared.fixtureSet == .golden, let judgeRecord {
         let date = now()
         let records = (0..<2).map { index in
           GoldenRunRecord(
@@ -177,7 +200,7 @@ public struct CompareCommand: Sendable {
             description: RunDescription(
               engine: engine, configuration: configurations[index],
               keywords: sides[index].keywords, runs: shared.runs),
-            report: reports[index])
+            report: reports[index], judge: judgeRecord)
         }
         let record = GoldenComparisonRecord(
           date: date, a: records[0], b: records[1], comparison: comparison)

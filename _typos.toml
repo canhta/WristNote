@@ -2,11 +2,12 @@
 # CAF is the Core Audio Format.
 caf = "caf"
 # Vietnamese in README.vi.md, the Eval fixtures and Eval's tests: "thay" (instead),
-# "ba" (three), "nam" (folded "năm", five), and "Tha" from "Thảo" with a combining hook.
+# "ba" (three), "nam" (folded "năm", five), "tham" (join) and "Tha" from "Thảo" with a combining hook.
 thay = "thay"
 ba = "ba"
 tha = "tha"
 nam = "nam"
+tham = "tham"
 # The iPhone, split by camel case in test names ("TheiPhone").
 thei = "thei"
 # MP4 atom name.

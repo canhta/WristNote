@@ -230,6 +230,49 @@ enum EvalFixture {
         == KindCounts(truePositives: 1, falsePositives: 0, falseNegatives: 0))
   }
 
+  @Test func withAJudgeItsVerdictsMatchItemsAndItChecksTheGoldQuestions() async throws {
+    var gold = EvalFixture.gold(
+      commitment: "Send Lan the deck.", mustMention: ["lan", "deck", "friday"],
+      transcript: "I will send Lan the deck.")
+    gold.questions = [
+      GoldQuestion(question: "What do I send Lan?", answer: "The deck."),
+      GoldQuestion(question: "When is the launch?", answer: "January."),
+    ]
+    let fixtures = try EvalFixture.folder(["memo-a": gold])
+    let engine = ScriptedEngine(drafts: [
+      "memo-a": EvalFixture.draft(commitment: "Send the deck to Lan.")
+    ])
+    let judge = KnownJudge()
+
+    let report = try await Evaluation(fixtures: fixtures, configuration: .current)
+      .run(engine, judge: judge)
+
+    let score = try #require(report.runs[0].results.first?.scored?.score)
+    // The keyword rule wants "friday"; the judge accepts the paraphrase.
+    #expect(score.endToEnd.counts(of: .commitment).recall == 1)
+    #expect(score.onReference.counts(of: .commitment).recall == 1)
+    #expect(score.faithfulness == FaithfulnessCounts(questions: 2, answered: 1))
+    #expect(report.spread(of: .questionsAnswered)?.mean == 0.5)
+    #expect(await judge.questions.count == 2)
+  }
+
+  @Test func withoutAJudgeTheKeywordRuleMatchesAndNoQuestionIsChecked() async throws {
+    let fixtures = try EvalFixture.folder([
+      "memo-a": EvalFixture.gold(
+        commitment: "Send Lan the deck.", mustMention: ["lan", "deck", "friday"])
+    ])
+    let engine = ScriptedEngine(drafts: [
+      "memo-a": EvalFixture.draft(commitment: "Send the deck to Lan.")
+    ])
+
+    let report = try await Evaluation(fixtures: fixtures, configuration: .current).run(engine)
+
+    let score = try #require(report.runs[0].results.first?.scored?.score)
+    #expect(score.endToEnd.counts(of: .commitment).recall == 0)
+    #expect(score.faithfulness == nil)
+    #expect(report.spread(of: .questionsAnswered) == nil)
+  }
+
   @Test func eachFixtureIsScoredByStage() async throws {
     let fixtures = try EvalFixture.folder([
       "memo-a": EvalFixture.gold(
