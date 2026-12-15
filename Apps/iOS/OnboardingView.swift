@@ -26,7 +26,8 @@ struct OnboardingView: View {
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .confirmationAction) {
-          Button(model.step == .calendarAndReminders ? "Done" : "Continue") { advance() }
+          Button(model.step?.isOptional == true ? "Done" : "Continue") { advance() }
+            .disabled(!model.canAdvance(engineReady: engineSetup.isReady))
         }
       }
     }

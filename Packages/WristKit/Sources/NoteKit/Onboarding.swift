@@ -2,8 +2,16 @@ import Foundation
 
 /// The Wearer's first run on the iPhone: notifications, the Engine, then
 /// Calendar and Reminders, which are optional. Once the last step is done the
-/// Wearer is not shown it again.
+/// Wearer is not shown it again. A Wearer who later has no Engine while Notes
+/// wait for one is asked to set it up again.
 public struct Onboarding {
+  /// What the iPhone puts in front of the Wearer when it opens.
+  public enum Prompt: Sendable {
+    case onboarding
+    /// The Engine setup, with its disclosure.
+    case engineSetup
+  }
+
   public enum Step: CaseIterable, Sendable {
     case permissions
     case engine
@@ -29,6 +37,19 @@ public struct Onboarding {
   }
 
   public var isFinished: Bool { step == nil }
+
+  /// Whether the Wearer may move on from the current step: a step that is
+  /// not optional must be done first.
+  public func canAdvance(stepDone: Bool) -> Bool {
+    stepDone || step?.isOptional == true
+  }
+
+  /// What to show when the app opens: onboarding until it is finished, then
+  /// the Engine setup whenever no Engine is ready and Notes wait for one.
+  public func prompt(engineReady: Bool, hasQueuedNotes: Bool) -> Prompt? {
+    if !isFinished { return .onboarding }
+    return !engineReady && hasQueuedNotes ? .engineSetup : nil
+  }
 
   /// Moves on from the current step. Finishing the last one ends onboarding
   /// for good.

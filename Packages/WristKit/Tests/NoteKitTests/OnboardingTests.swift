@@ -50,4 +50,35 @@ import Testing
     #expect(!Onboarding(in: defaults).isFinished)
     #expect(Onboarding(in: defaults).step == .permissions)
   }
+
+  @Test func aRequiredStepMovesOnOnlyOnceDoneAndTheOptionalOneAnyway() throws {
+    var onboarding = Onboarding(in: try defaults())
+    #expect(!onboarding.canAdvance(stepDone: false))
+    #expect(onboarding.canAdvance(stepDone: true))
+
+    onboarding.advance()
+    #expect(onboarding.step == .engine)
+    #expect(!onboarding.canAdvance(stepDone: false))
+    #expect(onboarding.canAdvance(stepDone: true))
+
+    onboarding.advance()
+    #expect(onboarding.step == .calendarAndReminders)
+    #expect(onboarding.canAdvance(stepDone: false))
+  }
+
+  @Test func aNewWearerIsShownOnboarding() throws {
+    let onboarding = Onboarding(in: try defaults())
+
+    #expect(onboarding.prompt(engineReady: false, hasQueuedNotes: false) == .onboarding)
+    #expect(onboarding.prompt(engineReady: true, hasQueuedNotes: true) == .onboarding)
+  }
+
+  @Test func afterOnboardingAWearerWithoutAnEngineIsAskedAgainOnlyWhileNotesWait() throws {
+    var onboarding = Onboarding(in: try defaults())
+    for _ in Onboarding.Step.allCases { onboarding.advance() }
+
+    #expect(onboarding.prompt(engineReady: false, hasQueuedNotes: true) == .engineSetup)
+    #expect(onboarding.prompt(engineReady: false, hasQueuedNotes: false) == nil)
+    #expect(onboarding.prompt(engineReady: true, hasQueuedNotes: true) == nil)
+  }
 }

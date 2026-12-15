@@ -44,6 +44,27 @@ struct NoteListView: View {
     }
   #endif
 
+  /// Onboarding for a new Wearer; later, the Engine setup with its
+  /// disclosure whenever Notes wait for an Engine that is not set up.
+  private func showPrompt() {
+    #if DEBUG
+      if FixtureRecording.opensFirstNote
+        || ProcessInfo.processInfo.arguments.contains(FixtureTimeline.launchArgument)
+        || ProcessInfo.processInfo.arguments.contains("-openPrivacy")
+        || ProcessInfo.processInfo.arguments.contains("-openProfile")
+      {
+        return
+      }
+    #endif
+    switch onboarding.prompt(
+      engineReady: engineSetup.isReady, hasQueuedNotes: notes.contains { $0.status == .queued })
+    {
+    case .onboarding: isOnboarding = true
+    case .engineSetup: isSettingUpEngine = true
+    case nil: break
+    }
+  }
+
   private var search: NoteSearch { NoteSearch(text: searchText, mode: filter.mode) }
 
   var body: some View {
@@ -84,7 +105,10 @@ struct NoteListView: View {
       }
       .task(id: calendarSetup.isOn) { await nextEvent.refresh() }
       .onChange(of: scenePhase) {
-        if scenePhase == .active { Task { await nextEvent.refresh() } }
+        if scenePhase == .active {
+          Task { await nextEvent.refresh() }
+          showPrompt()
+        }
       }
       .sheet(isPresented: $isOnboarding) {
         OnboardingView()
@@ -116,18 +140,7 @@ struct NoteListView: View {
       .sheet(isPresented: $isShowingRules) {
         RulesSettingsView()
       }
-      .task {
-        #if DEBUG
-          if FixtureRecording.opensFirstNote
-            || ProcessInfo.processInfo.arguments.contains(FixtureTimeline.launchArgument)
-            || ProcessInfo.processInfo.arguments.contains("-openPrivacy")
-            || ProcessInfo.processInfo.arguments.contains("-openProfile")
-          {
-            return
-          }
-        #endif
-        if !onboarding.isFinished { isOnboarding = true }
-      }
+      .task { showPrompt() }
       .toolbar {
         ToolbarItem(placement: .topBarLeading) {
           Button("OpenAI Key", systemImage: "key") { isSettingUpEngine = true }
