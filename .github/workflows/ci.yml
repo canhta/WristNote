@@ -45,7 +45,7 @@ jobs:
       - name: Fast suite
         run: |
           echo "::add-matcher::$MATCHER"
-          swift test --package-path Packages/WristKit 2>&1 | tee "$RUNNER_TEMP/wristkit.log"
+          swift test --package-path Packages/WristKit 2>&1 | .github/scripts/swift-log.sh | tee "$RUNNER_TEMP/wristkit.log"
 
       - name: Summary
         if: always()
@@ -73,12 +73,12 @@ jobs:
       - name: Build Eval
         run: |
           echo "::add-matcher::$MATCHER"
-          swift build --package-path Eval 2>&1 | tee "$RUNNER_TEMP/eval-build.log"
+          swift build --package-path Eval 2>&1 | .github/scripts/swift-log.sh | tee "$RUNNER_TEMP/eval-build.log"
 
       - name: Eval suite
         run: |
           echo "::add-matcher::$MATCHER"
-          swift test --package-path Eval 2>&1 | tee "$RUNNER_TEMP/eval-test.log"
+          swift test --package-path Eval 2>&1 | .github/scripts/swift-log.sh | tee "$RUNNER_TEMP/eval-test.log"
 
       - name: Summary
         if: always()
@@ -146,7 +146,7 @@ jobs:
           xcodebuild -scheme WristNote \
             -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath "$RUNNER_TEMP/DerivedData" \
-            CODE_SIGNING_ALLOWED=NO build 2>&1 | tee "$RUNNER_TEMP/iphone.log"
+            CODE_SIGNING_ALLOWED=NO build 2>&1 | .github/scripts/swift-log.sh | tee "$RUNNER_TEMP/iphone.log"
 
       - name: Summary
         if: always()
@@ -183,7 +183,7 @@ jobs:
           xcodebuild -scheme 'WristNote Watch App' \
             -destination 'generic/platform=watchOS Simulator' \
             -derivedDataPath "$RUNNER_TEMP/DerivedData" \
-            CODE_SIGNING_ALLOWED=NO build 2>&1 | tee "$RUNNER_TEMP/watch.log"
+            CODE_SIGNING_ALLOWED=NO build 2>&1 | .github/scripts/swift-log.sh | tee "$RUNNER_TEMP/watch.log"
 
       - name: Summary
         if: always()

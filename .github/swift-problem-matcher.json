@@ -14,18 +14,6 @@
       ]
     },
     {
-      "owner": "swift-testing",
-      "pattern": [
-        {
-          "regexp": "^✘ Test (.+?) recorded an issue at (.+?):(\\d+):(\\d+): (.+)$",
-          "file": 2,
-          "line": 3,
-          "column": 4,
-          "message": 5
-        }
-      ]
-    },
-    {
       "owner": "xctest",
       "severity": "error",
       "pattern": [
