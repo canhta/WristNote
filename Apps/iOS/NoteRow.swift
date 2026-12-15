@@ -45,7 +45,8 @@ struct NoteRow: View {
           let noteID = note.id
           Task { await retryNote(noteID) }
         } label: {
-          IconButtonLabel(title: "Retry", systemImage: "arrow.clockwise.circle.fill")
+          IconButtonLabel(
+            title: LocalizedStringKey("Retry"), systemImage: "arrow.clockwise.circle.fill")
         }
         .font(.title2)
         .foregroundStyle(Palette.attention)
@@ -57,7 +58,7 @@ struct NoteRow: View {
           player.toggle(note)
         } label: {
           IconButtonLabel(
-            title: isPlaying ? "Stop" : "Play Recording",
+            title: isPlaying ? LocalizedStringKey("Stop") : LocalizedStringKey("Play Recording"),
             systemImage: isPlaying ? "stop.circle.fill" : "play.circle.fill")
         }
         .font(.title2)
@@ -77,11 +78,11 @@ struct NoteRow: View {
       Group {
         if marks > 0 {
           Label("\(marks)", systemImage: "flag.fill")
-            .accessibilityLabel(marks == 1 ? "1 Flagged Mark" : "\(marks) Flagged Marks")
+            .accessibilityLabel(Text("\(marks) Flagged Marks"))
         }
         if commitments > 0 {
           Label("\(commitments)", systemImage: ItemKind.commitment.systemImage)
-            .accessibilityLabel(commitments == 1 ? "1 Commitment" : "\(commitments) Commitments")
+            .accessibilityLabel(Text("\(commitments) Commitments"))
         }
       }
       .fontWeight(.medium)
@@ -106,9 +107,11 @@ struct NoteRow: View {
         Duration.milliseconds(milliseconds).formatted(
           .units(allowed: [.hours, .minutes, .seconds], width: .narrow, maximumUnitCount: 2)))
     }
-    if dynamicTypeSize.isAccessibilitySize, let mode = note.mode.wearerName { parts.append(mode) }
+    if dynamicTypeSize.isAccessibilitySize, let mode = note.mode.wearerName() {
+      parts.append(mode)
+    }
     if let series = note.series, !series.title.isEmpty { parts.append(series.title) }
-    if note.isPartial { parts.append("Partial") }
+    if note.isPartial { parts.append(String(localized: "Partial")) }
     return parts.joined(separator: " · ")
   }
 }
@@ -139,7 +142,7 @@ extension View {
 /// An icon-only button's label with the HIG's 44 by 44 pt tap area, however
 /// small the symbol. The title is what VoiceOver reads.
 struct IconButtonLabel: View {
-  let title: String
+  let title: LocalizedStringKey
   let systemImage: String
 
   var body: some View {

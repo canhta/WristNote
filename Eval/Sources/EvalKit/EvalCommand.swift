@@ -334,8 +334,8 @@ public struct EvalCommand: Sendable {
       if outcome.expectsFlag && outcome.flags > 0 && !outcome.onTheMoment {
         problems.append("OFF THE MOMENT")
       }
-      if !outcome.unsupportedClaims.isEmpty {
-        problems.append("OUTSIDE WINDOW \(outcome.unsupportedClaims.joined(separator: ", "))")
+      if !outcome.contentOutsideWindow.isEmpty {
+        problems.append("OUTSIDE WINDOW \(outcome.contentOutsideWindow.joined(separator: ", "))")
       }
       print(
         "    mark \(outcome.mark) at \(outcome.milliseconds) ms (\(outcome.given ? "given" : "not given"), \(outcome.expectsFlag ? "flag expected" : "nothing said")): \(outcome.flags) flags"

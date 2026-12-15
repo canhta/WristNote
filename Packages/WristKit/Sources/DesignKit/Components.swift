@@ -136,7 +136,11 @@ public struct EvidenceButton: View {
       .contentShape(.rect)
     }
     .buttonStyle(.plain)
-    .accessibilityLabel(isPlaying ? "Stop" : "Play Evidence")
+    .accessibilityLabel(
+      isPlaying
+        ? Text("Stop", tableName: "DesignKit", bundle: .module)
+        : Text("Play Evidence", tableName: "DesignKit", bundle: .module)
+    )
     .accessibilityValue(
       Text(Duration.milliseconds(startMilliseconds), format: .time(pattern: .minuteSecond)))
   }
@@ -148,12 +152,8 @@ public struct EvidenceButton: View {
 public struct ProblemLabel: View {
   let text: Text
 
-  public init(_ text: String) {
+  public init(_ text: LocalizedStringResource) {
     self.text = Text(text)
-  }
-
-  public init(_ key: LocalizedStringKey) {
-    self.text = Text(key)
   }
 
   /// For text from a string table of its own.

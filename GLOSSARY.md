@@ -107,3 +107,36 @@ _Avoid_: Integration, export target, connector, sink
 **Engine**:
 The service that turns a **Recording** into a **Note**: Apple's models by default, or OpenAI with the **Wearer**'s own key. A word for code and docs: what the **Wearer** reads names the Engine itself ("OpenAI", "your OpenAI key"), never "Engine".
 _Avoid_: Provider, backend, model
+
+## Wearer-facing words (en / vi)
+
+What the **Wearer** reads, one word per concept on every surface (iPhone, Watch, Controls, Shortcuts, notifications). English is the development language; Vietnamese is plain and short, with no anglicism where a common word exists. "AI", "OpenAI", "iPhone", "Apple Watch" and "WristNote" stay as they are. The words live in the String Catalogs (`*.xcstrings`, one table per feature, `StringCatalogTests`); change a pair here and there together.
+
+| English | Vietnamese | Note |
+|---|---|---|
+| Note | ghi chú | Never "memo". |
+| Recording | bản ghi âm | The act is "ghi âm". |
+| Mark (verb and noun) | Đánh dấu / điểm đánh dấu | Flagged Mark: "điểm đã đánh dấu"; its heading: "Đã đánh dấu". |
+| Mode | Chế độ | |
+| Memo / Meeting / Lecture | Ghi nhanh / Cuộc họp / Bài giảng | |
+| Series | Chuỗi | Recurring calendar event. Keychain stays "Keychain" so the two never meet. |
+| Template | mẫu | Built-in names are in the Note's language, not the interface's. |
+| Rule | Quy tắc | |
+| Destination | nơi nhận | |
+| Item | mục | |
+| Commitment | Cam kết | |
+| Ask | Yêu cầu | Something someone asked of the **Wearer**. |
+| Follow-up | Chờ phản hồi | What the **Wearer** waits on from someone else. |
+| Decision | Quyết định | |
+| Key Point | Ý chính | |
+| Term / Review Question | Thuật ngữ / Câu hỏi ôn tập | Lecture. |
+| Evidence | dẫn chứng | The button that replays it: "Nghe lại đoạn này". |
+| Transcript | Bản chép lời | |
+| Question / Answer | Câu hỏi / Câu trả lời | |
+| Profile | Hồ sơ | |
+| Vocabulary | Từ vựng | |
+| Reminders / Calendar | Lời nhắc / Lịch | Apple's own words for the apps. |
+| Double Tap | Chạm đúp | |
+| Undo / Pause / Resume / Stop | Hoàn tác / Tạm dừng / Tiếp tục / Dừng | |
+| Retry | Thử lại | |
+| Recording, Syncing, Waiting to process, Processing, Ready, Failed | Đang ghi âm, Đang đồng bộ, Chờ xử lý, Đang xử lý, Sẵn sàng, Không thành công | Note status. |

@@ -74,19 +74,22 @@ public struct RemindersSetup: Sendable {
 /// link back to the Note.
 public struct RemindersDestination: Destination {
   public let id = DestinationID.reminders
-  public let title = "Reminders"
+  public var title: String { localized("Reminders", table: "Destinations", in: locale) }
   public let itemKinds: Set<ItemKind>? = [.commitment]
 
   private let store: any ReminderStore
   private let settings: RemindersSettings
   private let calendar: Calendar
+  private let locale: Locale
 
   public init(
-    store: any ReminderStore, settings: RemindersSettings, calendar: Calendar = .current
+    store: any ReminderStore, settings: RemindersSettings, calendar: Calendar = .current,
+    locale: Locale = .current
   ) {
     self.store = store
     self.settings = settings
     self.calendar = calendar
+    self.locale = locale
   }
 
   public func isEnabled() async -> Bool {
@@ -96,7 +99,9 @@ public struct RemindersDestination: Destination {
   public func deliver(_ delivery: Delivery) async -> DeliveryStatus {
     let link = NoteLink.url(for: delivery.noteID)
     let notes =
-      delivery.title.isEmpty ? "From a WristNote Note." : "From the Note “\(delivery.title)”."
+      delivery.title.isEmpty
+      ? localized("From a WristNote Note.", table: "Destinations", in: locale)
+      : localized("From the Note “\(delivery.title)”.", table: "Destinations", in: locale)
     let reminders = delivery.items.map { item in
       ReminderDraft(
         title: item.text,

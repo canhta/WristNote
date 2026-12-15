@@ -49,6 +49,7 @@ struct WristNoteWatchApp: App {
     _templates = State(initialValue: templates)
     #if DEBUG
       FixtureNotes.seedIfAsked(into: notes)
+      FixtureTemplateName.installIfAsked(into: templates)
       FixtureQuestion.installIfAsked(into: questions)
       FixtureIntents.performIfAsked()
     #endif

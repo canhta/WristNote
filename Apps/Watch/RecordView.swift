@@ -43,11 +43,12 @@ struct RecordView: View {
         StoppedView(undoUntil: undoUntil) { Task { await model.undo() } }
       case .paused(let elapsed):
         BreakView(
-          title: "Paused", detail: nil, elapsed: elapsed, doubleTap: doubleTap,
+          title: LocalizedStringKey("Paused"), detail: nil, elapsed: elapsed, doubleTap: doubleTap,
           resume: { Task { await model.resume() } }, stop: { Task { await model.stop() } })
       case .interrupted(let elapsed):
         BreakView(
-          title: "Interrupted", detail: "Tap Resume to carry on.", elapsed: elapsed,
+          title: LocalizedStringKey("Interrupted"),
+          detail: LocalizedStringKey("Tap Resume to carry on."), elapsed: elapsed,
           doubleTap: doubleTap,
           resume: { Task { await model.resume() } }, stop: { Task { await model.stop() } })
       }
@@ -170,7 +171,7 @@ private struct ReadyView: View {
   let record: () -> Void
 
   var body: some View {
-    MicControl(systemImage: "mic.fill", label: "Record", action: record)
+    MicControl(systemImage: "mic.fill", label: LocalizedStringKey("Record"), action: record)
       .padding(.top, Spacing.xs)
   }
 }
@@ -209,6 +210,8 @@ private enum RecordControl {
   /// Stop on the Paused screen: the label; with the glass around it the
   /// circle is over 44 pt.
   static let secondary: CGFloat = 32
+  /// How far in from each edge the bottom toolbar's Mark and Pause reach.
+  static let toolbarInset: CGFloat = 44
 }
 
 /// The red dot that says the microphone is on: full red, pulsing gently in size;
@@ -251,7 +254,9 @@ private struct ElapsedView: View {
         .font(Typography.liveNumerals(.title2))
         .contentTransition(.numericText())
         .animation(motion.animation(.feedback), value: seconds)
-        .accessibilityLabel(mode.wearerName.map { "Recording a \($0)" } ?? "Recording")
+        .accessibilityLabel(
+          mode.wearerName().map { Text("Recording a \($0)") } ?? Text("Recording")
+        )
         .accessibilityValue(
           Duration.seconds(seconds).formatted(.units(allowed: [.hours, .minutes, .seconds])))
     }
@@ -295,7 +300,7 @@ private struct RecordingView: View {
         .labelStyle(.titleAndIcon)
         .font(.footnote.bold())
         .foregroundStyle(Palette.accent)
-        .accessibilityLabel(markCount == 1 ? "1 Mark" : "\(markCount) Marks")
+        .accessibilityLabel(Text("\(markCount) Marks"))
       }
     }
     .animation(motion.animation(.feedback), value: markCount)
@@ -337,6 +342,9 @@ private struct RecordingView: View {
         .font(.caption2)
         .foregroundStyle(.secondary)
         .lineLimit(1)
+        // Between Mark and Pause, which sit on the same line on a 41 mm Watch:
+        // a long name is cut short instead of going behind a button.
+        .padding(.horizontal, RecordControl.toolbarInset)
         .accessibilityLabel(Text("Template: \(templateName)", tableName: "Templates"))
     }
   }
@@ -345,8 +353,8 @@ private struct RecordingView: View {
 /// A Recording that is waiting: paused by the Wearer, or interrupted by a call.
 /// The microphone is off, so the ring is ink again, at rest around Resume.
 private struct BreakView: View {
-  let title: String
-  let detail: String?
+  let title: LocalizedStringKey
+  let detail: LocalizedStringKey?
   let elapsed: TimeInterval
   let doubleTap: RecordingControl?
   let resume: () -> Void
@@ -364,7 +372,8 @@ private struct BreakView: View {
     }
     .accessibilityElement(children: .combine)
     MicControl(
-      systemImage: "mic.fill", label: "Resume", doubleTap: doubleTap == .resume, action: resume)
+      systemImage: "mic.fill", label: LocalizedStringKey("Resume"), doubleTap: doubleTap == .resume,
+      action: resume)
     if let detail {
       Text(detail)
         .font(.footnote)

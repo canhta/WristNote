@@ -1,0 +1,23 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSMicrophoneUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WristNote records what you say so your iPhone can turn it into a Note."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WristNote ghi lại những gì bạn nói để iPhone của bạn biến chúng thành ghi chú."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

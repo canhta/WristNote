@@ -11,7 +11,7 @@ struct EngineSetupView: View {
   @State private var key = ""
   @State private var isSaving = false
 
-  private let disclosure = OpenAIDisclosure.current
+  private let disclosure = OpenAIDisclosure.current()
 
   var body: some View {
     NavigationStack {

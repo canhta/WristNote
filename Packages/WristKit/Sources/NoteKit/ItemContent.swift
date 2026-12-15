@@ -15,17 +15,17 @@ public enum ItemKind: String, CaseIterable, Codable, Hashable, Sendable {
   case openQuestion
 
   /// The plural the Wearer sees above a list of this kind of Item.
-  public var heading: String {
+  public func heading(in locale: Locale = .current) -> String {
     switch self {
-    case .commitment: "Commitments"
-    case .ask: "Asks"
-    case .followUp: "Follow-ups"
-    case .decision: "Decisions"
-    case .keyPoint: "Key Points"
-    case .term: "Terms"
-    case .reviewQuestion: "Review Questions"
-    case .task: "Tasks"
-    case .openQuestion: "Open Questions"
+    case .commitment: localized("Commitments", table: "WearerWords", in: locale)
+    case .ask: localized("Asks", table: "WearerWords", in: locale)
+    case .followUp: localized("Follow-ups", table: "WearerWords", in: locale)
+    case .decision: localized("Decisions", table: "WearerWords", in: locale)
+    case .keyPoint: localized("Key Points", table: "WearerWords", in: locale)
+    case .term: localized("Terms", table: "WearerWords", in: locale)
+    case .reviewQuestion: localized("Review Questions", table: "WearerWords", in: locale)
+    case .task: localized("Tasks", table: "WearerWords", in: locale)
+    case .openQuestion: localized("Open Questions", table: "WearerWords", in: locale)
     }
   }
 }

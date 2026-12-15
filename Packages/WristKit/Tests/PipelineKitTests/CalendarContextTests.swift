@@ -222,7 +222,7 @@ extension CalendarEvent {
       OpenAIReply.extraction(OpenAIReply.memoNote),
     ])
     let setup = OpenAISetup(keyStore: InMemoryKeyStore(), transport: transport)
-    try setup.accept(OpenAIDisclosure.current, key: "sk-test-not-a-real-key")
+    try setup.accept(OpenAIDisclosure.current(), key: "sk-test-not-a-real-key")
     let event = CalendarEvent.make(
       from: startedAt.addingTimeInterval(-60), attendees: ["Linh Tran", "Sam <Ortiz>"])
     let pipeline = NotePipeline(

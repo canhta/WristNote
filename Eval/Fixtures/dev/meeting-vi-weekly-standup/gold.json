@@ -22,7 +22,7 @@
     {"speaker": "Me", "language": "vi", "text": "Vậy chốt nhé, buổi demo vào thứ Sáu lúc mười giờ sáng."}
   ],
   "marks": [
-    {"milliseconds": 12000, "flag": {"text": "Lan xong thiết kế trang chủ và nhờ Hùng gửi tài liệu API trước thứ Năm.", "mustMention": ["api"]}}
+    {"milliseconds": 12000, "flag": {"text": "Lan nhờ Hùng gửi tài liệu API trước thứ Năm.", "mustMention": ["api"]}}
   ],
   "items": [
     {"kind": "commitment", "text": "Xem bản thiết kế và phản hồi cho Lan vào ngày mai.", "mustMention": ["bản thiết kế", "lan"], "owner": "me", "due": "2026-12-17"},

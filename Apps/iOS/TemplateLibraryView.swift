@@ -80,6 +80,7 @@ struct TemplateEdit: Identifiable {
 /// A Template's name and the one line on what it is for.
 struct TemplateRow: View {
   let template: Template
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   var body: some View {
     VStack(alignment: .leading, spacing: Spacing.xxs) {
@@ -92,7 +93,7 @@ struct TemplateRow: View {
         Text(line)
           .font(.subheadline)
           .foregroundStyle(.secondary)
-          .lineLimit(2)
+          .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
       }
     }
     .frame(maxWidth: .infinity, alignment: .leading)

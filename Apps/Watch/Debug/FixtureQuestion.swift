@@ -29,13 +29,15 @@
           switch UserDefaults.standard.string(forKey: "askFixtureOutcome") {
           case "notInTranscript":
             outcome = .answered(
-              Answer(text: Answer.notInTranscriptText, isFromTranscript: false, evidence: []))
+              Answer(text: Answer.notInTranscriptText(), isFromTranscript: false, evidence: []))
           case "offline":
             outcome = .failed(.offline)
           default:
             outcome = .answered(
               Answer(
-                text: "Minh asked for the Q1 budget numbers by Thursday.",
+                text: FixtureLanguage.pick(
+                  "Minh asked for the Q1 budget numbers by Thursday.",
+                  "Minh xin số liệu ngân sách quý một trước thứ Năm."),
                 isFromTranscript: true, evidence: evidence))
             for segment in evidence {
               if let file = try? writeTone(), let clips = Optional(questions.clips) {

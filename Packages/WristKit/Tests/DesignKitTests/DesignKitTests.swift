@@ -151,9 +151,11 @@ import Testing
 }
 
 @Suite struct SemanticsTests {
+  let english = Locale(identifier: "en")
+
   @Test func onlyARecordingUsesTheMicrophoneRed() {
     for status in NoteStatus.allCases {
-      let pill = StatusPill(status: status)
+      let pill = StatusPill(status: status, locale: english)
       #expect((pill?.tone == .live) == (status == .recording))
     }
   }
@@ -163,17 +165,17 @@ import Testing
   }
 
   @Test func aFailedNoteAsksForAttentionWithAGlyphAndAWord() throws {
-    let pill = try #require(StatusPill(status: .failed))
+    let pill = try #require(StatusPill(status: .failed, locale: english))
     #expect(pill.tone == .attention)
     #expect(pill.systemImage == "exclamationmark.triangle.fill")
-    #expect(pill.title == NoteStatus.failed.wearerLabel)
+    #expect(pill.title == NoteStatus.failed.wearerLabel(in: english))
   }
 
   @Test func waitingStatusesWaitQuietly() throws {
     for status in [NoteStatus.syncing, .queued, .processing] {
-      let pill = try #require(StatusPill(status: status))
+      let pill = try #require(StatusPill(status: status, locale: english))
       #expect(pill.tone == .waiting)
-      #expect(pill.title == status.wearerLabel)
+      #expect(pill.title == status.wearerLabel(in: english))
     }
   }
 

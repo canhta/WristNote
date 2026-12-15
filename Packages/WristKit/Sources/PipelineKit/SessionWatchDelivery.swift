@@ -80,7 +80,9 @@
 
     private func notify(_ note: Delivery) async {
       let content = UNMutableNotificationContent()
-      content.title = note.title.isEmpty ? "Note ready" : note.title
+      content.title =
+        note.title.isEmpty
+        ? localized("Note ready", table: "Notifications", in: .current) : note.title
       content.body = note.oneLiner
       content.sound = .default
       content.threadIdentifier = "notes"

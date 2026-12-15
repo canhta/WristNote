@@ -43,11 +43,14 @@ struct PrivacySettingsView: View {
     let usage = UsageMeter.usage(of: processed, questions: questions, inMonthOf: .now)
     return Section {
       LabeledContent(
-        "Audio", value: usage.audioMinutes.formatted(.number.precision(.fractionLength(1))) + " min"
-      )
+        "Audio",
+        value: Measurement(value: usage.audioMinutes, unit: UnitDuration.minutes).formatted(
+          .measurement(
+            width: .abbreviated, usage: .asProvided,
+            numberFormatStyle: .number.precision(.fractionLength(1)))))
       ForEach(usage.tokensByModel.sorted { $0.key < $1.key }, id: \.key) { model, tokens in
         LabeledContent {
-          Text("\(tokens.input) in · \(tokens.output) out")
+          Text("\(tokens.input, format: .number) in · \(tokens.output, format: .number) out")
         } label: {
           Text("Tokens")
           Text(model)
@@ -71,9 +74,9 @@ struct PrivacySettingsView: View {
 extension AudioRetention {
   var title: String {
     switch self {
-    case .deleteAfterProcessing: "Delete After Processing"
-    case .sevenDays: "7 Days"
-    case .keep: "Keep"
+    case .deleteAfterProcessing: String(localized: "Delete After Processing")
+    case .sevenDays: String(localized: "7 Days")
+    case .keep: String(localized: "Keep")
     }
   }
 }

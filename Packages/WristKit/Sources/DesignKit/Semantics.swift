@@ -1,3 +1,4 @@
+import Foundation
 import NoteKit
 import SwiftUI
 
@@ -27,7 +28,7 @@ public struct StatusPill: Equatable, Sendable {
   public let tone: Tone
 
   /// Nil for a ready Note, which wears no pill.
-  public init?(status: NoteStatus) {
+  public init?(status: NoteStatus, locale: Locale = .current) {
     switch status {
     case .ready: return nil
     case .recording:
@@ -46,7 +47,7 @@ public struct StatusPill: Equatable, Sendable {
       systemImage = "exclamationmark.triangle.fill"
       tone = .attention
     }
-    title = status.wearerLabel
+    title = status.wearerLabel(in: locale)
   }
 }
 

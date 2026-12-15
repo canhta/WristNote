@@ -1,0 +1,1060 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "template.brainstorm.instructions": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is a brainstorm or project review. List the ideas and options raised, even the ones that were set aside, then what the group settled on and the risks or open questions left."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đây là buổi động não hoặc rà soát dự án. Liệt kê các ý tưởng và phương án đã nêu, kể cả những cái bị gác lại, rồi đến hướng cả nhóm đã chọn và các rủi ro hay câu hỏi còn bỏ ngỏ."
+          }
+        }
+      }
+    },
+    "template.brainstorm.name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brainstorm / Project review"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Động não / Rà soát dự án"
+          }
+        }
+      }
+    },
+    "template.brainstorm.section.1.focus": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every idea or option raised, briefly."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mọi ý tưởng hoặc phương án đã nêu, viết ngắn."
+          }
+        }
+      }
+    },
+    "template.brainstorm.section.1.heading": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ideas"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ý tưởng"
+          }
+        }
+      }
+    },
+    "template.brainstorm.section.2.focus": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What was agreed, and why."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Điều đã thống nhất và lý do."
+          }
+        }
+      }
+    },
+    "template.brainstorm.section.2.heading": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chosen direction"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hướng đã chọn"
+          }
+        }
+      }
+    },
+    "template.brainstorm.section.3.focus": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Risks, doubts and open questions left."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rủi ro, băn khoăn và câu hỏi còn bỏ ngỏ."
+          }
+        }
+      }
+    },
+    "template.brainstorm.section.3.heading": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Risks"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rủi ro"
+          }
+        }
+      }
+    },
+    "template.brainstorm.summary": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ideas and options, what was chosen, and the risks."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ý tưởng và phương án, hướng đã chọn, cùng các rủi ro."
+          }
+        }
+      }
+    },
+    "template.customer-call.instructions": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is a call with a customer or client. Focus on what they need and why, the problems they described in their own words, objections or doubts, and anything promised to them. Keep numbers, dates and product names exactly as said."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đây là cuộc gọi với khách hàng hoặc đối tác. Chú ý khách cần gì và vì sao, những khó khăn khách kể theo cách của họ, các băn khoăn hay phản đối, và mọi điều đã hứa với khách. Giữ nguyên số liệu, ngày tháng và tên sản phẩm như đã nói."
+          }
+        }
+      }
+    },
+    "template.customer-call.name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Customer call"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gọi khách hàng"
+          }
+        }
+      }
+    },
+    "template.customer-call.section.1.focus": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What they want and why it matters."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khách muốn gì và vì sao điều đó quan trọng."
+          }
+        }
+      }
+    },
+    "template.customer-call.section.1.heading": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Customer needs"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhu cầu"
+          }
+        }
+      }
+    },
+    "template.customer-call.section.2.focus": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Problems they described, as they put them."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Những vấn đề khách kể, theo lời của họ."
+          }
+        }
+      }
+    },
+    "template.customer-call.section.2.heading": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pain points"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khó khăn"
+          }
+        }
+      }
+    },
+    "template.customer-call.section.3.focus": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Doubts, concerns or pushback."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Những nghi ngại, lo lắng hoặc phản đối."
+          }
+        }
+      }
+    },
+    "template.customer-call.section.3.heading": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objections"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Băn khoăn"
+          }
+        }
+      }
+    },
+    "template.customer-call.section.4.focus": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What each side will do next."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mỗi bên sẽ làm gì tiếp."
+          }
+        }
+      }
+    },
+    "template.customer-call.section.4.heading": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next steps"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bước tiếp theo"
+          }
+        }
+      }
+    },
+    "template.customer-call.summary": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A call with a customer: needs, objections and what was promised."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuộc gọi với khách: nhu cầu, vướng mắc và những gì đã hứa."
+          }
+        }
+      }
+    },
+    "template.default.name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Default"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mặc định"
+          }
+        }
+      }
+    },
+    "template.default.summary": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The usual Note: a title, a one-liner and your Items."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ghi chú như thường lệ: tiêu đề, một câu tóm tắt và các mục của bạn."
+          }
+        }
+      }
+    },
+    "template.interview.instructions": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is an interview, and I am usually the interviewer. Focus on what the candidate said about their experience and how they answered the main questions. Report what was said, not a verdict: never decide whether to hire."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đây là buổi phỏng vấn, thường tôi là người phỏng vấn. Chú ý những gì ứng viên kể về kinh nghiệm và cách họ trả lời các câu hỏi chính. Chỉ ghi lại điều đã nói, không kết luận có nên tuyển hay không."
+          }
+        }
+      }
+    },
+    "template.interview.name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interview"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phỏng vấn"
+          }
+        }
+      }
+    },
+    "template.interview.section.1.focus": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Experience and roles the candidate described."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kinh nghiệm và vị trí ứng viên đã kể."
+          }
+        }
+      }
+    },
+    "template.interview.section.1.heading": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Background"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kinh nghiệm"
+          }
+        }
+      }
+    },
+    "template.interview.section.2.focus": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The main questions and how they were answered."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Các câu hỏi chính và cách ứng viên trả lời."
+          }
+        }
+      }
+    },
+    "template.interview.section.2.heading": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Key answers"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Câu trả lời chính"
+          }
+        }
+      }
+    },
+    "template.interview.section.3.focus": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What stood out well, in what was said."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Điều nổi bật trong những gì đã nói."
+          }
+        }
+      }
+    },
+    "template.interview.section.3.heading": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strengths"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Điểm mạnh"
+          }
+        }
+      }
+    },
+    "template.interview.section.4.focus": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gaps or answers that need checking."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chỗ còn thiếu hoặc câu trả lời cần kiểm tra."
+          }
+        }
+      }
+    },
+    "template.interview.section.4.heading": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Doubts"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cần xem lại"
+          }
+        }
+      }
+    },
+    "template.interview.summary": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An interview: background, answers, strengths and doubts."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buổi phỏng vấn: kinh nghiệm, câu trả lời, điểm mạnh và điểm cần xem lại."
+          }
+        }
+      }
+    },
+    "template.lecture.instructions": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is a lecture or class. Write it as study notes: the main ideas in the order they were taught, the examples used to explain them, and anything the speaker said would be tested or is important."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đây là một bài giảng hoặc buổi học. Viết như vở ghi để ôn bài: các ý chính theo thứ tự đã giảng, các ví dụ dùng để giải thích, và những gì người giảng nhấn mạnh là quan trọng hoặc sẽ kiểm tra."
+          }
+        }
+      }
+    },
+    "template.lecture.name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lecture / Class"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bài giảng / Lớp học"
+          }
+        }
+      }
+    },
+    "template.lecture.section.1.focus": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The ideas taught, in the order they came."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Các ý đã giảng, theo thứ tự."
+          }
+        }
+      }
+    },
+    "template.lecture.section.1.heading": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Main ideas"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ý chính"
+          }
+        }
+      }
+    },
+    "template.lecture.section.2.focus": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Examples and cases used to explain them."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ví dụ và tình huống dùng để giải thích."
+          }
+        }
+      }
+    },
+    "template.lecture.section.2.heading": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Examples"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ví dụ"
+          }
+        }
+      }
+    },
+    "template.lecture.section.3.focus": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What the speaker stressed, assigned or said to remember."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Điều được nhấn mạnh, bài được giao hoặc cần ghi nhớ."
+          }
+        }
+      }
+    },
+    "template.lecture.section.3.heading": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To review"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cần ôn"
+          }
+        }
+      }
+    },
+    "template.lecture.summary": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A class or talk: main ideas, examples and what to review."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buổi học hoặc bài nói: ý chính, ví dụ và những gì cần ôn."
+          }
+        }
+      }
+    },
+    "template.one-on-one.instructions": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is a one-on-one between me and one other person. Keep it short and personal. Focus on how things are going, anything either of us is worried about, and feedback given in either direction."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đây là buổi gặp riêng giữa tôi và một người khác. Viết ngắn gọn, gần gũi. Chú ý tình hình công việc, những điều hai bên còn lo lắng và các góp ý qua lại."
+          }
+        }
+      }
+    },
+    "template.one-on-one.name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1:1"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1:1"
+          }
+        }
+      }
+    },
+    "template.one-on-one.section.1.focus": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What each of us reported since last time."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mỗi người đã báo gì từ lần gặp trước."
+          }
+        }
+      }
+    },
+    "template.one-on-one.section.1.heading": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Updates"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cập nhật"
+          }
+        }
+      }
+    },
+    "template.one-on-one.section.2.focus": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Worries, blockers or tension that came up."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Điều đang lo, đang vướng hoặc còn căng thẳng."
+          }
+        }
+      }
+    },
+    "template.one-on-one.section.2.heading": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Concerns"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Băn khoăn"
+          }
+        }
+      }
+    },
+    "template.one-on-one.section.3.focus": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feedback given or asked for, either way."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Góp ý đã nói hoặc được nhờ, từ cả hai phía."
+          }
+        }
+      }
+    },
+    "template.one-on-one.section.3.heading": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feedback"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Góp ý"
+          }
+        }
+      }
+    },
+    "template.one-on-one.section.4.focus": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What happens before the next 1:1."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Những gì cần xong trước buổi sau."
+          }
+        }
+      }
+    },
+    "template.one-on-one.section.4.heading": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next steps"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Việc tiếp theo"
+          }
+        }
+      }
+    },
+    "template.one-on-one.summary": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A one-on-one: updates, concerns, feedback and next steps."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buổi gặp riêng: cập nhật, băn khoăn, góp ý và việc tiếp theo."
+          }
+        }
+      }
+    },
+    "template.stand-up.instructions": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is a short team stand-up. Be brief: one line per person where names were said. Put blockers first if anyone is stuck."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đây là buổi họp nhanh của nhóm. Viết thật gọn: mỗi người một dòng nếu có nêu tên. Nếu có ai đang bị vướng thì nêu trước."
+          }
+        }
+      }
+    },
+    "template.stand-up.name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stand-up"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Họp nhanh"
+          }
+        }
+      }
+    },
+    "template.stand-up.section.1.focus": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What people finished since the last stand-up."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Những việc mọi người đã làm xong từ hôm qua."
+          }
+        }
+      }
+    },
+    "template.stand-up.section.1.heading": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã xong"
+          }
+        }
+      }
+    },
+    "template.stand-up.section.2.focus": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What people plan to do today."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Những việc mọi người định làm hôm nay."
+          }
+        }
+      }
+    },
+    "template.stand-up.section.2.heading": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sắp làm"
+          }
+        }
+      }
+    },
+    "template.stand-up.section.3.focus": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What is stopping anyone, and who can help."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Điều gì đang cản trở và ai có thể giúp."
+          }
+        }
+      }
+    },
+    "template.stand-up.section.3.heading": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blockers"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang vướng"
+          }
+        }
+      }
+    },
+    "template.stand-up.summary": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A short team check-in: done, next and blocked."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cập nhật nhanh của nhóm: đã xong, sắp làm và đang vướng."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

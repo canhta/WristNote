@@ -18,6 +18,10 @@
   enum FixtureTimeline {
     static let launchArgument = "-seedTimelineNotes"
 
+    private static func pick(_ english: String, _ vietnamese: String) -> String {
+      FixtureLanguage.pick(english, vietnamese)
+    }
+
     @MainActor static func seed(in context: ModelContext) {
       guard (try? context.fetchCount(FetchDescriptor<Note>())) == 0 else { return }
       let calendar = Calendar.current
@@ -50,27 +54,60 @@
           ])
       }
       make(
-        "Revised deck for Lan", "Send Lan the revised deck before the design review.", .memo,
-        daysAgo: 0, hour: 9, said: "I'll send Lan the revised deck before Friday's design review.")
+        pick("Revised deck for Lan", "Bản trình bày đã sửa cho Lan"),
+        pick(
+          "Send Lan the revised deck before the design review.",
+          "Gửi Lan bản trình bày đã sửa trước buổi xem xét thiết kế."), .memo,
+        daysAgo: 0, hour: 9,
+        said: pick(
+          "I'll send Lan the revised deck before Friday's design review.",
+          "Tôi sẽ gửi Lan bản trình bày đã sửa trước buổi xem xét thiết kế thứ Sáu."))
       make(
-        "Pricing slide decision", "Launch moves to May; pricing slide still open.", .meeting,
+        pick("Pricing slide decision", "Quyết định về trang giá"),
+        pick(
+          "Launch moves to May; pricing slide still open.",
+          "Ra mắt dời sang tháng Năm; trang giá vẫn chưa chốt."), .meeting,
         daysAgo: 0, hour: 11, series: designSync,
-        said: "We agreed the launch moves to May, and the pricing slide is still open.")
+        said: pick(
+          "We agreed the launch moves to May, and the pricing slide is still open.",
+          "Chúng tôi thống nhất dời ra mắt sang tháng Năm, và trang giá vẫn chưa chốt."))
       make(
-        "Standup", "Minh needs the Q1 budget numbers by Thursday.", .meeting, daysAgo: 1, hour: 9,
-        series: standup, said: "Minh asked for the Q1 budget numbers by Thursday.")
+        pick("Standup", "Họp nhanh"),
+        pick(
+          "Minh needs the Q1 budget numbers by Thursday.",
+          "Minh cần số liệu ngân sách quý một trước thứ Năm."), .meeting, daysAgo: 1, hour: 9,
+        series: standup,
+        said: pick(
+          "Minh asked for the Q1 budget numbers by Thursday.",
+          "Minh xin số liệu ngân sách quý một trước thứ Năm."))
       make(
-        "Entropy", "Entropy never decreases in a closed system.", .lecture, daysAgo: 1, hour: 14,
-        said: "Entropy never decreases in a closed system, which is the second law.")
+        pick("Entropy", "Entropi"),
+        pick(
+          "Entropy never decreases in a closed system.",
+          "Entropi không bao giờ giảm trong một hệ kín."), .lecture, daysAgo: 1, hour: 14,
+        said: pick(
+          "Entropy never decreases in a closed system, which is the second law.",
+          "Entropi không bao giờ giảm trong một hệ kín, đó là định luật thứ hai."))
       make(
-        "Groceries", "Buy rice, eggs and coffee.", .memo, daysAgo: 3, hour: 18,
-        said: "Remember to buy rice, eggs and coffee on the way home.")
+        pick("Groceries", "Đi chợ"),
+        pick("Buy rice, eggs and coffee.", "Mua gạo, trứng và cà phê."), .memo, daysAgo: 3,
+        hour: 18,
+        said: pick(
+          "Remember to buy rice, eggs and coffee on the way home.",
+          "Nhớ mua gạo, trứng và cà phê trên đường về nhà."))
       make(
-        "Hero image review", "Lan wants a lighter hero image.", .meeting, daysAgo: 8, hour: 10,
-        series: designSync, said: "Lan wants a lighter hero image before the review.")
+        pick("Hero image review", "Xem lại ảnh chính"),
+        pick("Lan wants a lighter hero image.", "Lan muốn ảnh chính sáng hơn."), .meeting,
+        daysAgo: 8, hour: 10, series: designSync,
+        said: pick(
+          "Lan wants a lighter hero image before the review.",
+          "Lan muốn ảnh chính sáng hơn trước buổi xem xét."))
       make(
-        "Standup", "Hoa is waiting on the room booking.", .meeting, daysAgo: 8, hour: 9,
-        series: standup, said: "Hoa is still waiting on the room booking.")
+        pick("Standup", "Họp nhanh"),
+        pick("Hoa is waiting on the room booking.", "Hoa đang chờ đặt phòng họp."), .meeting,
+        daysAgo: 8, hour: 9, series: standup,
+        said: pick(
+          "Hoa is still waiting on the room booking.", "Hoa vẫn đang chờ đặt phòng họp."))
       if ProcessInfo.processInfo.arguments.contains("-seedStatusNotes") {
         for (status, hour) in [(NoteStatus.queued, 8), (.processing, 7), (.failed, 6)] {
           let note = Note(

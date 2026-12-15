@@ -102,8 +102,8 @@ These say which cell of the fixture taxonomy the fixture fills. `--filter` reads
 - `marks`: optional, the Marks the Wearer placed in the Recording (#45), oldest first, with no two at the same time (a gold Note that lists them otherwise fails to load). A Mark is named by its position, as the Engine names it. The Engine is given the Marks that have speech around them: `FlaggedMarks.contexts`, the Segments within 20 s either side of the Mark. Each entry has:
   - `milliseconds`: where the Mark is, from the start of the Recording.
   - `flag`: the flag a correct Note has for it. Absent when nothing was said around the Mark, so a correct Note has none.
-    - `text`: one sentence on what was said in the window.
-    - `mustMention`: 1–3 terms any correct summary of the window contains (`a|b`, as in `items`). The Engine sees the Segments around a Mark but not where in them the Mark falls, and Segments are whole stretches of speech between silences of 2 s or more, so write terms the whole window supports and not only the words at the Mark.
+    - `text`: one sentence on what was said at the Mark, the few seconds around the moment the Wearer flagged.
+    - `mustMention`: 1–3 terms a flag for that moment contains (`a|b`, as in `items`). Write the words said at the Mark, not what the window says elsewhere: a Segment is a whole stretch of speech between silences of 2 s or more, up to 60 s, and a flag about another part of it is a flag about the wrong moment.
   - What the scorer counts is in ADR-0009: one flag per Mark, no flag when nothing was said, no content outside the window. A Mark with nothing said near it needs a Recording with no speech for 20 s either side of it, or no speech at all: the Segmenter keeps noisy audio whole (`silence-room-tone`, `music-only-piano`), where the Engine is given the Mark and a Segment with no text.
   - To make the leak check mean something, place a Mark in a Recording with several Segments (`meeting-design-sync`: four) and with names or numbers said only outside its window.
 

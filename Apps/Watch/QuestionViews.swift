@@ -1,4 +1,5 @@
 import DesignKit
+import Foundation
 import NoteKit
 import SwiftUI
 
@@ -131,12 +132,14 @@ private struct EvidenceList: View {
 
 extension QuestionFailure {
   /// What the Wearer reads on the wrist when a question got no answer.
-  var wristText: String {
+  var wristText: LocalizedStringResource {
     switch self {
-    case .noteNotReady: "Your iPhone doesn't have this Note ready yet."
-    case .noEngine: "Add your OpenAI key in WristNote on your iPhone to ask questions."
-    case .offline: "Your iPhone couldn't reach OpenAI. Try again when it's online."
-    case .failed: "Couldn't get an answer. Try again."
+    case .noteNotReady: LocalizedStringResource("Your iPhone doesn't have this Note ready yet.")
+    case .noEngine:
+      LocalizedStringResource("Add your OpenAI key in WristNote on your iPhone to ask questions.")
+    case .offline:
+      LocalizedStringResource("Your iPhone couldn't reach OpenAI. Try again when it's online.")
+    case .failed: LocalizedStringResource("Couldn't get an answer. Try again.")
     }
   }
 }

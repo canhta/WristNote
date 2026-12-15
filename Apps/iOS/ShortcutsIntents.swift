@@ -7,7 +7,8 @@ import NoteKit
 /// A ready Note as Shortcuts holds it: its fields for automations, and its
 /// text when a shortcut treats it as text.
 struct NoteEntity: AppEntity, Transferable {
-  static let typeDisplayRepresentation: TypeDisplayRepresentation = "Note"
+  static let typeDisplayRepresentation = TypeDisplayRepresentation(
+    name: LocalizedStringResource("Note"))
   static let defaultQuery = NoteEntityQuery()
 
   let id: UUID
@@ -21,8 +22,8 @@ struct NoteEntity: AppEntity, Transferable {
   @Property(title: "Text") var text: String
 
   var displayRepresentation: DisplayRepresentation {
-    DisplayRepresentation(
-      title: "\(title.isEmpty ? "Untitled Note" : title)", subtitle: "\(summary)")
+    let name = title.isEmpty ? String(localized: "Untitled Note") : title
+    return DisplayRepresentation(title: "\(name)", subtitle: "\(summary)")
   }
 
   static var transferRepresentation: some TransferRepresentation {
@@ -53,7 +54,8 @@ struct NoteEntityQuery: EntityQuery {
 
 /// A Series the Wearer can pick in a Shortcuts action.
 struct SeriesEntity: AppEntity {
-  static let typeDisplayRepresentation: TypeDisplayRepresentation = "Series"
+  static let typeDisplayRepresentation = TypeDisplayRepresentation(
+    name: LocalizedStringResource("Series"))
   static let defaultQuery = SeriesEntityQuery()
 
   let id: UUID
@@ -77,7 +79,7 @@ struct SeriesEntityQuery: EntityQuery {
 /// Returns the newest ready Note. It runs in the background: the app does
 /// not open.
 struct GetLatestNoteIntent: AppIntent {
-  static let title: LocalizedStringResource = "Get Latest Note"
+  static let title = LocalizedStringResource("Get Latest Note")
   static let description = IntentDescription("Returns your newest Note.")
   static let supportedModes: IntentModes = .background
 
@@ -92,7 +94,7 @@ struct GetLatestNoteIntent: AppIntent {
 /// Returns the ready Notes of a Series, newest first. It runs in the
 /// background: the app does not open.
 struct GetNotesInSeriesIntent: AppIntent {
-  static let title: LocalizedStringResource = "Get Notes in Series"
+  static let title = LocalizedStringResource("Get Notes in Series")
   static let description = IntentDescription("Returns the Notes of a Series, newest first.")
   static let supportedModes: IntentModes = .background
 
@@ -111,8 +113,8 @@ enum ShortcutsError: Error, CustomLocalizedStringResourceConvertible {
 
   var localizedStringResource: LocalizedStringResource {
     switch self {
-    case .noNote: "You have no Notes yet."
-    case .storeUnavailable: "WristNote could not open its Notes."
+    case .noNote: LocalizedStringResource("You have no Notes yet.")
+    case .storeUnavailable: LocalizedStringResource("WristNote could not open its Notes.")
     }
   }
 }

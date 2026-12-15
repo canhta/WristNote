@@ -138,7 +138,7 @@ public actor QuestionAnswerer: ModelActor {
     // An answer with no Evidence of ours is not trusted, whatever it says.
     let missing = draft.isInTranscript || text.isEmpty
     return Answer(
-      text: missing ? Answer.notInTranscriptText : text, isFromTranscript: false, evidence: [])
+      text: missing ? Answer.notInTranscriptText() : text, isFromTranscript: false, evidence: [])
   }
 
   // MARK: - Clips

@@ -1,4 +1,5 @@
 import DestinationKit
+import Foundation
 import NoteKit
 import Observation
 import os
@@ -10,7 +11,7 @@ final class RemindersSetupModel {
   private(set) var isOn: Bool
   private(set) var lists: [ReminderList] = []
   private(set) var chosenListID: String?
-  private(set) var problem: String?
+  private(set) var problem: LocalizedStringResource?
 
   @ObservationIgnored private let setup: RemindersSetup
   private let logger = Logger(category: "RemindersSetup")
@@ -44,7 +45,7 @@ final class RemindersSetupModel {
     if isOn {
       await load()
     } else {
-      problem = "Allow WristNote full access to Reminders in Settings."
+      problem = LocalizedStringResource("Allow WristNote full access to Reminders in Settings.")
     }
   }
 

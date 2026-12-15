@@ -1,4 +1,5 @@
 import DestinationKit
+import Foundation
 import NoteKit
 import Testing
 
@@ -52,5 +53,15 @@ import Testing
     #expect(
       actions.first { $0.identifier == "deliver.reminders" }?.options.contains(.foreground)
         == false)
+  }
+
+  @Test func theOpenButtonSaysItsWordsInTheWearersLanguage() {
+    func openTitle(_ language: String) -> String? {
+      NoteReadyNotification.category(
+        for: .openNote, offering: [Self.reminders], locale: Locale(identifier: language)
+      ).actions.first { $0.identifier == "openNote" }?.title
+    }
+    #expect(openTitle("en") == "Open Note")
+    #expect(openTitle("vi") == "Mở ghi chú")
   }
 }

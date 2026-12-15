@@ -166,7 +166,7 @@ import Testing
 
     #expect(
       try answer(result)
-        == Answer(text: Answer.notInTranscriptText, isFromTranscript: false, evidence: []))
+        == Answer(text: Answer.notInTranscriptText(), isFromTranscript: false, evidence: []))
   }
 
   @Test func anAnswerThatCitesNoKnownSegmentIsNotTrustedAndCountsAsNotInTheTranscript()
@@ -180,7 +180,7 @@ import Testing
 
     #expect(
       try answer(result)
-        == Answer(text: Answer.notInTranscriptText, isFromTranscript: false, evidence: []))
+        == Answer(text: Answer.notInTranscriptText(), isFromTranscript: false, evidence: []))
     #expect(result.clips.isEmpty)
   }
 

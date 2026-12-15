@@ -41,7 +41,7 @@ struct SeriesNotesView: View {
         }
       }
     }
-    .navigationTitle(series.title.isEmpty ? "Untitled event" : series.title)
+    .navigationTitle(eventTitle(series.title))
     .navigationBarTitleDisplayMode(.inline)
   }
 

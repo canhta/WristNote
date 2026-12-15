@@ -7,11 +7,12 @@ enum StartMode: String, AppEnum {
   case meeting
   case lecture
 
-  static let typeDisplayRepresentation: TypeDisplayRepresentation = "Mode"
+  static let typeDisplayRepresentation = TypeDisplayRepresentation(
+    name: LocalizedStringResource("Mode", table: "Intents"))
   static let caseDisplayRepresentations: [StartMode: DisplayRepresentation] = [
-    .memo: "Memo",
-    .meeting: "Meeting",
-    .lecture: "Lecture",
+    .memo: DisplayRepresentation(title: LocalizedStringResource("Memo", table: "Intents")),
+    .meeting: DisplayRepresentation(title: LocalizedStringResource("Meeting", table: "Intents")),
+    .lecture: DisplayRepresentation(title: LocalizedStringResource("Lecture", table: "Intents")),
   ]
 
   var mode: Mode {
@@ -26,10 +27,10 @@ enum StartMode: String, AppEnum {
 /// Starts a Recording in a Mode. A Recording cannot start from the
 /// background, so the system brings the app forward first.
 struct StartRecordingIntent: AppIntent {
-  static let title: LocalizedStringResource = "Start Recording"
+  static let title = LocalizedStringResource("Start Recording", table: "Intents")
   static let supportedModes: IntentModes = .foreground(.immediate)
 
-  @Parameter(title: "Mode")
+  @Parameter(title: LocalizedStringResource("Mode", table: "Intents"))
   var startMode: StartMode
 
   init() {
@@ -49,10 +50,10 @@ struct StartRecordingIntent: AppIntent {
 /// The ToggleRecording Control and the Action button: on starts a memo,
 /// off stops the Recording.
 struct ToggleRecordingIntent: SetValueIntent {
-  static let title: LocalizedStringResource = "Toggle Recording"
+  static let title = LocalizedStringResource("Toggle Recording", table: "Intents")
   static let supportedModes: IntentModes = .foreground(.immediate)
 
-  @Parameter(title: "Recording")
+  @Parameter(title: LocalizedStringResource("Recording", table: "Intents"))
   var value: Bool
 
   @MainActor func perform() async throws -> some IntentResult {

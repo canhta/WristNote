@@ -25,8 +25,8 @@ struct RulesSettingsView: View {
               editing = rule
             } label: {
               VStack(alignment: .leading, spacing: Spacing.xxs) {
-                Text(condition(of: rule))
-                Text(action(of: rule))
+                condition(of: rule)
+                action(of: rule)
                   .font(.subheadline)
                   .foregroundStyle(.secondary)
                 if let id = rule.template, templates.template(id) == nil {
@@ -34,8 +34,10 @@ struct RulesSettingsView: View {
                     .font(.subheadline)
                 }
                 if isOrphaned(rule) {
-                  ProblemLabel("This Series is gone, so the Rule does nothing")
-                    .font(.subheadline)
+                  ProblemLabel(
+                    LocalizedStringResource("This Series is gone, so the Rule does nothing")
+                  )
+                  .font(.subheadline)
                 }
               }
             }
@@ -79,22 +81,25 @@ struct RulesSettingsView: View {
     rule.isOrphaned(knownSeries: series.map(\.id))
   }
 
-  private func condition(of rule: Rule) -> String {
+  private func condition(of rule: Rule) -> Text {
     switch rule.condition {
     case .series(let id):
-      "When a Note is in the Series “\(series.first { $0.id == id }?.title ?? "Deleted Series")”"
-    case .mode(let mode): "When a Note is a \(mode.wearerName ?? "Note")"
-    case .word(let word): "When a Note contains “\(word)”"
-    case .eventWord(let word): "When the event title contains “\(word)”"
-    case .attendee(let name): "When “\(name)” is invited"
+      Text(
+        "When a Note is in the Series “\(series.first { $0.id == id }?.title ?? String(localized: "Deleted Series"))”"
+      )
+    case .mode(let mode):
+      Text("When a Note is a \(mode.wearerName() ?? String(localized: "Note"))")
+    case .word(let word): Text("When a Note contains “\(word)”")
+    case .eventWord(let word): Text("When the event title contains “\(word)”")
+    case .attendee(let name): Text("When “\(name)” is invited")
     }
   }
 
-  private func action(of rule: Rule) -> String {
+  private func action(of rule: Rule) -> Text {
     switch rule.action {
-    case .send(let destination): "Send to \(model.title(ofDestination: destination))"
+    case .send(let destination): Text("Send to \(model.title(ofDestination: destination))")
     case .useTemplate(let template):
-      templateString("Write with the Template “\(templates.name(of: template))”")
+      Text(template: "Write with the Template “\(templates.name(of: template))”")
     }
   }
 }
@@ -103,13 +108,23 @@ struct RulesSettingsView: View {
 /// what matches.
 private struct RuleEditorView: View {
   private enum Kind: String, CaseIterable, Identifiable {
-    case series = "Series"
-    case mode = "Mode"
-    case word = "Word"
-    case eventWord = "Event Title"
-    case attendee = "Attendee"
+    case series
+    case mode
+    case word
+    case eventWord
+    case attendee
 
     var id: Self { self }
+
+    var title: LocalizedStringKey {
+      switch self {
+      case .series: "Series"
+      case .mode: "Mode"
+      case .word: "Word"
+      case .eventWord: "Event Title"
+      case .attendee: "Attendee"
+      }
+    }
   }
 
   let series: [Series]
@@ -181,7 +196,7 @@ private struct RuleEditorView: View {
         Section("When a Note") {
           Picker("Condition", selection: $kind) {
             ForEach(Kind.allCases.filter { $0 != .series || !series.isEmpty || editing != nil }) {
-              Text($0.rawValue).tag($0)
+              Text($0.title).tag($0)
             }
           }
           switch kind {
@@ -193,7 +208,7 @@ private struct RuleEditorView: View {
           case .mode:
             Picker("Mode", selection: $mode) {
               ForEach([Mode.memo, .meeting, .lecture], id: \.self) {
-                Text($0.wearerName ?? "Auto")
+                Text($0.wearerName() ?? "")
               }
             }
           case .word, .eventWord:
@@ -228,14 +243,14 @@ private struct RuleEditorView: View {
           }
         }
       }
-      .navigationTitle(editing == nil ? "New Rule" : "Edit Rule")
+      .navigationTitle(editing == nil ? Text("New Rule") : Text("Edit Rule"))
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
           Button("Cancel") { dismiss() }
         }
         ToolbarItem(placement: .confirmationAction) {
-          Button(editing == nil ? "Add" : "Save") {
+          Button(editing == nil ? LocalizedStringKey("Add") : LocalizedStringKey("Save")) {
             guard let condition, let action else { return }
             if var rule = editing {
               rule.condition = condition

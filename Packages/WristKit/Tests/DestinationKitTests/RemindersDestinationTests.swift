@@ -15,8 +15,9 @@ import Testing
   let store = InMemoryReminderStore()
   let settings = RemindersSettings(suiteName: UUID().uuidString)
 
-  func destination() -> RemindersDestination {
-    RemindersDestination(store: store, settings: settings, calendar: Self.calendar)
+  func destination(locale: String = "en") -> RemindersDestination {
+    RemindersDestination(
+      store: store, settings: settings, calendar: Self.calendar, locale: Locale(identifier: locale))
   }
 
   func commitment(_ text: String, due: Date? = nil) -> ItemContent {
@@ -44,6 +45,16 @@ import Testing
     #expect(reminders[1].due == nil)
     #expect(reminders.allSatisfy { $0.link == NoteLink.url(for: Self.noteID) })
     #expect(reminders.allSatisfy { $0.notes == "From the Note “Deck for Lan”." })
+  }
+
+  @Test func theDestinationAndItsReminderNotesSpeakTheWearersLanguage() async {
+    let vietnamese = destination(locale: "vi")
+    #expect(vietnamese.title == "Lời nhắc")
+    #expect(destination().title == "Reminders")
+
+    _ = await vietnamese.deliver(delivery([commitment("Gửi Lan bản trình bày.")]))
+
+    #expect(store.added.map(\.reminder.notes) == ["Từ ghi chú “Deck for Lan”."])
   }
 
   @Test func remindersGoToTheListTheWearerChose() async {
