@@ -139,8 +139,8 @@ extension QuestionFailure {
   var wristText: String {
     switch self {
     case .noteNotReady: "Your iPhone doesn't have this Note ready yet."
-    case .noEngine: "Set up an Engine in WristNote on your iPhone to ask questions."
-    case .offline: "Your iPhone couldn't reach the Engine. Try again when it is online."
+    case .noEngine: "Add your OpenAI key in WristNote on your iPhone to ask questions."
+    case .offline: "Your iPhone couldn't reach OpenAI. Try again when it's online."
     case .failed: "Couldn't get an answer. Try again."
     }
   }

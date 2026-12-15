@@ -14,16 +14,13 @@ struct RecentNotesView: View {
         ForEach(notes.recent) { note in
           NavigationLink(value: note) {
             VStack(alignment: .leading, spacing: 2) {
-              Text(note.status == .ready ? note.displayTitle : note.status.wristLabel)
+              Text(note.status.title(for: note.status == .ready ? note.title : ""))
                 .font(.headline)
                 .lineLimit(2)
                 .multilineTextAlignment(.leading)
-              HStack(spacing: 4) {
-                if note.status != .ready { Text("Note ·") }
-                Text(note.recordedAt, format: .relative(presentation: .named))
-              }
-              .font(.footnote)
-              .foregroundStyle(.secondary)
+              Text(note.recordedAt, format: .relative(presentation: .named))
+                .font(.footnote)
+                .foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
           }
@@ -39,24 +36,6 @@ struct RecentNotesView: View {
   }
 }
 
-extension WatchNote {
-  fileprivate var displayTitle: String { title.isEmpty ? "Untitled Note" : title }
-}
-
-extension NoteStatus {
-  /// What the Wearer reads on the wrist for a Note that is not ready yet.
-  fileprivate var wristLabel: String {
-    switch self {
-    case .recording: "Recording"
-    case .syncing: "Syncing"
-    case .queued: "Waiting to process"
-    case .processing: "Processing"
-    case .ready: "Ready"
-    case .failed: "Failed"
-    }
-  }
-}
-
 /// A Note that is not ready: where it is, and Retry when it failed.
 struct NoteStatusView: View {
   let note: WatchNote
@@ -64,23 +43,32 @@ struct NoteStatusView: View {
   @Environment(\.dismiss) private var dismiss
 
   var body: some View {
-    VStack(spacing: 8) {
-      Text(note.status.wristLabel)
-        .font(.headline)
-      Text(note.recordedAt, format: .dateTime.weekday().hour().minute())
-        .font(.footnote)
-        .foregroundStyle(.secondary)
-      if note.status == .failed {
-        Text("The Recording is safe on your iPhone.")
-          .font(.footnote)
-          .multilineTextAlignment(.center)
-        Button("Retry", systemImage: "arrow.clockwise") {
-          notes.retry(note)
-          dismiss()
-        }
+    // Scrolls, so the message is never cut and the content starts below the
+    // navigation title on every Watch size.
+    ScrollView {
+      VStack(spacing: 8) {
+        content
       }
     }
     .navigationTitle("Note")
+  }
+
+  @ViewBuilder private var content: some View {
+    Text(note.status.wearerLabel)
+      .font(.headline)
+    Text(note.recordedAt, format: .dateTime.weekday().hour().minute())
+      .font(.footnote)
+      .foregroundStyle(.secondary)
+    if note.status == .failed {
+      Text("The Recording is safe on your iPhone.")
+        .font(.footnote)
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
+      Button("Retry", systemImage: "arrow.clockwise") {
+        notes.retry(note)
+        dismiss()
+      }
+    }
   }
 }
 
@@ -251,7 +239,7 @@ private struct SummaryPage: View {
         Text("Summary")
           .font(.headline)
           .foregroundStyle(.tint)
-        Text(note.title.isEmpty ? "Untitled Note" : note.title)
+        Text(note.status.title(for: note.title))
           .font(.headline)
         if !note.oneLiner.isEmpty {
           Text(note.oneLiner)
@@ -276,17 +264,22 @@ private struct ActionsPage: View {
   @State private var isConfirming = false
 
   var body: some View {
-    VStack(spacing: 8) {
-      Text("Actions")
-        .font(.headline)
-        .foregroundStyle(.tint)
-      if note.items.contains(where: { $0.kind == .commitment }) {
-        RemindersAction(noteID: note.noteID)
+    // A scroll view like the other pages, so the heading starts below the
+    // navigation title instead of under it.
+    ScrollView {
+      VStack(alignment: .leading, spacing: 8) {
+        Text("Actions")
+          .font(.headline)
+          .foregroundStyle(.tint)
+        if note.items.contains(where: { $0.kind == .commitment }) {
+          RemindersAction(noteID: note.noteID)
+        }
+        AskButton(noteID: note.noteID)
+        Button("Delete Note", systemImage: "trash", role: .destructive) {
+          isConfirming = true
+        }
       }
-      AskButton(noteID: note.noteID)
-      Button("Delete Note", systemImage: "trash", role: .destructive) {
-        isConfirming = true
-      }
+      .frame(maxWidth: .infinity, alignment: .leading)
     }
     .confirmationDialog("Delete this Note?", isPresented: $isConfirming) {
       Button("Delete", role: .destructive) {

@@ -12,7 +12,7 @@ struct NoteRow: View {
     HStack {
       NavigationLink(value: note) {
         VStack(alignment: .leading, spacing: 4) {
-          Text(note.title.isEmpty ? "Untitled Note" : note.title)
+          Text(note.status.title(for: note.title))
             .font(.headline)
           if !note.oneLiner.isEmpty {
             Text(note.oneLiner)
@@ -49,12 +49,13 @@ struct NoteRow: View {
     }
   }
 
-  /// The time, the Mode once known, the Series, and the status until it is ready.
+  /// The time, the Mode once known, the Series, and the status while it is
+  /// not ready and the title does not already say it.
   private var detail: String {
     var parts = [note.recordedAt.formatted(date: .omitted, time: .shortened)]
-    if note.mode != .auto { parts.append(note.mode.label) }
+    if let mode = note.mode.wearerName { parts.append(mode) }
     if let series = note.series, !series.title.isEmpty { parts.append(series.title) }
-    if note.status != .ready { parts.append(note.status.label) }
+    if note.status != .ready && !note.title.isEmpty { parts.append(note.status.wearerLabel) }
     if note.isPartial { parts.append("Partial") }
     return parts.joined(separator: " · ")
   }
@@ -71,29 +72,5 @@ struct IconButtonLabel: View {
       .labelStyle(.iconOnly)
       .frame(minWidth: 44, minHeight: 44)
       .contentShape(.rect)
-  }
-}
-
-extension Mode {
-  var label: String {
-    switch self {
-    case .memo: "Memo"
-    case .meeting: "Meeting"
-    case .lecture: "Lecture"
-    case .auto: "Auto"
-    }
-  }
-}
-
-extension NoteStatus {
-  var label: String {
-    switch self {
-    case .recording: "Recording"
-    case .syncing: "Syncing"
-    case .queued: "Waiting"
-    case .processing: "Processing"
-    case .ready: "Ready"
-    case .failed: "Failed"
-    }
   }
 }

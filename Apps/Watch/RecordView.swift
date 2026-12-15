@@ -96,7 +96,8 @@ struct StartSoundToggle: View {
   }
 }
 
-/// "Syncing x/y" while the latest Recording's Chunks travel to the iPhone.
+/// "Sending to iPhone" with a bar while the latest Recording's Chunks travel
+/// to the iPhone, then "Sent to iPhone".
 private struct SyncStatusView: View {
   let progress: SyncProgress
 
@@ -105,8 +106,11 @@ private struct SyncStatusView: View {
       if progress.isComplete {
         Label("Sent to iPhone", systemImage: "checkmark")
       } else {
-        Text("Syncing \(progress.deliveredChunks)/\(progress.sentChunks)")
-          .monospacedDigit()
+        ProgressView(
+          value: Double(progress.deliveredChunks), total: Double(max(progress.sentChunks, 1))
+        ) {
+          Text("Sending to iPhone")
+        }
       }
     }
     .font(.footnote)
@@ -151,7 +155,7 @@ private struct RecordingView: View {
     }
     // One element that reads "Recording" and then the elapsed time.
     .accessibilityElement(children: .combine)
-    if let title = mode.title {
+    if let title = mode.wearerName {
       Text(title)
         .font(.footnote)
         .foregroundStyle(.secondary)
@@ -227,18 +231,6 @@ private struct StoppedView: View {
     Text(timerInterval: Date.now...undoUntil, countsDown: true)
       .font(.footnote.monospacedDigit())
       .foregroundStyle(.secondary)
-  }
-}
-
-extension Mode {
-  /// Nil for `auto`: the Wearer chose nothing, so there is nothing to say.
-  fileprivate var title: String? {
-    switch self {
-    case .memo: "Quick Memo"
-    case .meeting: "Meeting"
-    case .lecture: "Lecture"
-    case .auto: nil
-    }
   }
 }
 

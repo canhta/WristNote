@@ -6,7 +6,7 @@ import WidgetKit
 struct WristNoteWidgets: WidgetBundle {
   var body: some Widget {
     RecordComplication()
-    StartQuickMemoControl()
+    StartMemoControl()
     StartMeetingControl()
     StartLectureControl()
     ToggleRecordingControl()

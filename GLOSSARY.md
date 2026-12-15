@@ -13,8 +13,8 @@ One continuous capture session, from start to stop, on the Watch. Pause and resu
 _Avoid_: Session, capture, clip
 
 **Mode**:
-What kind of **Recording** it is: memo, meeting or lecture, chosen at start or inferred afterwards (auto).
-_Avoid_: Type, template, route
+What kind of **Recording** it is: memo, meeting or lecture, chosen at start or inferred afterwards (auto). The **Wearer** reads them as Memo, Meeting and Lecture on every surface (iPhone, Watch, Controls, Shortcuts).
+_Avoid_: Type, template, route, Quick Memo
 
 **Mark**:
 A moment the **Wearer** flags during a **Recording** as important. What the **Note** says about it is a **Flagged Mark**.
@@ -97,5 +97,5 @@ A place outside WristNote that a **Note**, or some of its **Items**, is delivere
 _Avoid_: Integration, export target, connector, sink
 
 **Engine**:
-The service that turns a **Recording** into a **Note**: Apple's models by default, or OpenAI with the **Wearer**'s own key.
+The service that turns a **Recording** into a **Note**: Apple's models by default, or OpenAI with the **Wearer**'s own key. A word for code and docs: what the **Wearer** reads names the Engine itself ("OpenAI", "your OpenAI key"), never "Engine".
 _Avoid_: Provider, backend, model

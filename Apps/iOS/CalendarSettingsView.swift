@@ -18,7 +18,7 @@ struct CalendarSettingsView: View {
             ))
         } footer: {
           Text(
-            "A Note recorded during an event shows its title and attendees, and the attendees' names are sent to the Engine, with your audio, as spelling hints. Notes from the same repeating event are grouped into a Series. Without this, everything else works the same."
+            "A Note recorded during an event shows its title and attendees, and the attendees' names are sent to OpenAI with your audio, as spelling hints. Notes from the same repeating event are grouped into a Series. Without this, everything else works the same."
           )
         }
         if let problem = model.problem {
