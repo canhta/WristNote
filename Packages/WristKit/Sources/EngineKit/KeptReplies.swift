@@ -1,5 +1,6 @@
 import Foundation
 import NoteKit
+import os
 
 /// Engine replies that arrived with no caller waiting, such as after the app
 /// was quit mid-upload, kept so the Note's next run can reuse them instead of
@@ -14,6 +15,7 @@ public struct KeptReplies: Sendable {
   static let lifetime: TimeInterval = 86_400
 
   private let directory: URL
+  private let logger = Logger(category: "KeptReplies")
 
   /// Opens the store at `directory` and deletes replies older than a day.
   public init(directory: URL) throws {
@@ -32,12 +34,36 @@ public struct KeptReplies: Sendable {
   }
 
   /// The reply kept for the request `key` made for `noteID`, removed from
-  /// the store; nil when there is none.
+  /// the store; nil when there is none. A reply that cannot be read is
+  /// logged and removed, and the request is sent again.
   func take(_ key: UploadKey, of noteID: UUID) -> Data? {
     let file = folder(of: noteID).appending(path: key.rawValue)
-    guard let data = try? Data(contentsOf: file) else { return nil }
-    try? FileManager.default.removeItem(at: file)
+    guard FileManager.default.fileExists(atPath: file.path(percentEncoded: false)) else {
+      return nil
+    }
+    let data: Data
+    do {
+      data = try Data(contentsOf: file)
+    } catch {
+      logger.error(
+        "Kept reply for note \(noteID, privacy: .public) is unreadable, so it is requested again: \(error)"
+      )
+      remove(file, of: noteID)
+      return nil
+    }
+    remove(file, of: noteID)
     return data
+  }
+
+  /// A reply answers once; one that cannot be removed is logged, since it
+  /// could answer the same request again.
+  private func remove(_ file: URL, of noteID: UUID) {
+    do {
+      try FileManager.default.removeItem(at: file)
+    } catch {
+      logger.error(
+        "Kept reply for note \(noteID, privacy: .public) was not removed after use: \(error)")
+    }
   }
 
   /// Removes every reply kept for `noteID`, such as when the Wearer deletes

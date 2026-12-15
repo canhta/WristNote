@@ -100,4 +100,16 @@ import Testing
 
     #expect(!FileManager.default.fileExists(atPath: stray.path(percentEncoded: false)))
   }
+
+  @Test func aKeptReplyThatCannotBeReadIsNotUsedAndIsRemoved() throws {
+    let noteID = UUID()
+    let key = Self.key("extraction")
+    try replies.keep(Data("{}".utf8), for: key, of: noteID)
+    let file = directory.appending(path: noteID.uuidString).appending(path: key.rawValue)
+    try FileManager.default.setAttributes(
+      [.posixPermissions: 0o000], ofItemAtPath: file.path(percentEncoded: false))
+
+    #expect(replies.take(key, of: noteID) == nil)
+    #expect(files(of: noteID).isEmpty)
+  }
 }
