@@ -29,6 +29,8 @@ extension Error {
     case .noteNotReady: Text(template: "This Note isn't ready yet. Nothing was changed.")
     case .templateNotFound:
       Text(template: "This Template can't be used as it is. Nothing was changed.")
+    case .emptyInstructions:
+      Text(template: "Write an instruction first. Nothing was changed.")
     case nil:
       Text(template: "That didn't work. Check your connection and try again. Nothing was changed.")
     }

@@ -180,6 +180,117 @@ enum GateFixture {
     #expect(try GateOptions.commandLine(["templates"]).results == GateOptions.defaultResults)
   }
 
+  @Test func theGateTakesTheEndpointTranscriptionAndJudgeOptionsOfEval() throws {
+    let options = try GateOptions([
+      "templates", "--inference", "opencode-go", "--transcription", "replay", "--judge-model",
+      "gpt-6-luna", "--cassettes", "/tmp/cassettes",
+    ])
+
+    #expect(options.inference == .opencodeGo)
+    #expect(options.replayTranscription)
+    #expect(options.judgeModel == "gpt-6-luna")
+    let evaluation = try options.evaluation
+    #expect(evaluation.inference == .opencodeGo)
+    #expect(evaluation.replayTranscription)
+    #expect(evaluation.judgeModel == "gpt-6-luna")
+    #expect(evaluation.cassettes.path() == "/tmp/cassettes/")
+    #expect(try GateOptions(["templates"]).replayTranscription == false)
+    for arguments in [
+      ["templates", "--inference", "other"], ["templates", "--transcription", "maybe"],
+      ["templates", "--judge-model"],
+    ] {
+      #expect(throws: GateOptions.Usage.self, "\(arguments)") { try GateOptions(arguments) }
+    }
+  }
+
+  @Test func theRecordSaysWhatAReaderMustKnowAboutHowItWasMade() async throws {
+    let root = try GateFixture.root()
+    let results = FileManager.default.temporaryDirectory.appending(
+      path: "gate-results-\(UUID().uuidString)")
+    let pairs = AdherenceFixture.balancedPairs()
+    var options = try GateFixture.options(
+      root, results: results, ["--inference", "opencode-go", "--transcription", "replay"])
+    options.judgeModel = "gpt-6-luna"
+    struct Luna: Judge {
+      let inner: KnownJudge
+      let model = "gpt-6-luna"
+      func sameItem(gold: String, predicted: String) async throws -> JudgeVerdict {
+        try await inner.sameItem(gold: gold, predicted: predicted)
+      }
+      func answers(_ question: GoldQuestion, in note: String) async throws -> JudgeVerdict {
+        try await inner.answers(question, in: note)
+      }
+      func adheres(_ check: AdherenceCheck) async throws -> AdherenceVerdict {
+        try await inner.adheres(check)
+      }
+      func tokens() async -> TokenUsage { await inner.tokens() }
+    }
+
+    let output = await GateFixture.run(
+      options, judge: Luna(inner: KnownJudge(adherence: pairs)), pairs: pairs)
+
+    #expect(output.exit == 0, "\(output.errors)")
+    #expect(output.text.contains("judge = extraction model; absolute values may be optimistic"))
+    #expect(output.text.contains("transcription replayed from the dev cassettes"))
+    #expect(output.text.contains("a plan allowance, not dollars"))
+    #expect(output.text.contains("Plan: "))
+    let markdown = try String(
+      contentsOf: results.appending(path: "gate-templates-20261214T020000Z.md"), encoding: .utf8)
+    #expect(markdown.contains("judge gpt-6-luna"))
+    #expect(markdown.contains("Note: judge = extraction model"))
+    #expect(markdown.contains("inference opencode-go"))
+  }
+
+  @Test func aJudgeBelowTheLanguageFloorFailsEvenWithAGoodOverallAgreement() {
+    func estimate(_ language: LanguageMix, right: Int, wrong: Int) -> AgreementEstimate {
+      let pairs: [(reference: Bool, rated: Bool)] =
+        Array(repeating: (true, true), count: right)
+        + Array(repeating: (false, false), count: right)
+        + Array(repeating: (true, false), count: wrong)
+      return AgreementEstimate("language \(language.rawValue)", pairs, .standard)
+    }
+    let overall = JudgeGateTests.agreement(bothPass: 95, bothFail: 95, falsePass: 5, falseFail: 5)
+
+    let weak = TemplatesGate.agreementCheck(
+      "judge", overall,
+      estimates: [
+        estimate(.english, right: 20, wrong: 0), estimate(.vietnamese, right: 8, wrong: 4),
+      ])
+    let fine = TemplatesGate.agreementCheck(
+      "judge", overall,
+      estimates: [
+        estimate(.english, right: 20, wrong: 0), estimate(.vietnamese, right: 18, wrong: 1),
+      ])
+
+    #expect(overall.passesGate)
+    #expect(!weak.passed)
+    #expect(fine.passed)
+    #expect(TemplatesGate.minimumAccuracyPerLanguage == 0.85)
+  }
+
+  @Test func aReplayedRunOfAVariantFindsTheTranscriptionOfItsBaseFixture() async throws {
+    let root = try VariantFixture.root(
+      dev: ["memo-a": VariantFixture.gold()],
+      variants: [
+        "memo-a-one-on-one": VariantFixture.file(base: "memo-a", .init(builtIn: "one-on-one"))
+      ])
+    let inner = TemplateEngine()
+    let segment = Segment(
+      id: 0, startMilliseconds: 0, durationMilliseconds: 1000, text: "I will Send Lan the deck.")
+    let engine = ReplayEngine(
+      inner: inner,
+      transcripts: [
+        Evaluation.noteID(forRecording: "memo-a"): .init(segments: [segment], audioSeconds: 2)
+      ])
+
+    let report = try await Evaluation(
+      fixtures: root.appending(path: "templates"), configuration: .current
+    ).run(engine, judge: KnownJudge())
+
+    #expect(report.failures == 0)
+    #expect(report.runs[0].scores[0].adherence?.sections == 4)
+  }
+
   @Test func thresholdsAreTheOwnersAndNeverLowered() {
     #expect(TemplatesGate.minimumSectionsPresent == 0.9)
     #expect(TemplatesGate.minimumTemplateAdherence == 0.9)

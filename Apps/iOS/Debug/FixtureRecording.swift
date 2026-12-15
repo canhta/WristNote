@@ -135,6 +135,8 @@
 
   /// A fake Engine returning a fixed memo draft.
   struct FixtureEngine: Engine {
+    let takesTemplate = true
+
     func answer(_ input: QuestionInput) async throws -> AnswerResult {
       AnswerResult(
         draft: AnswerDraft(

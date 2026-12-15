@@ -78,11 +78,28 @@ enum NoteSchema {
     return lines.joined(separator: "\n")
   }
 
-  /// The Wearer's text with anything that could open or close the guidance
-  /// block taken out, so it cannot step outside it.
+  /// The Wearer's text with nothing left that could open or close a tag:
+  /// angle brackets (literal, full-width or entity-encoded) become `‹` and
+  /// `›`, and the block's own tag name is taken out. It repeats until the
+  /// text stops changing, so a tag nested inside another cannot reassemble.
   private static func inert(_ text: String) -> String {
-    text.replacingOccurrences(
-      of: "</?\\s*wearer_guidance\\s*>", with: "", options: [.regularExpression, .caseInsensitive])
+    var text = text
+    while true {
+      let next = neutralised(text)
+      if next == text { return text }
+      text = next
+    }
+  }
+
+  private static func neutralised(_ text: String) -> String {
+    let options: String.CompareOptions = [.regularExpression, .caseInsensitive]
+    return
+      text
+      .replacingOccurrences(of: "&(lt|#0*60|#x0*3c);?", with: "‹", options: options)
+      .replacingOccurrences(of: "&(gt|#0*62|#x0*3e);?", with: "›", options: options)
+      .replacingOccurrences(of: "[<＜]", with: "‹", options: options)
+      .replacingOccurrences(of: "[>＞]", with: "›", options: options)
+      .replacingOccurrences(of: "wearer_guidance", with: "", options: options)
   }
 
   static func jsonSchema(withSections: Bool) -> [String: Any] {

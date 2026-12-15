@@ -142,6 +142,7 @@
   /// meetings and a Rule on the title of an event, for screenshots.
   enum FixtureTemplates {
     static let client = Template(
+      id: TemplateID("custom.5E5D7C1A-0000-4000-8000-000000000076"),
       name: "Client check-in", summary: "A short call with a client.",
       instructions: "Focus on the budget and on what was promised to the client.",
       sections: [

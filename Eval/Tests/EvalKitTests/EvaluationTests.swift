@@ -10,6 +10,8 @@ import Testing
 /// reference transcript it returns the fixture's reference draft (the same
 /// draft unless one is scripted) with that transcript as its Segments.
 actor ScriptedEngine: Engine {
+  nonisolated let takesTemplate = true
+
   private let drafts: [String: NoteDraft]
   private let referenceDrafts: [String: NoteDraft]
   private(set) var inputs: [EngineInput] = []
@@ -336,6 +338,8 @@ extension EvaluationTests {
 /// repeat runs of one fixture can differ. From the reference transcript it
 /// returns the draft it last made.
 actor SequenceEngine: Engine {
+  nonisolated let takesTemplate = true
+
   private var drafts: [NoteDraft]
   private var last: NoteDraft?
 

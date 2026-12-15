@@ -35,7 +35,8 @@ import Foundation
 /// split, which lists every pair it got wrong; the held-out split is the
 /// gate's and prints aggregates only (ADR-0009).
 ///
-///     swift run --package-path Eval eval gate templates [--env privates/.env] [--runs 3] [--check] [--all]
+///     swift run --package-path Eval eval gate templates [--env privates/.env] [--inference openai|opencode-go]
+///       [--transcription live|replay] [--judge-model <id>] [--runs 3] [--check] [--all]
 ///
 /// the check that must pass before the app writes Notes with Templates (ADR-0012, #77): the
 /// judge's held-out agreement on template adherence, each built-in Template's adherence, the fixed
@@ -107,16 +108,19 @@ func compare(_ arguments: [String]) async -> Int32 {
 func gate(_ arguments: [String]) async -> Int32 {
   do {
     let options = try GateOptions.commandLine(arguments)
-    return await TemplatesGate(options: options).run(
+    let evaluation = try options.evaluation
+    var setup: InferenceSetup?
+    let exit = await TemplatesGate(options: options).run(
       makeEngine: { configuration in
-        OpenAIEngine(
-          apiKey: try Secrets.openAIKey(envFile: options.envFile), configuration: configuration)
+        let made = try setup ?? InferenceSetup(options: evaluation)
+        setup = made
+        return made.engine(configuration: configuration)
       },
-      makeJudge: {
-        OpenAIJudge(engine: OpenAIEngine(apiKey: try Secrets.openAIKey(envFile: options.envFile)))
-      },
+      makeJudge: { try (setup ?? InferenceSetup(options: evaluation)).judge() },
       print: { print($0) },
       fail: { FileHandle.standardError.write(Data("\($0)\n".utf8)) })
+    await printUsage(of: setup)
+    return exit
   } catch {
     FileHandle.standardError.write(Data("eval gate: \(error)\n".utf8))
     return 2

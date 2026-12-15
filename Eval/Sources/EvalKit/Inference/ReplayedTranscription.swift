@@ -38,6 +38,8 @@ public struct ReplayEngine: Engine {
   public let inner: any Engine
   public let transcripts: [UUID: ReplayedTranscription.Recording]
 
+  public var takesTemplate: Bool { inner.takesTemplate }
+
   public init(inner: any Engine, transcripts: [UUID: ReplayedTranscription.Recording]) {
     self.inner = inner
     self.transcripts = transcripts

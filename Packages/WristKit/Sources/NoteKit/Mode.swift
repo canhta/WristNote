@@ -12,9 +12,17 @@ public enum Mode: String, CaseIterable, Codable, Hashable, Sendable {
   /// chose stays; auto becomes memo up to `autoMemoLimitMilliseconds`, and
   /// otherwise the Engine's `classification`: lecture, or else meeting.
   public func resolved(durationMilliseconds: Int, classification: Mode) -> Mode {
+    known(durationMilliseconds: durationMilliseconds)
+      ?? (classification == .lecture ? .lecture : .meeting)
+  }
+
+  /// The Mode as far as it is known before the Engine runs: a Mode the
+  /// Wearer chose, or memo for an auto Recording up to
+  /// `autoMemoLimitMilliseconds`; nil for a longer auto Recording, which
+  /// waits for the Engine's classification.
+  public func known(durationMilliseconds: Int) -> Mode? {
     guard self == .auto else { return self }
-    if durationMilliseconds <= Self.autoMemoLimitMilliseconds { return .memo }
-    return classification == .lecture ? .lecture : .meeting
+    return durationMilliseconds <= Self.autoMemoLimitMilliseconds ? .memo : nil
   }
 }
 

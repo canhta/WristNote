@@ -80,4 +80,22 @@ struct RecorderInputLevelTests {
     await recorder.stop()
     #expect(levels.all.last == 0)
   }
+
+  @Test func anInterruptionDropsTheLevelToSilenceOnce() async throws {
+    _ = try await recorder.start()
+    await source.emit(seconds: 0.2, bufferFrames: 1_600)
+    let beforeInterruption = levels.all.count
+    await recorder.interrupt()
+    #expect(levels.all.count == beforeInterruption + 1)
+    #expect(levels.all.last == 0)
+  }
+
+  @Test func leavingAnythingButRecordingReportsNoLevel() async throws {
+    _ = try await recorder.start()
+    await recorder.pause()
+    let afterPause = levels.all.count
+    await recorder.interrupt()
+    await recorder.stop()
+    #expect(levels.all.count == afterPause)
+  }
 }

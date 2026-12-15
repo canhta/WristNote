@@ -499,7 +499,7 @@ actor KnownJudge: Judge {
     let tokens = await judge.tokens()
     #expect(tokens.input == 2_000_000)
     // 2M input tokens at gpt-6-luna's $0.10 per million.
-    #expect(OpenAIJudge.cost(of: tokens) == Decimal(string: "0.2"))
+    #expect(ModelConfiguration.judge.cost(of: tokens) == Decimal(string: "0.2"))
     let answer = try #require(try await inputs(transport).last)
     #expect(answer["instructions"] as? String == (try JudgePrompt.answer.text()))
     #expect(

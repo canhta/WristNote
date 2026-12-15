@@ -107,7 +107,7 @@ public struct GoldDrafter: Sendable {
       items: gold.items.count,
       audioSeconds: transcription.audioSeconds,
       cost: Decimal(transcription.audioSeconds) / 60 * transcriptionModel.dollarsPerAudioMinute
-        + Self.dollars(reply.tokens, at: model)
+        + model.cost(of: reply.tokens)
     )
   }
 
@@ -124,17 +124,6 @@ public struct GoldDrafter: Sendable {
   private static func recordedAt(_ audio: URL) -> Date {
     let values = try? audio.resourceValues(forKeys: [.creationDateKey])
     return values?.creationDate ?? Date()
-  }
-
-  private static func dollars(
-    _ tokens: TokenUsage, at model: ModelConfiguration.TextModel
-  ) -> Decimal {
-    let uncached = Decimal(tokens.input - tokens.cachedInput)
-    let perMillion =
-      uncached * model.dollarsPerMillionInputTokens
-      + Decimal(tokens.cachedInput) * model.dollarsPerMillionCachedInputTokens
-      + Decimal(tokens.output) * model.dollarsPerMillionOutputTokens
-    return perMillion / 1_000_000
   }
 }
 
