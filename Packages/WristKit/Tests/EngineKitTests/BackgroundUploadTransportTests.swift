@@ -1,4 +1,5 @@
 import Foundation
+import NoteKit
 import Synchronization
 import Testing
 
@@ -129,7 +130,8 @@ final class ScriptedServer: URLProtocol {
       configuration: configuration, uploads: uploads,
       replies: KeptReplies(
         directory: uploads.deletingLastPathComponent().appending(
-          path: "Replies-\(UUID().uuidString)")))
+          path: "Replies-\(UUID().uuidString)")),
+      foreground: ForegroundTransport(), isActive: { true })
   }
 
   func request(to host: String, body: Data) -> URLRequest {
@@ -153,6 +155,22 @@ final class ScriptedServer: URLProtocol {
 
     #expect(response.statusCode == 200)
     #expect(String(decoding: data, as: UTF8.self) == reply)
+  }
+
+  @Test func theRequestBodyWaitsInAFileProtectedLikeTheNotes() async throws {
+    let host = ScriptedServer.host(answering: .held(status: 200, body: "{}"))
+    let sending = Task {
+      try await transport.send(request(to: host, body: Data("audio".utf8)), for: noteID)
+    }
+    try await Task.sleep(for: .milliseconds(50))
+
+    let file = uploads.appending(path: try #require(try uploadFiles().first))
+    let protection =
+      try FileManager.default.attributesOfItem(
+        atPath: file.path(percentEncoded: false))[.protectionKey] as? FileProtectionType
+    #expect(protection == StoragePolicy.fileProtection)
+    ScriptedServer.release(host)
+    _ = try await sending.value
   }
 
   @Test func theRequestBodyReachesTheServerAndItsFileIsRemovedAfterwards() async throws {
@@ -223,36 +241,28 @@ final class ScriptedServer: URLProtocol {
   }
 }
 
-/// A transport started while the app is on screen goes through the
-/// background-capable one, so it survives the app being suspended; one
-/// started in the background goes through the ordinary one, which the system
-/// runs at once rather than at its discretion.
-@Suite struct AppStateTransportTests {
-  actor Recording: HTTPTransport {
-    private(set) var count = 0
-    func send(_ request: URLRequest, for noteID: UUID) async throws -> (Data, HTTPURLResponse) {
-      count += 1
-      guard
-        let response = HTTPURLResponse(
-          url: URL(fileURLWithPath: "/"), statusCode: 200, httpVersion: nil, headerFields: nil)
-      else { throw URLError(.badServerResponse) }
-      return (Data(), response)
-    }
+/// Stands in for the ordinary URLSession transport the app uses while it is
+/// not on screen, and counts what reaches it.
+actor ForegroundTransport: HTTPTransport {
+  private(set) var count = 0
+
+  func send(_ request: URLRequest, for noteID: UUID) async throws -> (Data, HTTPURLResponse) {
+    count += 1
+    guard
+      let url = request.url,
+      let response = HTTPURLResponse(
+        url: url, statusCode: 200, httpVersion: nil, headerFields: nil)
+    else { throw URLError(.badServerResponse) }
+    return (Data("foreground".utf8), response)
   }
+}
 
-  @Test func whileTheAppIsActiveRequestsGoThroughTheBackgroundCapableTransport() async throws {
-    let active = Mutex(true)
-    let background = Recording()
-    let foreground = Recording()
-    let transport = AppStateTransport(
-      whileActive: background, otherwise: foreground, isActive: { active.withLock { $0 } })
-    let request = URLRequest(url: URL(string: "https://example.test")!)
+/// Whether the app is on screen, as a test sets it.
+final class AppState: Sendable {
+  private let active = Mutex(true)
 
-    _ = try await transport.send(request, for: UUID())
-    active.withLock { $0 = false }
-    _ = try await transport.send(request, for: UUID())
-
-    #expect(await background.count == 1)
-    #expect(await foreground.count == 1)
+  var isActive: Bool {
+    get { active.withLock { $0 } }
+    set { active.withLock { $0 = newValue } }
   }
 }

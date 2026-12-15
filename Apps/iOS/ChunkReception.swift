@@ -23,7 +23,7 @@ final class ChunkReception: Sendable {
     setup: OpenAISetup,
     reminders: RemindersDestination,
     calendar: CalendarSetup,
-    keptReplies: KeptReplies?,
+    uploads: BackgroundUploadTransport?,
     sessionReady: @escaping @Sendable () -> Void
   ) throws {
     let inbox = ChunkInbox(directory: try PhoneStorage.chunks())
@@ -39,7 +39,7 @@ final class ChunkReception: Sendable {
       calendar: { calendar.activeSource },
       audioRemoved: { PhoneChunkLink.sendEvidenceExpiry(noteID: $0) },
       watch: SessionWatchDelivery(),
-      keptReplies: keptReplies
+      noteDataRemoved: { try uploads?.remove(noteID: $0) }
     )
     self.pipeline = pipeline
     let queuedRetry = QueuedNoteRetry(pipeline: pipeline)

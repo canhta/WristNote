@@ -4,17 +4,23 @@ import NoteKit
 import Synchronization
 import os
 
-/// The HTTP layer for calls that must outlive the app being suspended: each
+/// The iPhone's HTTP layer for Engine calls. While the app is on screen, each
 /// request's body is written to a file and uploaded from it through a
 /// background URLSession, which carries on in another process while the app
-/// is suspended and wakes the app when the reply is in.
+/// is suspended and wakes the app when the reply is in. Otherwise the request
+/// goes through the ordinary `foreground` transport: the system starts a
+/// background session's transfers from a backgrounded app only at its
+/// discretion, which could hold a Note for hours, while the ordinary one runs
+/// at once in whatever time the app was woken for.
 ///
 /// A reply that arrives with no caller waiting, such as after the app was
 /// quit mid-upload, is kept under its Note and its request's key
 /// (`KeptReplies`). The Note is queued again at the next launch, and when its
 /// Engine run sends the same request, the kept reply answers it, or the
-/// upload still in flight does, so the Wearer's key is not billed twice. A
-/// request that differs in any byte is sent afresh.
+/// upload still in flight does, so the Wearer's key is not billed twice. That
+/// holds whichever way the request would go, so a Note made again on a
+/// background launch reuses them too. A request that differs in any byte is
+/// sent afresh.
 public final class BackgroundUploadTransport: HTTPTransport {
   /// The background session the app handles with
   /// `.backgroundTask(.urlSession(_:))`.
@@ -22,17 +28,25 @@ public final class BackgroundUploadTransport: HTTPTransport {
   private let session: URLSession
   private let delegate: UploadDelegate
   private let uploads: URL
+  private let foreground: any HTTPTransport
+  private let isActive: @Sendable () async -> Bool
 
   /// - Parameters:
   ///   - configuration: The session configuration; the app passes
   ///     `.background(withIdentifier: sessionIdentifier)`.
   ///   - uploads: Where request bodies wait until they are sent.
   ///   - replies: Where replies that arrived with no caller waiting are kept.
+  ///   - foreground: Sends a request that no kept reply or upload in flight
+  ///     answers while the app is not active.
+  ///   - isActive: Whether the app is on screen.
   public init(
-    configuration: URLSessionConfiguration, uploads: URL, replies: KeptReplies
+    configuration: URLSessionConfiguration, uploads: URL, replies: KeptReplies,
+    foreground: any HTTPTransport, isActive: @escaping @Sendable () async -> Bool
   ) throws {
     try StoragePolicy.createProtectedDirectory(at: uploads)
     self.uploads = uploads
+    self.foreground = foreground
+    self.isActive = isActive
     delegate = UploadDelegate(uploads: uploads, replies: replies)
     session = URLSession(configuration: configuration, delegate: delegate, delegateQueue: nil)
   }
@@ -40,38 +54,46 @@ public final class BackgroundUploadTransport: HTTPTransport {
   /// The transport the iPhone app uses: one background session, which must
   /// exist only once in the app.
   public static func background(
-    uploads: URL, replies: KeptReplies
+    uploads: URL, replies: KeptReplies, foreground: any HTTPTransport,
+    isActive: @escaping @Sendable () async -> Bool
   ) throws -> BackgroundUploadTransport {
     let configuration = URLSessionConfiguration.background(withIdentifier: sessionIdentifier)
     configuration.sessionSendsLaunchEvents = true
     configuration.isDiscretionary = false
     return try BackgroundUploadTransport(
-      configuration: configuration, uploads: uploads, replies: replies)
+      configuration: configuration, uploads: uploads, replies: replies, foreground: foreground,
+      isActive: isActive)
   }
 
   public func send(
     _ request: URLRequest, for noteID: UUID
   ) async throws -> (Data, HTTPURLResponse) {
     let key = UploadKey(request)
+    let active = await isActive()
     // Uploads a quit app left running are listed once the session is made
     // again; the same request joins them.
     let inFlight = await session.allTasks.filter {
       $0.state == .running || $0.state == .suspended
     }
     let caller = UUID()
-    let (data, status) = try await withTaskCancellationHandler {
+    let answer = try await withTaskCancellationHandler {
       try await withCheckedThrowingContinuation { continuation in
         switch delegate.claim(
           key, of: noteID, caller: caller, continuation, inFlight: inFlight)
         {
         case .answered, .joined:
           break
-        case .send:
+        case .send where active:
           start(request, key: key, of: noteID, caller: caller, continuation)
+        case .send:
+          continuation.resume(returning: nil)
         }
       }
     } onCancel: {
       delegate.leave(caller)
+    }
+    guard let (data, status) = answer else {
+      return try await foreground.send(request, for: noteID)
     }
     guard
       let url = request.url,
@@ -83,13 +105,16 @@ public final class BackgroundUploadTransport: HTTPTransport {
 
   private func start(
     _ request: URLRequest, key: UploadKey, of noteID: UUID, caller: UUID,
-    _ continuation: CheckedContinuation<(Data, Int), any Error>
+    _ continuation: UploadDelegate.Continuation
   ) {
     let fileName = UploadKey.fileName(key, of: noteID)
     let file = uploads.appending(path: fileName)
     do {
+      // The body holds Segment audio or a transcript: protected like the Note.
       try (request.httpBody ?? Data()).write(to: file)
+      try StoragePolicy.protect(file)
     } catch {
+      try? FileManager.default.removeItem(at: file)
       continuation.resume(throwing: error)
       return
     }
@@ -99,6 +124,26 @@ public final class BackgroundUploadTransport: HTTPTransport {
     task.taskDescription = fileName
     delegate.started(task.taskIdentifier, key: key, of: noteID, caller: caller, continuation)
     task.resume()
+  }
+
+  /// Removes everything kept for a Note that was deleted or whose retention
+  /// ended: its uploads in flight are cancelled, their body files deleted,
+  /// and its kept replies removed. A reply to one of its uploads that still
+  /// arrives is never kept.
+  public func remove(noteID: UUID) throws {
+    delegate.forget(noteID)
+    session.getAllTasks { tasks in
+      for task in tasks
+      where task.taskDescription.flatMap(UploadKey.parse(fileName:))?.noteID == noteID {
+        task.cancel()
+      }
+    }
+    let fileManager = FileManager.default
+    for name in try fileManager.contentsOfDirectory(atPath: uploads.path(percentEncoded: false))
+    where UploadKey.parse(fileName: name)?.noteID == noteID {
+      try fileManager.removeItem(at: uploads.appending(path: name))
+    }
+    try delegate.replies.remove(noteID: noteID)
   }
 
   /// Returns once the session has delivered every event the system woke the
@@ -163,7 +208,9 @@ struct UploadKey: Hashable, Sendable {
 /// Gathers each upload's reply and hands it to the callers waiting for it,
 /// or keeps it when none is.
 private final class UploadDelegate: NSObject, URLSessionDataDelegate, Sendable {
-  typealias Continuation = CheckedContinuation<(Data, Int), any Error>
+  /// Resumed with the reply and its status, or with nil when nothing answers
+  /// the caller and it must send the request another way.
+  typealias Continuation = CheckedContinuation<(Data, Int)?, any Error>
 
   enum Claim {
     /// A kept reply answered the caller.
@@ -187,10 +234,13 @@ private final class UploadDelegate: NSObject, URLSessionDataDelegate, Sendable {
     var cancelled: Set<UUID> = []
     var eventWaiters: [CheckedContinuation<Void, Never>] = []
     var eventsFinished = false
+    /// Notes removed while this process runs; replies to their uploads are
+    /// dropped.
+    var removed: Set<UUID> = []
   }
 
   private let uploads: URL
-  private let replies: KeptReplies
+  let replies: KeptReplies
   private let state = Mutex(State())
   private static let logger = Logger(category: "BackgroundUploadTransport")
 
@@ -246,6 +296,11 @@ private final class UploadDelegate: NSObject, URLSessionDataDelegate, Sendable {
     if cancelled { continuation.resume(throwing: CancellationError()) }
   }
 
+  /// The Note was removed: a reply to any of its uploads is dropped.
+  func forget(_ noteID: UUID) {
+    state.withLock { _ = $0.removed.insert(noteID) }
+  }
+
   /// The caller no longer waits; its upload carries on, and its reply is
   /// kept if no other caller takes it.
   func leave(_ caller: UUID) {
@@ -283,7 +338,9 @@ private final class UploadDelegate: NSObject, URLSessionDataDelegate, Sendable {
       guard let upload = state.uploads.removeValue(forKey: task.taskIdentifier) else {
         return nil
       }
-      if upload.callers.isEmpty, error == nil, let status, (200..<300).contains(status) {
+      if upload.callers.isEmpty, error == nil, let status, (200..<300).contains(status),
+        !state.removed.contains(upload.noteID)
+      {
         keep(upload)
       }
       return upload
@@ -350,33 +407,5 @@ private final class UploadDelegate: NSObject, URLSessionDataDelegate, Sendable {
     } catch {
       Self.logger.error("Could not remove upload body \(name, privacy: .public)")
     }
-  }
-}
-
-/// Sends a request through the background-capable transport while the app is
-/// on screen, so it survives the app being suspended, and through the
-/// ordinary one otherwise: the system starts a background session's
-/// transfers from a backgrounded app only at its discretion, which could hold
-/// a Note for hours, while the ordinary one runs at once in whatever time the
-/// app was woken for.
-public struct AppStateTransport: HTTPTransport {
-  private let whileActive: any HTTPTransport
-  private let otherwise: any HTTPTransport
-  private let isActive: @Sendable () async -> Bool
-
-  public init(
-    whileActive: any HTTPTransport,
-    otherwise: any HTTPTransport,
-    isActive: @escaping @Sendable () async -> Bool
-  ) {
-    self.whileActive = whileActive
-    self.otherwise = otherwise
-    self.isActive = isActive
-  }
-
-  public func send(
-    _ request: URLRequest, for noteID: UUID
-  ) async throws -> (Data, HTTPURLResponse) {
-    try await (isActive() ? whileActive : otherwise).send(request, for: noteID)
   }
 }

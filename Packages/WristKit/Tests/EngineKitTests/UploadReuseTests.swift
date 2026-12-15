@@ -11,6 +11,9 @@ import Testing
   let uploads: URL
   let repliesFolder: URL
   let transport: BackgroundUploadTransport
+  let foreground = ForegroundTransport()
+  /// Whether the app is on screen; the background session is used only then.
+  let app = AppState()
   let noteID = UUID()
   /// Where the replies kept for `noteID` are filed.
   var replies: URL { repliesFolder.appending(path: noteID.uuidString) }
@@ -22,9 +25,11 @@ import Testing
     repliesFolder = root.appending(path: "Replies")
     let configuration = URLSessionConfiguration.ephemeral
     configuration.protocolClasses = [ScriptedServer.self]
+    let app = app
     transport = try BackgroundUploadTransport(
       configuration: configuration, uploads: uploads,
-      replies: KeptReplies(directory: repliesFolder))
+      replies: KeptReplies(directory: repliesFolder),
+      foreground: foreground, isActive: { app.isActive })
   }
 
   /// A multipart request; each call draws a new boundary, as OpenAIEngine does.
@@ -143,5 +148,88 @@ import Testing
 
     #expect(ScriptedServer.requestCount(host) == 2)
     #expect(files(in: replies).count == 1)
+  }
+
+  // MARK: Whichever way the request would go (#28, #49)
+
+  @Test func whileTheAppIsNotActiveARequestNothingAnswersGoesThroughTheForegroundTransport()
+    async throws
+  {
+    let host = ScriptedServer.host(answering: .response(status: 200, body: "{}"))
+    app.isActive = false
+
+    let (data, _) = try await transport.send(request(to: host, audio: "segment 1"), for: noteID)
+
+    #expect(String(decoding: data, as: UTF8.self) == "foreground")
+    #expect(await foreground.count == 1)
+    #expect(ScriptedServer.requestCount(host) == 0)
+  }
+
+  @Test func aKeptReplyAnswersTheSameRequestSentWhileTheAppIsNotActive() async throws {
+    let host = ScriptedServer.host(answering: .held(status: 200, body: #"{"text":"Hi"}"#))
+    try await abandon(request(to: host, audio: "segment 1"))
+    ScriptedServer.release(host)
+    try await eventually { files(in: replies).count == 1 }
+    app.isActive = false
+
+    let (data, _) = try await transport.send(request(to: host, audio: "segment 1"), for: noteID)
+
+    #expect(String(decoding: data, as: UTF8.self) == #"{"text":"Hi"}"#)
+    #expect(await foreground.count == 0)
+    #expect(ScriptedServer.requestCount(host) == 1)
+  }
+
+  @Test func theSameRequestSentWhileTheAppIsNotActiveJoinsTheUploadInFlight() async throws {
+    let host = ScriptedServer.host(answering: .held(status: 200, body: #"{"text":"Hi"}"#))
+    try await abandon(request(to: host, audio: "segment 1"))
+    app.isActive = false
+
+    let second = Task {
+      try await transport.send(request(to: host, audio: "segment 1"), for: noteID)
+    }
+    try await Task.sleep(for: .milliseconds(50))
+    ScriptedServer.release(host)
+    let (data, _) = try await second.value
+
+    #expect(String(decoding: data, as: UTF8.self) == #"{"text":"Hi"}"#)
+    #expect(await foreground.count == 0)
+    #expect(ScriptedServer.requestCount(host) == 1)
+  }
+
+  // MARK: A removed Note leaves nothing behind
+
+  @Test func removingANoteCancelsItsUploadAndNeverKeepsItsReply() async throws {
+    let host = ScriptedServer.host(answering: .held(status: 200, body: #"{"text":"Hi"}"#))
+    try await abandon(request(to: host, audio: "segment 1"))
+    #expect(files(in: uploads).count == 1)
+
+    try transport.remove(noteID: noteID)
+    ScriptedServer.release(host)
+    try await Task.sleep(for: .milliseconds(100))
+
+    #expect(files(in: uploads).isEmpty)
+    #expect(files(in: replies).isEmpty)
+    _ = try await transport.send(request(to: host, audio: "segment 1"), for: noteID)
+    #expect(ScriptedServer.requestCount(host) == 2)
+  }
+
+  @Test func removingANoteRemovesItsKeptRepliesAndLeavesOtherNotes() async throws {
+    let other = UUID()
+    let host = ScriptedServer.host(answering: .held(status: 200, body: "{}"))
+    try await abandon(request(to: host, audio: "segment 1"))
+    let otherCaller = Task {
+      try await transport.send(request(to: host, audio: "segment 1"), for: other)
+    }
+    try await Task.sleep(for: .milliseconds(50))
+    otherCaller.cancel()
+    ScriptedServer.release(host)
+    try await eventually { files(in: replies).count == 1 }
+    let otherReplies = repliesFolder.appending(path: other.uuidString)
+    try await eventually { files(in: otherReplies).count == 1 }
+
+    try transport.remove(noteID: noteID)
+
+    #expect(files(in: replies).isEmpty)
+    #expect(files(in: otherReplies).count == 1)
   }
 }

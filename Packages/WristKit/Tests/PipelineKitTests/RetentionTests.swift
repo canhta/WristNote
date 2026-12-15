@@ -18,13 +18,12 @@ import TransferKit
   let clock = Changeable(RetentionTests.start)
   let retention: Changeable<AudioRetention>
   let removedAudio = Changeable<[UUID]>([])
-  let replies: KeptReplies
+  let dataRemoved = Changeable<[UUID]>([])
 
   init(retention: AudioRetention = .sevenDays) throws {
     container = try Fixture.container()
     directory = try Fixture.directory()
     self.retention = Changeable(retention)
-    replies = try KeptReplies(directory: directory.appending(path: "replies"))
   }
 
   var inboxDirectory: URL { directory.appending(path: "chunks") }
@@ -34,6 +33,7 @@ import TransferKit
     let clock = clock
     let retention = retention
     let removedAudio = removedAudio
+    let dataRemoved = dataRemoved
     return NotePipeline(
       modelContainer: container,
       inbox: ChunkInbox(directory: inboxDirectory),
@@ -43,7 +43,7 @@ import TransferKit
       retention: { retention.current },
       now: { clock.current },
       audioRemoved: { removedAudio.current.append($0) },
-      keptReplies: replies
+      noteDataRemoved: { dataRemoved.current.append($0) }
     )
   }
 
@@ -111,19 +111,17 @@ import TransferKit
     #expect(removedAudio.current == [noteID])
   }
 
-  @Test @MainActor func theRepliesKeptForANoteGoWhenItsRetentionEnds() async throws {
+  @Test @MainActor func whatTheEngineKeptForANoteGoesWhenItsRetentionEnds() async throws {
     let pipeline = pipeline(readyEngine())
     let noteID = try await record(pipeline)
-    let folder = directory.appending(path: "replies")
-    try DeletedNoteTests.keepReply(in: replies, for: noteID)
 
     clock.current = Self.start.addingTimeInterval(7 * Self.day - 1)
     try await pipeline.enforceRetention()
-    #expect(DeletedNoteTests.hasReplies(in: folder, for: noteID))
+    #expect(dataRemoved.current.isEmpty)
 
     clock.current = Self.start.addingTimeInterval(7 * Self.day)
     try await pipeline.enforceRetention()
-    #expect(!DeletedNoteTests.hasReplies(in: folder, for: noteID))
+    #expect(dataRemoved.current == [noteID])
   }
 
   @Test @MainActor func deleteAfterProcessingRemovesAudioAsSoonAsTheNoteIsReady() async throws {

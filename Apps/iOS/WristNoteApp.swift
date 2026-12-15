@@ -39,7 +39,8 @@ struct WristNoteApp: App {
     do {
       uploads = try keptReplies.map { replies in
         try BackgroundUploadTransport.background(
-          uploads: PhoneStorage.uploads(), replies: replies)
+          uploads: PhoneStorage.uploads(), replies: replies, foreground: URLSessionTransport(),
+          isActive: { await MainActor.run { UIApplication.shared.applicationState == .active } })
       }
     } catch {
       uploads = nil
@@ -47,12 +48,7 @@ struct WristNoteApp: App {
     }
     self.uploads = uploads
     let setup = OpenAISetup(
-      keyStore: KeychainKeyStore(),
-      transport: uploads.map { uploads in
-        AppStateTransport(
-          whileActive: uploads, otherwise: URLSessionTransport(),
-          isActive: { await MainActor.run { UIApplication.shared.applicationState == .active } })
-      } ?? URLSessionTransport())
+      keyStore: KeychainKeyStore(), transport: uploads ?? URLSessionTransport())
     let reminderStore = EventKitReminderStore()
     let reminderSettings = RemindersSettings()
     let reminders = RemindersDestination(store: reminderStore, settings: reminderSettings)
@@ -72,7 +68,7 @@ struct WristNoteApp: App {
         modelContainer: store.get(), setup: setup,
         reminders: reminders,
         calendar: calendar,
-        keptReplies: keptReplies,
+        uploads: uploads,
         sessionReady: { Task { @MainActor in doubleTap.sendToWatch() } })
       reception?.start()
     } catch {
