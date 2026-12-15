@@ -16,6 +16,8 @@ thi = "thi"
 vai = "vai"
 nam = "nam"
 tham = "tham"
+# "muc", folded "mục" (item), in the Vietnamese Template fixtures' names.
+muc = "muc"
 # The iPhone, split by camel case in test names ("TheiPhone").
 thei = "thei"
 # MP4 atom name.
