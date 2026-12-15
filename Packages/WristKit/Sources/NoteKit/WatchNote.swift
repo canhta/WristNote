@@ -15,6 +15,10 @@ public struct WatchNote: Codable, Hashable, Sendable, Identifiable {
   /// The Wearer's flagged Marks, in the order they were placed.
   public var flaggedMarks: [FlaggedMark]
   public var status: NoteStatus
+  /// Where the Wearer's deliveries from the Watch ended up, such as Add to
+  /// Reminders. Filled on the Watch from the iPhone's `DeliveryResult`s; the
+  /// iPhone sends none with a Note.
+  public var deliveries: [DeliveryRecord]
 
   public var id: UUID { noteID }
 
@@ -27,7 +31,8 @@ public struct WatchNote: Codable, Hashable, Sendable, Identifiable {
     isPartial: Bool = false,
     items: [ItemContent],
     flaggedMarks: [FlaggedMark] = [],
-    status: NoteStatus = .ready
+    status: NoteStatus = .ready,
+    deliveries: [DeliveryRecord] = []
   ) {
     self.noteID = noteID
     self.recordedAt = recordedAt
@@ -38,6 +43,7 @@ public struct WatchNote: Codable, Hashable, Sendable, Identifiable {
     self.items = items
     self.flaggedMarks = flaggedMarks
     self.status = status
+    self.deliveries = deliveries
   }
 }
 
@@ -62,8 +68,9 @@ public struct WatchNoteStore: Sendable {
     Array(try all().prefix(limit))
   }
 
-  /// Adds a Note, replacing an earlier copy of the same Note. A status that
-  /// arrives late never replaces a ready Note.
+  /// Adds a Note, replacing an earlier copy of the same Note, which passes
+  /// on its delivery results. A status that arrives late never replaces a
+  /// ready Note.
   public func save(_ summary: WatchNote) throws {
     let stored = try all()
     if summary.status != .ready,
@@ -71,8 +78,24 @@ public struct WatchNoteStore: Sendable {
     {
       return
     }
+    var summary = summary
+    if let earlier = stored.first(where: { $0.noteID == summary.noteID }) {
+      summary.deliveries = earlier.deliveries
+    }
     var notes = stored.filter { $0.noteID != summary.noteID }
     notes.append(summary)
+    try write(notes)
+  }
+
+  /// Keeps what the iPhone says about a delivery the Wearer asked for with
+  /// its Note, replacing the earlier result for the same Destination. A
+  /// result for a Note the Watch does not hold is dropped.
+  public func record(_ result: DeliveryResult) throws {
+    var notes = try all()
+    guard let index = notes.firstIndex(where: { $0.noteID == result.noteID }) else { return }
+    notes[index].deliveries.removeAll { $0.destination == result.destination }
+    notes[index].deliveries.append(
+      DeliveryRecord(destination: result.destination, succeeded: result.succeeded))
     try write(notes)
   }
 

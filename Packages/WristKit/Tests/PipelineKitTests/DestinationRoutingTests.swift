@@ -24,13 +24,16 @@ import TransferKit
     Fixture.item(.keyPoint, "Launch moves to May."),
   ]
 
-  func pipeline(_ destinations: [any Destination]) -> NotePipeline {
+  func pipeline(_ destinations: [any Destination], watch: (any WatchDelivery)? = nil)
+    -> NotePipeline
+  {
     NotePipeline(
       modelContainer: container,
       inbox: ChunkInbox(directory: directory.appending(path: "chunks")),
       audioDirectory: directory.appending(path: "audio"),
       engine: { ScriptedEngine(draft: Fixture.draft(items: Self.items)) },
-      destinations: destinations
+      destinations: destinations,
+      watch: watch
     )
   }
 
@@ -164,6 +167,65 @@ import TransferKit
 
     #expect(reminders.deliveries.isEmpty)
     #expect(try storedNote(noteID)?.deliveries == [])
+  }
+
+  @Test @MainActor func theWatchHearsThatWhatTheWearerAskedForWasAdded() async throws {
+    let reminders = ScriptedDestination("reminders", itemKinds: [.commitment])
+    let watch = FakeWatch()
+    let pipeline = pipeline([reminders], watch: watch)
+    let noteID = try await readyNote(through: pipeline)
+    #expect(watch.results.isEmpty)
+
+    try await pipeline.deliver(noteID: noteID, to: .reminders)
+
+    #expect(
+      watch.results == [DeliveryResult(noteID: noteID, destination: .reminders, succeeded: true)])
+  }
+
+  @Test @MainActor func theWatchHearsAFailureAndThenTheSuccessOfTheNextTry() async throws {
+    let reminders = ScriptedDestination("reminders", itemKinds: [.commitment], status: .failed)
+    let watch = FakeWatch()
+    let pipeline = pipeline([reminders], watch: watch)
+    let noteID = try await readyNote(through: pipeline)
+
+    try await pipeline.deliver(noteID: noteID, to: .reminders)
+    reminders.succeed(true)
+    try await pipeline.deliver(noteID: noteID, to: .reminders)
+
+    #expect(watch.results.map(\.succeeded) == [false, true])
+    #expect(watch.results.allSatisfy { $0.noteID == noteID && $0.destination == .reminders })
+  }
+
+  @Test @MainActor func aSecondRequestForANoteAlreadyDeliveredIsAnsweredNotRepeated() async throws {
+    let reminders = ScriptedDestination("reminders", itemKinds: [.commitment])
+    let watch = FakeWatch()
+    let pipeline = pipeline([reminders], watch: watch)
+    let noteID = try await readyNote(through: pipeline)
+
+    try await pipeline.deliver(noteID: noteID, to: .reminders)
+    try await pipeline.deliver(noteID: noteID, to: .reminders)
+
+    #expect(reminders.deliveries.count == 1)
+    #expect(watch.results.map(\.succeeded) == [true, true])
+  }
+
+  @Test @MainActor func theWatchHearsThatARequestForSomethingTheiPhoneCannotDoFailed()
+    async throws
+  {
+    let reminders = ScriptedDestination("reminders", itemKinds: [.commitment])
+    let watch = FakeWatch()
+    let pipeline = pipeline([reminders], watch: watch)
+    let noteID = try await readyNote(through: pipeline)
+    let missing = UUID()
+
+    try await pipeline.deliver(noteID: noteID, to: DestinationID("notion"))
+    try await pipeline.deliver(noteID: missing, to: .reminders)
+
+    #expect(
+      watch.results == [
+        DeliveryResult(noteID: noteID, destination: DestinationID("notion"), succeeded: false),
+        DeliveryResult(noteID: missing, destination: .reminders, succeeded: false),
+      ])
   }
 
   /// A Note in each status short of ready, made the way the pipeline makes it.

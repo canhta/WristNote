@@ -1,4 +1,3 @@
-import DestinationKit
 import NoteKit
 import SwiftUI
 
@@ -271,10 +270,8 @@ private struct SummaryPage: View {
 private struct ActionsPage: View {
   let note: WatchNote
   @Environment(WatchNotes.self) private var notes
-  @Environment(RecordingModel.self) private var recording
   @Environment(\.dismiss) private var dismiss
   @State private var isConfirming = false
-  @State private var askedForReminders = false
 
   var body: some View {
     VStack(spacing: 8) {
@@ -282,16 +279,7 @@ private struct ActionsPage: View {
         .font(.headline)
         .foregroundStyle(.tint)
       if note.items.contains(where: { $0.kind == .commitment }) {
-        if askedForReminders {
-          Label("Your iPhone adds them", systemImage: "checkmark.circle")
-            .font(.footnote)
-        } else {
-          Button("Add to Reminders", systemImage: "checklist") {
-            recording.requestDelivery(
-              noteID: note.noteID, destination: .reminders)
-            askedForReminders = true
-          }
-        }
+        RemindersAction(noteID: note.noteID)
       }
       AskButton(noteID: note.noteID)
       Button("Delete Note", systemImage: "trash", role: .destructive) {
@@ -305,6 +293,39 @@ private struct ActionsPage: View {
       }
     } message: {
       Text("It is also deleted on your iPhone, with its Recording.")
+    }
+  }
+}
+
+private struct RemindersAction: View {
+  let noteID: UUID
+  @Environment(WatchNotes.self) private var notes
+
+  var body: some View {
+    switch notes.deliveryState(noteID: noteID, destination: .reminders) {
+    case .asked:
+      Label("Your iPhone adds them", systemImage: "iphone")
+        .font(.footnote)
+    case .added:
+      Label("Added to Reminders", systemImage: "checkmark.circle")
+        .font(.footnote)
+    case .failed:
+      VStack(spacing: 4) {
+        Label(
+          "Couldn't add to Reminders. Check WristNote on your iPhone.",
+          systemImage: "exclamationmark.triangle"
+        )
+        .font(.footnote)
+        addButton("Try Again")
+      }
+    case nil:
+      addButton("Add to Reminders")
+    }
+  }
+
+  private func addButton(_ title: LocalizedStringKey) -> some View {
+    Button(title, systemImage: "checklist") {
+      notes.askForDelivery(noteID: noteID, to: .reminders)
     }
   }
 }

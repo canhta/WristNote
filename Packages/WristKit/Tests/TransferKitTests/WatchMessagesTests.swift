@@ -15,6 +15,7 @@ import TransferKit
     var replies: [QuestionReply] = []
     var expiries: [UUID] = []
     var prompts: [RecordPrompt] = []
+    var deliveries: [DeliveryResult] = []
   }
 
   /// The Watch's side: records what its inbox hands on.
@@ -29,7 +30,8 @@ import TransferKit
         settingsArrived: { settings in self.received.withLock { $0.settings.append(settings) } },
         replyArrived: { reply in self.received.withLock { $0.replies.append(reply) } },
         evidenceExpired: { noteID in self.received.withLock { $0.expiries.append(noteID) } },
-        promptArrived: { prompt in self.received.withLock { $0.prompts.append(prompt) } }
+        promptArrived: { prompt in self.received.withLock { $0.prompts.append(prompt) } },
+        deliveryArrived: { result in self.received.withLock { $0.deliveries.append(result) } }
       )
     }
   }
@@ -102,12 +104,25 @@ import TransferKit
     #expect(watch.seen.receipts.isEmpty && watch.seen.expiries.isEmpty)
   }
 
+  @Test func theResultOfADeliveryReachesOnlyTheDeliveryHandler() {
+    let result = DeliveryResult(noteID: UUID(), destination: .reminders, succeeded: false)
+
+    Link(inbox: watch.inbox).send(result.userInfo)
+
+    #expect(watch.seen.deliveries == [result])
+    #expect(watch.seen.summaries.isEmpty && watch.seen.settings.isEmpty)
+    #expect(watch.seen.replies.isEmpty && watch.seen.receipts.isEmpty)
+    #expect(DeliveryRequest(in: result.userInfo) == nil)
+  }
+
   @Test func aDictionaryNobodyRecognisesIsIgnored() {
     watch.inbox.receive(["somethingElse": 1])
     watch.inbox.receive(["doubleTapSettings": Data("not json".utf8)])
+    watch.inbox.receive(["deliveryResult": Data("not json".utf8)])
 
     let seen = watch.seen
     #expect(seen.receipts.isEmpty && seen.summaries.isEmpty && seen.settings.isEmpty)
+    #expect(seen.deliveries.isEmpty)
   }
 }
 

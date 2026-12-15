@@ -11,7 +11,8 @@
   /// Watch by `transferUserInfo`, each Item's and flagged Mark's Evidence clip by
   /// `transferFile` (the Watch holds no Recording audio), and a local notification on the
   /// iPhone mirrors to the Watch when the iPhone is locked. Statuses go by
-  /// `transferUserInfo` alone.
+  /// `transferUserInfo` alone, and a newer one cancels the older statuses of
+  /// the same Note still waiting for the Watch.
   public struct SessionWatchDelivery: WatchDelivery {
     private let logger = Logger(category: "WatchDelivery")
 
@@ -27,18 +28,28 @@
       send(status)
     }
 
+    public func report(_ result: DeliveryResult) {
+      guard hasWatchApp(for: result.noteID) else { return }
+      WCSession.default.transferUserInfo(result.userInfo)
+    }
+
     /// Queues a Note, or a Note's status, for the Watch; false when there is
     /// no Watch app to send to.
     @discardableResult
     private func send(_ note: WatchNote) -> Bool {
+      guard hasWatchApp(for: note.noteID) else { return false }
+      WatchNoteQueue(session: DefaultWatchNoteSession()).send(note)
+      return true
+    }
+
+    private func hasWatchApp(for noteID: UUID) -> Bool {
       let session = WCSession.default
       guard WCSession.isSupported(), session.activationState == .activated, session.isPaired,
         session.isWatchAppInstalled
       else {
-        logger.error("Note \(note.noteID, privacy: .public) not sent: no Watch app to send to")
+        logger.error("Note \(noteID, privacy: .public) not sent: no Watch app to send to")
         return false
       }
-      session.transferUserInfo(note.userInfo)
       return true
     }
 

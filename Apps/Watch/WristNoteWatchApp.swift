@@ -19,6 +19,7 @@ struct WristNoteWatchApp: App {
       noteArrived: { note in Task { @MainActor in notes.received(note) } },
       settingsArrived: { settings in Task { @MainActor in preferences.apply(settings) } },
       promptArrived: { prompt in RecordPromptNotification.post(prompt) },
+      deliveryArrived: { result in Task { @MainActor in notes.deliveryArrived(result) } },
       evidence: notes.evidence,
       evidenceChanged: { _ in Task { @MainActor in notes.evidenceChanged() } },
       questions: questions
@@ -29,6 +30,9 @@ struct WristNoteWatchApp: App {
     }
     notes.requestRetry = { [weak recording] noteID in
       recording?.requestRetry(noteID: noteID)
+    }
+    notes.requestDelivery = { [weak recording] request in
+      recording?.requestDelivery(noteID: request.noteID, destination: request.destination)
     }
     questions.sendQuestion = { [weak recording] question in
       recording?.sendQuestion(question) ?? false

@@ -51,18 +51,30 @@ extension NotePipeline {
   /// Delivers a ready Note to one Destination because the Wearer asked, such
   /// as from the Watch, even when its off switch is set. A Note the
   /// Destination already has is not delivered again; a failed delivery is
-  /// tried again and its record replaced.
+  /// tried again and its record replaced. The Watch hears whether the Note is
+  /// now at the Destination.
   public func deliver(noteID: UUID, to destinationID: DestinationID) async throws {
+    let succeeded = try await deliverOnRequest(noteID: noteID, to: destinationID)
+    watch?.report(
+      DeliveryResult(noteID: noteID, destination: destinationID, succeeded: succeeded))
+  }
+
+  private func deliverOnRequest(noteID: UUID, to destinationID: DestinationID) async throws
+    -> Bool
+  {
     guard let destination = destinations.first(where: { $0.id == destinationID }),
-      let note = try note(noteID), note.status == .ready,
-      !note.deliveries.contains(where: { $0.destination == destinationID && $0.succeeded })
-    else { return }
+      let note = try note(noteID), note.status == .ready
+    else { return false }
+    if note.deliveries.contains(where: { $0.destination == destinationID && $0.succeeded }) {
+      return true
+    }
     guard
       let record = await deliver(Delivery(note, audioDirectory: audioDirectory), to: destination)
-    else { return }
+    else { return false }
     note.deliveries =
       note.deliveries.filter { $0.destination != record.destination } + [record]
     try modelContext.save()
+    return record.succeeded
   }
 
   /// The record of delivering what the Destination takes of a Note; nil when
