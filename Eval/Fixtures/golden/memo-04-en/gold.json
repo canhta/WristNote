@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Espen Eriksen", "Dave Gelbart", "Dan Ellis"],
   "transcript": [
     {"language": "en", "text": "OK, my name is Espen Eriksen."},
@@ -39,7 +39,7 @@
   "items": [
     {"kind": "keyPoint", "text": "Espen Eriksen, from Norway, is in his second semester at Berkeley.", "mustMention": ["Espen|Eriksen"]},
     {"kind": "commitment", "text": "Do a one-semester project using echo cancellation to handle overlapping talk.", "mustMention": ["echo"], "owner": "me"},
-    {"kind": "keyPoint", "text": "Dave Gelbart and Dan Ellis are helping with the project.", "mustMention": ["Gelbart|Ellis"]}
+    {"kind": "keyPoint", "text": "The project came through Dave Gelbart, and Dan Ellis is helping with it.", "mustMention": ["Gelbart|Ellis"]}
   ],
   "forbidden": [],
   "entities": [
@@ -51,7 +51,7 @@
   ],
   "questions": [
     {"question": "What is the project about?", "answer": "Using echo cancellation to handle overlapping talk."},
-    {"question": "Who is helping with it?", "answer": "Dave Gelbart and Dan Ellis."},
+    {"question": "Who is helping with it?", "answer": "Dan Ellis; the project came through Dave Gelbart."},
     {"question": "How long does the project run?", "answer": "One semester."}
   ]
 }

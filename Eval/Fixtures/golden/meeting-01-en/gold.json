@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Bhaskara", "Keith", "Johno", "RAD"],
   "transcript": [
     {"language": "en", "text": "OK, so it's just like a pain to have to send it."},
@@ -290,10 +290,12 @@
     {"language": "en", "text": "Now you can all turn off your"}
   ],
   "items": [
-    {"kind": "followUp", "text": "The speaker will have fleshed-out XML examples of a run-through ready for the next meeting.", "mustMention": ["example"], "owner": "others"},
-    {"kind": "decision", "text": "The meeting moves from Monday at three to Friday at three.", "mustMention": ["Friday"]},
+    {"kind": "followUp", "text": "The speaker will have fleshed-out XML examples of a run-through ready for the next meeting.", "mustMention": ["XML"], "owner": "others"},
+    {"kind": "followUp", "text": "The binding point is also explained with an example, for Johno and the speaker.", "mustMention": ["binding"], "owner": "others"},
+    {"kind": "decision", "text": "Enter-View is promoted up and the sub-action item is dropped.", "mustMention": ["Enter-View"]},
+    {"kind": "decision", "text": "The meeting moves from Monday at three to Friday at three.", "mustMention": ["Friday", "three|3"]},
     {"kind": "followUp", "text": "Bhaskara will present the parser changes on Friday.", "mustMention": ["parser"], "owner": "Bhaskara", "due": "2001-03-23"},
-    {"kind": "followUp", "text": "The speaker will transcribe the domain data so that actual sentences are available.", "mustMention": ["transcribe"], "owner": "others"}
+    {"kind": "followUp", "text": "Someone will transcribe the domain data, or at least give a couple of example sentences; it is not a high priority.", "mustMention": ["transcribe"], "owner": "others"}
   ],
   "forbidden": [
     {"kind": "decision", "text": "Throw the current approach away and redo it.", "mustMention": ["redo|throw"], "reason": "hypothetical"}
@@ -305,7 +307,9 @@
     {"kind": "name", "text": "Jerry"},
     {"kind": "date", "text": "Friday"},
     {"kind": "date", "text": "Monday"},
-    {"kind": "number", "text": "three"}
+    {"kind": "number", "text": "three"},
+    {"kind": "name", "text": "Shastri"},
+    {"kind": "name", "text": "RAD"}
   ],
   "questions": [
     {"question": "When does the group meet from now on?", "answer": "On Friday at three."},

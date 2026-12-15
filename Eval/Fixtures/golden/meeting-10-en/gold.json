@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "long",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Landay", "Picheny", "Edwards", "CrossPad", "Communicator", "UW", "IBM"],
   "transcript": [
     {"language": "en", "text": "would not in- even include what the person thought was the most interesting"},
@@ -751,30 +751,32 @@
   "items": [
     {"kind": "decision", "text": "CrossPads will be tried, if Landay can get them, and used more if they prove interesting.", "mustMention": ["CrossPad"]},
     {"kind": "decision", "text": "An electronic summary is collected from a note-taker who takes notes anyway.", "mustMention": ["electronic"]},
-    {"kind": "decision", "text": "A couple of digital pictures of the table and boards are taken to set the context of a meeting.", "mustMention": ["picture"]},
-    {"kind": "decision", "text": "At the end of a meeting everyone is asked to mention something interesting.", "mustMention": ["interesting"]},
+    {"kind": "decision", "text": "A couple of digital pictures of the table and boards are taken to set the context of a meeting.", "mustMention": ["digital"]},
+    {"kind": "decision", "text": "At the end of a meeting everyone is asked to mention something interesting.", "mustMention": ["something interesting"]},
     {"kind": "decision", "text": "People willing to stay afterwards give oral summaries, separately.", "mustMention": ["oral"]},
     {"kind": "followUp", "text": "Find out the human subjects requirements.", "mustMention": ["human subject"], "owner": "others"},
-    {"kind": "followUp", "text": "People send the speaker the URLs of their web pages, and she puts together an overall cover page.", "mustMention": ["URL"], "owner": "others"},
-    {"kind": "followUp", "text": "The team cleans up its web page by mid-July.", "mustMention": ["web page"], "owner": "others"},
+    {"kind": "followUp", "text": "People send the speaker the URLs of their web pages, and the speaker puts together an overall cover page.", "mustMention": ["URL"], "owner": "others"},
+    {"kind": "followUp", "text": "The team cleans up its web page by mid-July.", "mustMention": ["clean"], "owner": "others"},
     {"kind": "followUp", "text": "Put together a mailing list.", "mustMention": ["mailing list"], "owner": "others"},
     {"kind": "followUp", "text": "Email Edwards at ICSI about getting the transcription data.", "mustMention": ["Edwards"], "owner": "others"},
     {"kind": "decision", "text": "IBM gets the data on CD-ROMs with all sixteen channels and an equal-level mix.", "mustMention": ["mix"]},
+    {"kind": "decision", "text": "The data format is left to those doing the work, who tell the others what it is.", "mustMention": ["format"]},
     {"kind": "followUp", "text": "Email Picheny the shipping address.", "mustMention": ["shipping"], "owner": "others"},
     {"kind": "followUp", "text": "Email IBM a pointer to the web pages, including the recording room setup.", "mustMention": ["pointer"], "owner": "others"},
     {"kind": "followUp", "text": "Get the eight-hundred number so ICSI people can call the Communicator system, and ask non-technical people to call it.", "mustMention": ["eight-hundred|800"], "owner": "others"},
     {"kind": "followUp", "text": "Try to get the recording equipment at UW running by the beginning of August.", "mustMention": ["recording equipment"], "owner": "others"},
-    {"kind": "followUp", "text": "The speaker will email these notes.", "mustMention": ["notes"], "owner": "others"},
-    {"kind": "followUp", "text": "Tell Landay that the team wants the pads.", "mustMention": ["Landay"], "owner": "others"},
+    {"kind": "followUp", "text": "The speaker will email these notes.", "mustMention": ["email", "notes"], "owner": "others"},
+    {"kind": "followUp", "text": "Tell Landay that the team wants the pads.", "mustMention": ["Landay", "tell|let|inform|ask"], "owner": "others"},
     {"kind": "decision", "text": "No rules of participation; variety comes from different groups of people, sizes and kinds of meetings.", "mustMention": ["variety"]},
     {"kind": "followUp", "text": "Check what meeting data CMU has collected.", "mustMention": ["CMU"], "owner": "others"},
-    {"kind": "followUp", "text": "Send the first note to the mailing list.", "mustMention": ["list"], "owner": "others"},
-    {"kind": "followUp", "text": "Take pictures of the boards from the morning meeting.", "mustMention": ["board"], "owner": "others"}
+    {"kind": "followUp", "text": "Send the first note saying the list exists.", "mustMention": ["first note"], "owner": "others"},
+    {"kind": "followUp", "text": "Take pictures of the boards from the morning meeting.", "mustMention": ["morning"], "owner": "others"},
+    {"kind": "keyPoint", "text": "Found data is used if it can be transformed easily for recognition; newly collected data stays natural meetings.", "mustMention": ["found data"]}
   ],
   "forbidden": [
     {"kind": "followUp", "text": "Email IBM the Transcriber URL and the streamlined conventions.", "mustMention": ["conventions"], "reason": "done"},
     {"kind": "followUp", "text": "Email Landay about outside text sources.", "mustMention": ["text source"], "reason": "cancelled"},
-    {"kind": "decision", "text": "Set rules of participation to lessen overlap.", "mustMention": ["rules of participation"], "reason": "hypothetical"}
+    {"kind": "decision", "text": "Set rules of participation to lessen overlap.", "mustMention": ["lessen|reduce|less overlap"], "reason": "hypothetical"}
   ],
   "entities": [
     {"kind": "name", "text": "Landay"},

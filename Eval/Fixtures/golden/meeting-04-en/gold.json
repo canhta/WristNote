@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Siemens", "Claudia", "Wilbert", "Dietmar", "USAIA", "FreeBSD"],
   "transcript": [
     {"language": "en", "text": "Yep."},
@@ -235,12 +235,14 @@
   ],
   "items": [
     {"kind": "keyPoint", "text": "The group leader leaves on the tenth of December and could return at the end of January at the earliest.", "mustMention": ["December"]},
-    {"kind": "followUp", "text": "The group leader will set up the second testbed box in his spare time.", "mustMention": ["second"], "owner": "others"},
+    {"kind": "keyPoint", "text": "Dietmar set up the first testbed box, in spare time.", "mustMention": ["Dietmar"]},
+    {"kind": "followUp", "text": "Wilbert will set up the second testbed box, in spare time.", "mustMention": ["second"], "owner": "Wilbert"},
     {"kind": "keyPoint", "text": "Two more volunteers are needed to set up the third and fourth boxes.", "mustMention": ["volunteer"]},
     {"kind": "followUp", "text": "A group member will build one of the remaining boxes, perhaps with FreeBSD.", "mustMention": ["BSD"], "owner": "others"},
     {"kind": "followUp", "text": "The group leader will ask again once the firewall work lets the network run.", "mustMention": ["fire wall|firewall"], "owner": "others"},
     {"kind": "followUp", "text": "Everyone should look at the web pages and tell Claudia what to improve.", "mustMention": ["Claudia"], "owner": "others"},
     {"kind": "followUp", "text": "Wilbert should write a few lines, maybe with a picture, about multicast for the project area.", "mustMention": ["multicast"], "owner": "Wilbert"},
+    {"kind": "followUp", "text": "The group leader sets up the alumni page.", "mustMention": ["alumni"], "owner": "others"},
     {"kind": "followUp", "text": "The group leader will document everything before leaving so that a successor can take over.", "mustMention": ["document"], "owner": "others"}
   ],
   "forbidden": [
@@ -256,7 +258,8 @@
     {"kind": "name", "text": "David"},
     {"kind": "name", "text": "Adam"},
     {"kind": "name", "text": "Miguel"},
-    {"kind": "name", "text": "Michael"}
+    {"kind": "name", "text": "Michael"},
+    {"kind": "amount", "text": "fifty percent|50%"}
   ],
   "questions": [
     {"question": "When does the group leader leave?", "answer": "On the tenth of December."},

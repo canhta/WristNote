@@ -6,8 +6,8 @@
   "language": "en",
   "condition": "overlap",
   "expectedLanguage": "en",
-  "reviewed": false,
-  "vocabulary": ["Nancy", "Robert", "semspec", "simspec"],
+  "reviewed": true,
+  "vocabulary": ["Nancy", "Robert", "simspec"],
   "transcript": [
     {"language": "en", "text": "And the NTL meeting moved to Wednesday, cuz of of,"},
     {"language": "en", "text": "Yeah, it was just an exception."},
@@ -229,10 +229,11 @@
     {"language": "en", "text": "W- do you have data, like the the"}
   ],
   "items": [
-    {"kind": "decision", "text": "Next week the group meets on Monday the eighteenth at two.", "mustMention": ["Monday"]},
+    {"kind": "decision", "text": "Next week the group meets on Monday the eighteenth at two.", "mustMention": ["eighteenth|18"]},
     {"kind": "followUp", "text": "On Monday at two an intermediate version of the construction formalism is shown and merged with the construal ideas.", "mustMention": ["formalism"], "owner": "others", "due": "2001-06-18"},
-    {"kind": "followUp", "text": "Two members meet first thing Monday morning to work on the formalism.", "mustMention": ["morning"], "owner": "others", "due": "2001-06-18"},
-    {"kind": "followUp", "text": "The speaker will send a style file for the write-up.", "mustMention": ["style file"], "owner": "others"},
+    {"kind": "followUp", "text": "Two members meet first thing Monday morning to work on this.", "mustMention": ["morning"], "owner": "others", "due": "2001-06-18"},
+    {"kind": "followUp", "text": "The speaker will send a style file.", "mustMention": ["style file"], "owner": "others"},
+    {"kind": "followUp", "text": "Someone will also write up the proposal.", "mustMention": ["write"], "owner": "others"},
     {"kind": "followUp", "text": "The speaker will show the noun phrase work after the meeting.", "mustMention": ["noun phrase"], "owner": "others"},
     {"kind": "decision", "text": "The simspec is renamed semspec, for semantic specification, until a better name comes up.", "mustMention": ["semspec"]}
   ],
@@ -247,7 +248,9 @@
     {"kind": "name", "text": "Nancy"},
     {"kind": "name", "text": "Robert"},
     {"kind": "name", "text": "Ami"},
-    {"kind": "name", "text": "Morgan"}
+    {"kind": "name", "text": "Morgan"},
+    {"kind": "name", "text": "Kate"},
+    {"kind": "name", "text": "Bhaskara"}
   ],
   "questions": [
     {"question": "When does the group meet next week?", "answer": "On Monday the eighteenth at two."},

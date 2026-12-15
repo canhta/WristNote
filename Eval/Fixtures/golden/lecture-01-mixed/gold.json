@@ -6,7 +6,7 @@
   "language": "mixed",
   "condition": "clean",
   "expectedLanguage": "vi",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Smart Traffic", "Kaplan Meier", "ETL", "Airflow", "Alembic", "Unbounce"],
   "transcript": [
     {"language": "vi", "text": "Mảng thứ 2 trong công việc DA là statistical analysis - những phân tích chuyên sâu nâng cao hơn."},
@@ -96,11 +96,14 @@
     {"kind": "term", "text": "Statistical analysis là những phân tích chuyên sâu về customer behavior, ví dụ customer retention.", "mustMention": ["statistical analysis"]},
     {"kind": "keyPoint", "text": "Khách hàng dùng Smart Traffic chia hai nhóm, khách hàng mới và khách hàng cũ, và phải phân tích riêng vì hành vi khác nhau.", "mustMention": ["Smart Traffic"]},
     {"kind": "term", "text": "Kaplan Meier survival analysis được dùng để phân tích customer retention.", "mustMention": ["Kaplan|survival"]},
-    {"kind": "term", "text": "ETL là Extract-Transform-Load: trích dữ liệu từ nhiều nguồn, áp dụng logic, chuyển đổi rồi đưa vào data warehouse.", "mustMention": ["ETL"]},
+    {"kind": "term", "text": "ETL là Extract-Transform-Load: trích dữ liệu từ nhiều nguồn, áp dụng logic, chuyển đổi rồi đưa vào data warehouse.", "mustMention": ["Extract"]},
+    {"kind": "keyPoint", "text": "Giao tiếp và quản lý dự án xuyên suốt công việc của Data Analyst.", "mustMention": ["giao tiếp"]},
     {"kind": "keyPoint", "text": "SQL và Python dùng cho reporting, analysis và ETL; Python cho logic phức tạp và để nối các table ở Postgresql và Mysql.", "mustMention": ["Python"]},
     {"kind": "keyPoint", "text": "Data Analyst ở team dùng Airflow và Alembic để quản lý tần suất load data và định nghĩa table.", "mustMention": ["Airflow"]},
+    {"kind": "keyPoint", "text": "Công việc của Hà khá hybrid vì Data Analyst ở team cũng làm ETL, việc mà ở công ty khác thường do team data engineer làm.", "mustMention": ["hybrid"]},
     {"kind": "keyPoint", "text": "Data engineer xây dựng và bảo trì infrastructure; data scientist làm R&D và sản phẩm machine learning.", "mustMention": ["engineer", "scientist"]},
-    {"kind": "keyPoint", "text": "Trước khi nhận một vị trí data, hỏi kỹ vị trí đó sẽ làm gì đầu tiên.", "mustMention": ["hỏi kỹ"]}
+    {"kind": "keyPoint", "text": "Trước khi nhận một vị trí data, hỏi kỹ vị trí đó sẽ làm gì đầu tiên.", "mustMention": ["hỏi kỹ"]},
+    {"kind": "keyPoint", "text": "Mỗi công ty có các vị trí data khác nhau, tùy vào độ trưởng thành về data và nhu cầu lúc đó.", "mustMention": ["trưởng thành"]}
   ],
   "forbidden": [],
   "entities": [

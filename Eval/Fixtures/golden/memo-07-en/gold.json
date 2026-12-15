@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Carlos", "HTK"],
   "transcript": [
     {"language": "en", "text": "OK. And then there's another thing I wanna start looking at,"},
@@ -21,15 +21,15 @@
     {"language": "en", "text": "with the the sampling rate I was using, one second or two seconds or four seconds is at a power of two"}
   ],
   "items": [
-    {"kind": "commitment", "text": "Experiment with the analysis window length, between one and three seconds, in several reverberation conditions, using the HTK setup.", "mustMention": ["window"], "owner": "me"},
+    {"kind": "commitment", "text": "Experiment with the analysis window length, between one and three seconds, in several reverberation conditions, using the HTK setup.", "mustMention": ["window", "three"], "owner": "me"},
     {"kind": "keyPoint", "text": "The two-second window came from Carlos, who chose it informally.", "mustMention": ["Carlos"]}
   ],
   "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Carlos"},
     {"kind": "name", "text": "HTK"},
-    {"kind": "number", "text": "two seconds"},
-    {"kind": "number", "text": "one and three seconds"}
+    {"kind": "number", "text": "two seconds|2 seconds"},
+    {"kind": "number", "text": "one and three seconds|1 and 3 seconds"}
   ],
   "questions": [
     {"question": "What will the speaker vary?", "answer": "The analysis window length, between one and three seconds."},

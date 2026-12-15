@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "far-mic",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Dave", "HTK", "TI-digits", "SpeechDat-Car"],
   "transcript": [
     {"language": "en", "text": "Dave promised to get us something tomorrow"},
@@ -193,9 +193,9 @@
   ],
   "items": [
     {"kind": "followUp", "text": "Dave will send what they have so far tomorrow.", "mustMention": ["Dave"], "owner": "Dave", "due": "2001-01-26"},
-    {"kind": "decision", "text": "The system is fixed on Tuesday.", "mustMention": ["Tuesday"]},
+    {"kind": "decision", "text": "The system is fixed on Tuesday.", "mustMention": ["fix"]},
     {"kind": "followUp", "text": "Start the write-up as soon as the data arrives, and the speaker will edit its English.", "mustMention": ["write"], "owner": "others"},
-    {"kind": "followUp", "text": "Work with the partners to fill out the result tables before the deadline.", "mustMention": ["table"], "owner": "others"},
+    {"kind": "followUp", "text": "Work with the partners to fill out the result tables before the deadline.", "mustMention": ["table"], "owner": "others", "due": "2001-01-30"},
     {"kind": "keyPoint", "text": "The submission is due on Wednesday the thirty-first, European time, so the work has to be done on Tuesday.", "mustMention": ["Wednesday|thirty-first|31"]},
     {"kind": "keyPoint", "text": "The German and Danish data come afterwards and need only new HTK runs, no new training.", "mustMention": ["German|Danish"]},
     {"kind": "keyPoint", "text": "The next meeting starts talking about where the research goes from here.", "mustMention": ["research"]}

@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Andreas", "Don", "Mari", "Macrophone", "Hub-five"],
   "transcript": [
     {"language": "en", "text": "So, I mean But that's another research thing to do and probably won't get done the next week."},
@@ -215,11 +215,12 @@
   ],
   "items": [
     {"kind": "keyPoint", "text": "The speaker leaves for the New Orleans meeting next Saturday and wants results a day or two before.", "mustMention": ["New Orleans"]},
-    {"kind": "followUp", "text": "Mari is putting together a report next week.", "mustMention": ["report"], "owner": "Mari"},
+    {"kind": "keyPoint", "text": "Mari is putting together a report next week.", "mustMention": ["report"]},
     {"kind": "keyPoint", "text": "The plan is to run the training-set calculation over the weekend, the other experiments early next week, and have a result by the middle of the week.", "mustMention": ["weekend"]},
-    {"kind": "followUp", "text": "Andreas will talk to Don about naming the far-microphone waveforms.", "mustMention": ["Don"], "owner": "Andreas"},
+    {"kind": "followUp", "text": "Someone will talk to Don about naming the far-microphone waveforms.", "mustMention": ["Don", "waveform"], "owner": "others"},
     {"kind": "decision", "text": "The far-microphone waveforms are named channel F and keep the speaker names of the close-talking version.", "mustMention": ["channel F"]},
     {"kind": "followUp", "text": "Once the top experiment is done, the next one is re-run on the new files.", "mustMention": ["re-run|rerun|redo|re-do"], "owner": "others"},
+    {"kind": "followUp", "text": "Help retrain the short male models once the new data is in.", "mustMention": ["short male"], "owner": "others"},
     {"kind": "followUp", "text": "The speaker will check with David about the new disks.", "mustMention": ["disk"], "owner": "others"},
     {"kind": "followUp", "text": "The Macrophone subset in the short Hub-five training set will be processed.", "mustMention": ["Macrophone"], "owner": "others"}
   ],
@@ -235,10 +236,10 @@
     {"kind": "name", "text": "Markham"},
     {"kind": "name", "text": "David|Dave"},
     {"kind": "name", "text": "Macrophone"},
-    {"kind": "name", "text": "Hub-five|Hub 5"}
+    {"kind": "name", "text": "Hub-five|Hub 5|Hub5"}
   ],
   "questions": [
-    {"question": "Who will talk to Don about the waveform names?", "answer": "Andreas."},
+    {"question": "How are the far-microphone waveforms named?", "answer": "Channel F, keeping the speaker names of the close-talking version."},
     {"question": "Who should be asked about the new disks?", "answer": "David, because Markham is on vacation."},
     {"question": "When does the speaker leave for New Orleans?", "answer": "Next Saturday."}
   ]

@@ -6,7 +6,7 @@
   "language": "mixed",
   "condition": "clean",
   "expectedLanguage": "vi",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Hà Viết Blog", "Data Analyst", "Vancouver"],
   "transcript": [
     {"language": "vi", "text": "Hello, hello! Chào mừng mọi người đã đến với channel Hà Viết Blog."},
@@ -37,7 +37,7 @@
     {"language": "vi", "text": "Nhưng nếu bạn không hiểu từ nào, hãy comment và mình sẽ cố gắng giải thích nhé!"}
   ],
   "items": [
-    {"kind": "keyPoint", "text": "Hà là Data Analyst ở một công ty công nghệ ở Vancouver, Canada.", "mustMention": ["Data Analyst"]},
+    {"kind": "keyPoint", "text": "Hà là Data Analyst ở một công ty công nghệ ở Vancouver, Canada.", "mustMention": ["Vancouver"]},
     {"kind": "keyPoint", "text": "Hôm nay video chia sẻ công việc hàng ngày của một Data Analyst, chủ đề được nhiều bạn vote trên Facebook.", "mustMention": ["hàng ngày"]},
     {"kind": "keyPoint", "text": "Công việc Data Analyst của Hà khá hybrid.", "mustMention": ["hybrid"]},
     {"kind": "keyPoint", "text": "Video dùng nhiều từ chuyên môn tiếng Anh vì khó dịch và ngành data còn khá mới.", "mustMention": ["tiếng Anh"]}

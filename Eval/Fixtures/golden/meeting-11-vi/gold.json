@@ -6,7 +6,7 @@
   "language": "vi",
   "condition": "diacritics",
   "expectedLanguage": "vi",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Nghĩa Đô", "Nguyễn Đình Nam", "Bùi Thanh Tuấn"],
   "transcript": [
     {"language": "vi", "text": "xin cảm ơn ông Nguyễn Đình Nam, tiếp theo chúng ta chuyển sang phần biểu quyết tín nhiệm. Theo quy định có 2 hình thức biểu quyết: Một là biểu quyết bằng hình thức bỏ phiếu kín, hai là biểu quyết bằng hình thức giơ tay."},
@@ -62,13 +62,15 @@
     {"kind": "decision", "text": "Hội nghị biểu quyết tín nhiệm bằng hình thức giơ tay.", "mustMention": ["giơ tay"]},
     {"kind": "decision", "text": "Tổ kiểm phiếu có 5 người.", "mustMention": ["kiểm phiếu", "5|năm"]},
     {"kind": "decision", "text": "Tổ kiểm phiếu gồm ông Cộng, ông Thi, bà Dung, bà Điệp và bà Thảo.", "mustMention": ["Cộng"]},
-    {"kind": "keyPoint", "text": "Có 68 cử tri trong hội trường.", "mustMention": ["68"]},
-    {"kind": "decision", "text": "68/68 cử tri nhất trí giới thiệu ông Bùi Thanh Tuấn ứng cử Hội đồng Nhân dân phường Nghĩa Đô nhiệm kỳ 2016–2021.", "mustMention": ["Tuấn"]},
-    {"kind": "decision", "text": "67/68 cử tri nhất trí giới thiệu ông Nguyễn Đình Nam ứng cử Quốc hội khóa XIV, 1 người không nhất trí.", "mustMention": ["Nam", "67"]}
+    {"kind": "keyPoint", "text": "Có 68 cử tri trong hội trường.", "mustMention": ["68", "hội trường|tham dự"]},
+    {"kind": "decision", "text": "68/68 cử tri nhất trí giới thiệu ông Bùi Thanh Tuấn ứng cử Hội đồng Nhân dân phường Nghĩa Đô nhiệm kỳ 2016–2021.", "mustMention": ["Tuấn", "68/68"]},
+    {"kind": "keyPoint", "text": "Hội nghị nhận xét ông Bùi Thanh Tuấn tích cực, nhiệt tình, gần gũi giúp đỡ hàng xóm và đủ điều kiện ứng cử.", "mustMention": ["nhiệt tình"]},
+    {"kind": "decision", "text": "67/68 cử tri nhất trí giới thiệu ông Nguyễn Đình Nam ứng cử Quốc hội khóa XIV, 1 người không nhất trí.", "mustMention": ["Nam", "67"]},
+    {"kind": "keyPoint", "text": "Hội nghị nhận xét ông Nguyễn Đình Nam là nhà khoa học trẻ, dám nghĩ dám làm, đủ điều kiện ứng cử Quốc hội khóa XIV.", "mustMention": ["khoa học"]}
   ],
   "forbidden": [
     {"kind": "decision", "text": "Biểu quyết bằng hình thức bỏ phiếu kín.", "mustMention": ["phiếu kín"], "reason": "hypothetical"},
-    {"kind": "decision", "text": "Ông Đỗ Văn Quý vào tổ kiểm phiếu.", "mustMention": ["Quý"], "reason": "cancelled"}
+    {"kind": "decision", "text": "Ông Đỗ Văn Quý vào tổ kiểm phiếu.", "mustMention": ["Đỗ Văn Quý|ông Quý"], "reason": "cancelled"}
   ],
   "entities": [
     {"kind": "name", "text": "Nguyễn Đình Nam"},
@@ -84,8 +86,9 @@
     {"kind": "number", "text": "68"},
     {"kind": "number", "text": "67/68|67 trên 68"},
     {"kind": "number", "text": "5|năm"},
-    {"kind": "date", "text": "2016-2021|2016 - 2021"},
-    {"kind": "name", "text": "khóa XIV|khóa 14"}
+    {"kind": "date", "text": "2016-2021|2016 - 2021|2016–2021"},
+    {"kind": "name", "text": "khóa XIV|khóa 14"},
+    {"kind": "name", "text": "Nhị"}
   ],
   "questions": [
     {"question": "Hội nghị biểu quyết bằng hình thức nào?", "answer": "Giơ tay."},
