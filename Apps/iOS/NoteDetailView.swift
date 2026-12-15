@@ -192,15 +192,20 @@ private struct ItemRow: View {
   let replay: EvidenceReplay?
   let note: Note
   let player: RecordingPlayer
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   var body: some View {
     HStack(alignment: .top) {
       VStack(alignment: .leading, spacing: 4) {
         Text(item.text)
-        // Side by side while they fit, else one under another.
-        ViewThatFits(in: .horizontal) {
-          HStack(spacing: 8) { facts }
-          VStack(alignment: .leading, spacing: 2) { facts }
+        // Side by side, or one under another at accessibility sizes, where
+        // side by side breaks each into fragments.
+        Group {
+          if dynamicTypeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 2) { facts }
+          } else {
+            HStack(spacing: 8) { facts }
+          }
         }
         .font(.caption)
         .foregroundStyle(.secondary)

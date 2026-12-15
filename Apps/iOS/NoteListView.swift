@@ -98,6 +98,9 @@ struct NoteListView: View {
         // In the list, not over it, so it never covers the rows above it.
         Section {
           emptyState(results: results)
+            // A row would otherwise cut the title to one line at large sizes.
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity)
         }
         .listRowBackground(Color.clear)
       }
