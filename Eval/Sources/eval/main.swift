@@ -6,7 +6,7 @@ import Foundation
 /// recall, hallucinated and misattributed Items, and cost. The key is read from
 /// the env file at runtime and never printed.
 ///
-///     swift run --package-path Eval eval [--set dev|golden] [--golden <dir>] [--env privates/.env]
+///     swift run --package-path Eval eval [--set dev|golden] [--env privates/.env]
 ///       [--runs 3] [--no-keywords] [--show-items] [--extraction-model <id>]
 ///       [--reasoning-effort none|low|medium|high|xhigh|max]
 ///

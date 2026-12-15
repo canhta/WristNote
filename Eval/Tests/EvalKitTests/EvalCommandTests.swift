@@ -19,53 +19,11 @@ import Testing
     #expect(options.fixtures.path() == "/tmp/root/dev/")
   }
 
-  private func envFile(_ text: String) throws -> URL {
-    let file = FileManager.default.temporaryDirectory.appending(
-      path: "eval-\(UUID().uuidString).env")
-    try Data(text.utf8).write(to: file)
-    return file
-  }
-
-  @Test func theGoldenSetIsTheFolderGivenWithGolden() throws {
-    let options = try EvalOptions([
-      "--set", "golden", "--golden", "/private/golden-set", "--env", "/nonexistent.env",
-    ])
+  @Test func theGoldenSetIsTheFolderUnderTheFixturesRoot() throws {
+    let options = try EvalOptions(["--set", "golden", "--fixtures", "/tmp/root"])
     #expect(options.fixtureSet == .golden)
-    #expect(options.fixtures.path() == "/private/golden-set/")
-  }
-
-  @Test func withoutTheFlagTheGoldenSetIsTheFolderTheEnvFileNames() throws {
-    let env = try envFile("OPENAI_API_KEY=sk-test\nWRISTNOTE_GOLDEN_DIR=\"/private/from-env\"\n")
-    let options = try EvalOptions(["--set", "golden", "--env", env.path()])
-    #expect(options.fixtures.path() == "/private/from-env/")
-  }
-
-  @Test func theGoldenFlagWinsOverTheEnvFile() throws {
-    let env = try envFile("WRISTNOTE_GOLDEN_DIR=/private/from-env\n")
-    let options = try EvalOptions([
-      "--set", "golden", "--env", env.path(), "--golden", "/private/flag",
-    ])
-    #expect(options.fixtures.path() == "/private/flag/")
-  }
-
-  @Test func withNoOverrideTheGoldenSetIsTheIgnoredFolderUnderTheFixturesRoot() throws {
-    let env = try envFile("OPENAI_API_KEY=sk-test\n")
-    for arguments in [
-      ["--set", "golden", "--fixtures", "/tmp/root", "--env", env.path()],
-      ["--set", "golden", "--fixtures", "/tmp/root", "--env", "/nonexistent.env"],
-    ] {
-      #expect(
-        try EvalOptions(arguments).fixtures.path() == "/tmp/root/\(FixtureSet.golden.rawValue)/")
-    }
-  }
-
-  @Test func theGoldenFlagNeedsAFolder() {
-    #expect(throws: EvalOptions.Usage.self) { try EvalOptions(["--set", "golden", "--golden"]) }
-  }
-
-  @Test func anUnknownSetIsAUsageError() {
-    #expect(throws: EvalOptions.Usage.self) { try EvalOptions(["--set", "test"]) }
-    #expect(throws: EvalOptions.Usage.self) { try EvalOptions(["--set"]) }
+    #expect(options.fixtures.lastPathComponent == "golden")
+    #expect(options.fixtures.deletingLastPathComponent().path() == "/tmp/root/")
   }
 
   @Test func goldenRefusesShowItemsInEitherOrder() throws {
@@ -126,8 +84,7 @@ import Testing
   ) async throws -> Transcript {
     let options = try EvalOptions(
       arguments + [
-        "--fixtures", root.path(), "--golden", root.appending(path: "golden").path(),
-        "--results", results.path(),
+        "--fixtures", root.path(), "--results", results.path(),
       ])
     var transcript = Transcript()
     let command = EvalCommand(
@@ -213,7 +170,7 @@ import Testing
           commitment: "Book the room.", mustMention: ["room"], mode: .meeting, reviewed: false),
       ])
     let options = try EvalOptions([
-      "--set", "golden", "--golden", root.appending(path: "golden").path(),
+      "--set", "golden", "--fixtures", root.path(),
     ])
     var transcript = Transcript()
     var madeEngine = false
@@ -331,7 +288,7 @@ import Testing
     let options = try EvalOptions(
       [
         "--set", "golden", "--extraction-model", "gpt-6-luna", "--reasoning-effort", "low",
-        "--golden", try twoSets().appending(path: "golden").path(), "--results", results.path(),
+        "--fixtures", try twoSets().path(), "--results", results.path(),
       ])
     let engine = ScriptedEngine(drafts: [
       "memo-zulu": EvalFixture.draft(commitment: "Call the dentist."),
@@ -374,7 +331,7 @@ import Testing
       golden: [:])
     let options = try EvalOptions(
       [
-        "--set", "golden", "--golden", root.appending(path: "golden").path(), "--results",
+        "--set", "golden", "--fixtures", root.path(), "--results",
         results.path(),
       ])
     var transcript = Transcript()

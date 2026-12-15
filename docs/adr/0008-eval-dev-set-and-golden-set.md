@@ -1,6 +1,6 @@
 # Eval has a dev set for tuning and a golden set held out for decisions
 
-Eval has two sets. **dev** (`Eval/Fixtures/dev`) holds the synthetic fixtures; any run and any worker may use it while building and tuning prompts, with every number and every transcript visible. **golden** (`Eval/Fixtures/golden`, git-ignored) holds the real recordings from #9 with human-reviewed gold Notes, and is used only to compare Engines, models and prompt versions for a decision. `eval` takes `--set dev|golden` and defaults to `dev`.
+Eval has two sets. **dev** (`Eval/Fixtures/dev`) holds the synthetic fixtures; any run and any worker may use it while building and tuning prompts, with every number and every transcript visible. **golden** (`Eval/Fixtures/golden`) holds the real recordings from #9 with human-reviewed gold Notes, and is used only to compare Engines, models and prompt versions for a decision. `eval` takes `--set dev|golden` and defaults to `dev`.
 
 We did this because the six synthetic fixtures were both the thing prompts were tuned against (#8, #13, #14, #37, #40) and the numbers #20 would use to choose models. A prompt that was edited until those fixtures passed will score well on them whatever it does on real speech, so the same fixtures cannot also pick the winner. A set that is never read while iterating keeps its numbers honest. The dev fixtures are already contaminated, so they all go to dev.
 
@@ -12,11 +12,9 @@ We did this because the six synthetic fixtures were both the thing prompts were 
 - A golden fixture's gold Note is drafted by `eval draft-gold`, with a model that is none of the extraction candidates so the key does not favour one, and is marked `"reviewed": false` until the human has checked it. A golden run refuses the set while any gold Note is unreviewed, and names no fixture when it does.
 - An empty golden set is an error: `eval --set golden` says so and exits non-zero, rather than reporting zero fixtures as a pass.
 - No code or test names a golden fixture or reads its `gold.json`, and unit tests build their own fixtures (a temporary folder, a scripted Engine) rather than reading dev or golden audio. A test fails when a Swift file under `Eval`, `Packages/WristKit` or `Apps` names a golden fixture or the golden folder.
-- **Nothing of a golden fixture is ever committed**: no audio, transcript or gold Note. The repository is public. Transcripts of real people would be readable by anyone and could be crawled into model training data, which the participants did not agree to. A public answer key would also let anyone tune against the held-out set.
-- The fixtures live in `Eval/Fixtures/golden/<fixture>/` in the developer's local working copy. The root `.gitignore` ignores everything there except the README, and a test fails if git tracks any other file under it or would not ignore a new one. The developer's machine backup covers the folder. There is one repository, and the set exists only on that machine.
-- `eval --set golden` reads that folder by default. `--golden <dir>` or `WRISTNOTE_GOLDEN_DIR` in the env file overrides it.
+- **Golden fixtures are committed and public.** Each fixture's `audio.m4a`, `transcript.txt` and `gold.json` live in `Eval/Fixtures/golden/<fixture>/` in this public repository, with one copy, versioned with the code it judges. Everyone in a Recording agrees explicitly, on the Recording, to its publication in a public GitHub repository, permanently (git keeps history). There is no recording without that agreement, and a Recording with anyone who did not agree is not used (consent script in `Eval/Fixtures/golden/README.md`).
+- Held-out still means: agents and prompt tuning never read the golden set, code and tests never name a golden fixture (a test guards this), golden output is aggregate-only, and golden runs only for decisions.
 - Each gold Note records its kind and language mix (`en`, `accent`, `mixed`). The golden run record in `Eval/Results` counts fixtures per kind and language mix, with nothing more specific.
-- Participants consent to a recording that is kept privately on the developer's machine, never published, used only to evaluate WristNote, and deleted on request (consent script in `Eval/Fixtures/golden/README.md`).
 
 ## Who may run golden
 
@@ -26,4 +24,4 @@ The human, or an agent running a ticket that is a decision between Engines, mode
 
 Dev numbers are directional: they say a change helped on fixtures we have seen. A model or prompt choice is made from a golden run. When golden is empty (until #9 lands) there is no basis for such a choice, and anything decided before is provisional (`ModelConfiguration` keeps its provisional extraction model until then).
 
-Golden runs only on the developer's machine, where the fixtures are. CI never runs it.
+Because the golden set is public, its scores are indicative, not proof: anyone, including a model trained on crawled data, may have seen the answers, and nothing stops someone outside the project from tuning against them. When golden results start to look tuned-to (they rise while real use does not, or they diverge from fresh Recordings), refresh the set with new Recordings and retire the old ones, recording why next to the run record. CI never runs golden.

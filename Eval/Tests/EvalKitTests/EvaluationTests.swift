@@ -78,8 +78,7 @@ enum EvalFixture {
     )
   }
 
-  /// A fixtures root with a `dev` folder, as the CLI reads it, and a `golden`
-  /// folder beside it, which a test passes with `--golden`.
+  /// A fixtures root with a `dev` and a `golden` folder, as the CLI reads it.
   static func root(dev: [String: GoldNote], golden: [String: GoldNote]) throws -> URL {
     let root = FileManager.default.temporaryDirectory.appending(path: "eval-\(UUID().uuidString)")
     _ = try folder(dev, in: root.appending(path: FixtureSet.dev.rawValue))
