@@ -2,6 +2,11 @@ name: CodeQL
 
 # Results go to the Security tab. Swift is built by hand because CodeQL traces the
 # compiler: both apps, which build every WristKit module, then Eval.
+#
+# The tracer cannot re-spawn /usr/bin/sandbox-exec on the macOS 27 images ("Bad CPU
+# type in executable"), which breaks SwiftPM manifest evaluation and the Swift macro
+# plugin server. The builds turn those two sandboxes off; the sources compiled, and
+# so what CodeQL analyses, are unchanged.
 on:
   push:
     branches: [main]
@@ -48,6 +53,8 @@ jobs:
           xcodebuild -scheme WristNote
           -destination 'generic/platform=iOS Simulator'
           -derivedDataPath "$RUNNER_TEMP/DerivedData-iphone"
+          -IDEPackageSupportDisableManifestSandbox=1
+          OTHER_SWIFT_FLAGS="\$(inherited) -disable-sandbox"
           CODE_SIGNING_ALLOWED=NO clean build
 
       - name: Build Watch app
@@ -55,10 +62,12 @@ jobs:
           xcodebuild -scheme 'WristNote Watch App'
           -destination 'generic/platform=watchOS Simulator'
           -derivedDataPath "$RUNNER_TEMP/DerivedData-watch"
+          -IDEPackageSupportDisableManifestSandbox=1
+          OTHER_SWIFT_FLAGS="\$(inherited) -disable-sandbox"
           CODE_SIGNING_ALLOWED=NO clean build
 
       - name: Build Eval
-        run: swift build --package-path Eval
+        run: swift build --disable-sandbox --package-path Eval
 
       - uses: github/codeql-action/analyze@v4
         with:
