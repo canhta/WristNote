@@ -81,6 +81,37 @@ import WristKitTestSupport
       schema["required"] as? [String] == ["title", "oneLiner", "mode", "items", "flags"])
   }
 
+  @Test func theExtractionRequestAsksForNoReasoningEffortUnlessOneIsConfigured() async throws {
+    let transport = StubTransport([
+      OpenAIReply.transcription("Hello."), OpenAIReply.extraction(OpenAIReply.memoNote),
+    ])
+    _ = try await engine(transport).makeNote(
+      from: EngineFixture.input(audio: try EngineFixture.audioFile()))
+
+    let extraction = try #require(await transport.requests.last)
+    #expect(extraction.jsonBody["reasoning"] == nil)
+  }
+
+  @Test func aConfiguredReasoningEffortIsSentOnTheExtractionRequestOnly() async throws {
+    let configuration = try ModelConfiguration.current.extracting(
+      with: "gpt-6-luna", reasoningEffort: .off)
+    let transport = StubTransport([
+      OpenAIReply.transcription("Hello."),
+      OpenAIReply.extraction(OpenAIReply.memoNote, model: "gpt-6-luna"),
+    ])
+    let engine = OpenAIEngine(
+      apiKey: "sk-test-not-a-real-key", configuration: configuration, transport: transport)
+
+    _ = try await engine.makeNote(
+      from: EngineFixture.input(audio: try EngineFixture.audioFile()))
+
+    let requests = await transport.requests
+    let extraction = try #require(requests.last)
+    #expect(extraction.jsonBody["model"] as? String == "gpt-6-luna")
+    #expect((extraction.jsonBody["reasoning"] as? [String: Any])?["effort"] as? String == "none")
+    #expect(requests.first?.url?.absoluteString.hasSuffix("audio/transcriptions") == true)
+  }
+
   /// Every call says which Note it is for, so replies kept for a rerun are
   /// filed under that Note and go with it.
   @Test func everyRequestIsSentForTheNoteBeingMade() async throws {
@@ -468,7 +499,8 @@ import WristKitTestSupport
       transcription: ModelConfiguration.current.transcription,
       memoExtraction: ModelConfiguration.current.memoExtraction,
       longExtraction: longExtraction,
-      answer: ModelConfiguration.current.answer
+      answer: ModelConfiguration.current.answer,
+      extractionReasoningEffort: nil
     )
   }
 

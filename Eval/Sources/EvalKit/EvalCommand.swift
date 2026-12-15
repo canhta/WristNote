@@ -80,6 +80,7 @@ public struct EvalCommand: Sendable {
     )
     print("  memo extraction \(description.memoExtractionModel ?? "none")")
     print("  long extraction \(description.longExtractionModel ?? "none")")
+    print("  reasoning effort \(description.extractionReasoningEffort ?? "default")")
     print("  prompts \(description.prompts.joined(separator: ", "))")
     switch options.fixtureSet {
     case .dev:
@@ -148,6 +149,9 @@ public struct EvalCommand: Sendable {
     )
     print("\(Self.line("Hallucinated Items", report.hallucinationRate))  (target <= 3%)")
     print("\(Self.line("Misattributed Items", report.misattributionRate))")
+    print(
+      "\("Per fixture".padding(toLength: 20, withPad: " ", startingAt: 0))cost \(Self.dollars(report.meanCostPerFixture))  latency \(String(format: "%.1f", report.meanSecondsPerFixture)) s"
+    )
     print(
       "Cost                \(Self.dollars(report.totalCost))  (\(options.runs) \(options.runs == 1 ? "run" : "runs"), \(report.scored) scored, \(report.failures) failed)"
     )

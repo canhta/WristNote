@@ -35,6 +35,37 @@ import Testing
     }
     #expect(try EvalOptions(["--set", "dev", "--show-items"]).showItems)
   }
+
+  @Test func withoutFlagsTheConfigurationIsTheAppsOwn() throws {
+    #expect(try EvalOptions([]).configuration() == ModelConfiguration.current)
+  }
+
+  @Test func anExtractionModelAndReasoningEffortChooseTheCandidateForTheRun() throws {
+    let options = try EvalOptions([
+      "--extraction-model", "gpt-6-luna", "--reasoning-effort", "none",
+    ])
+    let configuration = try options.configuration()
+
+    #expect(configuration.memoExtraction?.id == "gpt-6-luna")
+    #expect(configuration.longExtraction?.id == "gpt-6-luna")
+    #expect(configuration.extractionReasoningEffort == .off)
+  }
+
+  @Test func aReasoningEffortAloneAppliesToTheConfiguredModel() throws {
+    let configuration = try EvalOptions(["--reasoning-effort", "high"]).configuration()
+    #expect(configuration.memoExtraction == ModelConfiguration.current.memoExtraction)
+    #expect(configuration.extractionReasoningEffort == .high)
+  }
+
+  @Test func aModelThatIsNotAConfiguredCandidateIsRefused() throws {
+    let options = try EvalOptions(["--extraction-model", "gpt-4o-mini"])
+    #expect(throws: ModelConfiguration.UnknownExtractionModel.self) { try options.configuration() }
+  }
+
+  @Test func anUnknownReasoningEffortIsAUsageError() {
+    #expect(throws: EvalOptions.Usage.self) { try EvalOptions(["--reasoning-effort", "extreme"]) }
+    #expect(throws: EvalOptions.Usage.self) { try EvalOptions(["--extraction-model"]) }
+  }
 }
 
 @Suite struct EvalCommandTests {
@@ -195,6 +226,47 @@ import Testing
     for hidden in ["zulu", "yankee", "quokkas", "pizza", "TRANSCRIPT", "dentist"] {
       #expect(!json.contains(hidden), "record leaked \(hidden)")
     }
+  }
+
+  @Test func aGoldenRunRecordsTheExtractionModelAndReasoningEffortItRanWith() async throws {
+    let results = scratch()
+    let options = try EvalOptions(
+      [
+        "--set", "golden", "--extraction-model", "gpt-6-luna", "--reasoning-effort", "low",
+        "--fixtures", try twoSets().path(), "--results", results.path(),
+      ])
+    let engine = ScriptedEngine(drafts: [
+      "memo-zulu": EvalFixture.draft(commitment: "Call the dentist."),
+      "meeting-yankee": EvalFixture.draft(commitment: "Book the room."),
+    ])
+    var lines: [String] = []
+
+    _ = await EvalCommand(
+      options: options, engine: "Scripted", configuration: try options.configuration(),
+      now: { instant }
+    ).run(makeEngine: { engine }, print: { lines.append($0) }, fail: { _ in })
+
+    let file = try #require(
+      try FileManager.default.contentsOfDirectory(atPath: results.path()).first)
+    let decoder = JSONDecoder()
+    decoder.dateDecodingStrategy = .iso8601
+    let record = try decoder.decode(
+      GoldenRunRecord.self, from: Data(contentsOf: results.appending(path: file)))
+    #expect(record.description.memoExtractionModel == "gpt-6-luna")
+    #expect(record.description.longExtractionModel == "gpt-6-luna")
+    #expect(record.description.extractionReasoningEffort == "low")
+    #expect(lines.joined(separator: "\n").contains("reasoning effort low"))
+  }
+
+  @Test func theSummaryGivesTheMeanCostAndLatencyOfAFixture() async throws {
+    let engine = ScriptedEngine(drafts: [
+      "memo-dev": EvalFixture.draft(commitment: "Send the deck to Lan.")
+    ])
+
+    let run = try await run([], root: try twoSets(), results: scratch(), engine: engine)
+
+    // 1 audio minute x $0.0045 + 1M input tokens x $0.75 for the one fixture.
+    #expect(run.text.contains("Per fixture         cost $0.75450"))
   }
 
   @Test func anEmptyGoldenSetSaysSoAndFailsWithoutAskingForAnEngineOrWritingARecord() async throws {

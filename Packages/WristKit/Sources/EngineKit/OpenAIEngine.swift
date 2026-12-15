@@ -230,6 +230,7 @@ public struct OpenAIEngine: Engine {
       input: NoteSchema.userMessage(segments: segments, input: input),
       schemaName: "note",
       schema: NoteSchema.jsonSchema,
+      reasoningEffort: configuration.extractionReasoningEffort,
       for: input.noteID
     )
     return Extraction(
@@ -248,6 +249,7 @@ public struct OpenAIEngine: Engine {
       input: AnswerSchema.userMessage(input),
       schemaName: "answer",
       schema: AnswerSchema.jsonSchema,
+      reasoningEffort: nil,
       for: input.noteID
     )
     return AnswerResult(
@@ -270,9 +272,10 @@ public struct OpenAIEngine: Engine {
     input: String,
     schemaName: String,
     schema: [String: Any],
+    reasoningEffort: ReasoningEffort?,
     for noteID: UUID
   ) async throws -> StructuredReply<Value> {
-    let body: [String: Any] = [
+    var body: [String: Any] = [
       "model": model.id,
       "instructions": instructions,
       "input": input,
@@ -286,6 +289,7 @@ public struct OpenAIEngine: Engine {
         ]
       ],
     ]
+    if let reasoningEffort { body["reasoning"] = ["effort": reasoningEffort.rawValue] }
     var request = try makeRequest(path: "responses")
     request.setValue("application/json", forHTTPHeaderField: "Content-Type")
     request.httpBody = try JSONSerialization.data(withJSONObject: body, options: .sortedKeys)

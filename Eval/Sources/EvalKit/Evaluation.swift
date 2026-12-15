@@ -235,6 +235,24 @@ public struct EvalReport: Hashable, Sendable {
     return sum
   }
 
+  /// The cost of one fixture run, averaged, or `nil` when any cost is unknown
+  /// or nothing scored.
+  public var meanCostPerFixture: Decimal? {
+    guard scored > 0, let totalCost else { return nil }
+    return totalCost / Decimal(scored)
+  }
+
+  /// The seconds one fixture run took, averaged over every fixture of every
+  /// run, failed ones included.
+  public var meanSecondsPerFixture: Double {
+    let results = runs.flatMap(\.results)
+    guard !results.isEmpty else { return 0 }
+    let seconds = results.map {
+      Double($0.elapsed.components.seconds) + Double($0.elapsed.components.attoseconds) / 1e18
+    }
+    return seconds.reduce(0, +) / Double(results.count)
+  }
+
   public var scored: Int { runs.map(\.scores.count).reduce(0, +) }
 
   public var failures: Int { runs.map(\.failures).reduce(0, +) }

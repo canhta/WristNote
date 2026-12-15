@@ -8,6 +8,8 @@ public struct RunDescription: Codable, Hashable, Sendable {
   public let transcriptionModel: String
   public let memoExtractionModel: String?
   public let longExtractionModel: String?
+  /// The extraction `reasoning.effort`, or `nil` for the model's default.
+  public let extractionReasoningEffort: String?
   public let languages: [String]
   /// Prompt IDs, `name.vversion`.
   public let prompts: [String]
@@ -19,6 +21,7 @@ public struct RunDescription: Codable, Hashable, Sendable {
     transcriptionModel = configuration.transcription.id
     memoExtractionModel = configuration.memoExtraction?.id
     longExtractionModel = configuration.longExtraction?.id
+    extractionReasoningEffort = configuration.extractionReasoningEffort?.rawValue
     languages = OpenAIEngine.languages
     prompts = [Prompt.noteExtraction.id, Prompt.transcriptionContext.id]
     self.keywords = keywords
@@ -45,6 +48,8 @@ public struct GoldenRunRecord: Codable, Hashable, Sendable {
   public let aggregate: Scores
   /// The cost of every run, or `nil` when a model's price is unknown.
   public let cost: Decimal?
+  public let meanCostPerFixture: Decimal?
+  public let meanSecondsPerFixture: Double
 
   public init(date: Date, description: RunDescription, report: EvalReport) {
     self.date = date
@@ -66,6 +71,8 @@ public struct GoldenRunRecord: Codable, Hashable, Sendable {
       commitmentRecall: report.commitmentRecall, hallucinationRate: report.hallucinationRate,
       misattributionRate: report.misattributionRate)
     cost = report.totalCost
+    meanCostPerFixture = report.meanCostPerFixture
+    meanSecondsPerFixture = report.meanSecondsPerFixture
   }
 
   /// The file name: `golden-<UTC time>.json`.

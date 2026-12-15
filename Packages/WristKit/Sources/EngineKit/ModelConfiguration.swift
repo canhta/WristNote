@@ -28,6 +28,9 @@ public struct ModelConfiguration: Hashable, Sendable {
   /// OpenAI Engine answers to the Wearer's questions about a Note. Provisional, like
   /// `memoExtraction`: short input, short output, so the cheapest model.
   public let answer: TextModel
+  /// The `reasoning.effort` the extraction requests ask for, or `nil` to leave
+  /// it at the model's default. Only the Eval sets it.
+  public let extractionReasoningEffort: ReasoningEffort?
 
   public var allModelIDs: [String] {
     [transcription.id] + [memoExtraction, longExtraction, answer].compactMap { $0?.id }
@@ -51,23 +54,73 @@ public struct ModelConfiguration: Hashable, Sendable {
     return dollars
   }
 
-  /// Provisional extraction for both routes: the cheapest researched text
-  /// model with structured output (400K context), until the Eval on real
-  /// fixtures (#20) picks the model for each route.
-  private static let provisionalExtraction = TextModel(
-    id: "gpt-5.4-mini",
-    dollarsPerMillionInputTokens: Decimal(sign: .plus, exponent: -2, significand: 75),
-    dollarsPerMillionCachedInputTokens: Decimal(sign: .plus, exponent: -3, significand: 75),
-    dollarsPerMillionOutputTokens: Decimal(sign: .plus, exponent: -1, significand: 45)
-  )
+  /// The text models Eval may extract with. The first is the app's provisional
+  /// model for both routes until the Eval on real fixtures (#20) picks one.
+  /// Prices: docs/research/openai-audio-models.md.
+  public static let extractionCandidates: [TextModel] = [
+    TextModel(
+      id: "gpt-5.4-mini",
+      dollarsPerMillionInputTokens: Decimal(sign: .plus, exponent: -2, significand: 75),
+      dollarsPerMillionCachedInputTokens: Decimal(sign: .plus, exponent: -3, significand: 75),
+      dollarsPerMillionOutputTokens: Decimal(sign: .plus, exponent: -1, significand: 45)
+    ),
+    TextModel(
+      id: "gpt-6-luna",
+      dollarsPerMillionInputTokens: Decimal(sign: .plus, exponent: -1, significand: 1),
+      dollarsPerMillionCachedInputTokens: Decimal(sign: .plus, exponent: -2, significand: 1),
+      dollarsPerMillionOutputTokens: Decimal(sign: .plus, exponent: -1, significand: 5)
+    ),
+    TextModel(
+      id: "gpt-5.6-luna",
+      dollarsPerMillionInputTokens: Decimal(sign: .plus, exponent: -1, significand: 2),
+      dollarsPerMillionCachedInputTokens: Decimal(sign: .plus, exponent: -2, significand: 2),
+      dollarsPerMillionOutputTokens: Decimal(sign: .plus, exponent: -1, significand: 12)
+    ),
+  ]
+
+  /// `modelID` is not in `extractionCandidates`.
+  public struct UnknownExtractionModel: Error, CustomStringConvertible {
+    public let modelID: String
+
+    public init(modelID: String) {
+      self.modelID = modelID
+    }
+
+    public var description: String {
+      "\(modelID) is not a configured extraction model; candidates: "
+        + ModelConfiguration.extractionCandidates.map(\.id).joined(separator: ", ")
+    }
+  }
+
+  /// This configuration with both extraction routes on one of the candidates,
+  /// asking for `reasoningEffort` when given.
+  public func extracting(
+    with modelID: String, reasoningEffort: ReasoningEffort? = nil
+  ) throws -> ModelConfiguration {
+    guard let model = Self.extractionCandidates.first(where: { $0.id == modelID }) else {
+      throw UnknownExtractionModel(modelID: modelID)
+    }
+    return ModelConfiguration(
+      transcription: transcription, memoExtraction: model, longExtraction: model, answer: answer,
+      extractionReasoningEffort: reasoningEffort)
+  }
 
   public static let current = ModelConfiguration(
     transcription: TranscriptionModel(
       id: "gpt-transcribe",
       dollarsPerAudioMinute: Decimal(sign: .plus, exponent: -4, significand: 45)
     ),
-    memoExtraction: provisionalExtraction,
-    longExtraction: provisionalExtraction,
-    answer: provisionalExtraction
+    memoExtraction: extractionCandidates[0],
+    longExtraction: extractionCandidates[0],
+    answer: extractionCandidates[0],
+    extractionReasoningEffort: nil
   )
+}
+
+/// How much a text model reasons before it answers: the API's
+/// `reasoning.effort`, from `none` (lowest) to `max`. The lowest is `off`
+/// here so that `.none` never reads as an absent `ReasoningEffort?`.
+public enum ReasoningEffort: String, CaseIterable, Codable, Sendable {
+  case off = "none"
+  case low, medium, high, xhigh, max
 }

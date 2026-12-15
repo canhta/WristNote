@@ -276,6 +276,8 @@ actor SequenceEngine: Engine {
     #expect(report.misattributionRate.worst == 0)
     // 2 runs x 2 fixtures x $0.7545 (1 audio minute + 1M input tokens).
     #expect(report.totalCost == Decimal(string: "3.018"))
+    #expect(report.meanCostPerFixture == Decimal(string: "0.7545"))
+    #expect(report.meanSecondsPerFixture >= 0)
   }
 
   @Test func eachGroupHasItsOwnMeanAndWorstRun() async throws {

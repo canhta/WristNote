@@ -32,4 +32,56 @@ import Testing
       tokensByModel: ["unpriced-model": TokenUsage(input: 1, cachedInput: 0, output: 1)])
     #expect(ModelConfiguration.current.cost(of: usage) == nil)
   }
+
+  @Test func theCandidateExtractionModelsAreTheProvisionalModelAndBothLunas() {
+    let candidates = ModelConfiguration.extractionCandidates
+    #expect(candidates.map(\.id) == ["gpt-5.4-mini", "gpt-6-luna", "gpt-5.6-luna"])
+    #expect(candidates.first == ModelConfiguration.current.memoExtraction)
+    let luna = candidates[1]
+    #expect(luna.dollarsPerMillionInputTokens == Decimal(string: "0.10"))
+    #expect(luna.dollarsPerMillionCachedInputTokens == Decimal(string: "0.01"))
+    #expect(luna.dollarsPerMillionOutputTokens == Decimal(string: "0.50"))
+    let lunaFiveSix = candidates[2]
+    #expect(lunaFiveSix.dollarsPerMillionInputTokens == Decimal(string: "0.20"))
+    #expect(lunaFiveSix.dollarsPerMillionCachedInputTokens == Decimal(string: "0.02"))
+    #expect(lunaFiveSix.dollarsPerMillionOutputTokens == Decimal(string: "1.20"))
+  }
+
+  @Test func theAppStaysOnTheProvisionalModelWithTheAPIsDefaultReasoning() {
+    #expect(ModelConfiguration.current.memoExtraction?.id == "gpt-5.4-mini")
+    #expect(ModelConfiguration.current.longExtraction?.id == "gpt-5.4-mini")
+    #expect(ModelConfiguration.current.extractionReasoningEffort == nil)
+  }
+
+  @Test func extractingWithACandidateSwapsBothRoutesAndKeepsTheRest() throws {
+    let configuration = try ModelConfiguration.current.extracting(
+      with: "gpt-6-luna", reasoningEffort: .low)
+
+    #expect(configuration.memoExtraction?.id == "gpt-6-luna")
+    #expect(configuration.longExtraction?.id == "gpt-6-luna")
+    #expect(configuration.extractionReasoningEffort == .low)
+    #expect(configuration.transcription == ModelConfiguration.current.transcription)
+    #expect(configuration.answer == ModelConfiguration.current.answer)
+  }
+
+  @Test func extractingWithAModelThatIsNotACandidateIsAnErrorThatListsTheCandidates() {
+    let error = #expect(throws: ModelConfiguration.UnknownExtractionModel.self) {
+      try ModelConfiguration.current.extracting(with: "gpt-4o-mini")
+    }
+    #expect(error?.description.contains("gpt-6-luna") == true)
+  }
+
+  @Test func aCandidateIsPricedOnceItIsConfigured() throws {
+    let configuration = try ModelConfiguration.current.extracting(with: "gpt-6-luna")
+    let usage = Usage(
+      audioSeconds: 0,
+      tokensByModel: ["gpt-6-luna": TokenUsage(input: 1_000_000, cachedInput: 0, output: 1_000_000)]
+    )
+    #expect(configuration.cost(of: usage) == Decimal(string: "0.6"))
+  }
+
+  @Test(arguments: ["none", "low", "medium", "high", "xhigh", "max"])
+  func everyReasoningEffortTheAPIListsIsKnown(name: String) {
+    #expect(ReasoningEffort(rawValue: name)?.rawValue == name)
+  }
 }
