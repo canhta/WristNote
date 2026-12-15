@@ -908,13 +908,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This is a short team stand-up. Be brief: one line per person where names were said. Put blockers first if anyone is stuck."
+            "value": "This is a short team stand-up. Be brief: short lines, and say who does what when a name was said."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đây là buổi họp nhanh của nhóm. Viết thật gọn: mỗi người một dòng nếu có nêu tên. Nếu có ai đang bị vướng thì nêu trước."
+            "value": "Đây là buổi họp nhanh của nhóm. Viết thật gọn: dòng ngắn, ghi rõ ai làm gì nếu có nêu tên."
           }
         }
       }
@@ -942,13 +942,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "What people finished since the last stand-up."
+            "value": "What people said they have finished."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Những việc mọi người đã làm xong từ hôm qua."
+            "value": "Những việc mọi người cho biết đã làm xong."
           }
         }
       }
@@ -976,13 +976,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "What people plan to do today."
+            "value": "What people plan to do next."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Những việc mọi người định làm hôm nay."
+            "value": "Những việc mọi người định làm tiếp."
           }
         }
       }

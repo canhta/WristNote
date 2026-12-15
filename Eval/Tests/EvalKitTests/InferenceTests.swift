@@ -77,6 +77,37 @@ private let goReply = """
     #expect(usage.outputTokens == 32)
   }
 
+  /// What Go answers, now and then, to a request it serves on another try.
+  private let blocked =
+    #"{"model":"gpt-6-luna","error":{"code":"invalid_response","message":"Request blocked.","param":null,"type":"invalid_request_error"}}"#
+
+  @Test func aRequestGoBlocksForAMomentIsSentAgain() async throws {
+    let invalidPrompt = #"{"error":{"code":"invalid_prompt","message":"Request blocked."}}"#
+    let inner = FakeTransport([(400, blocked), (400, invalidPrompt), (200, goReply)])
+    let transport = OpenCodeGoTransport(inner: inner, session: "s", retryDelay: .zero)
+
+    let (_, response) = try await transport.send(try request("responses"), for: UUID())
+
+    #expect(response.statusCode == 200)
+    #expect(await inner.requests.count == 3)
+    let usage = await transport.usage()
+    #expect(usage.calls == 3)
+    #expect(usage.failedCalls == 2)
+  }
+
+  @Test func aBlockThatOutlastsTheRetriesIsReturnedAndAnyOther400IsNotRetried() async throws {
+    let always = FakeTransport(Array(repeating: (400, blocked), count: 10))
+    let transport = OpenCodeGoTransport(inner: always, session: "s", retryDelay: .zero)
+    let (_, response) = try await transport.send(try request("responses"), for: UUID())
+    #expect(response.statusCode == 400)
+    #expect(await always.requests.count == OpenCodeGoTransport.attempts)
+
+    let other = FakeTransport([(400, #"{"error":{"code":"invalid_value","param":"text"}}"#)])
+    _ = try await OpenCodeGoTransport(inner: other, session: "s", retryDelay: .zero).send(
+      try request("responses"), for: UUID())
+    #expect(await other.requests.count == 1)
+  }
+
   @Test func aReplyWithoutGoUsageStillPassesThrough() async throws {
     let transport = OpenCodeGoTransport(
       inner: FakeTransport([(200, "not json")]), session: "s")

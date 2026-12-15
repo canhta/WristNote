@@ -100,6 +100,7 @@ The headline number for the Wearer is **critical errors per Recording hour**. Th
 Only Eval has a choice of endpoint; the app always calls OpenAI with the Wearer's key.
 
 - `--inference openai|opencode-go` (or `EVAL_INFERENCE` in `privates/.env`) sends the text-model calls, extraction and the judge, to OpenAI or to the OpenCode Go plan (`https://opencode.ai/inference/go/openai/v1/`, key `OPENCODE_API_KEY`, one `x-opencode-session` id per run). It is a transport behind `HTTPTransport`: model ids and prompts are the same. Go usage is a plan allowance, not dollars, so a Go run prints its calls, allowance and tokens and labels every cost "list-price estimate".
+- Go now and then refuses a request it serves on another try, with a 400 "Request blocked." (`invalid_response`, `invalid_prompt`). `OpenCodeGoTransport` sends it again, up to four times, so a run does not lose fixtures to it (#77: it cost the first gate 3 of 105 variant runs).
 - Go has no `gpt-transcribe`. `--transcription replay` therefore skips transcription: the Engine extracts from the transcription the dev cassettes recorded for the Recording (first take), with extraction and the judge live. The report says "transcription replayed from the cassettes, not re-measured" and marks the transcription rows. A replayed run is valid for decisions about extraction, a prompt or a Template; it is not valid for a decision about the transcription model.
 - Both flags are refused for the golden set (live transcription of held-out audio, never recorded: ADR-0008).
 

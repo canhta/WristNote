@@ -57,22 +57,33 @@ public enum OpenAIReply {
     model: String = "gpt-6-luna",
     inputTokens: Int = 900,
     cachedTokens: Int = 100,
-    outputTokens: Int = 300
+    outputTokens: Int = 300,
+    commentary: String? = nil
   ) -> StubTransport.Reply {
+    func message(_ text: String, phase: String?) -> [String: Any] {
+      var message: [String: Any] = [
+        "id": "msg_1",
+        "type": "message",
+        "status": "completed",
+        "role": "assistant",
+        "content": [["type": "output_text", "annotations": [], "text": text]],
+      ]
+      if let phase { message["phase"] = phase }
+      return message
+    }
+    // With `commentary`, an intermediate message comes first and the Note is
+    // in the message labelled the final answer, as the reference documents.
+    let output =
+      commentary.map {
+        [message($0, phase: "commentary"), message(json(note), phase: "final_answer")]
+      }
+      ?? [message(json(note), phase: nil)]
     let body: [String: Any] = [
       "id": "resp_1",
       "object": "response",
       "status": "completed",
       "model": model,
-      "output": [
-        [
-          "id": "msg_1",
-          "type": "message",
-          "status": "completed",
-          "role": "assistant",
-          "content": [["type": "output_text", "annotations": [], "text": json(note)]],
-        ]
-      ],
+      "output": output,
       "usage": [
         "input_tokens": inputTokens,
         "input_tokens_details": ["cached_tokens": cachedTokens],

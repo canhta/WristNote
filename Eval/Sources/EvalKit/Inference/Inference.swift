@@ -67,19 +67,28 @@ public struct GoUsage: Hashable, Sendable {
 /// A transport that sends the engine's OpenAI requests to OpenCode Go
 /// instead: the same path under Go's base URL, with the session header Go
 /// requires, one id for the whole run. It adds up what Go reports it
-/// charged.
+/// charged. Go now and then answers a request it serves on another try with
+/// a 400 "Request blocked." (`blockedCodes`); the transport sends that
+/// request again, up to `attempts` times, so a run does not lose a fixture to
+/// it. The Engine's own retry covers rate limits and server errors.
 public actor OpenCodeGoTransport: HTTPTransport {
   public static let base = "https://opencode.ai/inference/go/openai/v1/"
   static let openAIBase = "https://api.openai.com/v1/"
+  /// How many times a blocked request is sent before its reply is returned.
+  public static let attempts = 4
 
   private let inner: any HTTPTransport
   private let session: String
+  private let retryDelay: Duration
   private var spent = GoUsage()
 
-  public init(inner: any HTTPTransport = URLSessionTransport(), session: String = UUID().uuidString)
-  {
+  public init(
+    inner: any HTTPTransport = URLSessionTransport(), session: String = UUID().uuidString,
+    retryDelay: Duration = .seconds(2)
+  ) {
     self.inner = inner
     self.session = session
+    self.retryDelay = retryDelay
   }
 
   public func usage() -> GoUsage { spent }
@@ -95,17 +104,40 @@ public actor OpenCodeGoTransport: HTTPTransport {
     var forwarded = request
     forwarded.url = URL(string: Self.base + path)
     forwarded.setValue(session, forHTTPHeaderField: "x-opencode-session")
-    let (data, response) = try await inner.send(forwarded, for: noteID)
-    spent.calls += 1
-    if !(200..<300).contains(response.statusCode) {
-      spent.failedCalls += 1
-    } else if let reported = Self.reported(in: data) {
-      spent.allowance += reported.allowance
-      spent.listCost += reported.listCost
-      spent.inputTokens += reported.input
-      spent.outputTokens += reported.output
+    var attempt = 1
+    while true {
+      let (data, response) = try await inner.send(forwarded, for: noteID)
+      spent.calls += 1
+      if !(200..<300).contains(response.statusCode) {
+        spent.failedCalls += 1
+      } else if let reported = Self.reported(in: data) {
+        spent.allowance += reported.allowance
+        spent.listCost += reported.listCost
+        spent.inputTokens += reported.input
+        spent.outputTokens += reported.output
+      }
+      guard Self.isBlocked(response.statusCode, data), attempt < Self.attempts else {
+        return (data, response)
+      }
+      attempt += 1
+      try await Task.sleep(for: retryDelay * (attempt - 1))
     }
-    return (data, response)
+  }
+
+  private struct ErrorReply: Decodable {
+    struct Detail: Decodable { let code: String? }
+    let error: Detail
+  }
+
+  /// Go's transient refusals: a 400 whose code is `invalid_response` or
+  /// `invalid_prompt` ("Request blocked."), which the same request outlasts.
+  static let blockedCodes: Set<String> = ["invalid_response", "invalid_prompt"]
+
+  static func isBlocked(_ status: Int, _ data: Data) -> Bool {
+    guard status == 400,
+      let code = (try? JSONDecoder().decode(ErrorReply.self, from: data))?.error.code
+    else { return false }
+    return blockedCodes.contains(code)
   }
 
   private struct Reply: Decodable {

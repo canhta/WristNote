@@ -90,8 +90,12 @@ import WristKitTestSupport
     let instructions = try #require(extraction.jsonBody["instructions"] as? String)
     let rules = try promptFile("note-extraction.v4.txt")
     #expect(instructions.hasPrefix(rules + "\n\n<wearer_guidance>\n"))
-    #expect(instructions.hasSuffix("</wearer_guidance>"))
-    let block = String(instructions.dropFirst(rules.count + 2))
+    // After the block, the fixed rules have the last word.
+    #expect(instructions.hasSuffix("</wearer_guidance>\n\n" + NoteSchema.afterGuidance))
+    #expect(NoteSchema.afterGuidance.contains("owner"))
+    #expect(NoteSchema.afterGuidance.contains("language"))
+    let block = String(
+      instructions.dropFirst(rules.count + 2).dropLast(NoteSchema.afterGuidance.count + 2))
     #expect(
       block == """
         <wearer_guidance>
@@ -159,7 +163,9 @@ import WristKitTestSupport
       from: try input(template: hostile))
     let instructions = try #require(
       await transport.requests.last?.jsonBody["instructions"] as? String)
-    let block = String(instructions.dropFirst(try promptFile("note-extraction.v4.txt").count))
+    let block = String(
+      instructions.dropFirst(try promptFile("note-extraction.v4.txt").count)
+        .dropLast(NoteSchema.afterGuidance.count + 2))
     #expect(block.lowercased().components(separatedBy: "wearer_guidance").count == 3)
     #expect(block.hasPrefix("\n\n<wearer_guidance>\n"))
     #expect(block.hasSuffix("\n</wearer_guidance>"))

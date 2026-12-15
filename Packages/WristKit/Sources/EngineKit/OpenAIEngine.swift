@@ -233,6 +233,9 @@ public struct OpenAIEngine: Engine {
   private struct ResponsesReply: Decodable {
     struct Output: Decodable {
       let type: String
+      /// `commentary` for an intermediate message, `final_answer` for the
+      /// answer, or absent (developers.openai.com/api/reference, responses).
+      let phase: String?
       let content: [Content]?
     }
     struct Content: Decodable {
@@ -265,7 +268,9 @@ public struct OpenAIEngine: Engine {
     var instructions = try prompt.text()
     if prompt.takesTemplate {
       let guidance = NoteSchema.guidance(input.template)
-      if !guidance.isEmpty { instructions += "\n\n" + guidance }
+      if !guidance.isEmpty {
+        instructions += "\n\n" + guidance + "\n\n" + NoteSchema.afterGuidance
+      }
     }
     let reply: StructuredReply<NoteSchema.Note> = try await respond(
       model: model,
@@ -348,7 +353,10 @@ public struct OpenAIEngine: Engine {
     if reply.status == "incomplete" {
       throw EngineError.incomplete(reason: reply.incompleteDetails?.reason)
     }
-    let contents = reply.output.filter { $0.type == "message" }.flatMap { $0.content ?? [] }
+    // An intermediate commentary message is not the answer: some models send
+    // one, with a draft of the JSON, before the final answer.
+    let contents = reply.output.filter { $0.type == "message" && $0.phase != "commentary" }
+      .flatMap { $0.content ?? [] }
     if contents.contains(where: { $0.type == "refusal" }) {
       throw EngineError.refused
     }

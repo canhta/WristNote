@@ -78,7 +78,14 @@ import WristKitTestSupport
     let schema = try #require(format["schema"] as? [String: Any])
     #expect(schema["additionalProperties"] as? Bool == false)
     #expect(
-      schema["required"] as? [String] == ["title", "oneLiner", "mode", "items", "flags"])
+      schema["required"] as? [String]
+        == ["chosenLanguage", "title", "oneLiner", "mode", "items", "flags"])
+    // The language is chosen first: the model writes properties in the
+    // order the sorted body lists them, and it sorts before every other.
+    let properties = try #require(schema["properties"] as? [String: Any])
+    #expect(properties.keys.sorted().first == "chosenLanguage")
+    #expect(
+      (properties["chosenLanguage"] as? [String: Any])?["enum"] as? [String] == ["en", "vi"])
   }
 
   @Test func theAppsExtractionRequestAsksForNoReasoning() async throws {
@@ -542,6 +549,60 @@ import WristKitTestSupport
       try await engine(transport).makeNote(
         from: EngineFixture.input(audio: try EngineFixture.audioFile()))
     }
+  }
+
+  @Test func theSchemaHoldsEveryWristTextToTheWordLimit() throws {
+    let items = try #require(
+      NoteSchema.jsonSchema(withSections: false)["properties"] as? [String: Any])["items"]
+    let item = try #require((items as? [String: Any])?["items"] as? [String: Any])
+    let wristText = try #require(
+      (item["properties"] as? [String: Any])?["wristText"] as? [String: Any])
+    let pattern = try #require(wristText["pattern"] as? String)
+    let regex = try Regex(pattern)
+    #expect(try regex.wholeMatch(in: "Gửi tài liệu API cho Lan thứ Năm") != nil)
+    #expect(try regex.wholeMatch(in: "one two three four five six seven eight") != nil)
+    #expect(try regex.wholeMatch(in: "one two three four five six seven eight nine") == nil)
+    #expect(try regex.wholeMatch(in: "") == nil)
+    #expect(ItemContent.wristTextWordLimit == 8)
+  }
+
+  @Test func aCommitmentSomeoneElseOwesBecomesTheirFollowUp() async throws {
+    func item(_ owner: [String: Any]) -> [String: Any] {
+      [
+        "kind": "commitment", "text": "Send the breakdown.", "wristText": "Send the breakdown",
+        "owner": owner, "due": OpenAIReply.spokenDate("none"), "confidence": 0.9,
+        "segmentIDs": [0], "quote": "Send Lan the revised deck",
+      ]
+    }
+    var note = OpenAIReply.memoNote
+    note["items"] = [
+      item(["kind": "named", "name": "Huy"]), item(["kind": "others", "name": NSNull()]),
+      item(["kind": "me", "name": NSNull()]), item(["kind": "unknown", "name": NSNull()]),
+    ]
+    let transport = StubTransport([
+      OpenAIReply.transcription("Send Lan the revised deck by Friday."),
+      OpenAIReply.extraction(note),
+    ])
+
+    let items = try await engine(transport).makeNote(
+      from: EngineFixture.input(audio: try EngineFixture.audioFile())
+    ).draft.items
+
+    #expect(items.map(\.kind) == [.followUp, .followUp, .commitment, .commitment])
+    #expect(items.map(\.owner) == [.named("Huy"), .others, .me, .unknown])
+  }
+
+  @Test func theNoteIsReadFromTheFinalAnswerNotAnIntermediateCommentary() async throws {
+    let transport = StubTransport([
+      OpenAIReply.transcription("Send Lan the revised deck by Friday."),
+      OpenAIReply.extraction(
+        OpenAIReply.memoNote, commentary: #"{"title":"Draft"} </assistant stray"#),
+    ])
+
+    let result = try await engine(transport).makeNote(
+      from: EngineFixture.input(audio: try EngineFixture.audioFile()))
+
+    #expect(result.draft.title == OpenAIReply.memoNote["title"] as? String)
   }
 
   @Test func aNoteThatBreaksTheSchemaFailsAsMalformed() async throws {
