@@ -88,7 +88,8 @@ struct OnboardingView: View {
     if model.isFinished { dismiss() }
   }
 
-  private var permissions: some View {
+  @ViewBuilder private var permissions: some View {
+    Text("While you record, the ring on your Watch moves with your voice.")
     Text(
       "A Note is announced by a notification, which also reaches your Watch. Continue asks to send you notifications. The Watch asks for the microphone the first time you record."
     )

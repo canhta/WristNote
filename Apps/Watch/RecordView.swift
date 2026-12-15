@@ -134,10 +134,19 @@ private struct SyncStatusView: View {
           .transition(.symbolEffect(.drawOn))
         Text("Sent to iPhone")
       } else {
-        VoiceRing(
-          .progress(Double(progress.deliveredChunks) / Double(max(progress.sentChunks, 1))),
-          tint: Palette.accent
-        )
+        Group {
+          // Until the iPhone has acknowledged a Chunk there is no progress to
+          // show, and an empty ring reads as nothing happening.
+          if progress.deliveredChunks == 0 {
+            ProgressView()
+              .tint(Palette.accent)
+          } else {
+            VoiceRing(
+              .progress(Double(progress.deliveredChunks) / Double(max(progress.sentChunks, 1))),
+              tint: Palette.accent
+            )
+          }
+        }
         .frame(width: 20, height: 20)
         Text("Sending to iPhone")
       }
@@ -194,6 +203,8 @@ private enum RecordControl {
   static let ring: CGFloat = 88
   /// The label's size; the glass button draws its circle a little outside it.
   static let button: CGFloat = 44
+  /// Set once the Wearer has used Mark or Pause, which hides their names.
+  static let learnedKey = "hasLearnedRecordingControls"
   /// Mark and Pause: the label; with the glass around it the circle is over 44 pt.
   static let secondary: CGFloat = 32
 }
@@ -298,22 +309,43 @@ private struct RecordingView: View {
       .handGestureShortcut(.primaryAction, isEnabled: doubleTap == .stop)
       .accessibilityLabel("Stop")
     }
-    HStack(spacing: Spacing.xl) {
-      Button(action: mark) {
-        Image(systemName: "flag.fill")
-          .frame(width: RecordControl.secondary, height: RecordControl.secondary)
-      }
-      .handGestureShortcut(.primaryAction, isEnabled: doubleTap == .mark)
-      .accessibilityLabel("Mark")
-      Button(action: pause) {
-        Image(systemName: "pause.fill")
-          .frame(width: RecordControl.secondary, height: RecordControl.secondary)
-      }
-      .handGestureShortcut(.primaryAction, isEnabled: doubleTap == .pause)
-      .accessibilityLabel("Pause")
+    HStack(alignment: .top, spacing: Spacing.xl) {
+      SecondaryControl(systemImage: "flag.fill", title: "Mark", action: mark)
+        .handGestureShortcut(.primaryAction, isEnabled: doubleTap == .mark)
+      SecondaryControl(systemImage: "pause.fill", title: "Pause", action: pause)
+        .handGestureShortcut(.primaryAction, isEnabled: doubleTap == .pause)
     }
-    .buttonStyle(.glass)
-    .buttonBorderShape(.circle)
+  }
+}
+
+/// Mark, Pause or Stop: a glass circle with its glyph. Until the Wearer has
+/// used Mark or Pause once, the circle is named underneath; after that the
+/// glyph is enough and the screen stays the ring and the buttons.
+private struct SecondaryControl: View {
+  let systemImage: String
+  let title: LocalizedStringKey
+  let action: () -> Void
+  @AppStorage(RecordControl.learnedKey) private var hasLearnedControls = false
+
+  var body: some View {
+    VStack(spacing: Spacing.xxs) {
+      Button {
+        hasLearnedControls = true
+        action()
+      } label: {
+        Image(systemName: systemImage)
+          .frame(width: RecordControl.secondary, height: RecordControl.secondary)
+      }
+      .buttonStyle(.glass)
+      .buttonBorderShape(.circle)
+      .accessibilityLabel(Text(title))
+      if !hasLearnedControls {
+        Text(title)
+          .font(.caption2)
+          .foregroundStyle(.secondary)
+          .accessibilityHidden(true)
+      }
+    }
   }
 }
 
@@ -328,11 +360,13 @@ private struct BreakView: View {
   let stop: () -> Void
 
   var body: some View {
-    VStack(spacing: Spacing.xxs) {
+    // One line for the state and the time, so Resume and Stop both fit
+    // above the fold on a 41 mm Watch.
+    HStack(spacing: Spacing.s) {
       Text(title)
         .font(.headline)
       Text(ElapsedTime.text(seconds: Int(elapsed), luminanceReduced: false))
-        .font(Typography.liveNumerals(.title3))
+        .font(Typography.liveNumerals(.headline))
         .foregroundStyle(.secondary)
     }
     .accessibilityElement(children: .combine)
@@ -345,8 +379,12 @@ private struct BreakView: View {
         .multilineTextAlignment(.center)
     }
     Button(action: stop) {
-      Label("Stop", systemImage: "stop.fill")
+      Image(systemName: "stop.fill")
+        .frame(width: RecordControl.secondary, height: RecordControl.secondary)
     }
+    .buttonStyle(.glass)
+    .buttonBorderShape(.circle)
+    .accessibilityLabel("Stop")
     .handGestureShortcut(.primaryAction, isEnabled: doubleTap == .stop)
   }
 }
