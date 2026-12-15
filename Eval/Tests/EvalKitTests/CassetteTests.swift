@@ -222,6 +222,48 @@ import Testing
     #expect(score.faithfulness == FaithfulnessCounts(questions: 1, answered: 1))
   }
 
+  @Test func aCassetteKeepsTheMarksTheEngineWasGivenAndReplaysTheirFlagsOffline() async throws {
+    var gold = EvalFixture.gold(commitment: "Send Lan the deck.", mustMention: ["deck"])
+    gold.marks = [
+      GoldMark(milliseconds: 1000, flag: GoldFlag(text: "The deck.", mustMention: ["deck"])),
+      GoldMark(milliseconds: 90_000),
+    ]
+    let root = try EvalFixture.root(dev: ["memo-a": gold], golden: [:])
+    let cassettes = scratch()
+    let base = EvalFixture.draft(commitment: "Send Lan the deck.")
+    let engine = ScriptedEngine(drafts: [
+      "memo-a": NoteDraft(
+        title: "t", oneLiner: "o", mode: .memo, items: base.items, segments: base.segments,
+        flags: [DraftFlag(markIndex: 0, summary: "Send the deck to Lan.")])
+    ])
+
+    let run = try await record([], root: root, cassettes: cassettes, engine: engine)
+
+    #expect(run.exit == 0, "\(run.errors)")
+    let folder = CassetteFolder(root: cassettes)
+    let cassette = try #require(try Cassette.load(folder: folder.cassettes).first)
+    #expect(cassette.markContexts == [MarkContext(index: 0, milliseconds: 1000, segmentIDs: [0])])
+    try FileManager.default.removeItem(at: root)
+    let score = try #require(try folder.replay().runs[0].results.first?.scored?.score)
+    let marks = try #require(score.marks)
+    #expect(marks.counts.flaggedOnce == 1)
+    #expect(marks.counts.quietUnflagged == 1)
+    #expect(marks.counts.flagsInWindow == 1)
+  }
+
+  @Test func aCassetteOfAFixtureWithoutMarksHasNoMarkContexts() async throws {
+    let root = try devRoot(["memo-a"])
+    let cassettes = scratch()
+    let engine = ScriptedEngine(drafts: [
+      "memo-a": EvalFixture.draft(commitment: "Send Lan the deck.")
+    ])
+
+    _ = try await record([], root: root, cassettes: cassettes, engine: engine)
+
+    let file = CassetteFolder(root: cassettes).cassettes.appending(path: "memo-a.json")
+    #expect(!(try String(contentsOf: file, encoding: .utf8)).contains("markContexts"))
+  }
+
   @Test func aCassetteRecordedWithoutTheJudgeReplaysByTheKeywordRule() async throws {
     let root = try devRoot(["memo-a"])
     let cassettes = scratch()

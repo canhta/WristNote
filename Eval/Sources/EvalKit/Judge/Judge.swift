@@ -21,7 +21,7 @@ public enum JudgePrompt: String, CaseIterable, Sendable {
   case answer = "judge-answer.v1"
   /// Is a Template's requested section in the Note, and does it follow the
   /// focus and the instructions?
-  case adherence = "judge-adherence.v1"
+  case adherence = "judge-adherence.v2"
 
   public func text() throws -> String {
     guard
@@ -96,8 +96,8 @@ public actor OpenAIJudge: Judge {
 
   public func adheres(_ check: AdherenceCheck) async throws -> AdherenceVerdict {
     if let verdict = adherenceVerdicts[check.input] { return verdict }
-    let reply: AdherenceVerdict = try await respond(.adherence, check.input)
-    let verdict = AdherenceVerdict(reason: reply.reason, present: reply.present, pass: reply.pass)
+    let steps: AdherenceSteps = try await respond(.adherence, check.input)
+    let verdict = steps.verdict
     adherenceVerdicts[check.input] = verdict
     return verdict
   }
@@ -140,16 +140,18 @@ public actor OpenAIJudge: Judge {
     ]
   }
 
-  /// The reason first, then whether the section is present, then the pass.
+  /// The reason first, then one answer per step of `judge-adherence`, in
+  /// the prompt's order; `AdherenceSteps.verdict` decides the pass.
   static var adherenceSchema: [String: Any] {
-    [
+    let steps = [
+      "present", "saysNotDiscussed", "transcriptCovers", "onFocus", "followsInstructions",
+    ]
+    var properties: [String: Any] = ["reason": ["type": "string"]]
+    for step in steps { properties[step] = ["type": "boolean"] }
+    return [
       "type": "object",
-      "properties": [
-        "reason": ["type": "string"],
-        "present": ["type": "boolean"],
-        "pass": ["type": "boolean"],
-      ],
-      "required": ["reason", "present", "pass"],
+      "properties": properties,
+      "required": ["reason"] + steps,
       "additionalProperties": false,
     ]
   }

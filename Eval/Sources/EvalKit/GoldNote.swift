@@ -76,6 +76,9 @@ public struct GoldNote: Codable, Hashable, Sendable {
   public var entities: [GoldEntity]
   /// Questions a faithful Note answers, with their answers (QAG).
   public var questions: [GoldQuestion]
+  /// The Marks the Wearer placed in the Recording, oldest first; absent when
+  /// the fixture has none.
+  public var marks: [GoldMark]?
   /// The Template this fixture's Note is written with, for a fixture that is
   /// a Template variant of another (`Eval/Fixtures/templates`); `nil` for the
   /// dev and golden sets, which write every Note with Default.
@@ -86,7 +89,8 @@ public struct GoldNote: Codable, Hashable, Sendable {
     condition: Condition = .clean, expectedLanguage: SpokenLanguage = .english,
     vocabulary: [String], eventTitle: String? = nil, reviewed: Bool,
     transcript: [ReferenceLine] = [], items: [GoldItem], forbidden: [ForbiddenItem] = [],
-    entities: [GoldEntity] = [], questions: [GoldQuestion] = [], variant: TemplateVariant? = nil
+    entities: [GoldEntity] = [], questions: [GoldQuestion] = [], marks: [GoldMark]? = nil,
+    variant: TemplateVariant? = nil
   ) {
     schema = Self.currentSchema
     self.recordedAt = recordedAt
@@ -103,6 +107,7 @@ public struct GoldNote: Codable, Hashable, Sendable {
     self.forbidden = forbidden
     self.entities = entities
     self.questions = questions
+    self.marks = marks
     self.variant = variant
   }
 
@@ -114,12 +119,24 @@ public struct GoldNote: Codable, Hashable, Sendable {
     }
   }
 
-  /// The gold Note in `data`. Throws when it is not schema 2.
+  /// The gold Note's Marks are not in order: a Mark is named by its position
+  /// among them, as an Engine names it.
+  public struct UnsortedMarks: Error, CustomStringConvertible {
+    public var description: String {
+      "gold marks must be listed oldest first, with no two at the same time"
+    }
+  }
+
+  /// The gold Note in `data`. Throws when it is not schema 2, or its Marks are
+  /// not in order.
   public static func decode(_ data: Data) throws -> GoldNote {
     let decoder = JSONDecoder()
     decoder.dateDecodingStrategy = .iso8601
     let gold = try decoder.decode(GoldNote.self, from: data)
     guard gold.schema == currentSchema else { throw UnsupportedSchema(schema: gold.schema) }
+    let times = (gold.marks ?? []).map(\.milliseconds)
+    guard times.allSatisfy({ $0 >= 0 }), zip(times, times.dropFirst()).allSatisfy({ $0 < $1 })
+    else { throw UnsortedMarks() }
     return gold
   }
 
@@ -362,5 +379,34 @@ public struct GoldQuestion: Codable, Hashable, Sendable {
   public init(question: String, answer: String) {
     self.question = question
     self.answer = answer
+  }
+}
+
+/// A Mark the Wearer placed, and the flag a correct Note gives it.
+public struct GoldMark: Codable, Hashable, Sendable {
+  /// Where the Mark is, in milliseconds from the start of the Recording.
+  public var milliseconds: Int
+  /// The flag a correct Note has for this Mark; absent when nothing was said
+  /// around it, so a correct Note has none.
+  public var flag: GoldFlag?
+
+  public init(milliseconds: Int, flag: GoldFlag? = nil) {
+    self.milliseconds = milliseconds
+    self.flag = flag
+  }
+}
+
+/// What a correct flag says. The Engine summarises the Segments around the
+/// Mark and cannot place the Mark within them, so this is about the whole of
+/// what was said there.
+public struct GoldFlag: Codable, Hashable, Sendable {
+  public var text: String
+  /// Terms a summary of what was said there must all contain (`a|b`); matching
+  /// ignores case and diacritics, as for Items.
+  public var mustMention: [String]
+
+  public init(text: String, mustMention: [String]) {
+    self.text = text
+    self.mustMention = mustMention
   }
 }

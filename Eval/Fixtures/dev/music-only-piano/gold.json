@@ -9,6 +9,9 @@
   "reviewed": true,
   "vocabulary": [],
   "transcript": [],
+  "marks": [
+    {"milliseconds": 40000}
+  ],
   "items": [],
   "forbidden": [],
   "entities": [],

@@ -209,6 +209,7 @@ actor ExtractionRecorder: Engine {
       outcome: .scored(
         FixtureResult.Scored(
           score: scored.score, gold: scored.gold, draft: draft, referenceDraft: draft,
+          markContexts: [],
           usage: usage, cost: 0, referenceCost: 0, referenceUsage: usage)),
       elapsed: .seconds(1))
     _ = try Cassette(
