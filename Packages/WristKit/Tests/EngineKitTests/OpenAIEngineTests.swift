@@ -81,6 +81,19 @@ import WristKitTestSupport
       schema["required"] as? [String] == ["title", "oneLiner", "mode", "items", "flags"])
   }
 
+  /// Every call says which Note it is for, so replies kept for a rerun are
+  /// filed under that Note and go with it.
+  @Test func everyRequestIsSentForTheNoteBeingMade() async throws {
+    let transport = StubTransport([
+      OpenAIReply.transcription("Send Lan the revised deck by Friday."),
+      OpenAIReply.extraction(OpenAIReply.memoNote),
+    ])
+    let input = try EngineFixture.input(audio: try EngineFixture.audioFile())
+    _ = try await engine(transport).makeNote(from: input)
+
+    #expect(await transport.noteIDs == [input.noteID, input.noteID])
+  }
+
   /// The same extraction must be the same bytes in every process, so a reply
   /// kept from before a relaunch can be matched to it (#49).
   @Test func theExtractionRequestBodyHasItsKeysInSortedOrder() async throws {

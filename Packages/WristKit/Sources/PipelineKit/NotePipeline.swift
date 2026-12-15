@@ -40,6 +40,9 @@ public actor NotePipeline: ModelActor {
   let timeZone: @Sendable () -> TimeZone
   let calendar: @Sendable () -> (any CalendarSource)?
   let audioRemoved: @Sendable (UUID) -> Void
+  /// Engine replies kept for a rerun (#49); they hold Note content, so they
+  /// go with the Note and with its retention.
+  let keptReplies: KeptReplies?
   let segmenter = Segmenter()
   let log = Logger(category: "pipeline")
 
@@ -58,7 +61,8 @@ public actor NotePipeline: ModelActor {
     timeZone: @escaping @Sendable () -> TimeZone = { .current },
     calendar: @escaping @Sendable () -> (any CalendarSource)? = { nil },
     audioRemoved: @escaping @Sendable (UUID) -> Void = { _ in },
-    watch: (any WatchDelivery)? = nil
+    watch: (any WatchDelivery)? = nil,
+    keptReplies: KeptReplies? = nil
   ) {
     self.modelContainer = modelContainer
     self.modelExecutor = DefaultSerialModelExecutor(modelContext: ModelContext(modelContainer))
@@ -76,6 +80,7 @@ public actor NotePipeline: ModelActor {
     self.calendar = calendar
     self.audioRemoved = audioRemoved
     self.watch = watch
+    self.keptReplies = keptReplies
   }
 
   /// Takes one Chunk as delivered by the transport, in any order and any

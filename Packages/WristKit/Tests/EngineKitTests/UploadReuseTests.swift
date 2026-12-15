@@ -4,26 +4,27 @@ import Testing
 @testable import EngineKit
 
 /// A reply that arrives after its caller has gone, such as after the app was
-/// quit mid-upload, is kept and answers the same request next time, so the
-/// Wearer is not billed twice for it. It never answers a different request.
+/// quit mid-upload, is kept under its Note and answers the same request next
+/// time, so the Wearer is not billed twice for it. It never answers a
+/// different request.
 @Suite struct UploadReuseTests {
   let uploads: URL
-  let replies: URL
+  let repliesFolder: URL
   let transport: BackgroundUploadTransport
+  let noteID = UUID()
+  /// Where the replies kept for `noteID` are filed.
+  var replies: URL { repliesFolder.appending(path: noteID.uuidString) }
 
   init() throws {
     let root = FileManager.default.temporaryDirectory
       .appending(path: "UploadReuseTests-\(UUID().uuidString)")
     uploads = root.appending(path: "Uploads")
-    replies = root.appending(path: "Replies")
-    transport = try Self.transport(uploads: uploads, replies: replies)
-  }
-
-  static func transport(uploads: URL, replies: URL) throws -> BackgroundUploadTransport {
+    repliesFolder = root.appending(path: "Replies")
     let configuration = URLSessionConfiguration.ephemeral
     configuration.protocolClasses = [ScriptedServer.self]
-    return try BackgroundUploadTransport(
-      configuration: configuration, uploads: uploads, replies: replies)
+    transport = try BackgroundUploadTransport(
+      configuration: configuration, uploads: uploads,
+      replies: KeptReplies(directory: repliesFolder))
   }
 
   /// A multipart request; each call draws a new boundary, as OpenAIEngine does.
@@ -59,7 +60,7 @@ import Testing
 
   /// Sends `request` from a caller that gives up before the reply arrives.
   func abandon(_ request: URLRequest) async throws {
-    let caller = Task { try await transport.send(request) }
+    let caller = Task { try await transport.send(request, for: noteID) }
     try await Task.sleep(for: .milliseconds(50))
     caller.cancel()
     await #expect(throws: CancellationError.self) { try await caller.value }
@@ -73,7 +74,8 @@ import Testing
     ScriptedServer.release(host)
     try await eventually { files(in: replies).count == 1 }
 
-    let (data, response) = try await transport.send(request(to: host, audio: "segment 1"))
+    let (data, response) = try await transport.send(
+      request(to: host, audio: "segment 1"), for: noteID)
 
     #expect(response.statusCode == 200)
     #expect(String(decoding: data, as: UTF8.self) == #"{"text":"Hi"}"#)
@@ -87,8 +89,8 @@ import Testing
     ScriptedServer.release(host)
     try await eventually { files(in: replies).count == 1 }
 
-    _ = try await transport.send(request(to: host, audio: "segment 1"))
-    _ = try await transport.send(request(to: host, audio: "segment 1"))
+    _ = try await transport.send(request(to: host, audio: "segment 1"), for: noteID)
+    _ = try await transport.send(request(to: host, audio: "segment 1"), for: noteID)
 
     #expect(ScriptedServer.requestCount(host) == 2)
   }
@@ -99,7 +101,7 @@ import Testing
     ScriptedServer.release(host)
     try await eventually { files(in: replies).count == 1 }
 
-    _ = try await transport.send(request(to: host, audio: "segment 2"))
+    _ = try await transport.send(request(to: host, audio: "segment 2"), for: noteID)
 
     #expect(ScriptedServer.requestCount(host) == 2)
     #expect(files(in: replies).count == 1)
@@ -109,7 +111,9 @@ import Testing
     let host = ScriptedServer.host(answering: .held(status: 200, body: #"{"text":"Hi"}"#))
     try await abandon(request(to: host, audio: "segment 1"))
 
-    let second = Task { try await transport.send(request(to: host, audio: "segment 1")) }
+    let second = Task {
+      try await transport.send(request(to: host, audio: "segment 1"), for: noteID)
+    }
     try await Task.sleep(for: .milliseconds(50))
     ScriptedServer.release(host)
     let (data, _) = try await second.value
@@ -129,18 +133,15 @@ import Testing
     #expect(files(in: replies).isEmpty)
   }
 
-  @Test func storedRepliesOlderThanADayAreDeletedWhenTheTransportStarts() throws {
-    try FileManager.default.createDirectory(at: replies, withIntermediateDirectories: true)
-    let old = replies.appending(path: "old")
-    let fresh = replies.appending(path: "fresh")
-    try Data("{}".utf8).write(to: old)
-    try Data("{}".utf8).write(to: fresh)
-    try FileManager.default.setAttributes(
-      [.modificationDate: Date.now.addingTimeInterval(-2 * 86_400)],
-      ofItemAtPath: old.path(percentEncoded: false))
+  @Test func aKeptReplyNeverAnswersTheSameRequestForAnotherNote() async throws {
+    let host = ScriptedServer.host(answering: .held(status: 200, body: "{}"))
+    try await abandon(request(to: host, audio: "segment 1"))
+    ScriptedServer.release(host)
+    try await eventually { files(in: replies).count == 1 }
 
-    _ = try Self.transport(uploads: uploads, replies: replies)
+    _ = try await transport.send(request(to: host, audio: "segment 1"), for: UUID())
 
-    #expect(files(in: replies) == ["fresh"])
+    #expect(ScriptedServer.requestCount(host) == 2)
+    #expect(files(in: replies).count == 1)
   }
 }

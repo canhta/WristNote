@@ -10,18 +10,15 @@ import os
 /// is suspended and wakes the app when the reply is in.
 ///
 /// A reply that arrives with no caller waiting, such as after the app was
-/// quit mid-upload, is kept for a day under its request's key. The Note it
-/// was for is queued again at the next launch, and when its Engine run sends
-/// the same request, the kept reply answers it, or the upload still in
-/// flight does, so the Wearer's key is not billed twice. A request that
-/// differs in any byte is sent afresh.
+/// quit mid-upload, is kept under its Note and its request's key
+/// (`KeptReplies`). The Note is queued again at the next launch, and when its
+/// Engine run sends the same request, the kept reply answers it, or the
+/// upload still in flight does, so the Wearer's key is not billed twice. A
+/// request that differs in any byte is sent afresh.
 public final class BackgroundUploadTransport: HTTPTransport {
   /// The background session the app handles with
   /// `.backgroundTask(.urlSession(_:))`.
   public static let sessionIdentifier = "com.canhta.wristnote.uploads"
-  /// How long a reply nobody asked for again is kept.
-  static let replyLifetime: TimeInterval = 86_400
-
   private let session: URLSession
   private let delegate: UploadDelegate
   private let uploads: URL
@@ -31,10 +28,10 @@ public final class BackgroundUploadTransport: HTTPTransport {
   ///     `.background(withIdentifier: sessionIdentifier)`.
   ///   - uploads: Where request bodies wait until they are sent.
   ///   - replies: Where replies that arrived with no caller waiting are kept.
-  public init(configuration: URLSessionConfiguration, uploads: URL, replies: URL) throws {
+  public init(
+    configuration: URLSessionConfiguration, uploads: URL, replies: KeptReplies
+  ) throws {
     try StoragePolicy.createProtectedDirectory(at: uploads)
-    try StoragePolicy.createProtectedDirectory(at: replies)
-    try Self.removeExpiredReplies(in: replies)
     self.uploads = uploads
     delegate = UploadDelegate(uploads: uploads, replies: replies)
     session = URLSession(configuration: configuration, delegate: delegate, delegateQueue: nil)
@@ -42,7 +39,9 @@ public final class BackgroundUploadTransport: HTTPTransport {
 
   /// The transport the iPhone app uses: one background session, which must
   /// exist only once in the app.
-  public static func background(uploads: URL, replies: URL) throws -> BackgroundUploadTransport {
+  public static func background(
+    uploads: URL, replies: KeptReplies
+  ) throws -> BackgroundUploadTransport {
     let configuration = URLSessionConfiguration.background(withIdentifier: sessionIdentifier)
     configuration.sessionSendsLaunchEvents = true
     configuration.isDiscretionary = false
@@ -50,7 +49,9 @@ public final class BackgroundUploadTransport: HTTPTransport {
       configuration: configuration, uploads: uploads, replies: replies)
   }
 
-  public func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
+  public func send(
+    _ request: URLRequest, for noteID: UUID
+  ) async throws -> (Data, HTTPURLResponse) {
     let key = UploadKey(request)
     // Uploads a quit app left running are listed once the session is made
     // again; the same request joins them.
@@ -60,11 +61,13 @@ public final class BackgroundUploadTransport: HTTPTransport {
     let caller = UUID()
     let (data, status) = try await withTaskCancellationHandler {
       try await withCheckedThrowingContinuation { continuation in
-        switch delegate.claim(key, caller: caller, continuation, inFlight: inFlight) {
+        switch delegate.claim(
+          key, of: noteID, caller: caller, continuation, inFlight: inFlight)
+        {
         case .answered, .joined:
           break
         case .send:
-          start(request, key: key, caller: caller, continuation)
+          start(request, key: key, of: noteID, caller: caller, continuation)
         }
       }
     } onCancel: {
@@ -79,10 +82,10 @@ public final class BackgroundUploadTransport: HTTPTransport {
   }
 
   private func start(
-    _ request: URLRequest, key: UploadKey, caller: UUID,
+    _ request: URLRequest, key: UploadKey, of noteID: UUID, caller: UUID,
     _ continuation: CheckedContinuation<(Data, Int), any Error>
   ) {
-    let fileName = "\(key.rawValue).\(UUID().uuidString)"
+    let fileName = UploadKey.fileName(key, of: noteID)
     let file = uploads.appending(path: fileName)
     do {
       try (request.httpBody ?? Data()).write(to: file)
@@ -94,7 +97,7 @@ public final class BackgroundUploadTransport: HTTPTransport {
     request.httpBody = nil
     let task = session.uploadTask(with: request, fromFile: file)
     task.taskDescription = fileName
-    delegate.started(task.taskIdentifier, key: key, caller: caller, continuation)
+    delegate.started(task.taskIdentifier, key: key, of: noteID, caller: caller, continuation)
     task.resume()
   }
 
@@ -107,18 +110,6 @@ public final class BackgroundUploadTransport: HTTPTransport {
   /// The session delivered every pending background event.
   func sessionFinishedEvents() {
     delegate.sessionFinishedEvents()
-  }
-
-  private static func removeExpiredReplies(in replies: URL) throws {
-    let fileManager = FileManager.default
-    let oldest = Date.now.addingTimeInterval(-replyLifetime)
-    for file in try fileManager.contentsOfDirectory(
-      at: replies, includingPropertiesForKeys: [.contentModificationDateKey])
-    {
-      let modified = try file.resourceValues(forKeys: [.contentModificationDateKey])
-        .contentModificationDate
-      if let modified, modified < oldest { try fileManager.removeItem(at: file) }
-    }
   }
 }
 
@@ -149,10 +140,23 @@ struct UploadKey: Hashable, Sendable {
     rawValue = hash.finalize().map { String(format: "%02x", $0) }.joined()
   }
 
-  /// The key a body file name starts with (`<key>.<unique>`).
-  init?(fileName: String) {
-    guard let key = fileName.split(separator: ".").first, key.count == 64 else { return nil }
-    rawValue = String(key)
+  /// The name of a body file, and the description of its upload task, so
+  /// the upload's Note and key are known even after a relaunch:
+  /// `<noteID>.<key>.<unique>`.
+  static func fileName(_ key: UploadKey, of noteID: UUID) -> String {
+    "\(noteID.uuidString).\(key.rawValue).\(UUID().uuidString)"
+  }
+
+  /// The Note and key a body file name holds.
+  static func parse(fileName: String) -> (noteID: UUID, key: UploadKey)? {
+    let parts = fileName.split(separator: ".")
+    guard parts.count == 3, let noteID = UUID(uuidString: String(parts[0])), parts[1].count == 64
+    else { return nil }
+    return (noteID, UploadKey(rawValue: String(parts[1])))
+  }
+
+  private init(rawValue: String) {
+    self.rawValue = rawValue
   }
 }
 
@@ -172,6 +176,7 @@ private final class UploadDelegate: NSObject, URLSessionDataDelegate, Sendable {
 
   private struct Upload {
     let key: UploadKey
+    let noteID: UUID
     var data = Data()
     var callers: [UUID: Continuation] = [:]
   }
@@ -185,11 +190,11 @@ private final class UploadDelegate: NSObject, URLSessionDataDelegate, Sendable {
   }
 
   private let uploads: URL
-  private let replies: URL
+  private let replies: KeptReplies
   private let state = Mutex(State())
   private static let logger = Logger(category: "BackgroundUploadTransport")
 
-  init(uploads: URL, replies: URL) {
+  init(uploads: URL, replies: KeptReplies) {
     self.uploads = uploads
     self.replies = replies
   }
@@ -197,39 +202,45 @@ private final class UploadDelegate: NSObject, URLSessionDataDelegate, Sendable {
   /// Answers `caller` from a kept reply, or adds it to an upload of the same
   /// request in flight; otherwise the caller must send the request.
   func claim(
-    _ key: UploadKey, caller: UUID, _ continuation: Continuation, inFlight: [URLSessionTask]
+    _ key: UploadKey, of noteID: UUID, caller: UUID, _ continuation: Continuation,
+    inFlight: [URLSessionTask]
   ) -> Claim {
     state.withLock { state in
       if state.cancelled.remove(caller) != nil {
         continuation.resume(throwing: CancellationError())
         return .answered
       }
-      let kept = replies.appending(path: key.rawValue)
-      if let data = try? Data(contentsOf: kept) {
-        try? FileManager.default.removeItem(at: kept)
+      if let data = replies.take(key, of: noteID) {
         Self.logger.info("Answered an upload from a kept reply")
         continuation.resume(returning: (data, 200))
         return .answered
       }
-      if let task = state.uploads.first(where: { $0.value.key == key })?.key {
+      if let task = state.uploads.first(where: {
+        $0.value.key == key && $0.value.noteID == noteID
+      })?.key {
         state.uploads[task]?.callers[caller] = continuation
         return .joined
       }
       if let task = inFlight.first(where: {
-        $0.taskDescription.flatMap(UploadKey.init(fileName:)) == key
+        let upload = $0.taskDescription.flatMap(UploadKey.parse(fileName:))
+        return upload?.key == key && upload?.noteID == noteID
           && !state.finished.contains($0.taskIdentifier)
       }) {
-        state.uploads[task.taskIdentifier] = Upload(key: key, callers: [caller: continuation])
+        state.uploads[task.taskIdentifier] = Upload(
+          key: key, noteID: noteID, callers: [caller: continuation])
         return .joined
       }
       return .send
     }
   }
 
-  func started(_ task: Int, key: UploadKey, caller: UUID, _ continuation: Continuation) {
+  func started(
+    _ task: Int, key: UploadKey, of noteID: UUID, caller: UUID, _ continuation: Continuation
+  ) {
     let cancelled = state.withLock { state in
       guard state.cancelled.remove(caller) == nil else { return true }
-      state.uploads[task, default: Upload(key: key)].callers[caller] = continuation
+      state.uploads[task, default: Upload(key: key, noteID: noteID)].callers[caller] =
+        continuation
       return false
     }
     if cancelled { continuation.resume(throwing: CancellationError()) }
@@ -252,9 +263,13 @@ private final class UploadDelegate: NSObject, URLSessionDataDelegate, Sendable {
   }
 
   func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
-    guard let key = dataTask.taskDescription.flatMap(UploadKey.init(fileName:)) else { return }
+    guard let upload = dataTask.taskDescription.flatMap(UploadKey.parse(fileName:)) else {
+      return
+    }
     state.withLock {
-      $0.uploads[dataTask.taskIdentifier, default: Upload(key: key)].data.append(data)
+      $0.uploads[
+        dataTask.taskIdentifier, default: Upload(key: upload.key, noteID: upload.noteID)
+      ].data.append(data)
     }
   }
 
@@ -289,7 +304,7 @@ private final class UploadDelegate: NSObject, URLSessionDataDelegate, Sendable {
   /// same request finds either the upload or the kept reply.
   private func keep(_ upload: Upload) {
     do {
-      try upload.data.write(to: replies.appending(path: upload.key.rawValue))
+      try replies.keep(upload.data, for: upload.key, of: upload.noteID)
       Self.logger.info("Kept a reply that arrived with no caller waiting")
     } catch {
       Self.logger.error("Could not keep a reply: \(error)")
@@ -359,7 +374,9 @@ public struct AppStateTransport: HTTPTransport {
     self.isActive = isActive
   }
 
-  public func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
-    try await (isActive() ? whileActive : otherwise).send(request)
+  public func send(
+    _ request: URLRequest, for noteID: UUID
+  ) async throws -> (Data, HTTPURLResponse) {
+    try await (isActive() ? whileActive : otherwise).send(request, for: noteID)
   }
 }

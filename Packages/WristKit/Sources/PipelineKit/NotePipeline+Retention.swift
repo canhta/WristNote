@@ -6,8 +6,8 @@ import os
 /// Audio retention: deleting the Recording audio of ready Notes whose
 /// retention period is over.
 extension NotePipeline {
-  /// Deletes the audio and received Chunks of every ready Note whose
-  /// retention period is over. A Note that is queued, processing or failed
+  /// Deletes the audio, received Chunks and kept Engine replies of every
+  /// ready Note whose retention period is over. A Note that is queued, processing or failed
   /// keeps its audio, whatever the choice: it may still be needed.
   public func enforceRetention() throws {
     let policy = retention()
@@ -23,6 +23,7 @@ extension NotePipeline {
         let hadAudio = note.recording?.hasAudio == true
         try removeAudio(of: note)
         try inbox.remove(noteID: note.id)
+        try keptReplies?.remove(noteID: note.id)
         if hadAudio { audioRemoved(note.id) }
       } catch {
         // The audio stays, and the next sweep tries again.

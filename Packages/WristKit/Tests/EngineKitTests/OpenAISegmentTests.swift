@@ -19,13 +19,13 @@ actor RoutingTransport: HTTPTransport {
     self.reply = reply
   }
 
-  func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
+  func send(_ request: URLRequest, for noteID: UUID) async throws -> (Data, HTTPURLResponse) {
     requests.append(request)
     inFlight += 1
     maxInFlight = max(maxInFlight, inFlight)
     defer { inFlight -= 1 }
     if delay > .zero { try await Task.sleep(for: delay) }
-    return try await StubTransport([reply(request)]).send(request)
+    return try await StubTransport([reply(request)]).send(request, for: noteID)
   }
 
   /// The transcription requests, by the Segment ID in their file name.

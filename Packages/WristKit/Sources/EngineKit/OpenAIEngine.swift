@@ -38,7 +38,7 @@ public struct OpenAIEngine: Engine {
     }
     let transcripts = try await transcribe(
       input.segments, context: try Prompt.transcriptionContext.text(),
-      vocabulary: input.vocabulary)
+      vocabulary: input.vocabulary, for: input.noteID)
     let segments = input.segments.map { segment in
       Segment(
         id: segment.id,
@@ -93,7 +93,8 @@ public struct OpenAIEngine: Engine {
   private func transcribe(
     _ segments: [SegmentAudio],
     context: String,
-    vocabulary: [String]
+    vocabulary: [String],
+    for noteID: UUID
   ) async throws -> [Int: Transcript] {
     let keywords = TranscriptionKeywords.sanitised(vocabulary)
     return try await withThrowingTaskGroup(of: [(Int, Transcript)].self) { group in
@@ -104,7 +105,7 @@ public struct OpenAIEngine: Engine {
           for segment in run {
             let transcript = try await transcribe(
               segment, prompt: Self.prompt(context: context, after: previous),
-              keywords: keywords)
+              keywords: keywords, for: noteID)
             transcripts.append((segment.id, transcript))
             previous = transcript.text
           }
@@ -122,7 +123,8 @@ public struct OpenAIEngine: Engine {
   private func transcribe(
     _ segment: SegmentAudio,
     prompt: String,
-    keywords: [String]
+    keywords: [String],
+    for noteID: UUID
   ) async throws -> Transcript {
     let audio = try Data(contentsOf: segment.audio)
     var form = MultipartForm()
@@ -142,7 +144,7 @@ public struct OpenAIEngine: Engine {
     request.setValue(form.contentType, forHTTPHeaderField: "Content-Type")
     request.httpBody = form.body
 
-    let data = try await send(request)
+    let data = try await send(request, for: noteID)
     guard let reply = try? JSONDecoder().decode(TranscriptionReply.self, from: data) else {
       throw EngineError.malformedResponse
     }
@@ -227,7 +229,8 @@ public struct OpenAIEngine: Engine {
       instructions: try Prompt.noteExtraction.text(),
       input: NoteSchema.userMessage(segments: segments, input: input),
       schemaName: "note",
-      schema: NoteSchema.jsonSchema
+      schema: NoteSchema.jsonSchema,
+      for: input.noteID
     )
     return Extraction(
       draft: reply.value.draft(segments: segments),
@@ -244,7 +247,8 @@ public struct OpenAIEngine: Engine {
       instructions: try Prompt.answer.text(),
       input: AnswerSchema.userMessage(input),
       schemaName: "answer",
-      schema: AnswerSchema.jsonSchema
+      schema: AnswerSchema.jsonSchema,
+      for: input.noteID
     )
     return AnswerResult(
       draft: reply.value.draft,
@@ -265,7 +269,8 @@ public struct OpenAIEngine: Engine {
     instructions: String,
     input: String,
     schemaName: String,
-    schema: [String: Any]
+    schema: [String: Any],
+    for noteID: UUID
   ) async throws -> StructuredReply<Value> {
     let body: [String: Any] = [
       "model": model.id,
@@ -285,7 +290,7 @@ public struct OpenAIEngine: Engine {
     request.setValue("application/json", forHTTPHeaderField: "Content-Type")
     request.httpBody = try JSONSerialization.data(withJSONObject: body, options: .sortedKeys)
 
-    let data = try await send(request)
+    let data = try await send(request, for: noteID)
     let decoder = JSONDecoder()
     decoder.keyDecodingStrategy = .convertFromSnakeCase
     guard let reply = try? decoder.decode(ResponsesReply.self, from: data) else {
@@ -328,12 +333,12 @@ public struct OpenAIEngine: Engine {
 
   /// Sends `request`, retrying retryable failures, and returns the body of a
   /// 2xx reply. Every other outcome becomes an `EngineError`.
-  private func send(_ request: URLRequest) async throws -> Data {
+  private func send(_ request: URLRequest, for noteID: UUID) async throws -> Data {
     var retry = 0
     while true {
       let error: EngineError
       do {
-        let (data, response) = try await transport.send(request)
+        let (data, response) = try await transport.send(request, for: noteID)
         if (200..<300).contains(response.statusCode) { return data }
         error = Self.error(status: response.statusCode, body: data)
       } catch is URLError {

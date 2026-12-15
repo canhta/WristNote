@@ -27,7 +27,8 @@ enum PhoneStorage {
     try protectedFolder("Uploads")
   }
 
-  /// Engine replies that arrived after the app was quit, kept for a day so
+  /// Engine replies that arrived after the app was quit, one folder per Note,
+  /// kept until the Note is deleted or its retention ends, a day at most, so
   /// the Note's next run reuses them instead of paying for them again.
   static func replies() throws -> URL {
     try protectedFolder("Replies")

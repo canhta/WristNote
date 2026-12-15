@@ -118,6 +118,7 @@ final class ScriptedServer: URLProtocol {
 @Suite struct BackgroundUploadTransportTests {
   let uploads: URL
   let transport: BackgroundUploadTransport
+  let noteID = UUID()
 
   init() throws {
     uploads = FileManager.default.temporaryDirectory
@@ -126,7 +127,9 @@ final class ScriptedServer: URLProtocol {
     configuration.protocolClasses = [ScriptedServer.self]
     transport = try BackgroundUploadTransport(
       configuration: configuration, uploads: uploads,
-      replies: uploads.deletingLastPathComponent().appending(path: "Replies-\(UUID().uuidString)"))
+      replies: KeptReplies(
+        directory: uploads.deletingLastPathComponent().appending(
+          path: "Replies-\(UUID().uuidString)")))
   }
 
   func request(to host: String, body: Data) -> URLRequest {
@@ -145,7 +148,8 @@ final class ScriptedServer: URLProtocol {
     let reply = #"{"text": "Send the deck by Friday."}"#
     let host = ScriptedServer.host(answering: .response(status: 200, body: reply))
 
-    let (data, response) = try await transport.send(request(to: host, body: Data("audio".utf8)))
+    let (data, response) = try await transport.send(
+      request(to: host, body: Data("audio".utf8)), for: noteID)
 
     #expect(response.statusCode == 200)
     #expect(String(decoding: data, as: UTF8.self) == reply)
@@ -155,7 +159,7 @@ final class ScriptedServer: URLProtocol {
     let body = Data((0..<100_000).map { UInt8($0 % 251) })
     let host = ScriptedServer.host(answering: .response(status: 200, body: "{}"))
 
-    _ = try await transport.send(request(to: host, body: body))
+    _ = try await transport.send(request(to: host, body: body), for: noteID)
 
     #expect(ScriptedServer.body(sentTo: host) == body)
     #expect(try uploadFiles().isEmpty)
@@ -165,7 +169,7 @@ final class ScriptedServer: URLProtocol {
     let reply = #"{"error": {"code": "rate_limit_exceeded"}}"#
     let host = ScriptedServer.host(answering: .response(status: 429, body: reply))
 
-    let (data, response) = try await transport.send(request(to: host, body: Data()))
+    let (data, response) = try await transport.send(request(to: host, body: Data()), for: noteID)
 
     #expect(response.statusCode == 429)
     #expect(String(decoding: data, as: UTF8.self) == reply)
@@ -175,7 +179,7 @@ final class ScriptedServer: URLProtocol {
     let host = ScriptedServer.host(answering: .failure(.networkConnectionLost))
 
     await #expect(throws: URLError.self) {
-      try await transport.send(request(to: host, body: Data("audio".utf8)))
+      try await transport.send(request(to: host, body: Data("audio".utf8)), for: noteID)
     }
     #expect(try uploadFiles().isEmpty)
   }
@@ -188,7 +192,8 @@ final class ScriptedServer: URLProtocol {
     let replies = try await withThrowingTaskGroup(of: String.self) { group in
       for host in hosts {
         group.addTask {
-          let (data, _) = try await transport.send(request(to: host, body: Data(host.utf8)))
+          let (data, _) = try await transport.send(
+            request(to: host, body: Data(host.utf8)), for: noteID)
           return String(decoding: data, as: UTF8.self)
         }
       }
@@ -225,7 +230,7 @@ final class ScriptedServer: URLProtocol {
 @Suite struct AppStateTransportTests {
   actor Recording: HTTPTransport {
     private(set) var count = 0
-    func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
+    func send(_ request: URLRequest, for noteID: UUID) async throws -> (Data, HTTPURLResponse) {
       count += 1
       guard
         let response = HTTPURLResponse(
@@ -243,9 +248,9 @@ final class ScriptedServer: URLProtocol {
       whileActive: background, otherwise: foreground, isActive: { active.withLock { $0 } })
     let request = URLRequest(url: URL(string: "https://example.test")!)
 
-    _ = try await transport.send(request)
+    _ = try await transport.send(request, for: UUID())
     active.withLock { $0 = false }
-    _ = try await transport.send(request)
+    _ = try await transport.send(request, for: UUID())
 
     #expect(await background.count == 1)
     #expect(await foreground.count == 1)

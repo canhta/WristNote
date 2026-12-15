@@ -59,6 +59,14 @@ import WristKitTestSupport
           tokensByModel: ["gpt-5.4-mini": TokenUsage(input: 400, cachedInput: 0, output: 40)]))
   }
 
+  @Test func theAnswerRequestIsSentForTheNoteAskedAbout() async throws {
+    let transport = StubTransport([Self.reply()])
+    let input = Self.input()
+    _ = try await engine(transport).answer(input)
+
+    #expect(await transport.noteIDs == [input.noteID])
+  }
+
   @Test func asksTheConfiguredModelForAStrictSchemaWithOnlyTheTranscriptAndTheQuestion()
     async throws
   {

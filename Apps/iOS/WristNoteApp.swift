@@ -28,10 +28,19 @@ struct WristNoteApp: App {
   init() {
     let store = PhoneStore.container
     self.store = store
+    let keptReplies: KeptReplies?
+    do {
+      keptReplies = try KeptReplies(directory: PhoneStorage.replies())
+    } catch {
+      keptReplies = nil
+      Logger(category: "app").error("Kept Engine replies are unavailable: \(error)")
+    }
     let uploads: BackgroundUploadTransport?
     do {
-      uploads = try BackgroundUploadTransport.background(
-        uploads: PhoneStorage.uploads(), replies: PhoneStorage.replies())
+      uploads = try keptReplies.map { replies in
+        try BackgroundUploadTransport.background(
+          uploads: PhoneStorage.uploads(), replies: replies)
+      }
     } catch {
       uploads = nil
       Logger(category: "app").error("Background uploads are unavailable: \(error)")
@@ -63,6 +72,7 @@ struct WristNoteApp: App {
         modelContainer: store.get(), setup: setup,
         reminders: reminders,
         calendar: calendar,
+        keptReplies: keptReplies,
         sessionReady: { Task { @MainActor in doubleTap.sendToWatch() } })
       reception?.start()
     } catch {

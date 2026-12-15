@@ -11,13 +11,18 @@ public actor StubTransport: HTTPTransport {
 
   private var replies: [Reply]
   public private(set) var requests: [URLRequest] = []
+  /// The Note each request was made for, in order.
+  public private(set) var noteIDs: [UUID] = []
 
   public init(_ replies: [Reply]) {
     self.replies = replies
   }
 
-  public func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
+  public func send(
+    _ request: URLRequest, for noteID: UUID
+  ) async throws -> (Data, HTTPURLResponse) {
     requests.append(request)
+    noteIDs.append(noteID)
     guard !replies.isEmpty else { throw URLError(.resourceUnavailable) }
     switch replies.removeFirst() {
     case .networkFailure:
