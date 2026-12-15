@@ -179,7 +179,9 @@ import TransferKit
     try await pipeline.deliver(noteID: noteID, to: .reminders)
 
     #expect(
-      watch.results == [DeliveryResult(noteID: noteID, destination: .reminders, succeeded: true)])
+      watch.results == [
+        DeliveryResult(noteID: noteID, destination: .reminders, outcome: .delivered)
+      ])
   }
 
   @Test @MainActor func theWatchHearsAFailureAndThenTheSuccessOfTheNextTry() async throws {
@@ -192,8 +194,25 @@ import TransferKit
     reminders.succeed(true)
     try await pipeline.deliver(noteID: noteID, to: .reminders)
 
-    #expect(watch.results.map(\.succeeded) == [false, true])
+    #expect(watch.results.map(\.outcome) == [.failed, .delivered])
     #expect(watch.results.allSatisfy { $0.noteID == noteID && $0.destination == .reminders })
+  }
+
+  @Test @MainActor func aDestinationThatTakesNothingFromTheNoteReportsNothingToAddNotFailure()
+    async throws
+  {
+    let followUps = ScriptedDestination("reminders", itemKinds: [.followUp], isEnabled: false)
+    let watch = FakeWatch()
+    let pipeline = pipeline([followUps], watch: watch)
+    let noteID = try await readyNote(through: pipeline)
+
+    try await pipeline.deliver(noteID: noteID, to: .reminders)
+
+    #expect(followUps.deliveries.isEmpty)
+    #expect(
+      watch.results == [
+        DeliveryResult(noteID: noteID, destination: .reminders, outcome: .nothingToAdd)
+      ])
   }
 
   @Test @MainActor func aSecondRequestForANoteAlreadyDeliveredIsAnsweredNotRepeated() async throws {
@@ -206,7 +225,7 @@ import TransferKit
     try await pipeline.deliver(noteID: noteID, to: .reminders)
 
     #expect(reminders.deliveries.count == 1)
-    #expect(watch.results.map(\.succeeded) == [true, true])
+    #expect(watch.results.map(\.outcome) == [.delivered, .delivered])
   }
 
   @Test @MainActor func theWatchHearsThatARequestForSomethingTheiPhoneCannotDoFailed()
@@ -223,8 +242,8 @@ import TransferKit
 
     #expect(
       watch.results == [
-        DeliveryResult(noteID: noteID, destination: DestinationID("notion"), succeeded: false),
-        DeliveryResult(noteID: missing, destination: .reminders, succeeded: false),
+        DeliveryResult(noteID: noteID, destination: DestinationID("notion"), outcome: .failed),
+        DeliveryResult(noteID: missing, destination: .reminders, outcome: .failed),
       ])
   }
 

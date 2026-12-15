@@ -118,4 +118,22 @@ final class InMemoryWatchNoteSession: WatchNoteSession {
     #expect(DoubleTapSettings(userInfo: session.queued[1]) == .standard)
     #expect(session.statuses == [.queued])
   }
+
+  @Test func aDeliveryResultGoesThroughTheQueueAndReplacesTheOlderOneForTheSameDestination() {
+    let noteID = UUID()
+    let other = DestinationID("files")
+    queue.send(Self.note(noteID, .ready))
+    queue.send(DeliveryResult(noteID: noteID, destination: .reminders, outcome: .failed))
+    queue.send(DeliveryResult(noteID: noteID, destination: other, outcome: .delivered))
+
+    queue.send(DeliveryResult(noteID: noteID, destination: .reminders, outcome: .nothingToAdd))
+
+    let delivered = session.deliverAll()
+    #expect(delivered.compactMap { WatchNote(userInfo: $0)?.status } == [.ready])
+    #expect(
+      delivered.compactMap { DeliveryResult(userInfo: $0) } == [
+        DeliveryResult(noteID: noteID, destination: other, outcome: .delivered),
+        DeliveryResult(noteID: noteID, destination: .reminders, outcome: .nothingToAdd),
+      ])
+  }
 }

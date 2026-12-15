@@ -309,6 +309,9 @@ private struct RemindersAction: View {
     case .added:
       Label("Added to Reminders", systemImage: "checkmark.circle")
         .font(.footnote)
+    case .nothingToAdd:
+      Label("Nothing to add to Reminders", systemImage: "checklist")
+        .font(.footnote)
     case .failed:
       VStack(spacing: 4) {
         Label(

@@ -16,9 +16,9 @@ public struct WatchNote: Codable, Hashable, Sendable, Identifiable {
   public var flaggedMarks: [FlaggedMark]
   public var status: NoteStatus
   /// Where the Wearer's deliveries from the Watch ended up, such as Add to
-  /// Reminders. Filled on the Watch from the iPhone's `DeliveryResult`s; the
-  /// iPhone sends none with a Note.
-  public var deliveries: [DeliveryRecord]
+  /// Reminders, one per Destination: the iPhone's newest `DeliveryResult`.
+  /// The iPhone sends none with a Note.
+  public var deliveries: [DeliveryResult]
 
   public var id: UUID { noteID }
 
@@ -32,7 +32,7 @@ public struct WatchNote: Codable, Hashable, Sendable, Identifiable {
     items: [ItemContent],
     flaggedMarks: [FlaggedMark] = [],
     status: NoteStatus = .ready,
-    deliveries: [DeliveryRecord] = []
+    deliveries: [DeliveryResult] = []
   ) {
     self.noteID = noteID
     self.recordedAt = recordedAt
@@ -94,8 +94,7 @@ public struct WatchNoteStore: Sendable {
     var notes = try all()
     guard let index = notes.firstIndex(where: { $0.noteID == result.noteID }) else { return }
     notes[index].deliveries.removeAll { $0.destination == result.destination }
-    notes[index].deliveries.append(
-      DeliveryRecord(destination: result.destination, succeeded: result.succeeded))
+    notes[index].deliveries.append(result)
     try write(notes)
   }
 

@@ -15,6 +15,7 @@
   /// the same Note still waiting for the Watch.
   public struct SessionWatchDelivery: WatchDelivery {
     private let logger = Logger(category: "WatchDelivery")
+    private let queue = WatchNoteQueue(session: DefaultWatchNoteSession())
 
     public init() {}
 
@@ -30,7 +31,7 @@
 
     public func report(_ result: DeliveryResult) {
       guard hasWatchApp(for: result.noteID) else { return }
-      WCSession.default.transferUserInfo(result.userInfo)
+      queue.send(result)
     }
 
     /// Queues a Note, or a Note's status, for the Watch; false when there is
@@ -38,7 +39,7 @@
     @discardableResult
     private func send(_ note: WatchNote) -> Bool {
       guard hasWatchApp(for: note.noteID) else { return false }
-      WatchNoteQueue(session: DefaultWatchNoteSession()).send(note)
+      queue.send(note)
       return true
     }
 

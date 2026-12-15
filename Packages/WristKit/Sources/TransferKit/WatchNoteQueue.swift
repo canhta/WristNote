@@ -10,10 +10,13 @@ public protocol WatchNoteSession: Sendable {
   func cancelOutstanding(where isSuperseded: ([String: Any]) -> Bool)
 }
 
-/// Notes and their statuses on their way to the Watch. While the Watch is out
-/// of range, each status would queue behind the last, and the Watch would
-/// replay them all on return. Only the newest message about a Note matters
-/// then, so sending one cancels the statuses of that Note still waiting.
+/// Notes, their statuses and the results of deliveries the Wearer asked for,
+/// on their way to the Watch: the one way the iPhone sends them. While the
+/// Watch is out of range, each status would queue behind the last, and the
+/// Watch would replay them all on return. Only the newest message about a
+/// Note matters then, so sending one cancels the statuses of that Note still
+/// waiting, and a delivery result cancels the older ones for the same Note
+/// and Destination.
 public struct WatchNoteQueue: Sendable {
   private let session: any WatchNoteSession
 
@@ -29,6 +32,15 @@ public struct WatchNoteQueue: Sendable {
       return waiting.noteID == note.noteID && waiting.status != .ready
     }
     session.transferUserInfo(note.userInfo)
+  }
+
+  /// Queues the result of a delivery the Wearer asked for on the Watch.
+  public func send(_ result: DeliveryResult) {
+    session.cancelOutstanding { userInfo in
+      guard let waiting = DeliveryResult(userInfo: userInfo) else { return false }
+      return waiting.noteID == result.noteID && waiting.destination == result.destination
+    }
+    session.transferUserInfo(result.userInfo)
   }
 }
 

@@ -8,6 +8,8 @@ import os
 enum DeliveryState {
   case asked
   case added
+  /// The Note holds nothing the Destination takes.
+  case nothingToAdd
   case failed
 }
 
@@ -95,7 +97,13 @@ final class WatchNotes {
     }
     let record = recent.first { $0.noteID == noteID }?.deliveries
       .first { $0.destination == destination }
-    return record.map { $0.succeeded ? .added : .failed }
+    return record.map {
+      switch $0.outcome {
+      case .delivered: .added
+      case .nothingToAdd: .nothingToAdd
+      case .failed: .failed
+      }
+    }
   }
 
   /// Asks the iPhone to deliver a Note to a Destination, and shows it asked

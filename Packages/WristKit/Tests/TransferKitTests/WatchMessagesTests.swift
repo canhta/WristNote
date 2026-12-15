@@ -105,7 +105,7 @@ import TransferKit
   }
 
   @Test func theResultOfADeliveryReachesOnlyTheDeliveryHandler() {
-    let result = DeliveryResult(noteID: UUID(), destination: .reminders, succeeded: false)
+    let result = DeliveryResult(noteID: UUID(), destination: .reminders, outcome: .nothingToAdd)
 
     Link(inbox: watch.inbox).send(result.userInfo)
 

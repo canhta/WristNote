@@ -51,30 +51,35 @@ extension NotePipeline {
   /// Delivers a ready Note to one Destination because the Wearer asked, such
   /// as from the Watch, even when its off switch is set. A Note the
   /// Destination already has is not delivered again; a failed delivery is
-  /// tried again and its record replaced. The Watch hears whether the Note is
-  /// now at the Destination.
+  /// tried again and its record replaced. The Watch always hears how it
+  /// went, even when this throws: it waits on the answer.
   public func deliver(noteID: UUID, to destinationID: DestinationID) async throws {
-    let succeeded = try await deliverOnRequest(noteID: noteID, to: destinationID)
-    watch?.report(
-      DeliveryResult(noteID: noteID, destination: destinationID, succeeded: succeeded))
+    let outcome: DeliveryOutcome
+    do {
+      outcome = try await deliverOnRequest(noteID: noteID, to: destinationID)
+    } catch {
+      watch?.report(DeliveryResult(noteID: noteID, destination: destinationID, outcome: .failed))
+      throw error
+    }
+    watch?.report(DeliveryResult(noteID: noteID, destination: destinationID, outcome: outcome))
   }
 
   private func deliverOnRequest(noteID: UUID, to destinationID: DestinationID) async throws
-    -> Bool
+    -> DeliveryOutcome
   {
     guard let destination = destinations.first(where: { $0.id == destinationID }),
       let note = try note(noteID), note.status == .ready
-    else { return false }
+    else { return .failed }
     if note.deliveries.contains(where: { $0.destination == destinationID && $0.succeeded }) {
-      return true
+      return .delivered
     }
     guard
       let record = await deliver(Delivery(note, audioDirectory: audioDirectory), to: destination)
-    else { return false }
+    else { return .nothingToAdd }
     note.deliveries =
       note.deliveries.filter { $0.destination != record.destination } + [record]
     try modelContext.save()
-    return record.succeeded
+    return record.succeeded ? .delivered : .failed
   }
 
   /// The record of delivering what the Destination takes of a Note; nil when
