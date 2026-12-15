@@ -98,6 +98,23 @@ import WristKitTestSupport
     #expect(try storedNote(loose)?.deliveries == [])
   }
 
+  @Test @MainActor func aRuleForASeriesThatIsGoneDeliversNothingAndLeavesOtherRulesWorking()
+    async throws
+  {
+    let notion = ScriptedDestination("notion", isEnabled: false)
+    let files = ScriptedDestination("files", isEnabled: false)
+    rules.current = [
+      Rule(when: .series(UUID()), sendTo: DestinationID("notion")),
+      Rule(when: .mode(.meeting), sendTo: DestinationID("files")),
+    ]
+
+    let noteID = try await record(through: pipeline([notion, files]), mode: .meeting)
+
+    #expect(notion.deliveries.isEmpty)
+    #expect(files.deliveries.map(\.noteID) == [noteID])
+    #expect(try storedNote(noteID)?.status == .ready)
+  }
+
   // MARK: - Words
 
   static let wordDraft = Fixture.draft(
