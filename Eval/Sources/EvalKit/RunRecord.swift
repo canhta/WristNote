@@ -16,13 +16,18 @@ public struct RunDescription: Codable, Hashable, Sendable {
   public let prompts: [String]
   public let keywords: Bool
   public let runs: Int
+  /// Where the text-model calls went: `openai` or `opencode-go`.
+  public let inference: String
+  /// Transcription was replayed from the cassettes, not made by the run.
+  public let transcriptionReplayed: Bool
   /// The built-in Template every fixture was written with, `nil` for Default
   /// or a set whose fixtures carry their own.
   public let template: String?
 
   public init(
     engine: String, configuration: ModelConfiguration, keywords: Bool, runs: Int,
-    template: TemplateID? = nil
+    template: TemplateID? = nil, inference: String = Inference.openai.rawValue,
+    transcriptionReplayed: Bool = false
   ) {
     self.engine = engine
     transcriptionModel = configuration.transcription.id
@@ -33,6 +38,8 @@ public struct RunDescription: Codable, Hashable, Sendable {
     prompts = [configuration.extractionPrompt.id, Prompt.transcriptionContext.id]
     self.keywords = keywords
     self.runs = runs
+    self.inference = inference
+    self.transcriptionReplayed = transcriptionReplayed
     self.template = template?.rawValue
   }
 }

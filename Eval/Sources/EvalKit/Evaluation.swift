@@ -113,7 +113,7 @@ public struct Evaluation: Sendable {
     let segmented = try Segmenter().segment(audio, into: segmentFolder)
     let duration = try Self.durationMilliseconds(of: audio)
     let input = EngineInput(
-      noteID: UUID(),
+      noteID: Self.noteID(forRecording: audio.deletingLastPathComponent().lastPathComponent),
       segments: segmented.segments,
       durationMilliseconds: duration,
       mode: gold.mode,

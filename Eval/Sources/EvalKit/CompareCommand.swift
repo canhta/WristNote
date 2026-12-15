@@ -103,13 +103,17 @@ public struct CompareOptions: Sendable {
   /// defaulted to `EvalOptions.defaultResults`.
   public static func commandLine(_ arguments: [String]) throws -> CompareOptions {
     var options = try CompareOptions(arguments)
+    options.shared.inference =
+      options.shared.fixtureSet == .golden
+      ? .openai
+      : try Inference.resolve(flag: options.shared.inference, envFile: options.shared.envFile)
     options.shared.results = options.shared.results ?? EvalOptions.defaultResults
     return options
   }
 
   public struct Usage: Error, CustomStringConvertible {
     public var description: String {
-      "usage: eval compare <A> <B> [--set dev|golden|templates] [--fixtures <root>] [--results <dir>] [--env <file>] [--runs <n>] [--filter kind=<k>,lang=<l>,cond=<c>] [--sample <n>] [--no-judge], where A and B are `current` or key=value pairs of extraction-model, reasoning-effort, extraction-prompt (3|4), template (a built-in Template's ID) and keywords (on|off)"
+      "usage: eval compare <A> <B> [--set dev|golden|templates] [--fixtures <root>] [--results <dir>] [--env <file>] [--runs <n>] [--filter kind=<k>,lang=<l>,cond=<c>] [--sample <n>] [--no-judge] [--inference openai|opencode-go] [--transcription live|replay] [--judge-model <id>], where A and B are `current` or key=value pairs of extraction-model, reasoning-effort, extraction-prompt (3|4), template (a built-in Template's ID) and keywords (on|off)"
     }
   }
 
@@ -240,7 +244,8 @@ public struct CompareCommand: Sendable {
             date: date, set: shared.fixtureSet,
             description: RunDescription(
               engine: engine, configuration: configurations[index],
-              keywords: sides[index].keywords, runs: shared.runs, template: sides[index].template),
+              keywords: sides[index].keywords, runs: shared.runs, template: sides[index].template,
+              inference: shared.inferenceName, transcriptionReplayed: shared.replayTranscription),
             report: reports[index], judge: judgeRecord)
         }
         let record = ComparisonRecord(

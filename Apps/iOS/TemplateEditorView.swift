@@ -54,7 +54,13 @@ struct TemplateEditorView: View {
         Section {
           TextField(text: $name) { Text(template: "Name") }
             .onChange(of: name) { name = String(name.prefix(Template.nameLimit)) }
-          TextField(text: $summary) { Text(template: "What it's for (optional)") }
+        } header: {
+          Text(template: "Name")
+        }
+        Section {
+          TextField(text: $summary) { Text(template: "Optional") }
+        } header: {
+          Text(template: "What it's for")
         }
         Section {
           TextField(text: $instructions, axis: .vertical) {

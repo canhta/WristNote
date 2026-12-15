@@ -66,7 +66,8 @@ public struct RecordCommand: Sendable {
     self.now = now
     description = RunDescription(
       engine: engine, configuration: configuration, keywords: options.keywords, runs: options.runs,
-      template: options.template)
+      template: options.template, inference: options.inferenceName,
+      transcriptionReplayed: options.replayTranscription)
   }
 
   /// Runs and returns the exit code: 0 when every fixture was recorded, 1

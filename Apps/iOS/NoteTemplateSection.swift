@@ -34,10 +34,10 @@ struct NoteTemplateSection: View {
     Section {
       Label {
         VStack(alignment: .leading, spacing: Spacing.xxs) {
-          Text(appliedName)
           Text(template: "Written with")
             .font(.footnote)
             .foregroundStyle(.secondary)
+          Text(appliedName)
         }
       } icon: {
         Image(systemName: "doc.text")
