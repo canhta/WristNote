@@ -22,7 +22,7 @@
       feed = Task {
         var buffer = 0
         while !Task.isCancelled {
-          let loudness = murmurs ? Float(0.04 + 0.12 * abs(sin(Double(buffer) * 0.7))) : 0
+          let loudness = murmurs ? Float(0.08 + 0.22 * abs(sin(Double(buffer) * 0.7))) : 0
           let samples = (0..<frames).map { index in
             loudness * Float(sin(2 * Double.pi * 220 * Double(buffer * frames + index) / rate))
           }

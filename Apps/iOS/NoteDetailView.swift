@@ -90,7 +90,8 @@ struct NoteDetailView: View {
         ToolbarItem(placement: .topBarTrailing) {
           ShareLink(
             item: ShareText.format(Delivery(note)),
-            subject: Text(note.status.title(for: note.title))
+            subject: Text(
+              note.status.title(for: note.title, mode: note.mode, recordedAt: note.recordedAt))
           )
         }
       }
@@ -112,7 +113,7 @@ struct NoteDetailView: View {
           .foregroundStyle(Palette.accent)
       }
       .accessibilityElement(children: .combine)
-      Text(note.status.title(for: note.title))
+      Text(note.status.title(for: note.title, mode: note.mode, recordedAt: note.recordedAt))
         .font(.title.bold())
         .accessibilityAddTraits(.isHeader)
       if !note.oneLiner.isEmpty {
@@ -132,14 +133,13 @@ struct NoteDetailView: View {
         if note.isPartial {
           MetaChip(Text("Partial"), systemImage: "scissors")
         }
-        if let pill = StatusPill(status: note.status), !note.title.isEmpty {
+        if note.noticeGiven {
+          MetaChip(Text("Start sound"), systemImage: "speaker.wave.2")
+            .accessibilityLabel("Start sound played before recording")
+        }
+        if let pill = StatusPill(status: note.status) {
           StatusPillLabel(pill)
         }
-      }
-      if note.noticeGiven {
-        Label("Start sound played before recording", systemImage: "speaker.wave.2")
-          .font(.caption)
-          .foregroundStyle(.secondary)
       }
     }
     .padding(.top, Spacing.s)

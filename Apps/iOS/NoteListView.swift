@@ -120,6 +120,8 @@ struct NoteListView: View {
       }
       .scrollContentBackground(.hidden)
       .background { NotesBackground() }
+      // The last row scrolls clear of the floating search field.
+      .contentMargins(.bottom, Spacing.xxl * 2, for: .scrollContent)
       .navigationDestination(for: Note.self) { note in
         if motion.zoomsIntoNotes {
           NoteDetailView(note: note, player: player)

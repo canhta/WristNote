@@ -14,9 +14,9 @@ One circle, on every surface, telling one story:
 
 | Moment | Where | What the ring does | Reduce Motion |
 |---|---|---|---|
-| Ready | Watch home | A thin ink ring around the red record disc: the place your voice will go | Same, static |
+| Ready | Watch home | A thin ink ring around a neutral glass button with an ink microphone: the place your voice will go. No red: the microphone is off | Same, static |
 | Recording | Watch | Turns red. Its stroke swells with the **live input level** from the microphone (real samples, not decoration) | Static red ring, plus a `waveform` symbol whose variable colour steps with the level |
-| Paused / interrupted | Watch | Red ring at rest, dimmed | Same |
+| Paused / interrupted | Watch | The microphone is off again: ink ring at rest around Resume | Same |
 | Stopped, Undo open | Watch | The ring drains over the 3-second Undo window around the Undo button | Countdown seconds only, ring static |
 | Sending | Watch | Ink ring fills with delivered Chunks / sent Chunks | Same (fill without animation) |
 | Sent | Watch | Ring closes; checkmark draws on | Checkmark appears without draw |
@@ -32,7 +32,7 @@ The app icon is the same ring around a speech mark.
 | Token | Meaning | Light | Dark | Notes |
 |---|---|---|---|---|
 | `accent` (Ink) | WristNote's identity: tint, the voice ring at rest, Commitments, primary buttons | `#4F3FD8` | `#9B90FF` | Increased contrast: `#3A2BB8` / `#B9B1FF` |
-| `live` (Mic red) | **Only** "the microphone is on": record control, recording ring, recording dot | system red | system red | Never for errors, never for delete |
+| `live` (Mic red) | **Only** "the microphone is on": the Stop control, the recording ring, the recording dot | system red | system red | Never for errors, never for delete, never while the microphone is off |
 | `attention` | Something needs the Wearer: failed Note, missing key | `#C2410C` | `#FF9F5A` | Always with a glyph and a word |
 | `waiting` | Queued, sending, making | secondary label | secondary label | Grey + ring glyph; waiting is not a problem |
 | `kind.commitment` | Commitment Items | accent | accent | `checkmark.circle` |
@@ -95,18 +95,18 @@ iPhone (`DesignKit.Haptic` → `SensoryFeedback`): Note ready while looking at t
 - Glass is for controls: the Watch record control, the Watch toolbar (system), the iPhone toolbar and search (system), and the floating Record on Watch button on the next-event card.
 - Content is never glass: Note rows, Items, Flagged Marks, the transcript and sheets' content stay on solid grouped surfaces.
 - Never glass on glass. A glyph on glass is a plain symbol, not another glass shape.
-- The only tinted glass is the record control (`.glassProminent` with `live`). Everything else uses the system's untinted glass.
+- The only tinted glass is the Stop control while recording (`.glassProminent` with `live`). Record, Resume, Undo, Mark and Pause use the system's untinted glass.
 
 ## Components
 
-- **Note row**: a Mode tile, the title (`headline`, 2 lines), the one-liner (`subheadline` secondary, 2 lines), then a meta line: time · duration (rounded numerals) · Series. Trailing counts with glyphs (`flag.fill` Marks, `checkmark.circle` Commitments) only when non-zero. A status pill replaces the meta line's end while the Note is not ready. A swipe action and a context menu carry Retry and Play; the row is the navigation link and zooms into the Note.
+- **Note row**: a Mode tile, the title (`headline`, 2 lines; an untitled Note that is not ready is called by its Mode and time, "Memo · 08:05", never by its status), the one-liner (`subheadline` secondary, 2 lines), then a meta line: time · duration · Series. Trailing counts with glyphs (`flag.fill` Marks, `checkmark.circle` Commitments) only when non-zero. A status pill replaces the meta line's end while the Note is not ready. A swipe action and a context menu carry Retry and Play; the row is the navigation link and zooms into the Note.
 - **Status pill**: capsule, `caption.bold`, glyph + word, tinted fill 15 % with the full-colour glyph. Waiting states use the ring glyph and `waiting`; failed uses `attention`.
 - **Item line**: a kind glyph in its colour, the text in `body`, and a meta line (who, due date) in `footnote` secondary. Evidence is a trailing capsule button showing the time (`0:42`, rounded numerals) with `play.fill`, 44 pt tap area.
-- **Chips** (filters, meta): system capsule buttons; the selected filter uses the accent's prominent style. They are hidden while there are no Notes (behaviour owned by the Notes list).
+- **Chips** (filters, meta): capsules, which become rounded rectangles at accessibility sizes where their text wraps; the selected filter uses the accent's prominent style. They are hidden while there are no Notes (behaviour owned by the Notes list).
 - **Empty states**: `ContentUnavailableView` with the voice ring motif (an ink ring around `applewatch`) and one sentence that names the next step on the Watch.
 - **Sheets**: system sheets; a bold left-aligned title, one prominent capsule action at the bottom.
 - **Onboarding**: one page at a time; large bold left-aligned title, one sentence, the voice ring illustration in ink, a capsule prominent Continue.
-- **Watch record screen**: the record control fills the screen's centre (at least 44 pt Mark and Pause, the stop control at least 88 pt). Elapsed time on top at display size. Mark and Pause sit below as glass circles. The Mark count shows as a badge on the flag.
+- **Watch record screen**: the button and the ring, nothing else. The ring is 88 pt; the Stop control sits inside it with a gap the swelling stroke never closes. Elapsed time on top at display size, after a live red dot that pulses gently (steady under Reduce Motion and in Always On). Mark and Pause sit in one balanced row of glass circles below the ring, each over 44 pt. The Mark count shows next to the time. Settings (the meeting start sound) sit behind a gear in the top corner and disappear while a Recording is open.
 
 ## Do and don't
 

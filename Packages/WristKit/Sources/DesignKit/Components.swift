@@ -5,7 +5,9 @@ import SwiftUI
 /// fill (DESIGN.md, Spacing and shape). It grows with Dynamic Type.
 public struct ModeTile: View {
   let mode: Mode
-  @ScaledMetric(relativeTo: .headline) private var size: CGFloat = 36
+  @ScaledMetric(relativeTo: .headline) private var scaledSize: CGFloat = 36
+  /// Grows with Dynamic Type, up to twice its size.
+  private var size: CGFloat { min(scaledSize, 72) }
 
   public init(mode: Mode) {
     self.mode = mode
@@ -24,6 +26,7 @@ public struct ModeTile: View {
 /// A status pill: glyph, word and tone, never colour alone.
 public struct StatusPillLabel: View {
   let pill: StatusPill
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   public init(_ pill: StatusPill) {
     self.pill = pill
@@ -35,7 +38,7 @@ public struct StatusPillLabel: View {
       .foregroundStyle(pill.tone.style)
       .padding(.horizontal, Spacing.s)
       .padding(.vertical, Spacing.xxs)
-      .background(pill.tone.style.opacity(0.15), in: .capsule)
+      .background(pill.tone.style.opacity(0.15), in: ChipShape.for(dynamicTypeSize))
   }
 }
 
@@ -43,6 +46,7 @@ public struct StatusPillLabel: View {
 public struct MetaChip: View {
   let title: Text
   let systemImage: String
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   public init(_ title: Text, systemImage: String) {
     self.title = title
@@ -59,6 +63,16 @@ public struct MetaChip: View {
     .foregroundStyle(.secondary)
     .padding(.horizontal, Spacing.s)
     .padding(.vertical, Spacing.xs)
-    .background(.quaternary.opacity(0.6), in: .capsule)
+    // A capsule around wrapped text reads as a blob; at accessibility sizes
+    // the chip is a rounded rectangle.
+    .background(.quaternary.opacity(0.6), in: ChipShape.for(dynamicTypeSize))
+  }
+}
+
+/// A chip's shape: a capsule, or at accessibility sizes, where its text may
+/// wrap and a capsule would read as a blob, a rounded rectangle.
+enum ChipShape {
+  static func `for`(_ size: DynamicTypeSize) -> AnyShape {
+    size.isAccessibilitySize ? AnyShape(.rect(cornerRadius: Radius.tile)) : AnyShape(.capsule)
   }
 }
