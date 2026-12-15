@@ -71,10 +71,12 @@ struct NoteListView: View {
     let results = search.results(from: notes)
     NavigationStack(path: $path) {
       List {
-        Section {
-          NoteFilterBar(selection: $filter)
-            .listRowInsets(EdgeInsets())
-            .listRowBackground(Color.clear)
+        if !notes.isEmpty {
+          Section {
+            NoteFilterBar(selection: $filter)
+              .listRowInsets(EdgeInsets())
+              .listRowBackground(Color.clear)
+          }
         }
         if !engineSetup.isReady {
           Section {
@@ -104,7 +106,15 @@ struct NoteListView: View {
         }
         .listRowBackground(Color.clear)
       }
-      .searchable(text: $searchText, prompt: "Search Notes and Transcripts")
+      .searchableOnceThereAreNotes(
+        !notes.isEmpty, text: $searchText, prompt: "Search Notes and Transcripts"
+      )
+      .onChange(of: notes.isEmpty) {
+        if notes.isEmpty {
+          filter = .all
+          searchText = ""
+        }
+      }
       .navigationDestination(for: Note.self) { note in
         NoteDetailView(note: note, player: player)
       }
@@ -201,6 +211,20 @@ struct NoteListView: View {
         }
       }
     #endif
+  }
+}
+
+extension View {
+  /// The search field, from the first Note on: before that the empty state
+  /// has the screen.
+  @ViewBuilder fileprivate func searchableOnceThereAreNotes(
+    _ isShown: Bool, text: Binding<String>, prompt: String
+  ) -> some View {
+    if isShown {
+      searchable(text: text, prompt: prompt)
+    } else {
+      self
+    }
   }
 }
 
