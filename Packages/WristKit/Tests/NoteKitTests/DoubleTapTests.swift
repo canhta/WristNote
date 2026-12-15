@@ -74,6 +74,13 @@ import Testing
     #expect(RecordingDoubleTap.pauseResume.scrollsHome(during: .paused))
   }
 
+  @Test func aRecordingIsOpenWhileRecordingPausedOrInterruptedOnly() {
+    for activity in Self.activities {
+      #expect(
+        activity.isRecordingOpen == [.recording, .paused, .interrupted].contains(activity))
+    }
+  }
+
   @Test func noChoicePressesAnythingWhileTheUndoWindowIsOpen() {
     for choice in RecordingDoubleTap.allCases {
       #expect(choice.control(during: .undoing) == nil)

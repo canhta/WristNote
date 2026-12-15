@@ -8,6 +8,14 @@ public enum RecordingActivity: Hashable, Sendable {
   case undoing
   case paused
   case interrupted
+
+  /// A Recording is open: recording, paused or interrupted.
+  public var isRecordingOpen: Bool {
+    switch self {
+    case .recording, .paused, .interrupted: true
+    case .ready, .undoing: false
+    }
+  }
 }
 
 /// A button on the Watch's recording screens that Double Tap can press.
