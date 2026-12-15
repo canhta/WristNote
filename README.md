@@ -30,4 +30,4 @@ open WristNote.xcodeproj
 
 Run the `WristNote` scheme on an iPhone paired with a Watch, then add your OpenAI key in the app. Watch-to-iPhone transfer does not work reliably in the simulator.
 
-[Architecture](docs/ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Tiếng Việt](README.vi.md) · [License](LICENSE) · [For AI agents](AGENTS.md)
+[Architecture](docs/ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [License](LICENSE) · [For AI agents](AGENTS.md)
