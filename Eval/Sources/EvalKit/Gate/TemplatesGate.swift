@@ -31,6 +31,9 @@ public struct TemplatesGate: Sendable {
   public static let noRegression: [Metric] = [
     .itemF1, .commitmentRecall, .unsupportedItemRate, .criticalErrorsPerHour,
   ]
+  /// The least accuracy the judge may have in any one language of a held-out
+  /// calibration split, besides the overall gate (the judge decision, #77).
+  public static let minimumAccuracyPerLanguage = 0.85
   /// Template variants each built-in needs, per language it is written in.
   public static let minimumVariantsPerLanguage = 2
 
@@ -84,17 +87,21 @@ public struct TemplatesGate: Sendable {
     do {
       report(try preflight())
       if options.check || (checks.contains { !$0.passed } && !options.all) {
-        return finish(checks, spent: nil, judgeCost: nil, print: print)
+        return finish(
+          checks, spent: nil, judgeCost: nil, judge: nil, labels: labels(judge: nil), print: print)
       }
       let judge = try makeJudge()
       print(
         "Judge \(judge.model), prompts \(JudgePrompt.allCases.map(\.rawValue).joined(separator: ", "))"
       )
+      let notes = labels(judge: judge.model)
+      for line in notes + (try plan()) { print(line) }
       report(try await Self.calibrationChecks(judge, heldOut: try heldOut()))
       if checks.contains(where: { !$0.passed }) && !options.all {
         return finish(
           checks, spent: nil, judgeCost: ModelConfiguration.judge.cost(of: await judge.tokens()),
-          print: print)
+          judge: judge.model,
+          labels: notes, print: print)
       }
 
       var spent = Decimal(0)
@@ -106,7 +113,8 @@ public struct TemplatesGate: Sendable {
       if checks.contains(where: { !$0.passed }) && !options.all {
         return finish(
           checks, spent: spent, judgeCost: ModelConfiguration.judge.cost(of: await judge.tokens()),
-          print: print)
+          judge: judge.model,
+          labels: notes, print: print)
       }
 
       var dev: [String: EvalReport] = [:]
@@ -122,21 +130,75 @@ public struct TemplatesGate: Sendable {
       report(try Self.regressionChecks(dev))
       return finish(
         checks, spent: spent, judgeCost: ModelConfiguration.judge.cost(of: await judge.tokens()),
-        print: print)
+        judge: judge.model,
+        labels: notes, print: print)
     } catch {
       fail("eval gate templates: \(error)")
       return 2
     }
   }
 
+  /// What a reader of the record must know about how it was made: the
+  /// endpoint, replayed transcription, and a judge that is the extraction
+  /// model.
+  func labels(judge: String?) -> [String] {
+    var labels: [String] = []
+    if let inference = options.inference, inference != .openai {
+      labels.append(
+        "inference \(inference.rawValue): a plan allowance, not dollars; every cost is a list-price estimate"
+      )
+    }
+    if options.replayTranscription {
+      labels.append(
+        "transcription replayed from the dev cassettes, not re-measured: valid for extraction, prompt and Template decisions, not for transcription-model decisions"
+      )
+    }
+    if let judge, judge == Self.candidate.memoExtraction?.id {
+      labels.append("judge = extraction model; absolute values may be optimistic")
+    }
+    return labels
+  }
+
+  /// What the run is about to ask of the endpoint, so the allowance can be
+  /// watched: Engine extractions and an estimate of their input tokens.
+  func plan() throws -> [String] {
+    let promptTokens = (try Self.candidate.extractionPrompt.text().count + 3_000) / 4
+    var systems: [(name: String, fixtures: URL, runs: Int)] = [
+      ("Template variants", templatesFolder, 1)
+    ]
+    systems += Self.devSystems.map { ($0.name, devFolder, 1) }
+    var lines: [String] = []
+    var calls = 0
+    var tokens = 0
+    for system in systems {
+      let evaluation = Evaluation(
+        fixtures: system.fixtures, configuration: Self.candidate, runs: 1)
+      let words = try evaluation.fixtureNames().reduce(0) { sum, name in
+        sum
+          + (try evaluation.fixture(in: system.fixtures.appending(path: name)).gold.referenceText
+            .split(whereSeparator: \.isWhitespace).count)
+      }
+      let fixtures = try evaluation.fixtureNames().count
+      calls += 2 * fixtures * options.runs
+      tokens += 2 * options.runs * (fixtures * promptTokens + words * 2)
+      lines.append(
+        "  \(system.name): \(fixtures) fixtures x \(options.runs) runs x 2 extractions")
+    }
+    return [
+      "Plan: \(calls) Engine extraction calls, about \(tokens) input tokens (an estimate from the reference transcripts); judge calls come on top: calibration pairs, then Item and section checks, about 10 to 40 per fixture run, each verdict asked once"
+    ] + lines
+  }
+
   private func finish(
-    _ checks: [GateCheck], spent: Decimal?, judgeCost: Decimal?, print: (String) -> Void
+    _ checks: [GateCheck], spent: Decimal?, judgeCost: Decimal?, judge: String?, labels: [String],
+    print: (String) -> Void
   ) -> Int32 {
     let passed = checks.allSatisfy(\.passed)
     print("")
     for check in checks { print("\(check.passed ? "PASS" : "FAIL")  \(check.name)") }
     if let spent { print("Engine cost \(EvalCommand.dollars(spent))") }
     if let judgeCost { print("Judge cost  \(EvalCommand.dollars(judgeCost))") }
+    for label in labels { print("Note: \(label)") }
     let outcome =
       switch (options.check, passed) {
       case (true, true): "Offline checks passed (--check: no Note was written, no judge asked)"
@@ -148,6 +210,7 @@ public struct TemplatesGate: Sendable {
     if let results = options.results, !options.check {
       let record = GateRecord(
         date: now(), runs: options.runs, prompt: Self.candidate.extractionPrompt.id,
+        inference: (options.inference ?? .openai).rawValue, judge: judge, labels: labels,
         passed: passed, checks: checks, engineCost: spent, judgeCost: judgeCost)
       if let file = try? record.write(under: results) {
         print("Recorded \(file.lastPathComponent) and its Markdown report in \(results.path())")
@@ -233,17 +296,29 @@ public struct TemplatesGate: Sendable {
     let items = try await CalibrationSplit.heldOut.calibrate(judge)
     let adherence = try await heldOut.calibrate(judge, split: .heldOut)
     return [
-      agreementCheck("Judge on Items and answers, held-out", items.agreement),
-      agreementCheck("Judge on template adherence, held-out", adherence.agreement),
+      agreementCheck(
+        "Judge on Items and answers, held-out", items.agreement, estimates: items.estimates()),
+      agreementCheck(
+        "Judge on template adherence, held-out", adherence.agreement,
+        estimates: adherence.estimates()),
     ]
   }
 
-  static func agreementCheck(_ name: String, _ agreement: Agreement) -> GateCheck {
-    GateCheck(
-      name, passed: agreement.passesGate,
+  /// The gate's accuracy and kappa, and no language below the floor.
+  static func agreementCheck(
+    _ name: String, _ agreement: Agreement, estimates: [AgreementEstimate]
+  ) -> GateCheck {
+    let weak = estimates.filter {
+      $0.group.hasPrefix("language ") && $0.accuracy < minimumAccuracyPerLanguage
+    }
+    return GateCheck(
+      name, passed: agreement.passesGate && weak.isEmpty,
       [
         "\(agreement.items) pairs: accuracy \(EvalCommand.percent(agreement.accuracy)) (at least \(EvalCommand.percent(Agreement.minimumAccuracy))), kappa \(String(format: "%.3f", agreement.kappa)) (at least \(String(format: "%.1f", Agreement.minimumKappa)))"
-      ])
+      ]
+        + estimates.filter { $0.group.hasPrefix("language ") }.map {
+          "\($0.group): \(EvalCommand.percent($0.accuracy)) over \($0.n) pairs (at least \(EvalCommand.percent(minimumAccuracyPerLanguage)))"
+        })
   }
 
   /// Adherence per built-in Template, then the fixed rules on the adversarial
@@ -384,6 +459,13 @@ public struct GateRecord: Codable, Hashable, Sendable {
   public let runs: Int
   /// The prompt under test, `name.vversion`.
   public let prompt: String
+  /// `openai` or `opencode-go`.
+  public let inference: String
+  /// The judge's model; `nil` when no judge was asked.
+  public let judge: String?
+  /// What a reader must know: replayed transcription, a plan allowance, a
+  /// judge that is the extraction model.
+  public let labels: [String]
   public let passed: Bool
   public let checks: [GateCheck]
   public let engineCost: Decimal?
@@ -399,8 +481,11 @@ public struct GateRecord: Codable, Hashable, Sendable {
   public var markdown: String {
     var out = [
       "# Templates gate: \(passed ? "passed" : "FAILED")", "",
-      "\(date.formatted(.iso8601)) · prompt \(prompt) · \(runs) runs", "",
+      "\(date.formatted(.iso8601)) · prompt \(prompt) · \(runs) runs · inference \(inference) · judge \(judge ?? "none")",
+      "",
     ]
+    out += labels.map { "- Note: \($0)" }
+    if !labels.isEmpty { out.append("") }
     for check in checks {
       out.append("## \(check.passed ? "PASS" : "FAIL"): \(check.name)")
       out.append("")
@@ -408,7 +493,8 @@ public struct GateRecord: Codable, Hashable, Sendable {
       out.append("")
     }
     out.append(
-      "Cost: engine \(EvalCommand.dollars(engineCost)), judge \(EvalCommand.dollars(judgeCost))")
+      "Cost (list-price estimates): engine \(EvalCommand.dollars(engineCost)), judge \(EvalCommand.dollars(judgeCost))"
+    )
     return out.joined(separator: "\n") + "\n"
   }
 
@@ -429,11 +515,19 @@ public struct GateRecord: Codable, Hashable, Sendable {
 /// The `eval gate templates` command line:
 ///
 ///     eval gate templates [--env <file>] [--fixtures <root>] [--results <dir>]
-///       [--runs <n>] [--check] [--all]
+///       [--cassettes <dir>] [--inference openai|opencode-go]
+///       [--transcription live|replay] [--judge-model <id>] [--runs <n>] [--check] [--all]
 public struct GateOptions: Sendable {
   public var fixturesRoot = URL(fileURLWithPath: "Eval/Fixtures", isDirectory: true)
   public var results: URL? = nil
   public var envFile = URL(fileURLWithPath: "privates/.env")
+  public var cassettes = URL(fileURLWithPath: "Eval/Cassettes", isDirectory: true)
+  /// The endpoint for text-model calls; `nil` takes the env file's choice,
+  /// else OpenAI.
+  public var inference: Inference?
+  /// Extract from the transcriptions the dev cassettes recorded.
+  public var replayTranscription = false
+  public var judgeModel: String?
   /// How many times every fixture runs: at least 3, as every decision.
   public var runs = EvalOptions.decisionRuns
   /// Only the checks that need no network or key.
@@ -443,11 +537,27 @@ public struct GateOptions: Sendable {
 
   public static let defaultResults = EvalOptions.defaultResults
 
-  /// The options of a command line, with the results folder defaulted.
+  /// The options of a command line, with the results folder defaulted and the
+  /// endpoint resolved from the flag or the env file.
   public static func commandLine(_ arguments: [String]) throws -> GateOptions {
     var options = try GateOptions(arguments)
     options.results = options.results ?? defaultResults
+    options.inference = try Inference.resolve(flag: options.inference, envFile: options.envFile)
     return options
+  }
+
+  /// The options an `InferenceSetup` reads: endpoint, key file, cassettes, judge.
+  public var evaluation: EvalOptions {
+    get throws {
+      var options = try EvalOptions([])
+      options.fixturesRoot = fixturesRoot
+      options.envFile = envFile
+      options.cassettes = cassettes
+      options.inference = inference
+      options.replayTranscription = replayTranscription
+      options.judgeModel = judgeModel
+      return options
+    }
   }
 
   /// `arguments` follow `eval gate`: `templates` and its options.
@@ -465,6 +575,23 @@ public struct GateOptions: Sendable {
       case "--results":
         guard let path = arguments.popFirst() else { throw Usage() }
         results = URL(fileURLWithPath: path, isDirectory: true)
+      case "--cassettes":
+        guard let path = arguments.popFirst() else { throw Usage() }
+        cassettes = URL(fileURLWithPath: path, isDirectory: true)
+      case "--inference":
+        guard let name = arguments.popFirst(), let chosen = Inference(rawValue: name) else {
+          throw Usage()
+        }
+        inference = chosen
+      case "--transcription":
+        switch arguments.popFirst() {
+        case "replay": replayTranscription = true
+        case "live": replayTranscription = false
+        default: throw Usage()
+        }
+      case "--judge-model":
+        guard let id = arguments.popFirst() else { throw Usage() }
+        judgeModel = id
       case "--runs":
         guard let count = arguments.popFirst().flatMap({ Int($0) }),
           count >= EvalOptions.decisionRuns
@@ -479,7 +606,7 @@ public struct GateOptions: Sendable {
 
   public struct Usage: Error, CustomStringConvertible {
     public var description: String {
-      "usage: eval gate templates [--env <file>] [--fixtures <root>] [--results <dir>] [--runs <n, at least 3>] [--check] [--all]"
+      "usage: eval gate templates [--env <file>] [--fixtures <root>] [--results <dir>] [--cassettes <dir>] [--inference openai|opencode-go] [--transcription live|replay] [--judge-model <id>] [--runs <n, at least 3>] [--check] [--all]"
     }
   }
 }

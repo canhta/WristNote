@@ -596,6 +596,23 @@
         }
       }
     },
+    "Optional": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optional"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không bắt buộc"
+          }
+        }
+      }
+    },
     "Optional. Up to %lld headings the summary should have, in order.": {
       "extractionState": "manual",
       "localizations": {
@@ -1021,19 +1038,19 @@
         }
       }
     },
-    "What it's for (optional)": {
+    "What it's for": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "What it's for (optional)"
+            "value": "What it's for"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dùng để làm gì (không bắt buộc)"
+            "value": "Dùng để làm gì"
           }
         }
       }

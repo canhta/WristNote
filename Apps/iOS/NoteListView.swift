@@ -16,6 +16,10 @@ struct NoteListView: View {
   @State private var isShowingProfile = false
   @State private var isShowingRules = false
   @State private var isShowingDoubleTap = false
+  #if DEBUG
+    @State private var isShowingTemplates = false
+    @State private var isShowingTemplateEditor = false
+  #endif
   @State private var path: [Note] = []
   @State private var searchText = ""
   @State private var filter = NoteFilter.all
@@ -55,6 +59,11 @@ struct NoteListView: View {
         || ProcessInfo.processInfo.arguments.contains(FixtureTimeline.launchArgument)
         || ProcessInfo.processInfo.arguments.contains("-openPrivacy")
         || ProcessInfo.processInfo.arguments.contains("-openProfile")
+        || ProcessInfo.processInfo.arguments.contains("-openRules")
+        || ProcessInfo.processInfo.arguments.contains("-openTemplates")
+        || ProcessInfo.processInfo.arguments.contains("-openTemplateEditor")
+        || ProcessInfo.processInfo.arguments.contains("-openNote")
+        || ProcessInfo.processInfo.arguments.contains("-fixtureNextEvent")
       {
         return
       }
@@ -170,6 +179,14 @@ struct NoteListView: View {
       .sheet(isPresented: $isShowingRules) {
         RulesSettingsView()
       }
+      #if DEBUG
+        .sheet(isPresented: $isShowingTemplates) {
+          NavigationStack { TemplateLibraryView() }
+        }
+        .sheet(isPresented: $isShowingTemplateEditor) {
+          TemplateEditorView(template: FixtureTemplates.client, isNew: false)
+        }
+      #endif
       .task { showPrompt() }
       .toolbar {
         // One Settings menu instead of a button per screen (HIG, designing
@@ -207,8 +224,20 @@ struct NoteListView: View {
         if arguments.contains(ProtectionReport.launchArgument) { ProtectionReport.run() }
         if arguments.contains("-openPrivacy") { isShowingPrivacy = true }
         if arguments.contains("-openProfile") { isShowingProfile = true }
+        if arguments.contains("-openRules") { isShowingRules = true }
+        if arguments.contains("-openTemplates") { isShowingTemplates = true }
+        if arguments.contains("-openTemplateEditor") { isShowingTemplateEditor = true }
         if arguments.contains(FixtureTimeline.launchArgument) {
           FixtureTimeline.seed(in: modelContext)
+        }
+        if let title = arguments.firstIndex(of: "-openNote").flatMap({
+          arguments.indices.contains($0 + 1) ? arguments[$0 + 1] : nil
+        }),
+          let note = try? modelContext.fetch(FetchDescriptor<Note>()).first(where: {
+            $0.title == title
+          })
+        {
+          path = [note]
         }
         guard arguments.contains(FixtureRecording.launchArgument) else {
           return
