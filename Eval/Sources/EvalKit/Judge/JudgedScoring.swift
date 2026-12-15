@@ -182,9 +182,11 @@ public struct FaithfulnessCounts: Codable, Hashable, Sendable {
       questions: verdicts.count, answered: verdicts.filter { $0 }.count)
   }
 
-  /// The Note as the Wearer reads it: title, one-liner and every Item.
+  /// The Note as the Wearer reads it: title, one-liner, the Template's
+  /// sections and every Item.
   static func noteText(_ draft: NoteDraft) -> String {
-    ([draft.title, draft.oneLiner] + draft.items.map { "- \($0.text)" })
+    ([draft.title, draft.oneLiner] + draft.sections.map { "\($0.heading)\n\($0.text)" }
+      + draft.items.map { "- \($0.text)" })
       .filter { !$0.isEmpty }.joined(separator: "\n")
   }
 }

@@ -1,9 +1,10 @@
 import EngineKit
 import Foundation
+import NoteKit
 
 /// The `eval` command line:
 ///
-///     eval [--set dev|golden] [--fixtures <root>] [--results <dir>] [--cassettes <dir>] [--env <file>]
+///     eval [--set dev|golden|templates] [--fixtures <root>] [--results <dir>] [--cassettes <dir>] [--env <file>]
 ///       [--runs <n>] [--filter kind=<k>,lang=<l>,cond=<c>] [--sample <n>] [--no-keywords] [--no-judge] [--show-items] [--extraction-model <id>]
 ///       [--reasoning-effort none|low|medium|high|xhigh|max] [--extraction-prompt 3|4]
 public struct EvalOptions: Sendable {
@@ -37,6 +38,9 @@ public struct EvalOptions: Sendable {
   /// The note-extraction prompt to send instead of the app's: the candidate
   /// that writes Templates (ADR-0012) runs here until its gate passes (#77).
   public var extractionPrompt: Prompt?
+  /// A built-in Template to write every fixture's Note with, instead of
+  /// Default (ADR-0012). It needs a prompt that takes Templates.
+  public var template: TemplateID?
 
   /// The note-extraction prompts a run may choose, by version.
   public static let extractionPrompts = [Prompt.noteExtraction, .noteExtractionCandidate]
@@ -57,6 +61,9 @@ public struct EvalOptions: Sendable {
   public func configuration() throws -> ModelConfiguration {
     var current = ModelConfiguration.current
     if let extractionPrompt { current = current.extracting(with: extractionPrompt) }
+    if let template, template != .default, !current.extractionPrompt.takesTemplate {
+      throw TemplateNeedsPrompt(template: template.rawValue, prompt: current.extractionPrompt.id)
+    }
     guard extractionModel != nil || reasoningEffort != nil else { return current }
     guard let id = extractionModel ?? current.memoExtraction?.id else {
       throw ModelConfiguration.UnknownExtractionModel(modelID: "none")
@@ -127,6 +134,11 @@ public struct EvalOptions: Sendable {
           throw Usage()
         }
         extractionPrompt = prompt
+      case "--template":
+        guard let id = arguments.popFirst(),
+          Template.builtIn(TemplateID(id), in: .english) != nil
+        else { throw Usage() }
+        template = TemplateID(id)
       case "--no-keywords":
         keywords = false
       case "--no-judge":
@@ -138,6 +150,7 @@ public struct EvalOptions: Sendable {
       }
     }
     runs = requestedRuns ?? (comparing || fixtureSet == .golden ? Self.decisionRuns : 1)
+    if fixtureSet == .templates && template != nil { throw TemplateOnTemplates() }
     if fixtureSet == .golden && showItems { throw ShowItemsOnGolden() }
     if fixtureSet == .golden && !judge { throw JudgeOffOnGolden() }
     if fixtureSet == .golden && (filtered || sample != nil) { throw FilterOnGolden() }
@@ -145,7 +158,23 @@ public struct EvalOptions: Sendable {
 
   public struct Usage: Error, CustomStringConvertible {
     public var description: String {
-      "usage: eval [--set dev|golden] [--fixtures <root>] [--results <dir>] [--cassettes <dir>] [--env <file>] [--runs <n>] [--filter kind=<k>,lang=<l>,cond=<c>] [--sample <n>] [--no-keywords] [--no-judge] [--show-items] [--extraction-model <id>] [--reasoning-effort <level>] [--extraction-prompt 3|4]"
+      "usage: eval [--set dev|golden|templates] [--fixtures <root>] [--results <dir>] [--cassettes <dir>] [--env <file>] [--runs <n>] [--filter kind=<k>,lang=<l>,cond=<c>] [--sample <n>] [--no-keywords] [--no-judge] [--show-items] [--extraction-model <id>] [--reasoning-effort <level>] [--extraction-prompt 3|4] [--template <built-in id>]"
+    }
+  }
+
+  /// A Template reaches the model only through a prompt that takes one.
+  public struct TemplateNeedsPrompt: Error, CustomStringConvertible {
+    public let template: String
+    public let prompt: String
+    public var description: String {
+      "Template \"\(template)\" needs a note-extraction prompt that takes Templates, and \(prompt) is sent none: add --extraction-prompt 4"
+    }
+  }
+
+  /// Every fixture of the templates set carries its own Template.
+  public struct TemplateOnTemplates: Error, CustomStringConvertible {
+    public var description: String {
+      "--template is refused for the templates set: each of its fixtures carries its own Template"
     }
   }
 

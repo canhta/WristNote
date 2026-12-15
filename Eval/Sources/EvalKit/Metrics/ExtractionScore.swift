@@ -259,7 +259,8 @@ public struct NoteChecks: Codable, Hashable, Sendable {
       titleCharacters: draft.title.count,
       wristTextsOverLimit: draft.items.filter(\.wristTextIsTooLong).count,
       language: SpokenLanguage.recognised(
-        in: ([draft.title, draft.oneLiner] + draft.items.map(\.text)).joined(separator: "\n")),
+        in: ([draft.title, draft.oneLiner] + draft.sections.flatMap { [$0.heading, $0.text] }
+          + draft.items.map(\.text)).joined(separator: "\n")),
       expectedLanguage: expectedLanguage,
       invalidCitations: draft.items.filter {
         $0.evidence.segmentIDs.isEmpty || !$0.evidence.segmentIDs.allSatisfy(known.contains)

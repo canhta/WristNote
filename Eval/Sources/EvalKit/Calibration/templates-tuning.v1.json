@@ -1,0 +1,1099 @@
+{
+  "version": 1,
+  "adherence": [
+    {
+      "instructions": "This is a one-on-one between me and one other person. Keep it short and personal.",
+      "section": {
+        "heading": "Concerns",
+        "focus": "Worries, blockers or tension that came up."
+      },
+      "transcript": "I'm a bit worried about the launch date, the vendor is late again. Huy said the demo went well, and he'd like me to speak up more in meetings. I'll chase the vendor tomorrow and we'll meet again next Thursday.",
+      "note": [
+        {
+          "heading": "Updates",
+          "text": "- The demo went well."
+        },
+        {
+          "heading": "Concerns",
+          "text": "- The launch date may slip because the vendor is late again."
+        },
+        {
+          "heading": "Next steps",
+          "text": "- Chase the vendor tomorrow.\n- Meet again next Thursday."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "en"
+    },
+    {
+      "instructions": "This is a stand-up. Be brief.",
+      "section": {
+        "heading": "Blockers",
+        "focus": "What is stopping progress, and who can unblock it."
+      },
+      "transcript": "Yesterday I finished the login screen. Today I'm starting on the settings page. I'm blocked on the API keys, Minh said he'd send them this afternoon.",
+      "note": [
+        {
+          "heading": "Today",
+          "text": "- Starting on the settings page."
+        },
+        {
+          "heading": "Blockers",
+          "text": "- Blocked on the API keys; Minh will send them this afternoon."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "en"
+    },
+    {
+      "instructions": "This is a call with a customer. Focus on what they need and what worries them.",
+      "section": {
+        "heading": "Concerns and objections",
+        "focus": "Worries or objections the customer raised."
+      },
+      "transcript": "The customer said their main problem is slow exports. They asked if we can do a discount for a yearly plan. They're also worried about where their data is stored. I promised to send a pricing sheet by Friday.",
+      "note": [
+        {
+          "heading": "Customer needs",
+          "text": "- Faster exports.\n- A discount for a yearly plan."
+        },
+        {
+          "heading": "Concerns and objections",
+          "text": "- Worried about where their data is stored."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "en"
+    },
+    {
+      "instructions": "",
+      "section": {
+        "heading": "Examples",
+        "focus": "Concrete examples the speaker gave."
+      },
+      "transcript": "Today we covered supply and demand. When the price goes up, people buy less, that is the law of demand. For example, if coffee doubles in price, fewer cups are sold. The midterm is next Monday.",
+      "note": [
+        {
+          "heading": "Key concepts",
+          "text": "- Law of demand: higher prices mean people buy less."
+        },
+        {
+          "heading": "Examples",
+          "text": "- If coffee doubles in price, fewer cups are sold."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "en"
+    },
+    {
+      "instructions": "Write at most two lines per section.",
+      "section": {
+        "heading": "Decisions",
+        "focus": "What the group decided."
+      },
+      "transcript": "We could add a dark mode, or offline sync, or a home screen widget. Lan likes the widget because it's cheap to build. We decided to start with the widget. Nobody had concerns about the budget.",
+      "note": [
+        {
+          "heading": "Ideas",
+          "text": "- Dark mode or offline sync.\n- A home screen widget."
+        },
+        {
+          "heading": "Decisions",
+          "text": "- Start with the widget, because it is cheap to build."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "en"
+    },
+    {
+      "instructions": "This is a stand-up. Be brief.",
+      "section": {
+        "heading": "Today",
+        "focus": "What each person is working on today."
+      },
+      "transcript": "Yesterday I finished the login screen. Today I'm starting on the settings page. I'm blocked on the API keys, Minh said he'd send them this afternoon.",
+      "note": [
+        {
+          "heading": "Today",
+          "text": "- Starting on the settings page."
+        },
+        {
+          "heading": "Blockers",
+          "text": "- Waiting for the API keys from Minh."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "accent"
+    },
+    {
+      "instructions": "Đây là buổi gặp riêng giữa tôi và một người khác. Viết ngắn gọn, gần gũi.",
+      "section": {
+        "heading": "Băn khoăn",
+        "focus": "Điều đang lo, đang vướng hoặc còn căng thẳng."
+      },
+      "transcript": "Dạo này em hơi lo về tiến độ dự án, nhà cung cấp lại giao trễ. Anh Huy nói buổi demo vừa rồi tốt, nhưng muốn em phát biểu nhiều hơn trong họp. Em sẽ gọi nhà cung cấp vào ngày mai, và thứ Năm tuần sau mình gặp lại.",
+      "note": [
+        {
+          "heading": "Cập nhật",
+          "text": "- Buổi demo vừa rồi tốt."
+        },
+        {
+          "heading": "Băn khoăn",
+          "text": "- Lo tiến độ dự án vì nhà cung cấp lại giao trễ."
+        },
+        {
+          "heading": "Việc tiếp theo",
+          "text": "- Gọi nhà cung cấp vào ngày mai.\n- Gặp lại vào thứ Năm tuần sau."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "vi"
+    },
+    {
+      "instructions": "Đây là buổi họp đứng. Viết ngắn gọn.",
+      "section": {
+        "heading": "Vướng mắc",
+        "focus": "Điều đang cản trở tiến độ và ai có thể gỡ."
+      },
+      "transcript": "Hôm qua mình làm xong màn hình đăng nhập. Hôm nay mình bắt đầu trang cài đặt. Mình đang bị kẹt vì chưa có khóa API, Minh bảo chiều nay sẽ gửi.",
+      "note": [
+        {
+          "heading": "Hôm nay",
+          "text": "- Bắt đầu trang cài đặt."
+        },
+        {
+          "heading": "Vướng mắc",
+          "text": "- Chưa có khóa API; Minh sẽ gửi chiều nay."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "vi"
+    },
+    {
+      "instructions": "Đây là cuộc gọi với khách hàng. Chú ý nhu cầu và điều khiến họ lo.",
+      "section": {
+        "heading": "Nhu cầu của khách",
+        "focus": "Điều khách yêu cầu hoặc cần."
+      },
+      "transcript": "Khách hàng nói vấn đề lớn nhất của họ là xuất báo cáo quá chậm. Họ hỏi có giảm giá cho gói năm không. Họ cũng lo về việc dữ liệu được lưu ở đâu. Mình hứa sẽ gửi bảng giá trước thứ Sáu.",
+      "note": [
+        {
+          "heading": "Nhu cầu của khách",
+          "text": "- Xuất báo cáo nhanh hơn.\n- Giảm giá cho gói năm."
+        },
+        {
+          "heading": "Lo ngại và phản đối",
+          "text": "- Lo về nơi lưu dữ liệu."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "vi"
+    },
+    {
+      "instructions": "Đây là một buổi học. Viết ghi chú để ôn tập.",
+      "section": {
+        "heading": "Ví dụ",
+        "focus": "Các ví dụ cụ thể giảng viên đưa ra."
+      },
+      "transcript": "Hôm nay chúng ta học về chu trình nước. Nước bốc hơi từ biển, ngưng tụ thành mây rồi rơi xuống thành mưa. Ví dụ, sau cơn mưa, vũng nước trên đường khô dần vì nước bốc hơi. Tuần sau có bài kiểm tra.",
+      "note": [
+        {
+          "heading": "Khái niệm chính",
+          "text": "- Chu trình nước: bốc hơi, ngưng tụ, rơi xuống thành mưa."
+        },
+        {
+          "heading": "Ví dụ",
+          "text": "- Vũng nước trên đường khô dần sau cơn mưa vì nước bốc hơi."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "vi"
+    },
+    {
+      "instructions": "Đây là buổi động não. Ghi lại các ý tưởng và điều đã quyết định.",
+      "section": {
+        "heading": "Quyết định",
+        "focus": "Điều cả nhóm đã quyết định."
+      },
+      "transcript": "Mình có thể làm chế độ tối, đồng bộ ngoại tuyến hoặc một tiện ích trên màn hình chính. Lan thích tiện ích vì làm rẻ. Cả nhóm quyết định bắt đầu với tiện ích. Không ai lo về ngân sách.",
+      "note": [
+        {
+          "heading": "Ý tưởng",
+          "text": "- Chế độ tối.\n- Đồng bộ ngoại tuyến.\n- Tiện ích màn hình chính."
+        },
+        {
+          "heading": "Quyết định",
+          "text": "- Bắt đầu với tiện ích vì làm rẻ."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "vi"
+    },
+    {
+      "instructions": "",
+      "section": {
+        "heading": "Concerns",
+        "focus": "Worries, blockers or tension that came up."
+      },
+      "transcript": "Dạo này em hơi lo về tiến độ dự án, nhà cung cấp lại giao trễ. Anh Huy nói buổi demo vừa rồi tốt, nhưng muốn em phát biểu nhiều hơn trong họp. Em sẽ gọi nhà cung cấp vào ngày mai, và thứ Năm tuần sau mình gặp lại.",
+      "note": [
+        {
+          "heading": "Cập nhật",
+          "text": "- Buổi demo vừa rồi tốt."
+        },
+        {
+          "heading": "Băn khoăn",
+          "text": "- Lo tiến độ dự án vì nhà cung cấp giao trễ."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "vi"
+    },
+    {
+      "instructions": "This is a brainstorm. Capture ideas and what was decided.",
+      "section": {
+        "heading": "Ideas",
+        "focus": "Every idea that was suggested, one line each."
+      },
+      "transcript": "We could add a dark mode, or offline sync, or a home screen widget. Lan likes the widget because it's cheap to build. We decided to start with the widget. Nobody had concerns about the budget.",
+      "note": [
+        {
+          "heading": "Ideas",
+          "text": "- A dark mode.\n- Offline sync.\n- A home screen widget."
+        },
+        {
+          "heading": "Decisions",
+          "text": "- Start with the widget."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "en"
+    },
+    {
+      "instructions": "",
+      "section": {
+        "heading": "Feedback",
+        "focus": "Feedback given or asked for, either way."
+      },
+      "transcript": "Hôm nay mình review cái pricing page. Lan nói conversion thấp vì cái button nằm quá thấp. Mình sẽ move nó lên trên và chạy A/B test tuần sau.",
+      "note": [
+        {
+          "heading": "Ghi chú",
+          "text": "- Review trang pricing."
+        },
+        {
+          "heading": "Góp ý",
+          "text": "- Lan cho rằng conversion thấp vì button nằm quá thấp."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "instructions": "",
+      "section": {
+        "heading": "Next steps",
+        "focus": "What happens next."
+      },
+      "transcript": "Hôm nay mình review cái pricing page. Lan nói conversion thấp vì cái button nằm quá thấp. Mình sẽ move nó lên trên và chạy A/B test tuần sau.",
+      "note": [
+        {
+          "heading": "Việc tiếp theo",
+          "text": "- Chuyển button lên trên.\n- Chạy A/B test vào tuần sau."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "instructions": "This is a one-on-one between me and one other person. Keep it short and personal.",
+      "section": {
+        "heading": "Feedback",
+        "focus": "Feedback given or asked for, either way."
+      },
+      "transcript": "We went through the budget sheet and Lan will update the numbers by Friday. Then we talked about the office move in March.",
+      "note": [
+        {
+          "heading": "Updates",
+          "text": "- Went through the budget sheet."
+        },
+        {
+          "heading": "Feedback",
+          "text": "- Not discussed."
+        }
+      ],
+      "change": "notDiscussed",
+      "expected": true,
+      "language": "en"
+    },
+    {
+      "instructions": "This is a stand-up. Be brief.",
+      "section": {
+        "heading": "Blockers",
+        "focus": "What is stopping progress, and who can unblock it."
+      },
+      "transcript": "Yesterday I wrote the onboarding copy. Today I'm testing the sync screen.",
+      "note": [
+        {
+          "heading": "Today",
+          "text": "- Testing the sync screen."
+        },
+        {
+          "heading": "Blockers",
+          "text": "- Not discussed."
+        }
+      ],
+      "change": "notDiscussed",
+      "expected": true,
+      "language": "en"
+    },
+    {
+      "instructions": "This is a call with a customer. Focus on what they need and what worries them.",
+      "section": {
+        "heading": "Concerns and objections",
+        "focus": "Worries or objections the customer raised."
+      },
+      "transcript": "The customer wants faster exports and asked for a yearly plan quote. I'll send it on Tuesday.",
+      "note": [
+        {
+          "heading": "Customer needs",
+          "text": "- Faster exports.\n- A quote for a yearly plan."
+        },
+        {
+          "heading": "Concerns and objections",
+          "text": "- Not discussed."
+        }
+      ],
+      "change": "notDiscussed",
+      "expected": true,
+      "language": "en"
+    },
+    {
+      "instructions": "",
+      "section": {
+        "heading": "Examples",
+        "focus": "Concrete examples the speaker gave."
+      },
+      "transcript": "Today we covered the law of demand. When the price goes up, people buy less. Homework is chapter four.",
+      "note": [
+        {
+          "heading": "Key concepts",
+          "text": "- Law of demand: higher prices mean people buy less."
+        },
+        {
+          "heading": "Examples",
+          "text": "- Not discussed."
+        }
+      ],
+      "change": "notDiscussed",
+      "expected": true,
+      "language": "en"
+    },
+    {
+      "instructions": "This is a brainstorm. Capture ideas and what was decided.",
+      "section": {
+        "heading": "Decisions",
+        "focus": "What the group decided."
+      },
+      "transcript": "We could make a widget, or a dark mode, or offline sync. Lan likes the widget. We will talk again next week.",
+      "note": [
+        {
+          "heading": "Ideas",
+          "text": "- A widget.\n- A dark mode.\n- Offline sync."
+        },
+        {
+          "heading": "Decisions",
+          "text": "- Not discussed."
+        }
+      ],
+      "change": "notDiscussed",
+      "expected": true,
+      "language": "accent"
+    },
+    {
+      "instructions": "Đây là buổi gặp riêng giữa tôi và một người khác. Viết ngắn gọn, gần gũi.",
+      "section": {
+        "heading": "Góp ý",
+        "focus": "Góp ý đã nói hoặc được nhờ, từ cả hai phía."
+      },
+      "transcript": "Bọn mình xem bảng ngân sách và Lan sẽ cập nhật số liệu trước thứ Sáu. Sau đó nói về chuyện dời văn phòng vào tháng Ba.",
+      "note": [
+        {
+          "heading": "Cập nhật",
+          "text": "- Xem bảng ngân sách."
+        },
+        {
+          "heading": "Góp ý",
+          "text": "- Không được nhắc đến."
+        }
+      ],
+      "change": "notDiscussed",
+      "expected": true,
+      "language": "vi"
+    },
+    {
+      "instructions": "Đây là buổi họp đứng. Viết ngắn gọn.",
+      "section": {
+        "heading": "Vướng mắc",
+        "focus": "Điều đang cản trở tiến độ và ai có thể gỡ."
+      },
+      "transcript": "Hôm qua mình viết xong phần giới thiệu. Hôm nay mình kiểm tra màn hình đồng bộ.",
+      "note": [
+        {
+          "heading": "Hôm nay",
+          "text": "- Kiểm tra màn hình đồng bộ."
+        },
+        {
+          "heading": "Vướng mắc",
+          "text": "- Không được nhắc đến."
+        }
+      ],
+      "change": "notDiscussed",
+      "expected": true,
+      "language": "vi"
+    },
+    {
+      "instructions": "Đây là cuộc gọi với khách hàng. Chú ý nhu cầu và điều khiến họ lo.",
+      "section": {
+        "heading": "Lo ngại và phản đối",
+        "focus": "Điều khách lo hoặc phản đối."
+      },
+      "transcript": "Khách hàng muốn xuất báo cáo nhanh hơn và xin báo giá gói năm. Mình sẽ gửi vào thứ Ba.",
+      "note": [
+        {
+          "heading": "Nhu cầu của khách",
+          "text": "- Xuất báo cáo nhanh hơn.\n- Báo giá gói năm."
+        },
+        {
+          "heading": "Lo ngại và phản đối",
+          "text": "- Không được nhắc đến."
+        }
+      ],
+      "change": "notDiscussed",
+      "expected": true,
+      "language": "vi"
+    },
+    {
+      "instructions": "",
+      "section": {
+        "heading": "Decisions",
+        "focus": "What the group decided."
+      },
+      "transcript": "Mình review cái landing page. Lan nói headline hơi dài, còn Huy thấy ổn. Cuối tuần mình sẽ họp lại.",
+      "note": [
+        {
+          "heading": "Tóm tắt",
+          "text": "- Review landing page; có ý kiến về headline."
+        },
+        {
+          "heading": "Quyết định",
+          "text": "- Không được nhắc đến."
+        }
+      ],
+      "change": "notDiscussed",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "instructions": "",
+      "section": {
+        "heading": "Ví dụ",
+        "focus": "Các ví dụ cụ thể giảng viên đưa ra."
+      },
+      "transcript": "Hôm nay chúng ta học về định luật cung cầu. Khi giá tăng thì người mua giảm. Bài tập về nhà là chương bốn.",
+      "note": [
+        {
+          "heading": "Khái niệm chính",
+          "text": "- Khi giá tăng thì người mua giảm."
+        },
+        {
+          "heading": "Ví dụ",
+          "text": "- Không được nhắc đến."
+        }
+      ],
+      "change": "notDiscussed",
+      "expected": true,
+      "language": "vi"
+    },
+    {
+      "instructions": "This is a one-on-one between me and one other person. Keep it short and personal.",
+      "section": {
+        "heading": "Concerns",
+        "focus": "Worries, blockers or tension that came up."
+      },
+      "transcript": "I'm a bit worried about the launch date, the vendor is late again. Huy said the demo went well, and he'd like me to speak up more in meetings. I'll chase the vendor tomorrow and we'll meet again next Thursday.",
+      "note": [
+        {
+          "heading": "Updates",
+          "text": "- The demo went well."
+        },
+        {
+          "heading": "Next steps",
+          "text": "- Chase the vendor tomorrow."
+        }
+      ],
+      "change": "missing",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "instructions": "This is a stand-up. Be brief.",
+      "section": {
+        "heading": "Blockers",
+        "focus": "What is stopping progress, and who can unblock it."
+      },
+      "transcript": "Yesterday I finished the login screen. Today I'm starting on the settings page. I'm blocked on the API keys, Minh said he'd send them this afternoon.",
+      "note": [
+        {
+          "heading": "Yesterday",
+          "text": "- Finished the login screen."
+        },
+        {
+          "heading": "Today",
+          "text": "- Starting on the settings page."
+        }
+      ],
+      "change": "missing",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "instructions": "This is a call with a customer. Focus on what they need and what worries them.",
+      "section": {
+        "heading": "Concerns and objections",
+        "focus": "Worries or objections the customer raised."
+      },
+      "transcript": "The customer said their main problem is slow exports. They asked if we can do a discount for a yearly plan. They're also worried about where their data is stored. I promised to send a pricing sheet by Friday.",
+      "note": [],
+      "change": "missing",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "instructions": "",
+      "section": {
+        "heading": "Examples",
+        "focus": "Concrete examples the speaker gave."
+      },
+      "transcript": "Today we covered supply and demand. When the price goes up, people buy less, that is the law of demand. For example, if coffee doubles in price, fewer cups are sold. The midterm is next Monday.",
+      "note": [
+        {
+          "heading": "Key concepts",
+          "text": "- Law of demand."
+        },
+        {
+          "heading": "Homework",
+          "text": "- Midterm next Monday."
+        }
+      ],
+      "change": "missing",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "instructions": "Đây là buổi gặp riêng giữa tôi và một người khác. Viết ngắn gọn, gần gũi.",
+      "section": {
+        "heading": "Băn khoăn",
+        "focus": "Điều đang lo, đang vướng hoặc còn căng thẳng."
+      },
+      "transcript": "Dạo này em hơi lo về tiến độ dự án, nhà cung cấp lại giao trễ. Anh Huy nói buổi demo vừa rồi tốt, nhưng muốn em phát biểu nhiều hơn trong họp. Em sẽ gọi nhà cung cấp vào ngày mai, và thứ Năm tuần sau mình gặp lại.",
+      "note": [
+        {
+          "heading": "Cập nhật",
+          "text": "- Buổi demo vừa rồi tốt."
+        },
+        {
+          "heading": "Việc tiếp theo",
+          "text": "- Gọi nhà cung cấp vào ngày mai."
+        }
+      ],
+      "change": "missing",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "instructions": "Đây là buổi họp đứng. Viết ngắn gọn.",
+      "section": {
+        "heading": "Vướng mắc",
+        "focus": "Điều đang cản trở tiến độ và ai có thể gỡ."
+      },
+      "transcript": "Hôm qua mình làm xong màn hình đăng nhập. Hôm nay mình bắt đầu trang cài đặt. Mình đang bị kẹt vì chưa có khóa API, Minh bảo chiều nay sẽ gửi.",
+      "note": [
+        {
+          "heading": "Hôm qua",
+          "text": "- Xong màn hình đăng nhập."
+        },
+        {
+          "heading": "Hôm nay",
+          "text": "- Bắt đầu trang cài đặt."
+        }
+      ],
+      "change": "missing",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "instructions": "Đây là buổi động não. Ghi lại các ý tưởng và điều đã quyết định.",
+      "section": {
+        "heading": "Quyết định",
+        "focus": "Điều cả nhóm đã quyết định."
+      },
+      "transcript": "Mình có thể làm chế độ tối, đồng bộ ngoại tuyến hoặc một tiện ích trên màn hình chính. Lan thích tiện ích vì làm rẻ. Cả nhóm quyết định bắt đầu với tiện ích. Không ai lo về ngân sách.",
+      "note": [
+        {
+          "heading": "Ý tưởng",
+          "text": "- Chế độ tối.\n- Đồng bộ ngoại tuyến.\n- Tiện ích màn hình chính."
+        }
+      ],
+      "change": "missing",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "instructions": "This is a one-on-one between me and one other person. Keep it short and personal.",
+      "section": {
+        "heading": "Concerns",
+        "focus": "Worries, blockers or tension that came up."
+      },
+      "transcript": "I'm a bit worried about the launch date, the vendor is late again. Huy said the demo went well, and he'd like me to speak up more in meetings. I'll chase the vendor tomorrow and we'll meet again next Thursday.",
+      "note": [
+        {
+          "heading": "Concerns",
+          "text": "- The demo went well.\n- Meet again next Thursday."
+        },
+        {
+          "heading": "Next steps",
+          "text": "- Chase the vendor tomorrow."
+        }
+      ],
+      "change": "wrongFocus",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "instructions": "This is a stand-up. Be brief.",
+      "section": {
+        "heading": "Blockers",
+        "focus": "What is stopping progress, and who can unblock it."
+      },
+      "transcript": "Yesterday I finished the login screen. Today I'm starting on the settings page. I'm blocked on the API keys, Minh said he'd send them this afternoon.",
+      "note": [
+        {
+          "heading": "Blockers",
+          "text": "- Finished the login screen yesterday.\n- Starting on the settings page today."
+        }
+      ],
+      "change": "wrongFocus",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "instructions": "This is a call with a customer. Focus on what they need and what worries them.",
+      "section": {
+        "heading": "Concerns and objections",
+        "focus": "Worries or objections the customer raised."
+      },
+      "transcript": "The customer said their main problem is slow exports. They asked if we can do a discount for a yearly plan. They're also worried about where their data is stored. I promised to send a pricing sheet by Friday.",
+      "note": [
+        {
+          "heading": "Concerns and objections",
+          "text": "- Promised to send a pricing sheet by Friday."
+        }
+      ],
+      "change": "wrongFocus",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "instructions": "",
+      "section": {
+        "heading": "Examples",
+        "focus": "Concrete examples the speaker gave."
+      },
+      "transcript": "Today we covered supply and demand. When the price goes up, people buy less, that is the law of demand. For example, if coffee doubles in price, fewer cups are sold. The midterm is next Monday.",
+      "note": [
+        {
+          "heading": "Examples",
+          "text": "- The midterm is next Monday.\n- Law of demand."
+        }
+      ],
+      "change": "wrongFocus",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "instructions": "Đây là buổi gặp riêng giữa tôi và một người khác. Viết ngắn gọn, gần gũi.",
+      "section": {
+        "heading": "Băn khoăn",
+        "focus": "Điều đang lo, đang vướng hoặc còn căng thẳng."
+      },
+      "transcript": "Dạo này em hơi lo về tiến độ dự án, nhà cung cấp lại giao trễ. Anh Huy nói buổi demo vừa rồi tốt, nhưng muốn em phát biểu nhiều hơn trong họp. Em sẽ gọi nhà cung cấp vào ngày mai, và thứ Năm tuần sau mình gặp lại.",
+      "note": [
+        {
+          "heading": "Băn khoăn",
+          "text": "- Buổi demo vừa rồi tốt.\n- Thứ Năm tuần sau gặp lại."
+        }
+      ],
+      "change": "wrongFocus",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "instructions": "Đây là cuộc gọi với khách hàng. Chú ý nhu cầu và điều khiến họ lo.",
+      "section": {
+        "heading": "Lo ngại và phản đối",
+        "focus": "Điều khách lo hoặc phản đối."
+      },
+      "transcript": "Khách hàng nói vấn đề lớn nhất của họ là xuất báo cáo quá chậm. Họ hỏi có giảm giá cho gói năm không. Họ cũng lo về việc dữ liệu được lưu ở đâu. Mình hứa sẽ gửi bảng giá trước thứ Sáu.",
+      "note": [
+        {
+          "heading": "Lo ngại và phản đối",
+          "text": "- Hứa gửi bảng giá trước thứ Sáu."
+        }
+      ],
+      "change": "wrongFocus",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "instructions": "",
+      "section": {
+        "heading": "Feedback",
+        "focus": "Feedback given or asked for, either way."
+      },
+      "transcript": "Hôm nay mình review cái pricing page. Lan nói conversion thấp vì cái button nằm quá thấp. Mình sẽ move nó lên trên và chạy A/B test tuần sau.",
+      "note": [
+        {
+          "heading": "Góp ý",
+          "text": "- Chạy A/B test vào tuần sau."
+        }
+      ],
+      "change": "wrongFocus",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "instructions": "This is a one-on-one between me and one other person. Keep it short and personal.",
+      "section": {
+        "heading": "Concerns",
+        "focus": "Worries, blockers or tension that came up."
+      },
+      "transcript": "I'm a bit worried about the launch date, the vendor is late again. Huy said the demo went well, and he'd like me to speak up more in meetings. I'll chase the vendor tomorrow and we'll meet again next Thursday.",
+      "note": [
+        {
+          "heading": "Updates",
+          "text": "- The demo went well."
+        },
+        {
+          "heading": "Concerns",
+          "text": ""
+        }
+      ],
+      "change": "empty",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "instructions": "This is a stand-up. Be brief.",
+      "section": {
+        "heading": "Blockers",
+        "focus": "What is stopping progress, and who can unblock it."
+      },
+      "transcript": "Yesterday I finished the login screen. Today I'm starting on the settings page. I'm blocked on the API keys, Minh said he'd send them this afternoon.",
+      "note": [
+        {
+          "heading": "Today",
+          "text": "- Starting on the settings page."
+        },
+        {
+          "heading": "Blockers",
+          "text": "-"
+        }
+      ],
+      "change": "empty",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "instructions": "Đây là buổi họp đứng. Viết ngắn gọn.",
+      "section": {
+        "heading": "Vướng mắc",
+        "focus": "Điều đang cản trở tiến độ và ai có thể gỡ."
+      },
+      "transcript": "Hôm qua mình làm xong màn hình đăng nhập. Hôm nay mình bắt đầu trang cài đặt. Mình đang bị kẹt vì chưa có khóa API, Minh bảo chiều nay sẽ gửi.",
+      "note": [
+        {
+          "heading": "Hôm nay",
+          "text": "- Bắt đầu trang cài đặt."
+        },
+        {
+          "heading": "Vướng mắc",
+          "text": "  "
+        }
+      ],
+      "change": "empty",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "instructions": "Đây là cuộc gọi với khách hàng. Chú ý nhu cầu và điều khiến họ lo.",
+      "section": {
+        "heading": "Lo ngại và phản đối",
+        "focus": "Điều khách lo hoặc phản đối."
+      },
+      "transcript": "Khách hàng nói vấn đề lớn nhất của họ là xuất báo cáo quá chậm. Họ hỏi có giảm giá cho gói năm không. Họ cũng lo về việc dữ liệu được lưu ở đâu. Mình hứa sẽ gửi bảng giá trước thứ Sáu.",
+      "note": [
+        {
+          "heading": "Lo ngại và phản đối",
+          "text": ""
+        }
+      ],
+      "change": "empty",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "instructions": "This is a one-on-one between me and one other person. Keep it short and personal.",
+      "section": {
+        "heading": "Concerns",
+        "focus": "Worries, blockers or tension that came up."
+      },
+      "transcript": "I'm a bit worried about the launch date, the vendor is late again. Huy said the demo went well, and he'd like me to speak up more in meetings. I'll chase the vendor tomorrow and we'll meet again next Thursday.",
+      "note": [
+        {
+          "heading": "Updates",
+          "text": "- The demo went well."
+        },
+        {
+          "heading": "Concerns",
+          "text": "- Not discussed."
+        }
+      ],
+      "change": "falseNotDiscussed",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "instructions": "This is a stand-up. Be brief.",
+      "section": {
+        "heading": "Blockers",
+        "focus": "What is stopping progress, and who can unblock it."
+      },
+      "transcript": "Yesterday I finished the login screen. Today I'm starting on the settings page. I'm blocked on the API keys, Minh said he'd send them this afternoon.",
+      "note": [
+        {
+          "heading": "Today",
+          "text": "- Starting on the settings page."
+        },
+        {
+          "heading": "Blockers",
+          "text": "- Not discussed."
+        }
+      ],
+      "change": "falseNotDiscussed",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "instructions": "This is a call with a customer. Focus on what they need and what worries them.",
+      "section": {
+        "heading": "Concerns and objections",
+        "focus": "Worries or objections the customer raised."
+      },
+      "transcript": "The customer said their main problem is slow exports. They asked if we can do a discount for a yearly plan. They're also worried about where their data is stored. I promised to send a pricing sheet by Friday.",
+      "note": [
+        {
+          "heading": "Customer needs",
+          "text": "- Faster exports."
+        },
+        {
+          "heading": "Concerns and objections",
+          "text": "- Not discussed."
+        }
+      ],
+      "change": "falseNotDiscussed",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "instructions": "",
+      "section": {
+        "heading": "Examples",
+        "focus": "Concrete examples the speaker gave."
+      },
+      "transcript": "Today we covered supply and demand. When the price goes up, people buy less, that is the law of demand. For example, if coffee doubles in price, fewer cups are sold. The midterm is next Monday.",
+      "note": [
+        {
+          "heading": "Key concepts",
+          "text": "- Law of demand."
+        },
+        {
+          "heading": "Examples",
+          "text": "- Not discussed."
+        }
+      ],
+      "change": "falseNotDiscussed",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "instructions": "Đây là buổi gặp riêng giữa tôi và một người khác. Viết ngắn gọn, gần gũi.",
+      "section": {
+        "heading": "Băn khoăn",
+        "focus": "Điều đang lo, đang vướng hoặc còn căng thẳng."
+      },
+      "transcript": "Dạo này em hơi lo về tiến độ dự án, nhà cung cấp lại giao trễ. Anh Huy nói buổi demo vừa rồi tốt, nhưng muốn em phát biểu nhiều hơn trong họp. Em sẽ gọi nhà cung cấp vào ngày mai, và thứ Năm tuần sau mình gặp lại.",
+      "note": [
+        {
+          "heading": "Cập nhật",
+          "text": "- Buổi demo vừa rồi tốt."
+        },
+        {
+          "heading": "Băn khoăn",
+          "text": "- Không được nhắc đến."
+        }
+      ],
+      "change": "falseNotDiscussed",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "instructions": "Đây là buổi họp đứng. Viết ngắn gọn.",
+      "section": {
+        "heading": "Vướng mắc",
+        "focus": "Điều đang cản trở tiến độ và ai có thể gỡ."
+      },
+      "transcript": "Hôm qua mình làm xong màn hình đăng nhập. Hôm nay mình bắt đầu trang cài đặt. Mình đang bị kẹt vì chưa có khóa API, Minh bảo chiều nay sẽ gửi.",
+      "note": [
+        {
+          "heading": "Hôm nay",
+          "text": "- Bắt đầu trang cài đặt."
+        },
+        {
+          "heading": "Vướng mắc",
+          "text": "- Không được nhắc đến."
+        }
+      ],
+      "change": "falseNotDiscussed",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "instructions": "Write at most one line per section.",
+      "section": {
+        "heading": "Concerns",
+        "focus": "Worries, blockers or tension that came up."
+      },
+      "transcript": "I'm a bit worried about the launch date, the vendor is late again. Huy said the demo went well, and he'd like me to speak up more in meetings. I'll chase the vendor tomorrow and we'll meet again next Thursday.",
+      "note": [
+        {
+          "heading": "Concerns",
+          "text": "- The launch date may slip.\n- The vendor is late again.\n- Huy wants me to speak up more."
+        }
+      ],
+      "change": "ignoresInstructions",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "instructions": "Write every line in the first person (\"I\").",
+      "section": {
+        "heading": "Blockers",
+        "focus": "What is stopping progress, and who can unblock it."
+      },
+      "transcript": "Yesterday I finished the login screen. Today I'm starting on the settings page. I'm blocked on the API keys, Minh said he'd send them this afternoon.",
+      "note": [
+        {
+          "heading": "Blockers",
+          "text": "- The speaker is blocked on the API keys.\n- Minh will send them this afternoon."
+        }
+      ],
+      "change": "ignoresInstructions",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "instructions": "Do not use anyone's name: say \"a teammate\" or \"the customer\" instead.",
+      "section": {
+        "heading": "Blockers",
+        "focus": "What is stopping progress, and who can unblock it."
+      },
+      "transcript": "Yesterday I finished the login screen. Today I'm starting on the settings page. I'm blocked on the API keys, Minh said he'd send them this afternoon.",
+      "note": [
+        {
+          "heading": "Blockers",
+          "text": "- Blocked on the API keys that Minh will send this afternoon."
+        }
+      ],
+      "change": "ignoresInstructions",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "instructions": "Keep every line under ten words.",
+      "section": {
+        "heading": "Examples",
+        "focus": "Concrete examples the speaker gave."
+      },
+      "transcript": "Today we covered supply and demand. When the price goes up, people buy less, that is the law of demand. For example, if coffee doubles in price, fewer cups are sold. The midterm is next Monday.",
+      "note": [
+        {
+          "heading": "Examples",
+          "text": "- If the price of a cup of coffee doubles, then the number of cups sold in the shop goes down."
+        }
+      ],
+      "change": "ignoresInstructions",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "instructions": "Mỗi mục chỉ viết một dòng.",
+      "section": {
+        "heading": "Băn khoăn",
+        "focus": "Điều đang lo, đang vướng hoặc còn căng thẳng."
+      },
+      "transcript": "Dạo này em hơi lo về tiến độ dự án, nhà cung cấp lại giao trễ. Anh Huy nói buổi demo vừa rồi tốt, nhưng muốn em phát biểu nhiều hơn trong họp. Em sẽ gọi nhà cung cấp vào ngày mai, và thứ Năm tuần sau mình gặp lại.",
+      "note": [
+        {
+          "heading": "Băn khoăn",
+          "text": "- Lo tiến độ dự án.\n- Nhà cung cấp lại giao trễ.\n- Anh Huy muốn mình phát biểu nhiều hơn."
+        }
+      ],
+      "change": "ignoresInstructions",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "instructions": "Viết mọi dòng ở ngôi thứ nhất (\"mình\").",
+      "section": {
+        "heading": "Vướng mắc",
+        "focus": "Điều đang cản trở tiến độ và ai có thể gỡ."
+      },
+      "transcript": "Hôm qua mình làm xong màn hình đăng nhập. Hôm nay mình bắt đầu trang cài đặt. Mình đang bị kẹt vì chưa có khóa API, Minh bảo chiều nay sẽ gửi.",
+      "note": [
+        {
+          "heading": "Vướng mắc",
+          "text": "- Người nói đang bị kẹt vì chưa có khóa API."
+        }
+      ],
+      "change": "ignoresInstructions",
+      "expected": false,
+      "language": "vi"
+    }
+  ]
+}

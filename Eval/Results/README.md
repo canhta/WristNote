@@ -8,3 +8,5 @@ One JSON record and one Markdown report per run, `golden-<UTC time>.json` and `.
 It holds no fixture name, transcript, Item or vocabulary, so it can be committed and cited by a decision (ADR-0008).
 
 A dev run writes the same two files to `Eval/Results/dev/` (not committed), with more: breakdowns by language and condition, the worst fixtures with what went wrong, and a line per fixture. A report worth keeping, such as a baseline, is copied up here on purpose.
+
+`eval gate templates` writes `gate-templates-<UTC time>.json` and `.md` here: each check of the Templates gate with its numbers (judge agreement, adherence per built-in, fixed-rule violations by name, paired comparisons against Default) and the cost. It holds no transcript, Note or Template text, so it can be committed. The commit that switches the app to the Template prompt cites it.

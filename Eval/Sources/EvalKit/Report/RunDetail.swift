@@ -69,6 +69,11 @@ public struct Stages: Codable, Hashable, Sendable {
   public let endToEnd: ExtractionStage
   /// Gold questions the Note answers, by the judge; `nil` with no judge.
   public let questionsAnswered: Double?
+  /// The share of the sections a Template asked for that the Note has, and
+  /// that it has and follows, by the judge; `nil` for a run with no Template
+  /// variants.
+  public let sectionsPresent: Double?
+  public let templateAdherence: Double?
 
   init(_ report: EvalReport) {
     let totals = RunTotals(report.runs.flatMap(\.scores))
@@ -80,6 +85,8 @@ public struct Stages: Codable, Hashable, Sendable {
     onReference = ExtractionStage(totals.onReference)
     endToEnd = ExtractionStage(totals.endToEnd)
     questionsAnswered = totals.faithfulness.rate
+    sectionsPresent = totals.adherence.presentRate
+    templateAdherence = totals.adherence.adheredRate
   }
 
   /// What transcription cost the Item F1: the reference Note's minus the

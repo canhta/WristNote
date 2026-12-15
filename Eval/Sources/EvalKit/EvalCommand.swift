@@ -22,7 +22,8 @@ public struct EvalCommand: Sendable {
     self.configuration = configuration
     self.now = now
     description = RunDescription(
-      engine: engine, configuration: configuration, keywords: options.keywords, runs: options.runs)
+      engine: engine, configuration: configuration, keywords: options.keywords, runs: options.runs,
+      template: options.template)
   }
 
   /// Runs and returns the exit code: 0 when every fixture scored, 1 when
@@ -39,7 +40,8 @@ public struct EvalCommand: Sendable {
     let fixtures = options.fixtures
     let evaluation = Evaluation(
       fixtures: fixtures, configuration: configuration, keywords: options.keywords,
-      runs: options.runs, filter: options.filter, sample: options.sample)
+      runs: options.runs, filter: options.filter, sample: options.sample,
+      builtInTemplate: options.template)
     do {
       let count: Int
       do {
@@ -70,7 +72,7 @@ public struct EvalCommand: Sendable {
       }
       let report = try await evaluation.run(engine, judge: judge)
       switch options.fixtureSet {
-      case .dev: printDev(report, print)
+      case .dev, .templates: printDev(report, print)
       case .golden: printGolden(report, print)
       }
       printSummary(report, print)
@@ -102,6 +104,8 @@ public struct EvalCommand: Sendable {
     switch options.fixtureSet {
     case .dev:
       "eval: the dev set is empty: no fixture folder with a gold.json in \(fixtures.path())"
+    case .templates:
+      "eval: the templates set is empty: no fixture folder with a variant.json in \(fixtures.path())"
     case .golden:
       "eval: the golden set is empty: no fixture folder with a gold.json in \(fixtures.path()). It holds real recordings with human-reviewed gold Notes (#9, ADR-0008)"
     }
@@ -132,7 +136,42 @@ public struct EvalCommand: Sendable {
     var lines = [
       "Judge calibration   \(calibration.split.name) split, \(agreement.items) pairs (\(calibration.split.rawValue)): accuracy \(percent(agreement.accuracy)), kappa \(String(format: "%.3f", agreement.kappa))\(gate)"
     ]
-    for estimate in calibration.estimates() {
+    lines += estimateLines(calibration.estimates())
+    if disagreements && calibration.split == .tuning {
+      for outcome in calibration.disagreements {
+        lines.append(
+          "  DISAGREES [\(outcome.task.rawValue), \(outcome.change.rawValue), \(outcome.language.rawValue)] \(outcome.first) | \(outcome.second.replacingOccurrences(of: "\n", with: " / ")) | judge: \(outcome.verdict.pass ? "pass" : "fail"), \(outcome.verdict.reason)"
+        )
+      }
+    }
+    return lines + [""]
+  }
+
+  /// The judge's agreement with a template-adherence split, as
+  /// `calibrationLines` prints it: aggregates only for the held-out split.
+  static func adherenceCalibrationLines(
+    _ calibration: AdherenceCalibration, disagreements: Bool = false
+  ) -> [String] {
+    let agreement = calibration.agreement
+    let gate =
+      calibration.split == .heldOut
+      ? ", gate \(agreement.passesGate ? "passed" : "FAILED")" : " (not the gate's split)"
+    var lines = [
+      "Adherence calibration  \(calibration.split.name) split, \(agreement.items) pairs (\(calibration.split.adherenceFile)): accuracy \(percent(agreement.accuracy)), kappa \(String(format: "%.3f", agreement.kappa))\(gate)"
+    ]
+    lines += estimateLines(calibration.estimates())
+    if disagreements && calibration.split == .tuning {
+      for outcome in calibration.disagreements {
+        lines.append(
+          "  DISAGREES [\(outcome.pair.change.rawValue), \(outcome.pair.language.rawValue)] \(outcome.pair.section.heading) | judge: \(outcome.verdict.pass ? "pass" : "fail") (present \(outcome.verdict.present)), \(outcome.verdict.reason)"
+        )
+      }
+    }
+    return lines + [""]
+  }
+
+  private static func estimateLines(_ estimates: [AgreementEstimate]) -> [String] {
+    estimates.map { estimate in
       let accuracy =
         "accuracy \(percent(estimate.accuracy)) [\(percent(estimate.accuracyInterval.low)), \(percent(estimate.accuracyInterval.high))]"
       let kappa =
@@ -142,18 +181,9 @@ public struct EvalCommand: Sendable {
           }
           return "kappa \(String(format: "%.3f", kappa))\(interval ?? "")"
         } ?? "kappa n/a (one expected answer)"
-      lines.append(
+      return
         "  \(estimate.group.padding(toLength: 20, withPad: " ", startingAt: 0))n \(estimate.n)  \(accuracy)  \(kappa)"
-      )
     }
-    if disagreements && calibration.split == .tuning {
-      for outcome in calibration.disagreements {
-        lines.append(
-          "  DISAGREES [\(outcome.task.rawValue), \(outcome.change.rawValue), \(outcome.language.rawValue)] \(outcome.first) | \(outcome.second.replacingOccurrences(of: "\n", with: " / ")) | judge: \(outcome.verdict.pass ? "pass" : "fail"), \(outcome.verdict.reason)"
-        )
-      }
-    }
-    return lines + [""]
   }
 
   private func printHeader(
@@ -167,6 +197,7 @@ public struct EvalCommand: Sendable {
     print("  long extraction \(description.longExtractionModel ?? "none")")
     print("  reasoning effort \(description.extractionReasoningEffort ?? "default")")
     print("  prompts \(description.prompts.joined(separator: ", "))")
+    if let template = description.template { print("  template \(template) on every fixture") }
     if let judge {
       print(
         "  judge \(judge.model), prompts \(JudgePrompt.allCases.map(\.rawValue).joined(separator: ", "))"
@@ -175,12 +206,12 @@ public struct EvalCommand: Sendable {
       print("  judge off: Items match by the keyword rule, no question check")
     }
     switch options.fixtureSet {
-    case .dev:
+    case .dev, .templates:
       let narrowed = [
         options.filter == .all ? nil : "filtered", options.sample.map { "sampled \($0)" },
       ].compactMap { $0 }
       print(
-        "Set: dev (\(fixtures) fixtures\(narrowed.isEmpty ? "" : ", " + narrowed.joined(separator: ", ")))"
+        "Set: \(options.fixtureSet.rawValue) (\(fixtures) fixtures\(narrowed.isEmpty ? "" : ", " + narrowed.joined(separator: ", ")))"
       )
       print("Fixtures: \(folder.path())\n")
     case .golden:
@@ -218,6 +249,9 @@ public struct EvalCommand: Sendable {
     ].compactMap { $0 }.joined(separator: " ")
     let endToEnd = score.endToEnd
     let commitments = endToEnd.counts(of: .commitment)
+    let sections = score.adherence.map {
+      "sections \($0.adhered)/\($0.sections) followed, \($0.present) present"
+    }
     let tokens = scored.usage.tokensByModel.map { id, tokens in
       "\(id) in \(tokens.input) (cached \(tokens.cachedInput)) out \(tokens.output)"
     }.joined(separator: ", ")
@@ -229,6 +263,7 @@ public struct EvalCommand: Sendable {
       "Commitments \(commitments.truePositives)/\(commitments.truePositives + commitments.falseNegatives)",
       "errors \(endToEnd.criticalErrors) critical \(endToEnd.majorErrors) major \(endToEnd.minorErrors) minor",
       "unsupported \(endToEnd.grounding.unsupported)/\(endToEnd.grounding.items)",
+      sections ?? "",
       "checks \(endToEnd.note.passes ? "pass" : "FAIL")",
       "audio \(String(format: "%.1f", scored.usage.audioSeconds)) s",
       tokens,
@@ -251,6 +286,11 @@ public struct EvalCommand: Sendable {
       ("on reference", scored.referenceDraft, scored.score.onReference),
     ] {
       print("  Note \(label): \(draft.title)")
+      for section in draft.sections {
+        print(
+          "    section \(section.heading): \(section.text.replacingOccurrences(of: "\n", with: " / "))"
+        )
+      }
       let checks = score.note
       if !checks.passes {
         print(

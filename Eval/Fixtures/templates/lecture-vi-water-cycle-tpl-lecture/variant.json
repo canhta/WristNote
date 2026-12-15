@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "base": "lecture-vi-water-cycle",
+  "role": "adherence",
+  "template": {
+    "builtIn": "lecture"
+  }
+}

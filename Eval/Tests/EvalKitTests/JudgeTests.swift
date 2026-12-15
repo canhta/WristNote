@@ -15,11 +15,19 @@ actor KnownJudge: Judge {
   private let wrong: Int
   private var answered = 0
   private let calibration: [String: Bool]
+  private let adherence: [String: Bool]
   private(set) var itemPairs: [[String]] = []
   private(set) var questions: [String] = []
+  private(set) var adherenceChecks: [AdherenceCheck] = []
 
-  init(wrong: Int = 0) {
+  /// `adherence` are template-adherence pairs whose answers it knows besides
+  /// the bundled tuning split's.
+  init(wrong: Int = 0, adherence extra: [AdherencePair] = []) {
     self.wrong = wrong
+    var pairs: [String: Bool] = [:]
+    let bundled = (try? AdherenceSet.bundled(.tuning))?.adherence ?? []
+    for pair in bundled + extra { pairs[pair.check.input] = pair.expected }
+    adherence = pairs
     var known: [String: Bool] = [:]
     for split in CalibrationSplit.allCases {
       let set = try? CalibrationSet.bundled(split)
@@ -48,6 +56,19 @@ actor KnownJudge: Judge {
     return decide(
       question.question + "|" + note,
       otherwise: ItemEquivalence.contentWords(question.answer).isSubset(of: said))
+  }
+
+  func adheres(_ check: AdherenceCheck) -> AdherenceVerdict {
+    adherenceChecks.append(check)
+    if let known = adherence[check.input] {
+      answered += 1
+      let pass = answered <= wrong ? !known : known
+      return AdherenceVerdict(reason: "known", present: pass, pass: pass)
+    }
+    let present = check.note.contains {
+      $0.heading == check.section.heading && !$0.text.isEmpty
+    }
+    return AdherenceVerdict(reason: "fake", present: present, pass: present)
   }
 
   func tokens() -> TokenUsage { TokenUsage(input: 1_000_000, cachedInput: 0, output: 0) }
@@ -269,6 +290,9 @@ actor KnownJudge: Judge {
       func answers(_ question: GoldQuestion, in note: String) -> JudgeVerdict {
         JudgeVerdict(reason: "", pass: false)
       }
+      func adheres(_ check: AdherenceCheck) -> AdherenceVerdict {
+        AdherenceVerdict(reason: "", present: false, pass: false)
+      }
       func tokens() -> TokenUsage { TokenUsage(input: 0, cachedInput: 0, output: 0) }
     }
     let gold = Self.gold([
@@ -290,6 +314,9 @@ actor KnownJudge: Judge {
       }
       func answers(_ question: GoldQuestion, in note: String) -> JudgeVerdict {
         JudgeVerdict(reason: "", pass: true)
+      }
+      func adheres(_ check: AdherenceCheck) -> AdherenceVerdict {
+        AdherenceVerdict(reason: "", present: true, pass: true)
       }
       func tokens() -> TokenUsage { TokenUsage(input: 0, cachedInput: 0, output: 0) }
     }

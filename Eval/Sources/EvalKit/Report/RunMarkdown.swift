@@ -114,6 +114,12 @@ extension RunRecord {
     )
     out.append(
       "| Note | Gold questions answered | \(value(.questionsAnswered, stages.questionsAnswered)) |")
+    if stages.templateAdherence != nil {
+      out.append(
+        "| | Template sections present | \(value(.sectionsPresent, stages.sectionsPresent)) |")
+      out.append(
+        "| | Template adherence | \(value(.templateAdherence, stages.templateAdherence)) |")
+    }
     out += ["", "End to end, per kind of Item:", ""]
     out += ["| Kind | Precision | Recall | F1 | TP | FP | FN |", "|---|---|---|---|---|---|---|"]
     for kind in ItemKind.allCases {

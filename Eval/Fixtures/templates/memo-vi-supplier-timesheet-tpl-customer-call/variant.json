@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "base": "memo-vi-supplier-timesheet",
+  "role": "adherence",
+  "template": {
+    "builtIn": "customer-call"
+  }
+}

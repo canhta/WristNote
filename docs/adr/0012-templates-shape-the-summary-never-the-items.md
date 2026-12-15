@@ -54,4 +54,4 @@ Each person, meeting and event needs a different Note. A 1:1 wants concerns and 
 ## Consequences
 
 - Every Engine implements `extractNote(from:input:)` and honours `EngineInput.template` under the same contract. The Apple Engine does so when #21 lands.
-- Eval gains template adherence and a no-regression gate (#77).
+- Eval gains template adherence, adversarial Templates and the no-regression gate `eval gate templates` (#77, ADR-0009).

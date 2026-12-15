@@ -76,13 +76,17 @@ public struct GoldNote: Codable, Hashable, Sendable {
   public var entities: [GoldEntity]
   /// Questions a faithful Note answers, with their answers (QAG).
   public var questions: [GoldQuestion]
+  /// The Template this fixture's Note is written with, for a fixture that is
+  /// a Template variant of another (`Eval/Fixtures/templates`); `nil` for the
+  /// dev and golden sets, which write every Note with Default.
+  public var variant: TemplateVariant?
 
   public init(
     recordedAt: Date, timeZone: String, mode: Mode, language: LanguageMix,
     condition: Condition = .clean, expectedLanguage: SpokenLanguage = .english,
     vocabulary: [String], eventTitle: String? = nil, reviewed: Bool,
     transcript: [ReferenceLine] = [], items: [GoldItem], forbidden: [ForbiddenItem] = [],
-    entities: [GoldEntity] = [], questions: [GoldQuestion] = []
+    entities: [GoldEntity] = [], questions: [GoldQuestion] = [], variant: TemplateVariant? = nil
   ) {
     schema = Self.currentSchema
     self.recordedAt = recordedAt
@@ -99,6 +103,7 @@ public struct GoldNote: Codable, Hashable, Sendable {
     self.forbidden = forbidden
     self.entities = entities
     self.questions = questions
+    self.variant = variant
   }
 
   /// The gold Note's `schema` is not one Eval reads.

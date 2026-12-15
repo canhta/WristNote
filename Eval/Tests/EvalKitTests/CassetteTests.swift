@@ -82,7 +82,8 @@ import Testing
 
     #expect(run.exit == 0, "\(run.errors)")
     let folder = CassetteFolder(root: cassettes)
-    let files = try FileManager.default.contentsOfDirectory(atPath: folder.dev.path()).sorted()
+    let files = try FileManager.default.contentsOfDirectory(atPath: folder.cassettes.path())
+      .sorted()
     #expect(files == ["memo-a.json", "memo-b.json"])
     #expect(run.text.contains("Recorded 2 of 2 fixtures"))
     #expect(run.text.contains("Runtime "))
@@ -121,7 +122,7 @@ import Testing
 
     #expect(run.exit == 0)
     let cassette = try Cassette.load(
-      CassetteFolder(root: cassettes).dev.appending(path: "memo-a.json"))
+      CassetteFolder(root: cassettes).cassettes.appending(path: "memo-a.json"))
     #expect(cassette.takes.count == 3)
     #expect(try CassetteFolder(root: cassettes).replay().runs.count == 3)
   }
@@ -138,7 +139,7 @@ import Testing
     #expect(run.exit == 1)
     #expect(run.text.contains("memo-b  FAILED in every take"))
     let files = try FileManager.default.contentsOfDirectory(
-      atPath: CassetteFolder(root: cassettes).dev.path())
+      atPath: CassetteFolder(root: cassettes).cassettes.path())
     #expect(files == ["memo-a.json"])
   }
 
@@ -187,6 +188,9 @@ import Testing
     func answers(_ question: GoldQuestion, in note: String) -> JudgeVerdict {
       JudgeVerdict(reason: "answered", pass: true)
     }
+    func adheres(_ check: AdherenceCheck) -> AdherenceVerdict {
+      AdherenceVerdict(reason: "present", present: true, pass: true)
+    }
     func tokens() -> TokenUsage { TokenUsage(input: 0, cachedInput: 0, output: 0) }
   }
 
@@ -205,7 +209,7 @@ import Testing
     #expect(run.exit == 0, "\(run.errors)")
     #expect(run.text.contains("Judge calibration"))
     let folder = CassetteFolder(root: cassettes)
-    let cassette = try #require(try Cassette.load(folder: folder.dev).first)
+    let cassette = try #require(try Cassette.load(folder: folder.cassettes).first)
     let book = try #require(cassette.verdicts)
     #expect(book.model == "lenient")
     // Only this fixture's verdicts: no calibration pair.
@@ -228,7 +232,7 @@ import Testing
     _ = try await record(["--no-judge"], root: root, cassettes: cassettes, engine: engine)
 
     let folder = CassetteFolder(root: cassettes)
-    #expect(try Cassette.load(folder: folder.dev).first?.verdicts == nil)
+    #expect(try Cassette.load(folder: folder.cassettes).first?.verdicts == nil)
     let score = try #require(try folder.replay().runs[0].results.first?.scored?.score)
     #expect(score.endToEnd.counts(of: .commitment).recall == 1)
     #expect(score.faithfulness == nil)
@@ -315,7 +319,7 @@ import Testing
 
     // A scorer that matched differently: the recorded judge now refuses the
     // pair it accepted.
-    let file = folder.dev.appending(path: "memo-a.json")
+    let file = folder.cassettes.appending(path: "memo-a.json")
     var text = try String(contentsOf: file, encoding: .utf8)
     #expect(text.contains(#""pass":true"#))
     text = text.replacingOccurrences(of: #""pass":true"#, with: #""pass":false"#)
@@ -355,26 +359,37 @@ import Testing
 /// meant, run `swift run --package-path Eval eval baseline`, and commit the
 /// new baseline.json with the change.
 @Suite struct CommittedCassetteTests {
-  private static let cassettes = CassetteFolder(
-    root: URL(fileURLWithPath: #filePath)
-      .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-      .appending(path: "Cassettes", directoryHint: .isDirectory))
+  private static let root = URL(fileURLWithPath: #filePath)
+    .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+    .appending(path: "Cassettes", directoryHint: .isDirectory)
+  private static let cassettes = CassetteFolder(root: root)
+  private static let templateCassettes = CassetteFolder(root: root, set: .templates)
 
-  @Test func theCommittedCassettesScoreAsTheBaselineSays() throws {
-    let folder = Self.cassettes
+  private func check(_ folder: CassetteFolder) throws {
     let baseline = try Baseline.load(folder.baseline)
     let scored = Baseline(report: try folder.replay())
 
     let differences = scored.differences(from: baseline)
     #expect(
       differences.isEmpty,
-      "Scores moved without the baseline. If the scorer change is meant, run `swift run --package-path Eval eval baseline` and commit Eval/Cassettes/baseline.json with it.\n\(differences.joined(separator: "\n"))"
+      "Scores moved without the baseline. If the scorer change is meant, run `swift run --package-path Eval eval baseline --set \(folder.set.rawValue)` and commit \(folder.baseline.lastPathComponent) with it.\n\(differences.joined(separator: "\n"))"
     )
+  }
+
+  @Test func theCommittedCassettesScoreAsTheBaselineSays() throws {
+    try check(Self.cassettes)
+  }
+
+  @Test func theCommittedTemplateCassettesScoreAsTheirBaselineSaysOnceTheyAreRecorded() throws {
+    guard FileManager.default.fileExists(atPath: Self.templateCassettes.cassettes.path()) else {
+      return
+    }
+    try check(Self.templateCassettes)
   }
 
   @Test func everyCassetteIsSmall() throws {
     let files = try FileManager.default.contentsOfDirectory(
-      at: Self.cassettes.dev, includingPropertiesForKeys: [.fileSizeKey])
+      at: Self.cassettes.cassettes, includingPropertiesForKeys: [.fileSizeKey])
     #expect(!files.isEmpty)
     for file in files {
       let bytes = try #require(try file.resourceValues(forKeys: [.fileSizeKey]).fileSize)
@@ -383,7 +398,7 @@ import Testing
   }
 
   @Test func theCassettesHoldOneTakeEach() throws {
-    for cassette in try Cassette.load(folder: Self.cassettes.dev) {
+    for cassette in try Cassette.load(folder: Self.cassettes.cassettes) {
       #expect(cassette.takes.count == 1, "\(cassette.fixture)")
     }
   }

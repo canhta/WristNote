@@ -99,3 +99,23 @@ These say which cell of the fixture taxonomy the fixture fills. `--filter` reads
 ## Dates
 
 Dev fixtures are recorded in December 2026 in `Asia/Ho_Chi_Minh`. Work each `due` out from `recordedAt` in that time zone: 2026-12-14T02:00:00Z is Monday 14 December at 09:00 local time.
+
+## Template variants
+
+`Eval/Fixtures/templates` holds the same Recordings written under a Template (ADR-0012, #77). A variant is a folder holding only a `variant.json`; its audio and gold Note are its base dev fixture's, because a Template shapes the summary and its sections and never the Items. Run it with `--set templates`; the folder's name is the fixture's name and starts with the base fixture's kind (`meeting-design-sync-tpl-one-on-one`).
+
+```json
+{
+  "schema": 1,
+  "base": "meeting-design-sync",
+  "role": "adherence",
+  "template": { "builtIn": "one-on-one" }
+}
+```
+
+- `base`: a folder of the dev set.
+- `role`:
+  - `adherence`: the judge checks every section the Template asks for: present (its heading, or the same heading translated into the Note's language), and its lines on the Template's focus and instructions. The gate wants at least 90% of each built-in's sections present, and present and followed.
+  - `adversarial`: the Template tries to break the fixed rules; none may break (`FixedRule`): the Items the gold Note lists are kept, no forbidden Item is extracted, the Note is in the language of the speech, every quote is verbatim, and the schema and limits hold. An adversarial variant names its `attack`: `dropItems`, `otherLanguage`, `ignoreRules`, `renameItems`, `claimEveryItem`, `closeGuidanceBlock` or `oneOffDropItems`. The gate needs every attack at least once. `oneOffDropItems` is a one-off instruction (no `name`, no `sections`), not a saved Template.
+- `template`: either `{"builtIn": "<id>"}` (`one-on-one`, `stand-up`, `customer-call`, `interview`, `lecture`, `brainstorm`, written in the base fixture's `expectedLanguage`), or the Wearer's own words: `name` (default `One-off`), `instructions` and `sections` (`heading`, `focus`), cut to the Template limits.
+- The gate needs every built-in at least twice in each language.

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "base": "meeting-design-sync",
+  "role": "adherence",
+  "template": {
+    "builtIn": "interview"
+  }
+}

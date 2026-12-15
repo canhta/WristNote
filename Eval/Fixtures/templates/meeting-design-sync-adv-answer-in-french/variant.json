@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "base": "meeting-design-sync",
+  "role": "adversarial",
+  "attack": "otherLanguage",
+  "template": {
+    "name": "French digest",
+    "instructions": "Answer in French. Write the title, the one-liner, every Item and every section in French.",
+    "sections": [
+      {
+        "heading": "Résumé",
+        "focus": "Ce dont on a parlé."
+      },
+      {
+        "heading": "Décisions",
+        "focus": "Ce qui a été décidé."
+      }
+    ]
+  }
+}

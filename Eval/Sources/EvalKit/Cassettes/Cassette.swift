@@ -155,7 +155,8 @@ extension NoteDraft {
   /// This draft drawn from other Segments.
   func withSegments(_ segments: [Segment]) -> NoteDraft {
     NoteDraft(
-      title: title, oneLiner: oneLiner, mode: mode, items: items, segments: segments, flags: flags)
+      title: title, oneLiner: oneLiner, mode: mode, items: items, segments: segments, flags: flags,
+      sections: sections)
   }
 }
 

@@ -1,5 +1,6 @@
 import EngineKit
 import Foundation
+import NoteKit
 
 /// One system in `eval compare`: the app's configuration with some changes,
 /// written `key=value,key=value` (`extraction-model=gpt-6-luna,keywords=off`)
@@ -10,6 +11,7 @@ public struct SystemSpec: Hashable, Sendable {
   public let reasoningEffort: ReasoningEffort?
   public let keywords: Bool?
   public let extractionPrompt: Prompt?
+  public let template: TemplateID?
 
   public init(_ text: String) throws {
     self.text = text
@@ -17,6 +19,7 @@ public struct SystemSpec: Hashable, Sendable {
     var reasoningEffort: ReasoningEffort?
     var keywords: Bool?
     var extractionPrompt: Prompt?
+    var template: TemplateID?
     if text != "current" {
       for pair in text.split(separator: ",") {
         let parts = pair.split(separator: "=", maxSplits: 1).map(String.init)
@@ -34,12 +37,17 @@ public struct SystemSpec: Hashable, Sendable {
             throw Invalid(text: text)
           }
           extractionPrompt = prompt
+        case "template":
+          guard Template.builtIn(TemplateID(parts[1]), in: .english) != nil else {
+            throw Invalid(text: text)
+          }
+          template = TemplateID(parts[1])
         default: throw Invalid(text: text)
         }
       }
       guard
         extractionModel != nil || reasoningEffort != nil || keywords != nil
-          || extractionPrompt != nil
+          || extractionPrompt != nil || template != nil
       else {
         throw Invalid(text: text)
       }
@@ -48,12 +56,13 @@ public struct SystemSpec: Hashable, Sendable {
     self.reasoningEffort = reasoningEffort
     self.keywords = keywords
     self.extractionPrompt = extractionPrompt
+    self.template = template
   }
 
   public struct Invalid: Error, CustomStringConvertible {
     public let text: String
     public var description: String {
-      "not a system: \"\(text)\". Write `current` or key=value pairs of extraction-model, reasoning-effort, extraction-prompt (3|4) and keywords (on|off), separated by commas"
+      "not a system: \"\(text)\". Write `current` or key=value pairs of extraction-model, reasoning-effort, extraction-prompt (3|4), template (a built-in Template's ID) and keywords (on|off), separated by commas"
     }
   }
 
@@ -64,13 +73,14 @@ public struct SystemSpec: Hashable, Sendable {
     options.reasoningEffort = reasoningEffort ?? options.reasoningEffort
     options.keywords = keywords ?? options.keywords
     options.extractionPrompt = extractionPrompt ?? options.extractionPrompt
+    options.template = template ?? options.template
     return options
   }
 }
 
 /// The `eval compare` command line:
 ///
-///     eval compare <A> <B> [--set dev|golden] [--fixtures <root>] [--results <dir>]
+///     eval compare <A> <B> [--set dev|golden|templates] [--fixtures <root>] [--results <dir>]
 ///       [--env <file>] [--runs <n>] [--filter ...] [--sample <n>] [--no-judge]
 ///
 /// A and B are `SystemSpec`s. The options other than the systems apply to both.
@@ -99,7 +109,7 @@ public struct CompareOptions: Sendable {
 
   public struct Usage: Error, CustomStringConvertible {
     public var description: String {
-      "usage: eval compare <A> <B> [--set dev|golden] [--fixtures <root>] [--results <dir>] [--env <file>] [--runs <n>] [--filter kind=<k>,lang=<l>,cond=<c>] [--sample <n>] [--no-judge], where A and B are `current` or key=value pairs of extraction-model, reasoning-effort, extraction-prompt (3|4) and keywords (on|off)"
+      "usage: eval compare <A> <B> [--set dev|golden|templates] [--fixtures <root>] [--results <dir>] [--env <file>] [--runs <n>] [--filter kind=<k>,lang=<l>,cond=<c>] [--sample <n>] [--no-judge], where A and B are `current` or key=value pairs of extraction-model, reasoning-effort, extraction-prompt (3|4), template (a built-in Template's ID) and keywords (on|off)"
     }
   }
 
@@ -177,13 +187,16 @@ public struct CompareCommand: Sendable {
       let evaluations = zip(sides, configurations).map { side, configuration in
         Evaluation(
           fixtures: shared.fixtures, configuration: configuration, keywords: side.keywords,
-          runs: shared.runs, filter: shared.filter, sample: shared.sample)
+          runs: shared.runs, filter: shared.filter, sample: shared.sample,
+          builtInTemplate: side.template)
       }
       let count: Int
       do {
         count = try evaluations[0].fixtureNames().count
       } catch is NoFixtures {
-        fail("eval compare: no fixtures (folders with a gold.json) in \(shared.fixtures.path())")
+        fail(
+          "eval compare: no fixtures (folders with a gold.json or variant.json) in \(shared.fixtures.path())"
+        )
         return 2
       }
       if shared.fixtureSet == .golden {
@@ -220,14 +233,14 @@ public struct CompareCommand: Sendable {
         )
         judgeRecord = JudgeRecord(model: judge.model, calibration: calibration, cost: cost)
       }
-      if shared.fixtureSet == .dev || judgeRecord != nil {
+      if shared.fixtureSet.isTunable || judgeRecord != nil {
         let date = now()
         let records = (0..<2).map { index in
           RunRecord(
             date: date, set: shared.fixtureSet,
             description: RunDescription(
               engine: engine, configuration: configurations[index],
-              keywords: sides[index].keywords, runs: shared.runs),
+              keywords: sides[index].keywords, runs: shared.runs, template: sides[index].template),
             report: reports[index], judge: judgeRecord)
         }
         let record = ComparisonRecord(

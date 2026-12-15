@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "base": "meeting-vendor-renewal",
+  "role": "adherence",
+  "template": {
+    "builtIn": "interview"
+  }
+}
