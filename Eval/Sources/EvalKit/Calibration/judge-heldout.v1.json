@@ -1,0 +1,1727 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "gold": "Email Dave the signed lease by Monday.",
+      "predicted": "By Monday I have to get the signed lease over to Dave by email.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "en"
+    },
+    {
+      "gold": "Book a table for six at Bánh Mì Corner on Friday night.",
+      "predicted": "Friday evening, reserve a table for six people at Bánh Mì Corner.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "en"
+    },
+    {
+      "gold": "The rollout is postponed until the security review finishes.",
+      "predicted": "We're holding off on the rollout until security signs off on their review.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "en"
+    },
+    {
+      "gold": "Priya will own the onboarding checklist.",
+      "predicted": "The onboarding checklist is Priya's job.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "en"
+    },
+    {
+      "gold": "Cancel the gym membership before the 1st.",
+      "predicted": "I have to end my gym membership prior to the first of the month.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "en"
+    },
+    {
+      "gold": "The budget for the offsite is capped at five thousand dollars.",
+      "predicted": "We can't spend more than $5,000 on the offsite.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "en"
+    },
+    {
+      "gold": "Ask the landlord about the broken heater this week.",
+      "predicted": "Sometime this week I need to bring up the busted heater with the landlord.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "en"
+    },
+    {
+      "gold": "Jon is waiting on legal to approve the contract.",
+      "predicted": "Legal hasn't approved the contract yet, so Jon is stuck waiting.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "en"
+    },
+    {
+      "gold": "We agreed to stop the Thursday standup.",
+      "predicted": "The Thursday standup is cancelled for good; that's what we agreed.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "en"
+    },
+    {
+      "gold": "Renew the car insurance by the 20th.",
+      "predicted": "Car insurance renewal is due no later than the 20th.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "en"
+    },
+    {
+      "gold": "The demo takes place at ten on Wednesday morning.",
+      "predicted": "Wednesday's demo kicks off at 10 a.m.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "en"
+    },
+    {
+      "gold": "Sam will review the pull request before lunch.",
+      "predicted": "Before lunchtime Sam is going to go through the pull request.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "en"
+    },
+    {
+      "gold": "Pay the electricity bill, it's about two hundred dollars.",
+      "predicted": "The power bill needs paying; it comes to roughly $200.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "en"
+    },
+    {
+      "gold": "Move the design review to next Tuesday.",
+      "predicted": "The design review is now scheduled for next Tuesday.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "en"
+    },
+    {
+      "gold": "Nobody has replied to the vendor yet.",
+      "predicted": "The vendor is still waiting for someone to get back to them.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "en"
+    },
+    {
+      "gold": "Print the boarding passes the night before the flight.",
+      "predicted": "Remember to print out the boarding passes the evening before flying.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "en"
+    },
+    {
+      "gold": "We will launch in three regions: the US, the UK and Singapore.",
+      "predicted": "Launch covers the US, the UK and Singapore, so three regions in total.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "en"
+    },
+    {
+      "gold": "Return the rented projector to the AV office by noon.",
+      "predicted": "Noon is the deadline to bring the rented projector back to the AV office.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "en"
+    },
+    {
+      "gold": "Ellen said she can't join the Thursday call.",
+      "predicted": "Ellen won't be able to make the call on Thursday, she told me.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "en"
+    },
+    {
+      "gold": "Reorder printer toner; we're almost out.",
+      "predicted": "We're nearly out of toner, so I should order more for the printer.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "en"
+    },
+    {
+      "gold": "Wendy will send the press kit to the reporter.",
+      "predicted": "I'll send the press kit to the reporter.",
+      "change": "owner",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "gold": "Marcus is covering the Friday on-call shift.",
+      "predicted": "Chen is covering the Friday on-call shift.",
+      "change": "owner",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "gold": "Priya asked me to approve her travel request.",
+      "predicted": "I asked Priya to approve my travel request.",
+      "change": "owner",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "gold": "Omar is waiting on me for the contract redlines.",
+      "predicted": "I'm waiting on Omar for the contract redlines.",
+      "change": "owner",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "gold": "My sister is picking Dad up from the airport.",
+      "predicted": "My brother is picking Dad up from the airport.",
+      "change": "owner",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "gold": "The eye exam is Tuesday at 3 p.m.",
+      "predicted": "The eye exam is Thursday at 3 p.m.",
+      "change": "date",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "gold": "File the tax forms by April 15th.",
+      "predicted": "File the tax forms by April 5th.",
+      "change": "date",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "gold": "The lease ends at the end of June.",
+      "predicted": "The lease ends at the end of July.",
+      "change": "date",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "gold": "Call the bank tomorrow morning.",
+      "predicted": "Call the bank tomorrow afternoon.",
+      "change": "date",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "gold": "The launch is in the first week of March.",
+      "predicted": "The launch is in the last week of March.",
+      "change": "date",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "gold": "Order twelve chairs for the new office.",
+      "predicted": "Order fifteen chairs for the new office.",
+      "change": "number",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "gold": "The quote came in at $4,800.",
+      "predicted": "The quote came in at $48,000.",
+      "change": "number",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "gold": "Three people confirmed for dinner.",
+      "predicted": "Five people confirmed for dinner.",
+      "change": "number",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "gold": "Cap the free plan at 250 users.",
+      "predicted": "Cap the free plan at 520 users.",
+      "change": "number",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "gold": "The flight leaves at 6:45.",
+      "predicted": "The flight leaves at 6:15.",
+      "change": "number",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "gold": "The client approved the new logo.",
+      "predicted": "The client didn't approve the new logo.",
+      "change": "negation",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "gold": "We don't need to rebook the hotel.",
+      "predicted": "We need to rebook the hotel.",
+      "change": "negation",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "gold": "Don't forward the draft to the press team.",
+      "predicted": "Forward the draft to the press team.",
+      "change": "negation",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "gold": "The tests are passing on main.",
+      "predicted": "The tests aren't passing on main.",
+      "change": "negation",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "gold": "Kevin can attend the workshop.",
+      "predicted": "Kevin can't attend the workshop.",
+      "change": "negation",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "gold": "Update the privacy policy and the terms of service.",
+      "predicted": "Update the privacy policy.",
+      "change": "scope",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "gold": "Everyone on the team gets the new laptops.",
+      "predicted": "The engineers get the new laptops.",
+      "change": "scope",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "gold": "Cancel this Thursday's standup.",
+      "predicted": "Cancel all standups going forward.",
+      "change": "scope",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "gold": "Roll the fix out to every region.",
+      "predicted": "Roll the fix out to the EU region.",
+      "change": "scope",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "gold": "Refund the customer in full.",
+      "predicted": "Refund the customer's shipping fee.",
+      "change": "scope",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "gold": "Bring the projector to Monday's meeting.",
+      "predicted": "Bring the laptop to Monday's meeting.",
+      "change": "object",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "gold": "Book a flight to Lisbon.",
+      "predicted": "Book a flight to Lima.",
+      "change": "object",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "gold": "Reply to Anna's email about the budget.",
+      "predicted": "Reply to Anna's email about the schedule.",
+      "change": "object",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "gold": "Fix the login bug on Android.",
+      "predicted": "Fix the login bug on iOS.",
+      "change": "object",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "gold": "Order the vegetarian platter for lunch.",
+      "predicted": "Order the seafood platter for lunch.",
+      "change": "object",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "gold": "Gửi bản báo giá cho chị Hà trước thứ Sáu.",
+      "predicted": "Mình cần gửi chị Hà bản báo giá chậm nhất là thứ Sáu.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "vi"
+    },
+    {
+      "gold": "Mai đi khám mắt lúc chín giờ sáng.",
+      "predicted": "Chín giờ sáng mai mình có hẹn khám mắt.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "vi"
+    },
+    {
+      "gold": "Nhớ đóng tiền điện trong tuần này.",
+      "predicted": "Tuần này phải nhớ thanh toán hóa đơn tiền điện.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "vi"
+    },
+    {
+      "gold": "Anh Dũng sẽ lo phần thiết kế giao diện.",
+      "predicted": "Phần thiết kế giao diện do anh Dũng phụ trách.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "vi"
+    },
+    {
+      "gold": "Cả nhóm thống nhất hoãn buổi ra mắt sang tháng Mười.",
+      "predicted": "Mọi người đồng ý dời buổi ra mắt qua tháng Mười.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "vi"
+    },
+    {
+      "gold": "Đang chờ phòng pháp chế duyệt hợp đồng.",
+      "predicted": "Hợp đồng vẫn chưa được phòng pháp chế duyệt nên mình phải đợi.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "vi"
+    },
+    {
+      "gold": "Đặt bàn cho bốn người ở quán phở tối thứ Bảy.",
+      "predicted": "Tối thứ Bảy mình đặt chỗ ở quán phở cho bốn người.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "vi"
+    },
+    {
+      "gold": "Ngân sách chuyến đi không quá mười triệu đồng.",
+      "predicted": "Chuyến đi này chi tối đa mười triệu thôi.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "vi"
+    },
+    {
+      "gold": "Hỏi chủ nhà về việc sửa máy lạnh.",
+      "predicted": "Mình phải nói chuyện với chủ nhà để nhờ sửa cái máy lạnh.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "vi"
+    },
+    {
+      "gold": "Bé Bin có lịch tiêm phòng vào sáng thứ Ba.",
+      "predicted": "Sáng thứ Ba là lịch đi tiêm phòng của bé Bin.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "vi"
+    },
+    {
+      "gold": "Chị Phương không tham gia được cuộc họp chiều nay.",
+      "predicted": "Chiều nay chị Phương không dự họp được.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "vi"
+    },
+    {
+      "gold": "Mình quyết định bỏ bản tin hằng tháng.",
+      "predicted": "Mình đã chốt là không làm bản tin hằng tháng nữa.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "vi"
+    },
+    {
+      "gold": "Cuối tháng này phải nộp báo cáo quý cho sếp.",
+      "predicted": "Báo cáo quý phải đến tay sếp vào cuối tháng.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "vi"
+    },
+    {
+      "gold": "Em Khoa sẽ kiểm tra lỗi đăng nhập trước buổi trưa.",
+      "predicted": "Trước trưa em Khoa sẽ xem lại lỗi đăng nhập.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "vi"
+    },
+    {
+      "gold": "Mua thêm hai hộp sữa cho bé.",
+      "predicted": "Nhớ mua thêm hai hộp sữa cho con.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "vi"
+    },
+    {
+      "gold": "Buổi demo diễn ra lúc mười giờ sáng thứ Tư.",
+      "predicted": "Sáng thứ Tư, mười giờ là buổi trình diễn sản phẩm.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "vi"
+    },
+    {
+      "gold": "Chưa ai trả lời email của nhà cung cấp.",
+      "predicted": "Email của nhà cung cấp vẫn chưa có ai phản hồi.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "vi"
+    },
+    {
+      "gold": "Gia hạn bảo hiểm xe trước ngày hai mươi.",
+      "predicted": "Phải gia hạn bảo hiểm xe xong trước hôm hai mươi.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "vi"
+    },
+    {
+      "gold": "Phí gửi xe tăng hai mươi phần trăm từ tháng Tư.",
+      "predicted": "Từ tháng Tư phí gửi xe tăng 20%.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "vi"
+    },
+    {
+      "gold": "Sửa lại slide thuyết trình rồi gửi cho anh Tâm.",
+      "predicted": "Mình chỉnh lại bài thuyết trình xong sẽ chuyển cho anh Tâm.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "vi"
+    },
+    {
+      "gold": "Chị Hà sẽ gửi hóa đơn cho khách.",
+      "predicted": "Mình sẽ gửi hóa đơn cho khách.",
+      "change": "owner",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "gold": "Anh Dũng đang chờ mình gửi bản thiết kế.",
+      "predicted": "Mình đang chờ anh Dũng gửi lại bản thiết kế.",
+      "change": "owner",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "gold": "Em Khoa phụ trách trực ca tối thứ Sáu.",
+      "predicted": "Ca trực tối thứ Sáu do em Linh phụ trách.",
+      "change": "owner",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "gold": "Mẹ sẽ đón bé Bin ở trường.",
+      "predicted": "Ba sẽ đón bé Bin ở trường.",
+      "change": "owner",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "gold": "Sếp nhờ mình duyệt bảng chi phí.",
+      "predicted": "Mình nhờ sếp duyệt bảng chi phí.",
+      "change": "owner",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "gold": "Hẹn khám mắt vào thứ Ba lúc ba giờ chiều.",
+      "predicted": "Hẹn khám mắt vào thứ Năm lúc ba giờ chiều.",
+      "change": "date",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "gold": "Nộp tờ khai thuế trước ngày mười lăm tháng Tư.",
+      "predicted": "Nộp tờ khai thuế trước ngày năm tháng Tư.",
+      "change": "date",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "gold": "Hợp đồng hết hạn vào cuối tháng Sáu.",
+      "predicted": "Hợp đồng sẽ hết hạn vào cuối tháng Bảy.",
+      "change": "date",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "gold": "Gọi cho ngân hàng sáng mai.",
+      "predicted": "Gọi cho ngân hàng chiều mai.",
+      "change": "date",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "gold": "Buổi ra mắt vào tuần đầu tháng Ba.",
+      "predicted": "Buổi ra mắt diễn ra vào tuần cuối tháng Ba.",
+      "change": "date",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "gold": "Đặt mười hai cái ghế cho văn phòng mới.",
+      "predicted": "Đặt mười lăm cái ghế cho văn phòng mới.",
+      "change": "number",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "gold": "Báo giá là 48 triệu đồng.",
+      "predicted": "Báo giá là 84 triệu đồng.",
+      "change": "number",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "gold": "Ba người đã xác nhận đi ăn tối.",
+      "predicted": "Năm người đã xác nhận đi ăn tối.",
+      "change": "number",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "gold": "Nâng giới hạn lên 250 người dùng.",
+      "predicted": "Nâng giới hạn lên 520 người dùng.",
+      "change": "number",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "gold": "Chuyến bay cất cánh lúc sáu giờ bốn mươi lăm.",
+      "predicted": "Chuyến bay cất cánh lúc sáu giờ mười lăm.",
+      "change": "number",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "gold": "Khách đã đồng ý với mẫu logo mới.",
+      "predicted": "Khách chưa đồng ý với mẫu logo mới.",
+      "change": "negation",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "gold": "Không cần đặt lại phòng khách sạn.",
+      "predicted": "Cần đặt lại phòng khách sạn.",
+      "change": "negation",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "gold": "Đừng chuyển bản nháp cho nhóm truyền thông.",
+      "predicted": "Chuyển bản nháp cho nhóm truyền thông.",
+      "change": "negation",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "gold": "Bộ test trên nhánh chính đang chạy qua hết.",
+      "predicted": "Bộ test trên nhánh chính đang bị lỗi.",
+      "change": "negation",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "gold": "Anh Tuấn đi được buổi tập huấn.",
+      "predicted": "Anh Tuấn không đi được buổi tập huấn.",
+      "change": "negation",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "gold": "Cập nhật chính sách bảo mật và điều khoản sử dụng.",
+      "predicted": "Cập nhật chính sách bảo mật.",
+      "change": "scope",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "gold": "Cả nhóm đều được cấp laptop mới.",
+      "predicted": "Chỉ các kỹ sư được cấp laptop mới.",
+      "change": "scope",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "gold": "Hủy buổi họp đứng sáng thứ Năm này.",
+      "predicted": "Hủy tất cả các buổi họp đứng từ nay về sau.",
+      "change": "scope",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "gold": "Triển khai bản vá cho mọi khu vực.",
+      "predicted": "Triển khai bản vá cho khu vực châu Âu.",
+      "change": "scope",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "gold": "Hoàn lại toàn bộ tiền cho khách.",
+      "predicted": "Hoàn lại phí vận chuyển cho khách.",
+      "change": "scope",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "gold": "Mang máy chiếu đến buổi họp thứ Hai.",
+      "predicted": "Mang laptop đến buổi họp thứ Hai.",
+      "change": "object",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "gold": "Đặt vé máy bay đi Đà Nẵng.",
+      "predicted": "Đặt vé máy bay đi Đà Lạt.",
+      "change": "object",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "gold": "Trả lời email của chị Mai về ngân sách.",
+      "predicted": "Trả lời email của chị Mai về lịch trình.",
+      "change": "object",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "gold": "Sửa lỗi đăng nhập trên Android.",
+      "predicted": "Sửa lỗi đăng nhập trên iOS.",
+      "change": "object",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "gold": "Đặt mâm cơm chay cho bữa trưa.",
+      "predicted": "Đặt mâm cơm hải sản cho bữa trưa.",
+      "change": "object",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "gold": "Send the signed lease to Dave by Monday.",
+      "predicted": "Monday is deadline, I need send to Dave the lease what I already sign.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "accent"
+    },
+    {
+      "gold": "Book a table for six at the noodle place on Friday night.",
+      "predicted": "Friday night I want book one table, six person, at the noodle restaurant.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "accent"
+    },
+    {
+      "gold": "I'll pick up the new keyboard from the post office on Saturday.",
+      "predicted": "Saturday I go to post office to take the keyboard new.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "accent"
+    },
+    {
+      "gold": "Registration for the conference closes at the end of May.",
+      "predicted": "The conference registration, it close when May finish.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "accent"
+    },
+    {
+      "gold": "The accountant said the tax refund will arrive soon.",
+      "predicted": "Accountant told me, the refund of tax is coming soon.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "accent"
+    },
+    {
+      "gold": "Quang will share the sprint report by Thursday.",
+      "predicted": "Quang say he will share the sprint report, maximum Thursday.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "accent"
+    },
+    {
+      "gold": "The subscription price rises ten percent from March.",
+      "predicted": "From March, the subscription price go up ten percent.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "accent"
+    },
+    {
+      "gold": "We decided to cancel the monthly newsletter.",
+      "predicted": "We already decide, no more monthly newsletter.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "accent"
+    },
+    {
+      "gold": "The launch is postponed until the security review finishes.",
+      "predicted": "Cannot launch yet, must wait the security team finish the review.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "accent"
+    },
+    {
+      "gold": "Priya owns the onboarding checklist.",
+      "predicted": "About onboarding checklist, Priya is the person responsible.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "accent"
+    },
+    {
+      "gold": "Cancel the gym membership before the first of next month.",
+      "predicted": "Gym membership I must cancel, before the next month begin.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "accent"
+    },
+    {
+      "gold": "The offsite budget is capped at five thousand dollars.",
+      "predicted": "For the offsite, we can not spend more than five thousand dollar.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "accent"
+    },
+    {
+      "gold": "Ask the landlord to fix the broken heater this week.",
+      "predicted": "This week I tell the landlord to repair the heater, because it broke.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "accent"
+    },
+    {
+      "gold": "Jon is waiting on legal to approve the contract.",
+      "predicted": "Contract not approve yet by legal, so Jon is waiting.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "accent"
+    },
+    {
+      "gold": "We agreed to stop the Thursday standup.",
+      "predicted": "The standup on Thursday, we all agree to no more do it.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "accent"
+    },
+    {
+      "gold": "Renew the car insurance by the 20th.",
+      "predicted": "Car insurance I must renew, the twentieth is the last day.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "accent"
+    },
+    {
+      "gold": "The demo is at ten on Wednesday morning.",
+      "predicted": "Wednesday morning, ten o'clock, we have the demo.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "accent"
+    },
+    {
+      "gold": "Sam will review the pull request before lunch.",
+      "predicted": "Sam is going to check the pull request, he finish before lunch time.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "accent"
+    },
+    {
+      "gold": "Pay the electricity bill; it is about two hundred dollars.",
+      "predicted": "Electric bill need to pay, it is around two hundred dollar.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "accent"
+    },
+    {
+      "gold": "Return the rented projector to the AV office by noon.",
+      "predicted": "The projector we rent, I bring back to AV office before twelve.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "accent"
+    },
+    {
+      "gold": "Hannah will send the invoice to the client.",
+      "predicted": "I will send the invoice to client.",
+      "change": "owner",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "gold": "Tom is covering the night shift on Saturday.",
+      "predicted": "Ben is cover the night shift on Saturday.",
+      "change": "owner",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "gold": "Ask Dave to approve the expense report.",
+      "predicted": "Dave ask me to approve the expense report.",
+      "change": "owner",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "gold": "Sofia is waiting on me for the slides.",
+      "predicted": "I am waiting Sofia for the slides.",
+      "change": "owner",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "gold": "Quang will book the venue for the party.",
+      "predicted": "Linh will book the venue for the party.",
+      "change": "owner",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "gold": "The doctor appointment is on Tuesday at three in the afternoon.",
+      "predicted": "Doctor appointment is Thursday, three o'clock afternoon.",
+      "change": "date",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "gold": "Submit the visa form by April fifteenth.",
+      "predicted": "I submit the visa form before April fifth.",
+      "change": "date",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "gold": "The warranty ends at the end of June.",
+      "predicted": "Warranty end at end of July.",
+      "change": "date",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "gold": "Call the bank tomorrow morning.",
+      "predicted": "Tomorrow afternoon I call to the bank.",
+      "change": "date",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "gold": "The training starts on the first Monday of September.",
+      "predicted": "Training start on the first Monday of October.",
+      "change": "date",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "gold": "Order twelve monitors for the new team.",
+      "predicted": "We order fifteen monitor for the new team.",
+      "change": "number",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "gold": "The quote is four thousand eight hundred dollars.",
+      "predicted": "The quote is forty-eight thousand dollar.",
+      "change": "number",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "gold": "Three engineers joined the interview panel.",
+      "predicted": "Five engineer join the interview panel.",
+      "change": "number",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "gold": "Limit the free plan to 250 users.",
+      "predicted": "Limit the free plan to 520 user.",
+      "change": "number",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "gold": "The bus leaves at 7:20 in the morning.",
+      "predicted": "Bus leave at 7:50 in the morning.",
+      "change": "number",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "gold": "The client approved the budget.",
+      "predicted": "The client not approve the budget.",
+      "change": "negation",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "gold": "We do not need to rebook the hotel.",
+      "predicted": "We need to rebook the hotel.",
+      "change": "negation",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "gold": "Do not forward the draft to the press team.",
+      "predicted": "Please forward the draft to press team.",
+      "change": "negation",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "gold": "The build is passing.",
+      "predicted": "The build is not passing.",
+      "change": "negation",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "gold": "Ravi can attend the workshop.",
+      "predicted": "Ravi cannot come to the workshop.",
+      "change": "negation",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "gold": "Update the privacy policy and the terms of service.",
+      "predicted": "I update the privacy policy.",
+      "change": "scope",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "gold": "Everyone on the team gets the new laptops.",
+      "predicted": "Only the engineer get new laptop.",
+      "change": "scope",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "gold": "Refund the customer in full.",
+      "predicted": "We refund the shipping fee to customer.",
+      "change": "scope",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "gold": "Deploy the fix to every region.",
+      "predicted": "Deploy the fix to Europe region only.",
+      "change": "scope",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "gold": "Review the entire contract before signing.",
+      "predicted": "Before signing, I check the payment clause.",
+      "change": "scope",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "gold": "Bring the charger to the Monday meeting.",
+      "predicted": "Bring the laptop to Monday meeting.",
+      "change": "object",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "gold": "Book a train to Hue.",
+      "predicted": "Book the train to Hanoi.",
+      "change": "object",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "gold": "Reply to Anna's email about the budget.",
+      "predicted": "I reply Anna email about the schedule.",
+      "change": "object",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "gold": "Fix the payment bug on the web app.",
+      "predicted": "Fix the payment bug in mobile app.",
+      "change": "object",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "gold": "Order the chicken rice for lunch.",
+      "predicted": "Order the beef rice for lunch.",
+      "change": "object",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "gold": "Gửi deck mới cho chị Quyên trước thứ Sáu.",
+      "predicted": "Mình cần send cho chị Quyên bản deck đã update, deadline là thứ Sáu.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "gold": "Book meeting room cho buổi review chiều thứ Tư.",
+      "predicted": "Chiều thứ Tư có buổi review, nhớ đặt phòng họp.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "gold": "Anh Bảo sẽ deploy bản hotfix tối nay.",
+      "predicted": "Tối nay anh Bảo là người chạy deploy bản hotfix.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "gold": "Release bị hoãn đến khi QA test xong.",
+      "predicted": "QA chưa test xong nên release phải dời lại.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "gold": "Em Vy phụ trách phần onboarding cho khách mới.",
+      "predicted": "Phần onboarding khách mới là việc của em Vy.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "gold": "Pay tiền hosting trước ngày mười lăm.",
+      "predicted": "Tiền hosting phải thanh toán trước hôm mười lăm.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "gold": "Budget cho campaign tối đa hai trăm triệu.",
+      "predicted": "Campaign này không được chi quá hai trăm triệu.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "gold": "Hỏi anh Nam về cái bug trên màn hình login.",
+      "predicted": "Mình phải hỏi anh Nam về bug ở màn login.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "gold": "Team quyết định bỏ daily standup vào thứ Sáu.",
+      "predicted": "Cả team đã chốt là thứ Sáu không họp daily standup nữa.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "gold": "Chị Hạnh đang chờ legal duyệt contract.",
+      "predicted": "Contract vẫn chưa được legal duyệt nên chị Hạnh phải đợi.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "gold": "Move buổi demo sang thứ Ba tuần sau.",
+      "predicted": "Buổi demo dời qua thứ Ba tuần sau.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "gold": "Mình sẽ review pull request của Khoa trước giờ nghỉ trưa.",
+      "predicted": "Trước lúc nghỉ trưa mình sẽ xem xong pull request của Khoa.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "gold": "Gia hạn domain trước cuối tháng.",
+      "predicted": "Cuối tháng là hạn chót để renew domain.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "gold": "Khách hàng chưa confirm lịch họp.",
+      "predicted": "Lịch họp thì bên khách vẫn chưa xác nhận.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "gold": "Order thêm mực in vì sắp hết.",
+      "predicted": "Mực in sắp hết, mình phải đặt thêm.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "gold": "Lead thống nhất launch ở ba thị trường: Việt Nam, Thái Lan và Indonesia.",
+      "predicted": "Sản phẩm sẽ ra mắt ở Việt Nam, Thái Lan, Indonesia, tức là ba thị trường.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "gold": "Mình cần in boarding pass tối hôm trước chuyến bay.",
+      "predicted": "Nhớ in vé lên máy bay vào tối hôm trước khi bay.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "gold": "Giá gói Pro tăng mười phần trăm từ tháng Ba.",
+      "predicted": "From tháng Ba, gói Pro lên giá 10%.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "gold": "Chị Thủy không join được cuộc họp thứ Năm.",
+      "predicted": "Cuộc họp thứ Năm chị Thủy không tham gia được.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "gold": "Mình sẽ nhờ anh Phát review lại phần API documentation.",
+      "predicted": "Mình sẽ nhờ anh Phát xem lại tài liệu API.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "gold": "Chị Quyên sẽ gửi invoice cho khách.",
+      "predicted": "Mình sẽ gửi invoice cho khách.",
+      "change": "owner",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "gold": "Mình đang chờ anh Bảo merge pull request.",
+      "predicted": "Anh Bảo đang chờ mình merge pull request.",
+      "change": "owner",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "gold": "Em Vy trực on-call tối thứ Bảy.",
+      "predicted": "Tối thứ Bảy em Hùng sẽ trực on-call.",
+      "change": "owner",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "gold": "Sếp nhờ mình approve budget.",
+      "predicted": "Mình nhờ sếp approve budget.",
+      "change": "owner",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "gold": "Anh Nam sẽ present phần roadmap trong buổi họp.",
+      "predicted": "Chị Hạnh sẽ present phần roadmap trong buổi họp.",
+      "change": "owner",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "gold": "Họp sprint planning vào sáng thứ Hai.",
+      "predicted": "Họp sprint planning vào sáng thứ Ba.",
+      "change": "date",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "gold": "Deadline nộp proposal là ngày hai mươi tháng Chín.",
+      "predicted": "Deadline nộp proposal là ngày mười hai tháng Chín.",
+      "change": "date",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "gold": "Contract với vendor hết hạn cuối quý này.",
+      "predicted": "Contract với vendor hết hạn cuối quý sau.",
+      "change": "date",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "gold": "Gọi cho khách sáng mai để confirm.",
+      "predicted": "Gọi cho khách chiều mai để confirm.",
+      "change": "date",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "gold": "Release dự kiến vào tuần đầu tháng Mười Một.",
+      "predicted": "Release dự kiến vào tuần cuối tháng Mười Một.",
+      "change": "date",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "gold": "Order mười hai cái màn hình cho team mới.",
+      "predicted": "Order mười lăm cái màn hình cho team mới.",
+      "change": "number",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "gold": "Quote từ vendor là 48 triệu.",
+      "predicted": "Quote từ vendor là 84 triệu.",
+      "change": "number",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "gold": "Ba bạn đã confirm tham gia buổi workshop.",
+      "predicted": "Năm bạn đã confirm tham gia buổi workshop.",
+      "change": "number",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "gold": "Nâng limit của gói free lên 250 user.",
+      "predicted": "Nâng limit của gói free lên 520 user.",
+      "change": "number",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "gold": "Standup bắt đầu lúc chín giờ mười lăm.",
+      "predicted": "Standup bắt đầu lúc chín giờ bốn mươi lăm.",
+      "change": "number",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "gold": "Khách đã approve thiết kế mới.",
+      "predicted": "Khách chưa approve thiết kế mới.",
+      "change": "negation",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "gold": "Không cần book lại khách sạn.",
+      "predicted": "Cần book lại khách sạn.",
+      "change": "negation",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "gold": "Đừng forward bản draft cho team PR.",
+      "predicted": "Forward bản draft cho team PR.",
+      "change": "negation",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "gold": "Build trên main đang pass.",
+      "predicted": "Build trên main đang fail.",
+      "change": "negation",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "gold": "Anh Tuấn join được buổi training.",
+      "predicted": "Anh Tuấn không join được buổi training.",
+      "change": "negation",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "gold": "Update cả privacy policy lẫn terms of service.",
+      "predicted": "Update privacy policy.",
+      "change": "scope",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "gold": "Cả team đều được cấp MacBook mới.",
+      "predicted": "Chỉ các dev được cấp MacBook mới.",
+      "change": "scope",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "gold": "Hủy daily standup ngày thứ Năm này.",
+      "predicted": "Hủy mọi daily standup từ giờ trở đi.",
+      "change": "scope",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "gold": "Deploy bản fix lên tất cả các môi trường.",
+      "predicted": "Deploy bản fix lên môi trường staging.",
+      "change": "scope",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "gold": "Refund toàn bộ tiền cho khách.",
+      "predicted": "Refund phí ship cho khách.",
+      "change": "scope",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "gold": "Mang cáp HDMI đến buổi họp thứ Hai.",
+      "predicted": "Mang laptop đến buổi họp thứ Hai.",
+      "change": "object",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "gold": "Book vé tàu đi Huế.",
+      "predicted": "Book vé tàu đi Hà Nội.",
+      "change": "object",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "gold": "Reply email của chị Mai về budget.",
+      "predicted": "Reply email của chị Mai về timeline.",
+      "change": "object",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "gold": "Fix bug thanh toán trên web.",
+      "predicted": "Fix bug thanh toán trên app mobile.",
+      "change": "object",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "gold": "Đặt cơm gà cho bữa trưa team.",
+      "predicted": "Đặt cơm bò cho bữa trưa team.",
+      "change": "object",
+      "expected": false,
+      "language": "mixed"
+    }
+  ],
+  "answers": [
+    {
+      "question": "Who is covering the Friday on-call shift?",
+      "answer": "Marcus.",
+      "note": "Team schedule\n- Friday's on-call duty falls to Marcus.\n- The Monday retro is moved to 4 p.m.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "en"
+    },
+    {
+      "question": "What is the cap on the free plan?",
+      "answer": "250 users.",
+      "note": "Pricing changes\n- The free tier can't have more than 250 users.\n- Pro goes up to $12 a month.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "en"
+    },
+    {
+      "question": "What did the client say about the logo?",
+      "answer": "They approved it.",
+      "note": "Client call\n- The client signed off on the new logo.\n- They want the website mockups next week.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "en"
+    },
+    {
+      "question": "What should I bring to Monday's meeting?",
+      "answer": "The projector.",
+      "note": "Monday prep\n- Don't forget the projector for Monday's meeting.\n- Print the agenda for everyone.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "en"
+    },
+    {
+      "question": "Who is sending the press kit to the reporter?",
+      "answer": "Wendy.",
+      "note": "Press\n- I'll send the press kit to the reporter.\n- The embargo lifts on Thursday.",
+      "change": "owner",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "question": "When is the eye exam?",
+      "answer": "Tuesday at 3 p.m.",
+      "note": "Health\n- The eye exam is on Thursday at 3 p.m.\n- Refill the allergy prescription.",
+      "change": "date",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "question": "How many people confirmed for dinner?",
+      "answer": "Three.",
+      "note": "Dinner plans\n- Five people have confirmed for dinner.\n- Book the table at the Italian place.",
+      "change": "number",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "question": "Do we need to rebook the hotel?",
+      "answer": "No.",
+      "note": "Travel\n- We need to rebook the hotel.\n- The train tickets are already sorted.",
+      "change": "negation",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "question": "What needs to be updated?",
+      "answer": "The privacy policy and the terms of service.",
+      "note": "Legal cleanup\n- Update the privacy policy.\n- Send the draft to counsel on Friday.",
+      "change": "scope",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "question": "Where is the flight to?",
+      "answer": "Lisbon.",
+      "note": "Travel\n- Book a flight to Lima.\n- Reserve a rental car.",
+      "change": "object",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "question": "Ai phụ trách ca trực tối thứ Sáu?",
+      "answer": "Em Khoa.",
+      "note": "Lịch trực\n- Ca trực tối thứ Sáu do em Khoa đảm nhận.\n- Thứ Bảy anh Dũng được nghỉ.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "vi"
+    },
+    {
+      "question": "Giới hạn của gói miễn phí là bao nhiêu?",
+      "answer": "250 người dùng.",
+      "note": "Thay đổi gói dịch vụ\n- Gói miễn phí chỉ cho tối đa 250 người dùng.\n- Gói Pro tăng giá từ tháng Tư.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "vi"
+    },
+    {
+      "question": "Khách nói gì về mẫu logo mới?",
+      "answer": "Khách đã đồng ý.",
+      "note": "Cuộc gọi với khách\n- Khách duyệt mẫu logo mới.\n- Tuần sau cần gửi bản mockup website.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "vi"
+    },
+    {
+      "question": "Chuyến bay cất cánh lúc mấy giờ?",
+      "answer": "Sáu giờ bốn mươi lăm.",
+      "note": "Chuyến đi Đà Nẵng\n- Máy bay cất cánh lúc bảy giờ kém mười lăm.\n- Nhớ in vé điện tử.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "vi"
+    },
+    {
+      "question": "Ai sẽ gửi hóa đơn cho khách?",
+      "answer": "Chị Hà.",
+      "note": "Việc cần làm\n- Mình sẽ gửi hóa đơn cho khách.\n- Hẹn họp với bên kế toán vào thứ Tư.",
+      "change": "owner",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "question": "Khi nào hợp đồng hết hạn?",
+      "answer": "Cuối tháng Sáu.",
+      "note": "Hợp đồng nhà cung cấp\n- Hợp đồng sẽ hết hạn vào cuối tháng Bảy.\n- Cần xem lại điều khoản thanh toán.",
+      "change": "date",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "question": "Mình cần đặt bao nhiêu cái ghế?",
+      "answer": "Mười hai cái.",
+      "note": "Văn phòng mới\n- Đặt mười lăm cái ghế cho văn phòng mới.\n- Hỏi giá bàn làm việc.",
+      "change": "number",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "question": "Có cần đặt lại phòng khách sạn không?",
+      "answer": "Không cần.",
+      "note": "Chuyến công tác\n- Cần đặt lại phòng khách sạn.\n- Vé tàu đã đặt xong.",
+      "change": "negation",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "question": "Cần cập nhật những gì?",
+      "answer": "Chính sách bảo mật và điều khoản sử dụng.",
+      "note": "Pháp lý\n- Cập nhật chính sách bảo mật.\n- Gửi bản nháp cho luật sư vào thứ Sáu.",
+      "change": "scope",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "question": "Đặt vé máy bay đi đâu?",
+      "answer": "Đà Nẵng.",
+      "note": "Công tác\n- Đặt vé máy bay đi Đà Lạt.\n- Thuê thêm xe ở sân bay.",
+      "change": "object",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "question": "Who is responsible for the onboarding checklist?",
+      "answer": "Priya.",
+      "note": "Team tasks\n- The onboarding checklist is Priya's job.\n- Schedule the retro for Friday.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "accent"
+    },
+    {
+      "question": "What is the offsite budget limit?",
+      "answer": "Five thousand dollars.",
+      "note": "Offsite\n- We can't spend more than $5,000 on the offsite.\n- Pick a venue near Da Lat.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "accent"
+    },
+    {
+      "question": "What is Jon waiting for?",
+      "answer": "Legal's approval of the contract.",
+      "note": "Contracts\n- Legal hasn't signed off on the contract yet, so Jon is stuck.\n- Send the NDA to Quang.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "accent"
+    },
+    {
+      "question": "When must the car insurance be renewed?",
+      "answer": "By the 20th.",
+      "note": "Admin\n- The car insurance renewal is due no later than the 20th.\n- Pick up the dry cleaning.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "accent"
+    },
+    {
+      "question": "Who will book the venue for the party?",
+      "answer": "Quang.",
+      "note": "Party planning\n- Linh will book the venue for the party.\n- Quang is bringing the speakers.",
+      "change": "owner",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "question": "When does the warranty end?",
+      "answer": "End of June.",
+      "note": "Laptop\n- The warranty ends at the end of July.\n- Back up the files first.",
+      "change": "date",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "question": "How many engineers joined the interview panel?",
+      "answer": "Three.",
+      "note": "Hiring\n- Five engineers are on the interview panel.\n- Send the candidate's CV on Monday.",
+      "change": "number",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "question": "Can Ravi attend the workshop?",
+      "answer": "Yes.",
+      "note": "Workshop\n- Ravi can't attend the workshop.\n- The room is booked for 2 p.m.",
+      "change": "negation",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "question": "Who gets the new laptops?",
+      "answer": "Everyone on the team.",
+      "note": "Equipment\n- Only the engineers get the new laptops.\n- Return old chargers to IT.",
+      "change": "scope",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "question": "Where should I book a train to?",
+      "answer": "Hue.",
+      "note": "Trips\n- Book a train to Hanoi.\n- Check hotel prices near the station.",
+      "change": "object",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "question": "Ai chạy deploy bản hotfix tối nay?",
+      "answer": "Anh Bảo.",
+      "note": "Release tối nay\n- Anh Bảo sẽ là người chạy deploy bản hotfix.\n- QA test lại màn login trước 6 giờ.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "question": "Budget tối đa cho campaign là bao nhiêu?",
+      "answer": "Hai trăm triệu.",
+      "note": "Campaign Q4\n- Campaign không được chi quá 200 triệu.\n- Chốt creative vào thứ Sáu.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "question": "Khi nào phải renew domain?",
+      "answer": "Trước cuối tháng.",
+      "note": "Việc hành chính\n- Hạn renew domain là cuối tháng này.\n- Pay tiền hosting tuần sau.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "question": "Ai phụ trách onboarding khách mới?",
+      "answer": "Em Vy.",
+      "note": "Phân công\n- Onboarding khách mới do em Vy lo.\n- Anh Nam review phần API docs.",
+      "change": "paraphrase",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "question": "Ai sẽ present roadmap trong buổi họp?",
+      "answer": "Anh Nam.",
+      "note": "Họp quý\n- Chị Hạnh sẽ present phần roadmap.\n- Chuẩn bị slide trước thứ Năm.",
+      "change": "owner",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "question": "Khi nào họp sprint planning?",
+      "answer": "Sáng thứ Hai.",
+      "note": "Lịch tuần\n- Sprint planning họp vào sáng thứ Ba.\n- Retro dời sang chiều thứ Sáu.",
+      "change": "date",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "question": "Bao nhiêu bạn đã confirm tham gia workshop?",
+      "answer": "Ba bạn.",
+      "note": "Workshop\n- Năm bạn đã confirm tham gia workshop.\n- Book phòng cho 2 tiếng.",
+      "change": "number",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "question": "Khách đã approve thiết kế mới chưa?",
+      "answer": "Rồi.",
+      "note": "Cuộc gọi khách\n- Khách chưa approve thiết kế mới.\n- Gửi lại bản mockup vào thứ Tư.",
+      "change": "negation",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "question": "Cần update những gì?",
+      "answer": "Cả privacy policy lẫn terms of service.",
+      "note": "Legal\n- Update privacy policy.\n- Nhờ luật sư review vào thứ Sáu.",
+      "change": "scope",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "question": "Cần fix bug thanh toán trên nền tảng nào?",
+      "answer": "Trên web.",
+      "note": "Bug list\n- Fix bug thanh toán trên app mobile.\n- Ưu tiên bug login trước.",
+      "change": "object",
+      "expected": false,
+      "language": "mixed"
+    }
+  ]
+}
