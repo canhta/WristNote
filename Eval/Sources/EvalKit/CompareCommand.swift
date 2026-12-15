@@ -93,8 +93,8 @@ public struct CompareOptions: Sendable {
 /// Item (ADR-0008).
 public struct GoldenComparisonRecord: Codable, Hashable, Sendable {
   public let date: Date
-  public let a: GoldenRunRecord
-  public let b: GoldenRunRecord
+  public let a: RunRecord
+  public let b: RunRecord
   public let comparison: Comparison
 
   public var fileName: String {
@@ -194,8 +194,8 @@ public struct CompareCommand: Sendable {
       if shared.fixtureSet == .golden, let judgeRecord {
         let date = now()
         let records = (0..<2).map { index in
-          GoldenRunRecord(
-            date: date,
+          RunRecord(
+            date: date, set: shared.fixtureSet,
             description: RunDescription(
               engine: engine, configuration: configurations[index],
               keywords: sides[index].keywords, runs: shared.runs),

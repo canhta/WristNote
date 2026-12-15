@@ -1,9 +1,10 @@
 # Results
 
-One JSON file per golden run, `golden-<UTC time>.json`, written by `eval --set golden`. This repository is public, so a record holds aggregates only:
+One JSON record and one Markdown report per run, `golden-<UTC time>.json` and `.md`, written by `eval --set golden`. This repository is public, so a golden record holds aggregates only:
 - the date, Engine, models, prompt versions, whether keywords were on, and the number of runs;
 - the number of fixtures per kind and language mix (`meeting/mixed: 3`);
-- scores per kind of fixture and in total (mean, worst run and each run);
-- the cost.
+- scores per kind of fixture and in total (mean, 95% interval, worst run and each run), the stages, the operations (latency, failures, cost) and the judge's calibration.
 
-It holds no fixture name, transcript, Item or vocabulary, so it can be committed and cited by a decision (ADR-0008). Dev runs write no file.
+It holds no fixture name, transcript, Item or vocabulary, so it can be committed and cited by a decision (ADR-0008).
+
+A dev run writes the same two files to `Eval/Results/dev/` (not committed), with more: breakdowns by language and condition, the worst fixtures with what went wrong, and a line per fixture. A report worth keeping, such as a baseline, is copied up here on purpose.

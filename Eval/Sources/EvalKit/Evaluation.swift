@@ -138,8 +138,8 @@ public struct Evaluation: Sendable {
         judgement: judgement, elapsed: elapsed, configuration: configuration)
     } catch {
       return FixtureResult(
-        name: name, language: gold.language, outcome: .failed(String(describing: error)),
-        elapsed: ContinuousClock.now - started)
+        name: name, mode: gold.mode, language: gold.language, condition: gold.condition,
+        outcome: .failed(String(describing: error)), elapsed: ContinuousClock.now - started)
     }
   }
 
@@ -164,7 +164,9 @@ public struct Evaluation: Sendable {
       recordingSeconds: Double(duration) / 1000)
     return FixtureResult(
       name: name,
+      mode: gold.mode,
       language: gold.language,
+      condition: gold.condition,
       outcome: .scored(
         FixtureResult.Scored(
           score: score, gold: gold, draft: result.draft, referenceDraft: reference.draft,
@@ -254,7 +256,11 @@ public struct FixtureResult: Hashable, Sendable {
   }
 
   public let name: String
+  /// Where the fixture sits in the taxonomy: its Mode and language mix and the
+  /// condition it was made under.
+  public let mode: Mode
   public let language: LanguageMix
+  public let condition: Condition
   public let outcome: Outcome
   /// How long making the Note from the audio took.
   public let elapsed: Duration

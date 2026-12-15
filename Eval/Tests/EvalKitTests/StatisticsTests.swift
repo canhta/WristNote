@@ -12,8 +12,15 @@ enum StatFixture {
 
   /// One scored fixture of `seconds`: its Note holds the gold Commitment when
   /// `right`, and nothing when not (a missed Commitment, a critical error).
-  static func result(_ name: String, right: Bool, seconds: Double = 60) -> FixtureResult {
-    let gold = EvalFixture.gold(commitment: "Send Lan the deck.", mustMention: ["lan", "deck"])
+  static func result(
+    _ name: String, right: Bool, seconds: Double = 60, mode: Mode = .memo,
+    language: LanguageMix = .english, condition: Condition = .clean, elapsed: Duration = .seconds(1)
+  ) -> FixtureResult {
+    var gold = EvalFixture.gold(
+      commitment: "Send Lan the deck.", mustMention: ["lan", "deck"], mode: mode,
+      language: language)
+    gold.condition = condition
+    gold.transcript = [ReferenceLine(language: .english, text: "I will send Lan the deck.")]
     let draft =
       right
       ? EvalFixture.draft(commitment: "Send Lan the deck.")
@@ -27,12 +34,21 @@ enum StatFixture {
         draft: draft, gold: gold, equivalence: .keywords(gold: gold, predicted: draft.items)),
       recordingSeconds: seconds)
     return FixtureResult(
-      name: name, language: .english,
+      name: name, mode: mode, language: language, condition: condition,
       outcome: .scored(
         FixtureResult.Scored(
           score: score, gold: gold, draft: draft, referenceDraft: draft, usage: usage, cost: 0,
           referenceCost: 0, referenceUsage: usage)),
-      elapsed: .seconds(1))
+      elapsed: elapsed)
+  }
+
+  /// A fixture the Engine failed on, with `error`.
+  static func failure(
+    _ name: String, error: String, mode: Mode = .meeting, elapsed: Duration = .seconds(1)
+  ) -> FixtureResult {
+    FixtureResult(
+      name: name, mode: mode, language: .english, condition: .clean, outcome: .failed(error),
+      elapsed: elapsed)
   }
 
   /// A run where fixture `memo-<i>` is right when `rights[i]`.

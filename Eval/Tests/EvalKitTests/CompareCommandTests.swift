@@ -211,8 +211,8 @@ import Testing
     #expect(record.comparison.fixtures == 6)
     #expect(record.comparison.runsA == 2)
     #expect(record.a.judge == record.b.judge)
-    #expect(record.a.judge.model == "known-judge")
-    #expect(record.a.judge.calibration.passesGate)
+    #expect(record.a.judge?.model == "known-judge")
+    #expect(record.a.judge?.calibration.passesGate == true)
     #expect(run.text.contains("Judge calibration"))
     _ = wrong
   }

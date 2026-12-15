@@ -143,15 +143,23 @@ import Testing
     #expect(run.text.contains("Set: dev"))
   }
 
-  @Test func aDevRunWritesNoResultsFile() async throws {
+  @Test func aDevRunWritesItsRecordAndMarkdownReportUnderResultsDev() async throws {
     let results = scratch()
     let engine = ScriptedEngine(drafts: [
       "memo-dev": EvalFixture.draft(commitment: "Send the deck to Lan.")
     ])
 
-    _ = try await run([], root: try twoSets(), results: results, engine: engine)
+    let run = try await run([], root: try twoSets(), results: results, engine: engine)
 
-    #expect(!FileManager.default.fileExists(atPath: results.path()))
+    let folder = results.appending(path: "dev")
+    let files = try FileManager.default.contentsOfDirectory(atPath: folder.path()).sorted()
+    #expect(files == ["dev-20261214T020000Z.json", "dev-20261214T020000Z.md"])
+    #expect(run.text.contains("Recorded dev-20261214T020000Z.json"))
+    let report = try String(contentsOf: folder.appending(path: files[1]), encoding: .utf8)
+    #expect(report.contains("# Eval report: dev"))
+    #expect(report.contains("## Worst fixtures"))
+    #expect(report.contains("## Judge calibration"))
+    #expect(report.contains("judge-heldout"))
   }
 
   @Test func aGoldenRunPrintsScoresPerKindAndInTotalAndNothingAboutAnyFixture() async throws {
@@ -253,14 +261,14 @@ import Testing
       ["--set", "golden", "--runs", "2", "--no-keywords"], root: try twoSets(),
       results: results, engine: engine)
 
-    let files = try FileManager.default.contentsOfDirectory(atPath: results.path())
-    #expect(files == ["golden-20261214T020000Z.json"])
+    let files = try FileManager.default.contentsOfDirectory(atPath: results.path()).sorted()
+    #expect(files == ["golden-20261214T020000Z.json", "golden-20261214T020000Z.md"])
     #expect(run.text.contains("golden-20261214T020000Z.json"))
 
     let decoder = JSONDecoder()
     decoder.dateDecodingStrategy = .iso8601
     let record = try decoder.decode(
-      GoldenRunRecord.self,
+      RunRecord.self,
       from: Data(contentsOf: results.appending(path: files[0])))
     let configuration = ModelConfiguration.current
     #expect(record.date == instant)
@@ -282,13 +290,13 @@ import Testing
     #expect(record.aggregate[Metric.syllableErrorRate.rawValue] == nil)
     #expect(record.cost != nil)
     #expect(record.costPerRecordingHour != nil)
-    #expect(record.judge.model == "known-judge")
-    #expect(record.judge.prompts == ["judge-item.v2", "judge-answer.v1"])
-    #expect(record.judge.calibrationSet == "judge-heldout.v1")
-    #expect(record.judge.estimates.first?.group == "all")
-    #expect(record.judge.calibration.passesGate)
+    #expect(record.judge?.model == "known-judge")
+    #expect(record.judge?.prompts == ["judge-item.v2", "judge-answer.v1"])
+    #expect(record.judge?.calibrationSet == "judge-heldout.v1")
+    #expect(record.judge?.estimates.first?.group == "all")
+    #expect(record.judge?.calibration.passesGate == true)
     // The fake reports 1M input tokens, at Sol's $2.00 per million.
-    #expect(record.judge.cost == Decimal(2))
+    #expect(record.judge?.cost == Decimal(2))
   }
 
   @Test func everyRunReportsTheJudgesCalibrationBeforeAnyFixture() async throws {
@@ -420,7 +428,7 @@ import Testing
     let decoder = JSONDecoder()
     decoder.dateDecodingStrategy = .iso8601
     let record = try decoder.decode(
-      GoldenRunRecord.self, from: Data(contentsOf: results.appending(path: file)))
+      RunRecord.self, from: Data(contentsOf: results.appending(path: file)))
     #expect(record.description.memoExtractionModel == "gpt-6-luna")
     #expect(record.description.longExtractionModel == "gpt-6-luna")
     #expect(record.description.extractionReasoningEffort == "low")

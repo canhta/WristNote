@@ -74,21 +74,21 @@ public struct EvalCommand: Sendable {
       case .golden: printGolden(report, print)
       }
       printSummary(report, print)
-      var judgeCost: Decimal?
-      if let judge {
+      var judgeRecord: JudgeRecord?
+      if let judge, let calibration {
         let cost = OpenAIJudge.cost(of: await judge.tokens())
         print(
           "Judge cost          \(Self.dollars(cost))  (\(judge.model): calibration, matching and questions)"
         )
-        judgeCost = cost
+        judgeRecord = JudgeRecord(model: judge.model, calibration: calibration, cost: cost)
       }
-      if options.fixtureSet == .golden, let judge, let calibration, let judgeCost {
-        let record = GoldenRunRecord(
-          date: now(), description: description, report: report,
-          judge: JudgeRecord(model: judge.model, calibration: calibration, cost: judgeCost))
-        let file = try record.write(to: options.results)
-        print("Recorded \(file.lastPathComponent) in \(options.results.path())")
-      }
+      let record = RunRecord(
+        date: now(), set: options.fixtureSet, description: description, report: report,
+        judge: judgeRecord)
+      let file = try record.write(under: options.results)
+      print(
+        "Recorded \(file.lastPathComponent) and its Markdown report in \(record.folder(under: options.results).path())"
+      )
       return report.failures == 0 ? 0 : 1
     } catch {
       fail("eval: \(error)")

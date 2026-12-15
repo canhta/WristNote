@@ -29,11 +29,11 @@ public struct RunDescription: Codable, Hashable, Sendable {
   }
 }
 
-/// The judge a golden run used and how it did on the calibration set.
+/// The judge a run used and how it did on the calibration set.
 public struct JudgeRecord: Codable, Hashable, Sendable {
   public let model: String
   public let prompts: [String]
-  /// The held-out split the gate ran on.
+  /// The held-out split the calibration ran on.
   public let calibrationSet: String
   public let calibration: Agreement
   /// Accuracy and kappa with intervals, in total and per task, language
@@ -52,15 +52,23 @@ public struct JudgeRecord: Codable, Hashable, Sendable {
   }
 }
 
-/// The result of one golden run, kept under Eval/Results in the public
-/// repository so a decision can cite it. It holds aggregates only: every
-/// headline `Metric` per kind and in total, models, prompt versions, cost,
-/// and how many fixtures of each kind and language mix ran. No fixture name,
-/// transcript, Item or vocabulary (ADR-0008).
-public struct GoldenRunRecord: Codable, Hashable, Sendable {
+/// The result of one run, written as JSON next to a Markdown report of the
+/// same numbers: the headline, the stages, breakdowns, operations and the
+/// judge's calibration (ADR-0009).
+///
+/// A golden record lives under Eval/Results in the public repository so a
+/// decision can cite it. It holds aggregates only: every `Metric` per kind
+/// and in total, models, prompt versions, cost, and how many fixtures of each
+/// kind and language mix ran. No fixture name, transcript, Item or vocabulary
+/// (ADR-0008). A dev record adds `detail`: breakdowns by language and
+/// condition, the worst fixtures with what went wrong, and a line per fixture,
+/// for tuning.
+public struct RunRecord: Codable, Hashable, Sendable {
   /// Each `Metric` that applies, keyed by its raw value.
   public typealias Scores = [String: RunSpread]
 
+  /// `dev` or `golden`.
+  public let set: String
   public let date: Date
   public let description: RunDescription
   public let fixtures: Int
@@ -71,15 +79,26 @@ public struct GoldenRunRecord: Codable, Hashable, Sendable {
   /// Scores by kind of fixture (`memo`, `meeting`, `lecture`).
   public let groups: [String: Scores]
   public let aggregate: Scores
+  /// The aggregate with its 95% bootstrap interval over fixtures.
+  public let estimates: [String: MetricEstimate]
+  public let stages: Stages
+  public let operations: Operations
   /// What every run spent, or `nil` when a model's price is unknown.
   public let cost: Decimal?
   public let meanCostPerFixture: Decimal?
   public let costPerRecordingHour: Decimal?
   public let meanSecondsPerFixture: Double
-  public let judge: JudgeRecord
+  /// `nil` when the run had no judge (`--no-judge`).
+  public let judge: JudgeRecord?
+  /// Dev runs only.
+  public let detail: DevDetail?
 
-  public init(date: Date, description: RunDescription, report: EvalReport, judge: JudgeRecord) {
+  public init(
+    date: Date, set: FixtureSet, description: RunDescription, report: EvalReport,
+    judge: JudgeRecord?
+  ) {
     self.date = date
+    self.set = set.rawValue
     self.description = description
     self.judge = judge
     fixtures = report.runs.first?.results.count ?? 0
@@ -91,10 +110,15 @@ public struct GoldenRunRecord: Codable, Hashable, Sendable {
         (group, Self.scores(report, group: group))
       })
     aggregate = Self.scores(report, group: nil)
+    estimates = Dictionary(
+      uniqueKeysWithValues: report.estimates().map { ($0.key.rawValue, $0.value) })
+    stages = Stages(report)
+    operations = Operations(report, judgeCost: judge?.cost)
     cost = report.totalCost
     meanCostPerFixture = report.meanCostPerFixture
     costPerRecordingHour = report.costPerRecordingHour
     meanSecondsPerFixture = report.meanSecondsPerFixture
+    detail = set == .dev ? DevDetail(report) : nil
   }
 
   private static func scores(_ report: EvalReport, group: String?) -> Scores {
@@ -105,22 +129,37 @@ public struct GoldenRunRecord: Codable, Hashable, Sendable {
     return scores
   }
 
-  /// The file name: `golden-<UTC time>.json`.
-  public var fileName: String {
+  /// The file name without its extension: `<set>-<UTC time>`.
+  public var baseName: String {
     let format = Date.ISO8601FormatStyle(timeZone: .gmt)
       .year().month().day().time(includingFractionalSeconds: false)
       .dateSeparator(.omitted).timeSeparator(.omitted)
-    return "golden-\(date.formatted(format))Z.json"
+    return "\(set)-\(date.formatted(format))Z"
   }
 
-  /// Writes the record into `folder`, creating it, and returns the file.
-  public func write(to folder: URL) throws -> URL {
+  /// The JSON file name: `<set>-<UTC time>.json`.
+  public var fileName: String { "\(baseName).json" }
+
+  /// Where this run's files go under `results`: a golden run's directly
+  /// there, to be committed; a dev run's in `dev`, which is not.
+  public func folder(under results: URL) -> URL {
+    set == FixtureSet.dev.rawValue
+      ? results.appending(path: "dev", directoryHint: .isDirectory) : results
+  }
+
+  /// Writes the JSON record and the Markdown report into `folder(under:)`,
+  /// creating it, and returns the JSON file.
+  @discardableResult
+  public func write(under results: URL) throws -> URL {
+    let folder = folder(under: results)
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     let encoder = JSONEncoder()
     encoder.dateEncodingStrategy = .iso8601
     encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
     let file = folder.appending(path: fileName)
     try encoder.encode(self).write(to: file, options: .atomic)
+    try Data(markdown.utf8).write(
+      to: folder.appending(path: "\(baseName).md"), options: .atomic)
     return file
   }
 }

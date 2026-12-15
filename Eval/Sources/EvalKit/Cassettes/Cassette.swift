@@ -90,7 +90,8 @@ public struct Cassette: Codable, Hashable, Sendable {
       switch take.outcome {
       case .failed(let error):
         return FixtureResult(
-          name: fixture, language: gold.language, outcome: .failed(error), elapsed: elapsed)
+          name: fixture, mode: gold.mode, language: gold.language, condition: gold.condition,
+          outcome: .failed(error), elapsed: elapsed)
       case .recorded(let made, let referenced):
         let referenceDraft = referenced.draft.withSegments(reference)
         return Evaluation.result(

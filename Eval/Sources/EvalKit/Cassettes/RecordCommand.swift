@@ -40,16 +40,24 @@ public struct CassetteFolder: Sendable {
 /// `eval record`: runs the dev fixtures through the Engine as `eval` does and
 /// saves the raw responses of every run, transcription and extraction, as
 /// cassettes, with the judge's verdicts on them unless `--no-judge`, then
-/// rewrites the baseline from all the cassettes. Never for
+/// rewrites the baseline from all the cassettes, and writes the run's report as `eval` does. Never for
 /// the golden set (ADR-0008): a cassette holds the transcript and the gold
 /// Note.
 public struct RecordCommand: Sendable {
   public let options: EvalOptions
   public let configuration: ModelConfiguration
+  let description: RunDescription
+  let now: @Sendable () -> Date
 
-  public init(options: EvalOptions, configuration: ModelConfiguration) {
+  public init(
+    options: EvalOptions, engine: String, configuration: ModelConfiguration,
+    now: @escaping @Sendable () -> Date = { Date() }
+  ) {
     self.options = options
     self.configuration = configuration
+    self.now = now
+    description = RunDescription(
+      engine: engine, configuration: configuration, keywords: options.keywords, runs: options.runs)
   }
 
   /// Runs and returns the exit code: 0 when every fixture was recorded, 1
@@ -76,9 +84,11 @@ public struct RecordCommand: Sendable {
       let count = try evaluation.fixtureNames().count
       let engine = try makeEngine()
       let judge = options.judge ? RecordingJudge(try makeJudge()) : nil
+      var calibration: Calibration?
       if let judge {
-        let calibration = try await CalibrationSplit.heldOut.calibrate(judge)
-        EvalCommand.calibrationLines(calibration).forEach(print)
+        let calibrated = try await CalibrationSplit.heldOut.calibrate(judge)
+        EvalCommand.calibrationLines(calibrated).forEach(print)
+        calibration = calibrated
       }
       let report = try await evaluation.run(engine, judge: judge)
       let book = await judge?.book
@@ -103,11 +113,21 @@ public struct RecordCommand: Sendable {
       print(
         "Recorded \(recorded) of \(count) fixtures in \(folder.dev.path()); baseline rewritten from every cassette there. Cost \(EvalCommand.dollars(report.totalCost))"
       )
-      if let judge {
+      var judgeRecord: JudgeRecord?
+      if let judge, let calibration {
+        let cost = OpenAIJudge.cost(of: await judge.tokens())
         print(
-          "Judge cost \(EvalCommand.dollars(OpenAIJudge.cost(of: await judge.tokens()))) (\(judge.model): calibration, matching and questions)"
+          "Judge cost \(EvalCommand.dollars(cost)) (\(judge.model): calibration, matching and questions)"
         )
+        judgeRecord = JudgeRecord(model: judge.model, calibration: calibration, cost: cost)
       }
+      print("Runtime \(EvalCommand.minutes(report.totalSeconds))")
+      let record = RunRecord(
+        date: now(), set: .dev, description: description, report: report, judge: judgeRecord)
+      let file = try record.write(under: options.results)
+      print(
+        "Report \(file.lastPathComponent) and its Markdown report in \(record.folder(under: options.results).path())"
+      )
       for name in unrecorded { print("\(name)  FAILED in every take, no cassette written") }
       return unrecorded.isEmpty ? 0 : 1
     } catch {

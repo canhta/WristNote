@@ -94,7 +94,9 @@ func record(_ arguments: [String]) async -> Int32 {
   do {
     let options = try EvalOptions(arguments)
     let configuration = try options.configuration()
-    return await RecordCommand(options: options, configuration: configuration).run(
+    return await RecordCommand(
+      options: options, engine: "OpenAI", configuration: configuration
+    ).run(
       makeEngine: {
         OpenAIEngine(
           apiKey: try Secrets.openAIKey(envFile: options.envFile), configuration: configuration)
