@@ -221,7 +221,7 @@ import Testing
     ])
 
     let run = try await run(
-      ["--set", "golden"], root: try twoSets(), results: scratch(), engine: engine)
+      ["--set", "golden", "--runs", "1"], root: try twoSets(), results: scratch(), engine: engine)
 
     #expect(run.exit == 1)
     #expect(run.text.contains("1 failed"))

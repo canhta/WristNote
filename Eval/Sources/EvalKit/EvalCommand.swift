@@ -207,19 +207,26 @@ public struct EvalCommand: Sendable {
   private func printGroups(_ report: EvalReport, _ print: (String) -> Void) {
     for group in report.groups {
       print("\(group):")
+      let estimates = report.estimates(group: group)
       for metric in Metric.allCases {
-        guard let spread = report.spread(of: metric, group: group) else { continue }
-        print("  \(Self.line(metric, spread))")
+        guard let spread = report.spread(of: metric, group: group),
+          let estimate = estimates[metric]
+        else { continue }
+        print("  \(Self.line(metric, spread, estimate))")
       }
     }
     print("")
   }
 
   private func printSummary(_ report: EvalReport, _ print: (String) -> Void) {
+    let estimates = report.estimates()
     for metric in Metric.allCases {
-      guard let spread = report.spread(of: metric) else { continue }
-      print(Self.line(metric, spread))
+      guard let spread = report.spread(of: metric), let estimate = estimates[metric] else {
+        continue
+      }
+      print(Self.line(metric, spread, estimate))
     }
+    printDetectableDifferences(estimates, print)
     print(
       "\("Per fixture".padding(toLength: 20, withPad: " ", startingAt: 0))cost \(Self.dollars(report.meanCostPerFixture))  latency \(String(format: "%.1f", report.meanSecondsPerFixture)) s"
     )
@@ -240,13 +247,33 @@ public struct EvalCommand: Sendable {
     String(format: "%.1f%%", value * 100)
   }
 
-  static func line(_ metric: Metric, _ spread: RunSpread) -> String {
-    let name = metric.label.padding(toLength: 20, withPad: " ", startingAt: 0)
-    func format(_ value: Double) -> String {
-      metric.isRate ? percent(value) : String(format: "%.1f", value)
+  /// What the set can resolve: a difference between two systems smaller than
+  /// this is indistinguishable from the fixtures' own variation.
+  private func printDetectableDifferences(
+    _ estimates: [Metric: MetricEstimate], _ print: (String) -> Void
+  ) {
+    guard let fixtures = estimates.values.first?.fixtures else { return }
+    let differences = Metric.headline.compactMap { metric in
+      estimates[metric].map {
+        "\(metric.label) \(Self.format($0.minimumDetectableDifference, of: metric))"
+      }
     }
+    print(
+      "Minimum detectable difference between two systems on \(fixtures) fixtures (95% confidence, 80% power): \(differences.joined(separator: ", "))"
+    )
+  }
+
+  static func format(_ value: Double, of metric: Metric) -> String {
+    metric.isRate ? percent(value) : String(format: "%.1f", value)
+  }
+
+  static func line(_ metric: Metric, _ spread: RunSpread, _ estimate: MetricEstimate) -> String {
+    let name = metric.label.padding(toLength: 20, withPad: " ", startingAt: 0)
+    func format(_ value: Double) -> String { Self.format(value, of: metric) }
     let runs = spread.perRun.map(format).joined(separator: "  ")
-    return "\(name)mean \(format(spread.mean))  worst \(format(spread.worst))  runs: \(runs)"
+    let interval = "[\(format(estimate.interval.low)), \(format(estimate.interval.high))]"
+    return
+      "\(name)mean \(format(spread.mean))  95% CI \(interval)  run SD \(format(estimate.runStandardDeviation))  worst \(format(spread.worst))  runs: \(runs)"
   }
 
   public static func dollars(_ value: Decimal?) -> String {
