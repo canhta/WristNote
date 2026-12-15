@@ -1,1 +1,1 @@
-Me=Linh (Vietnamese (Vietnam))|rate=150
+Me=Eddy (English (US))|rate=150|accent=vi

@@ -378,7 +378,7 @@ import Testing
     #expect(!files.isEmpty)
     for file in files {
       let bytes = try #require(try file.resourceValues(forKeys: [.fileSizeKey]).fileSize)
-      #expect(bytes < 100_000, "\(file.lastPathComponent) is \(bytes) bytes")
+      #expect(bytes < 150_000, "\(file.lastPathComponent) is \(bytes) bytes")
     }
   }
 

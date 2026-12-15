@@ -5,8 +5,13 @@
 # Watch Chunk format (AAC, mono, 16 kHz, ~32 kbps).
 #
 # A fixture folder holds, next to gold.json:
-#   cast.txt     one `Speaker=Voice` per line, with optional `|pitch=<semitones>` and
-#                `|rate=<words per minute>` (`Me` is the Wearer). A cast of one speaker
+#   cast.txt     one `Speaker=Voice` per line, with optional `|pitch=<semitones>`,
+#                `|rate=<words per minute>` and `|accent=vi` (`Me` is the Wearer).
+#                `accent=vi` has an English voice read the text respelled the way a
+#                Vietnamese speaker tends to say it (voiced th as d, final consonants
+#                dropped): an approximation of a Vietnamese accent that stays
+#                intelligible. The voice Linh reading English was tried and is not:
+#                it transcribes as Vietnamese noise. A cast of one speaker
 #                is read in a single pass; several speakers are a conversation, each
 #                transcript line spoken by its speaker's voice and placed on a timeline.
 #   augment.txt  optional, one directive per line, applied in order:
@@ -31,9 +36,20 @@ rate=16000
 
 seconds() { ffprobe -v error -show_entries format=duration -of csv=p=0 "$1"; }
 
-# speak <voice> <words-per-minute|""> <pitch-semitones|""> <text> <out.wav>
+# vietnamese_accent <text>: the text respelled as an English voice should say it.
+vietnamese_accent() {
+  print -r -- "$1" | perl -pe '
+    s/\b([a-z]{2,}[bcdfghjklmnpqrstvwxz])[td]\b/$1/gi;
+    s/\b(th)(e|is|at|ese|ose|ey|em|en|ere|an|ough|us)\b/d$2/gi;
+    s/\bth/t/gi; s/th\b/t/gi;
+    s/\bsh/s/gi; s/z/s/g;
+  '
+}
+
+# speak <voice> <words-per-minute|""> <pitch-semitones|""> <accent|""> <text> <out.wav>
 speak() {
-  local voice=$1 wpm=$2 pitch=$3 text=$4 out=$5 raw
+  local voice=$1 wpm=$2 pitch=$3 accent=$4 text=$5 out=$6 raw
+  [[ "$accent" == vi ]] && text="$(vietnamese_accent "$text")"
   raw="$(mktemp -t say).aiff"
   if [[ -n "$wpm" ]]; then
     say -v "$voice" -r "$wpm" -o "$raw" "$text"
@@ -64,7 +80,7 @@ for dir in */; do
   [[ -f "$name/cast.txt" ]] || continue
   [[ -n "${ONLY:-}" && "$name" != "$ONLY" ]] && continue
 
-  typeset -A voice=() pitch=() wpm=()
+  typeset -A voice=() pitch=() wpm=() accent=()
   while IFS='=' read -r person spec; do
     [[ -z "$person" ]] && continue
     parts=("${(@s:|:)spec}")
@@ -73,6 +89,7 @@ for dir in */; do
       case "${option%%=*}" in
         pitch) pitch[$person]="${option#*=}" ;;
         rate) wpm[$person]="${option#*=}" ;;
+        accent) accent[$person]="${option#*=}" ;;
       esac
     done
   done < "$name/cast.txt"
@@ -105,13 +122,13 @@ for dir in */; do
   elif (( ${#voice} == 1 )); then
     person="${(k)voice}"
     jq -r '[.transcript[].text] | join(" ")' "$name/gold.json" > "$work/text.txt"
-    speak "${voice[$person]}" "${wpm[$person]:-}" "${pitch[$person]:-}" "$(<"$work/text.txt")" "$speech"
+    speak "${voice[$person]}" "${wpm[$person]:-}" "${pitch[$person]:-}" "${accent[$person]:-}" "$(<"$work/text.txt")" "$speech"
   else
     index=0 cursor=0 previous="" inputs=() delays=()
     while IFS=$'\t' read -r person words; do
       index=$((index + 1))
       line="$work/$index.wav"
-      speak "${voice[$person]}" "${wpm[$person]:-}" "${pitch[$person]:-}" "$words" "$line"
+      speak "${voice[$person]}" "${wpm[$person]:-}" "${pitch[$person]:-}" "${accent[$person]:-}" "$words" "$line"
       start=$(awk "BEGIN{s=$cursor; if (\"$previous\" != \"\" && \"$previous\" != \"$person\") s-=$overlap; if (s<0) s=0; print s}")
       cursor=$(awk "BEGIN{print $start + $(seconds "$line") + $gap}")
       previous="$person"
@@ -146,5 +163,5 @@ for dir in */; do
   afconvert -f m4af -d aac@16000 -c 1 -b 32000 "$speech" "$name/audio.m4a"
   echo "$name: $(afinfo "$name/audio.m4a" | grep 'estimated duration')"
   rm -rf "$work"
-  unset voice pitch wpm
+  unset voice pitch wpm accent
 done

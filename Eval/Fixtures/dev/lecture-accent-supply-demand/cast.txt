@@ -1,1 +1,1 @@
-Teacher=Linh (Vietnamese (Vietnam))|rate=150
+Teacher=Reed (English (UK))|rate=150|accent=vi

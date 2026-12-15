@@ -64,4 +64,4 @@ Cut, converted to mono 16 kHz AAC and looped by `make-audio.sh` to mix under syn
 
 ## Synthetic fixtures
 
-Every other fixture is synthetic: macOS `say` voices reading scripts written for this repository, augmented by `make-audio.sh` (noise, far microphone, overlap, speed, music, silence). No third-party speech.
+Every other fixture is synthetic: macOS `say` voices reading scripts written for this repository, augmented by `make-audio.sh` (noise, far microphone, overlap, speed, music, silence). No third-party speech. The `accent` fixtures are English voices reading text respelled the way a Vietnamese speaker tends to say it (an approximation, not recorded accented speech).
