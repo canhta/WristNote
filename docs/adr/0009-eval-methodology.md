@@ -14,6 +14,7 @@ Each fixture's `gold.json` is the single home of its answers. Its fields are lis
 - `forbidden`: Items that must not be extracted, each with a reason.
 - `entities`: names, numbers, dates and amounts.
 - `questions`: QAG questions with their answers.
+- `marks`: the Marks the Wearer placed, each with the flag a correct Note gives it, or none (#45).
 - `reviewed`.
 
 `"schema": 2` is required: a gold Note without it fails to load. `eval draft-gold` fills every field for the human to review.
@@ -46,7 +47,14 @@ Each fixture's `gold.json` is the single home of its answers. Its fields are lis
    - output language equal to `expectedLanguage`;
    - a valid schema.
 7. **Summary faithfulness**, QAG style: the Note answers each gold question, and the judge checks each answer against the gold answer.
-8. **Operations**: latency p50 and p95, cost per Recording hour, and the rates of retries, failures and schema failures.
+8. **Flagged Marks** (#45), end to end only, for a fixture whose gold Note lists `marks`. Each Mark is a time in the Recording; Eval gives the Engine the Marks that have speech around them, exactly as the pipeline does (`FlaggedMarks.contexts`: the Segments within 20 s either side of the Mark). The window of a Mark is those Segments. The scorer counts, per Mark and pooled over fixtures:
+   - **Marks flagged once**: the Marks with speech around them (gold `flag` present) that got exactly one flag with a summary that says something. None is a missed flag, two a duplicate.
+   - **Quiet Marks unflagged**: the Marks with nothing said (gold `flag` absent) that got no flag. A flag for a Mark the Engine was not given, or for an index the gold Note does not have, is a flag with no window.
+   - **Flags within window**: the share of flags whose summary states no name, number or date (the same claim check as Item grounding) that the window's Segments do not say. Flags with no window count as outside it. The claim check does not see content that is paraphrased without a name, number or date.
+   - **Flags on the moment**: the Marks whose first flag, the one the pipeline keeps, mentions every `mustMention` term of the gold flag. The Engine sees only the Segments around a Mark and cannot place the Mark within them, so the gold flag is about what was said in the whole window, and Segments are whole stretches of speech between silences of 2 s or more.
+   - All four are offline rules; the judge is not asked. The Note extracted from the reference transcript has no Marks (its Segments are not the audio's). A cassette keeps the Marks the Engine was given (`markContexts`), because only the audio can tell them.
+   - A Mark with nothing said near it is a Mark the pipeline never gives the Engine; Eval's quiet Marks also include silence and music-only Recordings, which the Segmenter keeps whole, so the Engine is given a Mark whose Segments hold no speech and must not invent a flag.
+9. **Operations**: latency p50 and p95, cost per Recording hour, and the rates of retries, failures and schema failures.
 
 ## Severity
 

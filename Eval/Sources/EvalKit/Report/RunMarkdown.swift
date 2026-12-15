@@ -130,6 +130,14 @@ extension RunRecord {
       out.append(
         "| | Template adherence | \(value(.templateAdherence, stages.templateAdherence)) |")
     }
+    if let marks = stages.marks {
+      out += [
+        "| Flags | Marks flagged once | \(value(.marksFlaggedOnce, marks.flaggedOnceRate)) of \(marks.marks) |",
+        "| | Quiet Marks unflagged | \(value(.quietMarksUnflagged, marks.quietUnflaggedRate)) of \(marks.quietMarks) |",
+        "| | Flags within window | \(value(.flagsInWindow, marks.inWindowRate)) of \(marks.flags) |",
+        "| | Flags on the moment | \(value(.flagsOnTheMoment, marks.onTheMomentRate)) of \(marks.marks) |",
+      ]
+    }
     out += ["", "End to end, per kind of Item:", ""]
     out += ["| Kind | Precision | Recall | F1 | TP | FP | FN |", "|---|---|---|---|---|---|---|"]
     for kind in ItemKind.allCases {
