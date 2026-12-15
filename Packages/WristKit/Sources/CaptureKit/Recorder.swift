@@ -147,9 +147,12 @@ public actor Recorder {
         await self?.receive(frames)
       }
     } catch {
-      if let chunk = session?.chunk {
-        chunk.writer.close()
-        discardUnusedFile(chunk.openFileURL)
+      session?.chunk?.writer.close()
+      do {
+        try store.discard(noteID: noteID)
+      } catch {
+        logger.error(
+          "Recording \(noteID, privacy: .public) that never began was not removed: \(error)")
       }
       session = nil
       phase = .idle
