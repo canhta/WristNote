@@ -100,9 +100,15 @@ struct WristNoteApp: App {
         )
       }
     }
+    .backgroundTask(.processingTask(QueuedNoteRetry.taskIdentifier)) { [reception] in
+      await reception?.retryQueuedNotesInBackground()
+    }
     .onChange(of: scenePhase) {
-      guard scenePhase == .active else { return }
-      Task { await reception?.enforceRetention() }
+      switch scenePhase {
+      case .active: Task { await reception?.enforceRetention() }
+      case .background: Task { await reception?.scheduleBackgroundRetry() }
+      default: break
+      }
     }
   }
 }

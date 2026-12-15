@@ -13,6 +13,7 @@ import os
 final class ChunkReception: Sendable {
   fileprivate let pipeline: NotePipeline
   private let link: PhoneChunkLink
+  private let queuedRetry: QueuedNoteRetry
   private static let logger = Logger(category: "ChunkReception")
 
   /// - Parameters:
@@ -39,6 +40,8 @@ final class ChunkReception: Sendable {
       watch: SessionWatchDelivery()
     )
     self.pipeline = pipeline
+    let queuedRetry = QueuedNoteRetry(pipeline: pipeline)
+    self.queuedRetry = queuedRetry
     let answerer = QuestionAnswerer(
       modelContainer: modelContainer,
       audioDirectory: try PhoneStorage.audio(),
@@ -54,6 +57,7 @@ final class ChunkReception: Sendable {
             Self.logger.error(
               "Pipeline failed for note \(chunk.metadata.noteID, privacy: .public): \(error)")
           }
+          await queuedRetry.schedule()
         }
       },
       deletionRequested: { noteID in
@@ -98,9 +102,10 @@ final class ChunkReception: Sendable {
   /// Activates the session, picks up Chunks stored before a relaunch,
   /// finishes Recordings that stopped arriving and processes Notes that
   /// waited for an Engine or for their retry time, then keeps doing so while
-  /// the app runs.
+  /// the app runs, and as soon as the network returns.
   func start() {
     link.activate()
+    queuedRetry.start()
     Task { [pipeline] in
       do {
         try await pipeline.resumeStoredRecordings()
@@ -116,8 +121,9 @@ final class ChunkReception: Sendable {
 
   /// Sleeps until the next queued Note is due, then processes it, and at
   /// least once a minute finishes Recordings that stopped arriving. A Note
-  /// queued for a network failure while the app runs gets its next attempt
-  /// here; one queued while the app is not running gets it at the next launch.
+  /// queued for a busy service gets its next attempt here; one queued for a
+  /// network failure gets it as soon as the network returns, or from a
+  /// background task while the app is not running (`QueuedNoteRetry`).
   private static func retryWhenDue(_ pipeline: NotePipeline) async {
     while !Task.isCancelled {
       do {
@@ -186,5 +192,18 @@ extension ChunkReception {
     } catch {
       Self.logger.error("Correcting a word in note \(noteID, privacy: .public) failed: \(error)")
     }
+  }
+}
+
+extension ChunkReception {
+  /// Asks for a background run with a network if a queued Note waits for
+  /// one, such as when the app leaves the screen.
+  func scheduleBackgroundRetry() async {
+    await queuedRetry.schedule()
+  }
+
+  /// Tries the queued Notes again from the background processing task.
+  func retryQueuedNotesInBackground() async {
+    await queuedRetry.runInBackground()
   }
 }
