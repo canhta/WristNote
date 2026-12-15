@@ -66,7 +66,7 @@ struct RecordComplicationView: View {
       // Also what the Smart Stack shows.
       HStack(spacing: Spacing.s) {
         RestingRing()
-          .frame(width: 36, height: 36)
+          .frame(width: VoiceRing.complicationDiameter, height: VoiceRing.complicationDiameter)
         VStack(alignment: .leading, spacing: Spacing.xxs) {
           Text("Record")
             .font(.headline)

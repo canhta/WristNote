@@ -27,6 +27,10 @@ public struct VoiceRing: View {
   /// Stroke width at silence, and how much a full-scale voice adds to it.
   public static let baseLineWidth: CGFloat = 4
   public static let swell: CGFloat = 8
+  /// The ring around `applewatch` in an empty state (DESIGN.md, Empty states).
+  public static let emptyStateDiameter: CGFloat = 72
+  /// The ring at rest in the rectangular complication and the Smart Stack.
+  public static let complicationDiameter: CGFloat = 36
 
   /// The stroke width for an input level from 0 (silence) to 1.
   public static func lineWidth(level: Double, presentation: LevelPresentation) -> CGFloat {
