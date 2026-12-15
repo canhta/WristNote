@@ -1,6 +1,6 @@
 [files]
 # The AMI transcripts are the corpus's own words, with its truncated words ("whic", "som").
-extend-exclude = ["Eval/Fixtures/dev/meeting-ami-*/gold.json"]
+extend-exclude = ["Eval/Fixtures/dev/meeting-ami-*/gold.json", "Eval/Cassettes/dev/meeting-ami-*.json"]
 
 [default.extend-words]
 # CAF is the Core Audio Format.
@@ -12,6 +12,8 @@ ba = "ba"
 tha = "tha"
 # "Thị", a Vietnamese middle name, written without its tone mark in alternatives.
 thi = "thi"
+# "vai" (role, shoulder) in the Vietnamese cassettes.
+vai = "vai"
 nam = "nam"
 tham = "tham"
 # The iPhone, split by camel case in test names ("TheiPhone").
