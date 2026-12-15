@@ -24,11 +24,12 @@ import TransferKit
     Fixture.item(.keyPoint, "Launch moves to May."),
   ]
 
-  func pipeline(_ destinations: [any Destination], watch: (any WatchDelivery)? = nil)
-    -> NotePipeline
-  {
+  func pipeline(
+    _ destinations: [any Destination], watch: (any WatchDelivery)? = nil,
+    container: ModelContainer? = nil
+  ) -> NotePipeline {
     NotePipeline(
-      modelContainer: container,
+      modelContainer: container ?? self.container,
       inbox: ChunkInbox(directory: directory.appending(path: "chunks")),
       audioDirectory: directory.appending(path: "audio"),
       engine: { ScriptedEngine(draft: Fixture.draft(items: Self.items)) },
@@ -196,6 +197,30 @@ import TransferKit
 
     #expect(watch.results.map(\.outcome) == [.failed, .delivered])
     #expect(watch.results.allSatisfy { $0.noteID == noteID && $0.destination == .reminders })
+  }
+
+  /// A store that cannot save, here one opened read-only, stands in for any
+  /// failure to store the outcome of a delivery the Watch asked for.
+  @Test func theWatchHearsAFailureWhenTheDeliveryCannotBeStored() async throws {
+    let store = directory.appending(path: "notes.store")
+    let writable = try ModelContainer(
+      for: NoteStore.schema,
+      configurations: ModelConfiguration(url: store, cloudKitDatabase: .none))
+    let noteID = try await readyNote(through: pipeline([], container: writable))
+    let readOnly = try ModelContainer(
+      for: NoteStore.schema,
+      configurations: ModelConfiguration(url: store, allowsSave: false, cloudKitDatabase: .none))
+    let reminders = ScriptedDestination("reminders", itemKinds: [.commitment])
+    let watch = FakeWatch()
+    let pipeline = pipeline([reminders], watch: watch, container: readOnly)
+
+    await #expect(throws: (any Error).self) {
+      try await pipeline.deliver(noteID: noteID, to: .reminders)
+    }
+
+    #expect(reminders.deliveries.count == 1)
+    #expect(
+      watch.results == [DeliveryResult(noteID: noteID, destination: .reminders, outcome: .failed)])
   }
 
   @Test @MainActor func aDestinationThatTakesNothingFromTheNoteReportsNothingToAddNotFailure()

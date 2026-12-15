@@ -47,4 +47,22 @@ import Testing
     let missing = FileManager.default.temporaryDirectory.appending(path: "gone-\(UUID())")
     #expect(throws: (any Error).self) { try StoragePolicy.protect(missing) }
   }
+
+  /// A volume that does not take the class (the GitHub macOS runner answers
+  /// EINVAL for some classes) must not fail storing a Chunk; a missing or
+  /// unwritable item still fails.
+  @Test func onlyAVolumeRefusingTheClassIsToleratedNotAMissingOrLockedItem() {
+    func cocoaError(posix code: Int32) -> NSError {
+      NSError(
+        domain: NSCocoaErrorDomain, code: CocoaError.fileReadUnknown.rawValue,
+        userInfo: [NSUnderlyingErrorKey: NSError(domain: NSPOSIXErrorDomain, code: Int(code))])
+    }
+    #expect(StoragePolicy.refusesProtection(cocoaError(posix: EINVAL)))
+    #expect(StoragePolicy.refusesProtection(cocoaError(posix: ENOTSUP)))
+    #expect(!StoragePolicy.refusesProtection(cocoaError(posix: ENOENT)))
+    #expect(!StoragePolicy.refusesProtection(cocoaError(posix: EPERM)))
+    #expect(
+      !StoragePolicy.refusesProtection(
+        NSError(domain: NSCocoaErrorDomain, code: CocoaError.fileNoSuchFile.rawValue)))
+  }
 }
