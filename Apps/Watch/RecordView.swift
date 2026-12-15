@@ -53,10 +53,8 @@ struct RecordView: View {
           .multilineTextAlignment(.center)
       }
       if let problem = model.problem {
-        Text(problem)
+        ProblemLabel(problem)
           .font(.footnote)
-          .foregroundStyle(.secondary)
-          .multilineTextAlignment(.center)
       }
     }
     .animation(motion.animation(.state), value: model.screen)
@@ -77,7 +75,11 @@ private struct EtiquetteSheet: View {
 
   var body: some View {
     ScrollView {
-      VStack(spacing: 8) {
+      VStack(spacing: Spacing.s) {
+        Image(systemName: "person.2.wave.2.fill")
+          .font(.title2)
+          .foregroundStyle(Palette.accent)
+          .accessibilityHidden(true)
         Text("Tell people you're recording")
           .font(.headline)
           .multilineTextAlignment(.center)
@@ -86,7 +88,8 @@ private struct EtiquetteSheet: View {
         )
         .font(.footnote)
         Button("Got it", action: acknowledge)
-          .buttonStyle(.borderedProminent)
+          .buttonStyle(.glassProminent)
+          .tint(Palette.accent)
       }
     }
   }

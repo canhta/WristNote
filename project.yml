@@ -25,11 +25,15 @@ targets:
   WristNote:
     type: application
     platform: iOS
-    sources: [Apps/iOS]
+    sources:
+      - Apps/iOS
+      - path: Apps/Icon/AppIcon.icon
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.canhta.wristnote
         PRODUCT_NAME: WristNote
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         TARGETED_DEVICE_FAMILY: "1"
     info:
       path: Apps/iOS/Info.plist
@@ -54,11 +58,16 @@ targets:
   WristNote Watch App:
     type: application
     platform: watchOS
-    sources: [Apps/Watch, Apps/Shared]
+    sources:
+      - Apps/Watch
+      - Apps/Shared
+      - path: Apps/Icon/AppIcon.icon
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.canhta.wristnote.watchkitapp
         PRODUCT_NAME: WristNote
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     info:
       path: Apps/Watch/Info.plist
       properties:

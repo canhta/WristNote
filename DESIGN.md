@@ -23,7 +23,7 @@ One circle, on every surface, telling one story:
 | Making the Note | iPhone row | A small ink ring glyph in the status pill | Same |
 | Note ready | iPhone + Watch | Row pill disappears; the Note's Mode tile takes its place | Same |
 
-The app icon is the same ring around a speech mark.
+The app icon is the same ring around a speech mark: `Apps/Icon/AppIcon.icon`, an Icon Composer document authored as two SVG layers (the ring, whose stroke swells toward the lower right, and the speech mark), white Liquid Glass on an ink background (gradient in light, deep ink `#17133A` in dark). The system derives the tinted and clear appearances and the watchOS circle from the same file. Render it from the command line with `ictool AppIcon.icon --export-image --output-file out.png --platform iOS --rendition Default --width 1024 --height 1024 --scale 1` (ictool ships inside Icon Composer.app).
 
 ## Colour
 
@@ -45,7 +45,7 @@ The app icon is the same ring around a speech mark.
 Rules:
 - Red belongs to the microphone. An error is `attention` (orange) with `exclamationmark.triangle`. Delete stays the system destructive role.
 - State is never colour alone: every status pill and Item kind has a glyph and a word.
-- Colour lives in the content layer (tiles, glyphs, the wash) and on the one primary action. Glass stays untinted except the record control.
+- Colour lives in the content layer (tiles, glyphs, the wash) and on the one primary action. Glass stays untinted except the Stop control while recording.
 
 ## Type
 
@@ -103,6 +103,9 @@ iPhone (`DesignKit.Haptic` → `SensoryFeedback`): Note ready while looking at t
 - **Status pill**: capsule, `caption.bold`, glyph + word, tinted fill 15 % with the full-colour glyph. Waiting states use the ring glyph and `waiting`; failed uses `attention`.
 - **Item line**: a kind glyph in its colour, the text in `body`, and a meta line (who, due date) in `footnote` secondary. Evidence is a trailing capsule button showing the time (`0:42`, rounded numerals) with `play.fill`, 44 pt tap area.
 - **Chips** (filters, meta): capsules, which become rounded rectangles at accessibility sizes where their text wraps; the selected filter uses the accent's prominent style. They are hidden while there are no Notes (behaviour owned by the Notes list).
+- **Errors**: `ProblemLabel`, attention orange with `exclamationmark.triangle.fill`, on both devices. Never red.
+- **Evidence**: `EvidenceButton`, the ink time capsule, on both devices.
+- **Complication and Controls**: the complication is the ink ring at rest around the microphone; the Controls show each Mode's glyph; the Record toggle is red only while on.
 - **Empty states**: `ContentUnavailableView` with the voice ring motif (an ink ring around `applewatch`) and one sentence that names the next step on the Watch.
 - **Sheets**: system sheets; a bold left-aligned title, one prominent capsule action at the bottom.
 - **Onboarding**: one page at a time; large bold left-aligned title, one sentence, the voice ring illustration in ink, a capsule prominent Continue.

@@ -8,13 +8,13 @@ struct RecentNotesView: View {
 
   var body: some View {
     if !notes.recent.isEmpty {
-      VStack(alignment: .leading, spacing: 6) {
+      VStack(alignment: .leading, spacing: Spacing.s) {
         Text("Recent")
           .font(.footnote)
           .foregroundStyle(.secondary)
         ForEach(notes.recent) { note in
           NavigationLink(value: note) {
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
               Text(
                 note.status.title(
                   for: note.status == .ready ? note.title : "", mode: note.mode,
@@ -38,9 +38,8 @@ struct RecentNotesView: View {
       .hiddenInAlwaysOn()
     }
     if let problem = notes.problem {
-      Text(problem)
+      ProblemLabel(problem)
         .font(.footnote)
-        .foregroundStyle(.secondary)
     }
   }
 }
@@ -55,7 +54,7 @@ struct NoteStatusView: View {
     // Scrolls, so the message is never cut and the content starts below the
     // navigation title on every Watch size.
     ScrollView {
-      VStack(spacing: 8) {
+      VStack(spacing: Spacing.s) {
         content
       }
     }
@@ -63,6 +62,12 @@ struct NoteStatusView: View {
   }
 
   @ViewBuilder private var content: some View {
+    if let pill = StatusPill(status: note.status) {
+      Image(systemName: pill.systemImage)
+        .font(.title2)
+        .foregroundStyle(pill.tone.style)
+        .accessibilityHidden(true)
+    }
     Text(note.status.wearerLabel)
       .font(.headline)
     Text(note.recordedAt, format: .dateTime.weekday().hour().minute())
@@ -77,6 +82,7 @@ struct NoteStatusView: View {
         notes.retry(note)
         dismiss()
       }
+      .buttonStyle(.glass)
     }
   }
 }
@@ -93,6 +99,8 @@ struct NoteDetailView: View {
   private struct Page: Identifiable {
     let id: String
     let heading: String
+    /// The page's first kind, which gives its glyph and colour.
+    let kind: ItemKind
     /// Each Item with its position in the Note.
     let items: [(index: Int, item: ItemContent)]
   }
@@ -109,7 +117,8 @@ struct NoteDetailView: View {
       let items = note.items.enumerated()
         .filter { kinds.contains($0.element.kind) }
         .map { (index: $0.offset, item: $0.element) }
-      return items.isEmpty ? nil : Page(id: heading, heading: heading, items: items)
+      return items.isEmpty
+        ? nil : Page(id: heading, heading: heading, kind: kinds[0], items: items)
     }
   }
 
@@ -120,10 +129,8 @@ struct NoteDetailView: View {
       }
       ForEach(pages) { page in
         ScrollView {
-          VStack(alignment: .leading, spacing: 8) {
-            Text(page.heading)
-              .font(.headline)
-              .foregroundStyle(.tint)
+          VStack(alignment: .leading, spacing: Spacing.s) {
+            KindHeader(Text(page.heading), systemImage: page.kind.systemImage, tint: page.kind.tint)
             ForEach(page.items, id: \.index) { entry in
               WristItemView(item: entry.item, noteID: note.noteID, index: entry.index)
             }
@@ -152,14 +159,15 @@ private struct WristItemView: View {
   let noteID: UUID
   let index: Int
   @Environment(WatchNotes.self) private var notes
+  @Environment(\.motionPolicy) private var motion
   @State private var isExpanded = false
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 4) {
+    VStack(alignment: .leading, spacing: Spacing.xs) {
       Button {
-        isExpanded.toggle()
+        withAnimation(motion.animation(.reveal)) { isExpanded.toggle() }
       } label: {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: Spacing.xxs) {
           Text(isExpanded || item.wristText.isEmpty ? item.text : item.wristText)
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
@@ -173,7 +181,7 @@ private struct WristItemView: View {
       }
       .accessibilityHint(isExpanded ? "Shows the short text" : "Shows the full sentence")
       if isExpanded, let clip = notes.evidenceClip(noteID: noteID, item: index) {
-        EvidencePlayControl(clip: clip)
+        EvidencePlayControl(clip: clip, startMilliseconds: item.evidence.timestampMilliseconds)
       }
     }
   }
@@ -187,25 +195,24 @@ private struct FlaggedPage: View {
 
   var body: some View {
     ScrollView {
-      VStack(alignment: .leading, spacing: 8) {
-        Text("Flagged")
-          .font(.headline)
-          .foregroundStyle(.tint)
+      VStack(alignment: .leading, spacing: Spacing.s) {
+        KindHeader(Text("Flagged"), systemImage: "flag.fill", tint: Palette.accent)
         ForEach(Array(note.flaggedMarks.enumerated()), id: \.offset) { position, flag in
-          VStack(alignment: .leading, spacing: 4) {
+          VStack(alignment: .leading, spacing: Spacing.xs) {
             Text(flag.summary)
               .fixedSize(horizontal: false, vertical: true)
-            Text(
-              Duration.milliseconds(flag.markMilliseconds)
-                .formatted(.time(pattern: .minuteSecond))
-            )
-            .font(.footnote.monospacedDigit())
-            .foregroundStyle(.secondary)
             if let clip = notes.evidenceClip(
               noteID: note.noteID,
               item: FlaggedMark.evidenceIndex(at: position, itemCount: note.items.count))
             {
-              EvidencePlayControl(clip: clip)
+              EvidencePlayControl(clip: clip, startMilliseconds: flag.markMilliseconds)
+            } else {
+              Text(
+                Duration.milliseconds(flag.markMilliseconds)
+                  .formatted(.time(pattern: .minuteSecond))
+              )
+              .font(Typography.liveNumerals(.footnote))
+              .foregroundStyle(.secondary)
             }
           }
           .frame(maxWidth: .infinity, alignment: .leading)
@@ -219,22 +226,17 @@ private struct FlaggedPage: View {
 /// Plays or stops one Evidence clip, and says when it cannot play.
 private struct EvidencePlayControl: View {
   let clip: URL
+  let startMilliseconds: Int
   @Environment(EvidencePlayer.self) private var player
   @Environment(RecordingModel.self) private var recording
 
   var body: some View {
-    let isPlaying = player.playing == clip
-    Button(
-      isPlaying ? "Stop" : "Play Evidence",
-      systemImage: isPlaying ? "stop.fill" : "play.fill"
-    ) {
+    EvidenceButton(startMilliseconds: startMilliseconds, isPlaying: player.playing == clip) {
       Task { await player.toggle(clip, isRecordingOpen: recording.screen.isRecordingOpen) }
     }
-    .font(.footnote)
     if let problem = player.problem {
-      Text(problem)
+      ProblemLabel(problem)
         .font(.footnote)
-        .foregroundStyle(.secondary)
     }
   }
 }
@@ -244,12 +246,13 @@ private struct SummaryPage: View {
 
   var body: some View {
     ScrollView {
-      VStack(alignment: .leading, spacing: 6) {
-        Text("Summary")
-          .font(.headline)
-          .foregroundStyle(.tint)
+      VStack(alignment: .leading, spacing: Spacing.s) {
+        Label(note.mode.wearerName ?? "Summary", systemImage: note.mode.systemImage)
+          .font(.footnote.weight(.semibold))
+          .foregroundStyle(Palette.accent)
         Text(note.status.title(for: note.title, mode: note.mode, recordedAt: note.recordedAt))
-          .font(.headline)
+          .font(.title3.bold())
+          .accessibilityAddTraits(.isHeader)
         if !note.oneLiner.isEmpty {
           Text(note.oneLiner)
         }
@@ -276,10 +279,10 @@ private struct ActionsPage: View {
     // A scroll view like the other pages, so the heading starts below the
     // navigation title instead of under it.
     ScrollView {
-      VStack(alignment: .leading, spacing: 8) {
+      VStack(alignment: .leading, spacing: Spacing.s) {
         Text("Actions")
           .font(.headline)
-          .foregroundStyle(.tint)
+          .accessibilityAddTraits(.isHeader)
         if note.items.contains(where: { $0.kind == .commitment }) {
           RemindersAction(noteID: note.noteID)
         }
@@ -311,18 +314,15 @@ private struct RemindersAction: View {
       Label("Your iPhone adds them", systemImage: "iphone")
         .font(.footnote)
     case .added:
-      Label("Added to Reminders", systemImage: "checkmark.circle")
+      Label("Added to Reminders", systemImage: "checkmark.circle.fill")
         .font(.footnote)
     case .nothingToAdd:
       Label("Nothing to add to Reminders", systemImage: "checklist")
         .font(.footnote)
     case .failed:
-      VStack(spacing: 4) {
-        Label(
-          "Couldn't add to Reminders. Check WristNote on your iPhone.",
-          systemImage: "exclamationmark.triangle"
-        )
-        .font(.footnote)
+      VStack(alignment: .leading, spacing: Spacing.xs) {
+        ProblemLabel("Couldn't add to Reminders. Check WristNote on your iPhone.")
+          .font(.footnote)
         addButton("Try Again")
       }
     case nil:
