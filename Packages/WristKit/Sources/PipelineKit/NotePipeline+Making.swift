@@ -23,6 +23,7 @@ extension NotePipeline {
     // Set before the first suspension, so a second call finds it taken.
     note.status = .processing
     note.retryAt = nil
+    note.waitsForNetwork = false
     try modelContext.save()
     report(note)
 
@@ -128,12 +129,14 @@ extension NotePipeline {
     {
       note.status = .queued
       note.retryAt = now().addingTimeInterval(delay)
+      note.waitsForNetwork = error == .network
       log.error(
         "Engine failed for note \(note.id, privacy: .public), attempt \(note.failedAttempts), next in \(Int(delay)) s"
       )
     } else {
       note.status = .failed
       note.retryAt = nil
+      note.waitsForNetwork = false
       log.error(
         "Engine failed for note \(note.id, privacy: .public), attempt \(note.failedAttempts)")
     }
