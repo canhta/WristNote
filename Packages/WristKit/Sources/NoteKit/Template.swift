@@ -153,6 +153,18 @@ public struct NoteSection: Codable, Hashable, Sendable {
     self.heading = heading
     self.text = text
   }
+
+  /// The section's text as rows to show: one per line, a leading `- ` or
+  /// `* ` list marker removed, blank lines dropped.
+  public var lines: [String] {
+    text.split(whereSeparator: \.isNewline).compactMap { line in
+      var row = line.trimmingCharacters(in: .whitespaces)
+      if row.hasPrefix("- ") || row.hasPrefix("* ") {
+        row = String(row.dropFirst(2)).trimmingCharacters(in: .whitespaces)
+      }
+      return row.isEmpty ? nil : row
+    }
+  }
 }
 
 /// What a Note keeps of the Template it was written with: the ID it came

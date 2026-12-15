@@ -273,6 +273,23 @@
         }
       }
     },
+    "Done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xong"
+          }
+        }
+      }
+    },
     "Each Note of this Series is written with this Template. It applies to Notes you record from now on; Notes already written don't change. With none, your Rules and your default for the Mode apply.": {
       "extractionState": "manual",
       "localizations": {
@@ -677,6 +694,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hãy ghi một ghi chú trước, rồi thử mẫu này trên đó tại đây."
+          }
+        }
+      }
+    },
+    "Reorder": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reorder"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sắp xếp"
           }
         }
       }
