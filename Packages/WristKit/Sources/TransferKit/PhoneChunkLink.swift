@@ -59,8 +59,15 @@
     public func session(_ session: WCSession, didReceive file: WCSessionFile) {
       do {
         guard let chunk = try receiver.receive(file: file.fileURL, metadata: file.metadata)
-        else { return }
-        logger.info(
+        else {
+          if let key = try? ChunkMetadata(transferMetadata: file.metadata).key {
+            logger.notice(
+              "Chunk \(key.noteID, privacy: .public)/\(key.sequence) arrived again; receipted again"
+            )
+          }
+          return
+        }
+        logger.notice(
           "Received Chunk \(chunk.metadata.recording.noteID, privacy: .public)/\(chunk.metadata.sequence)"
         )
         received(chunk)

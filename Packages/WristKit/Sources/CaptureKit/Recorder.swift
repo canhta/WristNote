@@ -160,7 +160,7 @@ public actor Recorder {
       phase = .idle
       throw error
     }
-    logger.info("Recording \(noteID, privacy: .public) started")
+    logger.notice("Recording \(noteID, privacy: .public) started")
     return noteID
   }
 
@@ -345,7 +345,7 @@ public actor Recorder {
     for var journal in try store.journals() {
       if !journal.isFinished {
         endOpenChunk(of: &journal)
-        logger.info(
+        logger.notice(
           "Recording \(journal.recording.noteID, privacy: .public) ended partial after a relaunch")
       }
       _ = sealPending(in: &journal)
@@ -410,7 +410,9 @@ public actor Recorder {
       sealEmptyFinalChunk(in: &current, isPartial: isPartial)
     }
     await source.stop()
-    logger.info("Recording \(current.noteID, privacy: .public) finished")
+    logger.notice(
+      "Recording \(current.noteID, privacy: .public) finished with \(current.journal.nextSequence) Chunks, \(current.journal.endMilliseconds) ms of audio"
+    )
     if let alert { alerts?.raise(alert) }
   }
 

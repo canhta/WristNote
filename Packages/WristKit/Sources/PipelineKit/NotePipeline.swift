@@ -191,6 +191,9 @@ public actor NotePipeline: ModelActor {
       log.error("Reassembly failed for note \(noteID, privacy: .public)")
       throw error
     }
+    log.notice(
+      "Reassembled note \(noteID, privacy: .public) from \(recording.sequences.count) Chunks, \(recording.missingSequences.count) missing, \(recording.durationMilliseconds) ms, partial \(recording.isPartial)"
+    )
     note.isPartial = recording.isPartial
     note.noticeGiven = recording.noticeGiven
     note.mode = recording.mode
