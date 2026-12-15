@@ -24,11 +24,15 @@ struct WristNoteApp: App {
   @State private var profile = ProfileSettings()
   @State private var rulesSettings: RulesSettingsModel
   @State private var doubleTap: DoubleTapSettingsModel
+  @State private var templates: TemplatesModel
   @Environment(\.scenePhase) private var scenePhase
 
   init() {
     let store = PhoneStore.container
     self.store = store
+    #if DEBUG
+      FixtureTemplates.seedIfAsked()
+    #endif
     let keptReplies: KeptReplies?
     do {
       keptReplies = try KeptReplies(directory: PhoneStorage.replies())
@@ -63,6 +67,11 @@ struct WristNoteApp: App {
     #endif
     let outbox = WatchOutbox(channel: SessionUserInfoChannel())
     let doubleTap = DoubleTapSettingsModel(outbox: outbox)
+    let nextEvent = NextEventModel(calendar: calendar, outbox: outbox)
+    let templates = TemplatesModel(
+      container: try? store.get(), nextEvent: nextEvent,
+      outbox: WatchContextOutbox(channel: SessionApplicationContextChannel()))
+    nextEvent.refreshed = { templates.publish() }
     let reception: ChunkReception?
     do {
       reception = try ChunkReception(
@@ -70,7 +79,12 @@ struct WristNoteApp: App {
         reminders: reminders,
         calendar: calendar,
         uploads: uploads,
-        sessionReady: { Task { @MainActor in doubleTap.sendToWatch() } })
+        sessionReady: {
+          Task { @MainActor in
+            doubleTap.sendToWatch()
+            templates.publish()
+          }
+        })
       reception?.start()
     } catch {
       reception = nil
@@ -83,7 +97,10 @@ struct WristNoteApp: App {
     #if DEBUG
       FixtureTimeline.seedOrphanRule()
     #endif
-    _rulesSettings = State(initialValue: RulesSettingsModel(destinations: [reminders]))
+    let rulesSettings = RulesSettingsModel(destinations: [reminders])
+    rulesSettings.changed = { templates.publish() }
+    _rulesSettings = State(initialValue: rulesSettings)
+    _templates = State(initialValue: templates)
     _engineSetup = State(
       initialValue: EngineSetupModel(setup: setup) {
         await reception?.engineBecameReady()
@@ -92,7 +109,7 @@ struct WristNoteApp: App {
       initialValue: RemindersSetupModel(
         setup: RemindersSetup(store: reminderStore, settings: reminderSettings)))
     _calendarSetup = State(initialValue: CalendarSetupModel(setup: calendar))
-    _nextEvent = State(initialValue: NextEventModel(calendar: calendar, outbox: outbox))
+    _nextEvent = State(initialValue: nextEvent)
     _privacy = State(
       initialValue: PrivacySettings {
         await reception?.enforceRetention()
@@ -114,6 +131,8 @@ struct WristNoteApp: App {
           .environment(privacy)
           .environment(profile)
           .environment(rulesSettings)
+          .environment(templates)
+          .environment(\.templateActions, reception?.templateActions ?? TemplateActions.unavailable)
           .environment(doubleTap)
           .environment(\.retryNote, RetryNote { noteID in await reception?.retry(noteID: noteID) })
           .environment(

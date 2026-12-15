@@ -6,6 +6,7 @@ import SwiftUI
 /// and the terms learned from corrections in transcripts.
 struct ProfileSettingsView: View {
   @Environment(ProfileSettings.self) private var settings
+  @Environment(TemplatesModel.self) private var templates
   @Environment(\.dismiss) private var dismiss
   @Environment(\.modelContext) private var modelContext
   @Query(sort: \LearnedTerm.learnedAt, order: .reverse) private var learned: [LearnedTerm]
@@ -31,6 +32,35 @@ struct ProfileSettingsView: View {
         } footer: {
           Text(
             "Automatic writes each Note in the language you mostly spoke in that Recording. Choose a language to always get Notes in it."
+          )
+        }
+        Section {
+          ForEach([Mode.memo, .meeting, .lecture], id: \.self) { mode in
+            Picker(
+              selection: Binding(
+                get: { templates.modeDefault(for: mode) },
+                set: { templates.setDefault($0, for: mode) })
+            ) {
+              ForEach(templates.all) { Text($0.name).tag($0.id) }
+            } label: {
+              Text(template: "Default for \(mode.templateName)")
+            }
+          }
+          NavigationLink {
+            TemplateLibraryView()
+          } label: {
+            Label {
+              Text(template: "Template Library")
+            } icon: {
+              Image(systemName: "doc.text")
+            }
+          }
+        } header: {
+          Text(template: "Templates")
+        } footer: {
+          Text(
+            template:
+              "A Template shapes how a Note is written: its sections and what it focuses on. These are used for Notes you record from now on, unless a Series, a Rule or your choice for one Note says otherwise."
           )
         }
         Section {

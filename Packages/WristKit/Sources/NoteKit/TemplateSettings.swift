@@ -157,3 +157,17 @@ extension TemplateSettings {
       ?? ResolvedTemplate(template: .default(in: language), source: .default)
   }
 }
+
+extension TemplateSettings {
+  /// Whether the Template `applied` was written with has changed since, so
+  /// a re-write would read differently. A built-in is compared in every
+  /// language it is written in, so a change of Note language is not a change
+  /// to the Template.
+  public func isOutdated(_ applied: AppliedTemplate, in language: TemplateLanguage) -> Bool {
+    guard let id = applied.id else { return false }
+    guard id.isBuiltIn else { return applied.isOutdated(comparedWith: template(id, in: language)) }
+    return TemplateLanguage.allCases.allSatisfy {
+      applied.isOutdated(comparedWith: template(id, in: $0))
+    }
+  }
+}

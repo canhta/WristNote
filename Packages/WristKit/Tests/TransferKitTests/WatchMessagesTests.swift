@@ -16,6 +16,7 @@ import TransferKit
     var expiries: [UUID] = []
     var prompts: [RecordPrompt] = []
     var deliveries: [DeliveryResult] = []
+    var templateNames: [WatchTemplateNames] = []
   }
 
   /// The Watch's side: records what its inbox hands on.
@@ -31,7 +32,8 @@ import TransferKit
         replyArrived: { reply in self.received.withLock { $0.replies.append(reply) } },
         evidenceExpired: { noteID in self.received.withLock { $0.expiries.append(noteID) } },
         promptArrived: { prompt in self.received.withLock { $0.prompts.append(prompt) } },
-        deliveryArrived: { result in self.received.withLock { $0.deliveries.append(result) } }
+        deliveryArrived: { result in self.received.withLock { $0.deliveries.append(result) } },
+        templateNamesArrived: { names in self.received.withLock { $0.templateNames.append(names) } }
       )
     }
   }
@@ -144,5 +146,77 @@ import TransferKit
     watch.inbox.receive(["recordPrompt": Data("not json".utf8)])
 
     #expect(watch.seen.prompts.isEmpty)
+  }
+}
+
+/// The Template names the Watch shows travel as application context: only the
+/// latest matters, so each update replaces the last and the Watch reads the
+/// newest when it launches.
+@Suite struct WatchTemplateNamesTests {
+  /// What WCSession does to application context: keeps only the latest, which
+  /// a Watch that is not running reads once it launches.
+  final class Context: ApplicationContextChannel {
+    private let latest = Mutex<Data?>(nil)
+    var current: [String: Any] {
+      guard let data = latest.withLock({ $0 }),
+        let context = try? PropertyListSerialization.propertyList(from: data, format: nil)
+      else { return [:] }
+      return context as? [String: Any] ?? [:]
+    }
+
+    func update(_ context: [String: Any]) {
+      #expect(PropertyListSerialization.propertyList(context, isValidFor: .binary))
+      let data = try? PropertyListSerialization.data(
+        fromPropertyList: context, format: .binary, options: 0)
+      latest.withLock { $0 = data }
+    }
+  }
+
+  static let start = Date(timeIntervalSince1970: 1_800_000_000)
+  static let names = WatchTemplateNames(
+    modes: [.memo: "Default", .meeting: "1:1", .lecture: "Lecture / Class"],
+    nextEvent: .init(
+      start: start, end: start.addingTimeInterval(1_800), templateName: "Stand-up"))
+
+  @Test func theLatestNamesReachTheWatchOnLaunchAndNothingElseDoes() {
+    let context = Context()
+    let outbox = WatchContextOutbox(channel: context)
+    let stale = WatchTemplateNames(modes: [.meeting: "Interview"])
+
+    outbox.send(stale)
+    outbox.send(Self.names)
+    let watch = WatchMessagesTests.Watch()
+    watch.inbox.receive(applicationContext: context.current)
+
+    #expect(watch.seen.templateNames == [Self.names])
+    #expect(watch.seen.summaries.isEmpty && watch.seen.settings.isEmpty)
+    #expect(watch.seen.prompts.isEmpty && watch.seen.deliveries.isEmpty)
+  }
+
+  @Test func theWatchShowsTheEventsNameAroundTheEventAndTheModesNameOtherwise() {
+    let names = Self.names
+    let during = Self.start.addingTimeInterval(600)
+
+    #expect(names.name(for: .meeting, at: during) == "Stand-up")
+    #expect(
+      names.name(for: .memo, at: Self.start.addingTimeInterval(-600)) == "Stand-up",
+      "just before it starts")
+    #expect(names.name(for: .meeting, at: Self.start.addingTimeInterval(-3_600)) == "1:1")
+    #expect(
+      names.name(for: .lecture, at: Self.start.addingTimeInterval(3_600)) == "Lecture / Class")
+    #expect(
+      names.name(for: .auto, at: Self.start.addingTimeInterval(3_600)) == "Default",
+      "an auto Recording is a memo until the Note is written")
+    #expect(WatchTemplateNames(modes: [:]).name(for: .meeting, at: during) == nil)
+  }
+
+  @Test func aContextNobodyRecognisesOrAMalformedOneIsIgnored() {
+    let watch = WatchMessagesTests.Watch()
+
+    watch.inbox.receive(applicationContext: [:])
+    watch.inbox.receive(applicationContext: ["watchTemplateNames": Data("not json".utf8)])
+    watch.inbox.receive(Self.names.userInfo)
+
+    #expect(watch.seen.templateNames.isEmpty, "a user-info queue message is not a context")
   }
 }

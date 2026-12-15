@@ -4,10 +4,13 @@ import SwiftData
 import SwiftUI
 
 /// The Wearer's Rules: when a Note is in a Series, has a Mode or contains a
-/// word, send it to a Destination. Tap a Rule to change it. A Rule whose
+/// word, send it to a Destination or write it with a Template. Tap a Rule to
+/// change it; the order of the list is the order Rules that pick a Template
+/// are tried in. A Rule whose
 /// Series is gone is marked, and stays until the Wearer edits or deletes it.
 struct RulesSettingsView: View {
   @Environment(RulesSettingsModel.self) private var model
+  @Environment(TemplatesModel.self) private var templates
   @Environment(\.dismiss) private var dismiss
   @Query(sort: \Series.title) private var series: [Series]
   @State private var isAdding = false
@@ -26,6 +29,10 @@ struct RulesSettingsView: View {
                 Text(action(of: rule))
                   .font(.subheadline)
                   .foregroundStyle(.secondary)
+                if let id = rule.template, templates.template(id) == nil {
+                  ProblemLabel(Text(template: "This Template is gone, so the Rule does nothing"))
+                    .font(.subheadline)
+                }
                 if isOrphaned(rule) {
                   ProblemLabel("This Series is gone, so the Rule does nothing")
                     .font(.subheadline)
@@ -35,11 +42,18 @@ struct RulesSettingsView: View {
             .foregroundStyle(.primary)
           }
           .onDelete { model.remove(atOffsets: $0) }
+          .onMove { model.move(fromOffsets: $0, toOffset: $1) }
           Button("Add Rule", systemImage: "plus") { isAdding = true }
         } footer: {
-          Text(
-            "A Rule sends matching Notes even when that app's own switch, such as Add Commitments to Reminders, is off."
-          )
+          VStack(alignment: .leading, spacing: Spacing.s) {
+            Text(
+              "A Rule sends matching Notes even when that app's own switch, such as Add Commitments to Reminders, is off."
+            )
+            Text(
+              template:
+                "When more than one Rule picks a Template, the first of them in this list that matches wins. A Rule applies to Notes you record from now on."
+            )
+          }
         }
       }
       .navigationTitle("Rules")
@@ -47,6 +61,9 @@ struct RulesSettingsView: View {
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
           Button("Close") { dismiss() }
+        }
+        ToolbarItem(placement: .primaryAction) {
+          if model.rules.count > 1 { EditButton() }
         }
       }
       .sheet(isPresented: $isAdding) {
@@ -77,7 +94,7 @@ struct RulesSettingsView: View {
     switch rule.action {
     case .send(let destination): "Send to \(model.title(ofDestination: destination))"
     case .useTemplate(let template):
-      "Write with the Template “\(model.title(ofTemplate: template))”"
+      templateString("Write with the Template “\(templates.name(of: template))”")
     }
   }
 }
@@ -98,12 +115,15 @@ private struct RuleEditorView: View {
   let series: [Series]
   let editing: Rule?
   @Environment(RulesSettingsModel.self) private var model
+  @Environment(TemplatesModel.self) private var templates
   @Environment(\.dismiss) private var dismiss
   @State private var kind: Kind
   @State private var seriesID: UUID?
   @State private var mode: Mode
   @State private var word: String
   @State private var destination: DestinationID?
+  @State private var picksTemplate: Bool
+  @State private var templateID: TemplateID?
 
   init(series: [Series], editing: Rule?) {
     self.series = series
@@ -135,6 +155,8 @@ private struct RuleEditorView: View {
     _mode = State(initialValue: mode)
     _word = State(initialValue: word)
     _destination = State(initialValue: editing?.destination)
+    _picksTemplate = State(initialValue: editing?.template != nil)
+    _templateID = State(initialValue: editing?.template)
   }
 
   private var condition: RuleCondition? {
@@ -148,9 +170,10 @@ private struct RuleEditorView: View {
     }
   }
 
-  /// A Rule that picks a Template keeps its action here; the Template is
-  /// chosen where Templates are edited.
-  private var keepsTemplate: Bool { editing?.template != nil }
+  /// What the Rule does, once it is complete.
+  private var action: RuleAction? {
+    picksTemplate ? templateID.map(RuleAction.useTemplate) : destination.map(RuleAction.send)
+  }
 
   var body: some View {
     NavigationStack {
@@ -183,8 +206,21 @@ private struct RuleEditorView: View {
               .autocorrectionDisabled()
           }
         }
-        if !keepsTemplate {
-          Section("Send It To") {
+        Section {
+          Picker(selection: $picksTemplate) {
+            Text(template: "Send to a Destination").tag(false)
+            Text(template: "Write With a Template").tag(true)
+          } label: {
+            Text(template: "Then")
+          }
+          if picksTemplate {
+            Picker(selection: $templateID) {
+              Text(template: "Choose").tag(TemplateID?.none)
+              ForEach(templates.all) { Text($0.name).tag(Optional($0.id)) }
+            } label: {
+              Text(template: "Template")
+            }
+          } else {
             Picker("Destination", selection: $destination) {
               Text("Choose").tag(DestinationID?.none)
               ForEach(model.destinations) { Text($0.title).tag(Optional($0.id)) }
@@ -200,24 +236,17 @@ private struct RuleEditorView: View {
         }
         ToolbarItem(placement: .confirmationAction) {
           Button(editing == nil ? "Add" : "Save") {
-            guard let condition else { return }
-            if var rule = editing, keepsTemplate {
+            guard let condition, let action else { return }
+            if var rule = editing {
               rule.condition = condition
+              rule.action = action
               model.update(rule)
-            } else if let destination {
-              if var rule = editing {
-                rule.condition = condition
-                rule.action = .send(destination)
-                model.update(rule)
-              } else {
-                model.add(Rule(when: condition, sendTo: destination))
-              }
             } else {
-              return
+              model.add(Rule(when: condition, then: action))
             }
             dismiss()
           }
-          .disabled(condition == nil || (destination == nil && !keepsTemplate))
+          .disabled(condition == nil || action == nil)
         }
       }
     }

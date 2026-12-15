@@ -14,8 +14,15 @@ struct DestinationChoice: Identifiable, Hashable {
 @MainActor @Observable
 final class RulesSettingsModel {
   private(set) var rules: [Rule] {
-    didSet { Rule.store(rules) }
+    didSet {
+      Rule.store(rules)
+      changed()
+    }
   }
+
+  /// Called after the Rules change, so the Watch can be told the Template
+  /// names the Rules pick.
+  @ObservationIgnored var changed: () -> Void = {}
 
   let destinations: [DestinationChoice]
 
@@ -36,13 +43,13 @@ final class RulesSettingsModel {
     rules.remove(atOffsets: offsets)
   }
 
-  func title(ofDestination id: DestinationID) -> String {
-    destinations.first { $0.id == id }?.title ?? id.rawValue
+  /// Changes the order Rules are tried in: when several pick a Template, the
+  /// first one that matches wins.
+  func move(fromOffsets source: IndexSet, toOffset destination: Int) {
+    rules.move(fromOffsets: source, toOffset: destination)
   }
 
-  /// What the Wearer calls a Template a Rule picks, in the app's language.
-  func title(ofTemplate id: TemplateID) -> String {
-    TemplateSettings.stored().template(id, in: TemplateLanguage(locale: .current))?.name
-      ?? "Deleted Template"
+  func title(ofDestination id: DestinationID) -> String {
+    destinations.first { $0.id == id }?.title ?? id.rawValue
   }
 }
