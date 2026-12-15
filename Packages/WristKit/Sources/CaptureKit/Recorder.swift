@@ -20,7 +20,10 @@ import os
 /// is written as PCM that stays readable, so after the app is killed
 /// `recoverStoredRecordings()` turns the open Chunk's audio into the
 /// Recording's partial final Chunk and resends every Chunk the iPhone has not
-/// acknowledged.
+/// acknowledged. A closed Chunk's PCM file goes only once its encoded audio
+/// is saved with the journal; a Chunk that cannot be encoded or saved keeps
+/// its sequence and its PCM file, and is tried again at the next Chunk and
+/// after a relaunch (ADR-0007).
 public actor Recorder {
   public enum Phase: Equatable, Sendable {
     case idle
@@ -44,21 +47,20 @@ public actor Recorder {
     let openFileURL: URL
     let writer: OpenChunkFile
     var frameCount = 0
-    var marks: [Int] = []
   }
 
   private struct Session {
-    let noteID: UUID
-    let mode: Mode
-    let noticeGiven: Bool
-    let startedAt: Date
+    /// What is saved about the Recording, kept current as it goes: the next
+    /// Chunk's sequence (the open Chunk's, while one is open), the Marks in
+    /// the open Chunk, and the closed Chunks still waiting to be sealed.
+    var journal: RecordingJournal
     /// Nil while paused or interrupted.
     var chunk: OpenChunk?
-    /// The sequence the next opened Chunk gets.
-    var nextSequence = 0
     /// Frames recorded in closed Chunks.
     var closedFrames = 0
     var heldBack: [Float] = []
+
+    var noteID: UUID { journal.noteID }
 
     var recordedFrames: Int {
       chunk.map { $0.startFrame + $0.frameCount } ?? closedFrames
@@ -135,14 +137,13 @@ public actor Recorder {
     let noticeGiven = await giveStartNotice(for: mode)
     let noteID = UUID()
     var new = Session(
-      noteID: noteID, mode: mode, noticeGiven: noticeGiven, startedAt: now())
-    new.chunk = try openChunk(in: &new)
+      journal: RecordingJournal(
+        noteID: noteID, mode: mode, noticeGiven: noticeGiven, startedAt: now()))
+    new.chunk = try openChunk(in: new)
     session = new
     phase = .recording(noteID: noteID)
     do {
-      try store.save(
-        RecordingJournal(
-          noteID: noteID, mode: mode, noticeGiven: noticeGiven, startedAt: new.startedAt))
+      try store.save(new.journal)
       try await source.start(format: format) { [weak self] frames in
         await self?.receive(frames)
       }
@@ -230,7 +231,7 @@ public actor Recorder {
     switch phase {
     case .paused(let noteID):
       guard var current = session else { return false }
-      current.chunk = try openChunk(in: &current)
+      current.chunk = try openChunk(in: current)
       session = current
       phase = .recording(noteID: noteID)
       return true
@@ -240,7 +241,7 @@ public actor Recorder {
         await finish(isPartial: true, alert: .endedPartial(noteID: noteID))
         return false
       }
-      current.chunk = try openChunk(in: &current)
+      current.chunk = try openChunk(in: current)
       session = current
       phase = .recording(noteID: noteID)
       do {
@@ -252,7 +253,6 @@ public actor Recorder {
           chunk.writer.close()
           discardUnusedFile(chunk.openFileURL)
           failed.chunk = nil
-          failed.nextSequence -= 1
           session = failed
         }
         phase = .interrupted(noteID: noteID)
@@ -319,20 +319,14 @@ public actor Recorder {
   /// being recorded.
   @discardableResult
   public func mark() -> Int? {
-    guard case .recording = phase, var current = session, var chunk = current.chunk else {
+    guard case .recording = phase, var current = session, let chunk = current.chunk else {
       return nil
     }
     let time = milliseconds(frames: chunk.startFrame + chunk.frameCount)
-    chunk.marks.append(time)
-    current.chunk = chunk
+    current.journal.openChunkMarks.append(time)
     session = current
     do {
-      try store.save(
-        RecordingJournal(
-          noteID: current.noteID, mode: current.mode, noticeGiven: current.noticeGiven,
-          startedAt: current.startedAt, nextSequence: chunk.sequence,
-          endMilliseconds: milliseconds(frames: chunk.startFrame),
-          openChunkMarks: chunk.marks))
+      try store.save(current.journal)
     } catch {
       logger.error("Recording \(current.noteID, privacy: .public) did not save a Mark: \(error)")
     }
@@ -341,60 +335,50 @@ public actor Recorder {
 
   /// After a relaunch: ends every Recording the app's death left open, as
   /// partial, with the audio of the Chunk it was recording as its final
-  /// Chunk, then sends every Chunk the iPhone has not acknowledged. The
-  /// iPhone stores a Chunk it already has once, so resending is safe. Call it
-  /// before the transport's session is activated.
+  /// Chunk, seals every closed Chunk whose audio is still only PCM, then
+  /// sends every Chunk the iPhone has not acknowledged. The iPhone stores a
+  /// Chunk it already has once, so resending is safe. Call it before the
+  /// transport's session is activated.
   public func recoverStoredRecordings() throws {
     guard phase == .idle else { return }
-    for journal in try store.journals() where !journal.isFinished {
-      if recoverOpenChunk(of: journal) {
+    for var journal in try store.journals() {
+      if !journal.isFinished {
+        endOpenChunk(of: &journal)
         logger.info("Recording \(journal.noteID, privacy: .public) ended partial after a relaunch")
-        continue
       }
-      emptyFinalChunk(
-        noteID: journal.noteID, mode: journal.mode, noticeGiven: journal.noticeGiven,
-        startedAt: journal.startedAt,
-        sequence: journal.nextSequence, startMilliseconds: journal.endMilliseconds,
-        isPartial: true)
-      logger.info("Recording \(journal.noteID, privacy: .public) ended partial after a relaunch")
+      _ = sealPending(in: &journal)
     }
     for chunk in try store.unacknowledgedChunks(logger: logger) {
       transport.send(chunk)
     }
   }
 
-  /// Encodes the audio the killed app left in its open Chunk into the
-  /// Recording's partial final Chunk. Returns false when there was no audio
-  /// to keep, so the Recording ends with an empty final Chunk instead.
-  private func recoverOpenChunk(of journal: RecordingJournal) -> Bool {
+  /// Ends a Recording the killed app left open. The audio its open Chunk
+  /// holds becomes the partial final Chunk, waiting to be sealed; with no
+  /// such audio the final Chunk is empty. Either way it keeps the open
+  /// Chunk's Marks.
+  private func endOpenChunk(of journal: inout RecordingJournal) {
     let key = ChunkKey(noteID: journal.noteID, sequence: journal.nextSequence)
-    let open = store.openFileURL(for: key)
-    guard FileManager.default.fileExists(atPath: open.path(percentEncoded: false)) else {
-      return false
+    guard
+      FileManager.default.fileExists(
+        atPath: store.openFileURL(for: key).path(percentEncoded: false))
+    else {
+      do {
+        _ = try emptyFinalChunk(of: &journal, isPartial: true)
+      } catch {
+        logger.fault(
+          "Recording \(key.noteID, privacy: .public) could not write its final Chunk: \(error)")
+      }
+      return
     }
-    let audio = store.fileURL(for: key)
-    let frames: Int
-    do {
-      frames = try ChunkEncoding.encode(open, to: audio, format: format)
-    } catch {
-      logger.fault(
-        "Chunk \(key.noteID, privacy: .public)/\(key.sequence) could not be recovered: \(error)")
-      return false
-    }
-    guard frames > 0 else {
-      discardUnusedFile(open)
-      return false
-    }
-    let duration = milliseconds(frames: frames)
-    recordClosed(
-      ChunkMetadata(
-        noteID: journal.noteID, sequence: key.sequence,
-        startMilliseconds: journal.endMilliseconds, durationMilliseconds: duration,
-        isFinal: true, mode: journal.mode, marks: journal.openChunkMarks, isPartial: true,
-        noticeGiven: journal.noticeGiven, startedAt: journal.startedAt),
-      audio: audio, endMilliseconds: journal.endMilliseconds + duration)
-    discardUnusedFile(open)
-    return true
+    journal.pendingChunks.append(
+      PendingChunk(
+        sequence: key.sequence, startMilliseconds: journal.endMilliseconds,
+        durationMilliseconds: nil, isFinal: true, isPartial: true,
+        marks: journal.openChunkMarks))
+    journal.nextSequence += 1
+    journal.openChunkMarks = []
+    journal.isFinished = true
   }
 
   private func interruptionTimedOut(noteID: UUID) async {
@@ -449,10 +433,10 @@ public actor Recorder {
       if current.chunk?.frameCount == framesPerChunk {
         closeOpenChunk(in: &current, isFinal: false, isPartial: false)
         do {
-          current.chunk = try openChunk(in: &current)
+          current.chunk = try openChunk(in: current)
         } catch {
           logger.fault(
-            "Recording \(current.noteID, privacy: .public) could not open Chunk \(current.nextSequence): \(error)"
+            "Recording \(current.noteID, privacy: .public) could not open Chunk \(current.journal.nextSequence): \(error)"
           )
           session = current
           return
@@ -474,20 +458,19 @@ public actor Recorder {
     session = current
   }
 
-  private func openChunk(in session: inout Session) throws -> OpenChunk {
-    let sequence = session.nextSequence
+  private func openChunk(in session: Session) throws -> OpenChunk {
+    let sequence = session.journal.nextSequence
     let url = try store.prepareOpenFile(
       for: ChunkKey(noteID: session.noteID, sequence: sequence))
-    let chunk = OpenChunk(
+    return OpenChunk(
       sequence: sequence, startFrame: session.closedFrames, openFileURL: url,
       writer: try OpenChunkFile(url: url, format: format))
-    session.nextSequence += 1
-    return chunk
   }
 
-  /// Closes the open Chunk, encodes it, saves it and the journal, and hands
-  /// it to the transport. The PCM file goes only once the encoded Chunk is
-  /// in the journal; if encoding fails it stays, and nothing is sent.
+  /// Closes the open Chunk and seals it: encoded, saved with the journal
+  /// and handed to the transport, together with any earlier Chunk still
+  /// waiting. A Chunk that cannot be sealed yet keeps its sequence and its
+  /// PCM file, and waits in the journal for the next try.
   private func closeOpenChunk(in session: inout Session, isFinal: Bool, isPartial: Bool) {
     guard let chunk = session.chunk else { return }
     chunk.writer.close()
@@ -495,80 +478,100 @@ public actor Recorder {
     session.closedFrames = chunk.startFrame + chunk.frameCount
     let start = milliseconds(frames: chunk.startFrame)
     let end = milliseconds(frames: session.closedFrames)
-    let audio = store.fileURL(for: ChunkKey(noteID: session.noteID, sequence: chunk.sequence))
-    do {
-      _ = try ChunkEncoding.encode(chunk.openFileURL, to: audio, format: format)
-    } catch {
-      let noteID = session.noteID
-      logger.fault(
-        "Chunk \(noteID, privacy: .public)/\(chunk.sequence) could not be encoded: \(error)")
-      return
+    session.journal.pendingChunks.append(
+      PendingChunk(
+        sequence: chunk.sequence, startMilliseconds: start, durationMilliseconds: end - start,
+        isFinal: isFinal, isPartial: isPartial, marks: session.journal.openChunkMarks))
+    session.journal.nextSequence = chunk.sequence + 1
+    session.journal.endMilliseconds = end
+    session.journal.openChunkMarks = []
+    session.journal.isFinished = isFinal
+    for sealed in sealPending(in: &session.journal) {
+      transport.send(sealed)
     }
-    defer { discardUnusedFile(chunk.openFileURL) }
-    transport.send(
-      recordClosed(
-        ChunkMetadata(
-          noteID: session.noteID, sequence: chunk.sequence, startMilliseconds: start,
-          durationMilliseconds: end - start, isFinal: isFinal, mode: session.mode,
-          marks: chunk.marks, isPartial: isPartial, noticeGiven: session.noticeGiven,
-          startedAt: session.startedAt),
-        audio: audio, endMilliseconds: end))
+  }
+
+  /// Seals every Chunk of the journal that is waiting, in sequence order,
+  /// and returns those sealed. One that fails stays in the journal, which is
+  /// saved so a relaunch tries it again.
+  private func sealPending(in journal: inout RecordingJournal) -> [Chunk] {
+    let noteID = journal.noteID
+    var sealed: [Chunk] = []
+    for pending in journal.pendingChunks {
+      var after = journal
+      after.pendingChunks.removeAll { $0.sequence == pending.sequence }
+      do {
+        sealed.append(try seal(pending, journal: after))
+        journal = after
+      } catch {
+        logger.fault(
+          "Chunk \(noteID, privacy: .public)/\(pending.sequence) kept as PCM: \(error)")
+      }
+    }
+    if !journal.pendingChunks.isEmpty {
+      do {
+        try store.save(journal)
+      } catch {
+        logger.fault(
+          "Recording \(noteID, privacy: .public) did not save its waiting Chunks: \(error)")
+      }
+    }
+    return sealed
+  }
+
+  /// Encodes a closed Chunk's PCM file, saves its metadata with `journal`,
+  /// and only then removes the PCM file. Throws, keeping the PCM file, when
+  /// either step fails.
+  private func seal(_ pending: PendingChunk, journal: RecordingJournal) throws -> Chunk {
+    let key = ChunkKey(noteID: journal.noteID, sequence: pending.sequence)
+    let open = store.openFileURL(for: key)
+    let audio = store.fileURL(for: key)
+    let frames = try ChunkEncoding.encode(open, to: audio, format: format)
+    let metadata = ChunkMetadata(
+      noteID: journal.noteID, sequence: pending.sequence,
+      startMilliseconds: pending.startMilliseconds,
+      durationMilliseconds: pending.durationMilliseconds ?? milliseconds(frames: frames),
+      isFinal: pending.isFinal, mode: journal.mode, marks: pending.marks,
+      isPartial: pending.isPartial, noticeGiven: journal.noticeGiven,
+      startedAt: journal.startedAt)
+    try store.record(closed: metadata, journal: journal)
+    discardUnusedFile(open)
+    return Chunk(metadata: metadata, file: audio)
   }
 
   /// Ends a Recording that has no open Chunk with a Chunk of no audio, which
   /// only carries the final and partial flags.
   private func sealEmptyFinalChunk(in session: inout Session, isPartial: Bool) {
-    let sequence = session.nextSequence
-    let start = milliseconds(frames: session.closedFrames)
-    session.nextSequence += 1
-    if let chunk = emptyFinalChunk(
-      noteID: session.noteID, mode: session.mode, noticeGiven: session.noticeGiven,
-      startedAt: session.startedAt,
-      sequence: sequence, startMilliseconds: start, isPartial: isPartial)
-    {
-      transport.send(chunk)
-    }
-  }
-
-  @discardableResult
-  private func emptyFinalChunk(
-    noteID: UUID, mode: Mode, noticeGiven: Bool, startedAt: Date, sequence: Int,
-    startMilliseconds: Int,
-    isPartial: Bool
-  ) -> Chunk? {
+    let noteID = session.noteID
     do {
-      let url = try store.prepareFile(for: ChunkKey(noteID: noteID, sequence: sequence))
-      try ChunkEncoding.writeEmpty(to: url, format: format)
-      return recordClosed(
-        ChunkMetadata(
-          noteID: noteID, sequence: sequence, startMilliseconds: startMilliseconds,
-          durationMilliseconds: 0, isFinal: true, mode: mode, isPartial: isPartial,
-          noticeGiven: noticeGiven, startedAt: startedAt),
-        audio: url, endMilliseconds: startMilliseconds)
+      transport.send(try emptyFinalChunk(of: &session.journal, isPartial: isPartial))
     } catch {
       logger.fault(
         "Recording \(noteID, privacy: .public) could not write its final Chunk: \(error)")
-      return nil
     }
   }
 
-  /// Saves a closed Chunk's metadata and the Recording's journal, so a
-  /// relaunch can resend it, and returns the Chunk for the transport.
-  private func recordClosed(_ metadata: ChunkMetadata, audio: URL, endMilliseconds: Int) -> Chunk {
-    do {
-      try store.record(
-        closed: metadata,
-        journal: RecordingJournal(
-          noteID: metadata.noteID, mode: metadata.mode, noticeGiven: metadata.noticeGiven,
-          startedAt: metadata.startedAt,
-          nextSequence: metadata.sequence + 1,
-          endMilliseconds: endMilliseconds, isFinished: metadata.isFinal))
-    } catch {
-      logger.fault(
-        "Chunk \(metadata.noteID, privacy: .public)/\(metadata.sequence) was not recorded in the journal: \(error)"
-      )
-    }
-    return Chunk(metadata: metadata, file: audio)
+  /// Writes and records a final Chunk of no audio at the journal's next
+  /// sequence, carrying the Marks of the open Chunk, if any. The journal
+  /// moves on only when it is recorded.
+  private func emptyFinalChunk(
+    of journal: inout RecordingJournal, isPartial: Bool
+  ) throws -> Chunk {
+    let key = ChunkKey(noteID: journal.noteID, sequence: journal.nextSequence)
+    let url = try store.prepareFile(for: key)
+    try ChunkEncoding.writeEmpty(to: url, format: format)
+    let metadata = ChunkMetadata(
+      noteID: journal.noteID, sequence: key.sequence,
+      startMilliseconds: journal.endMilliseconds, durationMilliseconds: 0, isFinal: true,
+      mode: journal.mode, marks: journal.openChunkMarks, isPartial: isPartial,
+      noticeGiven: journal.noticeGiven, startedAt: journal.startedAt)
+    var after = journal
+    after.nextSequence += 1
+    after.openChunkMarks = []
+    after.isFinished = true
+    try store.record(closed: metadata, journal: after)
+    journal = after
+    return Chunk(metadata: metadata, file: url)
   }
 
   /// Removes an open Chunk's PCM file once it has been encoded, or the empty

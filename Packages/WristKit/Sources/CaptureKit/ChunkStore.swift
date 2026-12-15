@@ -20,6 +20,22 @@ struct RecordingJournal: Codable, Equatable {
   /// The Marks in the Chunk being recorded, in milliseconds from the start of
   /// the Recording, so they survive the app being killed with its audio.
   var openChunkMarks: [Int] = []
+  /// Closed Chunks whose audio is still only in their PCM file, because
+  /// encoding or recording them failed; each is tried again later.
+  var pendingChunks: [PendingChunk] = []
+}
+
+/// A closed Chunk that is not sealed yet: its audio is in its PCM file, and
+/// this is what its metadata will say.
+struct PendingChunk: Codable, Equatable {
+  let sequence: Int
+  let startMilliseconds: Int
+  /// Nil for the audio a killed app left behind, whose length is known only
+  /// once it is encoded.
+  let durationMilliseconds: Int?
+  let isFinal: Bool
+  let isPartial: Bool
+  let marks: [Int]
 }
 
 /// The Watch's on-disk home for Chunks that the iPhone has not yet
@@ -49,7 +65,8 @@ public struct ChunkStore: Sendable {
   }
 
   /// The receiver has the Chunk: its audio and metadata may now leave the
-  /// Watch. Once a finished Recording has nothing left, its folder goes too.
+  /// Watch. Once a finished Recording has nothing left, its folder goes too;
+  /// never while it still holds PCM audio that is not yet a sent Chunk.
   public func acknowledge(_ key: ChunkKey) throws {
     let fileManager = FileManager.default
     for url in [fileURL(for: key), metadataURL(for: key)]
@@ -57,7 +74,8 @@ public struct ChunkStore: Sendable {
       try fileManager.removeItem(at: url)
     }
     if try journal(noteID: key.noteID)?.isFinished == true,
-      try unacknowledgedMetadata(noteID: key.noteID).isEmpty
+      try unacknowledgedMetadata(noteID: key.noteID).isEmpty,
+      try !holdsPCM(noteID: key.noteID)
     {
       try fileManager.removeItem(at: folder(for: key.noteID))
     }
@@ -140,6 +158,13 @@ public struct ChunkStore: Sendable {
         return Chunk(metadata: metadata, file: file)
       }
     }
+  }
+
+  private func holdsPCM(noteID: UUID) throws -> Bool {
+    try FileManager.default.contentsOfDirectory(
+      at: folder(for: noteID), includingPropertiesForKeys: nil
+    )
+    .contains { $0.pathExtension == "caf" }
   }
 
   private func unacknowledgedMetadata(noteID: UUID) throws -> [ChunkMetadata] {
