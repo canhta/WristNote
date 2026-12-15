@@ -206,8 +206,6 @@ private enum RecordControl {
   static let ring: CGFloat = 88
   /// The label's size; the glass button draws its circle a little outside it.
   static let button: CGFloat = 44
-  /// Set once the Wearer has used Mark or Pause, which hides the hint.
-  static let learnedKey = "hasLearnedRecordingControls"
   /// Stop on the Paused screen: the label; with the glass around it the
   /// circle is over 44 pt.
   static let secondary: CGFloat = 32
@@ -273,8 +271,6 @@ private struct RecordingView: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.isLuminanceReduced) private var isLuminanceReduced
   @Environment(\.motionPolicy) private var motion
-  /// Set once the Wearer has used Mark or Pause; until then a hint names them.
-  @AppStorage(RecordControl.learnedKey) private var hasLearnedControls = false
 
   var body: some View {
     let presentation = LevelPresentation(
@@ -323,19 +319,13 @@ private struct RecordingView: View {
     // competes with the ring for the middle of the screen.
     .toolbar {
       ToolbarItemGroup(placement: .bottomBar) {
-        Button {
-          hasLearnedControls = true
-          mark()
-        } label: {
+        Button(action: mark) {
           Image(systemName: "flag.fill")
         }
         .handGestureShortcut(.primaryAction, isEnabled: doubleTap == .mark)
         .accessibilityLabel("Mark")
         Spacer()
-        Button {
-          hasLearnedControls = true
-          pause()
-        } label: {
+        Button(action: pause) {
           Image(systemName: "pause.fill")
         }
         .handGestureShortcut(.primaryAction, isEnabled: doubleTap == .pause)
@@ -348,12 +338,6 @@ private struct RecordingView: View {
         .foregroundStyle(.secondary)
         .lineLimit(1)
         .accessibilityLabel(Text("Template: \(templateName)", tableName: "Templates"))
-    }
-    if !hasLearnedControls {
-      Text("Flag a moment or pause below")
-        .font(.caption2)
-        .foregroundStyle(.secondary)
-        .multilineTextAlignment(.center)
     }
   }
 }
