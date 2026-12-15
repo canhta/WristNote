@@ -3,17 +3,13 @@ import Foundation
 
 /// The `eval` command line:
 ///
-///     eval [--set dev|golden] [--fixtures <root>] [--golden <dir>] [--results <dir>] [--env <file>]
+///     eval [--set dev|golden] [--fixtures <root>] [--results <dir>] [--env <file>]
 ///       [--runs <n>] [--no-keywords] [--show-items] [--extraction-model <id>]
 ///       [--reasoning-effort none|low|medium|high|xhigh|max]
 public struct EvalOptions: Sendable {
   public var fixtureSet = FixtureSet.dev
   /// The folder holding one folder per set.
   public var fixturesRoot = URL(fileURLWithPath: "Eval/Fixtures", isDirectory: true)
-  /// Overrides where the golden set is read from; else `WRISTNOTE_GOLDEN_DIR`
-  /// in the env file, else the golden folder under the fixtures root, which
-  /// git ignores (ADR-0008).
-  public var goldenFolder: URL?
   /// Where a golden run writes its record.
   public var results = URL(fileURLWithPath: "Eval/Results", isDirectory: true)
   public var envFile = URL(fileURLWithPath: "privates/.env")
@@ -24,19 +20,9 @@ public struct EvalOptions: Sendable {
   public var extractionModel: String?
   public var reasoningEffort: ReasoningEffort?
 
-  /// The env-file entry that overrides the golden set's folder.
-  public static let goldenFolderKey = "WRISTNOTE_GOLDEN_DIR"
-
-  /// The folder of the chosen set under the fixtures root. For golden,
-  /// `--golden` or the env file's `WRISTNOTE_GOLDEN_DIR` override it.
+  /// The folder of the chosen set under the fixtures root.
   public var fixtures: URL {
-    let folder = fixturesRoot.appending(path: fixtureSet.rawValue, directoryHint: .isDirectory)
-    guard fixtureSet == .golden else { return folder }
-    if let goldenFolder { return goldenFolder }
-    guard let path = try? Secrets.value(named: Self.goldenFolderKey, inEnvFile: envFile) else {
-      return folder
-    }
-    return URL(fileURLWithPath: NSString(string: path).expandingTildeInPath, isDirectory: true)
+    fixturesRoot.appending(path: fixtureSet.rawValue, directoryHint: .isDirectory)
   }
 
   /// The app's model configuration with the extraction model and reasoning
@@ -63,10 +49,6 @@ public struct EvalOptions: Sendable {
       case "--fixtures":
         guard let path = arguments.popFirst() else { throw Usage() }
         fixturesRoot = URL(fileURLWithPath: path, isDirectory: true)
-      case "--golden":
-        guard let path = arguments.popFirst() else { throw Usage() }
-        goldenFolder = URL(
-          fileURLWithPath: NSString(string: path).expandingTildeInPath, isDirectory: true)
       case "--results":
         guard let path = arguments.popFirst() else { throw Usage() }
         results = URL(fileURLWithPath: path, isDirectory: true)
@@ -99,7 +81,7 @@ public struct EvalOptions: Sendable {
 
   public struct Usage: Error, CustomStringConvertible {
     public var description: String {
-      "usage: eval [--set dev|golden] [--fixtures <root>] [--golden <dir>] [--results <dir>] [--env <file>] [--runs <n>] [--no-keywords] [--show-items] [--extraction-model <id>] [--reasoning-effort <level>]"
+      "usage: eval [--set dev|golden] [--fixtures <root>] [--results <dir>] [--env <file>] [--runs <n>] [--no-keywords] [--show-items] [--extraction-model <id>] [--reasoning-effort <level>]"
     }
   }
 

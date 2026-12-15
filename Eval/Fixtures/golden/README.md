@@ -1,104 +1,49 @@
 # Golden set
 
-Held out. Used only to compare Engines, models or prompt versions for a decision (ADR-0008), never while tuning a prompt. Tune on `../dev` instead.
+Real recordings with reviewed gold Notes. They are used only to decide between Engines, models or prompts (ADR-0008). Tune prompts on `../dev`, never here.
 
-**This repository is public, and this README is the only golden file git tracks.** Real people's recordings, transcripts and gold Notes are never committed: no audio, no `transcript.txt`, no `gold.json`. The root `.gitignore` ignores everything in this folder except this README, and a test fails if git tracks anything else here.
+**This folder is public.** Audio, transcripts and gold Notes are committed. So treat golden scores as indicative, and refresh the set with new recordings if results start to look tuned-to.
 
-## Where the set lives
+## Fixture
 
-Here, in this folder of the developer's own working copy: `Eval/Fixtures/golden/<fixture>/`. Git ignores everything here except this README, so the fixtures are never committed or pushed. The developer's normal machine backup covers them. They exist on that machine only.
+One folder per fixture, `<kind>-<nn>-<language>`, for example `meeting-07-mixed`:
 
-`eval --set golden` reads this folder by default. `--golden <dir>`, or `WRISTNOTE_GOLDEN_DIR` in `privates/.env`, overrides it, for example to run on a copy elsewhere.
+- `audio.m4a`: the Recording
+- `transcript.txt`: written by `eval draft-gold`
+- `gold.json`: the gold Note, with `"language"` and `"reviewed"`
 
-```sh
-swift run --package-path Eval eval --set golden --env privates/.env
-```
+Kinds: `memo`, `meeting`, `lecture`. Languages: `en`, `accent` (Vietnamese-accented English), `mixed` (Vietnamese and English). Don't use names or topics in folder names.
 
-## What a fixture holds
+## What to record
 
-One folder per fixture in this folder, named as in "Naming" below:
+At least 10 memos and 10 meetings, with 3 or more of each language per kind.
 
-- `gold.json`: the gold Note, in the format of the dev fixtures. It includes `"language": "en" | "accent" | "mixed"`, and `"reviewed": true` once the human has checked it. A golden run refuses the whole set while any gold Note says `"reviewed": false`.
-- `transcript.txt`: the `gpt-transcribe` transcript `eval draft-gold` wrote, kept for reviewing the gold Note.
-- `audio.m4a`: the Recording (AAC, mono, 16 kHz, as the iPhone reassembles it).
+- **Memo** (20 s to 2 min, your voice only): a few to-dos with deadlines ("tomorrow", "Friday", "end of the month"), names, one plain fact. Record in different places.
+- **Meeting** (5 to 60 min, real, 2 to 6 people): things you agree to do, things asked of you, things others promise, decisions. Make at least 3 of them 30 minutes or longer. Pick Memo or Meeting on the Watch, not Auto.
 
-## Rules
+## Consent
 
-- No prompt, schema or Engine edit is made by reading a golden result. A golden run prints scores per kind and in total only; `--show-items` is refused.
-- Nobody runs golden to iterate. A run is made to decide, by someone the ADR names. Its record goes under `Eval/Results` in this repository. The record holds aggregates only: scores, models, prompt versions, cost, and fixture counts per kind and language mix.
-- Agents never open anything in this folder but this README, unless they run a decision ticket. Nothing in `Sources`, `Tests` or the apps names a golden fixture or reads its `gold.json`. A test guards this.
-- A fixture is added once, with its gold Note final. Changing a gold Note after a decision run needs a new decision run.
-- A real recording never moves to `dev`. A new synthetic fixture goes to `dev`.
+Everyone besides you must agree, out loud and by name, at the start of the Recording. No agreement means no recording. Don't use a Recording if anyone in it did not agree.
 
-## Recording guide
+> "I'd like to record this for WristNote, an app I'm building, to test how well it finds action items. OpenAI transcribes it. The audio, transcript and notes will be **published permanently in a public GitHub repository**. Anyone can download them, and they can't be fully removed later. Do you agree?"
 
-### What to record
+> "Mình muốn ghi âm buổi này cho WristNote, ứng dụng mình đang làm, để thử xem nó nhận ra việc cần làm tốt đến đâu. OpenAI sẽ chuyển thành văn bản. File âm thanh, bản chép lời và ghi chú sẽ được **công khai vĩnh viễn trên một kho GitHub công khai**. Ai cũng tải về được và sau này không thể xoá hẳn. Bạn có đồng ý không?"
 
-At least **10 memos and 10 meetings**. Mix the languages across both kinds, with at least 3 of each of these per kind:
+If someone later asks to be removed: delete the fixture in a new commit, note it on #9 without their name, and tell them that copies in git history cannot be recalled.
 
-- `en`: English.
-- `accent`: English with a Vietnamese accent.
-- `mixed`: Vietnamese and English mixed in the same Recording, as people really talk ("Mai em gửi cái deck cho anh Lan nhé").
+## Steps
 
-**Memos** (20 s to 2 min, your voice only, Watch on your wrist):
-
-- 1 to 5 things you will do, with real deadlines said in different ways: "tomorrow", "Friday", "next week", "by the 31st", "end of the month".
-- Names of people and places, and at least one product or work term.
-- Something that is not a to-do (a fact or an idea), and in a few memos a correction ("Thursday, no, Friday").
-- Record in different places: a quiet room, walking outside, in a car or café.
-
-**Meetings** (5 to 60 min, 2 to 6 people, Watch on your wrist on the table or in your lap, as you would really use it):
-
-- Real meetings, not acted ones: one-to-ones, team syncs, calls on speaker, a vendor or client conversation.
-- They should contain things **you** agree to do, things others ask of you that you do not take on, things others promise you, decisions, and key facts.
-- At least 3 meetings of 30 minutes or more, so long Recordings with many Segments are covered.
-- When the meeting is in your calendar, note the event title. It goes in `eventTitle`.
-- Use the Mode you mean (Memo or Meeting) on the Watch rather than Auto, so the kind is unambiguous.
-
-Lectures are optional. Name them `lecture-...` if you record some.
-
-### Consent
-
-Get consent from **every** participant other than you before you start recording. Vietnam's Personal Data Protection Law requires consent that is voluntary, informed (what data, why, who holds it, their rights) and recordable, and it counts voice as biometric data (`docs/research/platform-and-legal.md`, Part 3). The simplest recordable form is to read the script below at the start of the Recording and let each person answer out loud. If anyone declines or hesitates, do not record the meeting. Keep your own private list of who agreed to what and when, outside the repository.
-
-> **English:** "Before we start: I'd like to record this meeting on my watch to test WristNote, a note-taking app I'm building. The recording and its transcript are used only to evaluate how well WristNote picks out action items. They are transcribed by OpenAI, then kept privately on my own computer and never published or shared. You can ask me to delete your part at any time, now or later, and I will. Is it OK with everyone if I record? *[each person answers]*"
-
-> **Tiếng Việt:** "Trước khi bắt đầu: mình muốn ghi âm buổi họp này bằng đồng hồ để thử WristNote, ứng dụng ghi chú mình đang làm. Bản ghi âm và bản chép lời chỉ dùng để đánh giá WristNote nhận ra các việc cần làm tốt đến đâu. Bản ghi được OpenAI chuyển thành văn bản, sau đó mình lưu riêng tư trên máy tính của mình, không bao giờ công khai hay chia sẻ. Bạn có thể yêu cầu mình xoá phần của bạn bất cứ lúc nào, bây giờ hay sau này, và mình sẽ xoá. Mọi người có đồng ý cho mình ghi âm không? *[từng người trả lời]*"
-
-If someone asks for deletion, delete that fixture's folder here and from your backups. It was never in git, so nothing else holds it. Then note on #9 that a fixture was removed, without naming the person. If the fixture was already used in a decision run, say so: that decision's record stays, because it holds no content.
-
-### Naming
-
-`<kind>-<nn>-<language>`: kind `memo`, `meeting` or `lecture` (scores group by it), a two-digit number counting per kind, and the language tag from above. For example `memo-03-mixed` or `meeting-07-accent`. No people's names, company names or topics in folder names, so nothing identifying shows even in a file listing.
-
-### Get the audio off the iPhone
-
-The app keeps each Recording's reassembled audio on the iPhone. Before recording:
-
-1. iPhone: WristNote → Privacy → Audio → **Keep Audio: Keep**, so audio is not deleted after 7 days (the default). The labels may have moved if the screen has changed since this was written.
-2. Make sure the Note shows up on the iPhone. Its audio is now `Library/Application Support/Audio/<note ID>.m4a` in the app's container.
-
-To export, with the iPhone connected to the Mac and a build of WristNote installed from Xcode:
-
-1. Xcode → Window → Devices and Simulators → your iPhone → Installed Apps → WristNote → the "…" (gear) button → **Download Container**.
-2. In Finder, right-click the `.xcappdata` → Show Package Contents → `AppData/Library/Application Support/Audio/`.
-3. Each file is one Note, named by its ID. Match it to the Recording by time and length (Quick Look plays it). Copy it to `Eval/Fixtures/golden/<fixture>/audio.m4a`.
-
-### Draft and review the gold Note
-
-1. Draft (costs a few cents per memo, more for long meetings):
-
+1. On the iPhone, set WristNote → Privacy → Keep Audio to **Keep**.
+2. Export the audio. In Xcode, go to Devices and Simulators → iPhone → WristNote → **Download Container**. The files are in `AppData/Library/Application Support/Audio/<note ID>.m4a`. Copy the one you want to `<fixture>/audio.m4a`.
+3. Draft the gold Note:
    ```sh
    swift run --package-path Eval eval draft-gold Eval/Fixtures/golden/<fixture>/audio.m4a --kind meeting --language mixed --env privates/.env
    ```
+4. Review `gold.json` against the audio:
+   - Items: nothing missing, nothing invented. A commitment is yours; a follow-up is someone else's promise to you.
+   - `mustMention`: 1 to 3 distinctive terms, with `a|b` for alternative spellings.
+   - `recordedAt` and `timeZone`.
+   - `eventTitle` for meetings.
 
-   This transcribes with `gpt-transcribe` and drafts the Items with `ModelConfiguration.goldDrafting` (`gpt-6.3-astra`), which is deliberately none of the extraction models being compared. It writes `gold.json` (`"reviewed": false`) and `transcript.txt` next to the audio, in this ignored folder, so they are never committed. It never overwrites an existing `gold.json`.
-2. Review `gold.json` while listening to the audio:
-   - **Items**: every commitment, ask, follow-up, decision and key point a careful note-taker would want, and nothing that was not said. Fix kinds: a commitment is yours, a follow-up is someone else's promise to you, an ask is a request of you that you did not take on.
-   - **mustMention**: 1 to 3 distinctive terms per Item that any correct version must contain. Use `a|b` for spellings and translations (`"ngân sách|budget"`). Too many terms make correct predictions fail; generic words make wrong ones pass.
-   - **recordedAt** (ISO 8601, UTC) and **timeZone**: when the Recording really started. Due dates such as "tomorrow" are resolved from them.
-   - **language**: `en`, `accent` or `mixed`, as given with `--language`. The golden record counts fixtures by kind and language mix.
-   - **vocabulary**: names and terms as they should be spelled. **eventTitle**: the calendar event's title for a meeting, or remove the field.
-   - Fix mistakes in `transcript.txt` only if they would mislead the next reviewer. It is not scored.
-3. Set `"reviewed": true`.
-4. Leave the fixture in place. `git status` should show nothing under this folder, and never use `git add -f` here. Never copy anything into this repository. Do not run golden to check your work: running it is a decision step (ADR-0008).
+   Then set `"reviewed": true`.
+5. Commit the folder. Don't run golden to check your work.

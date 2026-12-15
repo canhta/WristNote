@@ -77,7 +77,7 @@ public struct EvalCommand: Sendable {
     case .dev:
       "eval: the dev set is empty: no fixture folder with a gold.json in \(fixtures.path())"
     case .golden:
-      "eval: the golden set is empty: no fixture folder with a gold.json in \(fixtures.path()). It holds real recordings with human-reviewed gold Notes, kept on the developer's machine and never committed (#9, ADR-0008)"
+      "eval: the golden set is empty: no fixture folder with a gold.json in \(fixtures.path()). It holds real recordings with human-reviewed gold Notes (#9, ADR-0008)"
     }
   }
 

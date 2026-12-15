@@ -84,41 +84,6 @@ import Testing
     #expect(!found.contains { $0.hasPrefix("Fine.swift") })
   }
 
-  /// The repository is public: nothing of a golden fixture is tracked, only
-  /// the README that explains where the set lives (ADR-0008).
-  @Test func gitTracksNothingUnderTheGoldenFolderButItsReadme() throws {
-    let git = Process()
-    git.executableURL = URL(fileURLWithPath: "/usr/bin/git")
-    git.currentDirectoryURL = Self.repository
-    git.arguments = ["ls-files", "--", "Eval/Fixtures/golden"]
-    let output = Pipe()
-    git.standardOutput = output
-    try git.run()
-    let listing = output.fileHandleForReading.readDataToEndOfFile()
-    git.waitUntilExit()
-    #expect(git.terminationStatus == 0)
-    let tracked = String(decoding: listing, as: UTF8.self)
-      .split(whereSeparator: \.isNewline).map(String.init)
-    #expect(tracked == ["Eval/Fixtures/golden/README.md"])
-  }
-
-  @Test(arguments: [
-    "Eval/Fixtures/golden/meeting-01-mixed/gold.json",
-    "Eval/Fixtures/golden/meeting-01-mixed/transcript.txt",
-    "Eval/Fixtures/golden/meeting-01-mixed/audio.m4a",
-    "Eval/Fixtures/golden/notes.txt",
-  ])
-  func gitIgnoresAnyFileAddedUnderTheGoldenFolder(path: String) throws {
-    let git = Process()
-    git.executableURL = URL(fileURLWithPath: "/usr/bin/git")
-    git.currentDirectoryURL = Self.repository
-    // Exits 0 when the path is ignored.
-    git.arguments = ["check-ignore", "--no-index", "-q", path]
-    try git.run()
-    git.waitUntilExit()
-    #expect(git.terminationStatus == 0, "\(path) is not ignored")
-  }
-
   @Test func unitTestsDoNotReadTheDevFixtures() {
     let fixtures = Self.repository.appending(path: "Eval/Fixtures")
     let needles = ["Fixtures/dev", "Eval/Fixtures"] + Self.fixtureNames(in: "dev", under: fixtures)
