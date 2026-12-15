@@ -166,5 +166,6 @@ public struct DeliveryRecord: Codable, Hashable, Sendable {
 public enum NoteStore {
   public static let schema = Schema([
     Note.self, Recording.self, Item.self, Series.self, LearnedTerm.self, DeletedNote.self,
+    QuestionUsage.self,
   ])
 }

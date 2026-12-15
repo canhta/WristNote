@@ -11,24 +11,28 @@ import os
 /// `Answer.wordLimit` words, and an answer is trusted only when it cites
 /// Segments the Note has. One that cites none counts as "not in the
 /// transcript". The Segments it cites come with short audio clips so the
-/// Wearer can replay them. Asking changes nothing in the Note.
+/// Wearer can replay them. Asking changes nothing in the Note; what it cost
+/// is kept as a `QuestionUsage`.
 public actor QuestionAnswerer: ModelActor {
   public nonisolated let modelContainer: ModelContainer
   public nonisolated let modelExecutor: any ModelExecutor
 
   private let audioDirectory: URL
   private let engine: @Sendable () throws -> (any Engine)?
+  private let now: @Sendable () -> Date
   private let log = Logger(category: "questions")
 
   public init(
     modelContainer: ModelContainer,
     audioDirectory: URL,
-    engine: @escaping @Sendable () throws -> (any Engine)?
+    engine: @escaping @Sendable () throws -> (any Engine)?,
+    now: @escaping @Sendable () -> Date = { .now }
   ) {
     self.modelContainer = modelContainer
     self.modelExecutor = DefaultSerialModelExecutor(modelContext: ModelContext(modelContainer))
     self.audioDirectory = audioDirectory
     self.engine = engine
+    self.now = now
   }
 
   /// Answers `question`; never throws, so the Watch always gets a reply.
@@ -87,6 +91,7 @@ public actor QuestionAnswerer: ModelActor {
       return reply(.failed(retryable ? .offline : .failed))
     }
 
+    keep(result.usage, of: question)
     let answer = Self.validated(result.draft, against: transcript)
     let clips = answer.evidence.compactMap {
       clip(
@@ -97,6 +102,17 @@ public actor QuestionAnswerer: ModelActor {
       "Question \(question.questionID, privacy: .public) on note \(question.noteID, privacy: .public): Engine took \(started.duration(to: .now), privacy: .public), grounded \(answer.isFromTranscript), \(answer.evidence.count) evidence, \(clips.count) clips, tokens \(result.usage.tokensByModel.values.map(\.input).reduce(0, +)) in"
     )
     return reply(.answered(answer), clips: clips)
+  }
+
+  /// Records what the Engine charged for `question`, whatever its answer was
+  /// worth. A failure to save is logged and never costs the Wearer the reply.
+  private func keep(_ usage: Usage, of question: Question) {
+    modelContext.insert(QuestionUsage(noteID: question.noteID, askedAt: now(), usage: usage))
+    do {
+      try modelContext.save()
+    } catch {
+      log.error("Question \(question.questionID, privacy: .public): usage not saved: \(error)")
+    }
   }
 
   // MARK: - Validation

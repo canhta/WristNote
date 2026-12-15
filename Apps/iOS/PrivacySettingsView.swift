@@ -8,6 +8,7 @@ struct PrivacySettingsView: View {
   @Environment(PrivacySettings.self) private var settings
   @Environment(\.dismiss) private var dismiss
   @Query(filter: #Predicate<Note> { $0.processedAt != nil }) private var processed: [Note]
+  @Query private var questions: [QuestionUsage]
 
   var body: some View {
     @Bindable var settings = settings
@@ -39,7 +40,7 @@ struct PrivacySettingsView: View {
   }
 
   private var usageSection: some View {
-    let usage = UsageMeter.usage(of: processed, inMonthOf: .now)
+    let usage = UsageMeter.usage(of: processed, questions: questions, inMonthOf: .now)
     return Section {
       LabeledContent(
         "Audio", value: usage.audioMinutes.formatted(.number.precision(.fractionLength(1))) + " min"
@@ -57,7 +58,9 @@ struct PrivacySettingsView: View {
     } header: {
       Text("OpenAI This Month")
     } footer: {
-      Text("Counted from your Notes on this iPhone. Your OpenAI account has the exact bill.")
+      Text(
+        "Counted from your Notes and Questions on this iPhone. Your OpenAI account has the exact bill."
+      )
     }
   }
 }
