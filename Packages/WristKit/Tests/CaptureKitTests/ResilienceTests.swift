@@ -44,7 +44,10 @@ struct ResilienceTests {
     _ = await stopAndLetUndoExpire()
 
     let chunks = transport.sent
-    #expect(chunks.allSatisfy { $0.metadata.noteID == noteID && $0.metadata.mode == .meeting })
+    #expect(
+      chunks.allSatisfy {
+        $0.metadata.recording.noteID == noteID && $0.metadata.recording.mode == .meeting
+      })
     #expect(chunks.map(\.metadata.sequence) == [0, 1])
     #expect(chunks.map(\.metadata.startMilliseconds) == [0, 10_000])
     #expect(chunks.map(\.metadata.durationMilliseconds) == [10_000, 10_000])
@@ -91,7 +94,10 @@ struct ResilienceTests {
 
     #expect(alerts.raised == [.interrupted(noteID: noteID), .resumed(noteID: noteID)])
     let chunks = transport.sent
-    #expect(chunks.allSatisfy { $0.metadata.noteID == noteID && $0.metadata.mode == .lecture })
+    #expect(
+      chunks.allSatisfy {
+        $0.metadata.recording.noteID == noteID && $0.metadata.recording.mode == .lecture
+      })
     #expect(chunks.map(\.metadata.sequence) == [0, 1, 2])
     #expect(chunks.map(\.metadata.startMilliseconds) == [0, 20_000, 50_000])
     #expect(chunks.map(\.metadata.durationMilliseconds) == [20_000, 30_000, 15_000])
@@ -123,7 +129,7 @@ struct ResilienceTests {
     clock.advance(by: .seconds(1))
     let final = await transport.finalChunk()
 
-    #expect(final.metadata.noteID == noteID)
+    #expect(final.metadata.recording.noteID == noteID)
     #expect(final.metadata.sequence == 1)
     #expect(final.metadata.startMilliseconds == 20_000)
     #expect(final.metadata.durationMilliseconds == 0)
@@ -191,15 +197,18 @@ struct ResilienceTests {
     let noteID = try await recorder.start(mode: .meeting)
     await source.emit(seconds: 45)
     #expect(transport.sent.map(\.metadata.sequence) == [0])
-    let startedAt = transport.sent[0].metadata.startedAt
+    let startedAt = transport.sent[0].metadata.recording.startedAt
 
     let (relaunched, relaunchedTransport) = relaunch(now: { startedAt.addingTimeInterval(3_600) })
     try await relaunched.recoverStoredRecordings()
 
     let chunks = relaunchedTransport.sent
-    #expect(chunks.allSatisfy { $0.metadata.startedAt == startedAt })
+    #expect(chunks.allSatisfy { $0.metadata.recording.startedAt == startedAt })
     #expect(chunks.map(\.metadata.sequence) == [0, 1])
-    #expect(chunks.allSatisfy { $0.metadata.noteID == noteID && $0.metadata.mode == .meeting })
+    #expect(
+      chunks.allSatisfy {
+        $0.metadata.recording.noteID == noteID && $0.metadata.recording.mode == .meeting
+      })
     #expect(chunks.map(\.metadata.isFinal) == [false, true])
     #expect(chunks[1].metadata.startMilliseconds == 30_000)
     #expect(chunks[1].metadata.durationMilliseconds == 15_000)

@@ -101,7 +101,7 @@ extension CalendarEvent {
       count: 3, mode: .meeting, startedAt: startedAt.addingTimeInterval(offset))
     let pipeline = pipeline(engine, calendar: calendar)
     for chunk in chunks { try await pipeline.receive(chunk) }
-    let note = try #require(try storedNote(chunks[0].metadata.noteID))
+    let note = try #require(try storedNote(chunks[0].metadata.recording.noteID))
     return Recorded(note: note, input: try #require(await engine.inputs.last))
   }
 

@@ -54,7 +54,7 @@ import WristKitTestSupport
     let chunks = try Fixture.chunks(
       count: 1, mode: mode, startedAt: startedAt.addingTimeInterval(offset))
     for chunk in chunks { try await pipeline.receive(chunk) }
-    return chunks[0].metadata.noteID
+    return chunks[0].metadata.recording.noteID
   }
 
   // MARK: - Mode

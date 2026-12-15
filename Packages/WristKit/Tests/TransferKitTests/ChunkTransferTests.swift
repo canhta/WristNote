@@ -35,8 +35,8 @@ struct ChunkTransferTests {
   /// A Chunk the Recorder has closed, with its audio on the Watch.
   func recordedChunk(_ sequence: Int, isFinal: Bool = false) throws -> Chunk {
     let metadata = ChunkMetadata(
-      noteID: noteID, sequence: sequence, startMilliseconds: sequence * 30_000,
-      durationMilliseconds: 30_000, isFinal: isFinal, mode: .meeting)
+      recording: RecordingStart(noteID: noteID, mode: .meeting), sequence: sequence,
+      startMilliseconds: sequence * 30_000, durationMilliseconds: 30_000, isFinal: isFinal)
     let file = watchStore.fileURL(for: metadata.key)
     try FileManager.default.createDirectory(
       at: file.deletingLastPathComponent(), withIntermediateDirectories: true)

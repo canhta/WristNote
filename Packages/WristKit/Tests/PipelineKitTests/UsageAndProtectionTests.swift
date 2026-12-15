@@ -48,7 +48,7 @@ import TransferKit
   func record(_ pipeline: NotePipeline) async throws -> UUID {
     let chunks = try Fixture.chunks(count: 2)
     for chunk in chunks { try await pipeline.receive(chunk) }
-    return chunks[0].metadata.noteID
+    return chunks[0].metadata.recording.noteID
   }
 
   func engine(seconds: Double, input: Int, output: Int) -> ScriptedEngine {
@@ -120,7 +120,7 @@ import TransferKit
         [.protectionKey: other], ofItemAtPath: existing.path(percentEncoded: false))
     }
     let chunks = try Fixture.chunks(count: 2)
-    let noteID = chunks[0].metadata.noteID
+    let noteID = chunks[0].metadata.recording.noteID
     let pipeline = pipeline(engine(seconds: 1, input: 1, output: 1))
     for chunk in chunks { try await pipeline.receive(chunk) }
 

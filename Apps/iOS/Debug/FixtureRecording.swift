@@ -89,15 +89,10 @@
         try writeTone(to: file)
         return Chunk(
           metadata: ChunkMetadata(
-            noteID: noteID,
-            sequence: sequence,
-            startMilliseconds: sequence * chunkMilliseconds,
-            durationMilliseconds: chunkMilliseconds,
-            isFinal: sequence == chunkCount - 1,
-            mode: .auto,
-            marks: sequence == 0 ? [500] : [],
-            noticeGiven: true
-          ),
+            recording: RecordingStart(noteID: noteID, mode: .auto, noticeGiven: true),
+            sequence: sequence, startMilliseconds: sequence * chunkMilliseconds,
+            durationMilliseconds: chunkMilliseconds, isFinal: sequence == chunkCount - 1,
+            marks: sequence == 0 ? [500] : []),
           file: file
         )
       }

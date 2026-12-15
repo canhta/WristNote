@@ -82,7 +82,7 @@ actor FlakyEngine: Engine {
   func record(_ pipeline: NotePipeline) async throws -> UUID {
     let chunks = try Fixture.chunks(count: 2)
     for chunk in chunks { try await pipeline.receive(chunk) }
-    return chunks[0].metadata.noteID
+    return chunks[0].metadata.recording.noteID
   }
 
   @MainActor func note(_ noteID: UUID, in container: ModelContainer) throws -> Note {

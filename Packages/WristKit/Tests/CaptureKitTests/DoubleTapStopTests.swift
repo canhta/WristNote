@@ -62,7 +62,7 @@ struct DoubleTapStopTests {
     _ = await transport.finalChunk()
 
     #expect(transport.sent.map(\.metadata.durationMilliseconds) == [30_000, 1_000])
-    #expect(transport.sent.allSatisfy { $0.metadata.noteID == noteID })
+    #expect(transport.sent.allSatisfy { $0.metadata.recording.noteID == noteID })
   }
 
   @Test func aSecondDoubleTapDuringTheUndoWindowDoesNotEndTheRecording() async throws {

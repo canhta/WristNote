@@ -49,7 +49,7 @@ import TransferKit
 
     for chunk in chunks { try await pipeline.receive(chunk) }
 
-    let note = try #require(try storedNote(chunks[0].metadata.noteID))
+    let note = try #require(try storedNote(chunks[0].metadata.recording.noteID))
     #expect(note.status == .ready)
     #expect(note.title == "Send the deck")
     #expect(note.isPartial == false)
@@ -69,7 +69,7 @@ import TransferKit
         Chunk(metadata: chunk.metadata, file: inbox.audioFile(for: chunk.metadata.key)))
     }
 
-    #expect(try storedNote(chunks[0].metadata.noteID)?.status == .ready)
+    #expect(try storedNote(chunks[0].metadata.recording.noteID)?.status == .ready)
     #expect(await engine.inputs.count == 1)
   }
 
@@ -82,8 +82,8 @@ import TransferKit
 
     try await pipeline(engine).resumeStoredRecordings()
 
-    #expect(try storedNote(complete[0].metadata.noteID)?.status == .ready)
-    #expect(try storedNote(incomplete[0].metadata.noteID)?.status == .syncing)
+    #expect(try storedNote(complete[0].metadata.recording.noteID)?.status == .ready)
+    #expect(try storedNote(incomplete[0].metadata.recording.noteID)?.status == .syncing)
     #expect(await engine.inputs.count == 1)
   }
 
@@ -93,7 +93,7 @@ import TransferKit
 
     for chunk in chunks { try await pipeline.receive(chunk) }
 
-    let note = try #require(try storedNote(chunks[0].metadata.noteID))
+    let note = try #require(try storedNote(chunks[0].metadata.recording.noteID))
     let fileName = try #require(note.recording?.audioFileName)
     let player = try AVAudioPlayer(
       contentsOf: inbox.appending(path: "audio").appending(path: fileName))
@@ -109,7 +109,7 @@ import TransferKit
     try await pipeline.receive(chunks[0])
     try await pipeline.receive(chunks[1])
 
-    let note = try #require(try storedNote(chunks[0].metadata.noteID))
+    let note = try #require(try storedNote(chunks[0].metadata.recording.noteID))
     #expect(note.status == .syncing)
     #expect(await engine.inputs.isEmpty)
   }
@@ -120,10 +120,10 @@ import TransferKit
     let pipeline = pipeline(engine)
 
     for index in [3, 1, 0] { try await pipeline.receive(chunks[index]) }
-    #expect(try storedNote(chunks[0].metadata.noteID)?.status == .syncing)
+    #expect(try storedNote(chunks[0].metadata.recording.noteID)?.status == .syncing)
     try await pipeline.receive(chunks[2])
 
-    let note = try #require(try storedNote(chunks[0].metadata.noteID))
+    let note = try #require(try storedNote(chunks[0].metadata.recording.noteID))
     #expect(note.status == .ready)
     #expect(note.isPartial == false)
     #expect(await engine.inputs.count == 1)
@@ -141,7 +141,7 @@ import TransferKit
 
     #expect(try noteCount() == 1)
     #expect(await engine.inputs.count == 1)
-    let note = try #require(try storedNote(chunks[0].metadata.noteID))
+    let note = try #require(try storedNote(chunks[0].metadata.recording.noteID))
     #expect(note.status == .ready)
     #expect(abs((note.recording?.durationMilliseconds ?? 0) - 2 * Fixture.chunkMilliseconds) < 100)
   }
@@ -162,7 +162,7 @@ import TransferKit
 
     try await pipeline.receive(chunks[0])
 
-    let note = try #require(try storedNote(chunks[0].metadata.noteID))
+    let note = try #require(try storedNote(chunks[0].metadata.recording.noteID))
     #expect(note.orderedItems.map(\.text) == ["Send Lan the deck", "Ship on Friday"])
   }
 
@@ -180,7 +180,7 @@ import TransferKit
 
     try await pipeline.receive(chunks[0])
 
-    let note = try #require(try storedNote(chunks[0].metadata.noteID))
+    let note = try #require(try storedNote(chunks[0].metadata.recording.noteID))
     #expect(
       note.orderedItems.map(\.wristText) == [
         "Send Lan the revised deck before the Friday", "Book the room",
@@ -195,7 +195,7 @@ import TransferKit
 
     for chunk in chunks { try await pipeline.receive(chunk) }
 
-    let note = try #require(try storedNote(chunks[0].metadata.noteID))
+    let note = try #require(try storedNote(chunks[0].metadata.recording.noteID))
     #expect(note.status == .failed)
     #expect(note.recording != nil)
     #expect(destination.deliveries.isEmpty)
@@ -203,7 +203,7 @@ import TransferKit
 
   @Test @MainActor func aReadyNoteIsDeliveredWithItsValidatedItems() async throws {
     let chunks = try Fixture.chunks(count: 1)
-    let noteID = chunks[0].metadata.noteID
+    let noteID = chunks[0].metadata.recording.noteID
     let draft = Fixture.draft(
       title: "Deck review",
       items: [
@@ -234,10 +234,10 @@ import TransferKit
 
     await #expect(throws: (any Error).self) { try await pipeline.receive(chunk) }
 
-    let note = try #require(try storedNote(chunk.metadata.noteID))
+    let note = try #require(try storedNote(chunk.metadata.recording.noteID))
     #expect(note.status == .failed)
     #expect(await engine.inputs.isEmpty)
-    let stored = inbox.appending(path: "chunks/\(chunk.metadata.noteID.uuidString)/0.m4a")
+    let stored = inbox.appending(path: "chunks/\(chunk.metadata.recording.noteID.uuidString)/0.m4a")
     #expect(FileManager.default.fileExists(atPath: stored.path(percentEncoded: false)))
   }
 }

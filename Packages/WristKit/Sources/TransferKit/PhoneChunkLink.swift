@@ -61,7 +61,8 @@
         guard let chunk = try receiver.receive(file: file.fileURL, metadata: file.metadata)
         else { return }
         logger.info(
-          "Received Chunk \(chunk.metadata.noteID, privacy: .public)/\(chunk.metadata.sequence)")
+          "Received Chunk \(chunk.metadata.recording.noteID, privacy: .public)/\(chunk.metadata.sequence)"
+        )
         received(chunk)
       } catch {
         logger.error("A received file was not stored: \(error)")

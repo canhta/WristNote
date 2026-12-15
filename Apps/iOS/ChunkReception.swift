@@ -57,7 +57,8 @@ final class ChunkReception: Sendable {
             try await pipeline.receive(chunk)
           } catch {
             Self.logger.error(
-              "Pipeline failed for note \(chunk.metadata.noteID, privacy: .public): \(error)")
+              "Pipeline failed for note \(chunk.metadata.recording.noteID, privacy: .public): \(error)"
+            )
           }
           await queuedRetry.schedule()
         }

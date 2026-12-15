@@ -51,7 +51,10 @@ struct RecorderTests {
     #expect(chunks.map(\.metadata.startMilliseconds) == [0, 30_000, 60_000])
     #expect(chunks.map(\.metadata.durationMilliseconds) == [30_000, 30_000, 15_000])
     #expect(chunks.map(\.metadata.isFinal) == [false, false, true])
-    #expect(chunks.allSatisfy { $0.metadata.noteID == noteID && $0.metadata.mode == .meeting })
+    #expect(
+      chunks.allSatisfy {
+        $0.metadata.recording.noteID == noteID && $0.metadata.recording.mode == .meeting
+      })
   }
 
   @Test func everyChunkCarriesTheWallClockTimeTheRecordingStarted() async throws {
@@ -68,7 +71,7 @@ struct RecorderTests {
     _ = await transport.finalChunk()
 
     #expect(transport.sent.count == 3)
-    #expect(transport.sent.allSatisfy { $0.metadata.startedAt == startedAt })
+    #expect(transport.sent.allSatisfy { $0.metadata.recording.startedAt == startedAt })
   }
 
   @Test func eachChunkIsAPlayableMonoSixteenKilohertzAACFile() async throws {
@@ -125,7 +128,7 @@ struct RecorderTests {
     _ = await stopAndLetUndoExpire()
 
     let chunks = transport.sent
-    #expect(chunks.allSatisfy { $0.metadata.noteID == noteID })
+    #expect(chunks.allSatisfy { $0.metadata.recording.noteID == noteID })
     #expect(chunks.map(\.metadata.sequence) == [0, 1])
     #expect(chunks.map(\.metadata.startMilliseconds) == [0, 30_000])
     #expect(chunks.map(\.metadata.durationMilliseconds) == [30_000, 22_000])

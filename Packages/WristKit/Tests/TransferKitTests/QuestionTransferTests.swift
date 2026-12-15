@@ -63,8 +63,8 @@ import TransferKit
 
   @Test func aChunksMetadataIsNotClipMetadata() {
     let chunk = ChunkMetadata(
-      noteID: UUID(), sequence: 0, startMilliseconds: 0, durationMilliseconds: 1,
-      isFinal: true, mode: .memo)
+      recording: RecordingStart(noteID: UUID(), mode: .memo), sequence: 0, startMilliseconds: 0,
+      durationMilliseconds: 1, isFinal: true)
 
     #expect(AnswerClipMetadata(transferMetadata: chunk.transferMetadata) == nil)
     #expect(AnswerClipMetadata(transferMetadata: nil) == nil)

@@ -42,7 +42,7 @@ struct StartNoticeTests {
     #expect(await sound.plays == 1)
     #expect(await sound.microphoneWasRunningDuringPlay == false)
     #expect(chunks.count == 3)
-    #expect(chunks.allSatisfy { $0.metadata.noticeGiven })
+    #expect(chunks.allSatisfy { $0.metadata.recording.noticeGiven })
   }
 
   @Test(arguments: [Mode.memo, .lecture, .auto])
@@ -52,7 +52,7 @@ struct StartNoticeTests {
     let chunks = try await record(recorder(sound: sound), mode: mode, seconds: 5)
 
     #expect(await sound.plays == 0)
-    #expect(chunks.allSatisfy { !$0.metadata.noticeGiven })
+    #expect(chunks.allSatisfy { !$0.metadata.recording.noticeGiven })
   }
 
   @Test func turningTheStartSoundOffPlaysNothingAndGivesNoNotice() async throws {
@@ -62,7 +62,7 @@ struct StartNoticeTests {
       recorder(sound: sound, plays: { false }), mode: .meeting, seconds: 5)
 
     #expect(await sound.plays == 0)
-    #expect(chunks.allSatisfy { !$0.metadata.noticeGiven })
+    #expect(chunks.allSatisfy { !$0.metadata.recording.noticeGiven })
   }
 
   @Test func theSettingIsReadAtEachStart() async throws {
@@ -84,13 +84,13 @@ struct StartNoticeTests {
 
     #expect(await sound.plays == 1)
     #expect(chunks.map(\.metadata.durationMilliseconds) == [5_000])
-    #expect(chunks.allSatisfy { !$0.metadata.noticeGiven })
+    #expect(chunks.allSatisfy { !$0.metadata.recording.noticeGiven })
   }
 
   @Test func noNoticeIsClaimedWhenThereIsNoSpeakerToPlayOn() async throws {
     let chunks = try await record(recorder(sound: nil), mode: .meeting, seconds: 5)
 
-    #expect(chunks.allSatisfy { !$0.metadata.noticeGiven })
+    #expect(chunks.allSatisfy { !$0.metadata.recording.noticeGiven })
   }
 
   @Test func noticeSurvivesPauseAndTheChunksSentAfterARelaunch() async throws {
@@ -101,7 +101,7 @@ struct StartNoticeTests {
     await recorder.pause()
     #expect(try await recorder.resume())
     await source.emit(seconds: 5)
-    #expect(transport.sent.map(\.metadata.noticeGiven) == [true, true])
+    #expect(transport.sent.map(\.metadata.recording.noticeGiven) == [true, true])
 
     let relaunchedTransport = InMemoryTransport()
     let relaunched = Recorder(
@@ -110,7 +110,7 @@ struct StartNoticeTests {
 
     let chunks = relaunchedTransport.sent
     #expect(chunks.last?.metadata.isFinal == true)
-    #expect(chunks.allSatisfy { $0.metadata.noticeGiven })
+    #expect(chunks.allSatisfy { $0.metadata.recording.noticeGiven })
   }
 
   @Test func aSecondStartWhileTheSoundIsPlayingIsRefused() async throws {

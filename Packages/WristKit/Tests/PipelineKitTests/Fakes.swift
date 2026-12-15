@@ -104,14 +104,9 @@ enum Fixture {
       try writeTone(to: file, milliseconds: chunkMilliseconds)
       return Chunk(
         metadata: ChunkMetadata(
-          noteID: noteID,
-          sequence: sequence,
-          startMilliseconds: sequence * chunkMilliseconds,
-          durationMilliseconds: chunkMilliseconds,
-          isFinal: sequence == count - 1,
-          mode: mode,
-          startedAt: startedAt
-        ),
+          recording: RecordingStart(noteID: noteID, mode: mode, startedAt: startedAt),
+          sequence: sequence, startMilliseconds: sequence * chunkMilliseconds,
+          durationMilliseconds: chunkMilliseconds, isFinal: sequence == count - 1),
         file: file
       )
     }
@@ -201,16 +196,11 @@ enum Fixture {
         to: file, milliseconds: duration, startMilliseconds: start, speech: speech)
       return Chunk(
         metadata: ChunkMetadata(
-          noteID: noteID,
-          sequence: sequence,
-          startMilliseconds: start,
-          durationMilliseconds: duration,
+          recording: RecordingStart(
+            noteID: noteID, mode: mode, noticeGiven: noticeGiven, startedAt: startedAt),
+          sequence: sequence, startMilliseconds: start, durationMilliseconds: duration,
           isFinal: sequence == count - 1,
-          mode: mode,
-          marks: marks.filter { (start..<start + duration).contains($0) },
-          noticeGiven: noticeGiven,
-          startedAt: startedAt
-        ),
+          marks: marks.filter { (start..<start + duration).contains($0) }),
         file: file
       )
     }

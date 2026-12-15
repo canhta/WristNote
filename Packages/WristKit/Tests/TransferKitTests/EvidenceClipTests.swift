@@ -30,8 +30,8 @@ import Testing
   @Test func aClipIsNeverMistakenForAChunkNorAChunkForAClip() {
     let clip = EvidenceClipKey(noteID: UUID(), item: 0)
     let chunk = ChunkMetadata(
-      noteID: UUID(), sequence: 0, startMilliseconds: 0, durationMilliseconds: 30_000,
-      isFinal: true, mode: .meeting)
+      recording: RecordingStart(noteID: UUID(), mode: .meeting), sequence: 0, startMilliseconds: 0,
+      durationMilliseconds: 30_000, isFinal: true)
 
     #expect(throws: TransferError.missingChunkMetadata) {
       try ChunkMetadata(transferMetadata: clip.transferMetadata)

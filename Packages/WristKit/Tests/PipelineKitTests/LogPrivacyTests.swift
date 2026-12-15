@@ -58,8 +58,8 @@ import TransferKit
     let chunks = try Fixture.chunks(count: 2)
     for chunk in chunks { try await pipeline.receive(chunk) }
     try await pipeline.enforceRetention()
-    try await pipeline.delete(noteID: chunks[0].metadata.noteID)
-    return chunks[0].metadata.noteID
+    try await pipeline.delete(noteID: chunks[0].metadata.recording.noteID)
+    return chunks[0].metadata.recording.noteID
   }
 
   @Test func theLogsOfAWholeRecordingNeverHoldNoteContent() async throws {

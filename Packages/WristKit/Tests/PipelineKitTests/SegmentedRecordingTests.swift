@@ -77,7 +77,7 @@ actor EchoEngine: Engine {
   {
     let thirtyMinutes = 30 * 60_000
     let chunks = try Fixture.speechChunks(milliseconds: thirtyMinutes, speech: Self.meetingSpeech)
-    let noteID = chunks[0].metadata.noteID
+    let noteID = chunks[0].metadata.recording.noteID
     let engine = EchoEngine()
     let pipeline = NotePipeline(
       modelContainer: container,

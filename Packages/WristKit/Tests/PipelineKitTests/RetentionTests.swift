@@ -50,7 +50,7 @@ import TransferKit
   func record(_ pipeline: NotePipeline) async throws -> UUID {
     let chunks = try Fixture.chunks(count: 2)
     for chunk in chunks { try await pipeline.receive(chunk) }
-    return chunks[0].metadata.noteID
+    return chunks[0].metadata.recording.noteID
   }
 
   func audioFile(_ noteID: UUID) -> URL {
@@ -193,7 +193,7 @@ import TransferKit
     let pipeline = suite.pipeline(suite.readyEngine())
     let chunks = try Fixture.chunks(count: 2)
     for chunk in chunks { try await pipeline.receive(chunk) }
-    let noteID = chunks[0].metadata.noteID
+    let noteID = chunks[0].metadata.recording.noteID
     #expect(!suite.exists(suite.chunkFolder(noteID)))
 
     try await pipeline.receive(chunks[0])

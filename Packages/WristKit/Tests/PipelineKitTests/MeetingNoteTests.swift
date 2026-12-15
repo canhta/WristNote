@@ -50,7 +50,7 @@ import TransferKit
     let chunks = try Fixture.speechChunks(milliseconds: milliseconds, mode: mode) { _ in true }
     let pipeline = pipeline(ScriptedEngine(draft: draft), timeZone: timeZone)
     for chunk in chunks { try await pipeline.receive(chunk) }
-    return try #require(try storedNote(chunks[0].metadata.noteID))
+    return try #require(try storedNote(chunks[0].metadata.recording.noteID))
   }
 
   // MARK: - Auto Mode
@@ -156,7 +156,7 @@ import TransferKit
     )
     for chunk in chunks { try await pipeline.receive(chunk) }
 
-    let note = try #require(try storedNote(chunks[0].metadata.noteID))
+    let note = try #require(try storedNote(chunks[0].metadata.recording.noteID))
     let due = try #require(note.orderedItems.first).due
     #expect(due.map { Self.day($0) } == test.expected)
   }

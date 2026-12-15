@@ -24,16 +24,16 @@ extension ChunkMetadata {
   /// carries alongside a transferred file.
   public var transferMetadata: [String: Any] {
     [
-      Field.noteID: noteID.uuidString,
+      Field.noteID: recording.noteID.uuidString,
       Field.sequence: sequence,
       Field.startMilliseconds: startMilliseconds,
       Field.durationMilliseconds: durationMilliseconds,
       Field.isFinal: isFinal,
-      Field.mode: mode.rawValue,
+      Field.mode: recording.mode.rawValue,
       Field.marks: marks,
       Field.isPartial: isPartial,
-      Field.noticeGiven: noticeGiven,
-      Field.startedAt: startedAt.timeIntervalSinceReferenceDate,
+      Field.noticeGiven: recording.noticeGiven,
+      Field.startedAt: recording.startedAt.timeIntervalSinceReferenceDate,
     ]
   }
 
@@ -54,16 +54,15 @@ extension ChunkMetadata {
       let startedAtSeconds = dictionary[Field.startedAt] as? Double
     else { throw TransferError.missingChunkMetadata }
     self.init(
-      noteID: noteID,
+      recording: RecordingStart(
+        noteID: noteID, mode: mode, noticeGiven: noticeGiven,
+        startedAt: Date(timeIntervalSinceReferenceDate: startedAtSeconds)),
       sequence: sequence,
       startMilliseconds: startMilliseconds,
       durationMilliseconds: durationMilliseconds,
       isFinal: isFinal,
-      mode: mode,
       marks: marks,
-      isPartial: isPartial,
-      noticeGiven: noticeGiven,
-      startedAt: Date(timeIntervalSinceReferenceDate: startedAtSeconds)
+      isPartial: isPartial
     )
   }
 }

@@ -52,7 +52,7 @@ import TransferKit
 
   @Test func deletingANoteRemovesTheRepliesKeptForItAndNoOtherNotes() async throws {
     let chunks = try Fixture.chunks(count: 2)
-    let noteID = chunks[0].metadata.noteID
+    let noteID = chunks[0].metadata.recording.noteID
     let other = UUID()
     let folder = directory.appending(path: "replies")
     let replies = try KeptReplies(directory: folder)
@@ -78,7 +78,7 @@ import TransferKit
 
   @Test func aChunkResentForADeletedNoteIsDroppedAndMakesNoNote() async throws {
     let chunks = try Fixture.chunks(count: 2)
-    let noteID = chunks[0].metadata.noteID
+    let noteID = chunks[0].metadata.recording.noteID
     let container = try container()
     let pipeline = pipeline(container)
     for chunk in chunks { try await pipeline.receive(chunk) }
@@ -93,7 +93,7 @@ import TransferKit
 
   @Test func aDeletedNoteStaysDeletedAcrossARelaunch() async throws {
     let chunks = try Fixture.chunks(count: 2)
-    let noteID = chunks[0].metadata.noteID
+    let noteID = chunks[0].metadata.recording.noteID
     try await pipeline(try container()).delete(noteID: noteID)
     // Deleted on the Watch before any Chunk reached the iPhone.
 

@@ -60,7 +60,7 @@ import WristKitTestSupport
 
   @Test @MainActor func memoChunksBecomeAReadyNoteWithTheEngineItems() async throws {
     let chunks = try Fixture.chunks(count: 2, mode: .memo)
-    let noteID = chunks[0].metadata.noteID
+    let noteID = chunks[0].metadata.recording.noteID
     let transport = StubTransport(Self.replies)
     let pipeline = pipeline(setup: try acceptedSetup(transport))
 
@@ -90,7 +90,7 @@ import WristKitTestSupport
 
   @Test @MainActor func nothingGoesToOpenAIBeforeTheDisclosureIsAccepted() async throws {
     let chunks = try Fixture.chunks(count: 2, mode: .memo)
-    let noteID = chunks[0].metadata.noteID
+    let noteID = chunks[0].metadata.recording.noteID
     let transport = StubTransport(Self.replies)
     let setup = OpenAISetup(keyStore: InMemoryKeyStore(), transport: transport)
     let pipeline = pipeline(setup: setup)
@@ -113,13 +113,13 @@ import WristKitTestSupport
 
     try await pipeline.receive(chunks[0])
 
-    #expect(try storedNote(chunks[0].metadata.noteID)?.status == .queued)
+    #expect(try storedNote(chunks[0].metadata.recording.noteID)?.status == .queued)
     #expect(await transport.requests.isEmpty)
   }
 
   @Test @MainActor func queuedNotesAreProcessedOnceTheDisclosureIsAccepted() async throws {
     let chunks = try Fixture.chunks(count: 2, mode: .memo)
-    let noteID = chunks[0].metadata.noteID
+    let noteID = chunks[0].metadata.recording.noteID
     let transport = StubTransport(Self.replies)
     let setup = OpenAISetup(keyStore: InMemoryKeyStore(), transport: transport)
     let pipeline = pipeline(setup: setup)
@@ -150,7 +150,7 @@ import WristKitTestSupport
 
   @Test @MainActor func theReadyNoteReachesTheWatchWithoutTheKey() async throws {
     let chunks = try Fixture.chunks(count: 1, mode: .memo)
-    let noteID = chunks[0].metadata.noteID
+    let noteID = chunks[0].metadata.recording.noteID
     let keyStore = InMemoryKeyStore()
     let setup = OpenAISetup(keyStore: keyStore, transport: StubTransport(Self.replies))
     try setup.accept(OpenAIDisclosure.current, key: Self.key)
@@ -176,7 +176,7 @@ import WristKitTestSupport
 
   @Test @MainActor func aNoteDeletedFromTheWatchIsGoneWithItsAudioAndChunks() async throws {
     let chunks = try Fixture.chunks(count: 2, mode: .memo)
-    let noteID = chunks[0].metadata.noteID
+    let noteID = chunks[0].metadata.recording.noteID
     let pipeline = pipeline(setup: try acceptedSetup(StubTransport(Self.replies)))
     for chunk in chunks { try await pipeline.receive(chunk) }
     let audio = try #require(try storedNote(noteID)?.recording?.audioFileName)

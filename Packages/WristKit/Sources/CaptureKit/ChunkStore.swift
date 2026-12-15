@@ -6,11 +6,7 @@ import os
 /// What the Watch remembers about one Recording while its Chunks are on the
 /// way, so a relaunch can finish it and resend what has no receipt.
 struct RecordingJournal: Codable, Equatable {
-  let noteID: UUID
-  let mode: Mode
-  /// The start sound played before the Recording began.
-  let noticeGiven: Bool
-  let startedAt: Date
+  let recording: RecordingStart
   /// The sequence the Recording's next Chunk will have.
   var nextSequence = 0
   /// Where the next Chunk starts, in milliseconds from the start of the Recording.
@@ -119,9 +115,9 @@ public struct ChunkStore: Sendable {
   }
 
   func save(_ journal: RecordingJournal) throws {
-    try prepareFolder(for: journal.noteID)
+    try prepareFolder(for: journal.recording.noteID)
     try JSONEncoder().encode(journal).write(
-      to: journalURL(noteID: journal.noteID), options: .atomic)
+      to: journalURL(noteID: journal.recording.noteID), options: .atomic)
   }
 
   func journal(noteID: UUID) throws -> RecordingJournal? {
@@ -148,11 +144,12 @@ public struct ChunkStore: Sendable {
   /// sequence order. A Chunk whose audio is gone is dropped from the list.
   func unacknowledgedChunks(logger: Logger) throws -> [Chunk] {
     try journals().flatMap { journal in
-      try unacknowledgedMetadata(noteID: journal.noteID).compactMap { metadata in
+      try unacknowledgedMetadata(noteID: journal.recording.noteID).compactMap { metadata in
         let file = fileURL(for: metadata.key)
         guard FileManager.default.fileExists(atPath: file.path(percentEncoded: false)) else {
           logger.error(
-            "Chunk \(metadata.noteID, privacy: .public)/\(metadata.sequence) has no audio left")
+            "Chunk \(metadata.recording.noteID, privacy: .public)/\(metadata.sequence) has no audio left"
+          )
           return nil
         }
         return Chunk(metadata: metadata, file: file)

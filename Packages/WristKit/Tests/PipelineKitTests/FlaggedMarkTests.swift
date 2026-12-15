@@ -69,7 +69,7 @@ import TransferKit
     let chunks = try chunks()
     for chunk in chunks { try await pipeline.receive(chunk) }
 
-    let note = try #require(try storedNote(chunks[0].metadata.noteID))
+    let note = try #require(try storedNote(chunks[0].metadata.recording.noteID))
     #expect(note.status == .ready)
     #expect(note.flaggedMarks.map(\.markMilliseconds) == [10_000, 105_000, 130_000, 215_000])
     #expect(
@@ -132,7 +132,7 @@ import TransferKit
     let chunks = try chunks()
     for chunk in chunks { try await pipeline.receive(chunk) }
 
-    let note = try #require(try storedNote(chunks[0].metadata.noteID))
+    let note = try #require(try storedNote(chunks[0].metadata.recording.noteID))
     #expect(note.flaggedMarks.map(\.summary) == ["A real one."])
   }
 
@@ -147,7 +147,7 @@ import TransferKit
     let chunks = try chunks()
     for chunk in chunks { try await pipeline.receive(chunk) }
 
-    let note = try #require(try storedNote(chunks[0].metadata.noteID))
+    let note = try #require(try storedNote(chunks[0].metadata.recording.noteID))
     #expect(note.flaggedMarks.map(\.summary) == ["First wins."])
   }
 
@@ -160,7 +160,7 @@ import TransferKit
     let chunks = try chunks()
     for chunk in chunks.reversed() + chunks { try await pipeline.receive(chunk) }
 
-    let note = try #require(try storedNote(chunks[0].metadata.noteID))
+    let note = try #require(try storedNote(chunks[0].metadata.recording.noteID))
     #expect(note.flaggedMarks.map(\.markMilliseconds) == [10_000, 105_000])
     #expect(await engine.inputs.count == 1)
   }
@@ -172,7 +172,7 @@ import TransferKit
     let chunks = try chunks(marks: [])
     for chunk in chunks { try await pipeline.receive(chunk) }
 
-    let note = try #require(try storedNote(chunks[0].metadata.noteID))
+    let note = try #require(try storedNote(chunks[0].metadata.recording.noteID))
     #expect(note.flaggedMarks.isEmpty)
     #expect(await engine.inputs.first?.marks.isEmpty == true)
   }
@@ -183,12 +183,12 @@ import TransferKit
     let pipeline = pipeline { ready.current ? engine : nil }
     let chunks = try chunks()
     for chunk in chunks { try await pipeline.receive(chunk) }
-    #expect(try storedNote(chunks[0].metadata.noteID)?.status == .queued)
+    #expect(try storedNote(chunks[0].metadata.recording.noteID)?.status == .queued)
 
     ready.current = true
     try await pipeline.processQueuedNotes()
 
-    let note = try #require(try storedNote(chunks[0].metadata.noteID))
+    let note = try #require(try storedNote(chunks[0].metadata.recording.noteID))
     #expect(note.status == .ready)
     #expect(note.flaggedMarks.map(\.summary) == ["Kept."])
   }
@@ -216,7 +216,7 @@ import TransferKit
     let chunks = try Fixture.speechChunks(
       milliseconds: 65_000, noticeGiven: noticeGiven, speech: { _ in true })
     for chunk in chunks.reversed() { try await pipeline.receive(chunk) }
-    let noteID = chunks[0].metadata.noteID
+    let noteID = chunks[0].metadata.recording.noteID
     return try #require(
       try container.mainContext.fetch(
         FetchDescriptor<Note>(predicate: #Predicate { $0.id == noteID })

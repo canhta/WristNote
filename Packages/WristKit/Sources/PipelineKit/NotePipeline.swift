@@ -89,11 +89,11 @@ public actor NotePipeline: ModelActor {
   /// arrived, then finishes any other Recording that has stalled.
   public func receive(_ chunk: Chunk) async throws {
     try inbox.store(chunk)
-    if let note = try note(chunk.metadata.noteID) {
+    if let note = try note(chunk.metadata.recording.noteID) {
       note.lastChunkAt = now()
       try modelContext.save()
     }
-    try await advance(chunk.metadata.noteID)
+    try await advance(chunk.metadata.recording.noteID)
     try await finishStalledRecordings()
   }
 

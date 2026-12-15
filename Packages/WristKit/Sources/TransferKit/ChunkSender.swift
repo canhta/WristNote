@@ -229,17 +229,17 @@ public final class ChunkSender: ChunkTransport {
 
   /// Adds the Chunk to its Recording's tally, publishing any change.
   private func count(_ metadata: ChunkMetadata, in state: inout State) {
-    var tally = state.tallies[metadata.noteID] ?? Tally()
+    var tally = state.tallies[metadata.recording.noteID] ?? Tally()
     let isNew = tally.sent.insert(metadata.sequence).inserted
     if metadata.isFinal { tally.finalSequence = metadata.sequence }
-    state.tallies[metadata.noteID] = tally
-    if isNew { updates.yield(tally.progress(noteID: metadata.noteID)) }
+    state.tallies[metadata.recording.noteID] = tally
+    if isNew { updates.yield(tally.progress(noteID: metadata.recording.noteID)) }
   }
 
   private static func inOrder(_ chunks: some Sequence<Chunk>) -> [Chunk] {
     chunks.sorted {
-      ($0.metadata.noteID.uuidString, $0.metadata.sequence)
-        < ($1.metadata.noteID.uuidString, $1.metadata.sequence)
+      ($0.metadata.recording.noteID.uuidString, $0.metadata.sequence)
+        < ($1.metadata.recording.noteID.uuidString, $1.metadata.sequence)
     }
   }
 }

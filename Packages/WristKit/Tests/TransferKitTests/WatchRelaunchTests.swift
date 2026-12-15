@@ -78,7 +78,7 @@ struct WatchRelaunchTests {
     second.sender.sessionActivated(outstanding: [stillQueued])
 
     #expect(second.session.transfers.map(\.metadata.sequence) == [0, 2])
-    #expect(second.session.transfers.allSatisfy { $0.metadata.noteID == noteID })
+    #expect(second.session.transfers.allSatisfy { $0.metadata.recording.noteID == noteID })
     #expect(second.sender.progress(noteID: noteID)?.sentChunks == 3)
   }
 }

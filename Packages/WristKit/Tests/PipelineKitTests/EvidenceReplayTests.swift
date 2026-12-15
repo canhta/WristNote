@@ -77,7 +77,7 @@ actor ListeningEngine: Engine {
     )
     for chunk in chunks { try await pipeline.receive(chunk) }
 
-    let noteID = chunks[0].metadata.noteID
+    let noteID = chunks[0].metadata.recording.noteID
     let note = try #require(
       try container.mainContext.fetch(
         FetchDescriptor<Note>(predicate: #Predicate { $0.id == noteID })

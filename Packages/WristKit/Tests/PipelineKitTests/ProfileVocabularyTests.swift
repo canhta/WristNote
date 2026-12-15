@@ -38,7 +38,7 @@ import TransferKit
   func record(with pipeline: NotePipeline) async throws -> UUID {
     let chunks = try Fixture.chunks(count: 1)
     for chunk in chunks { try await pipeline.receive(chunk) }
-    return chunks[0].metadata.noteID
+    return chunks[0].metadata.recording.noteID
   }
 
   @MainActor func storedNote(_ noteID: UUID) throws -> Note? {

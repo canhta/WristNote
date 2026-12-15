@@ -55,7 +55,7 @@ import TransferKit
       watch: watch
     )
     let chunks = try Fixture.chunks(count: 2, mode: .memo, startedAt: startedAt)
-    let noteID = chunks[0].metadata.noteID
+    let noteID = chunks[0].metadata.recording.noteID
 
     for chunk in chunks { try await pipeline.receive(chunk) }
 

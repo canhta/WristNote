@@ -48,7 +48,7 @@ import TransferKit
   func readyNote(through pipeline: NotePipeline) async throws -> UUID {
     let chunks = try Fixture.chunks(count: 1)
     for chunk in chunks { try await pipeline.receive(chunk) }
-    return chunks[0].metadata.noteID
+    return chunks[0].metadata.recording.noteID
   }
 
   @Test @MainActor func aDestinationReceivesOnlyTheKindsOfItemItTakes() async throws {
@@ -105,7 +105,7 @@ import TransferKit
     try await pipeline.receive(chunks[0])
 
     #expect(commitments.deliveries.isEmpty)
-    #expect(try storedNote(chunks[0].metadata.noteID)?.deliveries == [])
+    #expect(try storedNote(chunks[0].metadata.recording.noteID)?.deliveries == [])
   }
 
   @Test @MainActor func theWearerCanDeliverToADestinationThatIsTurnedOff() async throws {
@@ -246,7 +246,7 @@ import TransferKit
       destinations: [destination]
     )
     let chunks = try Fixture.chunks(count: 2)
-    let noteID = chunks[0].metadata.noteID
+    let noteID = chunks[0].metadata.recording.noteID
     try await pipeline.receive(chunks[0])
     if status != .syncing { try await pipeline.receive(chunks[1]) }
     if status == .processing {

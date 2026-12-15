@@ -31,7 +31,7 @@ public struct ChunkInbox: Sendable {
   /// Stores a copy of the Chunk. Returns false when it was already stored.
   @discardableResult
   public func store(_ chunk: Chunk) throws -> Bool {
-    let folder = folder(for: chunk.metadata.noteID)
+    let folder = folder(for: chunk.metadata.recording.noteID)
     let metadataFile = folder.appending(path: "\(chunk.metadata.sequence).json")
     let fileManager = FileManager.default
     if fileManager.fileExists(atPath: metadataFile.path(percentEncoded: false)) {
@@ -66,10 +66,10 @@ public struct ChunkInbox: Sendable {
     let stored = try storedMetadata(noteID: noteID)
     guard let first = stored.first else { return nil }
     return Progress(
-      mode: first.mode,
+      mode: first.recording.mode,
       receivedSequences: stored.map(\.sequence),
       finalSequence: stored.first(where: \.isFinal)?.sequence,
-      startedAt: stored.map(\.startedAt).min() ?? first.startedAt
+      startedAt: stored.map(\.recording.startedAt).min() ?? first.recording.startedAt
     )
   }
 
@@ -89,15 +89,15 @@ public struct ChunkInbox: Sendable {
     let frames = try AudioJoiner.join(audioFiles, to: destination)
     return ReassembledRecording(
       noteID: noteID,
-      mode: first.mode,
+      mode: first.recording.mode,
       audio: destination,
       durationMilliseconds: frames.milliseconds,
       sequences: stored.map(\.sequence),
       missingSequences: missing,
       isPartial: !missing.isEmpty || final?.isPartial != false,
       marks: stored.flatMap(\.marks).sorted(),
-      noticeGiven: first.noticeGiven,
-      startedAt: stored.map(\.startedAt).min() ?? first.startedAt
+      noticeGiven: first.recording.noticeGiven,
+      startedAt: stored.map(\.recording.startedAt).min() ?? first.recording.startedAt
     )
   }
 

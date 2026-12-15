@@ -60,7 +60,7 @@ public actor Recorder {
     var closedFrames = 0
     var heldBack: [Float] = []
 
-    var noteID: UUID { journal.noteID }
+    var noteID: UUID { journal.recording.noteID }
 
     var recordedFrames: Int {
       chunk.map { $0.startFrame + $0.frameCount } ?? closedFrames
@@ -138,7 +138,8 @@ public actor Recorder {
     let noteID = UUID()
     var new = Session(
       journal: RecordingJournal(
-        noteID: noteID, mode: mode, noticeGiven: noticeGiven, startedAt: now()))
+        recording: RecordingStart(
+          noteID: noteID, mode: mode, noticeGiven: noticeGiven, startedAt: now())))
     new.chunk = try openChunk(in: new)
     session = new
     phase = .recording(noteID: noteID)
@@ -344,7 +345,8 @@ public actor Recorder {
     for var journal in try store.journals() {
       if !journal.isFinished {
         endOpenChunk(of: &journal)
-        logger.info("Recording \(journal.noteID, privacy: .public) ended partial after a relaunch")
+        logger.info(
+          "Recording \(journal.recording.noteID, privacy: .public) ended partial after a relaunch")
       }
       _ = sealPending(in: &journal)
     }
@@ -358,7 +360,7 @@ public actor Recorder {
   /// such audio the final Chunk is empty. Either way it keeps the open
   /// Chunk's Marks.
   private func endOpenChunk(of journal: inout RecordingJournal) {
-    let key = ChunkKey(noteID: journal.noteID, sequence: journal.nextSequence)
+    let key = ChunkKey(noteID: journal.recording.noteID, sequence: journal.nextSequence)
     guard
       FileManager.default.fileExists(
         atPath: store.openFileURL(for: key).path(percentEncoded: false))
@@ -495,7 +497,7 @@ public actor Recorder {
   /// and returns those sealed. One that fails stays in the journal, which is
   /// saved so a relaunch tries it again.
   private func sealPending(in journal: inout RecordingJournal) -> [Chunk] {
-    let noteID = journal.noteID
+    let noteID = journal.recording.noteID
     var sealed: [Chunk] = []
     for pending in journal.pendingChunks {
       var after = journal
@@ -523,17 +525,15 @@ public actor Recorder {
   /// and only then removes the PCM file. Throws, keeping the PCM file, when
   /// either step fails.
   private func seal(_ pending: PendingChunk, journal: RecordingJournal) throws -> Chunk {
-    let key = ChunkKey(noteID: journal.noteID, sequence: pending.sequence)
+    let key = ChunkKey(noteID: journal.recording.noteID, sequence: pending.sequence)
     let open = store.openFileURL(for: key)
     let audio = store.fileURL(for: key)
     let frames = try ChunkEncoding.encode(open, to: audio, format: format)
     let metadata = ChunkMetadata(
-      noteID: journal.noteID, sequence: pending.sequence,
+      recording: journal.recording, sequence: pending.sequence,
       startMilliseconds: pending.startMilliseconds,
       durationMilliseconds: pending.durationMilliseconds ?? milliseconds(frames: frames),
-      isFinal: pending.isFinal, mode: journal.mode, marks: pending.marks,
-      isPartial: pending.isPartial, noticeGiven: journal.noticeGiven,
-      startedAt: journal.startedAt)
+      isFinal: pending.isFinal, marks: pending.marks, isPartial: pending.isPartial)
     try store.record(closed: metadata, journal: journal)
     discardUnusedFile(open)
     return Chunk(metadata: metadata, file: audio)
@@ -557,14 +557,13 @@ public actor Recorder {
   private func emptyFinalChunk(
     of journal: inout RecordingJournal, isPartial: Bool
   ) throws -> Chunk {
-    let key = ChunkKey(noteID: journal.noteID, sequence: journal.nextSequence)
+    let key = ChunkKey(noteID: journal.recording.noteID, sequence: journal.nextSequence)
     let url = try store.prepareFile(for: key)
     try ChunkEncoding.writeEmpty(to: url, format: format)
     let metadata = ChunkMetadata(
-      noteID: journal.noteID, sequence: key.sequence,
+      recording: journal.recording, sequence: key.sequence,
       startMilliseconds: journal.endMilliseconds, durationMilliseconds: 0, isFinal: true,
-      mode: journal.mode, marks: journal.openChunkMarks, isPartial: isPartial,
-      noticeGiven: journal.noticeGiven, startedAt: journal.startedAt)
+      marks: journal.openChunkMarks, isPartial: isPartial)
     var after = journal
     after.nextSequence += 1
     after.openChunkMarks = []

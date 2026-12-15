@@ -51,16 +51,16 @@ import TransferKit
     let old = chunk.metadata
     return Chunk(
       metadata: ChunkMetadata(
-        noteID: old.noteID, sequence: old.sequence, startMilliseconds: old.startMilliseconds,
-        durationMilliseconds: old.durationMilliseconds, isFinal: true, mode: old.mode,
-        marks: old.marks, isPartial: true),
+        recording: old.recording, sequence: old.sequence, startMilliseconds: old.startMilliseconds,
+        durationMilliseconds: old.durationMilliseconds, isFinal: true, marks: old.marks,
+        isPartial: true),
       file: chunk.file)
   }
 
   @Test @MainActor func aRecordingTheWatchFinalisedAsPartialMakesAPartialNote() async throws {
     var chunks = try Fixture.chunks(count: 3)
     chunks[2] = endingPartial(chunks[2])
-    let noteID = chunks[0].metadata.noteID
+    let noteID = chunks[0].metadata.recording.noteID
     let engine = ScriptedEngine(draft: Fixture.draft())
     let pipeline = pipeline(engine)
 
@@ -74,14 +74,14 @@ import TransferKit
 
   @Test @MainActor func anEmptyFinalChunkClosesARecordingCutShort() async throws {
     var chunks = try Fixture.chunks(count: 3)
-    let noteID = chunks[0].metadata.noteID
+    let noteID = chunks[0].metadata.recording.noteID
     let empty = directory.appending(path: "empty.m4a")
     try Fixture.writeEmptyAudio(to: empty)
     chunks[2] = endingPartial(
       Chunk(
         metadata: ChunkMetadata(
-          noteID: noteID, sequence: 2, startMilliseconds: 2 * Fixture.chunkMilliseconds,
-          durationMilliseconds: 0, isFinal: true, mode: .auto),
+          recording: RecordingStart(noteID: noteID, mode: .auto), sequence: 2,
+          startMilliseconds: 2 * Fixture.chunkMilliseconds, durationMilliseconds: 0, isFinal: true),
         file: empty))
     let engine = ScriptedEngine(draft: Fixture.draft())
     let pipeline = pipeline(engine)
@@ -98,7 +98,7 @@ import TransferKit
 
   @Test @MainActor func aGapAfterTheFinalChunkIsFinishedAsPartialOnceTheWaitIsOver() async throws {
     let chunks = try Fixture.chunks(count: 3)
-    let noteID = chunks[0].metadata.noteID
+    let noteID = chunks[0].metadata.recording.noteID
     let pipeline = pipeline(ScriptedEngine(draft: Fixture.draft()))
     try await pipeline.receive(chunks[0])
     try await pipeline.receive(chunks[2])
@@ -121,7 +121,7 @@ import TransferKit
     async throws
   {
     let chunks = try Fixture.chunks(count: 3)
-    let noteID = chunks[0].metadata.noteID
+    let noteID = chunks[0].metadata.recording.noteID
     let pipeline = pipeline(ScriptedEngine(draft: Fixture.draft()))
     try await pipeline.receive(chunks[0])
     try await pipeline.receive(chunks[1])
@@ -139,7 +139,7 @@ import TransferKit
 
   @Test @MainActor func theWaitCountsFromTheNewestChunk() async throws {
     let chunks = try Fixture.chunks(count: 4)
-    let noteID = chunks[0].metadata.noteID
+    let noteID = chunks[0].metadata.recording.noteID
     let pipeline = pipeline(ScriptedEngine(draft: Fixture.draft()))
     try await pipeline.receive(chunks[0])
     try await pipeline.receive(chunks[1])
@@ -161,15 +161,15 @@ import TransferKit
     minutesLater(31)
     try await pipeline.receive(next[0])
 
-    #expect(try storedNote(stalled[0].metadata.noteID)?.status == .ready)
-    #expect(try storedNote(stalled[0].metadata.noteID)?.isPartial == true)
+    #expect(try storedNote(stalled[0].metadata.recording.noteID)?.status == .ready)
+    #expect(try storedNote(stalled[0].metadata.recording.noteID)?.isPartial == true)
   }
 
   @Test @MainActor func aRecordingThatStalledWhileTheAppWasClosedIsFinishedAtLaunch()
     async throws
   {
     let chunks = try Fixture.chunks(count: 3)
-    let noteID = chunks[0].metadata.noteID
+    let noteID = chunks[0].metadata.recording.noteID
     // The transport stored two Chunks just before the app was killed.
     let inbox = ChunkInbox(directory: directory.appending(path: "chunks"))
     try inbox.store(chunks[0])
@@ -191,7 +191,7 @@ import TransferKit
     async throws
   {
     let chunks = try Fixture.chunks(count: 3)
-    let noteID = chunks[0].metadata.noteID
+    let noteID = chunks[0].metadata.recording.noteID
     let engine = ScriptedEngine(draft: Fixture.draft())
     let files = ScriptedDestination("files")
     let pipeline = pipeline(engine, destinations: [files])
@@ -216,7 +216,7 @@ import TransferKit
 
   @Test @MainActor func aDuplicateChunkDoesNotRemakeAWholeNote() async throws {
     let chunks = try Fixture.chunks(count: 2)
-    let noteID = chunks[0].metadata.noteID
+    let noteID = chunks[0].metadata.recording.noteID
     let engine = ScriptedEngine(draft: Fixture.draft())
     let pipeline = pipeline(engine)
     for chunk in chunks { try await pipeline.receive(chunk) }
