@@ -15,7 +15,7 @@ let package = Package(
         .product(name: "NoteKit", package: "WristKit"),
         .product(name: "PipelineKit", package: "WristKit"),
       ],
-      resources: [.copy("Prompts")]
+      resources: [.copy("Prompts"), .copy("Calibration")]
     ),
     .executableTarget(
       name: "eval",

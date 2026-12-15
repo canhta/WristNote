@@ -36,6 +36,17 @@ import Testing
     #expect(try EvalOptions(["--set", "dev", "--show-items"]).showItems)
   }
 
+  @Test func theJudgeIsOnUnlessTurnedOffAndGoldenRefusesToTurnItOff() throws {
+    #expect(try EvalOptions([]).judge)
+    #expect(try !EvalOptions(["--no-judge"]).judge)
+    #expect(throws: EvalOptions.JudgeOffOnGolden.self) {
+      try EvalOptions(["--set", "golden", "--no-judge"])
+    }
+    #expect(throws: EvalOptions.JudgeOffOnGolden.self) {
+      try EvalOptions(["--no-judge", "--set", "golden"])
+    }
+  }
+
   @Test func withoutFlagsTheConfigurationIsTheAppsOwn() throws {
     #expect(try EvalOptions([]).configuration() == ModelConfiguration.current)
   }
@@ -80,7 +91,8 @@ import Testing
   private let instant = Date(timeIntervalSince1970: 1_797_213_600)  // 2026-12-14T02:00:00Z
 
   private func run(
-    _ arguments: [String], root: URL, results: URL, engine: any EvaluatedEngine
+    _ arguments: [String], root: URL, results: URL, engine: any EvaluatedEngine,
+    judge: KnownJudge = KnownJudge()
   ) async throws -> Transcript {
     let options = try EvalOptions(
       arguments + [
@@ -90,7 +102,7 @@ import Testing
     let command = EvalCommand(
       options: options, engine: "Scripted", configuration: .current, now: { instant })
     transcript.exit = await command.run(
-      makeEngine: { engine },
+      makeEngine: { engine }, makeJudge: { judge },
       print: { transcript.lines.append($0) },
       fail: { transcript.errors.append($0) })
     return transcript
@@ -186,6 +198,7 @@ import Testing
         madeEngine = true
         return ScriptedEngine(drafts: [:])
       },
+      makeJudge: { KnownJudge() },
       print: { transcript.lines.append($0) },
       fail: { transcript.errors.append($0) })
 
@@ -210,7 +223,7 @@ import Testing
     ])
 
     let exit = await EvalCommand(options: options, engine: "Scripted", configuration: .current)
-      .run(makeEngine: { engine }, print: { _ in }, fail: { _ in })
+      .run(makeEngine: { engine }, makeJudge: { KnownJudge() }, print: { _ in }, fail: { _ in })
 
     #expect(exit == 0)
   }
@@ -269,6 +282,95 @@ import Testing
     #expect(record.aggregate[Metric.syllableErrorRate.rawValue] == nil)
     #expect(record.cost != nil)
     #expect(record.costPerRecordingHour != nil)
+    #expect(record.judge.model == "known-judge")
+    #expect(record.judge.prompts == ["judge-item.v2", "judge-answer.v1"])
+    #expect(record.judge.calibrationSet == "judge-calibration.v1")
+    #expect(record.judge.calibration.passesGate)
+    // The fake reports 1M input tokens, at Sol's $2.00 per million.
+    #expect(record.judge.cost == Decimal(2))
+  }
+
+  @Test func everyRunReportsTheJudgesCalibrationBeforeAnyFixture() async throws {
+    let engine = ScriptedEngine(drafts: [
+      "memo-dev": EvalFixture.draft(commitment: "Send the deck to Lan.")
+    ])
+    let judge = KnownJudge(wrong: 2)
+
+    let run = try await run(
+      [], root: try twoSets(), results: scratch(), engine: engine, judge: judge)
+
+    #expect(run.exit == 0)
+    let pairs = try CalibrationSet.bundled()
+    let total = pairs.items.count + pairs.answers.count
+    let calibration = try #require(run.lines.firstIndex { $0.hasPrefix("Judge calibration") })
+    let fixture = try #require(run.lines.firstIndex { $0.hasPrefix("memo-dev") })
+    #expect(calibration < fixture)
+    #expect(run.lines[calibration].contains("\(total) pairs"))
+    #expect(run.lines[calibration].contains("accuracy"))
+    #expect(run.lines[calibration].contains("kappa"))
+    #expect(run.text.contains("agreed by change: paraphrase "))
+    #expect(run.text.contains("judge known-judge, prompts judge-item.v2, judge-answer.v1"))
+    #expect(run.text.contains("Judge cost          $2.00000"))
+    // The judge decided the matches and checked the gold questions.
+    #expect(await judge.itemPairs.count > pairs.items.count)
+  }
+
+  @Test func aGoldenRunRefusesAJudgeBelowTheGateBeforeAnyFixtureRuns() async throws {
+    let results = scratch()
+    let engine = ScriptedEngine(drafts: [
+      "memo-zulu": EvalFixture.draft(commitment: "Call the dentist."),
+      "meeting-yankee": EvalFixture.draft(commitment: "Book the room."),
+    ])
+    // 6 wrong of the calibration set: accuracy under 0.9.
+    let run = try await run(
+      ["--set", "golden"], root: try twoSets(), results: results, engine: engine,
+      judge: KnownJudge(wrong: 6))
+
+    #expect(run.exit == 2)
+    #expect(run.errors.joined().contains("a golden run needs at least 90.0% and 0.8"))
+    #expect(run.text.contains("golden gate FAILED"))
+    #expect(await engine.inputs.isEmpty)
+    #expect(!FileManager.default.fileExists(atPath: results.path()))
+  }
+
+  @Test func aDevRunGoesOnWithAJudgeBelowTheGateAndShowsWhereItDisagrees() async throws {
+    let engine = ScriptedEngine(drafts: [
+      "memo-dev": EvalFixture.draft(commitment: "Send the deck to Lan.")
+    ])
+
+    let run = try await run(
+      ["--show-items"], root: try twoSets(), results: scratch(), engine: engine,
+      judge: KnownJudge(wrong: 6))
+
+    #expect(run.exit == 0)
+    #expect(run.text.contains("golden gate FAILED"))
+    #expect(run.lines.filter { $0.hasPrefix("  DISAGREES [") }.count == 6)
+    #expect(run.text.contains("memo-dev"))
+  }
+
+  @Test func withoutTheJudgeItemsMatchByKeywordAndNoJudgeIsMade() async throws {
+    let root = try twoSets()
+    let options = try EvalOptions(["--no-judge", "--fixtures", root.path()])
+    let engine = ScriptedEngine(drafts: [
+      "memo-dev": EvalFixture.draft(commitment: "Send the deck to Lan.")
+    ])
+    var lines: [String] = []
+
+    let exit = await EvalCommand(options: options, engine: "Scripted", configuration: .current)
+      .run(
+        makeEngine: { engine },
+        makeJudge: {
+          Issue.record("a judge was made with --no-judge")
+          return KnownJudge()
+        },
+        print: { lines.append($0) }, fail: { _ in })
+
+    #expect(exit == 0)
+    let text = lines.joined(separator: "\n")
+    #expect(text.contains("judge off: Items match by the keyword rule"))
+    #expect(!text.contains("Judge calibration"))
+    #expect(!text.contains("Questions answered"))
+    #expect(text.contains("Commitment recall"))
   }
 
   @Test func theRecordHoldsNoFixtureNamesNoItemsAndNoTranscript() async throws {
@@ -306,7 +408,9 @@ import Testing
     _ = await EvalCommand(
       options: options, engine: "Scripted", configuration: try options.configuration(),
       now: { instant }
-    ).run(makeEngine: { engine }, print: { lines.append($0) }, fail: { _ in })
+    ).run(
+      makeEngine: { engine }, makeJudge: { KnownJudge() }, print: { lines.append($0) },
+      fail: { _ in })
 
     let file = try #require(
       try FileManager.default.contentsOfDirectory(atPath: results.path()).first)
@@ -350,6 +454,7 @@ import Testing
         Issue.record("the key was read for an empty set")
         return ScriptedEngine(drafts: [:])
       },
+      makeJudge: { KnownJudge() },
       print: { transcript.lines.append($0) },
       fail: { transcript.errors.append($0) })
 

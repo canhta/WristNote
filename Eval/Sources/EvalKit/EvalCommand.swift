@@ -27,9 +27,12 @@ public struct EvalCommand: Sendable {
 
   /// Runs and returns the exit code: 0 when every fixture scored, 1 when
   /// some failed, 2 when the run could not start (an empty or unreviewed
-  /// set, no key). `makeEngine` is not called unless the set can run.
+  /// set, no key, a golden run whose judge fails calibration).
+  /// `makeEngine` is not called unless the set can run, nor `makeJudge`
+  /// when the judge is off. The judge is calibrated before any fixture runs.
   public func run(
     makeEngine: () throws -> any EvaluatedEngine,
+    makeJudge: () throws -> any Judge,
     print: (String) -> Void,
     fail: (String) -> Void
   ) async -> Int32 {
@@ -53,15 +56,37 @@ public struct EvalCommand: Sendable {
         }
       }
       let engine = try makeEngine()
-      printHeader(fixtures: count, folder: fixtures, print)
-      let report = try await evaluation.run(engine)
+      let judge = options.judge ? try makeJudge() : nil
+      printHeader(fixtures: count, folder: fixtures, judge: judge, print)
+      var calibration: Calibration?
+      if let judge {
+        let calibrated = try await CalibrationSet.bundled().calibrate(judge)
+        printCalibration(calibrated, print)
+        if options.fixtureSet == .golden && !calibrated.agreement.passesGate {
+          fail(gateMessage(calibrated.agreement, model: judge.model))
+          return 2
+        }
+        calibration = calibrated
+      }
+      let report = try await evaluation.run(engine, judge: judge)
       switch options.fixtureSet {
       case .dev: printDev(report, print)
       case .golden: printGolden(report, print)
       }
       printSummary(report, print)
-      if options.fixtureSet == .golden {
-        let record = GoldenRunRecord(date: now(), description: description, report: report)
+      var judgeCost: Decimal?
+      if let judge {
+        let cost = OpenAIJudge.cost(of: await judge.tokens())
+        print(
+          "Judge cost          \(Self.dollars(cost))  (\(judge.model): calibration, matching and questions)"
+        )
+        judgeCost = cost
+      }
+      if options.fixtureSet == .golden, let judge, let calibration, let judgeCost {
+        let record = GoldenRunRecord(
+          date: now(), description: description, report: report,
+          judge: JudgeRecord(
+            model: judge.model, calibration: calibration.agreement, cost: judgeCost))
         let file = try record.write(to: options.results)
         print("Recorded \(file.lastPathComponent) in \(options.results.path())")
       }
@@ -86,7 +111,35 @@ public struct EvalCommand: Sendable {
     "eval: \(unreviewed) of \(count) gold Notes in the golden set are not reviewed (\"reviewed\": false). A golden run scores against human-reviewed gold Notes only: check each drafted Item against its Recording, then set \"reviewed\": true (#9)"
   }
 
-  private func printHeader(fixtures: Int, folder: URL, _ print: (String) -> Void) {
+  private func gateMessage(_ agreement: Agreement, model: String) -> String {
+    "eval: the judge \(model) agrees with \(Self.percent(agreement.accuracy)) of the calibration pairs, kappa \(String(format: "%.3f", agreement.kappa)); a golden run needs at least \(Self.percent(Agreement.minimumAccuracy)) and \(String(format: "%.1f", Agreement.minimumKappa)) (ADR-0009). Fix the judge prompt on the calibration set, or choose another judge model."
+  }
+
+  /// The judge's agreement with the calibration set, every run.
+  private func printCalibration(_ calibration: Calibration, _ print: (String) -> Void) {
+    let agreement = calibration.agreement
+    print(
+      "Judge calibration   \(agreement.pairs) pairs (\(CalibrationSet.fileName)): accuracy \(Self.percent(agreement.accuracy)), kappa \(String(format: "%.3f", agreement.kappa)), golden gate \(agreement.passesGate ? "passed" : "FAILED")"
+    )
+    let changes = CalibrationSet.Change.allCases.compactMap { change in
+      calibration.agreementByChange[change.rawValue].map {
+        "\(change.rawValue) \($0.bothPass + $0.bothFail)/\($0.pairs)"
+      }
+    }
+    print("  agreed by change: \(changes.joined(separator: ", "))")
+    if options.showItems {
+      for outcome in calibration.disagreements {
+        print(
+          "  DISAGREES [\(outcome.task.rawValue), \(outcome.change.rawValue)] \(outcome.first) | \(outcome.second.replacingOccurrences(of: "\n", with: " / ")) | judge: \(outcome.verdict.pass ? "pass" : "fail"), \(outcome.verdict.reason)"
+        )
+      }
+    }
+    print("")
+  }
+
+  private func printHeader(
+    fixtures: Int, folder: URL, judge: (any Judge)?, _ print: (String) -> Void
+  ) {
     print("Engine: \(description.engine)")
     print(
       "  transcription \(description.transcriptionModel), languages \(description.languages.joined(separator: "+")), keywords \(description.keywords ? "on" : "off")"
@@ -95,6 +148,13 @@ public struct EvalCommand: Sendable {
     print("  long extraction \(description.longExtractionModel ?? "none")")
     print("  reasoning effort \(description.extractionReasoningEffort ?? "default")")
     print("  prompts \(description.prompts.joined(separator: ", "))")
+    if let judge {
+      print(
+        "  judge \(judge.model), prompts \(JudgePrompt.allCases.map(\.rawValue).joined(separator: ", "))"
+      )
+    } else {
+      print("  judge off: Items match by the keyword rule, no question check")
+    }
     switch options.fixtureSet {
     case .dev:
       let narrowed = [

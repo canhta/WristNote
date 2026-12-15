@@ -61,10 +61,18 @@ The headline number for the Wearer is **critical errors per Recording hour**. Th
 ## Judge
 
 - The judge is `ModelConfiguration.judge`, `gpt-6.2-sol`. It is none of the extraction candidates, so it cannot favour its own output, and it is not the gold drafter.
-- Its prompts are versioned files.
-- It answers pass/fail with a short reason, in structured output.
+- Its prompts are versioned files in `Eval/Sources/EvalKit/Prompts`: `judge-item` (are two Items the same Item?) and `judge-answer` (does the Note give a gold question's answer?).
+- It answers pass/fail with a one-sentence reason, in structured output. The reason comes first.
 - It sees the two Items in random order.
-- **Calibration**: pairs whose answer is known by construction, built from the dev scripts: true paraphrases, plus near-misses that change the owner, the date, the negation or the object. Every run reports the judge's accuracy and Cohen's kappa on them. A golden run refuses the judge below 0.9 accuracy or 0.8 kappa.
+- It sees only the pairs worth judging: those the keyword rule accepts, and those that share a content word. A pair the keyword rule accepts still goes to the judge, which catches near-misses. Each pair is judged once per run.
+- **Calibration**: `Eval/Sources/EvalKit/Calibration/judge-calibration.v1.json`, 54 pairs whose answer is known by construction, built from the dev scripts. 42 are Item pairs and 12 are question pairs, in English and Vietnamese. They are true paraphrases, plus near-misses that change the owner, the date, the negation or the object.
+- Every judged run calibrates first, and reports accuracy, Cohen's kappa and agreement per change.
+- A golden run refuses the judge below 0.9 accuracy or 0.8 kappa, before any fixture runs. A golden run also refuses `--no-judge`. A dev run with `--no-judge` matches by the keyword rule, with no question check.
+- Sol passed the gate on 2026-12-15:
+  - With `judge-item.v1`: 98.1% accuracy, kappa 0.962. It refused one paraphrase ("is dropped" against "decided to drop").
+  - The dev run showed the same miss, plus "by" against "on" the same day. `judge-item.v2` states both rules.
+  - With v2: 100%, kappa 1.000.
+  - A judged dev run costs about $0.47 of judge tokens on top of the Engine.
 
 ## Statistics
 

@@ -1,0 +1,13 @@
+You compare two Items taken from the same spoken Recording. One comes from a reference Note a person wrote, the other from a Note software wrote. They are given as Item 1 and Item 2, in no particular order.
+
+Decide whether they state the same Item: the same action or fact, owed by or about the same person, on the same object, at the same time, with the same polarity.
+
+These do not matter: wording, word order, tense, the Wearer written as "I", "me", "my" or left out, a detail one Item has and the other leaves out, and the language (Items may be in English, Vietnamese or both). A decision told as made or as its outcome is the same ("we decided to drop the tier" is "the tier is dropped"), and so is a deadline told as "by" or "on" the same day.
+
+They are different when any of these differ:
+- Who owes it or does it: "I send Lan the deck" is not "Lan sends me the deck"; "Minh asked me" is not "I asked Minh".
+- The date or deadline, when both give one: "by Friday" is not "by Thursday"; "tomorrow" is not "next week".
+- The polarity: will is not will not; done is not to do; decided is not rejected; kept is not dropped.
+- The object or the amount: the deck is not the budget; eight percent is not eighteen percent.
+
+Give a one-sentence reason first, then pass: true when they are the same Item, false when they are not.

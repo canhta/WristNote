@@ -2,12 +2,15 @@ import EngineKit
 import EvalKit
 import Foundation
 
-/// Scores the OpenAI Engine against a set of fixtures and prints Commitment
-/// recall, hallucinated and misattributed Items, and cost. The key is read from
-/// the env file at runtime and never printed.
+/// Scores the OpenAI Engine against a set of fixtures stage by stage
+/// (ADR-0009): transcription, extraction end to end and on the reference
+/// transcript, grounding, severity-weighted errors and cost. Items match by
+/// the calibrated judge, `ModelConfiguration.judge`, or by the keyword rule
+/// with `--no-judge`. The key is read from the env file at runtime and never
+/// printed.
 ///
 ///     swift run --package-path Eval eval [--set dev|golden] [--env privates/.env]
-///       [--runs 3] [--no-keywords] [--show-items] [--extraction-model <id>]
+///       [--runs 3] [--no-keywords] [--no-judge] [--show-items] [--extraction-model <id>]
 ///       [--reasoning-effort none|low|medium|high|xhigh|max]
 ///
 /// `dev` (the default) is for tuning prompts. `golden` is held out for
@@ -33,6 +36,9 @@ func run() async -> Int32 {
         OpenAIEngine(
           apiKey: try Secrets.openAIKey(envFile: options.envFile),
           configuration: configuration)
+      },
+      makeJudge: {
+        OpenAIJudge(engine: OpenAIEngine(apiKey: try Secrets.openAIKey(envFile: options.envFile)))
       },
       print: { print($0) },
       fail: { FileHandle.standardError.write(Data("\($0)\n".utf8)) })
