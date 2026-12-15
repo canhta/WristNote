@@ -39,11 +39,7 @@ extension NotePipeline {
   /// The language built-in Templates are read in: the Wearer's Note language
   /// when they chose one, else the app's.
   func templateLanguage() -> TemplateLanguage {
-    switch profile().noteLanguage {
-    case .english: .english
-    case .vietnamese: .vietnamese
-    case .automatic: interfaceLanguage()
-    }
+    profile().noteLanguage.templateLanguage(interface: interfaceLanguage())
   }
 
   /// The Template a Recording is first written with, from what is known

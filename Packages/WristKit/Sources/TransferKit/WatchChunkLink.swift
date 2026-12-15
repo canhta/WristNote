@@ -34,6 +34,8 @@
     ///   - promptArrived: Called when the iPhone offers a Recording.
     ///   - deliveryArrived: Called with whether a delivery the Wearer asked
     ///     for reached its Destination.
+    ///   - templateNamesArrived: Called with the latest Template names the
+    ///     iPhone sent, also on launch, from the last context it left.
     ///   - replyArrived: Called with each answer the iPhone sends.
     ///   - evidence: Where the Evidence clips the iPhone sends are kept.
     ///   - evidenceChanged: Called with a Note whose clips arrived or expired.
@@ -46,6 +48,7 @@
       settingsArrived: @escaping @Sendable (DoubleTapSettings) -> Void,
       promptArrived: @escaping @Sendable (RecordPrompt) -> Void,
       deliveryArrived: @escaping @Sendable (DeliveryResult) -> Void,
+      templateNamesArrived: @escaping @Sendable (WatchTemplateNames) -> Void,
       replyArrived: @escaping @Sendable (QuestionReply) -> Void,
       evidence: ClipStore,
       evidenceChanged: @escaping @Sendable (UUID) -> Void,
@@ -75,7 +78,8 @@
           evidenceChanged(noteID)
         },
         promptArrived: promptArrived,
-        deliveryArrived: deliveryArrived
+        deliveryArrived: deliveryArrived,
+        templateNamesArrived: templateNamesArrived
       )
       super.init()
     }
@@ -96,6 +100,7 @@
         return
       }
       requests.sessionActivated()
+      inbox.receive(applicationContext: session.receivedApplicationContext)
       sender.sessionActivated(
         outstanding: session.outstandingFileTransfers.compactMap { chunk(in: $0.file) })
     }
@@ -112,6 +117,12 @@
 
     public func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any] = [:]) {
       inbox.receive(userInfo)
+    }
+
+    public func session(
+      _ session: WCSession, didReceiveApplicationContext applicationContext: [String: Any]
+    ) {
+      inbox.receive(applicationContext: applicationContext)
     }
 
     /// Asks the iPhone to deliver a Note to a Destination. The request waits

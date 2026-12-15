@@ -176,6 +176,27 @@
     }
   }
 
+  /// The Template names for the Watch, as the default WCSession's application
+  /// context: the latest replaces the last, and the Watch reads it on launch.
+  /// Sends nothing while there is no Watch app to receive it.
+  public struct SessionApplicationContextChannel: ApplicationContextChannel {
+    private static let logger = Logger(category: "SessionApplicationContextChannel")
+
+    public init() {}
+
+    public func update(_ context: [String: Any]) {
+      let session = WCSession.default
+      guard WCSession.isSupported(), session.activationState == .activated, session.isPaired,
+        session.isWatchAppInstalled
+      else { return }
+      do {
+        try session.updateApplicationContext(context)
+      } catch {
+        Self.logger.error("The Watch's Template names were not sent: \(error)")
+      }
+    }
+  }
+
   /// Receipts back to the Watch over the default WCSession's user-info queue.
   private struct SessionReceiptChannel: ChunkReceiptChannel {
     func send(_ receipts: [ChunkKey]) {

@@ -52,6 +52,7 @@ public struct WatchInbox: Sendable {
   private let evidenceExpired: @Sendable (UUID) -> Void
   private let promptArrived: @Sendable (RecordPrompt) -> Void
   private let deliveryArrived: @Sendable (DeliveryResult) -> Void
+  private let templateNamesArrived: @Sendable (WatchTemplateNames) -> Void
 
   public init(
     receiptsArrived: @escaping @Sendable ([ChunkKey]) -> Void,
@@ -60,7 +61,8 @@ public struct WatchInbox: Sendable {
     replyArrived: @escaping @Sendable (QuestionReply) -> Void,
     evidenceExpired: @escaping @Sendable (UUID) -> Void,
     promptArrived: @escaping @Sendable (RecordPrompt) -> Void,
-    deliveryArrived: @escaping @Sendable (DeliveryResult) -> Void
+    deliveryArrived: @escaping @Sendable (DeliveryResult) -> Void,
+    templateNamesArrived: @escaping @Sendable (WatchTemplateNames) -> Void
   ) {
     self.receiptsArrived = receiptsArrived
     self.noteArrived = noteArrived
@@ -69,6 +71,7 @@ public struct WatchInbox: Sendable {
     self.evidenceExpired = evidenceExpired
     self.promptArrived = promptArrived
     self.deliveryArrived = deliveryArrived
+    self.templateNamesArrived = templateNamesArrived
   }
 
   public func receive(_ userInfo: [String: Any]) {
@@ -80,5 +83,11 @@ public struct WatchInbox: Sendable {
     if let noteID = EvidenceClipKey.expiry(in: userInfo) { evidenceExpired(noteID) }
     if let prompt = RecordPrompt(userInfo: userInfo) { promptArrived(prompt) }
     if let result = DeliveryResult(userInfo: userInfo) { deliveryArrived(result) }
+  }
+
+  /// Takes the iPhone's latest application context, which holds the Template
+  /// names and nothing else.
+  public func receive(applicationContext: [String: Any]) {
+    if let names = WatchTemplateNames(userInfo: applicationContext) { templateNamesArrived(names) }
   }
 }
