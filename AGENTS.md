@@ -9,18 +9,23 @@ Before naming anything, read `GLOSSARY.md`. Before changing architecture, read `
 ```
 project.yml              XcodeGen spec; the .xcodeproj is generated
 Apps/iOS  Apps/Watch  Apps/Widgets   thin targets: screens and wiring
+Apps/Shared              recording intents shared by the Watch app and the Widgets
+Apps/Icon                AppIcon.icon (Icon Composer)
 Packages/WristKit        all logic, one module per seam:
-  NoteKit                domain: Note, Recording, Item, Series, Rule
+  NoteKit                domain: Note, Recording, Item, Series, Rule, Template, Profile
   CaptureKit             Watch recording, Chunk rotation
   TransferKit            Watch→iPhone Chunk transfer and reassembly
-  EngineKit              Engine protocol + AppleEngine, OpenAIEngine
+  EngineKit              Engine protocol + OpenAIEngine (the Apple Engine is #21)
   DestinationKit         Destination protocol + Reminders, Share, Shortcuts
   PipelineKit            iPhone pipeline: Chunks → Engine → stored Note → Destinations
+  DesignKit              design tokens and shared views (DESIGN.md)
 Eval/                    macOS CLI scoring Engines against fixtures
   Fixtures/dev           synthetic fixtures; prompts are tuned here
+  Fixtures/templates     Template variants of dev fixtures
   Fixtures/golden        held-out real recordings, committed and public; decisions only (ADR-0008)
-  Results/               records of golden runs, cited by decisions
-privates/.env            OPENAI_API_KEY for Eval and live tests; gitignored
+  Cassettes/             recorded dev responses for the offline regression test
+  Results/               records of golden and gate runs, and kept baselines, cited by decisions
+privates/.env            OPENAI_API_KEY (and OPENCODE_API_KEY) for Eval and live tests, release signing inputs; gitignored
 ```
 
 ## Commands
@@ -35,7 +40,7 @@ privates/.env            OPENAI_API_KEY for Eval and live tests; gitignored
 - The two simulators are a pair. If they are missing:
   `xcrun simctl pair "$(xcrun simctl create 'WristNote Watch' com.apple.CoreSimulator.SimDeviceType.Apple-Watch-SE-3-44mm)" "$(xcrun simctl create 'WristNote iPhone' com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro)"`
 - Releases: push a `v*` tag (`v0.1.0`, or `v0.1.0-rc.1` for a pre-release). `.github/workflows/release.yml` uploads to TestFlight and creates the GitHub Release (ADR-0011); `.github/scripts/provision-signing.sh <privates/.env>` renews the signing secrets
-- CI (`.github/workflows/ci.yml`, runner `xcode-27`) runs five parallel jobs on every push and fork PR: WristKit tests, Eval build and tests, format lint, iPhone build and Watch build (generic simulator destinations). Each job writes a summary and annotates failures; runs on `main` are never cancelled. `.github/workflows/docs.yml` (ubuntu) runs lychee, typos (`_typos.toml`) and actionlint when Markdown or a workflow changes, and weekly
+- CI (`.github/workflows/ci.yml`, runner `xcode-27`) runs five parallel jobs on every push and fork PR: WristKit tests, Eval build and tests, format lint, iPhone build and Watch build (generic simulator destinations). Each job writes a summary and annotates failures; runs on `main` are never cancelled. `.github/workflows/docs.yml` (ubuntu) runs lychee, typos (`_typos.toml`) and actionlint when Markdown or a workflow changes, and weekly. `.github/workflows/codeql.yml` analyses the workflows only: CodeQL cannot extract Swift built with Xcode 27 (#64)
 
 ## Strings
 
