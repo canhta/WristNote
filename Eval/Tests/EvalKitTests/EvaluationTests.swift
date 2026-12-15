@@ -96,9 +96,10 @@ enum EvalFixture {
 
     let report = try await Evaluation(fixtures: fixtures, configuration: .current).run(engine)
 
-    #expect(report.results.map(\.name) == ["memo-a", "memo-b"])
-    #expect(report.total.commitmentRecall == 0.5)
-    #expect(report.total.hallucinationRate == 0.5)
+    #expect(report.runs.count == 1)
+    #expect(report.runs[0].results.map(\.name) == ["memo-a", "memo-b"])
+    #expect(report.runs[0].total.commitmentRecall == 0.5)
+    #expect(report.runs[0].total.hallucinationRate == 0.5)
     // Per fixture: 1 audio minute x $0.0045 + 1M input tokens x $0.75.
     #expect(report.totalCost == Decimal(string: "1.509"))
 
@@ -109,6 +110,25 @@ enum EvalFixture {
     #expect(input.timeZone.identifier == "Asia/Ho_Chi_Minh")
     #expect(input.recordedAt == Date(timeIntervalSince1970: 1_797_213_600))
     #expect((1900...2300).contains(input.durationMilliseconds))
+  }
+
+  @Test func theEngineGetsTheFixturesEventTitleAndNoneWhenItHasNone() async throws {
+    var meeting = EvalFixture.gold(commitment: "Send Lan the deck.", mustMention: ["lan"])
+    meeting.eventTitle = "Design sync"
+    let fixtures = try EvalFixture.folder([
+      "meeting-a": meeting,
+      "memo-b": EvalFixture.gold(commitment: "Call the dentist.", mustMention: ["dentist"]),
+    ])
+    let engine = ScriptedEngine(drafts: [
+      "meeting-a": EvalFixture.draft(commitment: "Send Lan the deck."),
+      "memo-b": EvalFixture.draft(commitment: "Call the dentist."),
+    ])
+
+    _ = try await Evaluation(fixtures: fixtures, configuration: .current, keywords: false).run(
+      engine)
+
+    let titles = await engine.inputs.map(\.eventTitle)
+    #expect(titles == ["Design sync", ""])
   }
 
   @Test func withoutKeywordsTheEngineGetsNoVocabulary() async throws {
@@ -134,10 +154,11 @@ enum EvalFixture {
 
     let report = try await Evaluation(fixtures: fixtures, configuration: .current).run(engine)
 
-    #expect(report.results.map(\.name) == ["memo-a", "memo-b"])
-    #expect(report.results.first?.outcome == .failed("rateLimited"))
-    #expect(report.total.goldCommitments == 1)
-    #expect(report.total.commitmentRecall == 1)
+    let run = report.runs[0]
+    #expect(run.results.map(\.name) == ["memo-a", "memo-b"])
+    #expect(run.results.first?.outcome == .failed("rateLimited"))
+    #expect(run.total.goldCommitments == 1)
+    #expect(run.total.commitmentRecall == 1)
   }
 }
 
@@ -159,12 +180,117 @@ extension EvaluationTests {
     let report = try await Evaluation(fixtures: fixtures, configuration: .current).run(engine)
 
     // Grouped by the fixture's name: memo-*, meeting-*, lecture-*.
-    let meetings = report.total(group: "meeting")
+    let run = report.runs[0]
+    let meetings = run.total(group: "meeting")
     #expect(meetings.goldCommitments == 2)
     #expect(meetings.commitmentRecall == 0.5)
     #expect(meetings.hallucinationRate == 0.5)
-    #expect(report.total(group: "memo").commitmentRecall == 1)
+    #expect(run.total(group: "memo").commitmentRecall == 1)
     #expect(report.groups == ["meeting", "memo"])
+  }
+}
+
+/// An Engine that returns the next scripted draft each time it is asked, so
+/// repeat runs of one fixture can differ.
+actor SequenceEngine: Engine {
+  private var drafts: [NoteDraft]
+
+  init(drafts: [NoteDraft]) {
+    self.drafts = drafts
+  }
+
+  func makeNote(from input: EngineInput) async throws -> EngineResult {
+    guard !drafts.isEmpty else { throw EngineError.rateLimited }
+    return EngineResult(
+      draft: drafts.removeFirst(),
+      usage: Usage(
+        audioSeconds: 60,
+        tokensByModel: ["gpt-5.4-mini": TokenUsage(input: 1_000_000, cachedInput: 0, output: 0)])
+    )
+  }
+
+  func answer(_ input: QuestionInput) async throws -> AnswerResult {
+    throw EngineError.refused
+  }
+}
+
+@Suite struct RepeatRunTests {
+  private func fixtures() throws -> URL {
+    try EvalFixture.folder([
+      "memo-a": EvalFixture.gold(commitment: "Send Lan the deck.", mustMention: ["deck"]),
+      "meeting-a": EvalFixture.gold(
+        commitment: "Book the room.", mustMention: ["room"], mode: .meeting),
+    ])
+  }
+
+  @Test func everyFixtureRunsOncePerRunAndEachRunIsScoredOnItsOwn() async throws {
+    // Fixtures run in name order, so the draft order is meeting, memo per run.
+    let engine = SequenceEngine(drafts: [
+      EvalFixture.draft(commitment: "Book the room."),
+      EvalFixture.draft(commitment: "Send the deck."),
+      EvalFixture.draft(commitment: "Order pizza."),
+      EvalFixture.draft(commitment: "Send the deck."),
+      EvalFixture.draft(commitment: "Book the room."), EvalFixture.draft(commitment: "Buy milk."),
+    ])
+
+    let report = try await Evaluation(fixtures: try fixtures(), configuration: .current, runs: 3)
+      .run(engine)
+
+    #expect(report.runs.count == 3)
+    #expect(
+      report.runs.map { $0.results.map(\.name) }
+        == Array(repeating: ["meeting-a", "memo-a"], count: 3))
+    #expect(report.runs.map(\.total.commitmentRecall) == [1, 0.5, 0.5])
+  }
+
+  @Test func theReportGivesTheMeanAndTheWorstRunOfEveryNumber() async throws {
+    let engine = SequenceEngine(drafts: [
+      EvalFixture.draft(commitment: "Book the room."),
+      EvalFixture.draft(commitment: "Send the deck."),
+      EvalFixture.draft(commitment: "Order pizza."), EvalFixture.draft(commitment: "Buy milk."),
+    ])
+
+    let report = try await Evaluation(fixtures: try fixtures(), configuration: .current, runs: 2)
+      .run(engine)
+
+    let recall = report.commitmentRecall
+    #expect(recall.perRun == [1, 0])
+    #expect(recall.mean == 0.5)
+    #expect(recall.worst == 0)
+    let hallucination = report.hallucinationRate
+    #expect(hallucination.perRun == [0, 1])
+    #expect(hallucination.mean == 0.5)
+    #expect(hallucination.worst == 1)
+    #expect(report.misattributionRate.worst == 0)
+    // 2 runs x 2 fixtures x $0.7545 (1 audio minute + 1M input tokens).
+    #expect(report.totalCost == Decimal(string: "3.018"))
+  }
+
+  @Test func eachGroupHasItsOwnMeanAndWorstRun() async throws {
+    let engine = SequenceEngine(drafts: [
+      EvalFixture.draft(commitment: "Book the room."), EvalFixture.draft(commitment: "Buy milk."),
+      EvalFixture.draft(commitment: "Order pizza."),
+      EvalFixture.draft(commitment: "Send the deck."),
+    ])
+
+    let report = try await Evaluation(fixtures: try fixtures(), configuration: .current, runs: 2)
+      .run(engine)
+
+    #expect(report.groups == ["meeting", "memo"])
+    #expect(report.commitmentRecall(group: "meeting").perRun == [1, 0])
+    #expect(report.commitmentRecall(group: "memo").perRun == [0, 1])
+    #expect(report.commitmentRecall(group: "memo").worst == 0)
+  }
+
+  @Test func aFailedFixtureInOneRunDoesNotStopTheOthers() async throws {
+    let engine = SequenceEngine(drafts: [EvalFixture.draft(commitment: "Book the room.")])
+
+    let report = try await Evaluation(fixtures: try fixtures(), configuration: .current, runs: 2)
+      .run(engine)
+
+    #expect(report.runs.count == 2)
+    #expect(report.failures == 3)
+    #expect(report.runs[0].results.map(\.outcome).contains(.failed("rateLimited")))
   }
 }
 

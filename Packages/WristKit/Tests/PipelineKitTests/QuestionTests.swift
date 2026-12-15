@@ -30,7 +30,8 @@ import Testing
     engine: (any Engine)?,
     status: NoteStatus = .ready,
     segments: [Segment] = QuestionTests.transcript,
-    withAudio: Bool = true
+    withAudio: Bool = true,
+    now: @escaping @Sendable () -> Date = { .now }
   ) throws -> Setup {
     let container = try Fixture.container()
     let audioDirectory = try Fixture.directory()
@@ -49,7 +50,7 @@ import Testing
     context.insert(note)
     try context.save()
     let answerer = QuestionAnswerer(
-      modelContainer: container, audioDirectory: audioDirectory, engine: { engine })
+      modelContainer: container, audioDirectory: audioDirectory, engine: { engine }, now: now)
     return Setup(
       answerer: answerer, container: container, noteID: noteID, audioDirectory: audioDirectory)
   }
@@ -319,6 +320,69 @@ import Testing
     #expect(note.status == .ready)
     #expect(note.segments == Self.transcript)
     #expect(note.usage == .none)
+  }
+
+  // MARK: - Usage
+
+  static let model = "gpt-5.4-mini"
+  static let questionTokens = TokenUsage(input: 100, cachedInput: 0, output: 20)
+
+  func records(_ setup: Setup) throws -> [QuestionUsage] {
+    try ModelContext(setup.container).fetch(FetchDescriptor<QuestionUsage>())
+  }
+
+  @Test func whatAQuestionCostsIsKeptWithTheTimeItWasAskedNotOnTheNote() async throws {
+    let engine = engine(AnswerDraft(text: "Yes.", isInTranscript: true, segmentIDs: [0]))
+    let asked = Date(timeIntervalSince1970: 1_800_000_000)
+    let setup = try setup(engine: engine, now: { asked })
+
+    _ = await setup.answerer.answer(Question(noteID: setup.noteID, text: "Anything?"))
+
+    let record = try #require(try records(setup).first)
+    #expect(try records(setup).count == 1)
+    #expect(record.askedAt == asked)
+    #expect(record.noteID == setup.noteID)
+    #expect(
+      record.usage == Usage(audioSeconds: 0, tokensByModel: [Self.model: Self.questionTokens]))
+  }
+
+  @Test func aQuestionThatIsNotInTheTranscriptStillCostWhatItCost() async throws {
+    let engine = engine(AnswerDraft(text: "", isInTranscript: false, segmentIDs: []))
+    let setup = try setup(engine: engine)
+
+    _ = await setup.answerer.answer(Question(noteID: setup.noteID, text: "Anything?"))
+
+    #expect(try records(setup).map(\.usage.tokensByModel) == [[Self.model: Self.questionTokens]])
+  }
+
+  @Test func everyQuestionIsItsOwnRecord() async throws {
+    let engine = engine(AnswerDraft(text: "Yes.", isInTranscript: true, segmentIDs: [0]))
+    let setup = try setup(engine: engine)
+
+    _ = await setup.answerer.answer(Question(noteID: setup.noteID, text: "One?"))
+    _ = await setup.answerer.answer(Question(noteID: setup.noteID, text: "Two?"))
+
+    #expect(try records(setup).count == 2)
+  }
+
+  @Test func aQuestionTheEngineFailedOnCostsNothing() async throws {
+    let setup = try setup(
+      engine: ScriptedEngine(.failure, answers: .failure(EngineError.rateLimited)))
+
+    _ = await setup.answerer.answer(Question(noteID: setup.noteID, text: "Anything?"))
+
+    #expect(try records(setup).isEmpty)
+  }
+
+  @Test func aQuestionThatNeverReachedTheEngineCostsNothing() async throws {
+    let engine = engine(AnswerDraft(text: "Yes.", isInTranscript: true, segmentIDs: [0]))
+    let setup = try setup(engine: engine, status: .processing)
+
+    _ = await setup.answerer.answer(Question(noteID: setup.noteID, text: "Anything?"))
+    _ = await setup.answerer.answer(Question(noteID: UUID(), text: "Anything?"))
+    _ = await setup.answerer.answer(Question(noteID: setup.noteID, text: " "))
+
+    #expect(try records(setup).isEmpty)
   }
 
   @Test func theLogsNeverHoldTheQuestionOrTheAnswer() async throws {

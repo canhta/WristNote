@@ -20,9 +20,9 @@ import Testing
     ]
   )
 
-  private func item(_ kind: ItemKind, _ text: String) -> DraftItem {
+  private func item(_ kind: ItemKind, _ text: String, owner: Owner = .me) -> DraftItem {
     DraftItem(
-      kind: kind, text: text, wristText: text, owner: .me, due: nil, confidence: 0.9,
+      kind: kind, text: text, wristText: text, owner: owner, due: nil, confidence: 0.9,
       evidence: Evidence(segmentIDs: [0], timestampMilliseconds: 0))
   }
 
@@ -62,11 +62,88 @@ import Testing
 
   @Test func totalsPoolEveryFixture() {
     let first = Score(
-      goldCommitments: 2, recalledCommitments: 2, predictedItems: 4, hallucinatedItems: 0)
+      goldCommitments: 2, recalledCommitments: 2, predictedItems: 4, hallucinatedItems: 0,
+      misattributedItems: 1)
     let second = Score(
-      goldCommitments: 3, recalledCommitments: 2, predictedItems: 6, hallucinatedItems: 1)
+      goldCommitments: 3, recalledCommitments: 2, predictedItems: 6, hallucinatedItems: 1,
+      misattributedItems: 1)
     let total = Score.total([first, second])
     #expect(total.commitmentRecall == 0.8)
     #expect(total.hallucinationRate == 0.1)
+    #expect(total.misattributionRate == 0.2)
+  }
+
+  @Test func aCommitmentThatMatchesAGoldFollowUpIsMisattributedNotHallucinated() {
+    let gold = GoldNote(
+      recordedAt: Date(timeIntervalSince1970: 0), timeZone: "Asia/Ho_Chi_Minh", mode: .meeting,
+      vocabulary: [],
+      items: [
+        GoldItem(
+          kind: .followUp, text: "Huy will send the pricing breakdown.", mustMention: ["breakdown"])
+      ])
+    let score = Score(
+      draft: draft([item(.commitment, "I need to send a breakdown of the new pricing.")]),
+      gold: gold)
+    #expect(score.misattributedItems == 1)
+    #expect(score.hallucinatedItems == 0)
+    #expect(score.misattributionRate == 1)
+  }
+
+  @Test func aCommitmentOwnedBySomeoneElseIsMisattributedAndNotRecalled() {
+    for owner in [Owner.others, .named("Huy")] {
+      let score = Score(
+        draft: draft([item(.commitment, "Send Lan the deck.", owner: owner)]), gold: gold)
+      #expect(score.recalledCommitments == 0)
+      #expect(score.misattributedItems == 1)
+      #expect(score.hallucinatedItems == 0)
+    }
+  }
+
+  @Test func aCommitmentWithAnUnknownOwnerIsNotMisattributed() {
+    let score = Score(
+      draft: draft([item(.commitment, "Send Lan the deck.", owner: .unknown)]), gold: gold)
+    #expect(score.recalledCommitments == 1)
+    #expect(score.misattributedItems == 0)
+  }
+
+  @Test func aFollowUpOwnedByTheWearerIsMisattributed() {
+    let gold = GoldNote(
+      recordedAt: Date(timeIntervalSince1970: 0), timeZone: "Asia/Ho_Chi_Minh", mode: .meeting,
+      vocabulary: [],
+      items: [GoldItem(kind: .followUp, text: "Huy sends the quote.", mustMention: ["quote"])])
+    let wrong = Score(draft: draft([item(.followUp, "Waiting on the quote.")]), gold: gold)
+    let right = Score(
+      draft: draft([item(.followUp, "Waiting on the quote.", owner: .named("Huy"))]), gold: gold)
+    #expect(wrong.misattributedItems == 1)
+    #expect(right.misattributedItems == 0)
+  }
+
+  @Test func anAskIsRightWhateverItsOwnerAndWrongUnderAnotherKind() {
+    let asked = Score(
+      draft: draft([item(.ask, "Review the budget.", owner: .named("Minh"))]), gold: gold)
+    let promised = Score(draft: draft([item(.commitment, "Review the budget.")]), gold: gold)
+    #expect(asked.misattributedItems == 0)
+    #expect(promised.misattributedItems == 1)
+  }
+
+  @Test func oneAgreeingGoldItemIsEnoughWhenAPredictedItemMatchesSeveral() {
+    let gold = GoldNote(
+      recordedAt: Date(timeIntervalSince1970: 0), timeZone: "Asia/Ho_Chi_Minh", mode: .meeting,
+      vocabulary: [],
+      items: [
+        GoldItem(kind: .ask, text: "Thao asked for the report.", mustMention: ["report"]),
+        GoldItem(kind: .commitment, text: "Send Thao the report.", mustMention: ["report"]),
+      ])
+    let score = Score(draft: draft([item(.commitment, "Send the report to Thao.")]), gold: gold)
+    #expect(score.misattributedItems == 0)
+    #expect(score.recalledCommitments == 1)
+  }
+
+  @Test func kindsNobodyActsOnAreNotJudgedForAttribution() {
+    let score = Score(
+      draft: draft([item(.task, "Send Lan the deck."), item(.keyPoint, "Minh's budget.")]),
+      gold: gold)
+    #expect(score.misattributedItems == 0)
+    #expect(score.hallucinatedItems == 0)
   }
 }

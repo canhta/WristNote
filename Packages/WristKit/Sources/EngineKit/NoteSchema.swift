@@ -23,7 +23,10 @@ enum NoteSchema {
         "Recording date: \(day) (time zone \(input.timeZone.identifier))",
         "Mode chosen by the Wearer: \(input.mode.rawValue)",
       ]
-      + [("Wearer's name", input.wearerName), ("Wearer's role", input.wearerRole)]
+      + [
+        ("Wearer's name", input.wearerName), ("Wearer's role", input.wearerRole),
+        ("Calendar event", TranscriptionKeywords.sanitised(input.eventTitle) ?? ""),
+      ]
       .filter { !$0.1.isEmpty }.map { "\($0.0): \($0.1)" }
     return """
       \(header.joined(separator: "\n"))

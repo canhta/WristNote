@@ -3,6 +3,7 @@
   "timeZone": "Asia/Ho_Chi_Minh",
   "mode": "meeting",
   "vocabulary": ["Huy", "Thao"],
+  "eventTitle": "Vendor renewal",
   "items": [
     { "kind": "commitment", "text": "Review the support terms in the contract this week.", "mustMention": ["support terms"] },
     { "kind": "commitment", "text": "Pull last quarter's usage report and send it to Thao tomorrow.", "mustMention": ["usage report"] },

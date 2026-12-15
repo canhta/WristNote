@@ -88,9 +88,9 @@ import TransferKit
 
     let notes = try container.mainContext.fetch(FetchDescriptor<Note>())
     let december = UsageMeter.usage(
-      of: notes, inMonthOf: Self.date(2026, 12, 14), calendar: Self.calendar)
+      of: notes, questions: [], inMonthOf: Self.date(2026, 12, 14), calendar: Self.calendar)
     let november = UsageMeter.usage(
-      of: notes, inMonthOf: Self.date(2026, 11, 14), calendar: Self.calendar)
+      of: notes, questions: [], inMonthOf: Self.date(2026, 11, 14), calendar: Self.calendar)
 
     #expect(december.audioMinutes == 2)
     #expect(
@@ -103,7 +103,9 @@ import TransferKit
     _ = try await record(pipeline)
 
     let notes = try container.mainContext.fetch(FetchDescriptor<Note>())
-    #expect(UsageMeter.usage(of: notes, inMonthOf: clock.current, calendar: Self.calendar) == .none)
+    #expect(
+      UsageMeter.usage(of: notes, questions: [], inMonthOf: clock.current, calendar: Self.calendar)
+        == .none)
   }
 
   /// The simulator and the Mac protect new files by default, so everything the

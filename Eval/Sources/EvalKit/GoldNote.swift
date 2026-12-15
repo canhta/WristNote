@@ -1,3 +1,4 @@
+import EngineKit
 import Foundation
 import NoteKit
 
@@ -10,15 +11,19 @@ public struct GoldNote: Codable, Hashable, Sendable {
   public var mode: Mode
   /// Names and terms passed to the Engine as its vocabulary.
   public var vocabulary: [String]
+  /// The calendar event the Recording overlapped, when the fixture has one.
+  public var eventTitle: String?
   public var items: [GoldItem]
 
   public init(
-    recordedAt: Date, timeZone: String, mode: Mode, vocabulary: [String], items: [GoldItem]
+    recordedAt: Date, timeZone: String, mode: Mode, vocabulary: [String],
+    eventTitle: String? = nil, items: [GoldItem]
   ) {
     self.recordedAt = recordedAt
     self.timeZone = timeZone
     self.mode = mode
     self.vocabulary = vocabulary
+    self.eventTitle = eventTitle
     self.items = items
   }
 }
@@ -41,6 +46,22 @@ public struct GoldItem: Codable, Hashable, Sendable {
     let predicted = Self.normalized(text)
     return mustMention.allSatisfy { term in
       term.split(separator: "|").contains { predicted.contains(Self.normalized(String($0))) }
+    }
+  }
+
+  /// The kinds that say who owes what, and so decide where an Item goes.
+  static let attributedKinds: Set<ItemKind> = [.commitment, .ask, .followUp]
+
+  /// Whether a predicted Item is this gold Item's kind with an owner that fits
+  /// it: a Commitment is the Wearer's, a Follow-up is someone else's, an Ask
+  /// is whoever's. An unknown owner is the Engine saying it cannot tell
+  /// (ADR-0003), not a wrong owner.
+  func accepts(_ predicted: DraftItem) -> Bool {
+    guard predicted.kind == kind else { return false }
+    return switch kind {
+    case .commitment: predicted.owner == .me || predicted.owner == .unknown
+    case .followUp: predicted.owner != .me
+    default: true
     }
   }
 

@@ -3,6 +3,7 @@
   "timeZone": "Asia/Ho_Chi_Minh",
   "mode": "auto",
   "vocabulary": ["Lan", "Minh"],
+  "eventTitle": "Design sync",
   "items": [
     { "kind": "commitment", "text": "Send Lan my notes on the onboarding screens by Friday.", "mustMention": ["onboarding"] },
     { "kind": "commitment", "text": "Add the hosting costs to the budget sheet tomorrow.", "mustMention": ["hosting"] },
