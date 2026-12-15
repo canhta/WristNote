@@ -15,6 +15,30 @@ extension NotePipeline {
     }
   }
 
+  /// Runs the Engine on every queued Note that waits for the network now
+  /// that it is back, without waiting out their backoff, and on every other
+  /// queued Note that is due. A Note queued for a busy service keeps its
+  /// backoff.
+  public func networkReturned() async throws {
+    let now = now()
+    for note in try queuedNotes()
+    where note.waitsForNetwork || (note.retryAt.map({ $0 <= now }) ?? true) {
+      try await makeNote(note.id)
+    }
+  }
+
+  /// When a background task that runs only with a network should next try
+  /// the queued Notes: now for a Note that waits for the network, the end of
+  /// its backoff for a Note that waits for a busy service. Nil when no Note
+  /// waits on either, such as one that waits for the Wearer to set up an
+  /// Engine.
+  public func backgroundRetryDate() throws -> Date? {
+    let now = now()
+    return try queuedNotes().compactMap { note in
+      note.waitsForNetwork ? now : note.retryAt
+    }.min()
+  }
+
   /// When the next queued Note is due for another attempt; nil when none is
   /// waiting on a clock.
   public func nextRetryDate() throws -> Date? {
@@ -28,6 +52,7 @@ extension NotePipeline {
     guard let note = try note(noteID), note.status == .failed else { return }
     note.failedAttempts = 0
     note.retryAt = nil
+    note.waitsForNetwork = false
     if let recording = note.recording, recording.hasAudio,
       FileManager.default.fileExists(
         atPath: audioDirectory.appending(path: recording.audioFileName).path(percentEncoded: false))

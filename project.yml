@@ -41,6 +41,8 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSRemindersFullAccessUsageDescription: WristNote adds the things you promised in a Note to your Reminders list, with a link back to the Note.
         NSCalendarsFullAccessUsageDescription: WristNote adds the title and attendees of the calendar event you recorded during to its Note, and groups Notes from the same repeating event into a Series.
+        UIBackgroundModes: [processing]
+        BGTaskSchedulerPermittedIdentifiers: [com.canhta.wristnote.retryQueuedNotes]
         CFBundleURLTypes:
           - CFBundleURLName: com.canhta.wristnote.note
             CFBundleURLSchemes: [wristnote]
