@@ -1,0 +1,89 @@
+import EngineKit
+import Foundation
+
+/// What a run used, so a number can be traced to the Engine, models and
+/// prompt versions that produced it.
+public struct RunDescription: Codable, Hashable, Sendable {
+  public let engine: String
+  public let transcriptionModel: String
+  public let memoExtractionModel: String?
+  public let longExtractionModel: String?
+  public let languages: [String]
+  /// Prompt IDs, `name.vversion`.
+  public let prompts: [String]
+  public let keywords: Bool
+  public let runs: Int
+
+  public init(engine: String, configuration: ModelConfiguration, keywords: Bool, runs: Int) {
+    self.engine = engine
+    transcriptionModel = configuration.transcription.id
+    memoExtractionModel = configuration.memoExtraction?.id
+    longExtractionModel = configuration.longExtraction?.id
+    languages = OpenAIEngine.languages
+    prompts = [Prompt.noteExtraction.id, Prompt.transcriptionContext.id]
+    self.keywords = keywords
+    self.runs = runs
+  }
+}
+
+/// The result of one golden run, kept under Eval/Results so a decision can
+/// cite it. It holds scores and cost only: no fixture name, transcript or Item.
+public struct GoldenRunRecord: Codable, Hashable, Sendable {
+  public struct Scores: Codable, Hashable, Sendable {
+    public let commitmentRecall: RunSpread
+    public let hallucinationRate: RunSpread
+    public let misattributionRate: RunSpread
+  }
+
+  public let date: Date
+  public let description: RunDescription
+  public let fixtures: Int
+  public let scored: Int
+  public let failed: Int
+  /// Scores by kind of fixture (`memo`, `meeting`, `lecture`).
+  public let groups: [String: Scores]
+  public let aggregate: Scores
+  /// The cost of every run, or `nil` when a model's price is unknown.
+  public let cost: Decimal?
+
+  public init(date: Date, description: RunDescription, report: EvalReport) {
+    self.date = date
+    self.description = description
+    fixtures = report.runs.first?.results.count ?? 0
+    scored = report.scored
+    failed = report.failures
+    groups = Dictionary(
+      uniqueKeysWithValues: report.groups.map { group in
+        (
+          group,
+          Scores(
+            commitmentRecall: report.commitmentRecall(group: group),
+            hallucinationRate: report.hallucinationRate(group: group),
+            misattributionRate: report.misattributionRate(group: group))
+        )
+      })
+    aggregate = Scores(
+      commitmentRecall: report.commitmentRecall, hallucinationRate: report.hallucinationRate,
+      misattributionRate: report.misattributionRate)
+    cost = report.totalCost
+  }
+
+  /// The file name: `golden-<UTC time>.json`.
+  public var fileName: String {
+    let format = Date.ISO8601FormatStyle(timeZone: .gmt)
+      .year().month().day().time(includingFractionalSeconds: false)
+      .dateSeparator(.omitted).timeSeparator(.omitted)
+    return "golden-\(date.formatted(format))Z.json"
+  }
+
+  /// Writes the record into `folder`, creating it, and returns the file.
+  public func write(to folder: URL) throws -> URL {
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    let encoder = JSONEncoder()
+    encoder.dateEncodingStrategy = .iso8601
+    encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+    let file = folder.appending(path: fileName)
+    try encoder.encode(self).write(to: file, options: .atomic)
+    return file
+  }
+}

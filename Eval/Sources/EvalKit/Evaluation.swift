@@ -44,11 +44,22 @@ public struct Evaluation: Sendable {
     return EvalReport(runs: reports)
   }
 
+  /// The names of the fixtures in the folder: those holding a `gold.json`.
+  /// Throws `NoFixtures` when there are none.
+  public func fixtureNames() throws -> [String] {
+    try fixtureFolders().map(\.lastPathComponent)
+  }
+
   private func fixtureFolders() throws -> [URL] {
-    try FileManager.default
-      .contentsOfDirectory(at: fixtures, includingPropertiesForKeys: [.isDirectoryKey])
+    let contents =
+      (try? FileManager.default.contentsOfDirectory(
+        at: fixtures, includingPropertiesForKeys: [.isDirectoryKey])) ?? []
+    let folders =
+      contents
       .filter { FileManager.default.fileExists(atPath: $0.appending(path: "gold.json").path()) }
       .sorted { $0.lastPathComponent < $1.lastPathComponent }
+    guard !folders.isEmpty else { throw NoFixtures(folder: fixtures.path()) }
+    return folders
   }
 
   private func run(
@@ -99,6 +110,12 @@ public struct Evaluation: Sendable {
     let file = try AVAudioFile(forReading: audio)
     return Int((Double(file.length) / file.processingFormat.sampleRate * 1000).rounded())
   }
+}
+
+/// The folder holds no fixture to run.
+public struct NoFixtures: Error, CustomStringConvertible {
+  public let folder: String
+  public var description: String { "no fixtures (folders with a gold.json) in \(folder)" }
 }
 
 /// What one fixture produced.
@@ -162,7 +179,7 @@ public struct RunReport: Hashable, Sendable {
 }
 
 /// One number across the runs: each run's value, their mean and the worst.
-public struct RunSpread: Hashable, Sendable {
+public struct RunSpread: Codable, Hashable, Sendable {
   public let perRun: [Double]
   public let mean: Double
   /// The run furthest from the target: the lowest for a number that should be

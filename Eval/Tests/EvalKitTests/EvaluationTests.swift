@@ -37,8 +37,10 @@ actor ScriptedEngine: Engine {
 enum EvalFixture {
   /// A fixtures folder with one folder per fixture: gold.json and a short
   /// real AAC audio.m4a.
-  static func folder(_ golds: [String: GoldNote]) throws -> URL {
-    let root = FileManager.default.temporaryDirectory.appending(path: "eval-\(UUID().uuidString)")
+  static func folder(_ golds: [String: GoldNote], in parent: URL? = nil) throws -> URL {
+    let root =
+      parent ?? FileManager.default.temporaryDirectory.appending(path: "eval-\(UUID().uuidString)")
+    try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
     for (name, gold) in golds {
       let folder = root.appending(path: name)
       try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -71,7 +73,15 @@ enum EvalFixture {
     )
   }
 
-  static func draft(commitment: String) -> NoteDraft {
+  /// A fixtures root with a `dev` and a `golden` folder, as the CLI reads it.
+  static func root(dev: [String: GoldNote], golden: [String: GoldNote]) throws -> URL {
+    let root = FileManager.default.temporaryDirectory.appending(path: "eval-\(UUID().uuidString)")
+    _ = try folder(dev, in: root.appending(path: FixtureSet.dev.rawValue))
+    _ = try folder(golden, in: root.appending(path: FixtureSet.golden.rawValue))
+    return root
+  }
+
+  static func draft(commitment: String, transcript: String? = nil) -> NoteDraft {
     NoteDraft(
       title: "t", oneLiner: "o", mode: .memo,
       items: [
@@ -79,7 +89,9 @@ enum EvalFixture {
           kind: .commitment, text: commitment, wristText: commitment, owner: .me, due: nil,
           confidence: 0.9, evidence: Evidence(segmentIDs: [0], timestampMilliseconds: 0))
       ],
-      segments: [])
+      segments: transcript.map {
+        [Segment(id: 0, startMilliseconds: 0, durationMilliseconds: 1000, text: $0)]
+      } ?? [])
   }
 }
 

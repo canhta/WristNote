@@ -1,12 +1,12 @@
 #!/bin/zsh
-# Regenerates each synthetic fixture's audio.m4a from its script.txt with macOS
+# Regenerates each synthetic dev fixture's audio.m4a from its script.txt with macOS
 # `say`, in the Watch Chunk format (AAC, mono, 16 kHz, ~32 kbps).
 # A fixture with a cast.txt (`Name=say voice` per line) is a conversation: each
 # script line `Name: words` is spoken by that voice, with a short pause between
 # lines, joined with ffmpeg (brew install ffmpeg).
 # Usage: Eval/Fixtures/make-audio.sh   (ONLY=<fixture> for one)
 set -euo pipefail
-cd "${0:A:h}"
+cd "${0:A:h}/dev"
 
 typeset -A voices=(
   memo-deck-for-lan "Eddy (English (US))"

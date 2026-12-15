@@ -1,0 +1,225 @@
+import EngineKit
+import Foundation
+import NoteKit
+import Testing
+
+@testable import EvalKit
+
+@Suite struct EvalOptionsTests {
+  @Test func theDevSetIsTheDefault() throws {
+    let options = try EvalOptions([])
+    #expect(options.fixtureSet == .dev)
+    #expect(options.fixtures.lastPathComponent == "dev")
+    #expect(options.fixtures.deletingLastPathComponent().lastPathComponent == "Fixtures")
+    #expect(options.results.lastPathComponent == "Results")
+  }
+
+  @Test func theSetNamesTheFolderUnderTheFixturesRoot() throws {
+    let options = try EvalOptions(["--set", "golden", "--fixtures", "/tmp/root"])
+    #expect(options.fixtureSet == .golden)
+    #expect(options.fixtures.lastPathComponent == "golden")
+    #expect(options.fixtures.deletingLastPathComponent().path() == "/tmp/root/")
+  }
+
+  @Test func anUnknownSetIsAUsageError() {
+    #expect(throws: EvalOptions.Usage.self) { try EvalOptions(["--set", "test"]) }
+    #expect(throws: EvalOptions.Usage.self) { try EvalOptions(["--set"]) }
+  }
+
+  @Test func goldenRefusesShowItemsInEitherOrder() throws {
+    #expect(throws: EvalOptions.ShowItemsOnGolden.self) {
+      try EvalOptions(["--set", "golden", "--show-items"])
+    }
+    #expect(throws: EvalOptions.ShowItemsOnGolden.self) {
+      try EvalOptions(["--show-items", "--set", "golden"])
+    }
+    #expect(try EvalOptions(["--set", "dev", "--show-items"]).showItems)
+  }
+}
+
+@Suite struct EvalCommandTests {
+  /// What a run printed, and how it ended.
+  struct Transcript {
+    var lines: [String] = []
+    var errors: [String] = []
+    var exit: Int32 = 0
+    var text: String { lines.joined(separator: "\n") }
+  }
+
+  private let instant = Date(timeIntervalSince1970: 1_797_213_600)  // 2026-12-14T02:00:00Z
+
+  private func run(
+    _ arguments: [String], root: URL, results: URL, engine: any Engine
+  ) async throws -> Transcript {
+    let options = try EvalOptions(
+      arguments + ["--fixtures", root.path(), "--results", results.path()])
+    var transcript = Transcript()
+    let command = EvalCommand(
+      options: options, engine: "Scripted", configuration: .current, now: { instant })
+    transcript.exit = await command.run(
+      makeEngine: { engine },
+      print: { transcript.lines.append($0) },
+      fail: { transcript.errors.append($0) })
+    return transcript
+  }
+
+  private func scratch() -> URL {
+    FileManager.default.temporaryDirectory.appending(path: "eval-results-\(UUID().uuidString)")
+  }
+
+  private func twoSets() throws -> URL {
+    try EvalFixture.root(
+      dev: ["memo-dev": EvalFixture.gold(commitment: "Send Lan the deck.", mustMention: ["deck"])],
+      golden: [
+        "memo-zulu": EvalFixture.gold(commitment: "Call the dentist.", mustMention: ["dentist"]),
+        "meeting-yankee": EvalFixture.gold(
+          commitment: "Book the room.", mustMention: ["room"], mode: .meeting),
+      ])
+  }
+
+  @Test func aDevRunScoresTheDevFixturesAndShowsEachOneWithItsItems() async throws {
+    let engine = ScriptedEngine(drafts: [
+      "memo-dev": EvalFixture.draft(
+        commitment: "Send the deck to Lan.", transcript: "I will send the deck.")
+    ])
+
+    let run = try await run(
+      ["--show-items"], root: try twoSets(), results: scratch(), engine: engine)
+
+    #expect(run.exit == 0)
+    #expect(run.text.contains("memo-dev  mode memo  Commitments 1/1"))
+    #expect(run.text.contains("transcript [0] I will send the deck."))
+    #expect(run.text.contains("Send the deck to Lan."))
+    #expect(run.text.contains("Set: dev"))
+  }
+
+  @Test func aDevRunWritesNoResultsFile() async throws {
+    let results = scratch()
+    let engine = ScriptedEngine(drafts: [
+      "memo-dev": EvalFixture.draft(commitment: "Send the deck to Lan.")
+    ])
+
+    _ = try await run([], root: try twoSets(), results: results, engine: engine)
+
+    #expect(!FileManager.default.fileExists(atPath: results.path()))
+  }
+
+  @Test func aGoldenRunPrintsScoresPerKindAndInTotalAndNothingAboutAnyFixture() async throws {
+    let engine = ScriptedEngine(drafts: [
+      "memo-zulu": EvalFixture.draft(
+        commitment: "Call the dentist about quokkas.", transcript: "TRANSCRIPT-MARKER"),
+      "meeting-yankee": EvalFixture.draft(
+        commitment: "Order pizza.", transcript: "TRANSCRIPT-MARKER"),
+    ])
+
+    let run = try await run(
+      ["--set", "golden"], root: try twoSets(), results: scratch(), engine: engine)
+
+    #expect(run.exit == 0)
+    #expect(run.text.contains("Set: golden (2 fixtures)"))
+    #expect(run.text.contains("meeting:"))
+    #expect(run.text.contains("memo:"))
+    #expect(run.text.contains("Commitment recall"))
+    #expect(run.text.contains("Hallucinated Items"))
+    for hidden in ["zulu", "yankee", "quokkas", "pizza", "TRANSCRIPT", "dentist", "mode "] {
+      #expect(!run.text.contains(hidden), "golden output leaked \(hidden)")
+    }
+  }
+
+  @Test func aGoldenRunWithAFailedFixtureDoesNotNameItOrItsError() async throws {
+    let engine = ScriptedEngine(drafts: [
+      "memo-zulu": EvalFixture.draft(commitment: "Call the dentist.")
+    ])
+
+    let run = try await run(
+      ["--set", "golden"], root: try twoSets(), results: scratch(), engine: engine)
+
+    #expect(run.exit == 1)
+    #expect(run.text.contains("1 failed"))
+    #expect(!run.text.contains("yankee"))
+    #expect(!run.text.contains("rateLimited"))
+  }
+
+  @Test func aGoldenRunRecordsItselfWithItsModelsPromptsAndScores() async throws {
+    let results = scratch()
+    let engine = ScriptedEngine(drafts: [
+      "memo-zulu": EvalFixture.draft(commitment: "Call the dentist."),
+      "meeting-yankee": EvalFixture.draft(commitment: "Order pizza."),
+    ])
+
+    let run = try await run(
+      ["--set", "golden", "--runs", "2", "--no-keywords"], root: try twoSets(),
+      results: results, engine: engine)
+
+    let files = try FileManager.default.contentsOfDirectory(atPath: results.path())
+    #expect(files == ["golden-20261214T020000Z.json"])
+    #expect(run.text.contains("golden-20261214T020000Z.json"))
+
+    let decoder = JSONDecoder()
+    decoder.dateDecodingStrategy = .iso8601
+    let record = try decoder.decode(
+      GoldenRunRecord.self,
+      from: Data(contentsOf: results.appending(path: files[0])))
+    let configuration = ModelConfiguration.current
+    #expect(record.date == instant)
+    #expect(record.description.engine == "Scripted")
+    #expect(record.description.transcriptionModel == configuration.transcription.id)
+    #expect(record.description.memoExtractionModel == configuration.memoExtraction?.id)
+    #expect(record.description.longExtractionModel == configuration.longExtraction?.id)
+    #expect(
+      record.description.prompts == [Prompt.noteExtraction.id, Prompt.transcriptionContext.id])
+    #expect(!record.description.keywords)
+    #expect(record.description.runs == 2)
+    #expect(record.fixtures == 2)
+    #expect(record.failed == 0)
+    #expect(record.aggregate.commitmentRecall.perRun == [0.5, 0.5])
+    #expect(record.groups["meeting"]?.commitmentRecall.perRun == [0, 0])
+    #expect(record.groups["memo"]?.commitmentRecall.perRun == [1, 1])
+    #expect(record.cost != nil)
+  }
+
+  @Test func theRecordHoldsNoFixtureNamesNoItemsAndNoTranscript() async throws {
+    let results = scratch()
+    let engine = ScriptedEngine(drafts: [
+      "memo-zulu": EvalFixture.draft(
+        commitment: "Call the dentist about quokkas.", transcript: "TRANSCRIPT-MARKER"),
+      "meeting-yankee": EvalFixture.draft(commitment: "Order pizza."),
+    ])
+
+    _ = try await run(
+      ["--set", "golden"], root: try twoSets(), results: results, engine: engine)
+
+    let file = try #require(
+      try FileManager.default.contentsOfDirectory(atPath: results.path()).first)
+    let json = try String(contentsOf: results.appending(path: file), encoding: .utf8)
+    for hidden in ["zulu", "yankee", "quokkas", "pizza", "TRANSCRIPT", "dentist"] {
+      #expect(!json.contains(hidden), "record leaked \(hidden)")
+    }
+  }
+
+  @Test func anEmptyGoldenSetSaysSoAndFailsWithoutAskingForAnEngineOrWritingARecord() async throws {
+    let results = scratch()
+    let root = try EvalFixture.root(
+      dev: ["memo-dev": EvalFixture.gold(commitment: "Send the deck.", mustMention: ["deck"])],
+      golden: [:])
+    let options = try EvalOptions(
+      ["--set", "golden", "--fixtures", root.path(), "--results", results.path()])
+    var transcript = Transcript()
+
+    transcript.exit = await EvalCommand(
+      options: options, engine: "Scripted", configuration: .current, now: { instant }
+    ).run(
+      makeEngine: {
+        Issue.record("the key was read for an empty set")
+        return ScriptedEngine(drafts: [:])
+      },
+      print: { transcript.lines.append($0) },
+      fail: { transcript.errors.append($0) })
+
+    #expect(transcript.exit != 0)
+    let message = transcript.errors.joined(separator: "\n")
+    #expect(message.contains("golden set is empty"))
+    #expect(message.contains("README.md"))
+    #expect(!FileManager.default.fileExists(atPath: results.path()))
+  }
+}
