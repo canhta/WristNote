@@ -318,8 +318,8 @@ import Testing
     #expect(record.judge?.calibrationSet == "judge-heldout.v1")
     #expect(record.judge?.estimates.first?.group == "all")
     #expect(record.judge?.calibration.passesGate == true)
-    // The fake reports 1M input tokens, at Sol's $2.00 per million.
-    #expect(record.judge?.cost == Decimal(2))
+    // The fake reports 1M input tokens, at the judge's $0.10 per million.
+    #expect(record.judge?.cost == Decimal(string: "0.1"))
   }
 
   @Test func everyRunReportsTheJudgesCalibrationBeforeAnyFixture() async throws {
@@ -344,7 +344,7 @@ import Testing
     #expect(run.text.contains("  language vi "))
     #expect(run.text.contains("95.0%") || run.text.contains("["))
     #expect(run.text.contains("judge known-judge, prompts judge-item.v2, judge-answer.v1"))
-    #expect(run.text.contains("Judge cost          $2.00000"))
+    #expect(run.text.contains("Judge cost          $0.10000"))
     // The judge decided the matches and checked the gold questions.
     #expect(await judge.itemPairs.count > pairs.items.count)
   }

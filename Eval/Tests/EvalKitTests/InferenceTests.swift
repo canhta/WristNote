@@ -255,3 +255,27 @@ actor ExtractionRecorder: Engine {
     #expect(!text.contains("list-price estimate"))
   }
 }
+
+@Suite struct JudgeIsExtractionModelReportTests {
+  private func markdown(judge model: String) async throws -> String {
+    let calibration = try await CalibrationSplit.heldOut.calibrate(KnownJudge(model: model))
+    return RunRecord(
+      date: Date(timeIntervalSince1970: 0), set: .dev,
+      description: RunDescription(
+        engine: "OpenAI", configuration: .current, keywords: true, runs: 1),
+      report: StatFixture.report([[true, false]]),
+      judge: JudgeRecord(model: model, calibration: calibration, cost: 0)
+    ).markdown
+  }
+
+  @Test func aJudgeThatIsTheExtractionModelLabelsTheAbsoluteScores() async throws {
+    let text = try await markdown(judge: "gpt-6-luna")
+
+    #expect(text.contains("judge = extraction model; absolute values may be optimistic"))
+    #expect(text.contains("Compare only systems on the same extraction model"))
+  }
+
+  @Test func anotherJudgeNeedsNoSuchLabel() async throws {
+    #expect(try await !markdown(judge: "gpt-6.2-sol").contains("absolute values may be optimistic"))
+  }
+}

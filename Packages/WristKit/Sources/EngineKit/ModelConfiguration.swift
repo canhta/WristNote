@@ -115,17 +115,15 @@ public struct ModelConfiguration: Hashable, Sendable {
 
   /// The text model Eval's judge runs on: it decides whether a predicted
   /// Item is the same Item as a gold one, and whether a Note answers a gold
-  /// question (ADR-0009). It is none of the `extractionCandidates`, so it never
-  /// judges its own output, and not `goldDrafting`, which wrote the gold it
-  /// compares against. A calibration gate decides whether it is good enough.
-  /// Standard short-context prices. Sources: docs/research/eval-methodology.md
-  /// (section 7), docs/research/openai-audio-models.md.
-  public static let judge = TextModel(
-    id: "gpt-6.2-sol",
-    dollarsPerMillionInputTokens: Decimal(2),
-    dollarsPerMillionCachedInputTokens: Decimal(sign: .plus, exponent: -1, significand: 1),
-    dollarsPerMillionOutputTokens: Decimal(10)
-  )
+  /// question (ADR-0009). It is `gpt-6-luna`, the app's own extraction model,
+  /// because OpenCode Go serves it and not a stronger one. That is acceptable
+  /// for a comparison of two systems on the same extraction model, where the
+  /// judge's bias is the same on both sides; absolute scores are labelled as
+  /// possibly optimistic, and a comparison across extraction models needs a
+  /// judge that is none of them. It is not `goldDrafting`, which wrote the gold
+  /// it compares against. A calibration gate decides whether it is good
+  /// enough. Standard short-context prices (see `extractionCandidates`).
+  public static let judge = extractionCandidates[1]
 
   /// `modelID` is not in `extractionCandidates`.
   public struct UnknownExtractionModel: Error, CustomStringConvertible {
