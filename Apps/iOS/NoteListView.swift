@@ -7,6 +7,7 @@ import SwiftUI
 struct NoteListView: View {
   @Query(sort: \Note.recordedAt, order: .reverse) private var notes: [Note]
   @State private var player = RecordingPlayer()
+  @State private var isOnboarding = false
   @State private var isSettingUpEngine = false
   @State private var isChoosingReminders = false
   @State private var isChoosingCalendar = false
@@ -18,6 +19,7 @@ struct NoteListView: View {
   @State private var searchText = ""
   @State private var filter = NoteFilter.all
   @Environment(\.scenePhase) private var scenePhase
+  @Environment(OnboardingModel.self) private var onboarding
   @Environment(EngineSetupModel.self) private var engineSetup
   @Environment(CalendarSetupModel.self) private var calendarSetup
   @Environment(NextEventModel.self) private var nextEvent
@@ -84,6 +86,9 @@ struct NoteListView: View {
       .onChange(of: scenePhase) {
         if scenePhase == .active { Task { await nextEvent.refresh() } }
       }
+      .sheet(isPresented: $isOnboarding) {
+        OnboardingView()
+      }
       .sheet(isPresented: $isSettingUpEngine) {
         EngineSetupView()
       }
@@ -121,7 +126,7 @@ struct NoteListView: View {
             return
           }
         #endif
-        if !engineSetup.isReady { isSettingUpEngine = true }
+        if !onboarding.isFinished { isOnboarding = true }
       }
       .toolbar {
         ToolbarItem(placement: .topBarLeading) {
