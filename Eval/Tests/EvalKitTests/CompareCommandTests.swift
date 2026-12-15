@@ -140,6 +140,35 @@ import Testing
     #expect(run.text.contains("only when the interval of B - A excludes zero"))
   }
 
+  @Test func aDevComparisonWritesItsRecordAndReportUnderResultsDev() async throws {
+    let root = try EvalFixture.root(dev: golds(), golden: [:])
+    let results = scratch()
+    let (run, _) = try await compare(
+      ["current", "extraction-model=gpt-5.4-mini", "--runs", "1"], root: root, results: results
+    ) { configuration in
+      engine(findingIt: configuration.memoExtraction?.id == "gpt-5.4-mini")
+    }
+
+    #expect(run.exit == 0, "\(run.errors)")
+    let folder = results.appending(path: "dev")
+    let files = try FileManager.default.contentsOfDirectory(atPath: folder.path()).sorted()
+    #expect(files == ["dev-compare-20261214T020000Z.json", "dev-compare-20261214T020000Z.md"])
+    let report = try String(contentsOf: folder.appending(path: files[1]), encoding: .utf8)
+    for part in [
+      "# Eval comparison: dev", "- A: `current`", "- B: `extraction-model=gpt-5.4-mini`",
+      "| Commitment recall | 0.0% | 100.0% | +100.0% |", "**B better**", "## System B on its own",
+      "## Judge calibration",
+    ] {
+      #expect(report.contains(part), "missing \(part)")
+    }
+    let decoder = JSONDecoder()
+    decoder.dateDecodingStrategy = .iso8601
+    let record = try decoder.decode(
+      ComparisonRecord.self, from: Data(contentsOf: folder.appending(path: files[0])))
+    #expect(record.systems == ["current", "extraction-model=gpt-5.4-mini"])
+    #expect(record.a.detail != nil)
+  }
+
   @Test func twoIdenticalSystemsAreNotSeparated() async throws {
     let root = try EvalFixture.root(dev: golds(), golden: [:])
     let (run, _) = try await compare(
@@ -198,15 +227,16 @@ import Testing
     }
 
     #expect(run.exit == 0, "\(run.errors)")
-    let files = try FileManager.default.contentsOfDirectory(atPath: results.path())
-    #expect(files == ["golden-compare-20261214T020000Z.json"])
+    let files = try FileManager.default.contentsOfDirectory(atPath: results.path()).sorted()
+    #expect(
+      files == ["golden-compare-20261214T020000Z.json", "golden-compare-20261214T020000Z.md"])
     let json = try String(contentsOf: results.appending(path: files[0]), encoding: .utf8)
     #expect(!json.contains("secret"))
     #expect(!run.text.contains("secret"))
     let decoder = JSONDecoder()
     decoder.dateDecodingStrategy = .iso8601
     let record = try decoder.decode(
-      GoldenComparisonRecord.self, from: Data(contentsOf: results.appending(path: files[0])))
+      ComparisonRecord.self, from: Data(contentsOf: results.appending(path: files[0])))
     #expect(record.a.description.keywords && !record.b.description.keywords)
     #expect(record.comparison.fixtures == 6)
     #expect(record.comparison.runsA == 2)

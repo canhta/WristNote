@@ -46,11 +46,11 @@ extension RunRecord {
     ]
   }
 
-  private func value(_ metric: Metric, _ value: Double?) -> String {
+  func value(_ metric: Metric, _ value: Double?) -> String {
     value.map { EvalCommand.format($0, of: metric) } ?? "n/a"
   }
 
-  private var headline: [String] {
+  var headline: [String] {
     var out = [
       "## Headline", "",
       "| Metric | Mean | 95% CI over fixtures | Run SD | Worst run |", "|---|---|---|---|---|",
@@ -206,7 +206,7 @@ extension RunRecord {
     return out
   }
 
-  private var judgeSection: [String] {
+  var judgeSection: [String] {
     var out = ["## Judge calibration", ""]
     guard let judge else {
       return out + ["Judge off: Items matched by the keyword rule, no question check.", ""]
