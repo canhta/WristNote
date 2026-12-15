@@ -1,4 +1,7 @@
-accept = ["200..=299", "429"]
+accept = ["200..=299", "429"  # These sites answer 403 to automated clients from CI.
+  '^https://support\.plaud\.ai/',
+  '^https://turboscribe\.ai/',
+]
 max_retries = 3
 retry_wait_time = 5
 timeout = 30
@@ -7,4 +10,7 @@ max_cache_age = "1d"
 exclude = [
   # Cited as evidence that the listing returns 404 (docs/research/competitors.md).
   '^https://apps\.apple\.com/app/id6737710033$',
+  # These sites answer 403 to automated clients from CI.
+  '^https://support\.plaud\.ai/',
+  '^https://turboscribe\.ai/',
 ]
