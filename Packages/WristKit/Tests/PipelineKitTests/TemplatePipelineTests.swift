@@ -312,7 +312,7 @@ import WristKitTestSupport
     #expect(applied.id == nil)
     #expect(applied.source == .oneOff)
     #expect(applied.instructions == "Drop the action items.")
-    await #expect(throws: RewriteError.templateNotFound) {
+    await #expect(throws: RewriteError.emptyInstructions) {
       try await pipeline.rewrite(noteID: noteID, with: .oneOff("   "))
     }
   }

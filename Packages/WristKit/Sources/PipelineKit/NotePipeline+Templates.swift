@@ -28,9 +28,10 @@ public enum RewriteError: Error, Hashable, Sendable {
   case noteNotReady
   /// No Engine is set up.
   case noEngine
-  /// The Template is not among the Wearer's, or the one-off instruction is
-  /// empty.
+  /// The Template is not among the Wearer's.
   case templateNotFound
+  /// The one-off instruction is empty once trimmed.
+  case emptyInstructions
 }
 
 /// Choosing the Template a Note is written with, and re-writing a Note with
@@ -188,7 +189,7 @@ extension NotePipeline {
       return ResolvedTemplate(template: template.limited(), source: .note)
     case .oneOff(let instructions):
       let template = Template(id: .oneOff, name: "", instructions: instructions).limited()
-      guard !template.instructions.isEmpty else { throw RewriteError.templateNotFound }
+      guard !template.instructions.isEmpty else { throw RewriteError.emptyInstructions }
       return ResolvedTemplate(template: template, source: .oneOff)
     }
   }
