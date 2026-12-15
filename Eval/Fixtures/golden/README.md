@@ -32,7 +32,7 @@ If someone later asks to be removed: delete the fixture in a new commit, note it
 
 ## Steps
 
-1. On the iPhone, set WristNote → Privacy → Keep Audio to **Keep**.
+1. On the iPhone, open WristNote's Settings menu → Privacy and set Keep Audio to **Keep**.
 2. Export the audio. In Xcode, go to Devices and Simulators → iPhone → WristNote → **Download Container**. The files are in `AppData/Library/Application Support/Audio/<note ID>.m4a`. Copy the one you want to `<fixture>/audio.m4a`.
 3. Draft the gold Note:
    ```sh

@@ -88,7 +88,7 @@ Don't animate: list scrolling, typing, settings toggles beyond the system's own,
 
 ## Haptics
 
-Watch (`RecordingHaptic`, `WKHapticType` used by its documented meaning): start `.start`, stop `.stop`, Mark `.success`, pause `.click`, interruption `.retry`, Undo `.click`.
+Watch (`RecordingHaptic`, `WKHapticType` used by its documented meaning): start, Resume and Undo `.start`, stop `.stop`, Mark `.success`, pause `.click`, interruption `.retry`.
 iPhone (`DesignKit.Haptic` → `SensoryFeedback`): Note ready while looking at the list `.success`, Retry tapped `.impact(weight: .light)`, a Rule saved `.success`, an error shown `.warning`. Nothing on scroll or selection beyond the system's.
 
 ## Glass
