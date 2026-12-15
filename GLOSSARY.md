@@ -17,7 +17,7 @@ What kind of **Recording** it is: memo, meeting or lecture, chosen at start or i
 _Avoid_: Type, template, route
 
 **Mark**:
-A moment the **Wearer** flags during a **Recording** as important.
+A moment the **Wearer** flags during a **Recording** as important. What the **Note** says about it is a **Flagged Mark**.
 _Avoid_: Bookmark, flag, star, highlight
 
 **Chunk**:
@@ -53,6 +53,10 @@ _Avoid_: Waiting-for, dependency
 **Evidence**:
 The **Segments** and moment in the audio that an **Item** is drawn from.
 _Avoid_: Source, citation, proof
+
+**Flagged Mark**:
+A **Note**'s entry for one **Mark**: a summary of what was said around it, with its **Evidence**, timed at the **Mark**. Listed with the **Note**, apart from its **Items**. "Flagged" names only this entry; the moment itself is a **Mark**.
+_Avoid_: Flag, highlight, bookmark summary
 
 **Question**:
 What the **Wearer** dictates on the Watch about one **Note**. The **Engine** answers it from that **Note**'s transcript alone. Asking is the verb; an **Ask** is an **Item**, never a **Question**.
