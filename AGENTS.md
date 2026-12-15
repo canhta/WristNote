@@ -60,17 +60,17 @@ So: no compatibility shims, no deprecated paths, no `V2` or `Legacy` types, no f
 
 ## How to work a ticket
 
-1. Read the ticket, the spec sections it names, the glossary and the relevant ADRs. Restate its acceptance criteria as the checklist you will verify against.
+1. Assign the ticket to `canhta` (`gh issue edit <N> --add-assignee canhta`) when you start it. Read the ticket, the spec sections it names, the glossary and the relevant ADRs. Restate its acceptance criteria as the checklist you will verify against.
 2. Look up every API you will call (Apple frameworks via context7 or developer.apple.com; OpenAI via `docs/research/openai-audio-models.md` or its docs). Write against documented signatures only.
 3. Build test-first through the ticket's seam (`/tdd`): the iPhone pipeline, the Engine contract via Eval, or Watch capture with a scripted audio source and in-memory transport. Tests assert observable outcomes: the stored Note, its status, what a Destination received.
 4. Keep the change to the ticket's scope. Unrelated improvements become a new issue labelled `needs-triage`.
 5. Finish only when every acceptance criterion is checked with evidence, `swift test` (WristKit and Eval) is green, both apps build, and `swift format` is clean.
-6. Open one PR per ticket. Its body ends with the report: what changed, how each criterion was verified (commands and results), what was not verified and why, open issues.
+6. Push straight to `main`, no PRs: merge `origin/main`, re-run step 5, `git push origin HEAD:main`, and confirm CI on `main` is green. The commit that finishes a ticket says `Closes #N`. Post the report as a comment on the ticket: what changed, how each criterion was verified (commands and results), what was not verified and why, open issues.
 
 ## Mistakes to catch in yourself
 
 - **Done means verified.** Claim a criterion only after running the command that proves it, and quote the result. "Should work" is not done.
-- **Fix the code, keep the test.** When a test fails, change the implementation. Edit a test only when the test itself is wrong, and say so in the PR.
+- **Fix the code, keep the test.** When a test fails, change the implementation. Edit a test only when the test itself is wrong, and say so in the ticket report.
 - **Test at the seam.** Fakes stand in for Engines, Destinations, audio sources and transports. Internal types stay unmocked.
 - **Finish what you start.** Each committed function is complete and reachable. Placeholders, `fatalError("TODO")`, stubbed returns and commented-out code stay out of commits; an unfinished part becomes a follow-up issue.
 - **Build only what the ticket needs.** Add an abstraction when a second real caller exists, not before.
