@@ -12,6 +12,9 @@ public struct DraftItem: Hashable, Sendable {
   public var confidence: Double
   /// The cited Segments, and the moment on the Engine's timeline.
   public var evidence: Evidence
+  /// The first words of where the Item was said, as the Engine copied them
+  /// from the first cited Segment. Eval checks they are there (ADR-0009).
+  public var quote: String
 
   public init(
     kind: ItemKind,
@@ -20,7 +23,8 @@ public struct DraftItem: Hashable, Sendable {
     owner: Owner,
     due: SpokenDate?,
     confidence: Double,
-    evidence: Evidence
+    evidence: Evidence,
+    quote: String
   ) {
     self.kind = kind
     self.text = text
@@ -29,6 +33,7 @@ public struct DraftItem: Hashable, Sendable {
     self.due = due
     self.confidence = confidence
     self.evidence = evidence
+    self.quote = quote
   }
 }
 

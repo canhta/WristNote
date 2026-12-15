@@ -30,16 +30,13 @@ public struct RunDescription: Codable, Hashable, Sendable {
 }
 
 /// The result of one golden run, kept under Eval/Results in the public
-/// repository so a decision can cite it. It holds aggregates only: scores per
-/// kind and in total, models, prompt versions, cost, and how many fixtures of
-/// each kind and language mix ran. No fixture name, transcript, Item or
-/// vocabulary (ADR-0008).
+/// repository so a decision can cite it. It holds aggregates only: every
+/// headline `Metric` per kind and in total, models, prompt versions, cost,
+/// and how many fixtures of each kind and language mix ran. No fixture name,
+/// transcript, Item or vocabulary (ADR-0008).
 public struct GoldenRunRecord: Codable, Hashable, Sendable {
-  public struct Scores: Codable, Hashable, Sendable {
-    public let commitmentRecall: RunSpread
-    public let hallucinationRate: RunSpread
-    public let misattributionRate: RunSpread
-  }
+  /// Each `Metric` that applies, keyed by its raw value.
+  public typealias Scores = [String: RunSpread]
 
   public let date: Date
   public let description: RunDescription
@@ -51,9 +48,10 @@ public struct GoldenRunRecord: Codable, Hashable, Sendable {
   /// Scores by kind of fixture (`memo`, `meeting`, `lecture`).
   public let groups: [String: Scores]
   public let aggregate: Scores
-  /// The cost of every run, or `nil` when a model's price is unknown.
+  /// What every run spent, or `nil` when a model's price is unknown.
   public let cost: Decimal?
   public let meanCostPerFixture: Decimal?
+  public let costPerRecordingHour: Decimal?
   public let meanSecondsPerFixture: Double
 
   public init(date: Date, description: RunDescription, report: EvalReport) {
@@ -65,20 +63,21 @@ public struct GoldenRunRecord: Codable, Hashable, Sendable {
     failed = report.failures
     groups = Dictionary(
       uniqueKeysWithValues: report.groups.map { group in
-        (
-          group,
-          Scores(
-            commitmentRecall: report.commitmentRecall(group: group),
-            hallucinationRate: report.hallucinationRate(group: group),
-            misattributionRate: report.misattributionRate(group: group))
-        )
+        (group, Self.scores(report, group: group))
       })
-    aggregate = Scores(
-      commitmentRecall: report.commitmentRecall, hallucinationRate: report.hallucinationRate,
-      misattributionRate: report.misattributionRate)
+    aggregate = Self.scores(report, group: nil)
     cost = report.totalCost
     meanCostPerFixture = report.meanCostPerFixture
+    costPerRecordingHour = report.costPerRecordingHour
     meanSecondsPerFixture = report.meanSecondsPerFixture
+  }
+
+  private static func scores(_ report: EvalReport, group: String?) -> Scores {
+    var scores: Scores = [:]
+    for metric in Metric.allCases {
+      scores[metric.rawValue] = report.spread(of: metric, group: group)
+    }
+    return scores
   }
 
   /// The file name: `golden-<UTC time>.json`.

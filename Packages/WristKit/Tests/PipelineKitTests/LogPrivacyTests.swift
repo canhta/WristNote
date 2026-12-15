@@ -39,7 +39,7 @@ import TransferKit
         DraftItem(
           kind: .commitment, text: Self.itemText, wristText: Self.wristText, owner: .me,
           due: nil, confidence: 0.9,
-          evidence: Evidence(segmentIDs: [0], timestampMilliseconds: 0))
+          evidence: Evidence(segmentIDs: [0], timestampMilliseconds: 0), quote: Self.itemText)
       ],
       segments: [Fixture.segment(0, Self.transcript)]
     )
