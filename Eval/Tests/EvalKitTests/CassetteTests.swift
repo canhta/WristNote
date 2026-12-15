@@ -45,9 +45,14 @@ import Testing
     judge: any Judge = KnownJudge()
   ) async throws -> Transcript {
     let options = try EvalOptions(
-      arguments + ["--fixtures", root.path(), "--cassettes", cassettes.path()])
+      arguments + [
+        "--fixtures", root.path(), "--cassettes", cassettes.path(), "--results",
+        cassettes.appendingPathExtension("results").path(),
+      ])
     var transcript = Transcript()
-    transcript.exit = await RecordCommand(options: options, configuration: .current).run(
+    transcript.exit = await RecordCommand(
+      options: options, engine: "Scripted", configuration: .current
+    ).run(
       makeEngine: { engine }, makeJudge: { judge }, print: { transcript.lines.append($0) },
       fail: { transcript.errors.append($0) })
     return transcript
@@ -80,6 +85,11 @@ import Testing
     let files = try FileManager.default.contentsOfDirectory(atPath: folder.dev.path()).sorted()
     #expect(files == ["memo-a.json", "memo-b.json"])
     #expect(run.text.contains("Recorded 2 of 2 fixtures"))
+    #expect(run.text.contains("Runtime "))
+    let reports = cassettes.appendingPathExtension("results").appending(path: "dev")
+    let written = try FileManager.default.contentsOfDirectory(atPath: reports.path())
+    #expect(
+      written.filter { $0.hasPrefix("dev-") }.count == 2, "a JSON record and a Markdown report")
 
     // Nothing but the cassettes is left: no audio, no gold.json, no engine.
     try FileManager.default.removeItem(at: root)
@@ -139,7 +149,9 @@ import Testing
       ["--set", "golden", "--fixtures", root.path(), "--cassettes", cassettes.path()])
     var errors: [String] = []
 
-    let exit = await RecordCommand(options: options, configuration: .current).run(
+    let exit = await RecordCommand(
+      options: options, engine: "Scripted", configuration: .current
+    ).run(
       makeEngine: {
         Issue.record("an Engine was made for the golden set")
         return ScriptedEngine(drafts: [:])
@@ -276,7 +288,9 @@ import Testing
       "memo-b": EvalFixture.draft(commitment: "Water the plants."),
     ])
     let options = try EvalOptions(["--fixtures", root.path(), "--cassettes", cassettes.path()])
-    let exit = await RecordCommand(options: options, configuration: .current).run(
+    let exit = await RecordCommand(
+      options: options, engine: "Scripted", configuration: .current
+    ).run(
       makeEngine: { engine }, makeJudge: { KnownJudge() }, print: { _ in }, fail: { _ in })
     #expect(exit == 0)
     return CassetteFolder(root: cassettes)

@@ -1,49 +1,150 @@
 #!/bin/zsh
 # Regenerates each synthetic dev fixture's audio.m4a from the reference transcript in
-# its gold.json (`transcript`, read with jq) with macOS `say`, in the Watch Chunk
-# format (AAC, mono, 16 kHz, ~32 kbps).
-# A fixture with a cast.txt (`Name=say voice` per line) is a conversation: each
-# transcript line is spoken by its speaker's voice, with a short pause between
-# lines, joined with ffmpeg (brew install ffmpeg).
+# its gold.json (`transcript`, read with jq) with macOS `say`, then applies the
+# fixture's augmentation with ffmpeg (brew install ffmpeg jq), and encodes it in the
+# Watch Chunk format (AAC, mono, 16 kHz, ~32 kbps).
+#
+# A fixture folder holds, next to gold.json:
+#   cast.txt     one `Speaker=Voice` per line, with optional `|pitch=<semitones>` and
+#                `|rate=<words per minute>` (`Me` is the Wearer). A cast of one speaker
+#                is read in a single pass; several speakers are a conversation, each
+#                transcript line spoken by its speaker's voice and placed on a timeline.
+#   augment.txt  optional, one directive per line, applied in order:
+#                  gap <s>                  pause between lines (default 0.7)
+#                  overlap <s>              a new speaker starts this long before the
+#                                           previous one finishes
+#                  lead <s> | pad <s>       silence before | after the speech
+#                  mix <noise> <snr-db>     mix in Fixtures/noise/<noise>.m4a (cafe,
+#                                           street, traffic, bar, music) at this
+#                                           loudness ratio to the speech
+#                  far-mic                  a microphone a wrist's distance away:
+#                                           band-limited, reverberant and quiet
+#                  ambience <noise> <s> <lufs>
+#                                           no speech: the noise alone, for <s> seconds
+#                                           at <lufs> (needs an empty transcript)
+# Fixtures built from a corpus (see ATTRIBUTION.md) have no cast.txt and are skipped.
 # Usage: Eval/Fixtures/make-audio.sh   (ONLY=<fixture> for one)
 set -euo pipefail
-cd "${0:A:h}/dev"
+here="${0:A:h}"
+cd "$here/dev"
+rate=16000
 
-typeset -A voices=(
-  memo-deck-for-lan "Eddy (English (US))"
-  memo-errands "Flo (English (US))"
-  memo-mixed-vi-en "Linh"
-)
+seconds() { ffprobe -v error -show_entries format=duration -of csv=p=0 "$1"; }
 
-encode() {
-  afconvert -f m4af -d aac@16000 -c 1 -b 32000 "$1" "$2/audio.m4a"
-  echo "$2: $(afinfo "$2/audio.m4a" | grep 'estimated duration')"
+# speak <voice> <words-per-minute|""> <pitch-semitones|""> <text> <out.wav>
+speak() {
+  local voice=$1 wpm=$2 pitch=$3 text=$4 out=$5 raw
+  raw="$(mktemp -t say).aiff"
+  if [[ -n "$wpm" ]]; then
+    say -v "$voice" -r "$wpm" -o "$raw" "$text"
+  else
+    say -v "$voice" -o "$raw" "$text"
+  fi
+  if [[ -n "$pitch" ]]; then
+    local factor shifted
+    factor=$(awk "BEGIN{printf \"%.5f\", 2^($pitch/12)}")
+    shifted=$(awk "BEGIN{printf \"%d\", $rate*$factor}")
+    ffmpeg -loglevel error -y -i "$raw" -ac 1 -ar $rate -af "asetrate=$shifted,aresample=$rate,atempo=$(awk "BEGIN{printf \"%.5f\", 1/$factor}")" "$out"
+  else
+    ffmpeg -loglevel error -y -i "$raw" -ac 1 -ar $rate "$out"
+  fi
+  rm -f "$raw"
 }
 
-for name voice in ${(kv)voices}; do
-  [[ -n "${ONLY:-}" && "$name" != "$ONLY" ]] && continue
-  aiff="$(mktemp -t "$name").aiff"
-  jq -r '[.transcript[].text] | join(" ")' "$name/gold.json" | say -v "$voice" -f - -o "$aiff"
-  encode "$aiff" "$name"
-  rm -f "$aiff"
-done
+# mix <in.wav> <noise> <snr-db> <out.wav>: the noise `snr` dB below the speech, by loudness.
+mix() {
+  local in=$1 noise=$2 snr=$3 out=$4
+  ffmpeg -loglevel error -y -i "$in" -stream_loop -1 -t "$(seconds "$in")" -i "$here/noise/$noise.m4a" \
+    -filter_complex "[0:a]loudnorm=I=-23:TP=-2:LRA=7[s];[1:a]loudnorm=I=-23:TP=-2:LRA=7,volume=-${snr}dB[n];[s][n]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[o]" \
+    -map "[o]" -ac 1 -ar $rate "$out"
+}
 
-for cast in */cast.txt; do
-  [[ -n "${ONLY:-}" && "${cast:h}" != "$ONLY" ]] && continue
-  name="${cast:h}"
-  typeset -A speaker=()
-  while IFS='=' read -r person voice; do
-    [[ -n "$person" ]] && speaker[$person]="$voice"
-  done < "$cast"
+for dir in */; do
+  name="${dir:t}"
+  [[ -f "$name/cast.txt" ]] || continue
+  [[ -n "${ONLY:-}" && "$name" != "$ONLY" ]] && continue
+
+  typeset -A voice=() pitch=() wpm=()
+  while IFS='=' read -r person spec; do
+    [[ -z "$person" ]] && continue
+    parts=("${(@s:|:)spec}")
+    voice[$person]="${parts[1]}"
+    for option in "${(@)parts[2,-1]}"; do
+      case "${option%%=*}" in
+        pitch) pitch[$person]="${option#*=}" ;;
+        rate) wpm[$person]="${option#*=}" ;;
+      esac
+    done
+  done < "$name/cast.txt"
+
+  gap=0.7 overlap=0 lead=0 pad=0
+  steps=()
+  if [[ -f "$name/augment.txt" ]]; then
+    while read -r directive a b c; do
+      case "$directive" in
+        gap) gap=$a ;;
+        overlap) overlap=$a ;;
+        lead) lead=$a ;;
+        pad) pad=$a ;;
+        ""|"#"*) ;;
+        *) steps+=("$directive $a $b $c") ;;
+      esac
+    done < "$name/augment.txt"
+  fi
+
   work="$(mktemp -d -t "$name")"
-  index=0
-  while IFS=$'\t' read -r person words; do
-    index=$((index + 1))
-    say -v "${speaker[$person]}" -o "$work/$index.aiff" "$words [[slnc 700]]"
-    echo "file '$work/$index.aiff'" >> "$work/list.txt"
-  done < <(jq -r '.transcript[] | "\(.speaker)\t\(.text)"' "$name/gold.json")
-  ffmpeg -loglevel error -f concat -safe 0 -i "$work/list.txt" -ac 1 -ar 16000 "$work/all.aiff"
-  encode "$work/all.aiff" "$name"
+  speech="$work/speech.wav"
+  lines=$(jq '.transcript | length' "$name/gold.json")
+
+  if (( lines == 0 )); then
+    ambience=("${(@s: :)${(M)steps:#ambience*}}")
+    [[ ${#ambience} -ge 4 ]] || { echo "$name: an empty transcript needs an ambience directive" >&2; exit 1; }
+    ffmpeg -loglevel error -y -stream_loop -1 -t "${ambience[3]}" -i "$here/noise/${ambience[2]}.m4a" \
+      -af "loudnorm=I=${ambience[4]}:TP=-2:LRA=7" -ac 1 -ar $rate "$speech"
+    steps=("${(@)steps:#ambience*}")
+  elif (( ${#voice} == 1 )); then
+    person="${(k)voice}"
+    jq -r '[.transcript[].text] | join(" ")' "$name/gold.json" > "$work/text.txt"
+    speak "${voice[$person]}" "${wpm[$person]:-}" "${pitch[$person]:-}" "$(<"$work/text.txt")" "$speech"
+  else
+    index=0 cursor=0 previous="" inputs=() delays=()
+    while IFS=$'\t' read -r person words; do
+      index=$((index + 1))
+      line="$work/$index.wav"
+      speak "${voice[$person]}" "${wpm[$person]:-}" "${pitch[$person]:-}" "$words" "$line"
+      start=$(awk "BEGIN{s=$cursor; if (\"$previous\" != \"\" && \"$previous\" != \"$person\") s-=$overlap; if (s<0) s=0; print s}")
+      cursor=$(awk "BEGIN{print $start + $(seconds "$line") + $gap}")
+      previous="$person"
+      inputs+=(-i "$line")
+      delays+=("[$((index - 1)):a]adelay=$(awk "BEGIN{printf \"%d\", $start*1000}"):all=1[l$index]")
+    done < <(jq -r '.transcript[] | "\(.speaker)\t\(.text)"' "$name/gold.json")
+    labels=""
+    for i in {1..$index}; do labels+="[l$i]"; done
+    ffmpeg -loglevel error -y "${inputs[@]}" \
+      -filter_complex "${(j:;:)delays};${labels}amix=inputs=$index:normalize=0:duration=longest,alimiter=limit=0.95[o]" \
+      -map "[o]" -ac 1 -ar $rate "$speech"
+  fi
+
+  if (( lead > 0 || pad > 0 )); then
+    ffmpeg -loglevel error -y -i "$speech" -af "adelay=$(awk "BEGIN{printf \"%d\", $lead*1000}"):all=1,apad=pad_dur=$pad" "$work/padded.wav"
+    mv "$work/padded.wav" "$speech"
+  fi
+
+  for step in "${steps[@]}"; do
+    parts=("${(@s: :)step}")
+    out="$work/step.wav"
+    case "${parts[1]}" in
+      mix) mix "$speech" "${parts[2]}" "${parts[3]}" "$out" ;;
+      far-mic)
+        ffmpeg -loglevel error -y -i "$speech" \
+          -af "highpass=f=180,lowpass=f=3600,aecho=0.8:0.55:45|90:0.4|0.25,volume=-20dB" -ac 1 -ar $rate "$out" ;;
+      *) echo "$name: unknown directive '${parts[1]}'" >&2; exit 1 ;;
+    esac
+    mv "$out" "$speech"
+  done
+
+  afconvert -f m4af -d aac@16000 -c 1 -b 32000 "$speech" "$name/audio.m4a"
+  echo "$name: $(afinfo "$name/audio.m4a" | grep 'estimated duration')"
   rm -rf "$work"
-  unset speaker
+  unset voice pitch wpm
 done

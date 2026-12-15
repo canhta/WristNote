@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "recordedAt": "2026-12-15T03:00:00Z",
+  "timeZone": "Asia/Ho_Chi_Minh",
+  "mode": "lecture",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "The main local beer is 'Number One', it is not a complex beer, but pleasant and refreshing. The other local beer is called \"Manta\"."},
+    {"language": "en", "text": "Arly Velasquez of Mexico finished fifteenth in the men's sitting Super-G. New Zealand's Adam Hall finished ninth in the men's standing Super-G."},
+    {"language": "en", "text": "With only eighteen medals available a day, a number of countries have failed to make the medal podium."},
+    {"language": "en", "text": "This became common practice, but the iron caused more wear on the wooden wheels of the wagons."},
+    {"language": "en", "text": "There were no large forests in the land of Canaan, so wood was extremely expensive."},
+    {"language": "en", "text": "Then, Lakkha Singh took the lead in singing the bhajans."},
+    {"language": "en", "text": "Most districts are served by small Japanese Coaster Buses, which are comfortable and sturdy."}
+  ],
+  "items": [],
+  "forbidden": [],
+  "entities": [
+    {"kind": "name", "text": "Number One"},
+    {"kind": "name", "text": "Manta"},
+    {"kind": "name", "text": "Arly Velasquez"},
+    {"kind": "name", "text": "Adam Hall"},
+    {"kind": "name", "text": "Lakkha Singh"},
+    {"kind": "number", "text": "eighteen|18"},
+    {"kind": "number", "text": "fifteenth|15th"}
+  ],
+  "questions": [
+    {"question": "What are the two local beers called?", "answer": "Number One and Manta."},
+    {"question": "Where did Arly Velasquez of Mexico finish in the men's sitting Super-G?", "answer": "Fifteenth."},
+    {"question": "How many medals are available a day?", "answer": "Eighteen."}
+  ]
+}

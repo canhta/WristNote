@@ -1,0 +1,35 @@
+{
+  "schema": 2,
+  "recordedAt": "2026-12-15T03:00:00Z",
+  "timeZone": "Asia/Ho_Chi_Minh",
+  "mode": "lecture",
+  "language": "vi",
+  "condition": "clean",
+  "expectedLanguage": "vi",
+  "reviewed": true,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "vi", "text": "Về nguyên tắc, Phật giáo Tây Tạng rất đơn giản. Nó bao gồm Kundalini Yoga, thiền pháp và con đường bao trùm tình yêu."},
+    {"language": "vi", "text": "Học sinh thường là những nhà phê bình khó tính nhất nên tác giả blog bắt đầu cố gắng cải thiện chất lượng bài viết để tránh bị phê bình."},
+    {"language": "vi", "text": "Các ca sĩ nổi tiếng trên khắp cả nước trình bày bhajan hoặc các bài hát mộ đạo tại chân của Shri Shyam."},
+    {"language": "vi", "text": "Quyền lực toàn diện của nó đã tác động đến mọi người, từ vua chúa đến thường dân."},
+    {"language": "vi", "text": "Không có khu rừng lớn nào trong vùng Canaan nên ở đây gỗ rất đắt đỏ."},
+    {"language": "vi", "text": "NHK cũng thông tin rằng nhà máy hạt nhân Kashiwazaki Kariwa tại quận Niigata đã hoạt động bình thường."},
+    {"language": "vi", "text": "Kết quả phân tích đồ thị sẽ được đăng lên một trang web công cộng."}
+  ],
+  "items": [],
+  "forbidden": [],
+  "entities": [
+    {"kind": "name", "text": "Kundalini Yoga"},
+    {"kind": "name", "text": "Shri Shyam"},
+    {"kind": "name", "text": "Canaan"},
+    {"kind": "name", "text": "NHK"},
+    {"kind": "name", "text": "Kashiwazaki Kariwa"},
+    {"kind": "name", "text": "Niigata"}
+  ],
+  "questions": [
+    {"question": "Nhà máy hạt nhân Kashiwazaki Kariwa ở đâu và hoạt động thế nào?", "answer": "Ở quận Niigata, hoạt động bình thường."},
+    {"question": "Vì sao gỗ đắt đỏ ở vùng Canaan?", "answer": "Vì không có khu rừng lớn nào."},
+    {"question": "Kết quả phân tích đồ thị sẽ được đăng ở đâu?", "answer": "Trên một trang web công cộng."}
+  ]
+}

@@ -60,8 +60,8 @@ public struct EvalCommand: Sendable {
       printHeader(fixtures: count, folder: fixtures, judge: judge, print)
       var calibration: Calibration?
       if let judge {
-        let calibrated = try await CalibrationSet.bundled().calibrate(judge)
-        Self.calibrationLines(calibrated, disagreements: options.showItems).forEach(print)
+        let calibrated = try await CalibrationSplit.heldOut.calibrate(judge)
+        Self.calibrationLines(calibrated).forEach(print)
         if options.fixtureSet == .golden && !calibrated.agreement.passesGate {
           fail("eval: " + Self.gateMessage(calibrated.agreement, model: judge.model))
           return 2
@@ -74,22 +74,21 @@ public struct EvalCommand: Sendable {
       case .golden: printGolden(report, print)
       }
       printSummary(report, print)
-      var judgeCost: Decimal?
-      if let judge {
+      var judgeRecord: JudgeRecord?
+      if let judge, let calibration {
         let cost = OpenAIJudge.cost(of: await judge.tokens())
         print(
           "Judge cost          \(Self.dollars(cost))  (\(judge.model): calibration, matching and questions)"
         )
-        judgeCost = cost
+        judgeRecord = JudgeRecord(model: judge.model, calibration: calibration, cost: cost)
       }
-      if options.fixtureSet == .golden, let judge, let calibration, let judgeCost {
-        let record = GoldenRunRecord(
-          date: now(), description: description, report: report,
-          judge: JudgeRecord(
-            model: judge.model, calibration: calibration.agreement, cost: judgeCost))
-        let file = try record.write(to: options.results)
-        print("Recorded \(file.lastPathComponent) in \(options.results.path())")
-      }
+      let record = RunRecord(
+        date: now(), set: options.fixtureSet, description: description, report: report,
+        judge: judgeRecord)
+      let file = try record.write(under: options.results)
+      print(
+        "Recorded \(file.lastPathComponent) and its Markdown report in \(record.folder(under: options.results).path())"
+      )
       return report.failures == 0 ? 0 : 1
     } catch {
       fail("eval: \(error)")
@@ -113,26 +112,42 @@ public struct EvalCommand: Sendable {
 
   /// Why a golden run refuses the judge.
   static func gateMessage(_ agreement: Agreement, model: String) -> String {
-    "the judge \(model) agrees with \(percent(agreement.accuracy)) of the calibration pairs, kappa \(String(format: "%.3f", agreement.kappa)); a golden run needs at least \(percent(Agreement.minimumAccuracy)) and \(String(format: "%.1f", Agreement.minimumKappa)) (ADR-0009). Fix the judge prompt on the calibration set, or choose another judge model."
+    "the judge \(model) agrees with \(percent(agreement.accuracy)) of the held-out calibration pairs, kappa \(String(format: "%.3f", agreement.kappa)); a golden run needs at least \(percent(Agreement.minimumAccuracy)) and \(String(format: "%.1f", Agreement.minimumKappa)) (ADR-0009). Tune the judge prompt on the tuning split only (`eval calibrate --split tuning`), or choose another judge model."
   }
 
-  /// The judge's agreement with the calibration set, printed every run;
-  /// with `disagreements`, each pair it got wrong.
-  static func calibrationLines(_ calibration: Calibration, disagreements: Bool) -> [String] {
+  /// The judge's agreement with a calibration split: the gate's numbers,
+  /// then accuracy and kappa with 95% bootstrap intervals and n, in total and
+  /// per task, language and change. Pair by pair disagreements only for the
+  /// tuning split: the held-out split's pairs stay out of every output, so no
+  /// prompt is tuned on them.
+  static func calibrationLines(_ calibration: Calibration, disagreements: Bool = false)
+    -> [String]
+  {
     let agreement = calibration.agreement
+    let gate =
+      calibration.split == .heldOut
+      ? ", golden gate \(agreement.passesGate ? "passed" : "FAILED")" : " (not the gate's split)"
     var lines = [
-      "Judge calibration   \(agreement.items) pairs (\(CalibrationSet.fileName)): accuracy \(percent(agreement.accuracy)), kappa \(String(format: "%.3f", agreement.kappa)), golden gate \(agreement.passesGate ? "passed" : "FAILED")"
+      "Judge calibration   \(calibration.split.name) split, \(agreement.items) pairs (\(calibration.split.rawValue)): accuracy \(percent(agreement.accuracy)), kappa \(String(format: "%.3f", agreement.kappa))\(gate)"
     ]
-    let changes = CalibrationSet.Change.allCases.compactMap { change in
-      calibration.agreementByChange[change.rawValue].map {
-        "\(change.rawValue) \($0.agreed)/\($0.items)"
-      }
+    for estimate in calibration.estimates() {
+      let accuracy =
+        "accuracy \(percent(estimate.accuracy)) [\(percent(estimate.accuracyInterval.low)), \(percent(estimate.accuracyInterval.high))]"
+      let kappa =
+        estimate.kappa.map { kappa in
+          let interval = estimate.kappaInterval.map {
+            " [\(String(format: "%.3f", $0.low)), \(String(format: "%.3f", $0.high))]"
+          }
+          return "kappa \(String(format: "%.3f", kappa))\(interval ?? "")"
+        } ?? "kappa n/a (one expected answer)"
+      lines.append(
+        "  \(estimate.group.padding(toLength: 20, withPad: " ", startingAt: 0))n \(estimate.n)  \(accuracy)  \(kappa)"
+      )
     }
-    lines.append("  agreed by change: \(changes.joined(separator: ", "))")
-    if disagreements {
+    if disagreements && calibration.split == .tuning {
       for outcome in calibration.disagreements {
         lines.append(
-          "  DISAGREES [\(outcome.task.rawValue), \(outcome.change.rawValue)] \(outcome.first) | \(outcome.second.replacingOccurrences(of: "\n", with: " / ")) | judge: \(outcome.verdict.pass ? "pass" : "fail"), \(outcome.verdict.reason)"
+          "  DISAGREES [\(outcome.task.rawValue), \(outcome.change.rawValue), \(outcome.language.rawValue)] \(outcome.first) | \(outcome.second.replacingOccurrences(of: "\n", with: " / ")) | judge: \(outcome.verdict.pass ? "pass" : "fail"), \(outcome.verdict.reason)"
         )
       }
     }

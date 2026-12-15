@@ -115,4 +115,4 @@ Read speech (Common Voice, FLEURS) tests Vietnamese transcription and the SyER. 
 - `gpt-6.2-sol` is "Our go-to model for everyday work". It supports structured outputs on `v1/responses` and costs $2.00 / $0.10 / $10.00 per 1M input / cached / output tokens [E21 S8].
 - Sol is a candidate for none of those roles and is a quarter of Astra's price. That keeps a dev run with the judge on under the ~$2 budget.
 - The calibration gate decides whether it is good enough. If Sol fails the gate, the next choice is Astra, at about 4× the judge cost. That change would be recorded in ADR-0009.
-- Result, 2026-12-15: Sol passed the gate (ADR-0009). It scored 98.1% accuracy and kappa 0.962 with `judge-item.v1`, and 100% and 1.000 with `judge-item.v2`.
+- Result, 2026-12-15: Sol passed the gate on the held-out split (ADR-0009, #68): 240 pairs, accuracy 98.3% [96.2%, 99.6%], kappa 0.965 [0.925, 0.992], with `judge-item.v2`. Its 100% on the tuning split, which the prompt was tuned on, is not the gate's measure.

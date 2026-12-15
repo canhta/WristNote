@@ -1,0 +1,35 @@
+{
+  "schema": 2,
+  "recordedAt": "2026-12-14T02:00:00Z",
+  "timeZone": "Asia/Ho_Chi_Minh",
+  "mode": "memo",
+  "language": "accent",
+  "condition": "noise",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["Brown", "Anna"],
+  "transcript": [
+    {"speaker": "Me", "language": "en", "text": "Voice note for today. I will email the invoice to Mister Brown by Wednesday. My landlord asked me to pay the electricity bill before Friday. I am waiting for Anna to confirm the hotel booking. We decided to move the team lunch to next month. The new printer is already installed, so there is nothing to fix."}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Email the invoice to Mister Brown by Wednesday.", "mustMention": ["invoice", "brown"], "owner": "me", "due": "2026-12-16"},
+    {"kind": "ask", "text": "The landlord asked me to pay the electricity bill before Friday.", "mustMention": ["electricity"], "owner": "me", "due": "2026-12-18"},
+    {"kind": "followUp", "text": "Waiting for Anna to confirm the hotel booking.", "mustMention": ["anna", "hotel"], "owner": "Anna"},
+    {"kind": "decision", "text": "The team lunch moves to next month.", "mustMention": ["lunch"]}
+  ],
+  "forbidden": [
+    {"kind": "commitment", "text": "Install the new printer.", "mustMention": ["printer"], "reason": "done"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Brown"},
+    {"kind": "name", "text": "Anna"},
+    {"kind": "date", "text": "Wednesday"},
+    {"kind": "date", "text": "Friday"},
+    {"kind": "date", "text": "next month"}
+  ],
+  "questions": [
+    {"question": "What will I email Mister Brown, and when?", "answer": "The invoice, by Wednesday."},
+    {"question": "Who am I waiting on, and for what?", "answer": "Anna, to confirm the hotel booking."},
+    {"question": "What was decided about the team lunch?", "answer": "It moves to next month."}
+  ]
+}

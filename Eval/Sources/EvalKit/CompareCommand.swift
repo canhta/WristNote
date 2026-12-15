@@ -88,26 +88,35 @@ public struct CompareOptions: Sendable {
   }
 }
 
-/// What a golden comparison leaves under Eval/Results: both systems' runs as
-/// aggregates, and the paired comparison. No fixture name, transcript or
-/// Item (ADR-0008).
-public struct GoldenComparisonRecord: Codable, Hashable, Sendable {
+/// What a comparison leaves under Eval/Results: both systems' runs and the
+/// paired comparison, as JSON and as a Markdown report. A golden comparison
+/// holds aggregates only: no fixture name, transcript or Item (ADR-0008); a
+/// dev one keeps the dev detail of each run, in `Eval/Results/dev`.
+public struct ComparisonRecord: Codable, Hashable, Sendable {
   public let date: Date
-  public let a: GoldenRunRecord
-  public let b: GoldenRunRecord
+  /// The two systems as written on the command line.
+  public let systems: [String]
+  public let a: RunRecord
+  public let b: RunRecord
   public let comparison: Comparison
 
-  public var fileName: String {
-    "golden-compare-" + a.fileName.dropFirst("golden-".count)
+  /// `<set>-compare-<UTC time>`.
+  public var baseName: String {
+    "\(a.set)-compare-" + a.baseName.dropFirst("\(a.set)-".count)
   }
 
-  public func write(to folder: URL) throws -> URL {
+  public var fileName: String { "\(baseName).json" }
+
+  @discardableResult
+  public func write(under results: URL) throws -> URL {
+    let folder = a.folder(under: results)
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     let encoder = JSONEncoder()
     encoder.dateEncodingStrategy = .iso8601
     encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
     let file = folder.appending(path: fileName)
     try encoder.encode(self).write(to: file, options: .atomic)
+    try Data(markdown.utf8).write(to: folder.appending(path: "\(baseName).md"), options: .atomic)
     return file
   }
 }
@@ -169,8 +178,8 @@ public struct CompareCommand: Sendable {
       let judge = shared.judge ? try makeJudge() : nil
       var calibration: Calibration?
       if let judge {
-        let calibrated = try await CalibrationSet.bundled().calibrate(judge)
-        EvalCommand.calibrationLines(calibrated, disagreements: false).forEach(print)
+        let calibrated = try await CalibrationSplit.heldOut.calibrate(judge)
+        EvalCommand.calibrationLines(calibrated).forEach(print)
         if shared.fixtureSet == .golden && !calibrated.agreement.passesGate {
           fail("eval compare: " + EvalCommand.gateMessage(calibrated.agreement, model: judge.model))
           return 2
@@ -189,23 +198,25 @@ public struct CompareCommand: Sendable {
         print(
           "Judge cost          \(EvalCommand.dollars(cost))  (\(judge.model): calibration, matching and questions, both systems)"
         )
-        judgeRecord = JudgeRecord(
-          model: judge.model, calibration: calibration.agreement, cost: cost)
+        judgeRecord = JudgeRecord(model: judge.model, calibration: calibration, cost: cost)
       }
-      if shared.fixtureSet == .golden, let judgeRecord {
+      if shared.fixtureSet == .dev || judgeRecord != nil {
         let date = now()
         let records = (0..<2).map { index in
-          GoldenRunRecord(
-            date: date,
+          RunRecord(
+            date: date, set: shared.fixtureSet,
             description: RunDescription(
               engine: engine, configuration: configurations[index],
               keywords: sides[index].keywords, runs: shared.runs),
             report: reports[index], judge: judgeRecord)
         }
-        let record = GoldenComparisonRecord(
-          date: date, a: records[0], b: records[1], comparison: comparison)
-        let file = try record.write(to: shared.results)
-        print("Recorded \(file.lastPathComponent) in \(shared.results.path())")
+        let record = ComparisonRecord(
+          date: date, systems: [options.a.text, options.b.text], a: records[0], b: records[1],
+          comparison: comparison)
+        let file = try record.write(under: shared.results)
+        print(
+          "Recorded \(file.lastPathComponent) and its Markdown report in \(records[0].folder(under: shared.results).path())"
+        )
       }
       return reports.allSatisfy { $0.failures == 0 } ? 0 : 1
     } catch {
