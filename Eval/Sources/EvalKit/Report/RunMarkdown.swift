@@ -45,7 +45,7 @@ extension RunRecord {
     }
     if description.transcriptionReplayed {
       notes.append(
-        "- Note: transcription replayed from the cassettes, not re-measured: WER, SyER and entity recall repeat the recording run, and the audio cost is the recorded one"
+        "- Note: transcription replayed from the cassettes, not re-measured: WER, SyER and entity recall repeat the recording run, the audio cost is the recorded one, and latency is extraction only"
       )
     }
     return [
