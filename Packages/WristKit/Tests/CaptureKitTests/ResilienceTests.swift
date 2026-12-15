@@ -138,6 +138,38 @@ struct ResilienceTests {
     #expect(alerts.raised == [.interrupted(noteID: noteID), .endedPartial(noteID: noteID)])
   }
 
+  /// The alert belongs to the step that seals the final Chunk: once the
+  /// Chunk is out, the Wearer has been told, even while the microphone is
+  /// still winding down, so nothing else can be alerted in between.
+  @Test func aPartialRecordingIsAlertedTheMomentItsFinalChunkIsSent() async throws {
+    let noteID = try await recorder.start(mode: .meeting)
+    await source.emit(seconds: 5)
+    await recorder.interrupt()
+    await source.holdNextStop()
+
+    clock.advance(by: .seconds(15 * 60))
+    _ = await transport.finalChunk()
+
+    #expect(alerts.raised.last == .endedPartial(noteID: noteID))
+    await source.releaseStop()
+  }
+
+  /// Resuming while the microphone is still winding down from an
+  /// interruption alerts in order: interrupted, then resumed.
+  @Test func resumingDuringTheInterruptionsStopAlertsInOrder() async throws {
+    let noteID = try await recorder.start(mode: .meeting)
+    await source.emit(seconds: 5)
+    await source.holdNextStop()
+
+    async let interrupting: Void = recorder.interrupt()
+    while await recorder.phase != .interrupted(noteID: noteID) { await Task.yield() }
+    #expect(try await recorder.resume())
+    await source.releaseStop()
+    await interrupting
+
+    #expect(alerts.raised == [.interrupted(noteID: noteID), .resumed(noteID: noteID)])
+  }
+
   @Test func resumingCancelsThePartialTimeout() async throws {
     _ = try await recorder.start()
     await source.emit(seconds: 5)

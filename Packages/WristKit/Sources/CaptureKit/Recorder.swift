@@ -287,6 +287,9 @@ public actor Recorder {
       session = current
       phase = .interrupted(noteID: noteID)
       inputLevel?(0)
+      // Alert before `source.stop()` suspends: a resume that slips in while
+      // the microphone winds down must follow this alert, not precede it.
+      alerts?.raise(.interrupted(noteID: noteID))
       await source.stop()
       guard phase == .interrupted(noteID: noteID) else { return }
       let deadline = startDeadline(interruptionTimeout)
@@ -299,7 +302,6 @@ public actor Recorder {
         }
         await self.interruptionTimedOut(noteID: noteID)
       }
-      alerts?.raise(.interrupted(noteID: noteID))
       logger.info("Recording \(noteID, privacy: .public) interrupted")
     case .stopping:
       await finish(isPartial: false, alert: nil)
@@ -415,11 +417,14 @@ public actor Recorder {
     } else {
       sealEmptyFinalChunk(in: &current, isPartial: isPartial)
     }
-    await source.stop()
+    // Alert in the same actor step that sealed the final Chunk: `source.stop()`
+    // suspends, and the actor is reentrant, so an alert raised after it could
+    // land behind another Recording's events.
+    if let alert { alerts?.raise(alert) }
     logger.notice(
       "Recording \(current.noteID, privacy: .public) finished with \(current.journal.nextSequence) Chunks, \(current.journal.endMilliseconds) ms of audio"
     )
-    if let alert { alerts?.raise(alert) }
+    await source.stop()
   }
 
   private func receive(_ frames: AudioFrames) {

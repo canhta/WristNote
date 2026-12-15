@@ -1,13 +1,14 @@
 name: CodeQL
 
-# Results go to the Security tab. Swift is built by hand because CodeQL traces the
-# compiler: the iPhone scheme, which builds the Watch app, the widgets and every WristKit
-# module, then Eval.
+# Results go to the Security tab.
 #
-# The tracer cannot re-spawn /usr/bin/sandbox-exec on the macOS 27 images ("Bad CPU
-# type in executable"), which breaks SwiftPM manifest evaluation and the Swift macro
-# plugin server. The builds turn those two sandboxes off; the sources compiled, and
-# so what CodeQL analyses, are unchanged.
+# Swift is not analysed. CodeQL traces the build to extract Swift, and with Xcode 27
+# traced extraction is not available; CodeQL also does not support Swift 6.4 on any
+# platform. The only workaround is Xcode 26, which cannot build our iOS 27 and
+# watchOS 27 targets. A Swift job would upload an empty analysis and look green, so
+# there is none. Re-add it (a manual build of the iPhone scheme, then Eval) when CodeQL
+# supports Xcode 27 and Swift 6.4.
+# https://github.blog/changelog/2026-10-19-codeql-changes-for-macos-27-xcode-27-and-swift-6-4
 
 on:
   push:
@@ -23,56 +24,7 @@ concurrency:
 permissions:
   contents: read
 
-defaults:
-  run:
-    shell: bash
-
 jobs:
-  swift:
-    name: Swift
-    runs-on: xcode-27
-    timeout-minutes: 60
-    permissions:
-      actions: read
-      contents: read
-      security-events: write
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Install XcodeGen
-        run: brew install xcodegen
-
-      - name: Generate project
-        run: xcodegen generate
-
-      - name: Resolve packages
-        run: >-
-          xcodebuild -resolvePackageDependencies -scheme WristNote
-          -derivedDataPath "$RUNNER_TEMP/DerivedData"
-
-      - uses: github/codeql-action/init@v4
-        with:
-          languages: swift
-          build-mode: manual
-
-      - name: Build both apps
-        run: >-
-          xcodebuild -scheme WristNote
-          -destination 'generic/platform=iOS Simulator'
-          -derivedDataPath "$RUNNER_TEMP/DerivedData"
-          -disableAutomaticPackageResolution
-          -IDEPackageSupportDisableManifestSandbox=1
-          OTHER_SWIFT_FLAGS="\$(inherited) -disable-sandbox"
-          ARCHS=arm64
-          CODE_SIGNING_ALLOWED=NO clean build
-
-      - name: Build Eval
-        run: swift build --disable-sandbox --package-path Eval
-
-      - uses: github/codeql-action/analyze@v4
-        with:
-          category: /language:swift
-
   actions:
     name: Actions
     runs-on: ubuntu-latest
