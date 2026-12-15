@@ -135,4 +135,33 @@ import Testing
       gold.referenceText
         == "I'll send the breakdown by Wednesday.\nMình sẽ gửi báo cáo cho Thảo ngày mai.")
   }
+
+  @Test func marksCarryTheExpectedFlagOrNone() throws {
+    let marks = """
+      "marks": [
+        {"milliseconds": 15000, "flag": {"text": "Huy sends the breakdown.", "mustMention": ["breakdown"]}},
+        {"milliseconds": 90000}
+      ],
+      "items"
+      """
+    let gold = try decoded(v2.replacingOccurrences(of: "\"items\"", with: marks))
+
+    #expect(gold.marks?.map(\.milliseconds) == [15000, 90000])
+    #expect(
+      gold.marks?[0].flag == GoldFlag(text: "Huy sends the breakdown.", mustMention: ["breakdown"]))
+    #expect(gold.marks?[1].flag == nil)
+    #expect(try decoded(v2).marks == nil)
+  }
+
+  @Test func marksOutOfOrderOrAtTheSameTimeAreRefused() throws {
+    func gold(_ times: [Int]) -> String {
+      let marks = times.map { "{\"milliseconds\": \($0)}" }.joined(separator: ",")
+      return v2.replacingOccurrences(of: "\"items\"", with: "\"marks\": [\(marks)],\"items\"")
+    }
+
+    #expect(try decoded(gold([1000, 2000])).marks?.count == 2)
+    #expect(throws: GoldNote.UnsortedMarks.self) { try decoded(gold([2000, 1000])) }
+    #expect(throws: GoldNote.UnsortedMarks.self) { try decoded(gold([1000, 1000])) }
+    #expect(throws: GoldNote.UnsortedMarks.self) { try decoded(gold([-1])) }
+  }
 }

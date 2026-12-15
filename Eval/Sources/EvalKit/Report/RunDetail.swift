@@ -74,6 +74,9 @@ public struct Stages: Codable, Hashable, Sendable {
   /// variants.
   public let sectionsPresent: Double?
   public let templateAdherence: Double?
+  /// What the Note's flags did with the fixtures' Marks; `nil` for a run
+  /// whose fixtures have none.
+  public let marks: MarkCounts?
 
   init(_ report: EvalReport) {
     let totals = RunTotals(report.runs.flatMap(\.scores))
@@ -87,6 +90,7 @@ public struct Stages: Codable, Hashable, Sendable {
     questionsAnswered = totals.faithfulness.rate
     sectionsPresent = totals.adherence.presentRate
     templateAdherence = totals.adherence.adheredRate
+    marks = totals.marks.marks + totals.marks.quietMarks > 0 ? totals.marks : nil
   }
 
   /// What transcription cost the Item F1: the reference Note's minus the

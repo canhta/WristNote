@@ -5,11 +5,11 @@ import NoteKit
 /// How a Recording's Marks become flagged entries: the pipeline works out
 /// which Segments sit around each Mark, the Engine summarises them, and the
 /// pipeline keeps one summary per Mark with Evidence it chose itself.
-enum FlaggedMarks {
+public enum FlaggedMarks {
   /// The Marks that have speech within `FlaggedMark.windowMilliseconds` of
   /// them, with the Segments spoken there. `marks` and the Segments' places
   /// are on the original Recording's timeline.
-  static func contexts(
+  public static func contexts(
     marks: [Int],
     segments: [SegmentAudio],
     mappedThrough offsetMap: OffsetMap

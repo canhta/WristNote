@@ -97,7 +97,7 @@ public struct EngineInput: Hashable, Sendable {
 /// A Mark the Wearer placed, and the Segments spoken within
 /// `FlaggedMark.windowMilliseconds` either side of it. The Engine summarises
 /// what was said there; a Mark with nothing said around it is not given.
-public struct MarkContext: Hashable, Sendable {
+public struct MarkContext: Codable, Hashable, Sendable {
   /// Position among all the Recording's Marks, oldest first. A draft's flag
   /// names its Mark by this.
   public let index: Int

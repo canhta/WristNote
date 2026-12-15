@@ -318,6 +318,33 @@ public struct EvalCommand: Sendable {
         print("    MISSED \(goldItem.kind.rawValue): \(goldItem.text)")
       }
     }
+    printMarks(scored, print)
+  }
+
+  /// Each Mark's flags in the end-to-end Note, with what went wrong.
+  private func printMarks(_ scored: FixtureResult.Scored, _ print: (String) -> Void) {
+    guard let marks = scored.score.marks else { return }
+    for outcome in marks.outcomes {
+      var problems: [String] = []
+      if outcome.expectsFlag && outcome.flags == 0 { problems.append("NOT FLAGGED") }
+      if outcome.expectsFlag && outcome.flags > 1 {
+        problems.append("FLAGGED \(outcome.flags) TIMES")
+      }
+      if !outcome.expectsFlag && outcome.flags > 0 { problems.append("FLAGGED WITH NOTHING SAID") }
+      if outcome.expectsFlag && outcome.flags > 0 && !outcome.onTheMoment {
+        problems.append("OFF THE MOMENT")
+      }
+      if !outcome.unsupportedClaims.isEmpty {
+        problems.append("OUTSIDE WINDOW \(outcome.unsupportedClaims.joined(separator: ", "))")
+      }
+      print(
+        "    mark \(outcome.mark) at \(outcome.milliseconds) ms (\(outcome.given ? "given" : "not given"), \(outcome.expectsFlag ? "flag expected" : "nothing said")): \(outcome.flags) flags"
+          + (problems.isEmpty ? "" : " " + problems.joined(separator: "; ")))
+    }
+    for flag in scored.draft.flags {
+      print("    flag \(flag.markIndex): \(flag.summary)")
+    }
+    if marks.strayFlags > 0 { print("    STRAY FLAGS \(marks.strayFlags)") }
   }
 
   private func printGolden(_ report: EvalReport, _ print: (String) -> Void) {

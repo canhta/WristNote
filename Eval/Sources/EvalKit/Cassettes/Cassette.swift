@@ -41,6 +41,10 @@ public struct Cassette: Codable, Hashable, Sendable {
   public let durationMilliseconds: Int
   public let gold: GoldNote
   public let takes: [Take]
+  /// The Marks the Engine was given, when the fixture has Marks with speech
+  /// around them: the Segments a flag may draw on, which scoring needs and
+  /// only the audio can tell.
+  public let markContexts: [MarkContext]?
   /// The judge's verdicts on this fixture, or `nil` when it was recorded
   /// with `--no-judge` and scores by the keyword rule.
   public let verdicts: VerdictBook?
@@ -56,6 +60,9 @@ public struct Cassette: Codable, Hashable, Sendable {
     self.gold = gold
     self.durationMilliseconds = durationMilliseconds
     let scored = results.compactMap(\.scored)
+    markContexts = results.compactMap(\.scored?.markContexts).first.flatMap {
+      $0.isEmpty ? nil : $0
+    }
     verdicts = book?.verdicts(
       for: gold, drafts: scored.flatMap { [$0.draft, $0.referenceDraft] },
       made: scored.map(\.draft))
@@ -100,7 +107,7 @@ public struct Cassette: Codable, Hashable, Sendable {
           reference: EngineResult(draft: referenceDraft, usage: referenced.usage),
           judgement: try Judgement.recorded(
             gold: gold, made: made.draft, reference: referenceDraft, book: verdicts),
-          elapsed: elapsed, configuration: configuration)
+          marks: markContexts ?? [], elapsed: elapsed, configuration: configuration)
       }
     }
   }
