@@ -3,7 +3,7 @@ import NoteKit
 
 /// One Item as an Engine drafts it, before the pipeline checks it. Its due
 /// date is what was said; the pipeline places it on the calendar.
-public struct DraftItem: Hashable, Sendable {
+public struct DraftItem: Codable, Hashable, Sendable {
   public var kind: ItemKind
   public var text: String
   public var wristText: String
@@ -38,7 +38,7 @@ public struct DraftItem: Hashable, Sendable {
 }
 
 /// A due date as it was said, relative to the day the Recording was made.
-public enum SpokenDate: Hashable, Sendable {
+public enum SpokenDate: Codable, Hashable, Sendable {
   /// A calendar day, such as "March 31" (no year) or "5 January 2027".
   case date(year: Int?, month: Int, day: Int)
   /// "today" (0), "tomorrow" (1), "in two weeks" (14).
