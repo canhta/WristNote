@@ -10,6 +10,8 @@ public actor ScriptedAudioSource: AudioSource {
   private var deliver: (@Sendable (AudioFrames) async -> Void)?
   private var sampleRate = 0.0
   private var emittedFrames = 0
+  private var holdsNextStop = false
+  private var heldStop: CheckedContinuation<Void, Never>?
   public private(set) var isRunning = false
 
   public init(failsToStart: Bool = false) {
@@ -34,9 +36,25 @@ public actor ScriptedAudioSource: AudioSource {
     failsToStart = true
   }
 
+  /// Makes the next `stop` wait until `releaseStop()`, as the real
+  /// microphone's stop does while the audio engine winds down. Lets a test
+  /// see what the Recorder does while it is suspended in `stop`.
+  public func holdNextStop() {
+    holdsNextStop = true
+  }
+
+  public func releaseStop() {
+    heldStop?.resume()
+    heldStop = nil
+  }
+
   public func stop() async {
     deliver = nil
     isRunning = false
+    if holdsNextStop {
+      holdsNextStop = false
+      await withCheckedContinuation { heldStop = $0 }
+    }
   }
 
   /// Delivers `seconds` of a 440 Hz tone in odd-sized buffers, so Chunk
