@@ -56,7 +56,7 @@ The simulator cannot run `transferFile`, `transferUserInfo`, wrist-down recordin
 - Strict concurrency stays on. No `@unchecked Sendable`, no `nonisolated(unsafe)`, no force unwraps or `try!` in production code.
 - A Chunk is deleted on the Watch only after the iPhone confirms it has it. If you are unsure, keep the audio.
 - Logs carry IDs, durations and usage only. No transcript, audio or Note content goes into a log.
-- Prompts are tuned on the `dev` fixtures only. The `golden` set is held out for decisions between Engines, models or prompt versions; do not open it, and do not change a prompt because of a golden result ([ADR-0008](docs/adr/0008-eval-dev-set-and-golden-set.md)).
+- Prompts are tuned on the `dev` fixtures only. The `golden` set is held out for decisions between Engines, models or prompt versions and never enters this repository; do not open it, and do not change a prompt because of a golden result ([ADR-0008](docs/adr/0008-eval-dev-set-and-golden-set.md)).
 
 ### One version of everything
 

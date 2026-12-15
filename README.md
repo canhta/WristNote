@@ -136,7 +136,7 @@ CI runs all of these and both app builds on every push and on pull requests from
 `Eval/` is a macOS command-line tool that scores an Engine against fixture Recordings with gold Notes: Commitment recall, hallucinated Items, Item kind and owner, and cost. It has two sets ([ADR-0008](docs/adr/0008-eval-dev-set-and-golden-set.md)):
 
 - dev: synthetic fixtures. Prompts are tuned here, and every transcript and Item is visible.
-- golden: real recordings with human-reviewed gold Notes, held out for decisions between Engines, models and prompt versions. A golden run prints totals only and writes a record to `Eval/Results/`.
+- golden: real recordings with human-reviewed gold Notes, held out for decisions between Engines, models and prompt versions. They contain other people's voices, so they are kept outside this public repository and passed in with `--golden <dir>`. A golden run prints totals only and writes a record to `Eval/Results/`.
 
 A live run calls OpenAI and needs a key in `privates/.env` (gitignored):
 
