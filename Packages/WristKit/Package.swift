@@ -21,7 +21,7 @@ let package = Package(
     .target(name: "CaptureKit", dependencies: ["NoteKit", "TransferKit"]),
     .target(name: "TransferKit", dependencies: ["NoteKit"]),
     .target(name: "EngineKit", dependencies: ["NoteKit"], resources: [.copy("Prompts")]),
-    .target(name: "DestinationKit", dependencies: ["NoteKit", "TransferKit"]),
+    .target(name: "DestinationKit", dependencies: ["NoteKit"]),
     .target(
       name: "PipelineKit",
       dependencies: ["NoteKit", "TransferKit", "EngineKit", "DestinationKit"]
