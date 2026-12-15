@@ -22,7 +22,7 @@
         Task { @MainActor in
           try? await Task.sleep(for: .seconds(1))
           let evidence = [
-            EvidenceSegment(segmentID: 0, startMilliseconds: 0, durationMilliseconds: 2_000),
+            EvidenceSegment(segmentID: 0, startMilliseconds: 22_000, durationMilliseconds: 2_000),
             EvidenceSegment(segmentID: 1, startMilliseconds: 42_000, durationMilliseconds: 2_000),
           ]
           let outcome: QuestionOutcome
