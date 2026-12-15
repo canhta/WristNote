@@ -124,10 +124,12 @@ public struct RecordCommand: Sendable {
       print("Runtime \(EvalCommand.minutes(report.totalSeconds))")
       let record = RunRecord(
         date: now(), set: .dev, description: description, report: report, judge: judgeRecord)
-      let file = try record.write(under: options.results)
-      print(
-        "Report \(file.lastPathComponent) and its Markdown report in \(record.folder(under: options.results).path())"
-      )
+      if let results = options.results {
+        let file = try record.write(under: results)
+        print(
+          "Report \(file.lastPathComponent) and its Markdown report in \(record.folder(under: results).path())"
+        )
+      }
       for name in unrecorded { print("\(name)  FAILED in every take, no cassette written") }
       return unrecorded.isEmpty ? 0 : 1
     } catch {

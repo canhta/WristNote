@@ -66,7 +66,7 @@ public struct CompareOptions: Sendable {
   public let a: SystemSpec
   public let b: SystemSpec
   /// The options both systems share: the set, the runs, the filter.
-  public let shared: EvalOptions
+  public private(set) var shared: EvalOptions
 
   public init(_ arguments: [String]) throws {
     guard arguments.count >= 2, !arguments[0].hasPrefix("--"), !arguments[1].hasPrefix("--") else {
@@ -75,6 +75,14 @@ public struct CompareOptions: Sendable {
     a = try SystemSpec(arguments[0])
     b = try SystemSpec(arguments[1])
     shared = try EvalOptions(Array(arguments.dropFirst(2)), comparing: true)
+  }
+
+  /// The options of a command line: `init(_:)` with the results folder
+  /// defaulted to `EvalOptions.defaultResults`.
+  public static func commandLine(_ arguments: [String]) throws -> CompareOptions {
+    var options = try CompareOptions(arguments)
+    options.shared.results = options.shared.results ?? EvalOptions.defaultResults
+    return options
   }
 
   public struct Usage: Error, CustomStringConvertible {
@@ -213,10 +221,12 @@ public struct CompareCommand: Sendable {
         let record = ComparisonRecord(
           date: date, systems: [options.a.text, options.b.text], a: records[0], b: records[1],
           comparison: comparison)
-        let file = try record.write(under: shared.results)
-        print(
-          "Recorded \(file.lastPathComponent) and its Markdown report in \(records[0].folder(under: shared.results).path())"
-        )
+        if let results = shared.results {
+          let file = try record.write(under: results)
+          print(
+            "Recorded \(file.lastPathComponent) and its Markdown report in \(records[0].folder(under: results).path())"
+          )
+        }
       }
       return reports.allSatisfy { $0.failures == 0 } ? 0 : 1
     } catch {
