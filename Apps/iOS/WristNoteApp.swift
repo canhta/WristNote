@@ -79,6 +79,9 @@ struct WristNoteApp: App {
     self.reception = reception
     notificationActions = NoteNotificationActions(reception: reception)
     _doubleTap = State(initialValue: doubleTap)
+    #if DEBUG
+      FixtureTimeline.seedOrphanRule()
+    #endif
     _rulesSettings = State(initialValue: RulesSettingsModel(destinations: [reminders]))
     _engineSetup = State(
       initialValue: EngineSetupModel(setup: setup) {

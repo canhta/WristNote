@@ -1,4 +1,5 @@
 #if DEBUG
+  import EngineKit
   import Foundation
   import NoteKit
   import PipelineKit
@@ -7,7 +8,10 @@
   /// Simulator checks of the home screen without a Watch: a week of Notes in
   /// every Mode, some in Series, and an event starting soon.
   /// `-seedTimelineNotes`, `-searchNotes <text>` and
-  /// `-noteFilter <all|memos|meetings|lectures|series>`.
+  /// `-noteFilter <all|memos|meetings|lectures|series>`. The Notes carry
+  /// OpenAI usage and one Question was asked, for the Privacy sheet.
+  /// `-seedStatusNotes` adds a queued, a processing and a failed Note.
+  /// `-seedOrphanRule` also stores a Rule for a Series that does not exist.
   enum FixtureTimeline {
     static let launchArgument = "-seedTimelineNotes"
 
@@ -34,6 +38,13 @@
           Segment(id: 0, startMilliseconds: 0, durationMilliseconds: 4_000, text: said)
         ]
         note.series = series
+        note.processedAt = at
+        note.usage = Usage(
+          audioSeconds: 95,
+          tokensByModel: [
+            EngineKit.ModelConfiguration.current.answer.id: TokenUsage(
+              input: 1_200, cachedInput: 0, output: 180)
+          ])
       }
       make(
         "Revised deck for Lan", "Send Lan the revised deck before the design review.", .memo,
@@ -57,7 +68,34 @@
       make(
         "Standup", "Hoa is waiting on the room booking.", .meeting, daysAgo: 8, hour: 9,
         series: standup, said: "Hoa is still waiting on the room booking.")
+      if ProcessInfo.processInfo.arguments.contains("-seedStatusNotes") {
+        for (status, hour) in [(NoteStatus.queued, 8), (.processing, 7), (.failed, 6)] {
+          let note = Note(
+            id: UUID(),
+            recordedAt: calendar.date(bySettingHour: hour, minute: 5, second: 0, of: .now) ?? .now)
+          context.insert(note)
+          note.mode = .memo
+          note.status = status
+        }
+      }
+      context.insert(
+        QuestionUsage(
+          noteID: UUID(), askedAt: .now,
+          usage: Usage(
+            audioSeconds: 0,
+            tokensByModel: [
+              EngineKit.ModelConfiguration.current.answer.id: TokenUsage(
+                input: 700, cachedInput: 0, output: 60)
+            ])))
       try? context.save()
+    }
+
+    static func seedOrphanRule() {
+      guard ProcessInfo.processInfo.arguments.contains("-seedOrphanRule") else { return }
+      Rule.store([
+        Rule(when: .mode(.meeting), sendTo: .reminders),
+        Rule(when: .series(UUID()), sendTo: .reminders),
+      ])
     }
   }
 
