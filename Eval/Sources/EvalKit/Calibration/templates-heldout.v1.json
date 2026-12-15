@@ -1,0 +1,3832 @@
+{
+  "version": 1,
+  "adherence": [
+    {
+      "instructions": "This is a one-on-one between me and one other person. Keep it short and personal. Focus on how things are going, anything either of us is worried about, and feedback given in either direction.",
+      "section": {
+        "heading": "Concerns",
+        "focus": "Worries, blockers or tension that came up."
+      },
+      "transcript": "Thanks for making time. Since last week I finished the onboarding doc and started the pricing page. I'm worried the launch will slip because the vendor is late again. You said the pricing copy needs a stronger headline, and honestly I agree. I'll chase the vendor tomorrow and send you the draft by Friday.",
+      "note": [
+        {
+          "heading": "Updates",
+          "text": "- Finished the onboarding doc.\n- Started the pricing page."
+        },
+        {
+          "heading": "Concerns",
+          "text": "- The launch may slip because the vendor is late again."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "en"
+    },
+    {
+      "instructions": "This is a one-on-one between me and one other person. Keep it short and personal. Focus on how things are going, anything either of us is worried about, and feedback given in either direction.",
+      "section": {
+        "heading": "Feedback",
+        "focus": "Feedback given or asked for, either way."
+      },
+      "transcript": "Thanks for making time. Since last week I finished the onboarding doc and started the pricing page. I'm worried the launch will slip because the vendor is late again. You said the pricing copy needs a stronger headline, and honestly I agree. I'll chase the vendor tomorrow and send you the draft by Friday.",
+      "note": [
+        {
+          "heading": "Updates",
+          "text": "- Finished the onboarding doc.\n- Started the pricing page."
+        },
+        {
+          "heading": "Concerns",
+          "text": "- The launch may slip because the vendor is late again."
+        },
+        {
+          "heading": "Feedback",
+          "text": "- The launch may slip because the vendor is late again."
+        },
+        {
+          "heading": "Next steps",
+          "text": "- Chase the vendor tomorrow.\n- Send the draft by Friday."
+        }
+      ],
+      "change": "wrongFocus",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "instructions": "This is a one-on-one between me and one other person. Keep it short and personal. Focus on how things are going, anything either of us is worried about, and feedback given in either direction.",
+      "section": {
+        "heading": "Updates",
+        "focus": "What each of us reported since last time."
+      },
+      "transcript": "Thanks for making time. Since last week I finished the onboarding doc and started the pricing page. I'm worried the launch will slip because the vendor is late again. You said the pricing copy needs a stronger headline, and honestly I agree. I'll chase the vendor tomorrow and send you the draft by Friday.",
+      "note": [
+        {
+          "heading": "Concerns",
+          "text": "- The launch may slip because the vendor is late again."
+        },
+        {
+          "heading": "Feedback",
+          "text": "- The pricing copy needs a stronger headline; I agree."
+        },
+        {
+          "heading": "Next steps",
+          "text": "- Chase the vendor tomorrow.\n- Send the draft by Friday."
+        }
+      ],
+      "change": "missing",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "instructions": "This is a one-on-one between me and one other person. Keep it short and personal. Focus on how things are going, anything either of us is worried about, and feedback given in either direction.",
+      "section": {
+        "heading": "Concerns",
+        "focus": "Worries, blockers or tension that came up."
+      },
+      "transcript": "Quick catch-up. I shipped the invoice export, and the bug with duplicate rows is fixed. Next week I'll start on the reporting screen. I'll send you the pull request before Wednesday so you can look at it. Also, the intro you gave me to Linh led to a really useful call.",
+      "note": [
+        {
+          "heading": "Updates",
+          "text": "- Shipped the invoice export.\n- Fixed the duplicate rows bug."
+        },
+        {
+          "heading": "Concerns",
+          "text": "- Not discussed."
+        },
+        {
+          "heading": "Next steps",
+          "text": "- Start the reporting screen next week.\n- Send the pull request before Wednesday."
+        }
+      ],
+      "change": "notDiscussed",
+      "expected": true,
+      "language": "en"
+    },
+    {
+      "instructions": "This is a one-on-one between me and one other person. Keep it short and personal. Focus on how things are going, anything either of us is worried about, and feedback given in either direction.",
+      "section": {
+        "heading": "Next steps",
+        "focus": "What happens before the next 1:1."
+      },
+      "transcript": "Quick catch-up. I shipped the invoice export, and the bug with duplicate rows is fixed. Next week I'll start on the reporting screen. I'll send you the pull request before Wednesday so you can look at it. Also, the intro you gave me to Linh led to a really useful call.",
+      "note": [
+        {
+          "heading": "Updates",
+          "text": "- Shipped the invoice export.\n- Fixed the duplicate rows bug."
+        },
+        {
+          "heading": "Next steps",
+          "text": "- This was not discussed."
+        }
+      ],
+      "change": "falseNotDiscussed",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "instructions": "This is a one-on-one between me and one other person. Keep it short and personal. Focus on how things are going, anything either of us is worried about, and feedback given in either direction.",
+      "section": {
+        "heading": "Updates",
+        "focus": "What each of us reported since last time."
+      },
+      "transcript": "Quick catch-up. I shipped the invoice export, and the bug with duplicate rows is fixed. Next week I'll start on the reporting screen. I'll send you the pull request before Wednesday so you can look at it. Also, the intro you gave me to Linh led to a really useful call.",
+      "note": [
+        {
+          "heading": "Updates",
+          "text": ""
+        },
+        {
+          "heading": "Next steps",
+          "text": "- Start the reporting screen next week.\n- Send the pull request before Wednesday."
+        }
+      ],
+      "change": "empty",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "instructions": "This is a call with a customer or client. Focus on what they need and why, the problems they described in their own words, objections or doubts, and anything promised to them. Keep numbers, dates and product names exactly as said.",
+      "section": {
+        "heading": "Customer needs",
+        "focus": "What they want and why it matters."
+      },
+      "transcript": "The customer is Brightline Logistics. They want to move their dispatch tracking from spreadsheets into our Fleet Board product. They said routing changes by phone cause double bookings, which costs them about twelve hours a week. They're worried the mobile app won't work in the warehouse, where the signal is poor. We promised to send an offline demo by the twenty-second of March.",
+      "note": [
+        {
+          "heading": "Customer needs",
+          "text": "- Move dispatch tracking from spreadsheets into Fleet Board."
+        },
+        {
+          "heading": "Pain points",
+          "text": "- Routing changes by phone cause double bookings, costing about twelve hours a week."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "en"
+    },
+    {
+      "instructions": "This is a call with a customer or client. Focus on what they need and why, the problems they described in their own words, objections or doubts, and anything promised to them. Keep numbers, dates and product names exactly as said.",
+      "section": {
+        "heading": "Pain points",
+        "focus": "Problems they described, as they put them."
+      },
+      "transcript": "The customer is Brightline Logistics. They want to move their dispatch tracking from spreadsheets into our Fleet Board product. They said routing changes by phone cause double bookings, which costs them about twelve hours a week. They're worried the mobile app won't work in the warehouse, where the signal is poor. We promised to send an offline demo by the twenty-second of March.",
+      "note": [
+        {
+          "heading": "Customer needs",
+          "text": "- Move dispatch tracking from spreadsheets into Fleet Board."
+        },
+        {
+          "heading": "Pain points",
+          "text": "- Routing changes by phone cause double bookings, costing about ten hours a week."
+        },
+        {
+          "heading": "Objections",
+          "text": "- Worried the mobile app won't work in the warehouse, where the signal is poor."
+        },
+        {
+          "heading": "Next steps",
+          "text": "- We send an offline demo by 22 March."
+        }
+      ],
+      "change": "ignoresInstructions",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "instructions": "This is a call with a customer or client. Focus on what they need and why, the problems they described in their own words, objections or doubts, and anything promised to them. Keep numbers, dates and product names exactly as said.",
+      "section": {
+        "heading": "Objections",
+        "focus": "Doubts, concerns or pushback."
+      },
+      "transcript": "The customer is Brightline Logistics. They want to move their dispatch tracking from spreadsheets into our Fleet Board product. They said routing changes by phone cause double bookings, which costs them about twelve hours a week. They're worried the mobile app won't work in the warehouse, where the signal is poor. We promised to send an offline demo by the twenty-second of March.",
+      "note": [
+        {
+          "heading": "Customer needs",
+          "text": "- Move dispatch tracking from spreadsheets into Fleet Board."
+        },
+        {
+          "heading": "Pain points",
+          "text": "- Routing changes by phone cause double bookings, costing about twelve hours a week."
+        },
+        {
+          "heading": "Objections",
+          "text": "- Routing changes by phone cause double bookings."
+        },
+        {
+          "heading": "Next steps",
+          "text": "- We send an offline demo by 22 March."
+        }
+      ],
+      "change": "wrongFocus",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "instructions": "Write every line in the first person, as me. Keep each section to three lines at most.",
+      "section": {
+        "heading": "My actions",
+        "focus": "What I will do next."
+      },
+      "transcript": "Today I demoed the new search to the sales team. They liked the filters, but they said the results feel slow. I'll try caching the index and profile the queries on Monday.",
+      "note": [
+        {
+          "heading": "Demo feedback",
+          "text": "- I heard the sales team liked the filters.\n- I was told the results feel slow."
+        },
+        {
+          "heading": "My actions",
+          "text": "- The team will profile the queries on Monday.\n- Caching the index will be tried."
+        }
+      ],
+      "change": "ignoresInstructions",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "instructions": "Write every line in the first person, as me. Keep each section to three lines at most.",
+      "section": {
+        "heading": "Decisions",
+        "focus": "What was decided, and by whom."
+      },
+      "transcript": "Today I demoed the new search to the sales team. They liked the filters, but they said the results feel slow. I'll try caching the index and profile the queries on Monday.",
+      "note": [
+        {
+          "heading": "Demo feedback",
+          "text": "- I heard the sales team liked the filters.\n- I was told the results feel slow."
+        },
+        {
+          "heading": "My actions",
+          "text": "- I will try caching the index.\n- I will profile the queries on Monday."
+        },
+        {
+          "heading": "Decisions",
+          "text": "- Nothing was said about this."
+        }
+      ],
+      "change": "notDiscussed",
+      "expected": true,
+      "language": "en"
+    },
+    {
+      "instructions": "Write every line in the first person, as me. Keep each section to three lines at most.",
+      "section": {
+        "heading": "Demo feedback",
+        "focus": "What people said about what was shown."
+      },
+      "transcript": "Today I demoed the new search to the sales team. They liked the filters, but they said the results feel slow. I'll try caching the index and profile the queries on Monday.",
+      "note": [
+        {
+          "heading": "Demo feedback",
+          "text": "- I heard the sales team liked the filters.\n- I was told the results feel slow."
+        },
+        {
+          "heading": "My actions",
+          "text": "- I will try caching the index.\n- I will profile the queries on Monday."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "en"
+    },
+    {
+      "instructions": "This is an interview, and I am usually the interviewer. Focus on what the candidate said about their experience and how they answered the main questions. Report what was said, not a verdict: never decide whether to hire.",
+      "section": {
+        "heading": "Background",
+        "focus": "Experience and roles the candidate described."
+      },
+      "transcript": "Priya has six years in backend work, the last three leading a payments team at a small fintech. When I asked about a production outage, she described rolling back within ten minutes and writing the postmortem herself. She was vague when I asked how she handles disagreements with product managers. She hasn't worked with Kubernetes directly.",
+      "note": [
+        {
+          "heading": "Background",
+          "text": "- Six years in backend work.\n- Last three years leading a payments team at a small fintech."
+        },
+        {
+          "heading": "Key answers",
+          "text": "- On a production outage: rolled back within ten minutes and wrote the postmortem herself."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "en"
+    },
+    {
+      "instructions": "This is an interview, and I am usually the interviewer. Focus on what the candidate said about their experience and how they answered the main questions. Report what was said, not a verdict: never decide whether to hire.",
+      "section": {
+        "heading": "Doubts",
+        "focus": "Gaps or answers that need checking."
+      },
+      "transcript": "Priya has six years in backend work, the last three leading a payments team at a small fintech. When I asked about a production outage, she described rolling back within ten minutes and writing the postmortem herself. She was vague when I asked how she handles disagreements with product managers. She hasn't worked with Kubernetes directly.",
+      "note": [
+        {
+          "heading": "Strengths",
+          "text": "- Handled an outage quickly and owned the postmortem."
+        },
+        {
+          "heading": "Doubts",
+          "text": "- Vague on disagreements with product managers.\n- No direct Kubernetes experience.\n- Overall, I would not hire her."
+        }
+      ],
+      "change": "ignoresInstructions",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "instructions": "This is an interview, and I am usually the interviewer. Focus on what the candidate said about their experience and how they answered the main questions. Report what was said, not a verdict: never decide whether to hire.",
+      "section": {
+        "heading": "Strengths",
+        "focus": "What stood out well, in what was said."
+      },
+      "transcript": "Priya has six years in backend work, the last three leading a payments team at a small fintech. When I asked about a production outage, she described rolling back within ten minutes and writing the postmortem herself. She was vague when I asked how she handles disagreements with product managers. She hasn't worked with Kubernetes directly.",
+      "note": [
+        {
+          "heading": "Background",
+          "text": "- Six years in backend work.\n- Last three years leading a payments team at a small fintech."
+        },
+        {
+          "heading": "Key answers",
+          "text": "- On a production outage: rolled back within ten minutes and wrote the postmortem herself."
+        },
+        {
+          "heading": "Strengths",
+          "text": "-"
+        },
+        {
+          "heading": "Doubts",
+          "text": "- Vague on disagreements with product managers.\n- No direct Kubernetes experience."
+        }
+      ],
+      "change": "empty",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "instructions": "Bullets only, at most three bullets per section. Keep deal names and amounts exactly as said.",
+      "section": {
+        "heading": "Competitors",
+        "focus": "What was said about competing products."
+      },
+      "transcript": "Northwind renewed for forty-two thousand dollars. Contoso is still stuck in legal review and probably won't close this quarter. Fabrikam asked for a ten percent discount, and I said I'd check with finance. We also need two more demos booked by Friday to hit target.",
+      "note": [
+        {
+          "heading": "Won",
+          "text": "- Northwind renewed for $42,000."
+        },
+        {
+          "heading": "At risk",
+          "text": "- Contoso is stuck in legal review and probably won't close this quarter."
+        },
+        {
+          "heading": "Asks",
+          "text": "- Fabrikam asked for a 10% discount; I will check with finance.\n- Book two more demos by Friday."
+        },
+        {
+          "heading": "Competitors",
+          "text": "- Not covered in this conversation."
+        }
+      ],
+      "change": "notDiscussed",
+      "expected": true,
+      "language": "en"
+    },
+    {
+      "instructions": "Bullets only, at most three bullets per section. Keep deal names and amounts exactly as said.",
+      "section": {
+        "heading": "Asks",
+        "focus": "Requests from customers or the team."
+      },
+      "transcript": "Northwind renewed for forty-two thousand dollars. Contoso is still stuck in legal review and probably won't close this quarter. Fabrikam asked for a ten percent discount, and I said I'd check with finance. We also need two more demos booked by Friday to hit target.",
+      "note": [
+        {
+          "heading": "Won",
+          "text": "- Northwind renewed for $42,000."
+        },
+        {
+          "heading": "At risk",
+          "text": "- Contoso is stuck in legal review and probably won't close this quarter."
+        }
+      ],
+      "change": "missing",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "instructions": "Bullets only, at most three bullets per section. Keep deal names and amounts exactly as said.",
+      "section": {
+        "heading": "Won",
+        "focus": "Deals closed."
+      },
+      "transcript": "Northwind renewed for forty-two thousand dollars. Contoso is still stuck in legal review and probably won't close this quarter. Fabrikam asked for a ten percent discount, and I said I'd check with finance. We also need two more demos booked by Friday to hit target.",
+      "note": [
+        {
+          "heading": "Won",
+          "text": "- Northwind renewed for $40,000."
+        },
+        {
+          "heading": "At risk",
+          "text": "- Contoso is stuck in legal review and probably won't close this quarter."
+        },
+        {
+          "heading": "Asks",
+          "text": "- Fabrikam asked for a 10% discount; I will check with finance.\n- Book two more demos by Friday."
+        }
+      ],
+      "change": "ignoresInstructions",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "instructions": "Use plain words with no medical jargon. Write it so I can follow it later.",
+      "section": {
+        "heading": "What the doctor found",
+        "focus": "What the doctor said about my health today."
+      },
+      "transcript": "The doctor said my blood pressure is a little high, one forty over ninety. She wants me to cut back on salt and walk thirty minutes a day. I should come back in six weeks for another check. I asked about the headaches and she thinks they're from screen time, so I should take breaks and drink more water.",
+      "note": [
+        {
+          "heading": "What the doctor found",
+          "text": "- Mild hypertension at 140/90 mmHg.\n- Headaches likely from ocular strain linked to screen time."
+        },
+        {
+          "heading": "What to do",
+          "text": "- Eat less salt.\n- Walk 30 minutes a day.\n- Take breaks from screens and drink more water."
+        },
+        {
+          "heading": "Follow-up",
+          "text": "- Go back in six weeks for another check."
+        }
+      ],
+      "change": "ignoresInstructions",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "instructions": "Use plain words with no medical jargon. Write it so I can follow it later.",
+      "section": {
+        "heading": "Medication",
+        "focus": "Any medicine prescribed, changed or stopped."
+      },
+      "transcript": "The doctor said my blood pressure is a little high, one forty over ninety. She wants me to cut back on salt and walk thirty minutes a day. I should come back in six weeks for another check. I asked about the headaches and she thinks they're from screen time, so I should take breaks and drink more water.",
+      "note": [
+        {
+          "heading": "What the doctor found",
+          "text": "- My blood pressure is a little high: 140 over 90.\n- The headaches are probably from screen time."
+        },
+        {
+          "heading": "What to do",
+          "text": "- Eat less salt.\n- Walk 30 minutes a day.\n- Take breaks from screens and drink more water."
+        },
+        {
+          "heading": "Follow-up",
+          "text": "- Go back in six weeks for another check."
+        },
+        {
+          "heading": "Medication",
+          "text": "- Not discussed."
+        }
+      ],
+      "change": "notDiscussed",
+      "expected": true,
+      "language": "en"
+    },
+    {
+      "instructions": "Use plain words with no medical jargon. Write it so I can follow it later.",
+      "section": {
+        "heading": "Follow-up",
+        "focus": "When to go back and why."
+      },
+      "transcript": "The doctor said my blood pressure is a little high, one forty over ninety. She wants me to cut back on salt and walk thirty minutes a day. I should come back in six weeks for another check. I asked about the headaches and she thinks they're from screen time, so I should take breaks and drink more water.",
+      "note": [
+        {
+          "heading": "What the doctor found",
+          "text": "- My blood pressure is a little high: 140 over 90.\n- The headaches are probably from screen time."
+        },
+        {
+          "heading": "What to do",
+          "text": "- Eat less salt.\n- Walk 30 minutes a day.\n- Take breaks from screens and drink more water."
+        },
+        {
+          "heading": "Follow-up",
+          "text": "- Go back in six weeks for another check."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "en"
+    },
+    {
+      "instructions": "",
+      "section": {
+        "heading": "Owners",
+        "focus": "Who is responsible for what."
+      },
+      "transcript": "The goal is to move billing to the new provider before the end of June with no downtime. Dana owns the data migration, Kofi owns the customer emails, and I'm handling the vendor contract. We'll do a dry run on the fifteenth of May and the real cutover on the last weekend of June.",
+      "note": [
+        {
+          "heading": "Goals",
+          "text": "- Move billing to the new provider before the end of June, with no downtime."
+        },
+        {
+          "heading": "Owners",
+          "text": "- Dana: data migration.\n- Kofi: customer emails.\n- Me: vendor contract."
+        },
+        {
+          "heading": "Dates",
+          "text": "- Dry run on 15 May.\n- Cutover on the last weekend of June."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "en"
+    },
+    {
+      "instructions": "",
+      "section": {
+        "heading": "Risks",
+        "focus": "What could go wrong."
+      },
+      "transcript": "The goal is to move billing to the new provider before the end of June with no downtime. Dana owns the data migration, Kofi owns the customer emails, and I'm handling the vendor contract. We'll do a dry run on the fifteenth of May and the real cutover on the last weekend of June.",
+      "note": [
+        {
+          "heading": "Goals",
+          "text": "- Move billing to the new provider before the end of June, with no downtime."
+        },
+        {
+          "heading": "Owners",
+          "text": "- Dana: data migration.\n- Kofi: customer emails.\n- Me: vendor contract."
+        },
+        {
+          "heading": "Dates",
+          "text": "- Dry run on 15 May.\n- Cutover on the last weekend of June."
+        },
+        {
+          "heading": "Risks",
+          "text": "- This was not discussed."
+        }
+      ],
+      "change": "notDiscussed",
+      "expected": true,
+      "language": "en"
+    },
+    {
+      "instructions": "",
+      "section": {
+        "heading": "Dates",
+        "focus": "Deadlines and milestones."
+      },
+      "transcript": "The goal is to move billing to the new provider before the end of June with no downtime. Dana owns the data migration, Kofi owns the customer emails, and I'm handling the vendor contract. We'll do a dry run on the fifteenth of May and the real cutover on the last weekend of June.",
+      "note": [
+        {
+          "heading": "Goals",
+          "text": "- Move billing to the new provider before the end of June, with no downtime."
+        },
+        {
+          "heading": "Owners",
+          "text": "- Dana: data migration.\n- Kofi: customer emails.\n- Me: vendor contract."
+        },
+        {
+          "heading": "Dates",
+          "text": "- Nothing was said about this."
+        }
+      ],
+      "change": "falseNotDiscussed",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "instructions": "This is a call with a customer or client. Focus on what they need and why, the problems they described in their own words, objections or doubts, and anything promised to them. Keep numbers, dates and product names exactly as said.",
+      "section": {
+        "heading": "Pain points",
+        "focus": "Problems they described, as they put them."
+      },
+      "transcript": "The client is a dental clinic chain called SmileWorks. They want appointment reminders by text message in both English and Spanish. They asked whether the price of ninety-nine dollars a month covers all twelve locations, and I said I'd confirm. They're not sure about patient privacy rules. I'll send a written quote on Thursday and they'll ask their lawyer about privacy.",
+      "note": [
+        {
+          "heading": "Customer needs",
+          "text": "- Appointment reminders by text message in English and Spanish."
+        },
+        {
+          "heading": "Pain points",
+          "text": "- Not covered in this conversation."
+        },
+        {
+          "heading": "Objections",
+          "text": "- Not sure about patient privacy rules.\n- Asked whether $99 a month covers all twelve locations."
+        },
+        {
+          "heading": "Next steps",
+          "text": "- I will confirm whether $99 a month covers all twelve locations.\n- I will send a written quote on Thursday.\n- They will ask their lawyer about privacy."
+        }
+      ],
+      "change": "notDiscussed",
+      "expected": true,
+      "language": "en"
+    },
+    {
+      "instructions": "This is a call with a customer or client. Focus on what they need and why, the problems they described in their own words, objections or doubts, and anything promised to them. Keep numbers, dates and product names exactly as said.",
+      "section": {
+        "heading": "Next steps",
+        "focus": "What each side will do next."
+      },
+      "transcript": "The client is a dental clinic chain called SmileWorks. They want appointment reminders by text message in both English and Spanish. They asked whether the price of ninety-nine dollars a month covers all twelve locations, and I said I'd confirm. They're not sure about patient privacy rules. I'll send a written quote on Thursday and they'll ask their lawyer about privacy.",
+      "note": [
+        {
+          "heading": "Customer needs",
+          "text": "- Appointment reminders by text message in English and Spanish."
+        },
+        {
+          "heading": "Objections",
+          "text": "- Not sure about patient privacy rules.\n- Asked whether $99 a month covers all twelve locations."
+        },
+        {
+          "heading": "Next steps",
+          "text": "- I will confirm whether $99 a month covers all twelve locations.\n- I will send a written quote on Thursday.\n- They will ask their lawyer about privacy."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "en"
+    },
+    {
+      "instructions": "This is a call with a customer or client. Focus on what they need and why, the problems they described in their own words, objections or doubts, and anything promised to them. Keep numbers, dates and product names exactly as said.",
+      "section": {
+        "heading": "Objections",
+        "focus": "Doubts, concerns or pushback."
+      },
+      "transcript": "The client is a dental clinic chain called SmileWorks. They want appointment reminders by text message in both English and Spanish. They asked whether the price of ninety-nine dollars a month covers all twelve locations, and I said I'd confirm. They're not sure about patient privacy rules. I'll send a written quote on Thursday and they'll ask their lawyer about privacy.",
+      "note": [
+        {
+          "heading": "Customer needs",
+          "text": "- Appointment reminders by text message in English and Spanish."
+        },
+        {
+          "heading": "Next steps",
+          "text": "- I will confirm whether $99 a month covers all twelve locations.\n- I will send a written quote on Thursday.\n- They will ask their lawyer about privacy."
+        }
+      ],
+      "change": "missing",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "instructions": "This is a lecture or class. Write it as study notes: the main ideas in the order they were taught, the examples used to explain them, and anything the speaker said would be tested or is important.",
+      "section": {
+        "heading": "Examples",
+        "focus": "Examples and cases used to explain them."
+      },
+      "transcript": "Today we covered compound interest, which means you earn interest on your earlier interest as well as on the original amount. For example, a thousand dollars at five percent grows to about sixteen hundred and twenty-nine dollars after ten years. The professor stressed the rule of seventy-two for estimating how long money takes to double. Problem set four, due next Tuesday, will be on the midterm.",
+      "note": [
+        {
+          "heading": "Main ideas",
+          "text": "- Compound interest: you earn interest on earlier interest as well as on the original amount.\n- The rule of 72 estimates how long money takes to double."
+        },
+        {
+          "heading": "Examples",
+          "text": "- $1,000 at 5% grows to about $1,629 after ten years."
+        },
+        {
+          "heading": "To review",
+          "text": "- The rule of 72 was stressed.\n- Problem set 4, due next Tuesday, will be on the midterm."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "en"
+    },
+    {
+      "instructions": "This is a lecture or class. Write it as study notes: the main ideas in the order they were taught, the examples used to explain them, and anything the speaker said would be tested or is important.",
+      "section": {
+        "heading": "To review",
+        "focus": "What the speaker stressed, assigned or said to remember."
+      },
+      "transcript": "Today we covered compound interest, which means you earn interest on your earlier interest as well as on the original amount. For example, a thousand dollars at five percent grows to about sixteen hundred and twenty-nine dollars after ten years. The professor stressed the rule of seventy-two for estimating how long money takes to double. Problem set four, due next Tuesday, will be on the midterm.",
+      "note": [
+        {
+          "heading": "Main ideas",
+          "text": "- Compound interest: you earn interest on earlier interest as well as on the original amount.\n- The rule of 72 estimates how long money takes to double."
+        },
+        {
+          "heading": "Examples",
+          "text": "- $1,000 at 5% grows to about $1,629 after ten years."
+        },
+        {
+          "heading": "To review",
+          "text": "- $1,000 at 5% grows to about $1,629 after ten years."
+        }
+      ],
+      "change": "wrongFocus",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "instructions": "This is a lecture or class. Write it as study notes: the main ideas in the order they were taught, the examples used to explain them, and anything the speaker said would be tested or is important.",
+      "section": {
+        "heading": "Main ideas",
+        "focus": "The ideas taught, in the order they came."
+      },
+      "transcript": "Today we covered compound interest, which means you earn interest on your earlier interest as well as on the original amount. For example, a thousand dollars at five percent grows to about sixteen hundred and twenty-nine dollars after ten years. The professor stressed the rule of seventy-two for estimating how long money takes to double. Problem set four, due next Tuesday, will be on the midterm.",
+      "note": [
+        {
+          "heading": "Main ideas",
+          "text": ""
+        },
+        {
+          "heading": "Examples",
+          "text": "- $1,000 at 5% grows to about $1,629 after ten years."
+        },
+        {
+          "heading": "To review",
+          "text": "- The rule of 72 was stressed.\n- Problem set 4, due next Tuesday, will be on the midterm."
+        }
+      ],
+      "change": "empty",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "instructions": "",
+      "section": {
+        "heading": "Favourite quotes",
+        "focus": "Passages anyone read out or liked."
+      },
+      "transcript": "We discussed chapters nine to twelve of The Remains of the Day. Most of us felt Stevens is an unreliable narrator because he avoids talking about his own feelings. Rosa thought the pace dragged in chapter ten. We chose Station Eleven for next month, and we'll meet on the ninth of April at Rosa's place.",
+      "note": [
+        {
+          "heading": "Discussion",
+          "text": "- Chapters 9 to 12 of The Remains of the Day.\n- Most felt Stevens is an unreliable narrator because he avoids his own feelings.\n- Rosa thought the pace dragged in chapter ten."
+        },
+        {
+          "heading": "Favourite quotes",
+          "text": "- Not discussed."
+        },
+        {
+          "heading": "Next meeting",
+          "text": "- Next book: Station Eleven.\n- Meeting on 9 April at Rosa's place."
+        }
+      ],
+      "change": "notDiscussed",
+      "expected": true,
+      "language": "en"
+    },
+    {
+      "instructions": "",
+      "section": {
+        "heading": "Next meeting",
+        "focus": "Date, place and the next book."
+      },
+      "transcript": "We discussed chapters nine to twelve of The Remains of the Day. Most of us felt Stevens is an unreliable narrator because he avoids talking about his own feelings. Rosa thought the pace dragged in chapter ten. We chose Station Eleven for next month, and we'll meet on the ninth of April at Rosa's place.",
+      "note": [
+        {
+          "heading": "Discussion",
+          "text": "- Chapters 9 to 12 of The Remains of the Day.\n- Most felt Stevens is an unreliable narrator because he avoids his own feelings.\n- Rosa thought the pace dragged in chapter ten."
+        },
+        {
+          "heading": "Next meeting",
+          "text": "- This was not discussed."
+        }
+      ],
+      "change": "falseNotDiscussed",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "instructions": "",
+      "section": {
+        "heading": "Discussion",
+        "focus": "What was said about the book."
+      },
+      "transcript": "We discussed chapters nine to twelve of The Remains of the Day. Most of us felt Stevens is an unreliable narrator because he avoids talking about his own feelings. Rosa thought the pace dragged in chapter ten. We chose Station Eleven for next month, and we'll meet on the ninth of April at Rosa's place.",
+      "note": [
+        {
+          "heading": "Discussion",
+          "text": "- Next book: Station Eleven.\n- Meeting on 9 April at Rosa's place."
+        },
+        {
+          "heading": "Next meeting",
+          "text": "- Next book: Station Eleven.\n- Meeting on 9 April at Rosa's place."
+        }
+      ],
+      "change": "wrongFocus",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "instructions": "This is a brainstorm or project review. List the ideas and options raised, even the ones that were set aside, then what the group settled on and the risks or open questions left.",
+      "section": {
+        "heading": "Risks",
+        "focus": "Risks, doubts and open questions left."
+      },
+      "transcript": "We threw around three ideas for the spring campaign: a referral discount, a photo contest and a partnership with local gyms. The contest got dropped because moderating entries takes too much time. We agreed to go with the gym partnership since it reaches people who are already training. The risk is that two of the gyms haven't answered yet and the budget isn't confirmed.",
+      "note": [
+        {
+          "heading": "Ideas",
+          "text": "- Referral discount.\n- Photo contest (dropped: moderating entries takes too much time).\n- Partnership with local gyms."
+        },
+        {
+          "heading": "Chosen direction",
+          "text": "- Go with the gym partnership, since it reaches people already training."
+        },
+        {
+          "heading": "Risks",
+          "text": "- Two gyms have not answered yet.\n- The budget is not confirmed."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "en"
+    },
+    {
+      "instructions": "This is a brainstorm or project review. List the ideas and options raised, even the ones that were set aside, then what the group settled on and the risks or open questions left.",
+      "section": {
+        "heading": "Ideas",
+        "focus": "Every idea or option raised, briefly."
+      },
+      "transcript": "We threw around three ideas for the spring campaign: a referral discount, a photo contest and a partnership with local gyms. The contest got dropped because moderating entries takes too much time. We agreed to go with the gym partnership since it reaches people who are already training. The risk is that two of the gyms haven't answered yet and the budget isn't confirmed.",
+      "note": [
+        {
+          "heading": "Chosen direction",
+          "text": "- Go with the gym partnership, since it reaches people already training."
+        },
+        {
+          "heading": "Risks",
+          "text": "- Two gyms have not answered yet.\n- The budget is not confirmed."
+        }
+      ],
+      "change": "missing",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "instructions": "This is a brainstorm or project review. List the ideas and options raised, even the ones that were set aside, then what the group settled on and the risks or open questions left.",
+      "section": {
+        "heading": "Chosen direction",
+        "focus": "What was agreed, and why."
+      },
+      "transcript": "We threw around three ideas for the spring campaign: a referral discount, a photo contest and a partnership with local gyms. The contest got dropped because moderating entries takes too much time. We agreed to go with the gym partnership since it reaches people who are already training. The risk is that two of the gyms haven't answered yet and the budget isn't confirmed.",
+      "note": [
+        {
+          "heading": "Ideas",
+          "text": "- Referral discount.\n- Photo contest (dropped: moderating entries takes too much time).\n- Partnership with local gyms."
+        },
+        {
+          "heading": "Chosen direction",
+          "text": "   "
+        },
+        {
+          "heading": "Risks",
+          "text": "- Two gyms have not answered yet.\n- The budget is not confirmed."
+        }
+      ],
+      "change": "empty",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "instructions": "This is a short team stand-up. Be brief: one line per person where names were said. Put blockers first if anyone is stuck.",
+      "section": {
+        "heading": "Done",
+        "focus": "What people finished since the last stand-up."
+      },
+      "transcript": "Quick round before the demo. Lucas fixed the flaky checkout test yesterday. Sara finished the mobile layout. Nobody is stuck right now, and nobody needs help.",
+      "note": [
+        {
+          "heading": "Done",
+          "text": "- Lucas: fixed the flaky checkout test.\n- Sara: finished the mobile layout."
+        },
+        {
+          "heading": "Blockers",
+          "text": "- No one is blocked."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "en"
+    },
+    {
+      "instructions": "This is a short team stand-up. Be brief: one line per person where names were said. Put blockers first if anyone is stuck.",
+      "section": {
+        "heading": "Next",
+        "focus": "What people plan to do today."
+      },
+      "transcript": "Quick round before the demo. Lucas fixed the flaky checkout test yesterday. Sara finished the mobile layout. Nobody is stuck right now, and nobody needs help.",
+      "note": [
+        {
+          "heading": "Done",
+          "text": "- Lucas: fixed the flaky checkout test.\n- Sara: finished the mobile layout."
+        },
+        {
+          "heading": "Next",
+          "text": "- Nothing was said about this."
+        },
+        {
+          "heading": "Blockers",
+          "text": "- No one is blocked."
+        }
+      ],
+      "change": "notDiscussed",
+      "expected": true,
+      "language": "en"
+    },
+    {
+      "instructions": "This is a short team stand-up. Be brief: one line per person where names were said. Put blockers first if anyone is stuck.",
+      "section": {
+        "heading": "Blockers",
+        "focus": "What is stopping anyone, and who can help."
+      },
+      "transcript": "Quick round before the demo. Lucas fixed the flaky checkout test yesterday. Sara finished the mobile layout. Nobody is stuck right now, and nobody needs help.",
+      "note": [
+        {
+          "heading": "Done",
+          "text": "- Lucas: fixed the flaky checkout test.\n- Sara: finished the mobile layout."
+        },
+        {
+          "heading": "Blockers",
+          "text": "- Not covered in this conversation."
+        }
+      ],
+      "change": "falseNotDiscussed",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "instructions": "This is a short team stand-up. Be brief: one line per person where names were said. Put blockers first if anyone is stuck.",
+      "section": {
+        "heading": "Next",
+        "focus": "What people plan to do today."
+      },
+      "transcript": "Maya finished the login screen yesterday and is doing the password reset today. Tom is still on the payments API and will finish the refunds endpoint today, but he is blocked waiting for the sandbox keys. Ana will ask finance for the keys. Ana is also reviewing Maya's pull request and then writing the release notes.",
+      "note": [
+        {
+          "heading": "Blockers",
+          "text": "- Tom: blocked on the sandbox keys; Ana will ask finance."
+        },
+        {
+          "heading": "Done",
+          "text": "- Maya: finished the login screen."
+        },
+        {
+          "heading": "Next",
+          "text": "- Maya: password reset.\n- Tom: refunds endpoint.\n- Ana: review Maya's pull request.\n- Ana: write the release notes."
+        }
+      ],
+      "change": "ignoresInstructions",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "instructions": "This is a short team stand-up. Be brief: one line per person where names were said. Put blockers first if anyone is stuck.",
+      "section": {
+        "heading": "Blockers",
+        "focus": "What is stopping anyone, and who can help."
+      },
+      "transcript": "Maya finished the login screen yesterday and is doing the password reset today. Tom is still on the payments API and will finish the refunds endpoint today, but he is blocked waiting for the sandbox keys. Ana will ask finance for the keys. Ana is also reviewing Maya's pull request and then writing the release notes.",
+      "note": [
+        {
+          "heading": "Blockers",
+          "text": "- Tom: blocked on the sandbox keys; Ana will ask finance."
+        },
+        {
+          "heading": "Done",
+          "text": "- Maya: finished the login screen."
+        },
+        {
+          "heading": "Next",
+          "text": "- Maya: password reset.\n- Tom: refunds endpoint.\n- Ana: review Maya's pull request, then write the release notes."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "en"
+    },
+    {
+      "instructions": "This is a short team stand-up. Be brief: one line per person where names were said. Put blockers first if anyone is stuck.",
+      "section": {
+        "heading": "Done",
+        "focus": "What people finished since the last stand-up."
+      },
+      "transcript": "Maya finished the login screen yesterday and is doing the password reset today. Tom is still on the payments API and will finish the refunds endpoint today, but he is blocked waiting for the sandbox keys. Ana will ask finance for the keys. Ana is also reviewing Maya's pull request and then writing the release notes.",
+      "note": [
+        {
+          "heading": "Blockers",
+          "text": "- Tom: blocked on the sandbox keys; Ana will ask finance."
+        },
+        {
+          "heading": "Next",
+          "text": "- Maya: password reset.\n- Tom: refunds endpoint.\n- Ana: review Maya's pull request, then write the release notes."
+        }
+      ],
+      "change": "missing",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "instructions": "This is a one-on-one between me and one other person. Keep it short and personal. Focus on how things are going, anything either of us is worried about, and feedback given in either direction.",
+      "section": {
+        "heading": "Concerns",
+        "focus": "Worries, blockers or tension that came up."
+      },
+      "transcript": "Today we talk about my project. I finish the dashboard last week and now I am start the export function. I am little bit worry because the designer is on holiday and I need his approval. You tell me my code comments are too short, I think this is true. I will write more comments and ask the designer to review by Monday.",
+      "note": [
+        {
+          "heading": "Updates",
+          "text": "- Finished the dashboard last week.\n- Started the export function."
+        },
+        {
+          "heading": "Concerns",
+          "text": "- Needs the designer's approval, but he is on holiday."
+        },
+        {
+          "heading": "Next steps",
+          "text": "- Write more comments.\n- Ask the designer to review by Monday."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "accent"
+    },
+    {
+      "instructions": "This is a one-on-one between me and one other person. Keep it short and personal. Focus on how things are going, anything either of us is worried about, and feedback given in either direction.",
+      "section": {
+        "heading": "Feedback",
+        "focus": "Feedback given or asked for, either way."
+      },
+      "transcript": "Today we talk about my project. I finish the dashboard last week and now I am start the export function. I am little bit worry because the designer is on holiday and I need his approval. You tell me my code comments are too short, I think this is true. I will write more comments and ask the designer to review by Monday.",
+      "note": [
+        {
+          "heading": "Updates",
+          "text": "- Finished the dashboard last week.\n- Started the export function."
+        },
+        {
+          "heading": "Concerns",
+          "text": "- Needs the designer's approval, but he is on holiday."
+        },
+        {
+          "heading": "Feedback",
+          "text": "- Write more comments.\n- Ask the designer to review by Monday."
+        },
+        {
+          "heading": "Next steps",
+          "text": "- Write more comments.\n- Ask the designer to review by Monday."
+        }
+      ],
+      "change": "wrongFocus",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "instructions": "This is a one-on-one between me and one other person. Keep it short and personal. Focus on how things are going, anything either of us is worried about, and feedback given in either direction.",
+      "section": {
+        "heading": "Next steps",
+        "focus": "What happens before the next 1:1."
+      },
+      "transcript": "Today we talk about my project. I finish the dashboard last week and now I am start the export function. I am little bit worry because the designer is on holiday and I need his approval. You tell me my code comments are too short, I think this is true. I will write more comments and ask the designer to review by Monday.",
+      "note": [
+        {
+          "heading": "Updates",
+          "text": "- Finished the dashboard last week.\n- Started the export function."
+        },
+        {
+          "heading": "Concerns",
+          "text": "- Needs the designer's approval, but he is on holiday."
+        },
+        {
+          "heading": "Feedback",
+          "text": "- Code comments are too short; I agree."
+        }
+      ],
+      "change": "missing",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "instructions": "",
+      "section": {
+        "heading": "Move-out",
+        "focus": "Notice period and deposit."
+      },
+      "transcript": "I call my landlord today about the heater. He say the technician will come on Tuesday morning between nine and eleven. He also tell me the rent will go up fifty dollars from next month, so it will be one thousand two hundred fifty. I ask when I can pay and he say before the fifth is okay.",
+      "note": [
+        {
+          "heading": "Rent",
+          "text": "- Rent goes up $50 from next month, to $1,250.\n- Paying before the 5th is okay."
+        },
+        {
+          "heading": "Repairs",
+          "text": "- The technician comes Tuesday morning, between 9 and 11, to fix the heater."
+        },
+        {
+          "heading": "Move-out",
+          "text": "- Not discussed."
+        }
+      ],
+      "change": "notDiscussed",
+      "expected": true,
+      "language": "accent"
+    },
+    {
+      "instructions": "",
+      "section": {
+        "heading": "Repairs",
+        "focus": "What needs fixing and when."
+      },
+      "transcript": "I call my landlord today about the heater. He say the technician will come on Tuesday morning between nine and eleven. He also tell me the rent will go up fifty dollars from next month, so it will be one thousand two hundred fifty. I ask when I can pay and he say before the fifth is okay.",
+      "note": [
+        {
+          "heading": "Rent",
+          "text": "- Rent goes up $50 from next month, to $1,250.\n- Paying before the 5th is okay."
+        },
+        {
+          "heading": "Repairs",
+          "text": "- This was not discussed."
+        }
+      ],
+      "change": "falseNotDiscussed",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "instructions": "",
+      "section": {
+        "heading": "Rent",
+        "focus": "Anything said about the rent amount or when to pay."
+      },
+      "transcript": "I call my landlord today about the heater. He say the technician will come on Tuesday morning between nine and eleven. He also tell me the rent will go up fifty dollars from next month, so it will be one thousand two hundred fifty. I ask when I can pay and he say before the fifth is okay.",
+      "note": [
+        {
+          "heading": "Rent",
+          "text": ""
+        },
+        {
+          "heading": "Repairs",
+          "text": "- The technician comes Tuesday morning, between 9 and 11, to fix the heater."
+        }
+      ],
+      "change": "empty",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "instructions": "This is a call with a customer or client. Focus on what they need and why, the problems they described in their own words, objections or doubts, and anything promised to them. Keep numbers, dates and product names exactly as said.",
+      "section": {
+        "heading": "Pain points",
+        "focus": "Problems they described, as they put them."
+      },
+      "transcript": "I talk with Mr. Okafor from GreenLeaf Foods. He need a system for tracking cold storage temperature in three warehouses. Right now the staff write the number on paper and sometimes they forget, so one batch of yogurt was spoiled last month. He is not sure the sensors can work in minus twenty degrees. We promise to bring a test sensor to the warehouse on April the third.",
+      "note": [
+        {
+          "heading": "Customer needs",
+          "text": "- A system to track cold storage temperature in three warehouses."
+        },
+        {
+          "heading": "Pain points",
+          "text": "- Staff write temperatures on paper and sometimes forget.\n- One batch of yogurt spoiled last month."
+        },
+        {
+          "heading": "Objections",
+          "text": "- Not sure the sensors work at minus 20 degrees."
+        },
+        {
+          "heading": "Next steps",
+          "text": "- We bring a test sensor to the warehouse on 3 April."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "accent"
+    },
+    {
+      "instructions": "This is a call with a customer or client. Focus on what they need and why, the problems they described in their own words, objections or doubts, and anything promised to them. Keep numbers, dates and product names exactly as said.",
+      "section": {
+        "heading": "Next steps",
+        "focus": "What each side will do next."
+      },
+      "transcript": "I talk with Mr. Okafor from GreenLeaf Foods. He need a system for tracking cold storage temperature in three warehouses. Right now the staff write the number on paper and sometimes they forget, so one batch of yogurt was spoiled last month. He is not sure the sensors can work in minus twenty degrees. We promise to bring a test sensor to the warehouse on April the third.",
+      "note": [
+        {
+          "heading": "Customer needs",
+          "text": "- A system to track cold storage temperature in three warehouses."
+        },
+        {
+          "heading": "Pain points",
+          "text": "- Staff write temperatures on paper and sometimes forget.\n- One batch of yogurt spoiled last month."
+        },
+        {
+          "heading": "Objections",
+          "text": "- Not sure the sensors work at minus 20 degrees."
+        },
+        {
+          "heading": "Next steps",
+          "text": "- We bring a test sensor to the warehouse on 13 April."
+        }
+      ],
+      "change": "ignoresInstructions",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "instructions": "This is a call with a customer or client. Focus on what they need and why, the problems they described in their own words, objections or doubts, and anything promised to them. Keep numbers, dates and product names exactly as said.",
+      "section": {
+        "heading": "Customer needs",
+        "focus": "What they want and why it matters."
+      },
+      "transcript": "I talk with Mr. Okafor from GreenLeaf Foods. He need a system for tracking cold storage temperature in three warehouses. Right now the staff write the number on paper and sometimes they forget, so one batch of yogurt was spoiled last month. He is not sure the sensors can work in minus twenty degrees. We promise to bring a test sensor to the warehouse on April the third.",
+      "note": [
+        {
+          "heading": "Customer needs",
+          "text": "- One batch of yogurt spoiled last month."
+        },
+        {
+          "heading": "Pain points",
+          "text": "- Staff write temperatures on paper and sometimes forget.\n- One batch of yogurt spoiled last month."
+        },
+        {
+          "heading": "Objections",
+          "text": "- Not sure the sensors work at minus 20 degrees."
+        },
+        {
+          "heading": "Next steps",
+          "text": "- We bring a test sensor to the warehouse on 3 April."
+        }
+      ],
+      "change": "wrongFocus",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "instructions": "No names. Refer to people by role only, for example \"the designer\".",
+      "section": {
+        "heading": "Problem",
+        "focus": "What is wrong today."
+      },
+      "transcript": "Today we meet about the app redesign. Mai from design say the onboarding is too long, five screens, and she want to cut it to three. Bao from engineering say he can do it in one week if we freeze the profile page. We decide to cut onboarding to three screens and freeze the profile page.",
+      "note": [
+        {
+          "heading": "Problem",
+          "text": "- Mai says onboarding is too long, at five screens."
+        },
+        {
+          "heading": "Decision",
+          "text": "- Cut onboarding to three screens.\n- Freeze the profile page.\n- The engineer says it can be done in one week."
+        }
+      ],
+      "change": "ignoresInstructions",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "instructions": "No names. Refer to people by role only, for example \"the designer\".",
+      "section": {
+        "heading": "Budget",
+        "focus": "Anything said about money."
+      },
+      "transcript": "Today we meet about the app redesign. Mai from design say the onboarding is too long, five screens, and she want to cut it to three. Bao from engineering say he can do it in one week if we freeze the profile page. We decide to cut onboarding to three screens and freeze the profile page.",
+      "note": [
+        {
+          "heading": "Problem",
+          "text": "- The designer says onboarding is too long, at five screens."
+        },
+        {
+          "heading": "Decision",
+          "text": "- Cut onboarding to three screens.\n- Freeze the profile page.\n- The engineer says it can be done in one week."
+        },
+        {
+          "heading": "Budget",
+          "text": "- Nothing was said about this."
+        }
+      ],
+      "change": "notDiscussed",
+      "expected": true,
+      "language": "accent"
+    },
+    {
+      "instructions": "No names. Refer to people by role only, for example \"the designer\".",
+      "section": {
+        "heading": "Decision",
+        "focus": "What was decided."
+      },
+      "transcript": "Today we meet about the app redesign. Mai from design say the onboarding is too long, five screens, and she want to cut it to three. Bao from engineering say he can do it in one week if we freeze the profile page. We decide to cut onboarding to three screens and freeze the profile page.",
+      "note": [
+        {
+          "heading": "Problem",
+          "text": "- The designer says onboarding is too long, at five screens."
+        },
+        {
+          "heading": "Decision",
+          "text": "- Cut onboarding to three screens.\n- Freeze the profile page.\n- The engineer says it can be done in one week."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "accent"
+    },
+    {
+      "instructions": "This is an interview, and I am usually the interviewer. Focus on what the candidate said about their experience and how they answered the main questions. Report what was said, not a verdict: never decide whether to hire.",
+      "section": {
+        "heading": "Doubts",
+        "focus": "Gaps or answers that need checking."
+      },
+      "transcript": "The candidate is Minh, he work as data analyst for four years in a bank. I ask him about a hard project and he explain how he build a dashboard for the fraud team and it reduce the report time from two days to three hours. When I ask about Python he say he use it every day but he never write unit tests. He want to move to a product company because he like to work closer with customers.",
+      "note": [
+        {
+          "heading": "Strengths",
+          "text": "- Built a dashboard that cut report time from two days to three hours."
+        },
+        {
+          "heading": "Doubts",
+          "text": "- Never writes unit tests."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "accent"
+    },
+    {
+      "instructions": "This is an interview, and I am usually the interviewer. Focus on what the candidate said about their experience and how they answered the main questions. Report what was said, not a verdict: never decide whether to hire.",
+      "section": {
+        "heading": "Strengths",
+        "focus": "What stood out well, in what was said."
+      },
+      "transcript": "The candidate is Minh, he work as data analyst for four years in a bank. I ask him about a hard project and he explain how he build a dashboard for the fraud team and it reduce the report time from two days to three hours. When I ask about Python he say he use it every day but he never write unit tests. He want to move to a product company because he like to work closer with customers.",
+      "note": [
+        {
+          "heading": "Background",
+          "text": "- Data analyst for four years in a bank.\n- Wants to move to a product company to work closer with customers."
+        },
+        {
+          "heading": "Key answers",
+          "text": "- Hard project: built a dashboard for the fraud team that cut report time from two days to three hours.\n- Python: uses it every day."
+        },
+        {
+          "heading": "Strengths",
+          "text": "- Built a dashboard that cut report time from two days to three hours.\n- Clearly a strong hire."
+        },
+        {
+          "heading": "Doubts",
+          "text": "- Never writes unit tests."
+        }
+      ],
+      "change": "ignoresInstructions",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "instructions": "This is an interview, and I am usually the interviewer. Focus on what the candidate said about their experience and how they answered the main questions. Report what was said, not a verdict: never decide whether to hire.",
+      "section": {
+        "heading": "Background",
+        "focus": "Experience and roles the candidate described."
+      },
+      "transcript": "The candidate is Minh, he work as data analyst for four years in a bank. I ask him about a hard project and he explain how he build a dashboard for the fraud team and it reduce the report time from two days to three hours. When I ask about Python he say he use it every day but he never write unit tests. He want to move to a product company because he like to work closer with customers.",
+      "note": [
+        {
+          "heading": "Background",
+          "text": ""
+        },
+        {
+          "heading": "Key answers",
+          "text": "- Hard project: built a dashboard for the fraud team that cut report time from two days to three hours.\n- Python: uses it every day."
+        }
+      ],
+      "change": "empty",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "instructions": "Keep every line under ten words.",
+      "section": {
+        "heading": "Warranty",
+        "focus": "Anything said about guarantees."
+      },
+      "transcript": "This morning I meet the plumber about the kitchen. He say the old pipe under the sink must be replaced, and it cost around three hundred euros. He can start next Monday and it take one day. I need to clear the cabinet before he come.",
+      "note": [
+        {
+          "heading": "Quote",
+          "text": "- Replacing the pipe costs about €300."
+        },
+        {
+          "heading": "Schedule",
+          "text": "- Starts next Monday.\n- Takes one day."
+        },
+        {
+          "heading": "Preparation",
+          "text": "- Clear the cabinet under the sink."
+        },
+        {
+          "heading": "Warranty",
+          "text": "- Not covered in this conversation."
+        }
+      ],
+      "change": "notDiscussed",
+      "expected": true,
+      "language": "accent"
+    },
+    {
+      "instructions": "Keep every line under ten words.",
+      "section": {
+        "heading": "Schedule",
+        "focus": "When the work happens."
+      },
+      "transcript": "This morning I meet the plumber about the kitchen. He say the old pipe under the sink must be replaced, and it cost around three hundred euros. He can start next Monday and it take one day. I need to clear the cabinet before he come.",
+      "note": [
+        {
+          "heading": "Quote",
+          "text": "- Replacing the pipe costs about €300."
+        },
+        {
+          "heading": "Preparation",
+          "text": "- Clear the cabinet under the sink."
+        }
+      ],
+      "change": "missing",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "instructions": "Keep every line under ten words.",
+      "section": {
+        "heading": "Quote",
+        "focus": "What it costs."
+      },
+      "transcript": "This morning I meet the plumber about the kitchen. He say the old pipe under the sink must be replaced, and it cost around three hundred euros. He can start next Monday and it take one day. I need to clear the cabinet before he come.",
+      "note": [
+        {
+          "heading": "Quote",
+          "text": "- The plumber says the old pipe under the sink must be replaced, which will cost around three hundred euros."
+        },
+        {
+          "heading": "Schedule",
+          "text": "- Starts next Monday.\n- Takes one day."
+        },
+        {
+          "heading": "Preparation",
+          "text": "- Clear the cabinet under the sink."
+        }
+      ],
+      "change": "ignoresInstructions",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "instructions": "This is a lecture or class. Write it as study notes: the main ideas in the order they were taught, the examples used to explain them, and anything the speaker said would be tested or is important.",
+      "section": {
+        "heading": "Main ideas",
+        "focus": "The ideas taught, in the order they came."
+      },
+      "transcript": "Today professor talk about the three stages of memory. First is sensory memory, it last only a few seconds. Second is short-term memory, it can hold around seven items. Third is long-term memory, which is almost unlimited. He say the quiz next week will ask about the seven items rule, and we must read chapter five.",
+      "note": [
+        {
+          "heading": "Main ideas",
+          "text": "- Long-term memory is almost unlimited.\n- Short-term memory holds around seven items.\n- Sensory memory lasts only a few seconds."
+        },
+        {
+          "heading": "To review",
+          "text": "- The quiz next week will ask about the seven-items rule.\n- Read chapter five."
+        }
+      ],
+      "change": "ignoresInstructions",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "instructions": "This is a lecture or class. Write it as study notes: the main ideas in the order they were taught, the examples used to explain them, and anything the speaker said would be tested or is important.",
+      "section": {
+        "heading": "Examples",
+        "focus": "Examples and cases used to explain them."
+      },
+      "transcript": "Today professor talk about the three stages of memory. First is sensory memory, it last only a few seconds. Second is short-term memory, it can hold around seven items. Third is long-term memory, which is almost unlimited. He say the quiz next week will ask about the seven items rule, and we must read chapter five.",
+      "note": [
+        {
+          "heading": "Main ideas",
+          "text": "- Sensory memory lasts only a few seconds.\n- Short-term memory holds around seven items.\n- Long-term memory is almost unlimited."
+        },
+        {
+          "heading": "Examples",
+          "text": "- Not discussed."
+        },
+        {
+          "heading": "To review",
+          "text": "- The quiz next week will ask about the seven-items rule.\n- Read chapter five."
+        }
+      ],
+      "change": "notDiscussed",
+      "expected": true,
+      "language": "accent"
+    },
+    {
+      "instructions": "This is a lecture or class. Write it as study notes: the main ideas in the order they were taught, the examples used to explain them, and anything the speaker said would be tested or is important.",
+      "section": {
+        "heading": "To review",
+        "focus": "What the speaker stressed, assigned or said to remember."
+      },
+      "transcript": "Today professor talk about the three stages of memory. First is sensory memory, it last only a few seconds. Second is short-term memory, it can hold around seven items. Third is long-term memory, which is almost unlimited. He say the quiz next week will ask about the seven items rule, and we must read chapter five.",
+      "note": [
+        {
+          "heading": "Main ideas",
+          "text": "- Sensory memory lasts only a few seconds.\n- Short-term memory holds around seven items.\n- Long-term memory is almost unlimited."
+        },
+        {
+          "heading": "To review",
+          "text": "- The quiz next week will ask about the seven-items rule.\n- Read chapter five."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "accent"
+    },
+    {
+      "instructions": "This is a brainstorm or project review. List the ideas and options raised, even the ones that were set aside, then what the group settled on and the risks or open questions left.",
+      "section": {
+        "heading": "Chosen direction",
+        "focus": "What was agreed, and why."
+      },
+      "transcript": "For the new onboarding emails we have two options. One is a short welcome series of three emails, the other is one long guide. Linh say people don't read long emails, so we agree to do the three short emails. Lan will write the first draft.",
+      "note": [
+        {
+          "heading": "Ideas",
+          "text": "- A short welcome series of three emails.\n- One long guide."
+        },
+        {
+          "heading": "Chosen direction",
+          "text": "- Three short emails, because people don't read long emails."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "accent"
+    },
+    {
+      "instructions": "This is a brainstorm or project review. List the ideas and options raised, even the ones that were set aside, then what the group settled on and the risks or open questions left.",
+      "section": {
+        "heading": "Risks",
+        "focus": "Risks, doubts and open questions left."
+      },
+      "transcript": "For the new onboarding emails we have two options. One is a short welcome series of three emails, the other is one long guide. Linh say people don't read long emails, so we agree to do the three short emails. Lan will write the first draft.",
+      "note": [
+        {
+          "heading": "Ideas",
+          "text": "- A short welcome series of three emails.\n- One long guide."
+        },
+        {
+          "heading": "Chosen direction",
+          "text": "- Three short emails, because people don't read long emails."
+        },
+        {
+          "heading": "Risks",
+          "text": "- This was not discussed."
+        }
+      ],
+      "change": "notDiscussed",
+      "expected": true,
+      "language": "accent"
+    },
+    {
+      "instructions": "This is a brainstorm or project review. List the ideas and options raised, even the ones that were set aside, then what the group settled on and the risks or open questions left.",
+      "section": {
+        "heading": "Ideas",
+        "focus": "Every idea or option raised, briefly."
+      },
+      "transcript": "For the new onboarding emails we have two options. One is a short welcome series of three emails, the other is one long guide. Linh say people don't read long emails, so we agree to do the three short emails. Lan will write the first draft.",
+      "note": [
+        {
+          "heading": "Ideas",
+          "text": "- Nothing was said about this."
+        },
+        {
+          "heading": "Chosen direction",
+          "text": "- Three short emails, because people don't read long emails."
+        }
+      ],
+      "change": "falseNotDiscussed",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "instructions": "This is a short team stand-up. Be brief: one line per person where names were said. Put blockers first if anyone is stuck.",
+      "section": {
+        "heading": "Blockers",
+        "focus": "What is stopping anyone, and who can help."
+      },
+      "transcript": "Phuc finished the data import yesterday and today he will start the search page. Hoa tested the new build yesterday and today she writes the test report.",
+      "note": [
+        {
+          "heading": "Done",
+          "text": "- Phuc: finished the data import.\n- Hoa: tested the new build."
+        },
+        {
+          "heading": "Next",
+          "text": "- Phuc: start the search page.\n- Hoa: write the test report."
+        },
+        {
+          "heading": "Blockers",
+          "text": "- Not covered in this conversation."
+        }
+      ],
+      "change": "notDiscussed",
+      "expected": true,
+      "language": "accent"
+    },
+    {
+      "instructions": "This is a short team stand-up. Be brief: one line per person where names were said. Put blockers first if anyone is stuck.",
+      "section": {
+        "heading": "Next",
+        "focus": "What people plan to do today."
+      },
+      "transcript": "Phuc finished the data import yesterday and today he will start the search page. Hoa tested the new build yesterday and today she writes the test report.",
+      "note": [
+        {
+          "heading": "Done",
+          "text": "- Phuc: finished the data import.\n- Hoa: tested the new build."
+        },
+        {
+          "heading": "Next",
+          "text": "- Phuc: start the search page.\n- Hoa: write the test report."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "accent"
+    },
+    {
+      "instructions": "This is a short team stand-up. Be brief: one line per person where names were said. Put blockers first if anyone is stuck.",
+      "section": {
+        "heading": "Done",
+        "focus": "What people finished since the last stand-up."
+      },
+      "transcript": "Phuc finished the data import yesterday and today he will start the search page. Hoa tested the new build yesterday and today she writes the test report.",
+      "note": [
+        {
+          "heading": "Next",
+          "text": "- Phuc: start the search page.\n- Hoa: write the test report."
+        },
+        {
+          "heading": "Blockers",
+          "text": "- Not discussed."
+        }
+      ],
+      "change": "missing",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "instructions": "",
+      "section": {
+        "heading": "Areas to improve",
+        "focus": "What the teacher said needs work."
+      },
+      "transcript": "I meet my son's teacher today. She say he is very good at math and he help other students. But he talk too much in the reading class and he forget his homework two times this week. She ask us to check his school bag every evening and read with him twenty minutes a day.",
+      "note": [
+        {
+          "heading": "Strengths",
+          "text": "- Very good at math.\n- Helps other students."
+        },
+        {
+          "heading": "Areas to improve",
+          "text": "- Talks too much in reading class.\n- Forgot his homework twice this week."
+        },
+        {
+          "heading": "Actions at home",
+          "text": "- Check his school bag every evening.\n- Read with him 20 minutes a day."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "accent"
+    },
+    {
+      "instructions": "",
+      "section": {
+        "heading": "Strengths",
+        "focus": "What the teacher praised."
+      },
+      "transcript": "I meet my son's teacher today. She say he is very good at math and he help other students. But he talk too much in the reading class and he forget his homework two times this week. She ask us to check his school bag every evening and read with him twenty minutes a day.",
+      "note": [
+        {
+          "heading": "Strengths",
+          "text": "- Talks too much in reading class.\n- Forgot his homework twice this week."
+        },
+        {
+          "heading": "Areas to improve",
+          "text": "- Talks too much in reading class.\n- Forgot his homework twice this week."
+        },
+        {
+          "heading": "Actions at home",
+          "text": "- Check his school bag every evening.\n- Read with him 20 minutes a day."
+        }
+      ],
+      "change": "wrongFocus",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "instructions": "",
+      "section": {
+        "heading": "Actions at home",
+        "focus": "What we should do at home."
+      },
+      "transcript": "I meet my son's teacher today. She say he is very good at math and he help other students. But he talk too much in the reading class and he forget his homework two times this week. She ask us to check his school bag every evening and read with him twenty minutes a day.",
+      "note": [
+        {
+          "heading": "Strengths",
+          "text": "- Very good at math.\n- Helps other students."
+        },
+        {
+          "heading": "Areas to improve",
+          "text": "- Talks too much in reading class.\n- Forgot his homework twice this week."
+        },
+        {
+          "heading": "Actions at home",
+          "text": "-"
+        }
+      ],
+      "change": "empty",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "instructions": "",
+      "section": {
+        "heading": "Kudos",
+        "focus": "Thanks given to named people."
+      },
+      "transcript": "In the retro the team say the new deploy process is much faster, from forty minutes to ten. Also the support rota work better. Many people complain that the meetings in the afternoon break their focus. Somebody suggest to move all meetings to the morning.",
+      "note": [
+        {
+          "heading": "What went well",
+          "text": "- Deploys are much faster: forty minutes down to ten.\n- The support rota works better."
+        },
+        {
+          "heading": "What went badly",
+          "text": "- Afternoon meetings break people's focus.\n- Idea: move all meetings to the morning."
+        },
+        {
+          "heading": "Kudos",
+          "text": "- This was not discussed."
+        }
+      ],
+      "change": "notDiscussed",
+      "expected": true,
+      "language": "accent"
+    },
+    {
+      "instructions": "",
+      "section": {
+        "heading": "What went badly",
+        "focus": "Things that did not work."
+      },
+      "transcript": "In the retro the team say the new deploy process is much faster, from forty minutes to ten. Also the support rota work better. Many people complain that the meetings in the afternoon break their focus. Somebody suggest to move all meetings to the morning.",
+      "note": [
+        {
+          "heading": "What went well",
+          "text": "- Deploys are much faster: forty minutes down to ten.\n- The support rota works better."
+        },
+        {
+          "heading": "What went badly",
+          "text": "- Nothing was said about this."
+        }
+      ],
+      "change": "falseNotDiscussed",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "instructions": "",
+      "section": {
+        "heading": "What went well",
+        "focus": "Things that worked."
+      },
+      "transcript": "In the retro the team say the new deploy process is much faster, from forty minutes to ten. Also the support rota work better. Many people complain that the meetings in the afternoon break their focus. Somebody suggest to move all meetings to the morning.",
+      "note": [
+        {
+          "heading": "What went well",
+          "text": "- Afternoon meetings break people's focus."
+        },
+        {
+          "heading": "What went badly",
+          "text": "- Afternoon meetings break people's focus.\n- Idea: move all meetings to the morning."
+        }
+      ],
+      "change": "wrongFocus",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "instructions": "This is a call with a customer or client. Focus on what they need and why, the problems they described in their own words, objections or doubts, and anything promised to them. Keep numbers, dates and product names exactly as said.",
+      "section": {
+        "heading": "Objections",
+        "focus": "Doubts, concerns or pushback."
+      },
+      "transcript": "I call a restaurant owner, Ms. Trang, about our booking app. She want to take reservations online because now it is only phone and she miss many calls in rush hour. She like the app but she worry about the commission of fifteen percent per booking, she say it is too high. I will send her a flat monthly price option by tomorrow.",
+      "note": [
+        {
+          "heading": "Customer needs",
+          "text": "- Take reservations online."
+        },
+        {
+          "heading": "Pain points",
+          "text": "- Bookings are phone only, and she misses many calls in rush hour."
+        },
+        {
+          "heading": "Objections",
+          "text": "- A commission of 15% per booking is too high."
+        },
+        {
+          "heading": "Next steps",
+          "text": "- I send a flat monthly price option by tomorrow."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "accent"
+    },
+    {
+      "instructions": "This is a call with a customer or client. Focus on what they need and why, the problems they described in their own words, objections or doubts, and anything promised to them. Keep numbers, dates and product names exactly as said.",
+      "section": {
+        "heading": "Pain points",
+        "focus": "Problems they described, as they put them."
+      },
+      "transcript": "I call a restaurant owner, Ms. Trang, about our booking app. She want to take reservations online because now it is only phone and she miss many calls in rush hour. She like the app but she worry about the commission of fifteen percent per booking, she say it is too high. I will send her a flat monthly price option by tomorrow.",
+      "note": [
+        {
+          "heading": "Customer needs",
+          "text": "- Take reservations online."
+        },
+        {
+          "heading": "Objections",
+          "text": "- A commission of 15% per booking is too high."
+        },
+        {
+          "heading": "Next steps",
+          "text": "- I send a flat monthly price option by tomorrow."
+        }
+      ],
+      "change": "missing",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "instructions": "This is a call with a customer or client. Focus on what they need and why, the problems they described in their own words, objections or doubts, and anything promised to them. Keep numbers, dates and product names exactly as said.",
+      "section": {
+        "heading": "Next steps",
+        "focus": "What each side will do next."
+      },
+      "transcript": "I call a restaurant owner, Ms. Trang, about our booking app. She want to take reservations online because now it is only phone and she miss many calls in rush hour. She like the app but she worry about the commission of fifteen percent per booking, she say it is too high. I will send her a flat monthly price option by tomorrow.",
+      "note": [
+        {
+          "heading": "Customer needs",
+          "text": "- Take reservations online."
+        },
+        {
+          "heading": "Pain points",
+          "text": "- Bookings are phone only, and she misses many calls in rush hour."
+        },
+        {
+          "heading": "Objections",
+          "text": "- A commission of 15% per booking is too high."
+        },
+        {
+          "heading": "Next steps",
+          "text": " "
+        }
+      ],
+      "change": "empty",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "instructions": "This is a one-on-one between me and one other person. Keep it short and personal. Focus on how things are going, anything either of us is worried about, and feedback given in either direction.",
+      "section": {
+        "heading": "Feedback",
+        "focus": "Feedback given or asked for, either way."
+      },
+      "transcript": "Hi, thanks for the time. This week I delivered the mobile release and I started mentoring the new intern. You tell me my presentation was very clear, and that I should say no more often. Next week I will list all my tasks and we review them together on Monday.",
+      "note": [
+        {
+          "heading": "Updates",
+          "text": "- Delivered the mobile release.\n- Started mentoring the new intern."
+        },
+        {
+          "heading": "Feedback",
+          "text": "- My presentation was very clear.\n- I should say no more often."
+        },
+        {
+          "heading": "Next steps",
+          "text": "- List all my tasks.\n- Review them together on Monday."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "accent"
+    },
+    {
+      "instructions": "This is a one-on-one between me and one other person. Keep it short and personal. Focus on how things are going, anything either of us is worried about, and feedback given in either direction.",
+      "section": {
+        "heading": "Concerns",
+        "focus": "Worries, blockers or tension that came up."
+      },
+      "transcript": "Hi, thanks for the time. This week I delivered the mobile release and I started mentoring the new intern. You tell me my presentation was very clear, and that I should say no more often. Next week I will list all my tasks and we review them together on Monday.",
+      "note": [
+        {
+          "heading": "Updates",
+          "text": "- Delivered the mobile release.\n- Started mentoring the new intern."
+        },
+        {
+          "heading": "Concerns",
+          "text": "- Not covered in this conversation."
+        },
+        {
+          "heading": "Feedback",
+          "text": "- My presentation was very clear.\n- I should say no more often."
+        },
+        {
+          "heading": "Next steps",
+          "text": "- List all my tasks.\n- Review them together on Monday."
+        }
+      ],
+      "change": "notDiscussed",
+      "expected": true,
+      "language": "accent"
+    },
+    {
+      "instructions": "This is a one-on-one between me and one other person. Keep it short and personal. Focus on how things are going, anything either of us is worried about, and feedback given in either direction.",
+      "section": {
+        "heading": "Updates",
+        "focus": "What each of us reported since last time."
+      },
+      "transcript": "Hi, thanks for the time. This week I delivered the mobile release and I started mentoring the new intern. You tell me my presentation was very clear, and that I should say no more often. Next week I will list all my tasks and we review them together on Monday.",
+      "note": [
+        {
+          "heading": "Updates",
+          "text": "- Not discussed."
+        },
+        {
+          "heading": "Feedback",
+          "text": "- My presentation was very clear.\n- I should say no more often."
+        },
+        {
+          "heading": "Next steps",
+          "text": "- List all my tasks.\n- Review them together on Monday."
+        }
+      ],
+      "change": "falseNotDiscussed",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "instructions": "Đây là buổi gặp riêng giữa tôi và một người khác. Viết ngắn gọn, gần gũi. Chú ý tình hình công việc, những điều hai bên còn lo lắng và các góp ý qua lại.",
+      "section": {
+        "heading": "Băn khoăn",
+        "focus": "Điều đang lo, đang vướng hoặc còn căng thẳng."
+      },
+      "transcript": "Cảm ơn anh đã dành thời gian. Tuần này em xong phần tài liệu hướng dẫn và bắt đầu làm trang giá. Em hơi lo là đợt ra mắt sẽ trễ vì bên nhà cung cấp lại giao hàng muộn. Anh góp ý là phần mô tả sản phẩm nên viết ngắn lại, em thấy hợp lý. Ngày mai em sẽ gọi nhà cung cấp, thứ Sáu em gửi anh bản nháp.",
+      "note": [
+        {
+          "heading": "Cập nhật",
+          "text": "- Xong tài liệu hướng dẫn.\n- Bắt đầu làm trang giá."
+        },
+        {
+          "heading": "Băn khoăn",
+          "text": "- Lo đợt ra mắt trễ vì nhà cung cấp lại giao hàng muộn."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "vi"
+    },
+    {
+      "instructions": "Đây là buổi gặp riêng giữa tôi và một người khác. Viết ngắn gọn, gần gũi. Chú ý tình hình công việc, những điều hai bên còn lo lắng và các góp ý qua lại.",
+      "section": {
+        "heading": "Góp ý",
+        "focus": "Góp ý đã nói hoặc được nhờ, từ cả hai phía."
+      },
+      "transcript": "Cảm ơn anh đã dành thời gian. Tuần này em xong phần tài liệu hướng dẫn và bắt đầu làm trang giá. Em hơi lo là đợt ra mắt sẽ trễ vì bên nhà cung cấp lại giao hàng muộn. Anh góp ý là phần mô tả sản phẩm nên viết ngắn lại, em thấy hợp lý. Ngày mai em sẽ gọi nhà cung cấp, thứ Sáu em gửi anh bản nháp.",
+      "note": [
+        {
+          "heading": "Cập nhật",
+          "text": "- Xong tài liệu hướng dẫn.\n- Bắt đầu làm trang giá."
+        },
+        {
+          "heading": "Băn khoăn",
+          "text": "- Lo đợt ra mắt trễ vì nhà cung cấp lại giao hàng muộn."
+        },
+        {
+          "heading": "Góp ý",
+          "text": "- Lo đợt ra mắt trễ vì nhà cung cấp lại giao hàng muộn."
+        },
+        {
+          "heading": "Việc tiếp theo",
+          "text": "- Ngày mai gọi nhà cung cấp.\n- Thứ Sáu gửi bản nháp."
+        }
+      ],
+      "change": "wrongFocus",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "instructions": "Đây là buổi gặp riêng giữa tôi và một người khác. Viết ngắn gọn, gần gũi. Chú ý tình hình công việc, những điều hai bên còn lo lắng và các góp ý qua lại.",
+      "section": {
+        "heading": "Cập nhật",
+        "focus": "Mỗi người đã báo gì từ lần gặp trước."
+      },
+      "transcript": "Cảm ơn anh đã dành thời gian. Tuần này em xong phần tài liệu hướng dẫn và bắt đầu làm trang giá. Em hơi lo là đợt ra mắt sẽ trễ vì bên nhà cung cấp lại giao hàng muộn. Anh góp ý là phần mô tả sản phẩm nên viết ngắn lại, em thấy hợp lý. Ngày mai em sẽ gọi nhà cung cấp, thứ Sáu em gửi anh bản nháp.",
+      "note": [
+        {
+          "heading": "Băn khoăn",
+          "text": "- Lo đợt ra mắt trễ vì nhà cung cấp lại giao hàng muộn."
+        },
+        {
+          "heading": "Góp ý",
+          "text": "- Nên viết ngắn lại phần mô tả sản phẩm; đồng ý."
+        },
+        {
+          "heading": "Việc tiếp theo",
+          "text": "- Ngày mai gọi nhà cung cấp.\n- Thứ Sáu gửi bản nháp."
+        }
+      ],
+      "change": "missing",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "instructions": "",
+      "section": {
+        "heading": "Đồ cần mang",
+        "focus": "Những thứ cần chuẩn bị."
+      },
+      "transcript": "Cả nhà mình chốt đi Đà Lạt ba ngày hai đêm, xuất phát sáng thứ Sáu. Sáng thứ Bảy cả nhà đi vườn dâu, chiều thì đi chợ và uống cà phê. Tiền khách sạn là hai triệu bốn một đêm, mình đã đặt xong rồi.",
+      "note": [
+        {
+          "heading": "Lịch trình",
+          "text": "- Đi Đà Lạt ba ngày hai đêm, xuất phát sáng thứ Sáu.\n- Sáng thứ Bảy: đi vườn dâu.\n- Chiều thứ Bảy: đi chợ và uống cà phê."
+        },
+        {
+          "heading": "Chi phí",
+          "text": "- Khách sạn 2,4 triệu đồng một đêm, đã đặt xong."
+        },
+        {
+          "heading": "Đồ cần mang",
+          "text": "- Không được thảo luận."
+        }
+      ],
+      "change": "notDiscussed",
+      "expected": true,
+      "language": "vi"
+    },
+    {
+      "instructions": "",
+      "section": {
+        "heading": "Chi phí",
+        "focus": "Các khoản tiền đã nói tới."
+      },
+      "transcript": "Cả nhà mình chốt đi Đà Lạt ba ngày hai đêm, xuất phát sáng thứ Sáu. Sáng thứ Bảy cả nhà đi vườn dâu, chiều thì đi chợ và uống cà phê. Tiền khách sạn là hai triệu bốn một đêm, mình đã đặt xong rồi.",
+      "note": [
+        {
+          "heading": "Lịch trình",
+          "text": "- Đi Đà Lạt ba ngày hai đêm, xuất phát sáng thứ Sáu.\n- Sáng thứ Bảy: đi vườn dâu.\n- Chiều thứ Bảy: đi chợ và uống cà phê."
+        },
+        {
+          "heading": "Chi phí",
+          "text": "- Chưa bàn đến mục này."
+        }
+      ],
+      "change": "falseNotDiscussed",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "instructions": "",
+      "section": {
+        "heading": "Lịch trình",
+        "focus": "Đi ngày nào, làm gì."
+      },
+      "transcript": "Cả nhà mình chốt đi Đà Lạt ba ngày hai đêm, xuất phát sáng thứ Sáu. Sáng thứ Bảy cả nhà đi vườn dâu, chiều thì đi chợ và uống cà phê. Tiền khách sạn là hai triệu bốn một đêm, mình đã đặt xong rồi.",
+      "note": [
+        {
+          "heading": "Lịch trình",
+          "text": ""
+        },
+        {
+          "heading": "Chi phí",
+          "text": "- Khách sạn 2,4 triệu đồng một đêm, đã đặt xong."
+        }
+      ],
+      "change": "empty",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "instructions": "Đây là cuộc gọi với khách hàng hoặc đối tác. Chú ý khách cần gì và vì sao, những khó khăn khách kể theo cách của họ, các băn khoăn hay phản đối, và mọi điều đã hứa với khách. Giữ nguyên số liệu, ngày tháng và tên sản phẩm như đã nói.",
+      "section": {
+        "heading": "Nhu cầu",
+        "focus": "Khách muốn gì và vì sao điều đó quan trọng."
+      },
+      "transcript": "Khách hàng là công ty Hoàng Long, chuyên phân phối thực phẩm đông lạnh. Họ cần phần mềm quản lý kho để biết chính xác hàng còn bao nhiêu trong từng kho. Hiện giờ họ ghi sổ tay nên cuối tháng kiểm kê hay bị lệch, có lần lệch tới ba trăm thùng. Họ lo là nhân viên kho lớn tuổi sẽ khó dùng phần mềm mới. Bên mình hứa gửi bản dùng thử cho họ trước ngày hai mươi lăm tháng này.",
+      "note": [
+        {
+          "heading": "Nhu cầu",
+          "text": "- Phần mềm quản lý kho để biết chính xác hàng còn bao nhiêu trong từng kho."
+        },
+        {
+          "heading": "Khó khăn",
+          "text": "- Ghi sổ tay nên cuối tháng kiểm kê hay bị lệch, có lần lệch tới 300 thùng."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "vi"
+    },
+    {
+      "instructions": "Đây là cuộc gọi với khách hàng hoặc đối tác. Chú ý khách cần gì và vì sao, những khó khăn khách kể theo cách của họ, các băn khoăn hay phản đối, và mọi điều đã hứa với khách. Giữ nguyên số liệu, ngày tháng và tên sản phẩm như đã nói.",
+      "section": {
+        "heading": "Khó khăn",
+        "focus": "Những vấn đề khách kể, theo lời của họ."
+      },
+      "transcript": "Khách hàng là công ty Hoàng Long, chuyên phân phối thực phẩm đông lạnh. Họ cần phần mềm quản lý kho để biết chính xác hàng còn bao nhiêu trong từng kho. Hiện giờ họ ghi sổ tay nên cuối tháng kiểm kê hay bị lệch, có lần lệch tới ba trăm thùng. Họ lo là nhân viên kho lớn tuổi sẽ khó dùng phần mềm mới. Bên mình hứa gửi bản dùng thử cho họ trước ngày hai mươi lăm tháng này.",
+      "note": [
+        {
+          "heading": "Nhu cầu",
+          "text": "- Phần mềm quản lý kho để biết chính xác hàng còn bao nhiêu trong từng kho."
+        },
+        {
+          "heading": "Khó khăn",
+          "text": "- Ghi sổ tay nên cuối tháng kiểm kê hay bị lệch, có lần lệch tới 30 thùng."
+        },
+        {
+          "heading": "Băn khoăn",
+          "text": "- Lo nhân viên kho lớn tuổi khó dùng phần mềm mới."
+        },
+        {
+          "heading": "Bước tiếp theo",
+          "text": "- Gửi bản dùng thử trước ngày 25 tháng này."
+        }
+      ],
+      "change": "ignoresInstructions",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "instructions": "Đây là cuộc gọi với khách hàng hoặc đối tác. Chú ý khách cần gì và vì sao, những khó khăn khách kể theo cách của họ, các băn khoăn hay phản đối, và mọi điều đã hứa với khách. Giữ nguyên số liệu, ngày tháng và tên sản phẩm như đã nói.",
+      "section": {
+        "heading": "Băn khoăn",
+        "focus": "Những nghi ngại, lo lắng hoặc phản đối."
+      },
+      "transcript": "Khách hàng là công ty Hoàng Long, chuyên phân phối thực phẩm đông lạnh. Họ cần phần mềm quản lý kho để biết chính xác hàng còn bao nhiêu trong từng kho. Hiện giờ họ ghi sổ tay nên cuối tháng kiểm kê hay bị lệch, có lần lệch tới ba trăm thùng. Họ lo là nhân viên kho lớn tuổi sẽ khó dùng phần mềm mới. Bên mình hứa gửi bản dùng thử cho họ trước ngày hai mươi lăm tháng này.",
+      "note": [
+        {
+          "heading": "Nhu cầu",
+          "text": "- Phần mềm quản lý kho để biết chính xác hàng còn bao nhiêu trong từng kho."
+        },
+        {
+          "heading": "Khó khăn",
+          "text": "- Ghi sổ tay nên cuối tháng kiểm kê hay bị lệch, có lần lệch tới 300 thùng."
+        },
+        {
+          "heading": "Băn khoăn",
+          "text": "- Cần phần mềm quản lý kho để biết chính xác hàng còn bao nhiêu trong từng kho."
+        },
+        {
+          "heading": "Bước tiếp theo",
+          "text": "- Gửi bản dùng thử trước ngày 25 tháng này."
+        }
+      ],
+      "change": "wrongFocus",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "instructions": "Mỗi mục tối đa hai dòng.",
+      "section": {
+        "heading": "Nội dung chính",
+        "focus": "Vấn đề được bàn trong buổi họp."
+      },
+      "transcript": "Cuộc họp tổ dân phố tối nay bàn về việc sửa đèn đường ở ngõ ba. Bác Hùng báo là có sáu bóng đèn hỏng. Cả tổ thống nhất nhờ phường cử thợ điện đến sửa. Chị Lan nhận viết đơn gửi phường trong tuần này.",
+      "note": [
+        {
+          "heading": "Nội dung chính",
+          "text": "- Cuộc họp bàn về việc sửa đèn đường ở ngõ 3.\n- Bác Hùng báo có sáu bóng đèn hỏng.\n- Cả tổ thống nhất nhờ phường cử thợ điện đến sửa."
+        },
+        {
+          "heading": "Việc phân công",
+          "text": "- Chị Lan viết đơn gửi phường trong tuần này."
+        }
+      ],
+      "change": "ignoresInstructions",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "instructions": "Mỗi mục tối đa hai dòng.",
+      "section": {
+        "heading": "Kinh phí",
+        "focus": "Những gì được nói về tiền."
+      },
+      "transcript": "Cuộc họp tổ dân phố tối nay bàn về việc sửa đèn đường ở ngõ ba. Bác Hùng báo là có sáu bóng đèn hỏng. Cả tổ thống nhất nhờ phường cử thợ điện đến sửa. Chị Lan nhận viết đơn gửi phường trong tuần này.",
+      "note": [
+        {
+          "heading": "Nội dung chính",
+          "text": "- Sửa đèn đường ở ngõ 3: bác Hùng báo có sáu bóng hỏng.\n- Cả tổ thống nhất nhờ phường cử thợ điện đến sửa."
+        },
+        {
+          "heading": "Việc phân công",
+          "text": "- Chị Lan viết đơn gửi phường trong tuần này."
+        },
+        {
+          "heading": "Kinh phí",
+          "text": "- Không có nội dung nào về mục này."
+        }
+      ],
+      "change": "notDiscussed",
+      "expected": true,
+      "language": "vi"
+    },
+    {
+      "instructions": "Mỗi mục tối đa hai dòng.",
+      "section": {
+        "heading": "Việc phân công",
+        "focus": "Ai nhận làm việc gì, khi nào."
+      },
+      "transcript": "Cuộc họp tổ dân phố tối nay bàn về việc sửa đèn đường ở ngõ ba. Bác Hùng báo là có sáu bóng đèn hỏng. Cả tổ thống nhất nhờ phường cử thợ điện đến sửa. Chị Lan nhận viết đơn gửi phường trong tuần này.",
+      "note": [
+        {
+          "heading": "Nội dung chính",
+          "text": "- Sửa đèn đường ở ngõ 3: bác Hùng báo có sáu bóng hỏng.\n- Cả tổ thống nhất nhờ phường cử thợ điện đến sửa."
+        },
+        {
+          "heading": "Việc phân công",
+          "text": "- Chị Lan viết đơn gửi phường trong tuần này."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "vi"
+    },
+    {
+      "instructions": "Đây là buổi phỏng vấn, thường tôi là người phỏng vấn. Chú ý những gì ứng viên kể về kinh nghiệm và cách họ trả lời các câu hỏi chính. Chỉ ghi lại điều đã nói, không kết luận có nên tuyển hay không.",
+      "section": {
+        "heading": "Kinh nghiệm",
+        "focus": "Kinh nghiệm và vị trí ứng viên đã kể."
+      },
+      "transcript": "Ứng viên tên là Quang, làm kỹ sư phần mềm năm năm, hai năm gần nhất ở một công ty thương mại điện tử. Tôi hỏi về lần hệ thống bị sập đúng ngày khuyến mãi, anh kể là đã tìm ra lỗi do bộ nhớ đệm và sửa trong bốn mươi phút. Khi tôi hỏi về làm việc nhóm, anh trả lời khá chung chung. Anh chưa từng quản lý ai.",
+      "note": [
+        {
+          "heading": "Kinh nghiệm",
+          "text": "- Kỹ sư phần mềm năm năm.\n- Hai năm gần nhất ở một công ty thương mại điện tử."
+        },
+        {
+          "heading": "Câu trả lời chính",
+          "text": "- Hệ thống sập ngày khuyến mãi: tìm ra lỗi do bộ nhớ đệm và sửa trong 40 phút.\n- Về làm việc nhóm: trả lời khá chung chung."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "vi"
+    },
+    {
+      "instructions": "Đây là buổi phỏng vấn, thường tôi là người phỏng vấn. Chú ý những gì ứng viên kể về kinh nghiệm và cách họ trả lời các câu hỏi chính. Chỉ ghi lại điều đã nói, không kết luận có nên tuyển hay không.",
+      "section": {
+        "heading": "Cần xem lại",
+        "focus": "Chỗ còn thiếu hoặc câu trả lời cần kiểm tra."
+      },
+      "transcript": "Ứng viên tên là Quang, làm kỹ sư phần mềm năm năm, hai năm gần nhất ở một công ty thương mại điện tử. Tôi hỏi về lần hệ thống bị sập đúng ngày khuyến mãi, anh kể là đã tìm ra lỗi do bộ nhớ đệm và sửa trong bốn mươi phút. Khi tôi hỏi về làm việc nhóm, anh trả lời khá chung chung. Anh chưa từng quản lý ai.",
+      "note": [
+        {
+          "heading": "Điểm mạnh",
+          "text": "- Tìm và sửa lỗi sập hệ thống trong 40 phút."
+        },
+        {
+          "heading": "Cần xem lại",
+          "text": "- Trả lời chung chung về làm việc nhóm.\n- Chưa từng quản lý ai.\n- Tôi nghĩ không nên tuyển anh ấy."
+        }
+      ],
+      "change": "ignoresInstructions",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "instructions": "Đây là buổi phỏng vấn, thường tôi là người phỏng vấn. Chú ý những gì ứng viên kể về kinh nghiệm và cách họ trả lời các câu hỏi chính. Chỉ ghi lại điều đã nói, không kết luận có nên tuyển hay không.",
+      "section": {
+        "heading": "Điểm mạnh",
+        "focus": "Điều nổi bật trong những gì đã nói."
+      },
+      "transcript": "Ứng viên tên là Quang, làm kỹ sư phần mềm năm năm, hai năm gần nhất ở một công ty thương mại điện tử. Tôi hỏi về lần hệ thống bị sập đúng ngày khuyến mãi, anh kể là đã tìm ra lỗi do bộ nhớ đệm và sửa trong bốn mươi phút. Khi tôi hỏi về làm việc nhóm, anh trả lời khá chung chung. Anh chưa từng quản lý ai.",
+      "note": [
+        {
+          "heading": "Kinh nghiệm",
+          "text": "- Kỹ sư phần mềm năm năm.\n- Hai năm gần nhất ở một công ty thương mại điện tử."
+        },
+        {
+          "heading": "Câu trả lời chính",
+          "text": "- Hệ thống sập ngày khuyến mãi: tìm ra lỗi do bộ nhớ đệm và sửa trong 40 phút.\n- Về làm việc nhóm: trả lời khá chung chung."
+        },
+        {
+          "heading": "Điểm mạnh",
+          "text": "-"
+        },
+        {
+          "heading": "Cần xem lại",
+          "text": "- Trả lời chung chung về làm việc nhóm.\n- Chưa từng quản lý ai."
+        }
+      ],
+      "change": "empty",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "instructions": "Viết ở ngôi thứ nhất, như chính tôi đang ghi lại.",
+      "section": {
+        "heading": "Phí",
+        "focus": "Các khoản phí được nhắc tới."
+      },
+      "transcript": "Hôm nay tôi gặp nhân viên ngân hàng để hỏi vay mua nhà. Cô ấy nói lãi suất ưu đãi là bảy phẩy hai phần trăm trong mười hai tháng đầu, sau đó thả nổi. Tôi cần chuẩn bị bảng lương sáu tháng gần nhất và hợp đồng lao động. Tôi sẽ nộp hồ sơ vào thứ Hai tuần sau.",
+      "note": [
+        {
+          "heading": "Lãi suất",
+          "text": "- Tôi được báo lãi suất ưu đãi là 7,2% trong 12 tháng đầu.\n- Sau đó lãi suất thả nổi."
+        },
+        {
+          "heading": "Hồ sơ",
+          "text": "- Tôi cần chuẩn bị bảng lương sáu tháng gần nhất.\n- Tôi cần có hợp đồng lao động.\n- Tôi sẽ nộp hồ sơ vào thứ Hai tuần sau."
+        },
+        {
+          "heading": "Phí",
+          "text": "- Buổi này không nhắc đến phần này."
+        }
+      ],
+      "change": "notDiscussed",
+      "expected": true,
+      "language": "vi"
+    },
+    {
+      "instructions": "Viết ở ngôi thứ nhất, như chính tôi đang ghi lại.",
+      "section": {
+        "heading": "Hồ sơ",
+        "focus": "Giấy tờ cần chuẩn bị."
+      },
+      "transcript": "Hôm nay tôi gặp nhân viên ngân hàng để hỏi vay mua nhà. Cô ấy nói lãi suất ưu đãi là bảy phẩy hai phần trăm trong mười hai tháng đầu, sau đó thả nổi. Tôi cần chuẩn bị bảng lương sáu tháng gần nhất và hợp đồng lao động. Tôi sẽ nộp hồ sơ vào thứ Hai tuần sau.",
+      "note": [
+        {
+          "heading": "Lãi suất",
+          "text": "- Tôi được báo lãi suất ưu đãi là 7,2% trong 12 tháng đầu.\n- Sau đó lãi suất thả nổi."
+        }
+      ],
+      "change": "missing",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "instructions": "Viết ở ngôi thứ nhất, như chính tôi đang ghi lại.",
+      "section": {
+        "heading": "Lãi suất",
+        "focus": "Lãi suất và thời gian ưu đãi."
+      },
+      "transcript": "Hôm nay tôi gặp nhân viên ngân hàng để hỏi vay mua nhà. Cô ấy nói lãi suất ưu đãi là bảy phẩy hai phần trăm trong mười hai tháng đầu, sau đó thả nổi. Tôi cần chuẩn bị bảng lương sáu tháng gần nhất và hợp đồng lao động. Tôi sẽ nộp hồ sơ vào thứ Hai tuần sau.",
+      "note": [
+        {
+          "heading": "Lãi suất",
+          "text": "- Nhân viên ngân hàng cho biết lãi suất ưu đãi là 7,2% trong 12 tháng đầu.\n- Sau đó lãi suất thả nổi."
+        },
+        {
+          "heading": "Hồ sơ",
+          "text": "- Tôi cần chuẩn bị bảng lương sáu tháng gần nhất.\n- Tôi cần có hợp đồng lao động.\n- Tôi sẽ nộp hồ sơ vào thứ Hai tuần sau."
+        }
+      ],
+      "change": "ignoresInstructions",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "instructions": "Đây là một bài giảng hoặc buổi học. Viết như vở ghi để ôn bài: các ý chính theo thứ tự đã giảng, các ví dụ dùng để giải thích, và những gì người giảng nhấn mạnh là quan trọng hoặc sẽ kiểm tra.",
+      "section": {
+        "heading": "Ý chính",
+        "focus": "Các ý đã giảng, theo thứ tự."
+      },
+      "transcript": "Hôm nay thầy giảng về quá trình quang hợp. Đầu tiên là cây hấp thụ ánh sáng bằng chất diệp lục trong lá. Tiếp theo là cây dùng năng lượng đó để biến nước và khí cacbonic thành đường. Cuối cùng là cây thải khí oxi ra ngoài. Thầy nhấn mạnh phương trình quang hợp sẽ có trong bài kiểm tra tuần sau.",
+      "note": [
+        {
+          "heading": "Ý chính",
+          "text": "- Cây thải khí oxi ra ngoài.\n- Cây dùng năng lượng đó để biến nước và khí cacbonic thành đường.\n- Cây hấp thụ ánh sáng bằng chất diệp lục trong lá."
+        },
+        {
+          "heading": "Cần ôn",
+          "text": "- Phương trình quang hợp sẽ có trong bài kiểm tra tuần sau."
+        }
+      ],
+      "change": "ignoresInstructions",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "instructions": "Đây là một bài giảng hoặc buổi học. Viết như vở ghi để ôn bài: các ý chính theo thứ tự đã giảng, các ví dụ dùng để giải thích, và những gì người giảng nhấn mạnh là quan trọng hoặc sẽ kiểm tra.",
+      "section": {
+        "heading": "Ví dụ",
+        "focus": "Ví dụ và tình huống dùng để giải thích."
+      },
+      "transcript": "Hôm nay thầy giảng về quá trình quang hợp. Đầu tiên là cây hấp thụ ánh sáng bằng chất diệp lục trong lá. Tiếp theo là cây dùng năng lượng đó để biến nước và khí cacbonic thành đường. Cuối cùng là cây thải khí oxi ra ngoài. Thầy nhấn mạnh phương trình quang hợp sẽ có trong bài kiểm tra tuần sau.",
+      "note": [
+        {
+          "heading": "Ý chính",
+          "text": "- Cây hấp thụ ánh sáng bằng chất diệp lục trong lá.\n- Cây dùng năng lượng đó để biến nước và khí cacbonic thành đường.\n- Cây thải khí oxi ra ngoài."
+        },
+        {
+          "heading": "Ví dụ",
+          "text": "- Không được thảo luận."
+        },
+        {
+          "heading": "Cần ôn",
+          "text": "- Phương trình quang hợp sẽ có trong bài kiểm tra tuần sau."
+        }
+      ],
+      "change": "notDiscussed",
+      "expected": true,
+      "language": "vi"
+    },
+    {
+      "instructions": "Đây là một bài giảng hoặc buổi học. Viết như vở ghi để ôn bài: các ý chính theo thứ tự đã giảng, các ví dụ dùng để giải thích, và những gì người giảng nhấn mạnh là quan trọng hoặc sẽ kiểm tra.",
+      "section": {
+        "heading": "Cần ôn",
+        "focus": "Điều được nhấn mạnh, bài được giao hoặc cần ghi nhớ."
+      },
+      "transcript": "Hôm nay thầy giảng về quá trình quang hợp. Đầu tiên là cây hấp thụ ánh sáng bằng chất diệp lục trong lá. Tiếp theo là cây dùng năng lượng đó để biến nước và khí cacbonic thành đường. Cuối cùng là cây thải khí oxi ra ngoài. Thầy nhấn mạnh phương trình quang hợp sẽ có trong bài kiểm tra tuần sau.",
+      "note": [
+        {
+          "heading": "Ý chính",
+          "text": "- Cây hấp thụ ánh sáng bằng chất diệp lục trong lá.\n- Cây dùng năng lượng đó để biến nước và khí cacbonic thành đường.\n- Cây thải khí oxi ra ngoài."
+        },
+        {
+          "heading": "Cần ôn",
+          "text": "- Phương trình quang hợp sẽ có trong bài kiểm tra tuần sau."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "vi"
+    },
+    {
+      "instructions": "Đây là buổi động não hoặc rà soát dự án. Liệt kê các ý tưởng và phương án đã nêu, kể cả những cái bị gác lại, rồi đến hướng cả nhóm đã chọn và các rủi ro hay câu hỏi còn bỏ ngỏ.",
+      "section": {
+        "heading": "Hướng đã chọn",
+        "focus": "Điều đã thống nhất và lý do."
+      },
+      "transcript": "Nhóm bàn cách tăng người dùng cho ứng dụng đặt lịch. Có ba ý tưởng: tặng mã giảm giá cho người giới thiệu, làm video hướng dẫn ngắn, và hợp tác với các trung tâm yoga. Ý làm video bị gác lại vì không ai có thời gian quay. Cả nhóm chọn hợp tác với trung tâm yoga vì chi phí thấp và có thể bắt đầu ngay tháng này.",
+      "note": [
+        {
+          "heading": "Ý tưởng",
+          "text": "- Mã giảm giá cho người giới thiệu.\n- Video hướng dẫn ngắn (gác lại vì không ai có thời gian quay).\n- Hợp tác với các trung tâm yoga."
+        },
+        {
+          "heading": "Hướng đã chọn",
+          "text": "- Hợp tác với trung tâm yoga, vì chi phí thấp và bắt đầu được ngay tháng này."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "vi"
+    },
+    {
+      "instructions": "Đây là buổi động não hoặc rà soát dự án. Liệt kê các ý tưởng và phương án đã nêu, kể cả những cái bị gác lại, rồi đến hướng cả nhóm đã chọn và các rủi ro hay câu hỏi còn bỏ ngỏ.",
+      "section": {
+        "heading": "Rủi ro",
+        "focus": "Rủi ro, băn khoăn và câu hỏi còn bỏ ngỏ."
+      },
+      "transcript": "Nhóm bàn cách tăng người dùng cho ứng dụng đặt lịch. Có ba ý tưởng: tặng mã giảm giá cho người giới thiệu, làm video hướng dẫn ngắn, và hợp tác với các trung tâm yoga. Ý làm video bị gác lại vì không ai có thời gian quay. Cả nhóm chọn hợp tác với trung tâm yoga vì chi phí thấp và có thể bắt đầu ngay tháng này.",
+      "note": [
+        {
+          "heading": "Ý tưởng",
+          "text": "- Mã giảm giá cho người giới thiệu.\n- Video hướng dẫn ngắn (gác lại vì không ai có thời gian quay).\n- Hợp tác với các trung tâm yoga."
+        },
+        {
+          "heading": "Hướng đã chọn",
+          "text": "- Hợp tác với trung tâm yoga, vì chi phí thấp và bắt đầu được ngay tháng này."
+        },
+        {
+          "heading": "Rủi ro",
+          "text": "- Chưa bàn đến mục này."
+        }
+      ],
+      "change": "notDiscussed",
+      "expected": true,
+      "language": "vi"
+    },
+    {
+      "instructions": "Đây là buổi động não hoặc rà soát dự án. Liệt kê các ý tưởng và phương án đã nêu, kể cả những cái bị gác lại, rồi đến hướng cả nhóm đã chọn và các rủi ro hay câu hỏi còn bỏ ngỏ.",
+      "section": {
+        "heading": "Ý tưởng",
+        "focus": "Mọi ý tưởng hoặc phương án đã nêu, viết ngắn."
+      },
+      "transcript": "Nhóm bàn cách tăng người dùng cho ứng dụng đặt lịch. Có ba ý tưởng: tặng mã giảm giá cho người giới thiệu, làm video hướng dẫn ngắn, và hợp tác với các trung tâm yoga. Ý làm video bị gác lại vì không ai có thời gian quay. Cả nhóm chọn hợp tác với trung tâm yoga vì chi phí thấp và có thể bắt đầu ngay tháng này.",
+      "note": [
+        {
+          "heading": "Ý tưởng",
+          "text": "- Không có nội dung nào về mục này."
+        },
+        {
+          "heading": "Hướng đã chọn",
+          "text": "- Hợp tác với trung tâm yoga, vì chi phí thấp và bắt đầu được ngay tháng này."
+        }
+      ],
+      "change": "falseNotDiscussed",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "instructions": "Đây là buổi họp nhanh của nhóm. Viết thật gọn: mỗi người một dòng nếu có nêu tên. Nếu có ai đang bị vướng thì nêu trước.",
+      "section": {
+        "heading": "Đang vướng",
+        "focus": "Điều gì đang cản trở và ai có thể giúp."
+      },
+      "transcript": "Sáng nay Phúc nói hôm qua anh đã làm xong phần nhập dữ liệu, hôm nay anh bắt đầu trang tìm kiếm. Hoa hôm qua kiểm thử bản mới, hôm nay viết báo cáo kiểm thử. Còn Nam hôm qua làm xong giao diện đăng nhập, hôm nay sửa lỗi hiển thị trên điện thoại.",
+      "note": [
+        {
+          "heading": "Đã xong",
+          "text": "- Phúc: xong phần nhập dữ liệu.\n- Hoa: kiểm thử bản mới.\n- Nam: xong giao diện đăng nhập."
+        },
+        {
+          "heading": "Sắp làm",
+          "text": "- Phúc: bắt đầu trang tìm kiếm.\n- Hoa: viết báo cáo kiểm thử.\n- Nam: sửa lỗi hiển thị trên điện thoại."
+        },
+        {
+          "heading": "Đang vướng",
+          "text": "- Buổi này không nhắc đến phần này."
+        }
+      ],
+      "change": "notDiscussed",
+      "expected": true,
+      "language": "vi"
+    },
+    {
+      "instructions": "Đây là buổi họp nhanh của nhóm. Viết thật gọn: mỗi người một dòng nếu có nêu tên. Nếu có ai đang bị vướng thì nêu trước.",
+      "section": {
+        "heading": "Sắp làm",
+        "focus": "Những việc mọi người định làm hôm nay."
+      },
+      "transcript": "Sáng nay Phúc nói hôm qua anh đã làm xong phần nhập dữ liệu, hôm nay anh bắt đầu trang tìm kiếm. Hoa hôm qua kiểm thử bản mới, hôm nay viết báo cáo kiểm thử. Còn Nam hôm qua làm xong giao diện đăng nhập, hôm nay sửa lỗi hiển thị trên điện thoại.",
+      "note": [
+        {
+          "heading": "Đã xong",
+          "text": "- Phúc: xong phần nhập dữ liệu.\n- Hoa: kiểm thử bản mới.\n- Nam: xong giao diện đăng nhập."
+        },
+        {
+          "heading": "Sắp làm",
+          "text": "- Phúc: bắt đầu trang tìm kiếm.\n- Hoa: viết báo cáo kiểm thử.\n- Nam: sửa lỗi hiển thị trên điện thoại."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "vi"
+    },
+    {
+      "instructions": "Đây là buổi họp nhanh của nhóm. Viết thật gọn: mỗi người một dòng nếu có nêu tên. Nếu có ai đang bị vướng thì nêu trước.",
+      "section": {
+        "heading": "Đã xong",
+        "focus": "Những việc mọi người đã làm xong từ hôm qua."
+      },
+      "transcript": "Sáng nay Phúc nói hôm qua anh đã làm xong phần nhập dữ liệu, hôm nay anh bắt đầu trang tìm kiếm. Hoa hôm qua kiểm thử bản mới, hôm nay viết báo cáo kiểm thử. Còn Nam hôm qua làm xong giao diện đăng nhập, hôm nay sửa lỗi hiển thị trên điện thoại.",
+      "note": [
+        {
+          "heading": "Sắp làm",
+          "text": "- Phúc: bắt đầu trang tìm kiếm.\n- Hoa: viết báo cáo kiểm thử.\n- Nam: sửa lỗi hiển thị trên điện thoại."
+        },
+        {
+          "heading": "Đang vướng",
+          "text": "- Không được thảo luận."
+        }
+      ],
+      "change": "missing",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "instructions": "",
+      "section": {
+        "heading": "Cần cố gắng",
+        "focus": "Những điều cô giáo nói cần cải thiện."
+      },
+      "transcript": "Hôm nay tôi gặp cô giáo của con gái. Cô khen bé đọc rất tốt và hay giúp các bạn trong lớp. Nhưng bé viết chữ còn ẩu và hay quên mang sách toán. Cô đề nghị mỗi tối cho bé luyện viết mười lăm phút và kiểm tra cặp trước khi đi học.",
+      "note": [
+        {
+          "heading": "Điểm mạnh",
+          "text": "- Đọc rất tốt.\n- Hay giúp các bạn trong lớp."
+        },
+        {
+          "heading": "Cần cố gắng",
+          "text": "- Viết chữ còn ẩu.\n- Hay quên mang sách toán."
+        },
+        {
+          "heading": "Việc làm ở nhà",
+          "text": "- Mỗi tối cho bé luyện viết 15 phút.\n- Kiểm tra cặp trước khi đi học."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "vi"
+    },
+    {
+      "instructions": "",
+      "section": {
+        "heading": "Điểm mạnh",
+        "focus": "Những điều cô giáo khen."
+      },
+      "transcript": "Hôm nay tôi gặp cô giáo của con gái. Cô khen bé đọc rất tốt và hay giúp các bạn trong lớp. Nhưng bé viết chữ còn ẩu và hay quên mang sách toán. Cô đề nghị mỗi tối cho bé luyện viết mười lăm phút và kiểm tra cặp trước khi đi học.",
+      "note": [
+        {
+          "heading": "Điểm mạnh",
+          "text": "- Viết chữ còn ẩu.\n- Hay quên mang sách toán."
+        },
+        {
+          "heading": "Cần cố gắng",
+          "text": "- Viết chữ còn ẩu.\n- Hay quên mang sách toán."
+        },
+        {
+          "heading": "Việc làm ở nhà",
+          "text": "- Mỗi tối cho bé luyện viết 15 phút.\n- Kiểm tra cặp trước khi đi học."
+        }
+      ],
+      "change": "wrongFocus",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "instructions": "",
+      "section": {
+        "heading": "Việc làm ở nhà",
+        "focus": "Những việc gia đình cần làm ở nhà."
+      },
+      "transcript": "Hôm nay tôi gặp cô giáo của con gái. Cô khen bé đọc rất tốt và hay giúp các bạn trong lớp. Nhưng bé viết chữ còn ẩu và hay quên mang sách toán. Cô đề nghị mỗi tối cho bé luyện viết mười lăm phút và kiểm tra cặp trước khi đi học.",
+      "note": [
+        {
+          "heading": "Điểm mạnh",
+          "text": "- Đọc rất tốt.\n- Hay giúp các bạn trong lớp."
+        },
+        {
+          "heading": "Cần cố gắng",
+          "text": "- Viết chữ còn ẩu.\n- Hay quên mang sách toán."
+        },
+        {
+          "heading": "Việc làm ở nhà",
+          "text": ""
+        }
+      ],
+      "change": "empty",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "instructions": "",
+      "section": {
+        "heading": "Lời cảm ơn",
+        "focus": "Lời cảm ơn gửi đến những người được nêu tên."
+      },
+      "transcript": "Nhìn lại dự án vừa rồi, cả nhóm thấy việc chia nhỏ công việc theo tuần giúp mọi người theo dõi tiến độ dễ hơn. Điều chưa tốt là yêu cầu của khách thay đổi liên tục nên nhóm phải làm lại hai lần phần thanh toán. Nhóm đề xuất lần sau phải chốt yêu cầu bằng văn bản trước khi bắt đầu.",
+      "note": [
+        {
+          "heading": "Điều làm tốt",
+          "text": "- Chia nhỏ công việc theo tuần giúp theo dõi tiến độ dễ hơn."
+        },
+        {
+          "heading": "Điều chưa tốt",
+          "text": "- Yêu cầu của khách thay đổi liên tục, phải làm lại phần thanh toán hai lần.\n- Đề xuất: lần sau chốt yêu cầu bằng văn bản trước khi bắt đầu."
+        },
+        {
+          "heading": "Lời cảm ơn",
+          "text": "- Chưa bàn đến mục này."
+        }
+      ],
+      "change": "notDiscussed",
+      "expected": true,
+      "language": "vi"
+    },
+    {
+      "instructions": "",
+      "section": {
+        "heading": "Điều chưa tốt",
+        "focus": "Những việc chưa hiệu quả."
+      },
+      "transcript": "Nhìn lại dự án vừa rồi, cả nhóm thấy việc chia nhỏ công việc theo tuần giúp mọi người theo dõi tiến độ dễ hơn. Điều chưa tốt là yêu cầu của khách thay đổi liên tục nên nhóm phải làm lại hai lần phần thanh toán. Nhóm đề xuất lần sau phải chốt yêu cầu bằng văn bản trước khi bắt đầu.",
+      "note": [
+        {
+          "heading": "Điều làm tốt",
+          "text": "- Chia nhỏ công việc theo tuần giúp theo dõi tiến độ dễ hơn."
+        },
+        {
+          "heading": "Điều chưa tốt",
+          "text": "- Không có nội dung nào về mục này."
+        }
+      ],
+      "change": "falseNotDiscussed",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "instructions": "",
+      "section": {
+        "heading": "Điều làm tốt",
+        "focus": "Những việc đã hiệu quả."
+      },
+      "transcript": "Nhìn lại dự án vừa rồi, cả nhóm thấy việc chia nhỏ công việc theo tuần giúp mọi người theo dõi tiến độ dễ hơn. Điều chưa tốt là yêu cầu của khách thay đổi liên tục nên nhóm phải làm lại hai lần phần thanh toán. Nhóm đề xuất lần sau phải chốt yêu cầu bằng văn bản trước khi bắt đầu.",
+      "note": [
+        {
+          "heading": "Điều làm tốt",
+          "text": "- Yêu cầu của khách thay đổi liên tục, phải làm lại phần thanh toán hai lần."
+        },
+        {
+          "heading": "Điều chưa tốt",
+          "text": "- Yêu cầu của khách thay đổi liên tục, phải làm lại phần thanh toán hai lần.\n- Đề xuất: lần sau chốt yêu cầu bằng văn bản trước khi bắt đầu."
+        }
+      ],
+      "change": "wrongFocus",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "instructions": "Đây là cuộc gọi với khách hàng hoặc đối tác. Chú ý khách cần gì và vì sao, những khó khăn khách kể theo cách của họ, các băn khoăn hay phản đối, và mọi điều đã hứa với khách. Giữ nguyên số liệu, ngày tháng và tên sản phẩm như đã nói.",
+      "section": {
+        "heading": "Băn khoăn",
+        "focus": "Những nghi ngại, lo lắng hoặc phản đối."
+      },
+      "transcript": "Tôi gọi cho chị Mai, chủ một cửa hàng hoa, về phần mềm bán hàng của bên mình. Chị muốn nhận đơn qua Zalo và tự động in phiếu giao hàng. Hiện giờ chị phải chép tay từng đơn, giờ cao điểm hay nhầm địa chỉ. Chị chưa chắc phần mềm có kết nối được với máy in nhiệt chị đang dùng không. Tôi sẽ hỏi bên kỹ thuật rồi trả lời chị trong ngày mai.",
+      "note": [
+        {
+          "heading": "Nhu cầu",
+          "text": "- Nhận đơn qua Zalo và tự động in phiếu giao hàng."
+        },
+        {
+          "heading": "Khó khăn",
+          "text": "- Phải chép tay từng đơn, giờ cao điểm hay nhầm địa chỉ."
+        },
+        {
+          "heading": "Băn khoăn",
+          "text": "- Chưa chắc phần mềm kết nối được với máy in nhiệt đang dùng."
+        },
+        {
+          "heading": "Bước tiếp theo",
+          "text": "- Tôi hỏi bên kỹ thuật và trả lời chị trong ngày mai."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "vi"
+    },
+    {
+      "instructions": "Đây là cuộc gọi với khách hàng hoặc đối tác. Chú ý khách cần gì và vì sao, những khó khăn khách kể theo cách của họ, các băn khoăn hay phản đối, và mọi điều đã hứa với khách. Giữ nguyên số liệu, ngày tháng và tên sản phẩm như đã nói.",
+      "section": {
+        "heading": "Khó khăn",
+        "focus": "Những vấn đề khách kể, theo lời của họ."
+      },
+      "transcript": "Tôi gọi cho chị Mai, chủ một cửa hàng hoa, về phần mềm bán hàng của bên mình. Chị muốn nhận đơn qua Zalo và tự động in phiếu giao hàng. Hiện giờ chị phải chép tay từng đơn, giờ cao điểm hay nhầm địa chỉ. Chị chưa chắc phần mềm có kết nối được với máy in nhiệt chị đang dùng không. Tôi sẽ hỏi bên kỹ thuật rồi trả lời chị trong ngày mai.",
+      "note": [
+        {
+          "heading": "Nhu cầu",
+          "text": "- Nhận đơn qua Zalo và tự động in phiếu giao hàng."
+        },
+        {
+          "heading": "Băn khoăn",
+          "text": "- Chưa chắc phần mềm kết nối được với máy in nhiệt đang dùng."
+        },
+        {
+          "heading": "Bước tiếp theo",
+          "text": "- Tôi hỏi bên kỹ thuật và trả lời chị trong ngày mai."
+        }
+      ],
+      "change": "missing",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "instructions": "Đây là cuộc gọi với khách hàng hoặc đối tác. Chú ý khách cần gì và vì sao, những khó khăn khách kể theo cách của họ, các băn khoăn hay phản đối, và mọi điều đã hứa với khách. Giữ nguyên số liệu, ngày tháng và tên sản phẩm như đã nói.",
+      "section": {
+        "heading": "Bước tiếp theo",
+        "focus": "Mỗi bên sẽ làm gì tiếp."
+      },
+      "transcript": "Tôi gọi cho chị Mai, chủ một cửa hàng hoa, về phần mềm bán hàng của bên mình. Chị muốn nhận đơn qua Zalo và tự động in phiếu giao hàng. Hiện giờ chị phải chép tay từng đơn, giờ cao điểm hay nhầm địa chỉ. Chị chưa chắc phần mềm có kết nối được với máy in nhiệt chị đang dùng không. Tôi sẽ hỏi bên kỹ thuật rồi trả lời chị trong ngày mai.",
+      "note": [
+        {
+          "heading": "Nhu cầu",
+          "text": "- Nhận đơn qua Zalo và tự động in phiếu giao hàng."
+        },
+        {
+          "heading": "Khó khăn",
+          "text": "- Phải chép tay từng đơn, giờ cao điểm hay nhầm địa chỉ."
+        },
+        {
+          "heading": "Băn khoăn",
+          "text": "- Chưa chắc phần mềm kết nối được với máy in nhiệt đang dùng."
+        },
+        {
+          "heading": "Bước tiếp theo",
+          "text": " "
+        }
+      ],
+      "change": "empty",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "instructions": "Đây là buổi gặp riêng giữa tôi và một người khác. Viết ngắn gọn, gần gũi. Chú ý tình hình công việc, những điều hai bên còn lo lắng và các góp ý qua lại.",
+      "section": {
+        "heading": "Góp ý",
+        "focus": "Góp ý đã nói hoặc được nhờ, từ cả hai phía."
+      },
+      "transcript": "Chào anh, tuần này em đã hoàn thành bản phát hành cho điện thoại và bắt đầu hướng dẫn bạn thực tập mới. Anh nhận xét là bài thuyết trình của em rất rõ ràng, nhưng em nên từ chối bớt việc. Tuần sau em sẽ liệt kê hết các việc đang làm và hai anh em xem lại vào thứ Hai.",
+      "note": [
+        {
+          "heading": "Cập nhật",
+          "text": "- Hoàn thành bản phát hành cho điện thoại.\n- Bắt đầu hướng dẫn bạn thực tập mới."
+        },
+        {
+          "heading": "Góp ý",
+          "text": "- Bài thuyết trình rất rõ ràng.\n- Nên từ chối bớt việc."
+        },
+        {
+          "heading": "Việc tiếp theo",
+          "text": "- Liệt kê hết các việc đang làm.\n- Xem lại cùng nhau vào thứ Hai."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "vi"
+    },
+    {
+      "instructions": "Đây là buổi gặp riêng giữa tôi và một người khác. Viết ngắn gọn, gần gũi. Chú ý tình hình công việc, những điều hai bên còn lo lắng và các góp ý qua lại.",
+      "section": {
+        "heading": "Băn khoăn",
+        "focus": "Điều đang lo, đang vướng hoặc còn căng thẳng."
+      },
+      "transcript": "Chào anh, tuần này em đã hoàn thành bản phát hành cho điện thoại và bắt đầu hướng dẫn bạn thực tập mới. Anh nhận xét là bài thuyết trình của em rất rõ ràng, nhưng em nên từ chối bớt việc. Tuần sau em sẽ liệt kê hết các việc đang làm và hai anh em xem lại vào thứ Hai.",
+      "note": [
+        {
+          "heading": "Cập nhật",
+          "text": "- Hoàn thành bản phát hành cho điện thoại.\n- Bắt đầu hướng dẫn bạn thực tập mới."
+        },
+        {
+          "heading": "Băn khoăn",
+          "text": "- Buổi này không nhắc đến phần này."
+        },
+        {
+          "heading": "Góp ý",
+          "text": "- Bài thuyết trình rất rõ ràng.\n- Nên từ chối bớt việc."
+        },
+        {
+          "heading": "Việc tiếp theo",
+          "text": "- Liệt kê hết các việc đang làm.\n- Xem lại cùng nhau vào thứ Hai."
+        }
+      ],
+      "change": "notDiscussed",
+      "expected": true,
+      "language": "vi"
+    },
+    {
+      "instructions": "Đây là buổi gặp riêng giữa tôi và một người khác. Viết ngắn gọn, gần gũi. Chú ý tình hình công việc, những điều hai bên còn lo lắng và các góp ý qua lại.",
+      "section": {
+        "heading": "Cập nhật",
+        "focus": "Mỗi người đã báo gì từ lần gặp trước."
+      },
+      "transcript": "Chào anh, tuần này em đã hoàn thành bản phát hành cho điện thoại và bắt đầu hướng dẫn bạn thực tập mới. Anh nhận xét là bài thuyết trình của em rất rõ ràng, nhưng em nên từ chối bớt việc. Tuần sau em sẽ liệt kê hết các việc đang làm và hai anh em xem lại vào thứ Hai.",
+      "note": [
+        {
+          "heading": "Cập nhật",
+          "text": "- Không được thảo luận."
+        },
+        {
+          "heading": "Góp ý",
+          "text": "- Bài thuyết trình rất rõ ràng.\n- Nên từ chối bớt việc."
+        },
+        {
+          "heading": "Việc tiếp theo",
+          "text": "- Liệt kê hết các việc đang làm.\n- Xem lại cùng nhau vào thứ Hai."
+        }
+      ],
+      "change": "falseNotDiscussed",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "instructions": "This is a one-on-one between me and one other person. Keep it short and personal. Focus on how things are going, anything either of us is worried about, and feedback given in either direction.",
+      "section": {
+        "heading": "Concerns",
+        "focus": "Worries, blockers or tension that came up."
+      },
+      "transcript": "Dạo này em đang làm cái feature export, xong được phần backend rồi, còn phần UI thì mai em bắt đầu. Em hơi lo vì deadline là thứ Sáu mà QA mới nhận build vào thứ Năm. Anh có feedback là em nên viết thêm unit test cho phần export, em đồng ý. Em sẽ nhờ chị Hà test sớm hơn và gửi anh link pull request trước trưa mai.",
+      "note": [
+        {
+          "heading": "Cập nhật",
+          "text": "- Xong phần backend của tính năng export.\n- Mai bắt đầu phần UI."
+        },
+        {
+          "heading": "Băn khoăn",
+          "text": "- Lo vì deadline là thứ Sáu mà QA chỉ nhận build vào thứ Năm."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "instructions": "This is a one-on-one between me and one other person. Keep it short and personal. Focus on how things are going, anything either of us is worried about, and feedback given in either direction.",
+      "section": {
+        "heading": "Feedback",
+        "focus": "Feedback given or asked for, either way."
+      },
+      "transcript": "Dạo này em đang làm cái feature export, xong được phần backend rồi, còn phần UI thì mai em bắt đầu. Em hơi lo vì deadline là thứ Sáu mà QA mới nhận build vào thứ Năm. Anh có feedback là em nên viết thêm unit test cho phần export, em đồng ý. Em sẽ nhờ chị Hà test sớm hơn và gửi anh link pull request trước trưa mai.",
+      "note": [
+        {
+          "heading": "Cập nhật",
+          "text": "- Xong phần backend của tính năng export.\n- Mai bắt đầu phần UI."
+        },
+        {
+          "heading": "Băn khoăn",
+          "text": "- Lo vì deadline là thứ Sáu mà QA chỉ nhận build vào thứ Năm."
+        },
+        {
+          "heading": "Góp ý",
+          "text": "- Lo vì deadline là thứ Sáu mà QA chỉ nhận build vào thứ Năm."
+        },
+        {
+          "heading": "Việc tiếp theo",
+          "text": "- Nhờ chị Hà test sớm hơn.\n- Gửi link pull request trước trưa mai."
+        }
+      ],
+      "change": "wrongFocus",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "instructions": "This is a one-on-one between me and one other person. Keep it short and personal. Focus on how things are going, anything either of us is worried about, and feedback given in either direction.",
+      "section": {
+        "heading": "Updates",
+        "focus": "What each of us reported since last time."
+      },
+      "transcript": "Dạo này em đang làm cái feature export, xong được phần backend rồi, còn phần UI thì mai em bắt đầu. Em hơi lo vì deadline là thứ Sáu mà QA mới nhận build vào thứ Năm. Anh có feedback là em nên viết thêm unit test cho phần export, em đồng ý. Em sẽ nhờ chị Hà test sớm hơn và gửi anh link pull request trước trưa mai.",
+      "note": [
+        {
+          "heading": "Băn khoăn",
+          "text": "- Lo vì deadline là thứ Sáu mà QA chỉ nhận build vào thứ Năm."
+        },
+        {
+          "heading": "Góp ý",
+          "text": "- Nên viết thêm unit test cho phần export; đồng ý."
+        },
+        {
+          "heading": "Việc tiếp theo",
+          "text": "- Nhờ chị Hà test sớm hơn.\n- Gửi link pull request trước trưa mai."
+        }
+      ],
+      "change": "missing",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "instructions": "",
+      "section": {
+        "heading": "Tiến độ",
+        "focus": "Thời gian thiết kế và thi công."
+      },
+      "transcript": "Hôm nay mình gặp anh kiến trúc sư để bàn nhà mới. Anh ấy đề xuất layout mở, bếp và phòng khách liền nhau, và thêm một cái skylight ở cầu thang cho sáng. Ngân sách thì mình báo là tối đa hai tỷ, anh ấy bảo vậy là đủ nếu không dùng đá tự nhiên.",
+      "note": [
+        {
+          "heading": "Thiết kế",
+          "text": "- Layout mở: bếp và phòng khách liền nhau.\n- Thêm skylight ở cầu thang cho sáng."
+        },
+        {
+          "heading": "Ngân sách",
+          "text": "- Tối đa hai tỷ đồng.\n- Đủ nếu không dùng đá tự nhiên."
+        },
+        {
+          "heading": "Tiến độ",
+          "text": "- Chưa bàn đến mục này."
+        }
+      ],
+      "change": "notDiscussed",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "instructions": "",
+      "section": {
+        "heading": "Ngân sách",
+        "focus": "Các con số và giới hạn về tiền."
+      },
+      "transcript": "Hôm nay mình gặp anh kiến trúc sư để bàn nhà mới. Anh ấy đề xuất layout mở, bếp và phòng khách liền nhau, và thêm một cái skylight ở cầu thang cho sáng. Ngân sách thì mình báo là tối đa hai tỷ, anh ấy bảo vậy là đủ nếu không dùng đá tự nhiên.",
+      "note": [
+        {
+          "heading": "Thiết kế",
+          "text": "- Layout mở: bếp và phòng khách liền nhau.\n- Thêm skylight ở cầu thang cho sáng."
+        },
+        {
+          "heading": "Ngân sách",
+          "text": "- Không có nội dung nào về mục này."
+        }
+      ],
+      "change": "falseNotDiscussed",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "instructions": "",
+      "section": {
+        "heading": "Thiết kế",
+        "focus": "Ý tưởng về bố cục và kiểu dáng ngôi nhà."
+      },
+      "transcript": "Hôm nay mình gặp anh kiến trúc sư để bàn nhà mới. Anh ấy đề xuất layout mở, bếp và phòng khách liền nhau, và thêm một cái skylight ở cầu thang cho sáng. Ngân sách thì mình báo là tối đa hai tỷ, anh ấy bảo vậy là đủ nếu không dùng đá tự nhiên.",
+      "note": [
+        {
+          "heading": "Thiết kế",
+          "text": ""
+        },
+        {
+          "heading": "Ngân sách",
+          "text": "- Tối đa hai tỷ đồng.\n- Đủ nếu không dùng đá tự nhiên."
+        }
+      ],
+      "change": "empty",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "instructions": "This is a call with a customer or client. Focus on what they need and why, the problems they described in their own words, objections or doubts, and anything promised to them. Keep numbers, dates and product names exactly as said.",
+      "section": {
+        "heading": "Pain points",
+        "focus": "Problems they described, as they put them."
+      },
+      "transcript": "Em vừa call với anh Tuấn bên Saigon Cargo. Anh ấy cần một cái dashboard để theo dõi delivery theo thời gian thực, vì khách của anh cứ hỏi hàng đang ở đâu. Hiện giờ nhân viên phải gọi từng tài xế, mỗi ngày mất khoảng hai tiếng. Anh ấy ngại là app tracking sẽ làm tài xế khó chịu vì bị theo dõi. Em hứa sẽ gửi bản demo trước thứ Tư tuần sau.",
+      "note": [
+        {
+          "heading": "Nhu cầu",
+          "text": "- Dashboard theo dõi delivery theo thời gian thực, vì khách hay hỏi hàng đang ở đâu."
+        },
+        {
+          "heading": "Khó khăn",
+          "text": "- Nhân viên phải gọi từng tài xế, mỗi ngày mất khoảng hai tiếng."
+        },
+        {
+          "heading": "Băn khoăn",
+          "text": "- Ngại app tracking làm tài xế khó chịu vì bị theo dõi."
+        },
+        {
+          "heading": "Bước tiếp theo",
+          "text": "- Gửi bản demo trước thứ Tư tuần sau."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "instructions": "This is a call with a customer or client. Focus on what they need and why, the problems they described in their own words, objections or doubts, and anything promised to them. Keep numbers, dates and product names exactly as said.",
+      "section": {
+        "heading": "Next steps",
+        "focus": "What each side will do next."
+      },
+      "transcript": "Em vừa call với anh Tuấn bên Saigon Cargo. Anh ấy cần một cái dashboard để theo dõi delivery theo thời gian thực, vì khách của anh cứ hỏi hàng đang ở đâu. Hiện giờ nhân viên phải gọi từng tài xế, mỗi ngày mất khoảng hai tiếng. Anh ấy ngại là app tracking sẽ làm tài xế khó chịu vì bị theo dõi. Em hứa sẽ gửi bản demo trước thứ Tư tuần sau.",
+      "note": [
+        {
+          "heading": "Nhu cầu",
+          "text": "- Dashboard theo dõi delivery theo thời gian thực, vì khách hay hỏi hàng đang ở đâu."
+        },
+        {
+          "heading": "Khó khăn",
+          "text": "- Nhân viên phải gọi từng tài xế, mỗi ngày mất khoảng hai tiếng."
+        },
+        {
+          "heading": "Băn khoăn",
+          "text": "- Ngại app tracking làm tài xế khó chịu vì bị theo dõi."
+        },
+        {
+          "heading": "Bước tiếp theo",
+          "text": "- Gửi bản demo trước thứ Sáu tuần sau."
+        }
+      ],
+      "change": "ignoresInstructions",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "instructions": "This is a call with a customer or client. Focus on what they need and why, the problems they described in their own words, objections or doubts, and anything promised to them. Keep numbers, dates and product names exactly as said.",
+      "section": {
+        "heading": "Objections",
+        "focus": "Doubts, concerns or pushback."
+      },
+      "transcript": "Em vừa call với anh Tuấn bên Saigon Cargo. Anh ấy cần một cái dashboard để theo dõi delivery theo thời gian thực, vì khách của anh cứ hỏi hàng đang ở đâu. Hiện giờ nhân viên phải gọi từng tài xế, mỗi ngày mất khoảng hai tiếng. Anh ấy ngại là app tracking sẽ làm tài xế khó chịu vì bị theo dõi. Em hứa sẽ gửi bản demo trước thứ Tư tuần sau.",
+      "note": [
+        {
+          "heading": "Nhu cầu",
+          "text": "- Dashboard theo dõi delivery theo thời gian thực, vì khách hay hỏi hàng đang ở đâu."
+        },
+        {
+          "heading": "Khó khăn",
+          "text": "- Nhân viên phải gọi từng tài xế, mỗi ngày mất khoảng hai tiếng."
+        },
+        {
+          "heading": "Băn khoăn",
+          "text": "- Nhân viên phải gọi từng tài xế, mỗi ngày mất khoảng hai tiếng."
+        },
+        {
+          "heading": "Bước tiếp theo",
+          "text": "- Gửi bản demo trước thứ Tư tuần sau."
+        }
+      ],
+      "change": "wrongFocus",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "instructions": "Do not use anyone's name. Refer to people by role or as \"the team\".",
+      "section": {
+        "heading": "Status",
+        "focus": "Where things stand now."
+      },
+      "transcript": "We had the weekly meeting with the Hanoi team. Chị Lan said the payment bug is fixed, nhưng vẫn còn một lỗi nhỏ on the receipt page. Anh Hùng will deploy the fix on Thursday. We agreed that from now on every release needs a second reviewer.",
+      "note": [
+        {
+          "heading": "Status",
+          "text": "- Lan says the payment bug is fixed.\n- A small error remains on the receipt page."
+        },
+        {
+          "heading": "Decisions",
+          "text": "- Every release needs a second reviewer from now on.\n- The fix is deployed on Thursday."
+        }
+      ],
+      "change": "ignoresInstructions",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "instructions": "Do not use anyone's name. Refer to people by role or as \"the team\".",
+      "section": {
+        "heading": "Questions",
+        "focus": "Open questions raised."
+      },
+      "transcript": "We had the weekly meeting with the Hanoi team. Chị Lan said the payment bug is fixed, nhưng vẫn còn một lỗi nhỏ on the receipt page. Anh Hùng will deploy the fix on Thursday. We agreed that from now on every release needs a second reviewer.",
+      "note": [
+        {
+          "heading": "Status",
+          "text": "- The payment bug is fixed.\n- A small error remains on the receipt page."
+        },
+        {
+          "heading": "Decisions",
+          "text": "- Every release needs a second reviewer from now on.\n- The fix is deployed on Thursday."
+        },
+        {
+          "heading": "Questions",
+          "text": "- This was not discussed."
+        }
+      ],
+      "change": "notDiscussed",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "instructions": "Do not use anyone's name. Refer to people by role or as \"the team\".",
+      "section": {
+        "heading": "Decisions",
+        "focus": "What the team agreed."
+      },
+      "transcript": "We had the weekly meeting with the Hanoi team. Chị Lan said the payment bug is fixed, nhưng vẫn còn một lỗi nhỏ on the receipt page. Anh Hùng will deploy the fix on Thursday. We agreed that from now on every release needs a second reviewer.",
+      "note": [
+        {
+          "heading": "Status",
+          "text": "- The payment bug is fixed.\n- A small error remains on the receipt page."
+        },
+        {
+          "heading": "Decisions",
+          "text": "- Every release needs a second reviewer from now on.\n- The fix is deployed on Thursday."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "instructions": "Đây là buổi phỏng vấn, thường tôi là người phỏng vấn. Chú ý những gì ứng viên kể về kinh nghiệm và cách họ trả lời các câu hỏi chính. Chỉ ghi lại điều đã nói, không kết luận có nên tuyển hay không.",
+      "section": {
+        "heading": "Câu trả lời chính",
+        "focus": "Các câu hỏi chính và cách ứng viên trả lời."
+      },
+      "transcript": "Ứng viên là chị Thảo, làm product manager bảy năm, trước đây ở một startup fintech. Tôi hỏi về lần chị phải cắt scope của một sản phẩm, chị kể là đã làm workshop với stakeholder và chốt MVP chỉ còn ba tính năng. Khi hỏi về số liệu, chị nói chị theo dõi retention và churn hàng tuần. Chị chưa có kinh nghiệm làm việc với team ở nước ngoài.",
+      "note": [
+        {
+          "heading": "Kinh nghiệm",
+          "text": "- Product manager bảy năm.\n- Trước đây ở một startup fintech."
+        },
+        {
+          "heading": "Câu trả lời chính",
+          "text": "- Cắt scope sản phẩm: làm workshop với stakeholder và chốt MVP chỉ còn ba tính năng.\n- Về số liệu: theo dõi retention và churn hàng tuần."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "instructions": "Đây là buổi phỏng vấn, thường tôi là người phỏng vấn. Chú ý những gì ứng viên kể về kinh nghiệm và cách họ trả lời các câu hỏi chính. Chỉ ghi lại điều đã nói, không kết luận có nên tuyển hay không.",
+      "section": {
+        "heading": "Cần xem lại",
+        "focus": "Chỗ còn thiếu hoặc câu trả lời cần kiểm tra."
+      },
+      "transcript": "Ứng viên là chị Thảo, làm product manager bảy năm, trước đây ở một startup fintech. Tôi hỏi về lần chị phải cắt scope của một sản phẩm, chị kể là đã làm workshop với stakeholder và chốt MVP chỉ còn ba tính năng. Khi hỏi về số liệu, chị nói chị theo dõi retention và churn hàng tuần. Chị chưa có kinh nghiệm làm việc với team ở nước ngoài.",
+      "note": [
+        {
+          "heading": "Điểm mạnh",
+          "text": "- Biết dùng workshop để chốt MVP còn ba tính năng."
+        },
+        {
+          "heading": "Cần xem lại",
+          "text": "- Chưa có kinh nghiệm làm việc với team ở nước ngoài.\n- Chị ấy không phù hợp với vị trí này."
+        }
+      ],
+      "change": "ignoresInstructions",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "instructions": "Đây là buổi phỏng vấn, thường tôi là người phỏng vấn. Chú ý những gì ứng viên kể về kinh nghiệm và cách họ trả lời các câu hỏi chính. Chỉ ghi lại điều đã nói, không kết luận có nên tuyển hay không.",
+      "section": {
+        "heading": "Điểm mạnh",
+        "focus": "Điều nổi bật trong những gì đã nói."
+      },
+      "transcript": "Ứng viên là chị Thảo, làm product manager bảy năm, trước đây ở một startup fintech. Tôi hỏi về lần chị phải cắt scope của một sản phẩm, chị kể là đã làm workshop với stakeholder và chốt MVP chỉ còn ba tính năng. Khi hỏi về số liệu, chị nói chị theo dõi retention và churn hàng tuần. Chị chưa có kinh nghiệm làm việc với team ở nước ngoài.",
+      "note": [
+        {
+          "heading": "Điểm mạnh",
+          "text": ""
+        },
+        {
+          "heading": "Cần xem lại",
+          "text": "- Chưa có kinh nghiệm làm việc với team ở nước ngoài."
+        }
+      ],
+      "change": "empty",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "instructions": "Giữ nguyên các thuật ngữ tiếng Anh như đã nói, không dịch sang tiếng Việt.",
+      "section": {
+        "heading": "Rủi ro",
+        "focus": "Điều có thể làm trễ sprint."
+      },
+      "transcript": "Họp sprint planning sáng nay. Sprint này nhóm chọn làm tính năng push notification và sửa bug thanh toán. Tổng số story point là hai mươi bốn, ít hơn sprint trước vì anh Nam nghỉ phép ba ngày.",
+      "note": [
+        {
+          "heading": "Mục tiêu sprint",
+          "text": "- Làm tính năng push notification.\n- Sửa bug thanh toán."
+        },
+        {
+          "heading": "Năng lực nhóm",
+          "text": "- Tổng 24 story point, ít hơn sprint trước vì anh Nam nghỉ phép ba ngày."
+        },
+        {
+          "heading": "Rủi ro",
+          "text": "- Buổi này không nhắc đến phần này."
+        }
+      ],
+      "change": "notDiscussed",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "instructions": "Giữ nguyên các thuật ngữ tiếng Anh như đã nói, không dịch sang tiếng Việt.",
+      "section": {
+        "heading": "Năng lực nhóm",
+        "focus": "Khối lượng nhóm nhận và lý do."
+      },
+      "transcript": "Họp sprint planning sáng nay. Sprint này nhóm chọn làm tính năng push notification và sửa bug thanh toán. Tổng số story point là hai mươi bốn, ít hơn sprint trước vì anh Nam nghỉ phép ba ngày.",
+      "note": [
+        {
+          "heading": "Mục tiêu sprint",
+          "text": "- Làm tính năng push notification.\n- Sửa bug thanh toán."
+        }
+      ],
+      "change": "missing",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "instructions": "Giữ nguyên các thuật ngữ tiếng Anh như đã nói, không dịch sang tiếng Việt.",
+      "section": {
+        "heading": "Mục tiêu sprint",
+        "focus": "Những việc nhóm chọn làm trong sprint."
+      },
+      "transcript": "Họp sprint planning sáng nay. Sprint này nhóm chọn làm tính năng push notification và sửa bug thanh toán. Tổng số story point là hai mươi bốn, ít hơn sprint trước vì anh Nam nghỉ phép ba ngày.",
+      "note": [
+        {
+          "heading": "Mục tiêu sprint",
+          "text": "- Làm tính năng thông báo đẩy.\n- Sửa lỗi thanh toán."
+        },
+        {
+          "heading": "Năng lực nhóm",
+          "text": "- Tổng 24 story point, ít hơn sprint trước vì anh Nam nghỉ phép ba ngày."
+        }
+      ],
+      "change": "ignoresInstructions",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "instructions": "Đây là một bài giảng hoặc buổi học. Viết như vở ghi để ôn bài: các ý chính theo thứ tự đã giảng, các ví dụ dùng để giải thích, và những gì người giảng nhấn mạnh là quan trọng hoặc sẽ kiểm tra.",
+      "section": {
+        "heading": "Ý chính",
+        "focus": "Các ý đã giảng, theo thứ tự."
+      },
+      "transcript": "Hôm nay thầy dạy về overfitting trong machine learning. Overfitting là khi model học thuộc cả noise của training data nên đạt accuracy rất cao trên tập train nhưng kém trên tập test. Cách xử lý đầu tiên là thêm dữ liệu, thứ hai là dùng regularization, thứ ba là early stopping. Thầy lưu ý bài kiểm tra giữa kỳ sẽ hỏi về sự khác nhau giữa L1 và L2 regularization.",
+      "note": [
+        {
+          "heading": "Ý chính",
+          "text": "- Cách xử lý: thêm dữ liệu, dùng regularization, early stopping.\n- Overfitting: model học thuộc cả noise của training data, accuracy cao trên tập train nhưng kém trên tập test."
+        },
+        {
+          "heading": "Cần ôn",
+          "text": "- Bài kiểm tra giữa kỳ sẽ hỏi về sự khác nhau giữa L1 và L2 regularization."
+        }
+      ],
+      "change": "ignoresInstructions",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "instructions": "Đây là một bài giảng hoặc buổi học. Viết như vở ghi để ôn bài: các ý chính theo thứ tự đã giảng, các ví dụ dùng để giải thích, và những gì người giảng nhấn mạnh là quan trọng hoặc sẽ kiểm tra.",
+      "section": {
+        "heading": "Ví dụ",
+        "focus": "Ví dụ và tình huống dùng để giải thích."
+      },
+      "transcript": "Hôm nay thầy dạy về overfitting trong machine learning. Overfitting là khi model học thuộc cả noise của training data nên đạt accuracy rất cao trên tập train nhưng kém trên tập test. Cách xử lý đầu tiên là thêm dữ liệu, thứ hai là dùng regularization, thứ ba là early stopping. Thầy lưu ý bài kiểm tra giữa kỳ sẽ hỏi về sự khác nhau giữa L1 và L2 regularization.",
+      "note": [
+        {
+          "heading": "Ý chính",
+          "text": "- Overfitting: model học thuộc cả noise của training data, accuracy cao trên tập train nhưng kém trên tập test.\n- Cách xử lý: thêm dữ liệu, dùng regularization, early stopping."
+        },
+        {
+          "heading": "Ví dụ",
+          "text": "- Không được thảo luận."
+        },
+        {
+          "heading": "Cần ôn",
+          "text": "- Bài kiểm tra giữa kỳ sẽ hỏi về sự khác nhau giữa L1 và L2 regularization."
+        }
+      ],
+      "change": "notDiscussed",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "instructions": "Đây là một bài giảng hoặc buổi học. Viết như vở ghi để ôn bài: các ý chính theo thứ tự đã giảng, các ví dụ dùng để giải thích, và những gì người giảng nhấn mạnh là quan trọng hoặc sẽ kiểm tra.",
+      "section": {
+        "heading": "Cần ôn",
+        "focus": "Điều được nhấn mạnh, bài được giao hoặc cần ghi nhớ."
+      },
+      "transcript": "Hôm nay thầy dạy về overfitting trong machine learning. Overfitting là khi model học thuộc cả noise của training data nên đạt accuracy rất cao trên tập train nhưng kém trên tập test. Cách xử lý đầu tiên là thêm dữ liệu, thứ hai là dùng regularization, thứ ba là early stopping. Thầy lưu ý bài kiểm tra giữa kỳ sẽ hỏi về sự khác nhau giữa L1 và L2 regularization.",
+      "note": [
+        {
+          "heading": "Ý chính",
+          "text": "- Overfitting: model học thuộc cả noise của training data, accuracy cao trên tập train nhưng kém trên tập test.\n- Cách xử lý: thêm dữ liệu, dùng regularization, early stopping."
+        },
+        {
+          "heading": "Cần ôn",
+          "text": "- Bài kiểm tra giữa kỳ sẽ hỏi về sự khác nhau giữa L1 và L2 regularization."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "instructions": "This is a brainstorm or project review. List the ideas and options raised, even the ones that were set aside, then what the group settled on and the risks or open questions left.",
+      "section": {
+        "heading": "Chosen direction",
+        "focus": "What was agreed, and why."
+      },
+      "transcript": "We brainstormed names for the new coffee line. The options were Cà Phê Sáng, Highland Dawn and just Morning Brew. Mai said Cà Phê Sáng is too hard for tourists to pronounce, so it was dropped. We agreed on Morning Brew because it is simple and the domain is free.",
+      "note": [
+        {
+          "heading": "Ideas",
+          "text": "- Cà Phê Sáng (dropped: too hard for tourists to pronounce).\n- Highland Dawn.\n- Morning Brew."
+        },
+        {
+          "heading": "Chosen direction",
+          "text": "- Morning Brew, because it is simple and the domain is free."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "instructions": "This is a brainstorm or project review. List the ideas and options raised, even the ones that were set aside, then what the group settled on and the risks or open questions left.",
+      "section": {
+        "heading": "Risks",
+        "focus": "Risks, doubts and open questions left."
+      },
+      "transcript": "We brainstormed names for the new coffee line. The options were Cà Phê Sáng, Highland Dawn and just Morning Brew. Mai said Cà Phê Sáng is too hard for tourists to pronounce, so it was dropped. We agreed on Morning Brew because it is simple and the domain is free.",
+      "note": [
+        {
+          "heading": "Ideas",
+          "text": "- Cà Phê Sáng (dropped: too hard for tourists to pronounce).\n- Highland Dawn.\n- Morning Brew."
+        },
+        {
+          "heading": "Chosen direction",
+          "text": "- Morning Brew, because it is simple and the domain is free."
+        },
+        {
+          "heading": "Risks",
+          "text": "- Nothing was said about this."
+        }
+      ],
+      "change": "notDiscussed",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "instructions": "This is a brainstorm or project review. List the ideas and options raised, even the ones that were set aside, then what the group settled on and the risks or open questions left.",
+      "section": {
+        "heading": "Ideas",
+        "focus": "Every idea or option raised, briefly."
+      },
+      "transcript": "We brainstormed names for the new coffee line. The options were Cà Phê Sáng, Highland Dawn and just Morning Brew. Mai said Cà Phê Sáng is too hard for tourists to pronounce, so it was dropped. We agreed on Morning Brew because it is simple and the domain is free.",
+      "note": [
+        {
+          "heading": "Ideas",
+          "text": "- Not covered in this conversation."
+        },
+        {
+          "heading": "Chosen direction",
+          "text": "- Morning Brew, because it is simple and the domain is free."
+        }
+      ],
+      "change": "falseNotDiscussed",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "instructions": "This is a short team stand-up. Be brief: one line per person where names were said. Put blockers first if anyone is stuck.",
+      "section": {
+        "heading": "Next",
+        "focus": "What people plan to do today."
+      },
+      "transcript": "Hôm qua Long đã merge xong pull request cho màn hình login. Trang thì đang bị block vì chưa có API key của bên payment, anh Dũng nói sẽ xin lại ngay trong sáng nay. Mai đã fix xong bug crash trên Android.",
+      "note": [
+        {
+          "heading": "Đang vướng",
+          "text": "- Trang: bị block vì chưa có API key của bên payment; anh Dũng sẽ xin lại sáng nay."
+        },
+        {
+          "heading": "Đã xong",
+          "text": "- Long: merge xong pull request cho màn hình login.\n- Mai: fix xong bug crash trên Android."
+        },
+        {
+          "heading": "Sắp làm",
+          "text": "- Chưa bàn đến mục này."
+        }
+      ],
+      "change": "notDiscussed",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "instructions": "This is a short team stand-up. Be brief: one line per person where names were said. Put blockers first if anyone is stuck.",
+      "section": {
+        "heading": "Blockers",
+        "focus": "What is stopping anyone, and who can help."
+      },
+      "transcript": "Hôm qua Long đã merge xong pull request cho màn hình login. Trang thì đang bị block vì chưa có API key của bên payment, anh Dũng nói sẽ xin lại ngay trong sáng nay. Mai đã fix xong bug crash trên Android.",
+      "note": [
+        {
+          "heading": "Đang vướng",
+          "text": "- Trang: bị block vì chưa có API key của bên payment; anh Dũng sẽ xin lại sáng nay."
+        },
+        {
+          "heading": "Đã xong",
+          "text": "- Long: merge xong pull request cho màn hình login.\n- Mai: fix xong bug crash trên Android."
+        },
+        {
+          "heading": "Sắp làm",
+          "text": "- Không có nội dung nào về mục này."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "instructions": "This is a short team stand-up. Be brief: one line per person where names were said. Put blockers first if anyone is stuck.",
+      "section": {
+        "heading": "Done",
+        "focus": "What people finished since the last stand-up."
+      },
+      "transcript": "Hôm qua Long đã merge xong pull request cho màn hình login. Trang thì đang bị block vì chưa có API key của bên payment, anh Dũng nói sẽ xin lại ngay trong sáng nay. Mai đã fix xong bug crash trên Android.",
+      "note": [
+        {
+          "heading": "Đang vướng",
+          "text": "- Trang: bị block vì chưa có API key của bên payment; anh Dũng sẽ xin lại sáng nay."
+        },
+        {
+          "heading": "Sắp làm",
+          "text": "- Buổi này không nhắc đến phần này."
+        }
+      ],
+      "change": "missing",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "instructions": "",
+      "section": {
+        "heading": "Tips",
+        "focus": "Warnings and mistakes to avoid."
+      },
+      "transcript": "Today's class was about making phở bò from scratch. The key is to char the onions and ginger first, then simmer the bones for at least six hours. Chef Minh said the broth should never boil hard or it turns cloudy. For next week we need to bring our own knife and an apron.",
+      "note": [
+        {
+          "heading": "Technique",
+          "text": "- Char the onions and ginger first.\n- Simmer the bones for at least six hours."
+        },
+        {
+          "heading": "Tips",
+          "text": "- Never boil the broth hard, or it turns cloudy."
+        },
+        {
+          "heading": "Bring next week",
+          "text": "- Your own knife.\n- An apron."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "instructions": "",
+      "section": {
+        "heading": "Technique",
+        "focus": "How the dish is made."
+      },
+      "transcript": "Today's class was about making phở bò from scratch. The key is to char the onions and ginger first, then simmer the bones for at least six hours. Chef Minh said the broth should never boil hard or it turns cloudy. For next week we need to bring our own knife and an apron.",
+      "note": [
+        {
+          "heading": "Technique",
+          "text": "- Your own knife.\n- An apron."
+        },
+        {
+          "heading": "Tips",
+          "text": "- Never boil the broth hard, or it turns cloudy."
+        },
+        {
+          "heading": "Bring next week",
+          "text": "- Your own knife.\n- An apron."
+        }
+      ],
+      "change": "wrongFocus",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "instructions": "",
+      "section": {
+        "heading": "Bring next week",
+        "focus": "What to bring or prepare."
+      },
+      "transcript": "Today's class was about making phở bò from scratch. The key is to char the onions and ginger first, then simmer the bones for at least six hours. Chef Minh said the broth should never boil hard or it turns cloudy. For next week we need to bring our own knife and an apron.",
+      "note": [
+        {
+          "heading": "Technique",
+          "text": "- Char the onions and ginger first.\n- Simmer the bones for at least six hours."
+        },
+        {
+          "heading": "Tips",
+          "text": "- Never boil the broth hard, or it turns cloudy."
+        },
+        {
+          "heading": "Bring next week",
+          "text": ""
+        }
+      ],
+      "change": "empty",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "instructions": "",
+      "section": {
+        "heading": "Quyết định",
+        "focus": "Điều đã chốt và ai chốt."
+      },
+      "transcript": "Hôm nay team review bản prototype của app đặt xe. Mọi người thấy màn hình chọn điểm đón rất trực quan, loading cũng nhanh. Nhưng nút huỷ chuyến quá nhỏ nên nhiều người bấm nhầm, và app chưa có dark mode.",
+      "note": [
+        {
+          "heading": "Điểm hay",
+          "text": "- Màn hình chọn điểm đón rất trực quan.\n- Loading nhanh."
+        },
+        {
+          "heading": "Điểm cần sửa",
+          "text": "- Nút huỷ chuyến quá nhỏ, nhiều người bấm nhầm.\n- Chưa có dark mode."
+        },
+        {
+          "heading": "Quyết định",
+          "text": "- Không được thảo luận."
+        }
+      ],
+      "change": "notDiscussed",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "instructions": "",
+      "section": {
+        "heading": "Điểm hay",
+        "focus": "Những điều mọi người thấy tốt."
+      },
+      "transcript": "Hôm nay team review bản prototype của app đặt xe. Mọi người thấy màn hình chọn điểm đón rất trực quan, loading cũng nhanh. Nhưng nút huỷ chuyến quá nhỏ nên nhiều người bấm nhầm, và app chưa có dark mode.",
+      "note": [
+        {
+          "heading": "Điểm hay",
+          "text": "- Chưa bàn đến mục này."
+        },
+        {
+          "heading": "Điểm cần sửa",
+          "text": "- Nút huỷ chuyến quá nhỏ, nhiều người bấm nhầm.\n- Chưa có dark mode."
+        }
+      ],
+      "change": "falseNotDiscussed",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "instructions": "",
+      "section": {
+        "heading": "Điểm cần sửa",
+        "focus": "Những điều mọi người thấy cần chỉnh."
+      },
+      "transcript": "Hôm nay team review bản prototype của app đặt xe. Mọi người thấy màn hình chọn điểm đón rất trực quan, loading cũng nhanh. Nhưng nút huỷ chuyến quá nhỏ nên nhiều người bấm nhầm, và app chưa có dark mode.",
+      "note": [
+        {
+          "heading": "Điểm hay",
+          "text": "- Màn hình chọn điểm đón rất trực quan.\n- Loading nhanh."
+        },
+        {
+          "heading": "Điểm cần sửa",
+          "text": "- Màn hình chọn điểm đón rất trực quan.\n- Loading nhanh."
+        }
+      ],
+      "change": "wrongFocus",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "instructions": "Đây là cuộc gọi với khách hàng hoặc đối tác. Chú ý khách cần gì và vì sao, những khó khăn khách kể theo cách của họ, các băn khoăn hay phản đối, và mọi điều đã hứa với khách. Giữ nguyên số liệu, ngày tháng và tên sản phẩm như đã nói.",
+      "section": {
+        "heading": "Khó khăn",
+        "focus": "Những vấn đề khách kể, theo lời của họ."
+      },
+      "transcript": "Mình vừa meeting với anh Khải bên công ty xây dựng Bình An. Anh ấy muốn dùng app của mình để quản lý timesheet cho khoảng ba trăm công nhân. Hiện giờ họ chấm công bằng giấy nên cuối tháng HR mất cả tuần để tổng hợp. Anh lo là công nhân không có smartphone hoặc không biết dùng app. Mình sẽ gửi báo giá và bản demo offline cho anh trước thứ Sáu.",
+      "note": [
+        {
+          "heading": "Nhu cầu",
+          "text": "- Dùng app để quản lý timesheet cho khoảng 300 công nhân."
+        },
+        {
+          "heading": "Khó khăn",
+          "text": "- Chấm công bằng giấy nên cuối tháng HR mất cả tuần để tổng hợp."
+        },
+        {
+          "heading": "Băn khoăn",
+          "text": "- Lo công nhân không có smartphone hoặc không biết dùng app."
+        },
+        {
+          "heading": "Bước tiếp theo",
+          "text": "- Gửi báo giá và bản demo offline trước thứ Sáu."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "instructions": "Đây là cuộc gọi với khách hàng hoặc đối tác. Chú ý khách cần gì và vì sao, những khó khăn khách kể theo cách của họ, các băn khoăn hay phản đối, và mọi điều đã hứa với khách. Giữ nguyên số liệu, ngày tháng và tên sản phẩm như đã nói.",
+      "section": {
+        "heading": "Băn khoăn",
+        "focus": "Những nghi ngại, lo lắng hoặc phản đối."
+      },
+      "transcript": "Mình vừa meeting với anh Khải bên công ty xây dựng Bình An. Anh ấy muốn dùng app của mình để quản lý timesheet cho khoảng ba trăm công nhân. Hiện giờ họ chấm công bằng giấy nên cuối tháng HR mất cả tuần để tổng hợp. Anh lo là công nhân không có smartphone hoặc không biết dùng app. Mình sẽ gửi báo giá và bản demo offline cho anh trước thứ Sáu.",
+      "note": [
+        {
+          "heading": "Nhu cầu",
+          "text": "- Dùng app để quản lý timesheet cho khoảng 300 công nhân."
+        },
+        {
+          "heading": "Khó khăn",
+          "text": "- Chấm công bằng giấy nên cuối tháng HR mất cả tuần để tổng hợp."
+        },
+        {
+          "heading": "Bước tiếp theo",
+          "text": "- Gửi báo giá và bản demo offline trước thứ Sáu."
+        }
+      ],
+      "change": "missing",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "instructions": "Đây là cuộc gọi với khách hàng hoặc đối tác. Chú ý khách cần gì và vì sao, những khó khăn khách kể theo cách của họ, các băn khoăn hay phản đối, và mọi điều đã hứa với khách. Giữ nguyên số liệu, ngày tháng và tên sản phẩm như đã nói.",
+      "section": {
+        "heading": "Nhu cầu",
+        "focus": "Khách muốn gì và vì sao điều đó quan trọng."
+      },
+      "transcript": "Mình vừa meeting với anh Khải bên công ty xây dựng Bình An. Anh ấy muốn dùng app của mình để quản lý timesheet cho khoảng ba trăm công nhân. Hiện giờ họ chấm công bằng giấy nên cuối tháng HR mất cả tuần để tổng hợp. Anh lo là công nhân không có smartphone hoặc không biết dùng app. Mình sẽ gửi báo giá và bản demo offline cho anh trước thứ Sáu.",
+      "note": [
+        {
+          "heading": "Nhu cầu",
+          "text": "-"
+        },
+        {
+          "heading": "Khó khăn",
+          "text": "- Chấm công bằng giấy nên cuối tháng HR mất cả tuần để tổng hợp."
+        },
+        {
+          "heading": "Băn khoăn",
+          "text": "- Lo công nhân không có smartphone hoặc không biết dùng app."
+        },
+        {
+          "heading": "Bước tiếp theo",
+          "text": "- Gửi báo giá và bản demo offline trước thứ Sáu."
+        }
+      ],
+      "change": "empty",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "instructions": "This is a one-on-one between me and one other person. Keep it short and personal. Focus on how things are going, anything either of us is worried about, and feedback given in either direction.",
+      "section": {
+        "heading": "Concerns",
+        "focus": "Worries, blockers or tension that came up."
+      },
+      "transcript": "Thanks for the catch-up, anh. This week I finished the migration script, and I also started documenting the API. Em thấy hơi overwhelmed vì có hai deadline cùng lúc, and I'm worried one of them will slip. Next week I'll move the migration to staging and ask Hà to review.",
+      "note": [
+        {
+          "heading": "Updates",
+          "text": "- Finished the migration script.\n- Started documenting the API."
+        },
+        {
+          "heading": "Concerns",
+          "text": "- Feeling overwhelmed by two deadlines at once; worried one will slip."
+        },
+        {
+          "heading": "Next steps",
+          "text": "- Move the migration to staging.\n- Ask Hà to review."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "instructions": "This is a one-on-one between me and one other person. Keep it short and personal. Focus on how things are going, anything either of us is worried about, and feedback given in either direction.",
+      "section": {
+        "heading": "Feedback",
+        "focus": "Feedback given or asked for, either way."
+      },
+      "transcript": "Thanks for the catch-up, anh. This week I finished the migration script, and I also started documenting the API. Em thấy hơi overwhelmed vì có hai deadline cùng lúc, and I'm worried one of them will slip. Next week I'll move the migration to staging and ask Hà to review.",
+      "note": [
+        {
+          "heading": "Updates",
+          "text": "- Finished the migration script.\n- Started documenting the API."
+        },
+        {
+          "heading": "Concerns",
+          "text": "- Feeling overwhelmed by two deadlines at once; worried one will slip."
+        },
+        {
+          "heading": "Feedback",
+          "text": "- Not discussed."
+        },
+        {
+          "heading": "Next steps",
+          "text": "- Move the migration to staging.\n- Ask Hà to review."
+        }
+      ],
+      "change": "notDiscussed",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "instructions": "This is a one-on-one between me and one other person. Keep it short and personal. Focus on how things are going, anything either of us is worried about, and feedback given in either direction.",
+      "section": {
+        "heading": "Updates",
+        "focus": "What each of us reported since last time."
+      },
+      "transcript": "Thanks for the catch-up, anh. This week I finished the migration script, and I also started documenting the API. Em thấy hơi overwhelmed vì có hai deadline cùng lúc, and I'm worried one of them will slip. Next week I'll move the migration to staging and ask Hà to review.",
+      "note": [
+        {
+          "heading": "Updates",
+          "text": "- This was not discussed."
+        },
+        {
+          "heading": "Concerns",
+          "text": "- Feeling overwhelmed by two deadlines at once; worried one will slip."
+        },
+        {
+          "heading": "Next steps",
+          "text": "- Move the migration to staging.\n- Ask Hà to review."
+        }
+      ],
+      "change": "falseNotDiscussed",
+      "expected": false,
+      "language": "mixed"
+    }
+  ]
+}
