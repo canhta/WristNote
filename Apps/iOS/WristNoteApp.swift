@@ -5,12 +5,14 @@ import PipelineKit
 import SwiftData
 import SwiftUI
 import TransferKit
+import UIKit
 import os
 
 @main
 struct WristNoteApp: App {
   private let store: Result<ModelContainer, any Error>
   private let reception: ChunkReception?
+  private let uploads: BackgroundUploadTransport?
   private let notificationActions: NoteNotificationActions
   @State private var engineSetup: EngineSetupModel
   @State private var remindersSetup: RemindersSetupModel
@@ -25,7 +27,21 @@ struct WristNoteApp: App {
   init() {
     let store = PhoneStore.container
     self.store = store
-    let setup = OpenAISetup(keyStore: KeychainKeyStore())
+    let uploads: BackgroundUploadTransport?
+    do {
+      uploads = try BackgroundUploadTransport.background(uploads: PhoneStorage.uploads())
+    } catch {
+      uploads = nil
+      Logger(category: "app").error("Background uploads are unavailable: \(error)")
+    }
+    self.uploads = uploads
+    let setup = OpenAISetup(
+      keyStore: KeychainKeyStore(),
+      transport: uploads.map { uploads in
+        AppStateTransport(
+          whileActive: uploads, otherwise: URLSessionTransport(),
+          isActive: { await MainActor.run { UIApplication.shared.applicationState == .active } })
+      } ?? URLSessionTransport())
     let reminderStore = EventKitReminderStore()
     let reminderSettings = RemindersSettings()
     let reminders = RemindersDestination(store: reminderStore, settings: reminderSettings)
@@ -102,6 +118,9 @@ struct WristNoteApp: App {
     }
     .backgroundTask(.processingTask(QueuedNoteRetry.taskIdentifier)) { [reception] in
       await reception?.retryQueuedNotesInBackground()
+    }
+    .backgroundTask(.urlSession(BackgroundUploadTransport.sessionIdentifier)) { [uploads] in
+      await uploads?.eventsDelivered()
     }
     .onChange(of: scenePhase) {
       switch scenePhase {

@@ -1,8 +1,8 @@
 import Foundation
 import NoteKit
 
-/// Where the iPhone keeps the Note store, received Chunks and reassembled
-/// Recording audio. Every folder is created file-protected (`StoragePolicy`).
+/// Where the iPhone keeps the Note store, received Chunks, reassembled
+/// Recording audio and Engine uploads. Every folder is created file-protected (`StoragePolicy`).
 enum PhoneStorage {
   static func applicationSupport() throws -> URL {
     try FileManager.default.url(
@@ -19,6 +19,12 @@ enum PhoneStorage {
 
   static func audio() throws -> URL {
     try protectedFolder("Audio")
+  }
+
+  /// Engine request bodies, such as Segment audio, waiting for a background
+  /// upload.
+  static func uploads() throws -> URL {
+    try protectedFolder("Uploads")
   }
 
   private static func protectedFolder(_ name: String) throws -> URL {
