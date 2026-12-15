@@ -33,7 +33,7 @@ privates/.env            OPENAI_API_KEY for Eval and live tests; gitignored
 - `xcodebuild -scheme 'WristNote Watch App' -destination 'platform=watchOS Simulator,name=WristNote Watch' build`
 - The two simulators are a pair. If they are missing:
   `xcrun simctl pair "$(xcrun simctl create 'WristNote Watch' com.apple.CoreSimulator.SimDeviceType.Apple-Watch-SE-3-44mm)" "$(xcrun simctl create 'WristNote iPhone' com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro)"`
-- CI (`.github/workflows/ci.yml`, runner `xcode-27`) runs the fast suite, the Eval build and tests, the format lint and both builds on every push and fork PR, using generic simulator destinations
+- CI (`.github/workflows/ci.yml`, runner `xcode-27`) runs five parallel jobs on every push and fork PR: WristKit tests, Eval build and tests, format lint, iPhone build and Watch build (generic simulator destinations). Each job writes a summary and annotates failures; runs on `main` are never cancelled. `.github/workflows/docs.yml` (ubuntu) runs lychee, typos (`_typos.toml`) and actionlint when Markdown or a workflow changes, and weekly
 
 ## One version
 
