@@ -99,12 +99,10 @@ public struct OpenAIEngine: Engine {
   // MARK: - Route
 
   private func extractionModel(for input: EngineInput) -> ModelConfiguration.TextModel? {
-    switch input.mode {
+    switch input.mode.known(durationMilliseconds: input.durationMilliseconds) {
     case .memo:
       configuration.memoExtraction
-    case .auto where input.durationMilliseconds <= Mode.autoMemoLimitMilliseconds:
-      configuration.memoExtraction
-    case .meeting, .lecture, .auto:
+    case .meeting, .lecture, .auto, nil:
       configuration.longExtraction
     }
   }

@@ -53,10 +53,7 @@ extension NotePipeline {
     if let kept = note.appliedTemplate, kept.source == .note || kept.source == .oneOff {
       return ResolvedTemplate(template: kept.template, source: kept.source)
     }
-    let mode: Mode? =
-      recording.mode != .auto
-      ? recording.mode
-      : recording.durationMilliseconds <= Mode.autoMemoLimitMilliseconds ? .memo : nil
+    let mode = recording.mode.known(durationMilliseconds: recording.durationMilliseconds)
     let series = try existingSeries(of: event)
     return settings.resolve(
       TemplateContext(
