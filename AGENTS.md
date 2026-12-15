@@ -24,12 +24,13 @@ privates/.env            OPENAI_API_KEY for Eval and live tests; gitignored
 
 - `xcodegen generate` after any change to targets or `project.yml`
 - `swift test --package-path Packages/WristKit` — the fast suite; green before every commit
+- `swift build --package-path Eval` and `swift test --package-path Eval` — Eval compiles and its offline tests pass; green before every commit that touches EngineKit or Eval. The live run (`swift run --package-path Eval eval --env <privates/.env>`) stays manual
 - `swift format --in-place --recursive Apps Packages Eval`; `swift format lint --strict --recursive Apps Packages Eval` must print nothing
 - `xcodebuild -scheme WristNote -destination 'platform=iOS Simulator,name=WristNote iPhone' build`
 - `xcodebuild -scheme 'WristNote Watch App' -destination 'platform=watchOS Simulator,name=WristNote Watch' build`
 - The two simulators are a pair. If they are missing:
   `xcrun simctl pair "$(xcrun simctl create 'WristNote Watch' com.apple.CoreSimulator.SimDeviceType.Apple-Watch-SE-3-44mm)" "$(xcrun simctl create 'WristNote iPhone' com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro)"`
-- CI (`.github/workflows/ci.yml`, runner `xcode-27`) runs the fast suite, the format lint and both builds on every push and fork PR, using generic simulator destinations
+- CI (`.github/workflows/ci.yml`, runner `xcode-27`) runs the fast suite, the Eval build and tests, the format lint and both builds on every push and fork PR, using generic simulator destinations
 
 ## One version
 
@@ -59,7 +60,7 @@ So: no compatibility shims, no deprecated paths, no `V2` or `Legacy` types, no f
 2. Look up every API you will call (Apple frameworks via context7 or developer.apple.com; OpenAI via `docs/research/openai-audio-models.md` or its docs). Write against documented signatures only.
 3. Build test-first through the ticket's seam (`/tdd`): the iPhone pipeline, the Engine contract via Eval, or Watch capture with a scripted audio source and in-memory transport. Tests assert observable outcomes: the stored Note, its status, what a Destination received.
 4. Keep the change to the ticket's scope. Unrelated improvements become a new issue labelled `needs-triage`.
-5. Finish only when every acceptance criterion is checked with evidence, `swift test` is green, both apps build, and `swift format` is clean.
+5. Finish only when every acceptance criterion is checked with evidence, `swift test` (WristKit and Eval) is green, both apps build, and `swift format` is clean.
 6. Open one PR per ticket. Its body ends with the report: what changed, how each criterion was verified (commands and results), what was not verified and why, open issues.
 
 ## Mistakes to catch in yourself
