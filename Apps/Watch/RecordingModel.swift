@@ -32,12 +32,7 @@ final class RecordingModel {
     }
 
     /// A Recording is open: recording, paused or interrupted.
-    var isRecordingOpen: Bool {
-      switch self {
-      case .recording, .paused, .interrupted: true
-      case .ready, .stopped: false
-      }
-    }
+    var isRecordingOpen: Bool { activity.isRecordingOpen }
   }
 
   /// Below this, with the Watch off its charger, a Recording ends by itself.
