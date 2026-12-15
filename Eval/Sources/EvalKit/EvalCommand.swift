@@ -26,21 +26,14 @@ public struct EvalCommand: Sendable {
   }
 
   /// Runs and returns the exit code: 0 when every fixture scored, 1 when
-  /// some failed, 2 when the run could not start (no golden folder, an
-  /// empty or unreviewed set, no key). `makeEngine` is not called unless the
-  /// set can run.
+  /// some failed, 2 when the run could not start (an empty or unreviewed
+  /// set, no key). `makeEngine` is not called unless the set can run.
   public func run(
     makeEngine: () throws -> any Engine,
     print: (String) -> Void,
     fail: (String) -> Void
   ) async -> Int32 {
-    let fixtures: URL
-    do {
-      fixtures = try options.fixtures()
-    } catch {
-      fail("eval: \(error)")
-      return 2
-    }
+    let fixtures = options.fixtures
     let evaluation = Evaluation(
       fixtures: fixtures, configuration: configuration, keywords: options.keywords,
       runs: options.runs)
@@ -84,7 +77,7 @@ public struct EvalCommand: Sendable {
     case .dev:
       "eval: the dev set is empty: no fixture folder with a gold.json in \(fixtures.path())"
     case .golden:
-      "eval: the golden set is empty: no fixture folder with a gold.json in \(fixtures.path()). It holds real recordings with human-reviewed gold Notes, kept outside the repository (#9, ADR-0008)"
+      "eval: the golden set is empty: no fixture folder with a gold.json in \(fixtures.path()). It holds real recordings with human-reviewed gold Notes, kept on the developer's machine and never committed (#9, ADR-0008)"
     }
   }
 
