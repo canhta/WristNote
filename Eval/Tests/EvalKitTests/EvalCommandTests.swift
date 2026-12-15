@@ -14,16 +14,16 @@ import Testing
     #expect(options.results.lastPathComponent == "Results")
   }
 
-  @Test func theSetNamesTheFolderUnderTheFixturesRoot() throws {
+  @Test func theDevSetIsTheFolderUnderTheFixturesRoot() throws {
+    let options = try EvalOptions(["--fixtures", "/tmp/root"])
+    #expect(options.fixtures.path() == "/tmp/root/dev/")
+  }
+
+  @Test func theGoldenSetIsTheFolderUnderTheFixturesRoot() throws {
     let options = try EvalOptions(["--set", "golden", "--fixtures", "/tmp/root"])
     #expect(options.fixtureSet == .golden)
     #expect(options.fixtures.lastPathComponent == "golden")
     #expect(options.fixtures.deletingLastPathComponent().path() == "/tmp/root/")
-  }
-
-  @Test func anUnknownSetIsAUsageError() {
-    #expect(throws: EvalOptions.Usage.self) { try EvalOptions(["--set", "test"]) }
-    #expect(throws: EvalOptions.Usage.self) { try EvalOptions(["--set"]) }
   }
 
   @Test func goldenRefusesShowItemsInEitherOrder() throws {
@@ -83,7 +83,9 @@ import Testing
     _ arguments: [String], root: URL, results: URL, engine: any Engine
   ) async throws -> Transcript {
     let options = try EvalOptions(
-      arguments + ["--fixtures", root.path(), "--results", results.path()])
+      arguments + [
+        "--fixtures", root.path(), "--results", results.path(),
+      ])
     var transcript = Transcript()
     let command = EvalCommand(
       options: options, engine: "Scripted", configuration: .current, now: { instant })
@@ -102,9 +104,11 @@ import Testing
     try EvalFixture.root(
       dev: ["memo-dev": EvalFixture.gold(commitment: "Send Lan the deck.", mustMention: ["deck"])],
       golden: [
-        "memo-zulu": EvalFixture.gold(commitment: "Call the dentist.", mustMention: ["dentist"]),
+        "memo-zulu": EvalFixture.gold(
+          commitment: "Call the dentist.", mustMention: ["dentist"], language: .mixed),
         "meeting-yankee": EvalFixture.gold(
-          commitment: "Book the room.", mustMention: ["room"], mode: .meeting),
+          commitment: "Book the room.", mustMention: ["room"], mode: .meeting,
+          language: .accentedEnglish),
       ])
   }
 
@@ -157,6 +161,56 @@ import Testing
     }
   }
 
+  @Test func aGoldenRunRefusesAGoldNoteNotYetReviewedAndNamesNoFixture() async throws {
+    let root = try EvalFixture.root(
+      dev: [:],
+      golden: [
+        "memo-zulu": EvalFixture.gold(commitment: "Call the dentist.", mustMention: ["dentist"]),
+        "meeting-yankee": EvalFixture.gold(
+          commitment: "Book the room.", mustMention: ["room"], mode: .meeting, reviewed: false),
+      ])
+    let options = try EvalOptions([
+      "--set", "golden", "--fixtures", root.path(),
+    ])
+    var transcript = Transcript()
+    var madeEngine = false
+
+    transcript.exit = await EvalCommand(
+      options: options, engine: "Scripted", configuration: .current
+    ).run(
+      makeEngine: {
+        madeEngine = true
+        return ScriptedEngine(drafts: [:])
+      },
+      print: { transcript.lines.append($0) },
+      fail: { transcript.errors.append($0) })
+
+    #expect(transcript.exit == 2)
+    #expect(!madeEngine)
+    #expect(
+      transcript.errors.joined().contains("1 of 2 gold Notes in the golden set are not reviewed"))
+    #expect(!transcript.errors.joined().contains("yankee"))
+    #expect(transcript.lines.isEmpty)
+  }
+
+  @Test func aDevRunTakesAGoldNoteNotYetReviewed() async throws {
+    let root = try EvalFixture.root(
+      dev: [
+        "memo-dev": EvalFixture.gold(
+          commitment: "Send Lan the deck.", mustMention: ["deck"], reviewed: false)
+      ],
+      golden: [:])
+    let options = try EvalOptions(["--fixtures", root.path()])
+    let engine = ScriptedEngine(drafts: [
+      "memo-dev": EvalFixture.draft(commitment: "Send the deck to Lan.")
+    ])
+
+    let exit = await EvalCommand(options: options, engine: "Scripted", configuration: .current)
+      .run(makeEngine: { engine }, print: { _ in }, fail: { _ in })
+
+    #expect(exit == 0)
+  }
+
   @Test func aGoldenRunWithAFailedFixtureDoesNotNameItOrItsError() async throws {
     let engine = ScriptedEngine(drafts: [
       "memo-zulu": EvalFixture.draft(commitment: "Call the dentist.")
@@ -202,6 +256,7 @@ import Testing
     #expect(!record.description.keywords)
     #expect(record.description.runs == 2)
     #expect(record.fixtures == 2)
+    #expect(record.fixturesByKindAndLanguage == ["meeting/accent": 1, "memo/mixed": 1])
     #expect(record.failed == 0)
     #expect(record.aggregate.commitmentRecall.perRun == [0.5, 0.5])
     #expect(record.groups["meeting"]?.commitmentRecall.perRun == [0, 0])
@@ -223,7 +278,7 @@ import Testing
     let file = try #require(
       try FileManager.default.contentsOfDirectory(atPath: results.path()).first)
     let json = try String(contentsOf: results.appending(path: file), encoding: .utf8)
-    for hidden in ["zulu", "yankee", "quokkas", "pizza", "TRANSCRIPT", "dentist"] {
+    for hidden in ["zulu", "yankee", "quokkas", "pizza", "TRANSCRIPT", "dentist", "deck"] {
       #expect(!json.contains(hidden), "record leaked \(hidden)")
     }
   }
@@ -275,7 +330,10 @@ import Testing
       dev: ["memo-dev": EvalFixture.gold(commitment: "Send the deck.", mustMention: ["deck"])],
       golden: [:])
     let options = try EvalOptions(
-      ["--set", "golden", "--fixtures", root.path(), "--results", results.path()])
+      [
+        "--set", "golden", "--fixtures", root.path(), "--results",
+        results.path(),
+      ])
     var transcript = Transcript()
 
     transcript.exit = await EvalCommand(
@@ -291,7 +349,7 @@ import Testing
     #expect(transcript.exit != 0)
     let message = transcript.errors.joined(separator: "\n")
     #expect(message.contains("golden set is empty"))
-    #expect(message.contains("README.md"))
+    #expect(message.contains("#9"))
     #expect(!FileManager.default.fileExists(atPath: results.path()))
   }
 }

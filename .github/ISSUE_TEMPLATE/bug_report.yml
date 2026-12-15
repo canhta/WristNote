@@ -1,0 +1,36 @@
+name: Bug report
+description: Something does not work.
+labels: [bug, needs-triage]
+body:
+  - type: markdown
+    attributes:
+      value: Leave out Note content, transcripts, audio and API keys.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: input
+    id: devices
+    attributes:
+      label: Devices and OS
+      placeholder: iPhone 14 Pro Max, iOS 27.0; Watch SE 3, watchOS 27.0
+    validations:
+      required: true
+  - type: dropdown
+    id: engine
+    attributes:
+      label: Engine
+      options:
+        - OpenAI
+        - Apple
+        - None
+    validations:
+      required: true

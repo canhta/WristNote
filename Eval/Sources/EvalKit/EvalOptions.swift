@@ -20,8 +20,10 @@ public struct EvalOptions: Sendable {
   public var extractionModel: String?
   public var reasoningEffort: ReasoningEffort?
 
-  /// The folder of the chosen set.
-  public var fixtures: URL { fixtureSet.folder(in: fixturesRoot) }
+  /// The folder of the chosen set under the fixtures root.
+  public var fixtures: URL {
+    fixturesRoot.appending(path: fixtureSet.rawValue, directoryHint: .isDirectory)
+  }
 
   /// The app's model configuration with the extraction model and reasoning
   /// effort this run asks for. Throws when the model is not a configured

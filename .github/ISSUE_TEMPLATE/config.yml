@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question
+    url: https://github.com/canhta/WristNote/discussions/new?category=q-a
+    about: Ask in Discussions.
+  - name: Security vulnerability
+    url: https://github.com/canhta/WristNote/security/advisories/new
+    about: Report it privately.

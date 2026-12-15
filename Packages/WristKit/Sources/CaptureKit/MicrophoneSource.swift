@@ -18,9 +18,11 @@
       let pump: Task<Void, Never>
     }
 
-    /// One tap buffer, copied out of the audio thread.
+    /// One tap buffer, copied out of the audio thread, with when it was
+    /// captured on the host clock (nil when the tap gave no valid host time).
     private struct CapturedBuffer: Sendable {
       let samples: [Float]
+      let capturedAtSeconds: Double?
     }
 
     private var capture: Capture?
@@ -58,22 +60,36 @@
       let (stream, continuation) = AsyncStream.makeStream(
         of: CapturedBuffer.self, bufferingPolicy: .unbounded)
       let logger = logger
+      let sampleRate = inputFormat.sampleRate
       let pump = Task {
+        var gaps = MicrophoneGaps()
         for await captured in stream {
+          if let capturedAt = captured.capturedAtSeconds,
+            let gap = gaps.buffer(
+              capturedAtSeconds: capturedAt, frames: captured.samples.count,
+              sampleRate: sampleRate)
+          {
+            logger.notice("Microphone gap of \(gap) ms")
+          }
           do {
             await deliver(AudioFrames(samples: try resampler.convert(captured.samples)))
           } catch {
             logger.fault("Dropped \(captured.samples.count) microphone frames: \(error)")
           }
         }
+        logger.notice(
+          "Microphone captured \(gaps.capturedMilliseconds) ms with \(gaps.longGaps) gaps over 1 s, longest gap \(gaps.longestMilliseconds) ms, \(gaps.missingMilliseconds) ms missing in all"
+        )
       }
       do {
         try input.installAudioTap(
           onBus: 0, bufferSize: AVAudioFrameCount(inputFormat.sampleRate / 5), format: tapFormat
-        ) { buffer, _ in
+        ) { buffer, time in
           guard case .float(let channel) = buffer.channelData(0) else { return }
           let samples = channel.withUnsafeBufferPointer { Array($0) }
-          continuation.yield(CapturedBuffer(samples: samples))
+          let capturedAt =
+            time.isHostTimeValid ? AVAudioTime.seconds(forHostTime: time.hostTime) : nil
+          continuation.yield(CapturedBuffer(samples: samples, capturedAtSeconds: capturedAt))
         }
         try engine.start()
       } catch {

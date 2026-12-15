@@ -26,26 +26,34 @@ public struct EvalCommand: Sendable {
   }
 
   /// Runs and returns the exit code: 0 when every fixture scored, 1 when
-  /// some failed, 2 when the run could not start (an empty set, no key).
-  /// `makeEngine` is not called for an empty set.
+  /// some failed, 2 when the run could not start (an empty or unreviewed
+  /// set, no key). `makeEngine` is not called unless the set can run.
   public func run(
     makeEngine: () throws -> any Engine,
     print: (String) -> Void,
     fail: (String) -> Void
   ) async -> Int32 {
+    let fixtures = options.fixtures
     let evaluation = Evaluation(
-      fixtures: options.fixtures, configuration: configuration, keywords: options.keywords,
+      fixtures: fixtures, configuration: configuration, keywords: options.keywords,
       runs: options.runs)
     do {
       let count: Int
       do {
         count = try evaluation.fixtureNames().count
       } catch is NoFixtures {
-        fail(emptyMessage)
+        fail(emptyMessage(fixtures))
         return 2
       }
+      if options.fixtureSet == .golden {
+        let unreviewed = try evaluation.unreviewedFixtureCount()
+        guard unreviewed == 0 else {
+          fail(unreviewedMessage(unreviewed, of: count))
+          return 2
+        }
+      }
       let engine = try makeEngine()
-      printHeader(fixtures: count, print)
+      printHeader(fixtures: count, folder: fixtures, print)
       let report = try await evaluation.run(engine)
       switch options.fixtureSet {
       case .dev: printDev(report, print)
@@ -64,16 +72,21 @@ public struct EvalCommand: Sendable {
     }
   }
 
-  private var emptyMessage: String {
+  private func emptyMessage(_ fixtures: URL) -> String {
     switch options.fixtureSet {
     case .dev:
-      "eval: the dev set is empty: no fixture folder with a gold.json in \(options.fixtures.path())"
+      "eval: the dev set is empty: no fixture folder with a gold.json in \(fixtures.path())"
     case .golden:
-      "eval: the golden set is empty: no fixture folder with a gold.json in \(options.fixtures.path()). It holds real recordings with human-reviewed gold Notes (#9); see \(options.fixtures.appending(path: "README.md").path())"
+      "eval: the golden set is empty: no fixture folder with a gold.json in \(fixtures.path()). It holds real recordings with human-reviewed gold Notes (#9, ADR-0008)"
     }
   }
 
-  private func printHeader(fixtures: Int, _ print: (String) -> Void) {
+  /// Names no fixture: a golden fixture stays unnamed in every output.
+  private func unreviewedMessage(_ unreviewed: Int, of count: Int) -> String {
+    "eval: \(unreviewed) of \(count) gold Notes in the golden set are not reviewed (\"reviewed\": false). A golden run scores against human-reviewed gold Notes only: check each drafted Item against its Recording, then set \"reviewed\": true (#9)"
+  }
+
+  private func printHeader(fixtures: Int, folder: URL, _ print: (String) -> Void) {
     print("Engine: \(description.engine)")
     print(
       "  transcription \(description.transcriptionModel), languages \(description.languages.joined(separator: "+")), keywords \(description.keywords ? "on" : "off")"
@@ -85,7 +98,7 @@ public struct EvalCommand: Sendable {
     switch options.fixtureSet {
     case .dev:
       print("Set: dev (\(fixtures) fixtures)")
-      print("Fixtures: \(options.fixtures.path())\n")
+      print("Fixtures: \(folder.path())\n")
     case .golden:
       print("Set: golden (\(fixtures) fixtures)\n")
     }
@@ -167,7 +180,7 @@ public struct EvalCommand: Sendable {
     return "\(name)mean \(percent(spread.mean))  worst \(percent(spread.worst))  runs: \(runs)"
   }
 
-  static func dollars(_ value: Decimal?) -> String {
+  public static func dollars(_ value: Decimal?) -> String {
     guard let value else { return "unknown" }
     return "$" + String(format: "%.5f", NSDecimalNumber(decimal: value).doubleValue)
   }

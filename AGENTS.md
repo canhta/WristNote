@@ -18,7 +18,7 @@ Packages/WristKit        all logic, one module per seam:
   PipelineKit            iPhone pipeline: Chunks → Engine → stored Note → Destinations
 Eval/                    macOS CLI scoring Engines against fixtures
   Fixtures/dev           synthetic fixtures; prompts are tuned here
-  Fixtures/golden        held-out real recordings; decisions only (ADR-0008)
+  Fixtures/golden        held-out real recordings, committed and public; decisions only (ADR-0008)
   Results/               records of golden runs, cited by decisions
 privates/.env            OPENAI_API_KEY for Eval and live tests; gitignored
 ```
@@ -27,7 +27,7 @@ privates/.env            OPENAI_API_KEY for Eval and live tests; gitignored
 
 - `xcodegen generate` after any change to targets or `project.yml`
 - `swift test --package-path Packages/WristKit` — the fast suite; green before every commit
-- `swift build --package-path Eval` and `swift test --package-path Eval` — Eval compiles and its offline tests pass; green before every commit that touches EngineKit or Eval. The live run stays manual: `swift run --package-path Eval eval --env <privates/.env> [--set dev|golden] [--runs <n>]`. `--set` defaults to `dev` (full per-fixture output, `--show-items` for transcripts and Items). `--set golden` prints scores per kind and in total only, refuses `--show-items`, writes `Eval/Results/golden-<time>.json`, and exits non-zero while the golden set is empty
+- `swift build --package-path Eval` and `swift test --package-path Eval` — Eval compiles and its offline tests pass; green before every commit that touches EngineKit or Eval. The live run stays manual: `swift run --package-path Eval eval --env <privates/.env> [--set dev|golden] [--runs <n>]`. `--set` defaults to `dev` (full per-fixture output, `--show-items` for transcripts and Items). `--set golden` prints scores per kind and in total only, refuses `--show-items`, writes `Eval/Results/golden-<time>.json`, and exits non-zero while the golden set is empty or holds a gold Note with `"reviewed": false`. `eval draft-gold <audio> --kind memo|meeting|lecture --language en|accent|mixed` drafts an unreviewed gold Note and transcript next to a real Recording, for the human (#9); agents do not run it on golden audio
 - `swift format --in-place --recursive Apps Packages Eval`; `swift format lint --strict --recursive Apps Packages Eval` must print nothing
 - `xcodebuild -scheme WristNote -destination 'platform=iOS Simulator,name=WristNote iPhone' build`
 - `xcodebuild -scheme 'WristNote Watch App' -destination 'platform=watchOS Simulator,name=WristNote Watch' build`
@@ -60,17 +60,17 @@ So: no compatibility shims, no deprecated paths, no `V2` or `Legacy` types, no f
 
 ## How to work a ticket
 
-1. Read the ticket, the spec sections it names, the glossary and the relevant ADRs. Restate its acceptance criteria as the checklist you will verify against.
+1. Assign the ticket to `canhta` (`gh issue edit <N> --add-assignee canhta`) when you start it. Read the ticket, the spec sections it names, the glossary and the relevant ADRs. Restate its acceptance criteria as the checklist you will verify against.
 2. Look up every API you will call (Apple frameworks via context7 or developer.apple.com; OpenAI via `docs/research/openai-audio-models.md` or its docs). Write against documented signatures only.
 3. Build test-first through the ticket's seam (`/tdd`): the iPhone pipeline, the Engine contract via Eval, or Watch capture with a scripted audio source and in-memory transport. Tests assert observable outcomes: the stored Note, its status, what a Destination received.
 4. Keep the change to the ticket's scope. Unrelated improvements become a new issue labelled `needs-triage`.
 5. Finish only when every acceptance criterion is checked with evidence, `swift test` (WristKit and Eval) is green, both apps build, and `swift format` is clean.
-6. Open one PR per ticket. Its body ends with the report: what changed, how each criterion was verified (commands and results), what was not verified and why, open issues.
+6. Push straight to `main`, no PRs: merge `origin/main`, re-run step 5, `git push origin HEAD:main`, and confirm CI on `main` is green. The commit that finishes a ticket says `Closes #N`. Post the report as a comment on the ticket: what changed, how each criterion was verified (commands and results), what was not verified and why, open issues.
 
 ## Mistakes to catch in yourself
 
 - **Done means verified.** Claim a criterion only after running the command that proves it, and quote the result. "Should work" is not done.
-- **Fix the code, keep the test.** When a test fails, change the implementation. Edit a test only when the test itself is wrong, and say so in the PR.
+- **Fix the code, keep the test.** When a test fails, change the implementation. Edit a test only when the test itself is wrong, and say so in the ticket report.
 - **Test at the seam.** Fakes stand in for Engines, Destinations, audio sources and transports. Internal types stay unmocked.
 - **Finish what you start.** Each committed function is complete and reachable. Placeholders, `fatalError("TODO")`, stubbed returns and commented-out code stay out of commits; an unfinished part becomes a follow-up issue.
 - **Build only what the ticket needs.** Add an abstraction when a second real caller exists, not before.

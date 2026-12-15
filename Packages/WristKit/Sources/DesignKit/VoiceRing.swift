@@ -1,0 +1,124 @@
+import Foundation
+import SwiftUI
+
+/// How the voice ring shows the microphone's input level.
+public enum LevelPresentation: Equatable, Sendable {
+  /// The ring's stroke swells with the level.
+  case live
+  /// Reduce Motion: the ring holds still; the level shows in steps elsewhere
+  /// (a variable-colour `waveform` symbol).
+  case stepped
+  /// Always On: the ring rests at its base width.
+  case resting
+
+  public init(reduceMotion: Bool, luminanceReduced: Bool) {
+    if luminanceReduced {
+      self = .resting
+    } else {
+      self = reduceMotion ? .stepped : .live
+    }
+  }
+}
+
+/// WristNote's one shape: a circle that carries a Recording from the first
+/// word to the finished Note (DESIGN.md, The voice ring). It swells with the
+/// level while recording, drains during Undo and fills while sending.
+public struct VoiceRing: View {
+  /// Stroke width at silence, and how much a full-scale voice adds to it.
+  public static let baseLineWidth: CGFloat = 4
+  public static let swell: CGFloat = 10
+
+  /// The stroke width for an input level from 0 (silence) to 1.
+  public static func lineWidth(level: Double, presentation: LevelPresentation) -> CGFloat {
+    guard presentation == .live else { return baseLineWidth }
+    return baseLineWidth + swell * CGFloat(min(max(level, 0), 1))
+  }
+
+  /// The level rounded down to quarters, for a display that moves in steps.
+  public static func steppedLevel(_ level: Double) -> Double {
+    (min(max(level, 0), 1) * 4).rounded(.down) / 4
+  }
+
+  public enum Content: Equatable, Sendable {
+    /// A closed ring whose stroke follows the input level.
+    case level(Double)
+    /// A ring drawn to `fraction` of its circumference, from the top,
+    /// clockwise, over a faint full track.
+    case progress(Double)
+  }
+
+  let content: Content
+  let tint: AnyShapeStyle
+  let presentation: LevelPresentation
+
+  public init(
+    _ content: Content, tint: some ShapeStyle, presentation: LevelPresentation = .live
+  ) {
+    self.content = content
+    self.tint = AnyShapeStyle(tint)
+    self.presentation = presentation
+  }
+
+  public var body: some View {
+    switch content {
+    case .level(let level):
+      let width = Self.lineWidth(level: level, presentation: presentation)
+      Circle()
+        .strokeBorder(tint, lineWidth: width)
+        .opacity(presentation == .resting ? 0.5 : 1)
+        .accessibilityHidden(true)
+    case .progress(let fraction):
+      ZStack {
+        Circle()
+          .strokeBorder(tint.opacity(0.25), lineWidth: Self.baseLineWidth)
+        Circle()
+          .inset(by: Self.baseLineWidth / 2)
+          .trim(from: 0, to: min(max(fraction, 0), 1))
+          .stroke(tint, style: StrokeStyle(lineWidth: Self.baseLineWidth, lineCap: .round))
+          .rotationEffect(.degrees(-90))
+      }
+      .accessibilityHidden(true)
+    }
+  }
+}
+
+/// The 3-second Undo window after Stop, as the fraction of the ring left and
+/// the whole seconds left.
+public struct UndoDrain: Equatable, Sendable {
+  public let until: Date
+  public let window: TimeInterval
+
+  public init(until: Date, window: TimeInterval) {
+    self.until = until
+    self.window = window
+  }
+
+  /// From 1 when the window opens to 0 when it closes.
+  public func remaining(at now: Date) -> Double {
+    guard window > 0 else { return 0 }
+    return min(max(until.timeIntervalSince(now) / window, 0), 1)
+  }
+
+  /// Seconds left, rounded up: 3, 2, 1, then 0 once the window has closed.
+  public func secondsLeft(at now: Date) -> Int {
+    max(Int(until.timeIntervalSince(now).rounded(.up)), 0)
+  }
+}
+
+/// A Recording's elapsed time as the Watch shows it.
+public enum ElapsedTime {
+  /// "1:15" or "1:02:05" while the Wearer looks; whole minutes in Always On,
+  /// which updates the screen only about once a minute.
+  public static func text(seconds: Int, luminanceReduced: Bool) -> String {
+    let seconds = max(seconds, 0)
+    let hours = seconds / 3_600
+    let minutes = (seconds % 3_600) / 60
+    if luminanceReduced {
+      if hours > 0 { return "\(hours) h \(minutes) min" }
+      return minutes == 0 ? "<1 min" : "\(minutes) min"
+    }
+    let rest = String(format: "%02d", seconds % 60)
+    if hours > 0 { return "\(hours):\(String(format: "%02d", minutes)):\(rest)" }
+    return "\(minutes):\(rest)"
+  }
+}

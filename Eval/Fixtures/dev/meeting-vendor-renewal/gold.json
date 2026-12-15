@@ -2,6 +2,8 @@
   "recordedAt": "2026-12-14T08:00:00Z",
   "timeZone": "Asia/Ho_Chi_Minh",
   "mode": "meeting",
+  "language": "en",
+  "reviewed": true,
   "vocabulary": ["Huy", "Thao"],
   "eventTitle": "Vendor renewal",
   "items": [

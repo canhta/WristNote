@@ -12,10 +12,19 @@ import Foundation
 ///
 /// `dev` (the default) is for tuning prompts. `golden` is held out for
 /// decisions: it prints scores per kind of fixture and in total only, refuses
-/// `--show-items` and records the run under Eval/Results (ADR-0008).
+/// `--show-items` and gold Notes not yet reviewed, and records the run under
+/// Eval/Results (ADR-0008).
+///
+///     swift run --package-path Eval eval draft-gold <audio> --kind memo|meeting|lecture
+///       --language en|accent|mixed [--env privates/.env]
+///
+/// drafts an unreviewed gold Note and a transcript next to a real Recording,
+/// for the human to correct (#9).
 func run() async -> Int32 {
+  let arguments = Array(CommandLine.arguments.dropFirst())
+  if arguments.first == "draft-gold" { return await draftGold(Array(arguments.dropFirst())) }
   do {
-    let options = try EvalOptions(Array(CommandLine.arguments.dropFirst()))
+    let options = try EvalOptions(arguments)
     let configuration = try options.configuration()
     return await EvalCommand(
       options: options, engine: "OpenAI", configuration: configuration
@@ -29,6 +38,31 @@ func run() async -> Int32 {
       fail: { FileHandle.standardError.write(Data("\($0)\n".utf8)) })
   } catch {
     FileHandle.standardError.write(Data("eval: \(error)\n".utf8))
+    return 2
+  }
+}
+
+func draftGold(_ arguments: [String]) async -> Int32 {
+  do {
+    let options = try DraftGoldOptions(arguments)
+    let drafter = GoldDrafter(
+      engine: OpenAIEngine(apiKey: try Secrets.openAIKey(envFile: options.envFile)))
+    print(
+      "Drafting a \(options.kind.rawValue) gold Note: transcription \(ModelConfiguration.current.transcription.id), drafting \(ModelConfiguration.goldDrafting.id), prompt \(GoldDrafter.prompt)"
+    )
+    let drafted = try await drafter.draft(
+      audio: options.audio, kind: options.kind, language: options.language)
+    print("Wrote \(drafted.gold.path()) (\(drafted.items) Items, \"reviewed\": false)")
+    print("Wrote \(drafted.transcript.path())")
+    print(
+      "Audio \(String(format: "%.1f", drafted.audioSeconds)) s, cost \(EvalCommand.dollars(drafted.cost))"
+    )
+    print(
+      "Check every Item against the Recording, fix it, then set \"reviewed\": true. A golden run refuses the fixture until then."
+    )
+    return 0
+  } catch {
+    FileHandle.standardError.write(Data("eval draft-gold: \(error)\n".utf8))
     return 2
   }
 }

@@ -10,7 +10,9 @@ import Testing
     recordedAt: Date(timeIntervalSince1970: 0),
     timeZone: "Asia/Ho_Chi_Minh",
     mode: .memo,
+    language: .english,
     vocabulary: [],
+    reviewed: true,
     items: [
       GoldItem(kind: .commitment, text: "Send Lan the deck.", mustMention: ["lan", "deck"]),
       GoldItem(
@@ -76,7 +78,9 @@ import Testing
   @Test func aCommitmentThatMatchesAGoldFollowUpIsMisattributedNotHallucinated() {
     let gold = GoldNote(
       recordedAt: Date(timeIntervalSince1970: 0), timeZone: "Asia/Ho_Chi_Minh", mode: .meeting,
+      language: .english,
       vocabulary: [],
+      reviewed: true,
       items: [
         GoldItem(
           kind: .followUp, text: "Huy will send the pricing breakdown.", mustMention: ["breakdown"])
@@ -109,7 +113,9 @@ import Testing
   @Test func aFollowUpOwnedByTheWearerIsMisattributed() {
     let gold = GoldNote(
       recordedAt: Date(timeIntervalSince1970: 0), timeZone: "Asia/Ho_Chi_Minh", mode: .meeting,
+      language: .english,
       vocabulary: [],
+      reviewed: true,
       items: [GoldItem(kind: .followUp, text: "Huy sends the quote.", mustMention: ["quote"])])
     let wrong = Score(draft: draft([item(.followUp, "Waiting on the quote.")]), gold: gold)
     let right = Score(
@@ -129,7 +135,9 @@ import Testing
   @Test func oneAgreeingGoldItemIsEnoughWhenAPredictedItemMatchesSeveral() {
     let gold = GoldNote(
       recordedAt: Date(timeIntervalSince1970: 0), timeZone: "Asia/Ho_Chi_Minh", mode: .meeting,
+      language: .english,
       vocabulary: [],
+      reviewed: true,
       items: [
         GoldItem(kind: .ask, text: "Thao asked for the report.", mustMention: ["report"]),
         GoldItem(kind: .commitment, text: "Send Thao the report.", mustMention: ["report"]),

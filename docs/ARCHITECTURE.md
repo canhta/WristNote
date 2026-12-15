@@ -1,0 +1,50 @@
+# Architecture
+
+The Watch records. The iPhone turns the Recording into a Note and sends it back. There is no server. Terms are defined in [GLOSSARY.md](../GLOSSARY.md).
+
+```mermaid
+sequenceDiagram
+  participant W as Watch
+  participant P as iPhone
+  participant E as Engine
+  participant D as Destinations
+  W->>P: Chunk every 30 s (transferFile)
+  P-->>W: receipt, then the Watch deletes the Chunk
+  P->>P: reassemble, split into Segments
+  P->>E: audio and context
+  E-->>P: draft Note
+  P->>P: validate, store
+  P-->>W: Note (transferUserInfo and a notification)
+  P->>D: Reminders, share, Shortcuts, by Rule
+```
+
+## Code
+
+The app targets in `Apps/` hold screens and wiring. All logic is in the Swift package `Packages/WristKit`, one module per seam.
+
+`NoteKit` has the domain types: Note, Recording, Item, Series, Rule, Profile. It depends on nothing.
+
+`CaptureKit` records on the Watch in 30 s Chunks. The open Chunk is written as PCM, so a killed app loses nothing ([ADR-0007](adr/0007-open-chunk-is-pcm-until-it-closes.md)).
+
+`TransferKit` moves Chunks to the iPhone and messages back. A Chunk is deleted on the Watch only after the iPhone acknowledges it.
+
+`EngineKit` has the `Engine` protocol and the OpenAI Engine. Model IDs and prices live only in `ModelConfiguration`.
+
+`DestinationKit` has the `Destination` protocol, Reminders, share text and Shortcuts.
+
+`PipelineKit` is the iPhone pipeline. It reassembles audio, cuts long silences, calls the Engine, checks the draft, stores the Note, tells the Watch and runs the Rules.
+
+A new Engine or Destination is one adapter behind its protocol ([ADR-0004](adr/0004-engines-and-destinations-are-seams.md)). `Eval/` is a command-line tool that scores Engines against fixtures ([ADR-0008](adr/0008-eval-dev-set-and-golden-set.md)).
+
+## Decisions
+
+- [0001](adr/0001-no-backend-apple-ai-with-optional-byok.md): no backend; Apple Engine first, the Wearer's own OpenAI key otherwise
+- [0002](adr/0002-minimum-ios-watchos-27.md): iOS 27 and watchOS 27 minimum
+- [0003](adr/0003-speaker-from-transcript-not-acoustics.md): who said what comes from the transcript
+- [0004](adr/0004-engines-and-destinations-are-seams.md): Engines and Destinations are seams
+- [0005](adr/0005-icloud-syncs-notes-not-audio-watch-via-iphone.md): iCloud syncs Notes, not audio; the Watch gets Notes from the iPhone
+- [0006](adr/0006-file-protection-until-first-unlock.md): files are protected until first unlock
+- [0007](adr/0007-open-chunk-is-pcm-until-it-closes.md): the open Chunk is PCM
+- [0008](adr/0008-eval-dev-set-and-golden-set.md): Eval dev and golden sets
+
+Cited research is in [docs/research/](research/).

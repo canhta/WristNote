@@ -1,0 +1,121 @@
+# WristNote design
+
+The visual language of WristNote on iOS 27 and watchOS 27. Research and sources: `docs/research/apple-design-language.md` and `docs/research/apple-hig.md`. Tokens live in code, in the `DesignKit` module (`Packages/WristKit/Sources/DesignKit`). Change a value there, never inline in a view.
+
+## Character
+
+WristNote is a tool you trust with your words. You raise your wrist, tap once, and talk. The Watch shows that it hears you, gives you a way to take it back, and quietly gets your words to the iPhone, which writes them up as a Note in your own voice. It is private (no account, no server of ours), calm (nothing pulses for attention, nothing celebrates), and fast (one tap, one glance). It looks native first: Apple's controls, Apple's glass on the controls, Apple's type. It earns its own identity through **one ink colour, one red that means only "the microphone is on", and one shape, the voice ring**, which carries a Recording from the first word to the finished Note.
+
+Surface mode: Operate. The Wearer comes to capture or to act on a Note. Familiar affordances lead, and the world shows through palette, type, density and the voice ring.
+
+## The voice ring
+
+One circle, on every surface, telling one story:
+
+| Moment | Where | What the ring does | Reduce Motion |
+|---|---|---|---|
+| Ready | Watch home | A thin ink ring around the red record disc: the place your voice will go | Same, static |
+| Recording | Watch | Turns red. Its stroke swells with the **live input level** from the microphone (real samples, not decoration) | Static red ring, plus a `waveform` symbol whose variable colour steps with the level |
+| Paused / interrupted | Watch | Red ring at rest, dimmed | Same |
+| Stopped, Undo open | Watch | The ring drains over the 3-second Undo window around the Undo button | Countdown seconds only, ring static |
+| Sending | Watch | Ink ring fills with delivered Chunks / sent Chunks | Same (fill without animation) |
+| Sent | Watch | Ring closes; checkmark draws on | Checkmark appears without draw |
+| Making the Note | iPhone row | A small ink ring glyph in the status pill | Same |
+| Note ready | iPhone + Watch | Row pill disappears; the Note's Mode tile takes its place | Same |
+
+The app icon is the same ring around a speech mark.
+
+## Colour
+
+`DesignKit.Palette`. Every colour is a `ShapeStyle` with light, dark, increased-contrast light and increased-contrast dark values, resolved from the environment. The Watch is always dark.
+
+| Token | Meaning | Light | Dark | Notes |
+|---|---|---|---|---|
+| `accent` (Ink) | WristNote's identity: tint, the voice ring at rest, Commitments, primary buttons | `#4F3FD8` | `#9B90FF` | Increased contrast: `#3A2BB8` / `#B9B1FF` |
+| `live` (Mic red) | **Only** "the microphone is on": record control, recording ring, recording dot | system red | system red | Never for errors, never for delete |
+| `attention` | Something needs the Wearer: failed Note, missing key | `#C2410C` | `#FF9F5A` | Always with a glyph and a word |
+| `waiting` | Queued, sending, making | secondary label | secondary label | Grey + ring glyph; waiting is not a problem |
+| `kind.commitment` | Commitment Items | accent | accent | `checkmark.circle` |
+| `kind.ask` | Ask Items | `#0F7B8A` | `#5ED3E3` | `arrow.down.left.circle` |
+| `kind.followUp` | Follow-up Items | `#8A5A00` | `#F2C14E` | `arrow.up.right.circle` |
+| `kind.decision` | Decisions | `#2E7D32` | `#7BD88F` | `checkmark.seal` |
+| `kind.point` | Key points | secondary label | secondary label | `smallcircle.filled.circle` |
+| `wash` | Sense of place at the top of the iPhone Note list | accent 14 % → clear | accent 22 % → clear | Flat background under Reduce Transparency or Increase Contrast |
+
+Rules:
+- Red belongs to the microphone. An error is `attention` (orange) with `exclamationmark.triangle`. Delete stays the system destructive role.
+- State is never colour alone: every status pill and Item kind has a glyph and a word.
+- Colour lives in the content layer (tiles, glyphs, the wash) and on the one primary action. Glass stays untinted except the record control.
+
+## Type
+
+`DesignKit.Typography`. System text styles only, so Dynamic Type reaches the accessibility sizes.
+
+- **Reading text** (Note titles, summaries, Items, transcript): SF Pro / SF Compact, default design. Note titles use `.title2.bold()` on detail and `.headline` in rows. Summaries use `.body`. Items use `.body`, with meta in `.footnote` secondary.
+- **Live numerals** (elapsed time, durations, the Undo countdown, Mark count): **SF Rounded**, semibold, monospaced digits (`Typography.liveNumerals(_:)`). Rounded because the Watch's own live numbers (complications, Workout) are rounded, and it separates "time running" from "text you said". Monospaced digits keep the time from jittering.
+- Section headers in a Note: `.headline`, sentence case, no caps tracking.
+- Onboarding titles: `.largeTitle.bold()`, left-aligned (the system's new bolder, left-aligned alert and onboarding typography).
+- No custom fonts: Vietnamese diacritics and Dynamic Type come free with the system faces.
+
+## Spacing and shape
+
+`DesignKit.Spacing`: `xxs 2`, `xs 4`, `s 8`, `m 12`, `l 16`, `xl 24`, `xxl 32`. Groups are tight (`xs`–`s`), and separation between groups is generous (`l`–`xl`).
+
+`DesignKit.Radius`: `tile 8` (Mode tile and Item glyph wells), `card 16` (the few cards: next event, onboarding panels). Buttons and pills are capsules. Anything nested in a card uses the concentric radius `card − padding` (`Radius.concentric(in:padding:)`).
+
+Mode tile: a 36 pt rounded square (`tile` radius), tinted fill at 15 % with the Mode glyph in the full colour. Memo `waveform`, Meeting `person.2.fill`, Lecture `book.fill`, unknown Mode `waveform`.
+
+## Motion
+
+`DesignKit.Motion`. Springs, short, and always interruptible.
+
+| Token | Animation | Use |
+|---|---|---|
+| `state` | `.snappy(duration: 0.3)` | A screen's state changes (ready → recording → stopped) |
+| `feedback` | `.bouncy(duration: 0.35, extraBounce: 0.1)` | A Mark lands, a pill changes |
+| `level` | `.linear(duration: 0.1)` | The voice ring following the input level (~10 updates a second) |
+| `drain` | `.linear(duration: undo window)` | The Undo ring draining |
+| `reveal` | `.smooth(duration: 0.45)` | A Note arriving in the list |
+
+`MotionPolicy` decides animated or static from `accessibilityReduceMotion` (tested in `DesignKitTests`). Under Reduce Motion, state changes cross-fade (`.opacity`, no scale or slide), the ring stops swelling and drains in steps, symbol effects are off, and the row-to-Note zoom becomes the standard push.
+
+Always On (Watch, `isLuminanceReduced`): elapsed time drops to whole minutes, the level ring rests at its base width, and everything that moves settles instead of stopping.
+
+Symbol effects: `breathe` on the recording dot (off in Always On and under Reduce Motion), `bounce` on the flag when a Mark is placed, `.replace` between record and stop glyphs, `drawOn` for the Sent checkmark.
+
+Don't animate: list scrolling, typing, settings toggles beyond the system's own, anything repeating on the iPhone, anything that delays the next tap.
+
+## Haptics
+
+Watch (`RecordingHaptic`, `WKHapticType` used by its documented meaning): start `.start`, stop `.stop`, Mark `.success`, pause `.click`, interruption `.retry`, Undo `.click`.
+iPhone (`DesignKit.Haptic` → `SensoryFeedback`): Note ready while looking at the list `.success`, Retry tapped `.impact(weight: .light)`, a Rule saved `.success`, an error shown `.warning`. Nothing on scroll or selection beyond the system's.
+
+## Glass
+
+- Glass is for controls: the Watch record control, the Watch toolbar (system), the iPhone toolbar and search (system), and the floating Record on Watch button on the next-event card.
+- Content is never glass: Note rows, Items, Flagged Marks, the transcript and sheets' content stay on solid grouped surfaces.
+- Never glass on glass. A glyph on glass is a plain symbol, not another glass shape.
+- The only tinted glass is the record control (`.glassProminent` with `live`). Everything else uses the system's untinted glass.
+
+## Components
+
+- **Note row**: a Mode tile, the title (`headline`, 2 lines), the one-liner (`subheadline` secondary, 2 lines), then a meta line: time · duration (rounded numerals) · Series. Trailing counts with glyphs (`flag.fill` Marks, `checkmark.circle` Commitments) only when non-zero. A status pill replaces the meta line's end while the Note is not ready. A swipe action and a context menu carry Retry and Play; the row is the navigation link and zooms into the Note.
+- **Status pill**: capsule, `caption.bold`, glyph + word, tinted fill 15 % with the full-colour glyph. Waiting states use the ring glyph and `waiting`; failed uses `attention`.
+- **Item line**: a kind glyph in its colour, the text in `body`, and a meta line (who, due date) in `footnote` secondary. Evidence is a trailing capsule button showing the time (`0:42`, rounded numerals) with `play.fill`, 44 pt tap area.
+- **Chips** (filters, meta): system capsule buttons; the selected filter uses the accent's prominent style. They are hidden while there are no Notes (behaviour owned by the Notes list).
+- **Empty states**: `ContentUnavailableView` with the voice ring motif (an ink ring around `applewatch`) and one sentence that names the next step on the Watch.
+- **Sheets**: system sheets; a bold left-aligned title, one prominent capsule action at the bottom.
+- **Onboarding**: one page at a time; large bold left-aligned title, one sentence, the voice ring illustration in ink, a capsule prominent Continue.
+- **Watch record screen**: the record control fills the screen's centre (at least 44 pt Mark and Pause, the stop control at least 88 pt). Elapsed time on top at display size. Mark and Pause sit below as glass circles. The Mark count shows as a badge on the flag.
+
+## Do and don't
+
+- Do let the microphone's red appear only while it is on. Don't use red for errors, deletes or brand.
+- Do draw the level from real samples. Don't animate a fake waveform.
+- Do put glass on controls only. Don't glass a row, a card of content or a sheet's body.
+- Do use the ink accent sparingly: tint, the primary action, Commitments, the ring. Don't tint every glyph.
+- Do give every status a glyph and a word. Don't rely on colour or position alone.
+- Do keep motion under 0.5 s and interruptible. Don't loop anything on the iPhone, and don't make the Wearer wait for an animation.
+- Don't use full-screen colour on the Watch during a Recording (HIG: long-lived views). The ring carries the state.
+- Don't hide content in Always On by blurring it. Use `.hiddenInAlwaysOn()` (Note content is private).
+- Don't hard-code a point size for text. A glyph sized with `.system(size:)` must sit in a `ScaledMetric`.

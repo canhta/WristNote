@@ -170,6 +170,8 @@ public final class ChunkSender: ChunkTransport {
     for key in keys {
       do {
         try acknowledge(key)
+        logger.notice(
+          "Chunk \(key.noteID, privacy: .public)/\(key.sequence) receipted by the iPhone; deleted")
       } catch {
         logger.error(
           "Chunk \(key.noteID, privacy: .public)/\(key.sequence) was not removed: \(error)")
@@ -224,7 +226,9 @@ public final class ChunkSender: ChunkTransport {
       state.failed[key] = nil
       return state.unacknowledged[key]
     }
-    if let chunk { session.transferFile(chunk) }
+    guard let chunk else { return }
+    logger.notice("Chunk \(key.noteID, privacy: .public)/\(key.sequence) sent again")
+    session.transferFile(chunk)
   }
 
   /// Adds the Chunk to its Recording's tally, publishing any change.
