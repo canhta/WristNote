@@ -222,7 +222,7 @@ import Testing
     let root = try EvalFixture.root(dev: [:], golden: golds())
     let (run, configurations) = try await compare(
       ["current", "keywords=off", "--set", "golden"], root: root, results: results,
-      judge: KnownJudge(wrong: 6)
+      judge: KnownJudge(wrong: KnownJudge.belowTheGate)
     ) { _ in engine(findingIt: true) }
 
     #expect(run.exit == 2)
@@ -239,7 +239,7 @@ import Testing
     ) { _ in engine(findingIt: true) }
 
     #expect(run.exit == 0, "\(run.errors)")
-    let calibration = try CalibrationSet.bundled().items.count
+    let calibration = try CalibrationSet.bundled(.heldOut).items.count
     // 8 fixtures x 2 Notes (end to end, on the reference) x 2 systems.
     #expect(await judge.itemPairs.count == calibration + 8 * 2 * 2)
     #expect(run.text.contains("Judge cost"))

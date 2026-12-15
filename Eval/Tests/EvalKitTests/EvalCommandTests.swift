@@ -284,7 +284,8 @@ import Testing
     #expect(record.costPerRecordingHour != nil)
     #expect(record.judge.model == "known-judge")
     #expect(record.judge.prompts == ["judge-item.v2", "judge-answer.v1"])
-    #expect(record.judge.calibrationSet == "judge-calibration.v1")
+    #expect(record.judge.calibrationSet == "judge-heldout.v1")
+    #expect(record.judge.estimates.first?.group == "all")
     #expect(record.judge.calibration.passesGate)
     // The fake reports 1M input tokens, at Sol's $2.00 per million.
     #expect(record.judge.cost == Decimal(2))
@@ -300,15 +301,17 @@ import Testing
       [], root: try twoSets(), results: scratch(), engine: engine, judge: judge)
 
     #expect(run.exit == 0)
-    let pairs = try CalibrationSet.bundled()
+    let pairs = try CalibrationSet.bundled(.heldOut)
     let total = pairs.items.count + pairs.answers.count
     let calibration = try #require(run.lines.firstIndex { $0.hasPrefix("Judge calibration") })
     let fixture = try #require(run.lines.firstIndex { $0.hasPrefix("memo-dev") })
     #expect(calibration < fixture)
-    #expect(run.lines[calibration].contains("\(total) pairs"))
+    #expect(run.lines[calibration].contains("held-out split, \(total) pairs"))
     #expect(run.lines[calibration].contains("accuracy"))
     #expect(run.lines[calibration].contains("kappa"))
-    #expect(run.text.contains("agreed by change: paraphrase "))
+    #expect(run.text.contains("  change paraphrase "))
+    #expect(run.text.contains("  language vi "))
+    #expect(run.text.contains("95.0%") || run.text.contains("["))
     #expect(run.text.contains("judge known-judge, prompts judge-item.v2, judge-answer.v1"))
     #expect(run.text.contains("Judge cost          $2.00000"))
     // The judge decided the matches and checked the gold questions.
@@ -324,7 +327,7 @@ import Testing
     // 6 wrong of the calibration set: accuracy under 0.9.
     let run = try await run(
       ["--set", "golden"], root: try twoSets(), results: results, engine: engine,
-      judge: KnownJudge(wrong: 6))
+      judge: KnownJudge(wrong: KnownJudge.belowTheGate))
 
     #expect(run.exit == 2)
     #expect(run.errors.joined().contains("a golden run needs at least 90.0% and 0.8"))
@@ -333,18 +336,18 @@ import Testing
     #expect(!FileManager.default.fileExists(atPath: results.path()))
   }
 
-  @Test func aDevRunGoesOnWithAJudgeBelowTheGateAndShowsWhereItDisagrees() async throws {
+  @Test func aDevRunGoesOnWithAJudgeBelowTheGateAndNamesNoHeldOutPair() async throws {
     let engine = ScriptedEngine(drafts: [
       "memo-dev": EvalFixture.draft(commitment: "Send the deck to Lan.")
     ])
 
     let run = try await run(
       ["--show-items"], root: try twoSets(), results: scratch(), engine: engine,
-      judge: KnownJudge(wrong: 6))
+      judge: KnownJudge(wrong: KnownJudge.belowTheGate))
 
     #expect(run.exit == 0)
     #expect(run.text.contains("golden gate FAILED"))
-    #expect(run.lines.filter { $0.hasPrefix("  DISAGREES [") }.count == 6)
+    #expect(!run.text.contains("DISAGREES"))
     #expect(run.text.contains("memo-dev"))
   }
 

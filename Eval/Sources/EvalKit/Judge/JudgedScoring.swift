@@ -38,10 +38,13 @@ extension ItemEquivalence {
   /// Every pair worth the judge's time: gold and forbidden Items against
   /// the predictions.
   static func judgedPairs(gold: GoldNote, predicted: [DraftItem]) -> [JudgedPair] {
+    let topic = topicWords(gold)
     var pairs: [JudgedPair] = []
     for (row, goldItem) in gold.items.enumerated() {
       for (column, prediction) in predicted.enumerated()
-      where worthJudging(goldItem.text, prediction.text, mustMention: goldItem.mustMention) {
+      where worthJudging(
+        goldItem.text, prediction.text, mustMention: goldItem.mustMention, topic: topic)
+      {
         pairs.append(
           JudgedPair(
             table: .items, row: row, column: column, gold: goldItem.text,
@@ -51,7 +54,7 @@ extension ItemEquivalence {
     for (row, item) in gold.forbidden.enumerated() {
       for (column, prediction) in predicted.enumerated()
       where (item.kind == nil || item.kind == prediction.kind)
-        && worthJudging(item.text, prediction.text, mustMention: item.mustMention)
+        && worthJudging(item.text, prediction.text, mustMention: item.mustMention, topic: topic)
       {
         pairs.append(
           JudgedPair(
@@ -79,10 +82,28 @@ extension ItemEquivalence {
   }
 
   /// Whether a gold and a predicted Item could be the same Item: the keyword
-  /// rule accepts them, or they share a content word.
-  static func worthJudging(_ gold: String, _ predicted: String, mustMention: [String]) -> Bool {
+  /// rule accepts them, or they share a content word that is not one of the
+  /// Note's `topic` words.
+  static func worthJudging(
+    _ gold: String, _ predicted: String, mustMention: [String], topic: Set<String> = []
+  ) -> Bool {
     let keywordsAccept = !mustMention.isEmpty && GoldItem.mentionsAll(mustMention, in: predicted)
-    return keywordsAccept || !contentWords(gold).isDisjoint(with: contentWords(predicted))
+    let shared = contentWords(gold).intersection(contentWords(predicted))
+    return keywordsAccept || !shared.subtracting(topic).isEmpty
+  }
+
+  /// The words a Recording is about rather than the words that tell its
+  /// Items apart: content words in at least three of the gold Items and in
+  /// at least a quarter of them ("photosynthesis" in a lecture on it).
+  /// Sharing one says nothing about whether two Items are the same (#67).
+  static func topicWords(_ gold: GoldNote) -> Set<String> {
+    let texts = gold.items.map(\.text)
+    var counts: [String: Int] = [:]
+    for text in texts {
+      for word in contentWords(text) { counts[word, default: 0] += 1 }
+    }
+    let least = max(3, Int((Double(texts.count) / 4).rounded(.up)))
+    return Set(counts.filter { $0.value >= least }.keys)
   }
 
   /// The folded words of `text` that carry meaning: three letters or more and

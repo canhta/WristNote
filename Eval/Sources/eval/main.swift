@@ -29,6 +29,12 @@ import Foundation
 /// runs two systems (`current`, or `extraction-model=<id>,reasoning-effort=<level>,keywords=on|off`)
 /// over the same fixtures and compares the headline metrics with a paired bootstrap over fixtures.
 ///
+///     swift run --package-path Eval eval calibrate [--split tuning|held-out] [--env privates/.env]
+///
+/// runs the judge on one calibration split: tune its prompts on the tuning
+/// split, which lists every pair it got wrong; the held-out split is the
+/// gate's and prints aggregates only (ADR-0009).
+///
 ///     swift run --package-path Eval eval draft-gold <audio> --kind memo|meeting|lecture
 ///       --language en|accent|vi|mixed [--condition <condition>] [--env privates/.env]
 ///
@@ -40,6 +46,7 @@ func run() async -> Int32 {
   if arguments.first == "record" { return await record(Array(arguments.dropFirst())) }
   if arguments.first == "baseline" { return baseline(Array(arguments.dropFirst())) }
   if arguments.first == "compare" { return await compare(Array(arguments.dropFirst())) }
+  if arguments.first == "calibrate" { return await calibrate(Array(arguments.dropFirst())) }
   do {
     let options = try EvalOptions(arguments)
     let configuration = try options.configuration()
@@ -112,6 +119,21 @@ func baseline(_ arguments: [String]) -> Int32 {
     return 0
   } catch {
     FileHandle.standardError.write(Data("eval baseline: \(error)\n".utf8))
+    return 2
+  }
+}
+
+func calibrate(_ arguments: [String]) async -> Int32 {
+  do {
+    let command = try CalibrateCommand(arguments)
+    return await command.run(
+      makeJudge: {
+        OpenAIJudge(engine: OpenAIEngine(apiKey: try Secrets.openAIKey(envFile: command.envFile)))
+      },
+      print: { print($0) },
+      fail: { FileHandle.standardError.write(Data("\($0)\n".utf8)) })
+  } catch {
+    FileHandle.standardError.write(Data("eval calibrate: \(error)\n".utf8))
     return 2
   }
 }

@@ -33,16 +33,21 @@ public struct RunDescription: Codable, Hashable, Sendable {
 public struct JudgeRecord: Codable, Hashable, Sendable {
   public let model: String
   public let prompts: [String]
+  /// The held-out split the gate ran on.
   public let calibrationSet: String
   public let calibration: Agreement
+  /// Accuracy and kappa with intervals, in total and per task, language
+  /// and change.
+  public let estimates: [AgreementEstimate]
   /// What every verdict of the run cost, calibration included.
   public let cost: Decimal
 
-  public init(model: String, calibration: Agreement, cost: Decimal) {
+  public init(model: String, calibration: Calibration, cost: Decimal) {
     self.model = model
     prompts = JudgePrompt.allCases.map(\.rawValue)
-    calibrationSet = CalibrationSet.fileName
-    self.calibration = calibration
+    calibrationSet = calibration.split.rawValue
+    self.calibration = calibration.agreement
+    estimates = calibration.estimates()
     self.cost = cost
   }
 }

@@ -169,8 +169,8 @@ public struct CompareCommand: Sendable {
       let judge = shared.judge ? try makeJudge() : nil
       var calibration: Calibration?
       if let judge {
-        let calibrated = try await CalibrationSet.bundled().calibrate(judge)
-        EvalCommand.calibrationLines(calibrated, disagreements: false).forEach(print)
+        let calibrated = try await CalibrationSplit.heldOut.calibrate(judge)
+        EvalCommand.calibrationLines(calibrated).forEach(print)
         if shared.fixtureSet == .golden && !calibrated.agreement.passesGate {
           fail("eval compare: " + EvalCommand.gateMessage(calibrated.agreement, model: judge.model))
           return 2
@@ -189,8 +189,7 @@ public struct CompareCommand: Sendable {
         print(
           "Judge cost          \(EvalCommand.dollars(cost))  (\(judge.model): calibration, matching and questions, both systems)"
         )
-        judgeRecord = JudgeRecord(
-          model: judge.model, calibration: calibration.agreement, cost: cost)
+        judgeRecord = JudgeRecord(model: judge.model, calibration: calibration, cost: cost)
       }
       if shared.fixtureSet == .golden, let judgeRecord {
         let date = now()

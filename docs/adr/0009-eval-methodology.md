@@ -64,15 +64,20 @@ The headline number for the Wearer is **critical errors per Recording hour**. Th
 - Its prompts are versioned files in `Eval/Sources/EvalKit/Prompts`: `judge-item` (are two Items the same Item?) and `judge-answer` (does the Note give a gold question's answer?).
 - It answers pass/fail with a one-sentence reason, in structured output. The reason comes first.
 - It sees the two Items in random order.
-- It sees only the pairs worth judging: those the keyword rule accepts, and those that share a content word. A pair the keyword rule accepts still goes to the judge, which catches near-misses. Each pair is judged once per run.
-- **Calibration**: `Eval/Sources/EvalKit/Calibration/judge-calibration.v1.json`, 54 pairs whose answer is known by construction, built from the dev scripts. 42 are Item pairs and 12 are question pairs, in English and Vietnamese. They are true paraphrases, plus near-misses that change the owner, the date, the negation or the object.
-- Every judged run calibrates first, and reports accuracy, Cohen's kappa and agreement per change.
-- A golden run refuses the judge below 0.9 accuracy or 0.8 kappa, before any fixture runs. A golden run also refuses `--no-judge`. A dev run with `--no-judge` matches by the keyword rule, with no question check.
-- Sol passed the gate on 2026-12-15:
-  - With `judge-item.v1`: 98.1% accuracy, kappa 0.962. It refused one paraphrase ("is dropped" against "decided to drop").
-  - The dev run showed the same miss, plus "by" against "on" the same day. `judge-item.v2` states both rules.
-  - With v2: 100%, kappa 1.000.
-  - A judged dev run costs about $0.47 of judge tokens on top of the Engine.
+- It sees only the pairs worth judging: those the keyword rule accepts, and those that share a content word other than the Note's topic words. A topic word is one that appears in at least three gold Items and in at least a quarter of them, such as "photosynthesis" in a lecture on it (#67). A pair the keyword rule accepts still goes to the judge, which catches near-misses. Each pair is judged once per run.
+- **Calibration** has two splits in `Eval/Sources/EvalKit/Calibration`. Each pair has a known answer (`expected`), a `language` (`en`, `vi`, `accent`, `mixed`) and a `change` (paraphrase, owner, date, number, negation, scope, object).
+  - The **tuning split**, `judge-tuning.v1.json`, has 42 Item pairs and 12 question pairs built from the dev scripts. The judge prompts were tuned on it, and are tuned on it only: `eval calibrate --split tuning` lists every pair the judge gets wrong.
+  - The **held-out split**, `judge-heldout.v1.json`, has 200 Item pairs and 40 question pairs, 60 per language, written by an author who never saw the judge prompts (#68). The gate runs on it only. Eval prints only its aggregates, never its pairs.
+  - `HeldOutGuardTests` enforce the split: only the split enum names the held-out file, the judge's prompt code never loads a calibration split, and no judge prompt contains held-out text.
+- Every judged run calibrates on the held-out split first, before any fixture. It reports accuracy and Cohen's kappa with 95% percentile bootstrap intervals over pairs (2,000 resamples, seeded) and n: in total, per task, per language and per change. Kappa is left out for a group with only one expected answer, such as the paraphrases.
+- A golden run refuses the judge below 0.9 accuracy or 0.8 kappa on the held-out split, before any fixture runs. A golden run also refuses `--no-judge`. A dev run with `--no-judge` matches by the keyword rule, with no question check.
+- Sol, with `judge-item.v2` and `judge-answer.v1`, passed the gate on the held-out split on 2026-12-15. No prompt or model change was needed.
+  - All 240 pairs: accuracy 98.3% [96.2%, 99.6%], kappa 0.965 [0.925, 0.992]. Both lower bounds clear the gate.
+  - Items (n 200): 98.0%, kappa 0.958 [0.912, 0.990]. Questions (n 40): 100%.
+  - By language (n 60 each): en 96.7% (kappa 0.931 [0.819, 1.000]), accent 100%, vi 98.3% (kappa 0.965 [0.883, 1.000]), mixed 98.3% (kappa 0.965 [0.883, 1.000]).
+  - By change: paraphrase 96.9% (n 96), scope 95.8% (n 24), and owner, date, number, negation and object 100% (n 24 each).
+- The tuning split's history: `judge-item.v1` scored 98.1% and kappa 0.962 on it. A miss on it, and one in a dev run, led to `judge-item.v2`, which scored 100% and 1.000 there. Those figures measure the set the prompt was tuned on, so they are not the gate's.
+- A judged dev run costs about $0.53 of judge tokens on top of the Engine: about $0.28 for the held-out calibration and $0.25 for matching and questions.
 
 ## Statistics
 

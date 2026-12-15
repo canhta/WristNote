@@ -77,8 +77,8 @@ public struct RecordCommand: Sendable {
       let engine = try makeEngine()
       let judge = options.judge ? RecordingJudge(try makeJudge()) : nil
       if let judge {
-        let calibration = try await CalibrationSet.bundled().calibrate(judge)
-        EvalCommand.calibrationLines(calibration, disagreements: false).forEach(print)
+        let calibration = try await CalibrationSplit.heldOut.calibrate(judge)
+        EvalCommand.calibrationLines(calibration).forEach(print)
       }
       let report = try await evaluation.run(engine, judge: judge)
       let book = await judge?.book
