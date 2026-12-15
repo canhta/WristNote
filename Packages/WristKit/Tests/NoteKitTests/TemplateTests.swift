@@ -317,3 +317,19 @@ import Testing
     #expect(!TemplateSettings().isOutdated(applied, in: .english))
   }
 }
+
+@Suite struct NoteSectionLinesTests {
+  @Test func listMarkersAreStrippedAndBlankLinesDropped() {
+    let section = NoteSection(
+      heading: "Budget",
+      text:
+        "- The pricing slide is still open.\n\n* Launch moves to May.\n   \n  - Indented.\nPlain line\n-5 degrees\n-"
+    )
+    #expect(
+      section.lines == [
+        "The pricing slide is still open.", "Launch moves to May.", "Indented.", "Plain line",
+        "-5 degrees", "-",
+      ])
+    #expect(NoteSection(heading: "Empty", text: " \n\n").lines.isEmpty)
+  }
+}
