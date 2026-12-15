@@ -1,3 +1,4 @@
+import AVFAudio
 import CaptureKit
 import Foundation
 import NoteKit
@@ -174,16 +175,25 @@ struct ResilienceTests {
     #expect(alerts.raised == [.interrupted(noteID: noteID), .endedOnLowBattery(noteID: noteID)])
   }
 
-  @Test func aRecordingKilledMidwayIsFinishedAsPartialAfterRelaunch() async throws {
+  func relaunch(now: @escaping @Sendable () -> Date = { .now }) -> (Recorder, InMemoryTransport) {
+    let relaunchedTransport = InMemoryTransport()
+    let relaunched = Recorder(
+      source: ScriptedAudioSource(), transport: relaunchedTransport, store: store, clock: clock,
+      now: now)
+    return (relaunched, relaunchedTransport)
+  }
+
+  func audioFrames(of chunk: Chunk) throws -> Int {
+    Int(try AVAudioFile(forReading: chunk.file).length)
+  }
+
+  @Test func aRecordingKilledMidwayKeepsTheChunkBeingWrittenAsItsPartialFinalChunk() async throws {
     let noteID = try await recorder.start(mode: .meeting)
     await source.emit(seconds: 45)
     #expect(transport.sent.map(\.metadata.sequence) == [0])
     let startedAt = transport.sent[0].metadata.startedAt
 
-    let relaunchedTransport = InMemoryTransport()
-    let relaunched = Recorder(
-      source: ScriptedAudioSource(), transport: relaunchedTransport, store: store, clock: clock,
-      now: { startedAt.addingTimeInterval(3_600) })
+    let (relaunched, relaunchedTransport) = relaunch(now: { startedAt.addingTimeInterval(3_600) })
     try await relaunched.recoverStoredRecordings()
 
     let chunks = relaunchedTransport.sent
@@ -192,9 +202,66 @@ struct ResilienceTests {
     #expect(chunks.allSatisfy { $0.metadata.noteID == noteID && $0.metadata.mode == .meeting })
     #expect(chunks.map(\.metadata.isFinal) == [false, true])
     #expect(chunks[1].metadata.startMilliseconds == 30_000)
-    #expect(chunks[1].metadata.durationMilliseconds == 0)
+    #expect(chunks[1].metadata.durationMilliseconds == 15_000)
     #expect(chunks[1].metadata.isPartial)
+    #expect(chunks[1].file.pathExtension == "m4a")
+    #expect(abs(try audioFrames(of: chunks[1]) - 240_000) <= 2_048)
     #expect(await relaunched.phase == .idle)
+  }
+
+  @Test func aMarkInTheChunkBeingWrittenSurvivesTheAppBeingKilled() async throws {
+    _ = try await recorder.start()
+    await source.emit(seconds: 35)
+    #expect(await recorder.mark() == 35_000)
+    await source.emit(seconds: 5)
+
+    let (relaunched, relaunchedTransport) = relaunch()
+    try await relaunched.recoverStoredRecordings()
+
+    #expect(relaunchedTransport.sent.map(\.metadata.marks) == [[], [35_000]])
+  }
+
+  @Test func aRecordingKilledWhilePausedEndsWithAnEmptyPartialFinalChunk() async throws {
+    _ = try await recorder.start()
+    await source.emit(seconds: 10)
+    await recorder.pause()
+
+    let (relaunched, relaunchedTransport) = relaunch()
+    try await relaunched.recoverStoredRecordings()
+
+    let chunks = relaunchedTransport.sent
+    #expect(chunks.map(\.metadata.sequence) == [0, 1])
+    #expect(chunks[1].metadata.startMilliseconds == 10_000)
+    #expect(chunks[1].metadata.durationMilliseconds == 0)
+    #expect(chunks[1].metadata.isFinal && chunks[1].metadata.isPartial)
+  }
+
+  @Test func aRecordingKilledRightAfterResumingEndsWithAnEmptyPartialFinalChunk() async throws {
+    _ = try await recorder.start()
+    await source.emit(seconds: 30)
+    await recorder.pause()
+    #expect(try await recorder.resume())
+
+    let (relaunched, relaunchedTransport) = relaunch()
+    try await relaunched.recoverStoredRecordings()
+
+    let chunks = relaunchedTransport.sent
+    #expect(chunks.map(\.metadata.sequence) == [0, 1])
+    #expect(chunks[1].metadata.startMilliseconds == 30_000)
+    #expect(chunks[1].metadata.durationMilliseconds == 0)
+    #expect(chunks[1].metadata.isFinal && chunks[1].metadata.isPartial)
+  }
+
+  @Test func aRecoveredRecordingLeavesNothingOnTheWatchOnceEveryChunkIsAcknowledged() async throws {
+    let noteID = try await recorder.start()
+    await source.emit(seconds: 40)
+
+    let (relaunched, relaunchedTransport) = relaunch()
+    try await relaunched.recoverStoredRecordings()
+    for chunk in relaunchedTransport.sent { try store.acknowledge(chunk.metadata.key) }
+
+    let folder = store.directory.appending(path: noteID.uuidString)
+    #expect(!FileManager.default.fileExists(atPath: folder.path(percentEncoded: false)))
   }
 
   @Test func afterRelaunchOnlyChunksWithoutAReceiptAreSentAgain() async throws {

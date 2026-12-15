@@ -51,6 +51,7 @@ public struct WatchInbox: Sendable {
   private let replyArrived: @Sendable (QuestionReply) -> Void
   private let evidenceExpired: @Sendable (UUID) -> Void
   private let promptArrived: @Sendable (RecordPrompt) -> Void
+  private let deliveryArrived: @Sendable (DeliveryResult) -> Void
 
   public init(
     receiptsArrived: @escaping @Sendable ([ChunkKey]) -> Void,
@@ -58,7 +59,8 @@ public struct WatchInbox: Sendable {
     settingsArrived: @escaping @Sendable (DoubleTapSettings) -> Void,
     replyArrived: @escaping @Sendable (QuestionReply) -> Void,
     evidenceExpired: @escaping @Sendable (UUID) -> Void,
-    promptArrived: @escaping @Sendable (RecordPrompt) -> Void
+    promptArrived: @escaping @Sendable (RecordPrompt) -> Void,
+    deliveryArrived: @escaping @Sendable (DeliveryResult) -> Void
   ) {
     self.receiptsArrived = receiptsArrived
     self.noteArrived = noteArrived
@@ -66,6 +68,7 @@ public struct WatchInbox: Sendable {
     self.replyArrived = replyArrived
     self.evidenceExpired = evidenceExpired
     self.promptArrived = promptArrived
+    self.deliveryArrived = deliveryArrived
   }
 
   public func receive(_ userInfo: [String: Any]) {
@@ -76,5 +79,6 @@ public struct WatchInbox: Sendable {
     if let reply = QuestionReply(userInfo: userInfo) { replyArrived(reply) }
     if let noteID = EvidenceClipKey.expiry(in: userInfo) { evidenceExpired(noteID) }
     if let prompt = RecordPrompt(userInfo: userInfo) { promptArrived(prompt) }
+    if let result = DeliveryResult(userInfo: userInfo) { deliveryArrived(result) }
   }
 }

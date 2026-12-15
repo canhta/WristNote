@@ -69,6 +69,49 @@ import Testing
     #expect(try store.recent(3).map(\.title) == ["Deck for Lan"])
   }
 
+  @Test func aDeliveryResultIsKeptWithItsNoteAndTheNewestReplacesTheOlder() throws {
+    let store = WatchNoteStore(file: file)
+    let note = Self.summary("Deck for Lan", minutesAgo: 5)
+    try store.save(note)
+
+    try store.record(DeliveryResult(noteID: note.noteID, destination: .reminders, succeeded: false))
+    #expect(
+      try WatchNoteStore(file: file).recent(3).first?.deliveries == [
+        DeliveryRecord(destination: .reminders, succeeded: false)
+      ])
+
+    try store.record(DeliveryResult(noteID: note.noteID, destination: .reminders, succeeded: true))
+    #expect(
+      try store.recent(3).first?.deliveries == [
+        DeliveryRecord(destination: .reminders, succeeded: true)
+      ])
+  }
+
+  @Test func aNoteSentAgainKeepsItsDeliveryResults() throws {
+    let store = WatchNoteStore(file: file)
+    let note = Self.summary("Draft", minutesAgo: 5)
+    try store.save(note)
+    try store.record(DeliveryResult(noteID: note.noteID, destination: .reminders, succeeded: true))
+
+    var again = note
+    again.title = "Deck for Lan"
+    try store.save(again)
+
+    #expect(try store.recent(3).map(\.title) == ["Deck for Lan"])
+    #expect(
+      try store.recent(3).first?.deliveries == [
+        DeliveryRecord(destination: .reminders, succeeded: true)
+      ])
+  }
+
+  @Test func aDeliveryResultForANoteTheWatchDoesNotHoldIsIgnored() throws {
+    let store = WatchNoteStore(file: file)
+
+    try store.record(DeliveryResult(noteID: UUID(), destination: .reminders, succeeded: true))
+
+    #expect(try store.recent(3).isEmpty)
+  }
+
   @Test func aDeletedNoteIsGoneAndTheNextOneMovesUp() throws {
     let store = WatchNoteStore(file: file)
     let notes = [("A", 30.0), ("B", 20), ("C", 10), ("D", 1)].map {
