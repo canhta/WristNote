@@ -6,9 +6,11 @@ on:
   push:
   pull_request:
 
+# Other refs cancel their superseded runs. Every main commit gets its own group and
+# is never cancelled, so each one ends with a finished run.
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   test-and-build:
