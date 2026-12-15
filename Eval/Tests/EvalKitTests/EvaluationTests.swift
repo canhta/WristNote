@@ -111,6 +111,25 @@ enum EvalFixture {
     #expect((1900...2300).contains(input.durationMilliseconds))
   }
 
+  @Test func theEngineGetsTheFixturesEventTitleAndNoneWhenItHasNone() async throws {
+    var meeting = EvalFixture.gold(commitment: "Send Lan the deck.", mustMention: ["lan"])
+    meeting.eventTitle = "Design sync"
+    let fixtures = try EvalFixture.folder([
+      "meeting-a": meeting,
+      "memo-b": EvalFixture.gold(commitment: "Call the dentist.", mustMention: ["dentist"]),
+    ])
+    let engine = ScriptedEngine(drafts: [
+      "meeting-a": EvalFixture.draft(commitment: "Send Lan the deck."),
+      "memo-b": EvalFixture.draft(commitment: "Call the dentist."),
+    ])
+
+    _ = try await Evaluation(fixtures: fixtures, configuration: .current, keywords: false).run(
+      engine)
+
+    let titles = await engine.inputs.map(\.eventTitle)
+    #expect(titles == ["Design sync", ""])
+  }
+
   @Test func withoutKeywordsTheEngineGetsNoVocabulary() async throws {
     let fixtures = try EvalFixture.folder([
       "memo-a": EvalFixture.gold(commitment: "Send Lan the deck.", mustMention: ["lan"])

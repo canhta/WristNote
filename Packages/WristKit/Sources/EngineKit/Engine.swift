@@ -28,6 +28,9 @@ public struct EngineInput: Hashable, Sendable {
   /// The Wearer's name and role from their profile; empty when not given.
   public let wearerName: String
   public let wearerRole: String
+  /// The title of the calendar event the Recording overlapped; empty when
+  /// there was none. Context for extraction, never sent for transcription.
+  public let eventTitle: String
   /// Names and terms the Wearer expects to hear, used as transcription hints
   /// (see `TranscriptionKeywords`).
   public let vocabulary: [String]
@@ -44,7 +47,8 @@ public struct EngineInput: Hashable, Sendable {
     wearerName: String = "",
     wearerRole: String = "",
     vocabulary: [String],
-    marks: [MarkContext] = []
+    marks: [MarkContext] = [],
+    eventTitle: String = ""
   ) {
     self.noteID = noteID
     self.segments = segments
@@ -56,6 +60,7 @@ public struct EngineInput: Hashable, Sendable {
     self.wearerRole = wearerRole
     self.vocabulary = vocabulary
     self.marks = marks
+    self.eventTitle = eventTitle
   }
 }
 

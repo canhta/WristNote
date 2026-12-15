@@ -59,7 +59,8 @@ public struct Evaluation: Sendable {
       mode: gold.mode,
       recordedAt: gold.recordedAt,
       timeZone: TimeZone(identifier: gold.timeZone) ?? .gmt,
-      vocabulary: keywords ? gold.vocabulary : []
+      vocabulary: keywords ? gold.vocabulary : [],
+      eventTitle: gold.eventTitle ?? ""
     )
     let name = folder.lastPathComponent
     let started = ContinuousClock.now

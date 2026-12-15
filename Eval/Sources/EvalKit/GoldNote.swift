@@ -10,15 +10,19 @@ public struct GoldNote: Codable, Hashable, Sendable {
   public var mode: Mode
   /// Names and terms passed to the Engine as its vocabulary.
   public var vocabulary: [String]
+  /// The calendar event the Recording overlapped, when the fixture has one.
+  public var eventTitle: String?
   public var items: [GoldItem]
 
   public init(
-    recordedAt: Date, timeZone: String, mode: Mode, vocabulary: [String], items: [GoldItem]
+    recordedAt: Date, timeZone: String, mode: Mode, vocabulary: [String],
+    eventTitle: String? = nil, items: [GoldItem]
   ) {
     self.recordedAt = recordedAt
     self.timeZone = timeZone
     self.mode = mode
     self.vocabulary = vocabulary
+    self.eventTitle = eventTitle
     self.items = items
   }
 }
