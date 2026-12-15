@@ -55,6 +55,7 @@ public actor OpenAIJudge: Judge {
   public nonisolated let model: String
   private let engine: OpenAIEngine
   private let textModel: ModelConfiguration.TextModel
+  private let reasoningEffort: ReasoningEffort?
   private let coin: @Sendable () -> Bool
   private var verdicts: [String: JudgeVerdict] = [:]
   private var adherenceVerdicts: [String: AdherenceVerdict] = [:]
@@ -64,10 +65,12 @@ public actor OpenAIJudge: Judge {
   public init(
     engine: OpenAIEngine,
     model: ModelConfiguration.TextModel = ModelConfiguration.judge,
+    reasoningEffort: ReasoningEffort? = nil,
     coin: @escaping @Sendable () -> Bool = { Bool.random() }
   ) {
     self.engine = engine
     self.textModel = model
+    self.reasoningEffort = reasoningEffort
     self.model = model.id
     self.coin = coin
   }
@@ -114,7 +117,7 @@ public actor OpenAIJudge: Judge {
       input: input,
       schemaName: prompt == .adherence ? "adherence_verdict" : "verdict",
       schema: prompt == .adherence ? Self.adherenceSchema : Self.schema,
-      reasoningEffort: nil,
+      reasoningEffort: reasoningEffort,
       for: UUID()
     )
     spent = TokenUsage(
