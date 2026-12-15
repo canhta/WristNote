@@ -6,31 +6,42 @@ import PipelineKit
 
 /// Runs an Engine over a folder of fixtures (one folder each, holding
 /// `audio.m4a` and `gold.json`) and scores every draft against its gold Note.
+/// The whole folder runs `runs` times, because one run hides how much an
+/// Engine varies.
 public struct Evaluation: Sendable {
   public let fixtures: URL
   public let configuration: ModelConfiguration
   /// Whether each fixture's vocabulary goes to the Engine.
   public let keywords: Bool
+  /// How many times every fixture runs; at least 1.
+  public let runs: Int
 
-  public init(fixtures: URL, configuration: ModelConfiguration, keywords: Bool = true) {
+  public init(
+    fixtures: URL, configuration: ModelConfiguration, keywords: Bool = true, runs: Int = 1
+  ) {
     self.fixtures = fixtures
     self.configuration = configuration
     self.keywords = keywords
+    self.runs = max(runs, 1)
   }
 
   public func run(_ engine: any Engine) async throws -> EvalReport {
     let segmentRoot = FileManager.default.temporaryDirectory
       .appending(path: "eval-segments-\(UUID().uuidString)", directoryHint: .isDirectory)
-    var results: [FixtureResult] = []
-    for folder in try fixtureFolders() {
-      let segmentFolder = segmentRoot.appending(
-        path: folder.lastPathComponent, directoryHint: .isDirectory)
-      results.append(try await run(engine, on: folder, segmentFolder: segmentFolder))
+    var reports: [RunReport] = []
+    for run in 1...runs {
+      var results: [FixtureResult] = []
+      for folder in try fixtureFolders() {
+        let segmentFolder = segmentRoot.appending(path: "run-\(run)", directoryHint: .isDirectory)
+          .appending(path: folder.lastPathComponent, directoryHint: .isDirectory)
+        results.append(try await self.run(engine, on: folder, segmentFolder: segmentFolder))
+      }
+      reports.append(RunReport(results: results))
     }
     if FileManager.default.fileExists(atPath: segmentRoot.path(percentEncoded: false)) {
       try FileManager.default.removeItem(at: segmentRoot)
     }
-    return EvalReport(results: results)
+    return EvalReport(runs: reports)
   }
 
   private func fixtureFolders() throws -> [URL] {
@@ -70,6 +81,7 @@ public struct Evaluation: Sendable {
         outcome: .scored(
           Score(draft: result.draft, gold: gold),
           draft: result.draft,
+          verdicts: result.draft.items.map { Score.verdict(of: $0, in: gold) },
           usage: result.usage,
           cost: configuration.cost(of: result.usage)
         ),
@@ -91,7 +103,7 @@ public struct Evaluation: Sendable {
 /// What one fixture produced.
 public struct FixtureResult: Hashable, Sendable {
   public enum Outcome: Hashable, Sendable {
-    case scored(Score, draft: NoteDraft, usage: Usage, cost: Decimal?)
+    case scored(Score, draft: NoteDraft, verdicts: [Score.Verdict], usage: Usage, cost: Decimal?)
     /// The Engine failed; carries the error, never Note content or a key.
     case failed(String)
   }
@@ -101,13 +113,13 @@ public struct FixtureResult: Hashable, Sendable {
   public let elapsed: Duration
 }
 
-/// Every fixture's result and the pooled totals.
-public struct EvalReport: Hashable, Sendable {
+/// Every fixture's result in one run and the pooled totals.
+public struct RunReport: Hashable, Sendable {
   public let results: [FixtureResult]
 
   public var scores: [Score] {
     results.compactMap {
-      if case .scored(let score, _, _, _) = $0.outcome { score } else { nil }
+      if case .scored(let score, _, _, _, _) = $0.outcome { score } else { nil }
     }
   }
 
@@ -124,7 +136,7 @@ public struct EvalReport: Hashable, Sendable {
     Score.total(
       results.compactMap { result in
         guard Self.group(of: result.name) == group,
-          case .scored(let score, _, _, _) = result.outcome
+          case .scored(let score, _, _, _, _) = result.outcome
         else { return nil }
         return score
       })
@@ -138,7 +150,7 @@ public struct EvalReport: Hashable, Sendable {
   public var totalCost: Decimal? {
     var sum = Decimal(0)
     for result in results {
-      guard case .scored(_, _, _, let cost) = result.outcome else { continue }
+      guard case .scored(_, _, _, _, let cost) = result.outcome else { continue }
       guard let cost else { return nil }
       sum += cost
     }
@@ -146,4 +158,66 @@ public struct EvalReport: Hashable, Sendable {
   }
 
   public var failures: Int { results.count - scores.count }
+}
+
+/// One number across the runs: each run's value, their mean and the worst.
+public struct RunSpread: Hashable, Sendable {
+  public let perRun: [Double]
+  public let mean: Double
+  /// The run furthest from the target: the lowest for a number that should be
+  /// high, the highest for one that should be low.
+  public let worst: Double
+
+  init(_ perRun: [Double], higherIsBetter: Bool) {
+    self.perRun = perRun
+    mean = perRun.isEmpty ? 0 : perRun.reduce(0, +) / Double(perRun.count)
+    worst = (higherIsBetter ? perRun.min() : perRun.max()) ?? 0
+  }
+}
+
+/// Every run of the fixtures, with the variance between them.
+public struct EvalReport: Hashable, Sendable {
+  public let runs: [RunReport]
+
+  public var groups: [String] {
+    Set(runs.flatMap(\.groups)).sorted()
+  }
+
+  public var commitmentRecall: RunSpread {
+    RunSpread(runs.map(\.total.commitmentRecall), higherIsBetter: true)
+  }
+
+  public var hallucinationRate: RunSpread {
+    RunSpread(runs.map(\.total.hallucinationRate), higherIsBetter: false)
+  }
+
+  public var misattributionRate: RunSpread {
+    RunSpread(runs.map(\.total.misattributionRate), higherIsBetter: false)
+  }
+
+  public func commitmentRecall(group: String) -> RunSpread {
+    RunSpread(runs.map { $0.total(group: group).commitmentRecall }, higherIsBetter: true)
+  }
+
+  public func hallucinationRate(group: String) -> RunSpread {
+    RunSpread(runs.map { $0.total(group: group).hallucinationRate }, higherIsBetter: false)
+  }
+
+  public func misattributionRate(group: String) -> RunSpread {
+    RunSpread(runs.map { $0.total(group: group).misattributionRate }, higherIsBetter: false)
+  }
+
+  /// The cost of every run, or `nil` when any scored fixture's cost is unknown.
+  public var totalCost: Decimal? {
+    var sum = Decimal(0)
+    for run in runs {
+      guard let cost = run.totalCost else { return nil }
+      sum += cost
+    }
+    return sum
+  }
+
+  public var scored: Int { runs.map(\.scores.count).reduce(0, +) }
+
+  public var failures: Int { runs.map(\.failures).reduce(0, +) }
 }

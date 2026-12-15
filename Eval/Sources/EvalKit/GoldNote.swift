@@ -1,3 +1,4 @@
+import EngineKit
 import Foundation
 import NoteKit
 
@@ -41,6 +42,22 @@ public struct GoldItem: Codable, Hashable, Sendable {
     let predicted = Self.normalized(text)
     return mustMention.allSatisfy { term in
       term.split(separator: "|").contains { predicted.contains(Self.normalized(String($0))) }
+    }
+  }
+
+  /// The kinds that say who owes what, and so decide where an Item goes.
+  static let attributedKinds: Set<ItemKind> = [.commitment, .ask, .followUp]
+
+  /// Whether a predicted Item is this gold Item's kind with an owner that fits
+  /// it: a Commitment is the Wearer's, a Follow-up is someone else's, an Ask
+  /// is whoever's. An unknown owner is the Engine saying it cannot tell
+  /// (ADR-0003), not a wrong owner.
+  func accepts(_ predicted: DraftItem) -> Bool {
+    guard predicted.kind == kind else { return false }
+    return switch kind {
+    case .commitment: predicted.owner == .me || predicted.owner == .unknown
+    case .followUp: predicted.owner != .me
+    default: true
     }
   }
 
