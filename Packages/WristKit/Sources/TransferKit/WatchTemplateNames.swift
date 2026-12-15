@@ -33,16 +33,17 @@ public struct WatchTemplateNames: Codable, Hashable, Sendable {
   }
 
   /// The name to show for a Recording in `mode` at `date`: the predicted
-  /// Template of the event it falls in, otherwise the Mode's default. Nil for
-  /// an auto Recording outside any event, whose Mode is not known until the
-  /// Note is written.
+  /// Template of the event it falls in, otherwise the Mode's default. An auto
+  /// Recording outside any event is shown as a memo, the likeliest Mode, as
+  /// everywhere the Mode is not known yet; the Note is resolved on the iPhone
+  /// once it is written.
   public func name(for mode: Mode, at date: Date) -> String? {
     if let event = nextEvent,
       date >= event.start.addingTimeInterval(-Self.eventLeadTime), date <= event.end
     {
       return event.templateName
     }
-    return modes[mode.rawValue]
+    return modes[(mode == .auto ? Mode.memo : mode).rawValue]
   }
 }
 

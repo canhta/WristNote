@@ -202,8 +202,11 @@ import TransferKit
       names.name(for: .memo, at: Self.start.addingTimeInterval(-600)) == "Stand-up",
       "just before it starts")
     #expect(names.name(for: .meeting, at: Self.start.addingTimeInterval(-3_600)) == "1:1")
-    #expect(names.name(for: .lecture, at: Self.start.addingTimeInterval(3_600)) == "Lecture / Class")
-    #expect(names.name(for: .auto, at: Self.start.addingTimeInterval(3_600)) == nil)
+    #expect(
+      names.name(for: .lecture, at: Self.start.addingTimeInterval(3_600)) == "Lecture / Class")
+    #expect(
+      names.name(for: .auto, at: Self.start.addingTimeInterval(3_600)) == "Default",
+      "an auto Recording is a memo until the Note is written")
     #expect(WatchTemplateNames(modes: [:]).name(for: .meeting, at: during) == nil)
   }
 

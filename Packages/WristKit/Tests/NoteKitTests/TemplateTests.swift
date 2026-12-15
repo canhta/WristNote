@@ -276,3 +276,43 @@ import Testing
     #expect(!applied.isOutdated(comparedWith: oneOff))
   }
 }
+
+/// Whether a Note's Template has changed since, as the Note's screen asks.
+@Suite struct OutdatedTemplateTests {
+  @Test func aChangedCustomTemplateIsOutdatedAndAnEditedNameIsNot() {
+    var client = Template(name: "Client", instructions: "Focus on the budget.")
+    var settings = TemplateSettings()
+    settings.save(client)
+    let applied = ResolvedTemplate(template: client, source: .note).applied
+    #expect(!settings.isOutdated(applied, in: .english))
+
+    client.name = "Client call"
+    settings.save(client)
+    #expect(!settings.isOutdated(applied, in: .english), "only the text counts")
+    client.instructions = "Focus on risks."
+    settings.save(client)
+    #expect(settings.isOutdated(applied, in: .english))
+    settings.delete(client.id)
+    #expect(!settings.isOutdated(applied, in: .english), "nothing newer to write it with")
+  }
+
+  @Test func aBuiltInWrittenInOneLanguageIsNotOutdatedInTheOther() throws {
+    let settings = TemplateSettings()
+    let vietnamese = ResolvedTemplate(
+      template: try #require(Template.builtIn(.oneOnOne, in: .vietnamese)), source: .mode
+    ).applied
+
+    #expect(!settings.isOutdated(vietnamese, in: .english))
+    #expect(!settings.isOutdated(vietnamese, in: .vietnamese))
+    var changed = vietnamese
+    changed.instructions += " Changed."
+    #expect(settings.isOutdated(changed, in: .english))
+  }
+
+  @Test func aOneOffInstructionIsNeverOutdated() {
+    let applied = ResolvedTemplate(
+      template: Template(name: "", instructions: "Be brief."), source: .oneOff
+    ).applied
+    #expect(!TemplateSettings().isOutdated(applied, in: .english))
+  }
+}

@@ -86,6 +86,8 @@ final class RecordingModel {
   ///     for the calendar event that is about to start.
   ///   - deliveryArrived: Called with whether a delivery the Wearer asked
   ///     for, such as Add to Reminders, worked.
+  ///   - templateNamesArrived: Called with the Template names the iPhone
+  ///     last sent, also on launch.
   ///   - evidence: Where the Evidence clips the iPhone sends are kept.
   ///   - evidenceChanged: Called with a Note whose clips arrived or expired.
   ///   - questions: Receives the iPhone's answers to the Wearer's questions,
@@ -95,6 +97,7 @@ final class RecordingModel {
     settingsArrived: @escaping @Sendable (DoubleTapSettings) -> Void,
     promptArrived: @escaping @Sendable (RecordPrompt) -> Void,
     deliveryArrived: @escaping @Sendable (DeliveryResult) -> Void,
+    templateNamesArrived: @escaping @Sendable (WatchTemplateNames) -> Void,
     evidence: ClipStore,
     evidenceChanged: @escaping @Sendable (UUID) -> Void,
     questions: QuestionModel
@@ -113,6 +116,7 @@ final class RecordingModel {
         settingsArrived: settingsArrived,
         promptArrived: promptArrived,
         deliveryArrived: deliveryArrived,
+        templateNamesArrived: templateNamesArrived,
         replyArrived: { reply in Task { @MainActor in questions.replyArrived(reply) } },
         evidence: evidence,
         evidenceChanged: evidenceChanged,

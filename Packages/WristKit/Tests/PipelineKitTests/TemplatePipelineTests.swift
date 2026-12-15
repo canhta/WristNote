@@ -344,7 +344,9 @@ import WristKitTestSupport
   @Test @MainActor func aPreviewOfAOneOffInstructionAndItsFailuresLeaveTheNoteAlone()
     async throws
   {
-    let engine = engine(rewrites: [.result(EngineResult(draft: Self.rewritten, usage: .none)), .failure])
+    let engine = engine(rewrites: [
+      .result(EngineResult(draft: Self.rewritten, usage: .none)), .failure,
+    ])
     let pipeline = pipeline(engine: engine)
     let noteID = try await record(through: pipeline)
     let oneOff = Template(id: TemplateID("one-off"), name: "", instructions: "Be brief.")

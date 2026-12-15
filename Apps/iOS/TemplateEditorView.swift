@@ -1,0 +1,166 @@
+import DesignKit
+import NoteKit
+import SwiftUI
+
+/// Writes a Template of the Wearer's own, or edits one: a name, what it is
+/// for, instructions in plain words and, if they like, the headings of the
+/// sections they want. Nothing is saved until Save, and the preview shows
+/// what the Template does to one of their Notes first.
+struct TemplateEditorView: View {
+  let template: Template
+  let isNew: Bool
+  @Environment(TemplatesModel.self) private var templates
+  @Environment(\.templateActions) private var actions
+  @Environment(\.dismiss) private var dismiss
+  @State private var name: String
+  @State private var summary: String
+  @State private var instructions: String
+  @State private var sections: [EditableSection]
+  @State private var isConfirmingDiscard = false
+
+  struct EditableSection: Identifiable, Hashable {
+    let id = UUID()
+    var heading: String
+    var focus: String
+  }
+
+  init(template: Template, isNew: Bool) {
+    self.template = template
+    self.isNew = isNew
+    _name = State(initialValue: template.name)
+    _summary = State(initialValue: template.summary)
+    _instructions = State(initialValue: template.instructions)
+    _sections = State(
+      initialValue: template.sections.map { EditableSection(heading: $0.heading, focus: $0.focus) })
+  }
+
+  /// The Template as the fields have it now.
+  private var draft: Template {
+    Template(
+      id: template.id, name: name, summary: summary, instructions: instructions,
+      sections: sections.map { TemplateSection(heading: $0.heading, focus: $0.focus) }
+    ).limited()
+  }
+
+  private var isSaveable: Bool {
+    !draft.name.isEmpty && !(draft.instructions.isEmpty && draft.sections.isEmpty)
+  }
+
+  private var hasChanges: Bool { draft != template.limited() }
+
+  var body: some View {
+    NavigationStack {
+      Form {
+        Section {
+          TextField(text: $name) { Text(template: "Name") }
+            .onChange(of: name) { name = String(name.prefix(Template.nameLimit)) }
+          TextField(text: $summary) { Text(template: "What it's for (optional)") }
+        }
+        Section {
+          TextField(text: $instructions, axis: .vertical) {
+            Text(template: "How should the Note be written?")
+          }
+          .lineLimit(4...12)
+          .onChange(of: instructions) {
+            instructions = String(instructions.prefix(Template.instructionLimit))
+          }
+        } header: {
+          Text(template: "Instructions")
+        } footer: {
+          VStack(alignment: .leading, spacing: Spacing.xs) {
+            Text(
+              template:
+                "\(instructions.count) of \(Template.instructionLimit) characters. Say what to focus on and how long the summary should be. Items, such as Commitments and Asks, are always written the usual way."
+            )
+          }
+        }
+        Section {
+          ForEach($sections) { $section in
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+              TextField(text: $section.heading) { Text(template: "Heading") }
+                .onChange(of: section.heading) {
+                  section.heading = String(section.heading.prefix(TemplateSection.headingLimit))
+                }
+              TextField(text: $section.focus) { Text(template: "What goes in it (optional)") }
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .onChange(of: section.focus) {
+                  section.focus = String(section.focus.prefix(TemplateSection.focusLimit))
+                }
+            }
+          }
+          .onDelete { sections.remove(atOffsets: $0) }
+          .onMove { sections.move(fromOffsets: $0, toOffset: $1) }
+          if sections.count < Template.sectionLimit {
+            Button {
+              sections.append(EditableSection(heading: "", focus: ""))
+            } label: {
+              Label {
+                Text(template: "Add Section")
+              } icon: {
+                Image(systemName: "plus")
+              }
+            }
+          }
+        } header: {
+          Text(template: "Sections")
+        } footer: {
+          Text(
+            template:
+              "Optional. Up to \(Template.sectionLimit) headings the summary should have, in order."
+          )
+        }
+        TemplatePreviewSection(
+          template: draft, isReady: isSaveable,
+          useForNote: { noteID in
+            templates.save(draft)
+            try await actions.rewrite(noteID, .template(draft.id))
+            dismiss()
+          },
+          makeDefault: { mode in
+            templates.save(draft)
+            templates.setDefault(draft.id, for: mode)
+            dismiss()
+          })
+      }
+      .navigationTitle(Text(template: isNew ? "New Template" : "Edit Template"))
+      .navigationBarTitleDisplayMode(.inline)
+      .interactiveDismissDisabled(hasChanges)
+      .toolbar {
+        ToolbarItem(placement: .cancellationAction) {
+          Button {
+            if hasChanges { isConfirmingDiscard = true } else { dismiss() }
+          } label: {
+            Text(template: "Cancel")
+          }
+        }
+        ToolbarItem(placement: .primaryAction) {
+          EditButton()
+        }
+        ToolbarItem(placement: .confirmationAction) {
+          Button {
+            templates.save(draft)
+            dismiss()
+          } label: {
+            Text(template: "Save")
+          }
+          .disabled(!isSaveable)
+        }
+      }
+      .confirmationDialog(
+        Text(template: "Discard your changes?"), isPresented: $isConfirmingDiscard,
+        titleVisibility: .visible
+      ) {
+        Button(role: .destructive) {
+          dismiss()
+        } label: {
+          Text(template: "Discard Changes")
+        }
+        Button(role: .cancel) {
+        } label: {
+          Text(template: "Keep Editing")
+        }
+      }
+    }
+  }
+}

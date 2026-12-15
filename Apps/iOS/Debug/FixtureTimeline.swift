@@ -12,6 +12,9 @@
   /// OpenAI usage and one Question was asked, for the Privacy sheet.
   /// `-seedStatusNotes` adds a queued, a processing and a failed Note.
   /// `-seedOrphanRule` also stores a Rule for a Series that does not exist.
+  /// `-seedTemplates` stores a Template of the Wearer's own, a Mode default,
+  /// a Rule that picks a Template, and gives the meeting Note a section and a
+  /// Template that has changed since.
   enum FixtureTimeline {
     static let launchArgument = "-seedTimelineNotes"
 
@@ -87,6 +90,18 @@
               EngineKit.ModelConfiguration.current.answer.id: TokenUsage(
                 input: 700, cachedInput: 0, output: 60)
             ])))
+      if ProcessInfo.processInfo.arguments.contains("-seedTemplates") {
+        let notes = (try? context.fetch(FetchDescriptor<Note>())) ?? []
+        if let meeting = notes.first(where: { $0.title == "Pricing slide decision" }) {
+          let written = Template(
+            id: FixtureTemplates.client.id, name: FixtureTemplates.client.name,
+            instructions: "Focus on the budget.")
+          meeting.appliedTemplate = ResolvedTemplate(template: written, source: .note).applied
+          meeting.sections = [
+            NoteSection(heading: "Budget", text: "- The pricing slide is still open.")
+          ]
+        }
+      }
       try? context.save()
     }
 
@@ -120,6 +135,31 @@
           end: start.addingTimeInterval(3_300), isAllDay: false,
           attendees: ["Lan Nguyen", "Sam Ortiz"], seriesID: "fixture-design-sync")
       ]
+    }
+  }
+
+  /// `-seedTemplates`: a Template of the Wearer's own, a default for
+  /// meetings and a Rule on the title of an event, for screenshots.
+  enum FixtureTemplates {
+    static let client = Template(
+      name: "Client check-in", summary: "A short call with a client.",
+      instructions: "Focus on the budget and on what was promised to the client.",
+      sections: [
+        TemplateSection(heading: "Budget", focus: "Numbers and decisions about money."),
+        TemplateSection(heading: "Promises"),
+      ])
+
+    static func seedIfAsked() {
+      guard ProcessInfo.processInfo.arguments.contains("-seedTemplates") else { return }
+      var settings = TemplateSettings()
+      settings.save(client)
+      settings.modeDefaults[.meeting] = .oneOnOne
+      settings.store()
+      Rule.store([
+        Rule(when: .eventWord("stand-up"), useTemplate: .standUp),
+        Rule(when: .attendee("Lan"), useTemplate: client.id),
+        Rule(when: .mode(.meeting), sendTo: .reminders),
+      ])
     }
   }
 #endif

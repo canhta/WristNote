@@ -156,6 +156,11 @@ public struct ProblemLabel: View {
     self.text = Text(key)
   }
 
+  /// For text from a string table of its own.
+  public init(_ text: Text) {
+    self.text = text
+  }
+
   public var body: some View {
     Label {
       text

@@ -45,6 +45,9 @@ struct NoteDetailView: View {
       case .note: items
       case .transcript: transcript
       }
+      if tab == .note && note.status == .ready && !note.segments.isEmpty {
+        NoteTemplateSection(note: note)
+      }
       if let problem = player.problem {
         Section { ProblemLabel(problem) }
       }
@@ -164,6 +167,18 @@ struct NoteDetailView: View {
   }
 
   @ViewBuilder private var items: some View {
+    ForEach(note.sections, id: \.heading) { section in
+      Section {
+        Text(section.text)
+      } header: {
+        Text(section.heading)
+          .font(.headline)
+          .foregroundStyle(Color.primary)
+          .textCase(nil)
+          .accessibilityAddTraits(.isHeader)
+          .padding(.top, Spacing.s)
+      }
+    }
     if !note.flaggedMarks.isEmpty {
       Section {
         ForEach(Array(note.flaggedMarks.enumerated()), id: \.offset) { index, flag in

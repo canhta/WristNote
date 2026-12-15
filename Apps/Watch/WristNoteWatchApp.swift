@@ -9,6 +9,7 @@ struct WristNoteWatchApp: App {
   @State private var questions: QuestionModel
   @State private var evidencePlayer = EvidencePlayer()
   @State private var preferences: DoubleTapPreferences
+  @State private var templates = WatchTemplates()
   @State private var path: [WatchNote] = []
   @State private var isShowingSettings = false
   private let notificationResponder: NotificationResponder
@@ -17,11 +18,13 @@ struct WristNoteWatchApp: App {
     let notes = WatchNotes()
     let preferences = DoubleTapPreferences()
     let questions = QuestionModel()
+    let templates = WatchTemplates()
     let recording = RecordingModel(
       noteArrived: { note in Task { @MainActor in notes.received(note) } },
       settingsArrived: { settings in Task { @MainActor in preferences.apply(settings) } },
       promptArrived: { prompt in RecordPromptNotification.post(prompt) },
       deliveryArrived: { result in Task { @MainActor in notes.deliveryArrived(result) } },
+      templateNamesArrived: { names in Task { @MainActor in templates.apply(names) } },
       evidence: notes.evidence,
       evidenceChanged: { _ in Task { @MainActor in notes.evidenceChanged() } },
       questions: questions
@@ -43,6 +46,7 @@ struct WristNoteWatchApp: App {
     _recording = State(initialValue: recording)
     _questions = State(initialValue: questions)
     _preferences = State(initialValue: preferences)
+    _templates = State(initialValue: templates)
     #if DEBUG
       FixtureNotes.seedIfAsked(into: notes)
       FixtureQuestion.installIfAsked(into: questions)
@@ -100,6 +104,7 @@ struct WristNoteWatchApp: App {
       .environment(questions)
       .environment(evidencePlayer)
       .environment(preferences)
+      .environment(templates)
       .onChange(of: notes.openRequest, initial: true) { openRequestedNote() }
       .onChange(of: notes.recent) { openRequestedNote() }
       .onOpenURL { url in

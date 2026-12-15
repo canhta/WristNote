@@ -189,6 +189,19 @@ extension ChunkReception {
 }
 
 extension ChunkReception {
+  /// What the Templates screens ask of the pipeline.
+  var templateActions: TemplateActions {
+    TemplateActions(
+      preview: { [pipeline] noteID, template in
+        try await pipeline.preview(noteID: noteID, template: template)
+      },
+      rewrite: { [pipeline] noteID, rewrite in
+        try await pipeline.rewrite(noteID: noteID, with: rewrite)
+      })
+  }
+}
+
+extension ChunkReception {
   /// Fixes a misheard word in a Note's transcript and learns the right one.
   func correctWord(noteID: UUID, segmentID: Int, heard: String, meant: String) async {
     do {

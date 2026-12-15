@@ -11,6 +11,9 @@ final class NextEventModel {
 
   @ObservationIgnored private let calendar: CalendarSetup
   @ObservationIgnored private let outbox: WatchOutbox
+  /// Called when the next event is looked up again, so the Watch can be told
+  /// its Template.
+  @ObservationIgnored var refreshed: () -> Void = {}
 
   init(calendar: CalendarSetup, outbox: WatchOutbox) {
     self.calendar = calendar
@@ -23,6 +26,7 @@ final class NextEventModel {
     let next = await calendar.nextEvent()
     if next != event { promptSent = false }
     event = next
+    refreshed()
   }
 
   /// Asks the Watch to offer a meeting Recording named after the event.

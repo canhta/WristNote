@@ -17,6 +17,7 @@ import TransferKit
 struct RecordView: View {
   @Environment(RecordingModel.self) private var model
   @Environment(DoubleTapPreferences.self) private var preferences
+  @Environment(WatchTemplates.self) private var templates
   @Environment(\.motionPolicy) private var motion
 
   private var isInUndoWindow: Bool {
@@ -31,7 +32,9 @@ struct RecordView: View {
         ReadyView { Task { await model.start() } }
       case .recording(let startedAt):
         RecordingView(
-          startedAt: startedAt, mode: model.mode, markCount: model.markCount,
+          startedAt: startedAt, mode: model.mode,
+          templateName: templates.name(for: model.mode, at: startedAt),
+          markCount: model.markCount,
           level: model.inputLevel, doubleTap: doubleTap,
           mark: { Task { await model.mark() } },
           pause: { Task { await model.pause() } },
@@ -260,6 +263,7 @@ private struct ElapsedView: View {
 private struct RecordingView: View {
   let startedAt: Date
   let mode: Mode
+  let templateName: String?
   let markCount: Int
   let level: Double
   let doubleTap: RecordingControl?
@@ -337,6 +341,13 @@ private struct RecordingView: View {
         .handGestureShortcut(.primaryAction, isEnabled: doubleTap == .pause)
         .accessibilityLabel("Pause")
       }
+    }
+    if let templateName {
+      Label(templateName, systemImage: mode.systemImage)
+        .font(.caption2)
+        .foregroundStyle(.secondary)
+        .lineLimit(1)
+        .accessibilityLabel(Text("Template: \(templateName)", tableName: "Templates"))
     }
     if !hasLearnedControls {
       Text("Flag a moment or pause below")
@@ -445,10 +456,11 @@ private struct StoppedView: View {
     .environment(
       RecordingModel(
         noteArrived: { _ in }, settingsArrived: { _ in }, promptArrived: { _ in },
-        deliveryArrived: { _ in },
+        deliveryArrived: { _ in }, templateNamesArrived: { _ in },
         evidence: ClipStore(
           directory: FileManager.default.temporaryDirectory.appending(path: "Evidence")),
         evidenceChanged: { _ in }, questions: QuestionModel())
     )
     .environment(DoubleTapPreferences())
+    .environment(WatchTemplates())
 }
