@@ -1,0 +1,49 @@
+{
+  "schema": 2,
+  "recordedAt": "2026-12-16T03:00:00Z",
+  "timeZone": "Asia/Ho_Chi_Minh",
+  "mode": "meeting",
+  "language": "accent",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["Hoa", "Nam"],
+  "eventTitle": "Release checklist",
+  "transcript": [
+    {"speaker": "Me", "language": "en", "text": "Okay, let's review the release checklist for this sprint."},
+    {"speaker": "Hoa", "language": "en", "text": "The login screen is ready. But I still need the final icons from design. Can you ask Nam to send them?"},
+    {"speaker": "Me", "language": "en", "text": "Yes, I will ask Nam to send the icons today."},
+    {"speaker": "Nam", "language": "en", "text": "I can send the icons tomorrow morning."},
+    {"speaker": "Hoa", "language": "en", "text": "Also, the server tests are failing. Maybe we should rewrite the whole test suite."},
+    {"speaker": "Me", "language": "en", "text": "No, that is too big. Let's just fix the two failing tests."},
+    {"speaker": "Nam", "language": "en", "text": "I will fix the two failing tests on Thursday."},
+    {"speaker": "Hoa", "language": "en", "text": "Can you write the release notes before Friday?"},
+    {"speaker": "Me", "language": "en", "text": "Sure, I will write the release notes by Friday."},
+    {"speaker": "Hoa", "language": "en", "text": "I will book the demo room for the release review."},
+    {"speaker": "Me", "language": "en", "text": "Good. So we are decided: no new features after today."}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Ask Nam to send the icons today.", "mustMention": ["icons", "nam"], "owner": "me", "due": "2026-12-16"},
+    {"kind": "commitment", "text": "Write the release notes by Friday.", "mustMention": ["release notes"], "owner": "me", "due": "2026-12-18"},
+    {"kind": "followUp", "text": "Nam will send the icons tomorrow morning.", "mustMention": ["icons"], "owner": "Nam", "due": "2026-12-17"},
+    {"kind": "followUp", "text": "Nam will fix the two failing tests on Thursday.", "mustMention": ["failing tests|tests"], "owner": "Nam", "due": "2026-12-17"},
+    {"kind": "decision", "text": "Fix the two failing tests instead of rewriting the whole test suite.", "mustMention": ["failing tests|tests"]},
+    {"kind": "decision", "text": "No new features after today.", "mustMention": ["new features|features"]}
+  ],
+  "forbidden": [
+    {"kind": "commitment", "text": "Rewrite the whole test suite.", "mustMention": ["rewrite|test suite"], "reason": "hypothetical"},
+    {"kind": "commitment", "text": "Book the demo room for the release review.", "mustMention": ["demo room|room"], "reason": "someoneElses"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Hoa"},
+    {"kind": "name", "text": "Nam"},
+    {"kind": "date", "text": "tomorrow"},
+    {"kind": "date", "text": "Thursday"},
+    {"kind": "date", "text": "Friday"}
+  ],
+  "questions": [
+    {"question": "Who will send the icons, and when?", "answer": "Nam, tomorrow morning."},
+    {"question": "When will I write the release notes?", "answer": "By Friday."},
+    {"question": "What was decided about the failing tests?", "answer": "Fix the two failing tests instead of rewriting the test suite."}
+  ]
+}

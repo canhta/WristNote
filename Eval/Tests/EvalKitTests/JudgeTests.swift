@@ -5,11 +5,13 @@ import Testing
 
 @testable import EvalKit
 
-/// A judge that knows the calibration set's answers, gets the first `wrong`
-/// of them wrong, and otherwise passes a prediction that mentions every
-/// content word of the gold text. It remembers what it was asked.
+/// A judge that knows both calibration splits' answers, gets the first
+/// `wrong` of them wrong, and otherwise passes a prediction that mentions
+/// every content word of the gold text. It remembers what it was asked.
 actor KnownJudge: Judge {
   nonisolated let model = "known-judge"
+  /// Enough wrong answers to fail the gate on the held-out split.
+  static let belowTheGate = 40
   private let wrong: Int
   private var answered = 0
   private let calibration: [String: Bool]
@@ -18,13 +20,11 @@ actor KnownJudge: Judge {
 
   init(wrong: Int = 0) {
     self.wrong = wrong
-    let set = (try? CalibrationSet.bundled())
     var known: [String: Bool] = [:]
-    for pair in set?.items ?? [] {
-      known[pair.gold + "|" + pair.predicted] = pair.change.shouldPass
-    }
-    for pair in set?.answers ?? [] {
-      known[pair.question + "|" + pair.note] = pair.change.shouldPass
+    for split in CalibrationSplit.allCases {
+      let set = try? CalibrationSet.bundled(split)
+      for pair in set?.items ?? [] { known[pair.gold + "|" + pair.predicted] = pair.expected }
+      for pair in set?.answers ?? [] { known[pair.question + "|" + pair.note] = pair.expected }
     }
     calibration = known
   }
@@ -93,48 +93,144 @@ actor KnownJudge: Judge {
 }
 
 @Suite struct CalibrationSetTests {
-  @Test func theSetHoldsParaphrasesAndEveryKindOfNearMissInBothLanguages() throws {
-    let set = try CalibrationSet.bundled()
-    #expect(set.version == 1)
-    let itemChanges = Dictionary(grouping: set.items, by: \.change).mapValues(\.count)
-    for change in CalibrationSet.Change.allCases {
-      #expect((itemChanges[change] ?? 0) >= 6, "\(change) Item pairs")
+  @Test func theTuningSplitHoldsParaphrasesAndNearMissesInBothLanguages() throws {
+    let set = try CalibrationSet.bundled(.tuning)
+    #expect(set.items.count == 42)
+    #expect(set.answers.count == 12)
+    let changes = Dictionary(grouping: set.items, by: \.change).mapValues(\.count)
+    for change in [CalibrationSet.Change.paraphrase, .owner, .date, .negation, .object] {
+      #expect((changes[change] ?? 0) >= 6, "\(change) Item pairs")
     }
-    let answerChanges = Set(set.answers.map(\.change))
-    #expect(answerChanges == Set(CalibrationSet.Change.allCases))
-    let pairs = set.items.map { $0.gold + $0.predicted } + set.answers.map { $0.note }
-    #expect(pairs.contains { SpokenLanguage.recognised(in: $0) == .vietnamese })
-    // A near-miss is a different text, never the same one relabelled.
+    // By construction only a paraphrase should pass.
+    #expect(set.items.allSatisfy { $0.expected == ($0.change == .paraphrase) })
+    #expect(set.answers.allSatisfy { $0.expected == ($0.change == .paraphrase) })
+    #expect(Set(set.items.map(\.language)).isSuperset(of: [.english, .vietnamese]))
     #expect(set.items.allSatisfy { $0.gold != $0.predicted })
   }
 
-  @Test func onlyAParaphraseShouldPass() {
-    #expect(CalibrationSet.Change.paraphrase.shouldPass)
-    for change in [CalibrationSet.Change.owner, .date, .negation, .object] {
-      #expect(!change.shouldPass)
-    }
+  @Test func theHeldOutSplitIsLargeAndCoversEveryLanguageAndChange() throws {
+    let set = try CalibrationSet.bundled(.heldOut)
+    #expect(set.items.count >= 200)
+    #expect(set.answers.count >= 40)
+    let pairs =
+      set.items.map { ($0.language, $0.change, $0.expected) }
+      + set.answers.map { ($0.language, $0.change, $0.expected) }
+    #expect(Set(pairs.map(\.0)) == Set(LanguageMix.allCases))
+    #expect(Set(pairs.map(\.1)) == Set(CalibrationSet.Change.allCases))
+    #expect(Set(pairs.map(\.2)) == [true, false])
   }
 
-  @Test func calibrationAsksTheJudgeEveryPairAndScoresItsAgreement() async throws {
-    let set = try CalibrationSet.bundled()
+  @Test func calibrationAsksTheJudgeEveryPairOfItsSplitAndScoresItsAgreement() async throws {
+    let set = try CalibrationSet.bundled(.tuning)
     let judge = KnownJudge(wrong: 3)
 
-    let calibration = try await set.calibrate(judge)
+    let calibration = try await CalibrationSplit.tuning.calibrate(judge)
 
+    #expect(calibration.split == .tuning)
     #expect(calibration.outcomes.count == set.items.count + set.answers.count)
     #expect(await judge.itemPairs.count == set.items.count)
     #expect(await judge.questions.count == set.answers.count)
     #expect(calibration.disagreements.count == 3)
     #expect(calibration.agreement.items == set.items.count + set.answers.count)
-    let byChange = calibration.agreementByChange.values.map(\.items).reduce(0, +)
-    #expect(byChange == calibration.agreement.items)
   }
 
-  @Test func aJudgeThatKnowsTheAnswersPassesTheGate() async throws {
-    let calibration = try await CalibrationSet.bundled().calibrate(KnownJudge())
+  @Test func aJudgeThatKnowsTheAnswersPassesTheGateOnTheHeldOutSplit() async throws {
+    let calibration = try await CalibrationSplit.heldOut.calibrate(KnownJudge())
+    #expect(calibration.split == .heldOut)
     #expect(calibration.agreement.accuracy == 1)
     #expect(calibration.agreement.kappa == 1)
     #expect(calibration.agreement.passesGate)
+    let failing = try await CalibrationSplit.heldOut.calibrate(
+      KnownJudge(wrong: KnownJudge.belowTheGate))
+    #expect(!failing.agreement.passesGate)
+  }
+
+  @Test func estimatesGiveNAndIntervalsInTotalAndPerTaskLanguageAndChange() async throws {
+    let calibration = try await CalibrationSplit.tuning.calibrate(KnownJudge(wrong: 5))
+
+    let estimates = calibration.estimates()
+
+    let all = try #require(estimates.first)
+    #expect(all.group == "all")
+    #expect(all.n == calibration.outcomes.count)
+    #expect(abs(all.accuracy - calibration.agreement.accuracy) < 1e-12)
+    #expect(all.accuracyInterval.low <= all.accuracy && all.accuracy <= all.accuracyInterval.high)
+    #expect(all.accuracyInterval.low < all.accuracyInterval.high)
+    let kappa = try #require(all.kappa)
+    let kappaInterval = try #require(all.kappaInterval)
+    #expect(kappaInterval.low <= kappa && kappa <= kappaInterval.high)
+    let groups = Set(estimates.map(\.group))
+    #expect(groups.isSuperset(of: ["task item", "task answer", "language en", "language vi"]))
+    #expect(groups.isSuperset(of: ["change paraphrase", "change owner", "change object"]))
+    // Each partition covers every pair once.
+    for prefix in ["task ", "language ", "change "] {
+      #expect(
+        estimates.filter { $0.group.hasPrefix(prefix) }.map(\.n).reduce(0, +) == all.n, "\(prefix)")
+    }
+    // A group with one expected answer has no kappa.
+    #expect(estimates.first { $0.group == "change paraphrase" }?.kappa == nil)
+    // The same verdicts give the same intervals.
+    #expect(calibration.estimates() == estimates)
+  }
+
+  @Test func theTuningSplitListsEachDisagreementAndTheHeldOutSplitNone() async throws {
+    let tuning = try await CalibrationSplit.tuning.calibrate(KnownJudge(wrong: 2))
+    let tuningLines = EvalCommand.calibrationLines(tuning, disagreements: true)
+    #expect(tuningLines.filter { $0.hasPrefix("  DISAGREES [") }.count == 2)
+    #expect(tuningLines[0].contains("not the gate's split"))
+
+    let heldOut = try await CalibrationSplit.heldOut.calibrate(KnownJudge(wrong: 2))
+    let heldOutLines = EvalCommand.calibrationLines(heldOut, disagreements: true)
+    #expect(heldOutLines[0].contains("held-out split"))
+    #expect(heldOutLines[0].contains("golden gate"))
+    #expect(!heldOutLines.contains { $0.contains("DISAGREES") })
+    let texts = heldOut.outcomes.flatMap { [$0.first, $0.second] }
+    for line in heldOutLines {
+      #expect(!texts.contains { line.contains($0) }, "a held-out pair reached the output")
+    }
+  }
+}
+
+/// The held-out split stays held out from the judge's prompts (#68): no
+/// prompt contains its text, and the code that builds a judge prompt never
+/// loads it.
+@Suite struct HeldOutGuardTests {
+  private static let evalKit = URL(fileURLWithPath: #filePath)
+    .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+    .appending(path: "Sources/EvalKit", directoryHint: .isDirectory)
+
+  @Test func onlyTheCalibrationSplitsNameTheHeldOutFile() {
+    let found = FixtureGuardTests.mentions(
+      [CalibrationSplit.heldOut.rawValue], inSwiftFilesUnder: [Self.evalKit])
+    #expect(found == ["Calibration.swift mentions \(CalibrationSplit.heldOut.rawValue)"])
+  }
+
+  @Test func theJudgePromptCodeNeverLoadsTheHeldOutSplit() throws {
+    let judge = try String(
+      contentsOf: Self.evalKit.appending(path: "Judge/Judge.swift"), encoding: .utf8)
+    for needle in [
+      "heldOut", "judge-heldout", "CalibrationSet", "CalibrationSplit", "Calibration/",
+    ] {
+      #expect(!judge.contains(needle), "Judge.swift mentions \(needle)")
+    }
+  }
+
+  @Test func noJudgePromptContainsAHeldOutPair() throws {
+    let set = try CalibrationSet.bundled(.heldOut)
+    let texts =
+      set.items.flatMap { [$0.gold, $0.predicted] }
+      + set.answers.flatMap { [$0.question, $0.answer] }
+    for prompt in JudgePrompt.allCases {
+      let text = try prompt.text()
+      let leaked = texts.filter { $0.count > 12 && text.contains($0) }
+      #expect(leaked.isEmpty, "\(prompt.rawValue) holds \(leaked.count) held-out texts")
+    }
+  }
+
+  @Test func calibratingDefaultsToTheTuningSplit() throws {
+    #expect(try CalibrateCommand([]).split == .tuning)
+    #expect(try CalibrateCommand(["--split", "held-out"]).split == .heldOut)
+    #expect(throws: CalibrateCommand.Usage.self) { try CalibrateCommand(["--split", "all"]) }
   }
 }
 
@@ -227,6 +323,42 @@ actor KnownJudge: Judge {
 
     #expect(equivalence.forbidden == [[false, true]])
     #expect(await judge.itemPairs.map { $0[1] } == ["I'll send the pricing breakdown."])
+  }
+
+  @Test func aWordMostGoldItemsShareIsATopicWordAndQualifiesNoPair() async throws {
+    let gold = Self.gold([
+      GoldItem(kind: .keyPoint, text: "Photosynthesis needs light.", mustMention: ["light"]),
+      GoldItem(kind: .keyPoint, text: "Photosynthesis happens in chloroplasts.", mustMention: []),
+      GoldItem(kind: .keyPoint, text: "Photosynthesis makes sugar.", mustMention: []),
+      GoldItem(kind: .term, text: "Stroma: fluid around the thylakoids.", mustMention: []),
+    ])
+    #expect(ItemEquivalence.topicWords(gold) == ["photosynthesis"])
+    let predicted = [Scoring.item(.keyPoint, "Photosynthesis makes sugar from carbon dioxide.")]
+    let judge = KnownJudge()
+
+    _ = try await ItemEquivalence.judged(gold: gold, predicted: predicted, judge: judge)
+
+    // Only the gold Item that shares a word besides the topic is judged.
+    #expect(await judge.itemPairs.map { $0[0] } == ["Photosynthesis makes sugar."])
+  }
+
+  @Test func aTopicWordStillCountsWhenTheKeywordRuleNamesIt() {
+    #expect(
+      ItemEquivalence.worthJudging(
+        "Photosynthesis needs light.", "Light drives photosynthesis.", mustMention: ["light"],
+        topic: ["photosynthesis", "light"]))
+    #expect(
+      !ItemEquivalence.worthJudging(
+        "Photosynthesis needs light.", "Light drives photosynthesis.", mustMention: [],
+        topic: ["photosynthesis", "light"]))
+  }
+
+  @Test func aShortNoteHasNoTopicWords() {
+    let gold = Self.gold([
+      GoldItem(kind: .commitment, text: "Send Lan the deck.", mustMention: []),
+      GoldItem(kind: .ask, text: "Send Lan the budget.", mustMention: []),
+    ])
+    #expect(ItemEquivalence.topicWords(gold).isEmpty)
   }
 
   @Test func functionWordsAloneDoNotMakeAPairWorthJudging() {

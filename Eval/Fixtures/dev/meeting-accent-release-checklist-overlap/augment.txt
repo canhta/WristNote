@@ -1,0 +1,2 @@
+overlap 0.8
+gap 0.3

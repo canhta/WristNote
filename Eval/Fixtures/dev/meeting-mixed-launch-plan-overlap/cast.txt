@@ -1,0 +1,3 @@
+Me=Linh (Vietnamese (Vietnam))|pitch=-1
+Lan=Linh (Vietnamese (Vietnam))|pitch=3
+Dan=Eddy (English (US))

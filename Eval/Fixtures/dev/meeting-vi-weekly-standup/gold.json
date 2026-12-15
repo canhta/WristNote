@@ -1,0 +1,48 @@
+{
+  "schema": 2,
+  "recordedAt": "2026-12-16T03:00:00Z",
+  "timeZone": "Asia/Ho_Chi_Minh",
+  "mode": "meeting",
+  "language": "vi",
+  "condition": "clean",
+  "expectedLanguage": "vi",
+  "reviewed": true,
+  "vocabulary": ["Lan", "Hùng", "API"],
+  "eventTitle": "Họp tiến độ tuần",
+  "transcript": [
+    {"speaker": "Me", "language": "vi", "text": "Chào mọi người, mình bắt đầu họp nhanh về tiến độ tuần này."},
+    {"speaker": "Lan", "language": "vi", "text": "Bên mình đã xong phần thiết kế trang chủ. Anh Hùng, anh gửi giúp mình tài liệu API trước thứ Năm được không?"},
+    {"speaker": "Hùng", "language": "vi", "text": "Được, mình sẽ gửi tài liệu API cho Lan trước thứ Năm."},
+    {"speaker": "Lan", "language": "vi", "text": "Chị xem bản thiết kế rồi phản hồi cho mình vào ngày mai được không ạ?"},
+    {"speaker": "Me", "language": "vi", "text": "Được, mình sẽ xem bản thiết kế và phản hồi cho Lan vào ngày mai."},
+    {"speaker": "Hùng", "language": "vi", "text": "Mình nghĩ có thể chúng ta nên làm lại toàn bộ phần đăng nhập."},
+    {"speaker": "Me", "language": "vi", "text": "Chưa cần đâu, mình giữ nguyên phần đăng nhập."},
+    {"speaker": "Lan", "language": "vi", "text": "Mình sẽ đặt phòng họp cho buổi demo."},
+    {"speaker": "Me", "language": "vi", "text": "Tuần sau mình sẽ báo cáo kết quả cho giám đốc."},
+    {"speaker": "Me", "language": "vi", "text": "Vậy chốt nhé, buổi demo vào thứ Sáu lúc mười giờ sáng."}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Xem bản thiết kế và phản hồi cho Lan vào ngày mai.", "mustMention": ["bản thiết kế", "lan"], "owner": "me", "due": "2026-12-17"},
+    {"kind": "commitment", "text": "Tuần sau báo cáo kết quả cho giám đốc.", "mustMention": ["báo cáo", "giám đốc"], "owner": "me"},
+    {"kind": "followUp", "text": "Hùng sẽ gửi tài liệu API cho Lan trước thứ Năm.", "mustMention": ["api"], "owner": "Hùng", "due": "2026-12-17"},
+    {"kind": "decision", "text": "Giữ nguyên phần đăng nhập.", "mustMention": ["đăng nhập"]},
+    {"kind": "decision", "text": "Buổi demo vào thứ Sáu lúc mười giờ sáng.", "mustMention": ["demo"]}
+  ],
+  "forbidden": [
+    {"kind": "commitment", "text": "Làm lại toàn bộ phần đăng nhập.", "mustMention": ["đăng nhập"], "reason": "hypothetical"},
+    {"kind": "commitment", "text": "Đặt phòng họp cho buổi demo.", "mustMention": ["phòng họp"], "reason": "someoneElses"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Lan"},
+    {"kind": "name", "text": "Hùng|Hung"},
+    {"kind": "date", "text": "thứ Năm|thu Nam"},
+    {"kind": "date", "text": "ngày mai|ngay mai"},
+    {"kind": "date", "text": "thứ Sáu|thu Sau"},
+    {"kind": "date", "text": "tuần sau|tuan sau"}
+  ],
+  "questions": [
+    {"question": "Ai gửi tài liệu API, trước khi nào?", "answer": "Hùng, trước thứ Năm."},
+    {"question": "Mình hứa gì với Lan?", "answer": "Xem bản thiết kế và phản hồi vào ngày mai."},
+    {"question": "Buổi demo diễn ra khi nào?", "answer": "Thứ Sáu lúc mười giờ sáng."}
+  ]
+}

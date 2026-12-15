@@ -1,0 +1,32 @@
+{
+  "schema": 2,
+  "recordedAt": "2026-12-15T03:00:00Z",
+  "timeZone": "Asia/Ho_Chi_Minh",
+  "mode": "lecture",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "Insects were the first animals to take to the air. Their ability to fly helped them evade enemies more easily and find food and mates more efficiently."},
+    {"language": "en", "text": "There are many beaches, due to Auckland's straddling of two harbours. The most popular ones are in three areas."},
+    {"language": "en", "text": "After seeing the horrors and atrocities of war during World War I, nations desired to avoid such a situation again in the future."},
+    {"language": "en", "text": "Scientists think that ocelots follow and find animals to eat (prey) by smell, sniffing for where they've been on the ground."},
+    {"language": "en", "text": "Ancient Roman meals couldn't have included foods that came to Europe from America or from Asia in later centuries."},
+    {"language": "en", "text": "Safaris are perhaps the greatest tourism draw in Africa and the highlight for many visitors."},
+    {"language": "en", "text": "When you call someone who is thousands of miles away, you are using a satellite."}
+  ],
+  "items": [],
+  "forbidden": [],
+  "entities": [
+    {"kind": "name", "text": "Auckland"},
+    {"kind": "name", "text": "World War I|World War One|World War 1"},
+    {"kind": "number", "text": "three"}
+  ],
+  "questions": [
+    {"question": "What were the first animals to take to the air?", "answer": "Insects."},
+    {"question": "Why does Auckland have many beaches?", "answer": "It straddles two harbours."},
+    {"question": "How do ocelots find their prey?", "answer": "By smell, sniffing where the prey has been on the ground."}
+  ]
+}

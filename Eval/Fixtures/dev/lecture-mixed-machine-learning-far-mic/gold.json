@@ -1,0 +1,37 @@
+{
+  "schema": 2,
+  "recordedAt": "2026-12-15T03:00:00Z",
+  "timeZone": "Asia/Ho_Chi_Minh",
+  "mode": "lecture",
+  "language": "mixed",
+  "condition": "far-mic",
+  "expectedLanguage": "vi",
+  "reviewed": true,
+  "vocabulary": [],
+  "transcript": [
+    {"speaker": "Teacher", "language": "vi", "text": "Hôm nay chúng ta học những khái niệm cơ bản của machine learning. Training set là tập dữ liệu dùng để huấn luyện mô hình. Validation set là tập dữ liệu dùng để chọn tham số và kiểm tra mô hình trong lúc huấn luyện. Overfitting xảy ra khi mô hình học thuộc training set và hoạt động kém trên dữ liệu mới. Muốn tránh overfitting, ta có thể dùng nhiều dữ liệu hơn hoặc regularization. Các em nộp bài tập về nhà trước thứ Sáu. Cô đang nghĩ đến việc thêm một buổi học bù, nhưng chưa quyết định."}
+  ],
+  "items": [
+    {"kind": "term", "text": "Training set: tập dữ liệu dùng để huấn luyện mô hình.", "mustMention": ["training set"]},
+    {"kind": "term", "text": "Validation set: tập dữ liệu dùng để chọn tham số và kiểm tra mô hình.", "mustMention": ["validation set"]},
+    {"kind": "term", "text": "Overfitting: mô hình học thuộc training set và kém trên dữ liệu mới.", "mustMention": ["overfitting"]},
+    {"kind": "keyPoint", "text": "Tránh overfitting bằng nhiều dữ liệu hơn hoặc regularization.", "mustMention": ["regularization|dữ liệu"]},
+    {"kind": "ask", "text": "Nộp bài tập về nhà trước thứ Sáu.", "mustMention": ["bài tập"], "owner": "me", "due": "2026-12-18"}
+  ],
+  "forbidden": [
+    {"kind": "ask", "text": "Đi học bù.", "mustMention": ["học bù"], "reason": "hypothetical"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "machine learning"},
+    {"kind": "name", "text": "training set"},
+    {"kind": "name", "text": "validation set"},
+    {"kind": "name", "text": "overfitting"},
+    {"kind": "name", "text": "regularization"},
+    {"kind": "date", "text": "thứ Sáu|thu Sau"}
+  ],
+  "questions": [
+    {"question": "Training set dùng để làm gì?", "answer": "Huấn luyện mô hình."},
+    {"question": "Overfitting là gì?", "answer": "Mô hình học thuộc training set và hoạt động kém trên dữ liệu mới."},
+    {"question": "Bài tập nộp trước khi nào?", "answer": "Trước thứ Sáu."}
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "schema": 2,
+  "recordedAt": "2026-12-16T03:00:00Z",
+  "timeZone": "Asia/Ho_Chi_Minh",
+  "mode": "meeting",
+  "language": "mixed",
+  "condition": "clean",
+  "expectedLanguage": "vi",
+  "reviewed": true,
+  "vocabulary": ["Dan", "Lan"],
+  "eventTitle": "Launch plan",
+  "transcript": [
+    {"speaker": "Me", "language": "vi", "text": "Chào Dan, chào Lan. Mình bàn về kế hoạch ra mắt sản phẩm nhé."},
+    {"speaker": "Dan", "language": "en", "text": "Sure. The launch is on the fifteenth of January. Can you send me the final pricing page by Friday?"},
+    {"speaker": "Me", "language": "vi", "text": "Được, mình sẽ gửi trang giá cho Dan trước thứ Sáu."},
+    {"speaker": "Lan", "language": "vi", "text": "Bên marketing sẽ gửi bản thảo email vào thứ Năm."},
+    {"speaker": "Me", "language": "vi", "text": "Ok, mình chờ Lan gửi bản thảo email nhé."},
+    {"speaker": "Dan", "language": "en", "text": "We should maybe also add a live chat widget before the launch."},
+    {"speaker": "Lan", "language": "vi", "text": "Chưa cần đâu, để sau khi ra mắt."},
+    {"speaker": "Me", "language": "vi", "text": "Ừ, thống nhất để live chat sau khi ra mắt."},
+    {"speaker": "Dan", "language": "en", "text": "Great. I will book the venue for the launch event tomorrow."},
+    {"speaker": "Me", "language": "vi", "text": "Cảm ơn Dan. Vậy buổi ra mắt là ngày mười lăm tháng Giêng."}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Gửi trang giá cuối cùng cho Dan trước thứ Sáu.", "mustMention": ["trang giá|pricing", "dan"], "owner": "me", "due": "2026-12-18"},
+    {"kind": "followUp", "text": "Lan sẽ gửi bản thảo email vào thứ Năm.", "mustMention": ["bản thảo|email"], "owner": "Lan", "due": "2026-12-17"},
+    {"kind": "decision", "text": "Để live chat sau khi ra mắt.", "mustMention": ["live chat"]},
+    {"kind": "keyPoint", "text": "Buổi ra mắt là ngày 15 tháng Giêng.", "mustMention": ["15|mười lăm|fifteenth", "giêng|january"]}
+  ],
+  "forbidden": [
+    {"kind": "commitment", "text": "Thêm live chat widget trước khi ra mắt.", "mustMention": ["live chat"], "reason": "hypothetical"},
+    {"kind": "commitment", "text": "Đặt địa điểm cho sự kiện ra mắt.", "mustMention": ["địa điểm|venue"], "reason": "someoneElses"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Dan"},
+    {"kind": "name", "text": "Lan"},
+    {"kind": "date", "text": "thứ Sáu|thu Sau|Friday"},
+    {"kind": "date", "text": "thứ Năm|thu Nam"},
+    {"kind": "date", "text": "mười lăm tháng Giêng|fifteenth of January|15 tháng Giêng|January 15"}
+  ],
+  "questions": [
+    {"question": "Mình hứa gửi gì cho Dan, trước khi nào?", "answer": "Trang giá cuối cùng, trước thứ Sáu."},
+    {"question": "Mình đang chờ ai gửi gì?", "answer": "Lan gửi bản thảo email."},
+    {"question": "Khi nào ra mắt?", "answer": "Ngày mười lăm tháng Giêng."}
+  ]
+}
