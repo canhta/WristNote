@@ -46,7 +46,7 @@ public struct GoldDrafter: Sendable {
     }
   }
 
-  public func draft(audio: URL, kind: Mode) async throws -> Drafted {
+  public func draft(audio: URL, kind: Mode, language: LanguageMix) async throws -> Drafted {
     let folder = audio.deletingLastPathComponent()
     let goldFile = folder.appending(path: "gold.json")
     let transcriptFile = folder.appending(path: "transcript.txt")
@@ -76,6 +76,7 @@ public struct GoldDrafter: Sendable {
       recordedAt: Self.recordedAt(audio),
       timeZone: TimeZone.current.identifier,
       mode: kind,
+      language: language,
       vocabulary: reply.value.vocabulary,
       reviewed: false,
       items: reply.value.items.map {

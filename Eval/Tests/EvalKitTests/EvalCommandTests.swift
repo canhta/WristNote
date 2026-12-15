@@ -14,11 +14,53 @@ import Testing
     #expect(options.results.lastPathComponent == "Results")
   }
 
-  @Test func theSetNamesTheFolderUnderTheFixturesRoot() throws {
-    let options = try EvalOptions(["--set", "golden", "--fixtures", "/tmp/root"])
+  @Test func theDevSetIsTheFolderUnderTheFixturesRoot() throws {
+    let options = try EvalOptions(["--fixtures", "/tmp/root"])
+    #expect(options.fixtures.path() == "/tmp/root/dev/")
+  }
+
+  private func envFile(_ text: String) throws -> URL {
+    let file = FileManager.default.temporaryDirectory.appending(
+      path: "eval-\(UUID().uuidString).env")
+    try Data(text.utf8).write(to: file)
+    return file
+  }
+
+  @Test func theGoldenSetIsTheFolderGivenWithGolden() throws {
+    let options = try EvalOptions([
+      "--set", "golden", "--golden", "/private/golden-set", "--env", "/nonexistent.env",
+    ])
     #expect(options.fixtureSet == .golden)
-    #expect(options.fixtures.lastPathComponent == "golden")
-    #expect(options.fixtures.deletingLastPathComponent().path() == "/tmp/root/")
+    #expect(options.fixtures.path() == "/private/golden-set/")
+  }
+
+  @Test func withoutTheFlagTheGoldenSetIsTheFolderTheEnvFileNames() throws {
+    let env = try envFile("OPENAI_API_KEY=sk-test\nWRISTNOTE_GOLDEN_DIR=\"/private/from-env\"\n")
+    let options = try EvalOptions(["--set", "golden", "--env", env.path()])
+    #expect(options.fixtures.path() == "/private/from-env/")
+  }
+
+  @Test func theGoldenFlagWinsOverTheEnvFile() throws {
+    let env = try envFile("WRISTNOTE_GOLDEN_DIR=/private/from-env\n")
+    let options = try EvalOptions([
+      "--set", "golden", "--env", env.path(), "--golden", "/private/flag",
+    ])
+    #expect(options.fixtures.path() == "/private/flag/")
+  }
+
+  @Test func withNoOverrideTheGoldenSetIsTheIgnoredFolderUnderTheFixturesRoot() throws {
+    let env = try envFile("OPENAI_API_KEY=sk-test\n")
+    for arguments in [
+      ["--set", "golden", "--fixtures", "/tmp/root", "--env", env.path()],
+      ["--set", "golden", "--fixtures", "/tmp/root", "--env", "/nonexistent.env"],
+    ] {
+      #expect(
+        try EvalOptions(arguments).fixtures.path() == "/tmp/root/\(FixtureSet.golden.rawValue)/")
+    }
+  }
+
+  @Test func theGoldenFlagNeedsAFolder() {
+    #expect(throws: EvalOptions.Usage.self) { try EvalOptions(["--set", "golden", "--golden"]) }
   }
 
   @Test func anUnknownSetIsAUsageError() {
@@ -83,7 +125,10 @@ import Testing
     _ arguments: [String], root: URL, results: URL, engine: any Engine
   ) async throws -> Transcript {
     let options = try EvalOptions(
-      arguments + ["--fixtures", root.path(), "--results", results.path()])
+      arguments + [
+        "--fixtures", root.path(), "--golden", root.appending(path: "golden").path(),
+        "--results", results.path(),
+      ])
     var transcript = Transcript()
     let command = EvalCommand(
       options: options, engine: "Scripted", configuration: .current, now: { instant })
@@ -102,9 +147,11 @@ import Testing
     try EvalFixture.root(
       dev: ["memo-dev": EvalFixture.gold(commitment: "Send Lan the deck.", mustMention: ["deck"])],
       golden: [
-        "memo-zulu": EvalFixture.gold(commitment: "Call the dentist.", mustMention: ["dentist"]),
+        "memo-zulu": EvalFixture.gold(
+          commitment: "Call the dentist.", mustMention: ["dentist"], language: .mixed),
         "meeting-yankee": EvalFixture.gold(
-          commitment: "Book the room.", mustMention: ["room"], mode: .meeting),
+          commitment: "Book the room.", mustMention: ["room"], mode: .meeting,
+          language: .accentedEnglish),
       ])
   }
 
@@ -165,7 +212,9 @@ import Testing
         "meeting-yankee": EvalFixture.gold(
           commitment: "Book the room.", mustMention: ["room"], mode: .meeting, reviewed: false),
       ])
-    let options = try EvalOptions(["--set", "golden", "--fixtures", root.path()])
+    let options = try EvalOptions([
+      "--set", "golden", "--golden", root.appending(path: "golden").path(),
+    ])
     var transcript = Transcript()
     var madeEngine = false
 
@@ -250,6 +299,7 @@ import Testing
     #expect(!record.description.keywords)
     #expect(record.description.runs == 2)
     #expect(record.fixtures == 2)
+    #expect(record.fixturesByKindAndLanguage == ["meeting/accent": 1, "memo/mixed": 1])
     #expect(record.failed == 0)
     #expect(record.aggregate.commitmentRecall.perRun == [0.5, 0.5])
     #expect(record.groups["meeting"]?.commitmentRecall.perRun == [0, 0])
@@ -271,7 +321,7 @@ import Testing
     let file = try #require(
       try FileManager.default.contentsOfDirectory(atPath: results.path()).first)
     let json = try String(contentsOf: results.appending(path: file), encoding: .utf8)
-    for hidden in ["zulu", "yankee", "quokkas", "pizza", "TRANSCRIPT", "dentist"] {
+    for hidden in ["zulu", "yankee", "quokkas", "pizza", "TRANSCRIPT", "dentist", "deck"] {
       #expect(!json.contains(hidden), "record leaked \(hidden)")
     }
   }
@@ -281,7 +331,7 @@ import Testing
     let options = try EvalOptions(
       [
         "--set", "golden", "--extraction-model", "gpt-6-luna", "--reasoning-effort", "low",
-        "--fixtures", try twoSets().path(), "--results", results.path(),
+        "--golden", try twoSets().appending(path: "golden").path(), "--results", results.path(),
       ])
     let engine = ScriptedEngine(drafts: [
       "memo-zulu": EvalFixture.draft(commitment: "Call the dentist."),
@@ -323,7 +373,10 @@ import Testing
       dev: ["memo-dev": EvalFixture.gold(commitment: "Send the deck.", mustMention: ["deck"])],
       golden: [:])
     let options = try EvalOptions(
-      ["--set", "golden", "--fixtures", root.path(), "--results", results.path()])
+      [
+        "--set", "golden", "--golden", root.appending(path: "golden").path(), "--results",
+        results.path(),
+      ])
     var transcript = Transcript()
 
     transcript.exit = await EvalCommand(
@@ -339,7 +392,7 @@ import Testing
     #expect(transcript.exit != 0)
     let message = transcript.errors.joined(separator: "\n")
     #expect(message.contains("golden set is empty"))
-    #expect(message.contains("README.md"))
+    #expect(message.contains("#9"))
     #expect(!FileManager.default.fileExists(atPath: results.path()))
   }
 }

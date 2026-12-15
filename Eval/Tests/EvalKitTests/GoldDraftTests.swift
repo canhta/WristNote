@@ -59,27 +59,44 @@ actor EndpointTransport: HTTPTransport {
 
 @Suite struct DraftGoldOptionsTests {
   @Test func takesTheAudioAndTheKind() throws {
-    let options = try DraftGoldOptions(["/tmp/memo-x/audio.m4a", "--kind", "meeting"])
+    let options = try DraftGoldOptions([
+      "/tmp/memo-x/audio.m4a", "--kind", "meeting", "--language", "mixed",
+    ])
     #expect(options.audio.path() == "/tmp/memo-x/audio.m4a")
     #expect(options.kind == .meeting)
+    #expect(options.language == .mixed)
     #expect(options.envFile.path().hasSuffix("privates/.env"))
   }
 
   @Test func theEnvFileCanBeNamed() throws {
     let options = try DraftGoldOptions([
-      "--kind", "lecture", "--env", "/tmp/keys.env", "/tmp/a.m4a",
+      "--kind", "lecture", "--language", "accent", "--env", "/tmp/keys.env", "/tmp/a.m4a",
     ])
     #expect(options.kind == .lecture)
+    #expect(options.language == .accentedEnglish)
     #expect(options.envFile.path() == "/tmp/keys.env")
     #expect(options.audio.path() == "/tmp/a.m4a")
   }
 
   @Test func theKindIsRequiredAndIsMemoMeetingOrLecture() {
-    #expect(throws: DraftGoldOptions.Usage.self) { try DraftGoldOptions(["/tmp/a.m4a"]) }
     #expect(throws: DraftGoldOptions.Usage.self) {
-      try DraftGoldOptions(["/tmp/a.m4a", "--kind", "auto"])
+      try DraftGoldOptions(["/tmp/a.m4a", "--language", "en"])
     }
-    #expect(throws: DraftGoldOptions.Usage.self) { try DraftGoldOptions(["--kind", "memo"]) }
+    #expect(throws: DraftGoldOptions.Usage.self) {
+      try DraftGoldOptions(["/tmp/a.m4a", "--kind", "auto", "--language", "en"])
+    }
+    #expect(throws: DraftGoldOptions.Usage.self) {
+      try DraftGoldOptions(["--kind", "memo", "--language", "en"])
+    }
+  }
+
+  @Test func theLanguageMixIsRequiredAndIsEnAccentOrMixed() {
+    #expect(throws: DraftGoldOptions.Usage.self) {
+      try DraftGoldOptions(["/tmp/a.m4a", "--kind", "memo"])
+    }
+    #expect(throws: DraftGoldOptions.Usage.self) {
+      try DraftGoldOptions(["/tmp/a.m4a", "--kind", "memo", "--language", "vi"])
+    }
   }
 }
 
@@ -115,7 +132,7 @@ actor EndpointTransport: HTTPTransport {
     let transport = EndpointTransport(
       transcript: "I will send Lan the deck on Friday.", draft: draftReply)
 
-    let drafted = try await drafter(transport).draft(audio: audio, kind: .meeting)
+    let drafted = try await drafter(transport).draft(audio: audio, kind: .meeting, language: .mixed)
 
     let folder = audio.deletingLastPathComponent()
     let decoder = JSONDecoder()
@@ -124,6 +141,7 @@ actor EndpointTransport: HTTPTransport {
       GoldNote.self, from: Data(contentsOf: folder.appending(path: "gold.json")))
     #expect(gold.reviewed == false)
     #expect(gold.mode == .meeting)
+    #expect(gold.language == .mixed)
     #expect(gold.vocabulary == ["Lan"])
     #expect(
       gold.items == [
@@ -143,7 +161,8 @@ actor EndpointTransport: HTTPTransport {
   {
     let transport = EndpointTransport(transcript: "Hello.", draft: draftReply)
 
-    let drafted = try await drafter(transport).draft(audio: try recording(), kind: .memo)
+    let drafted = try await drafter(transport).draft(
+      audio: try recording(), kind: .memo, language: .english)
 
     let models = await transport.models()
     #expect(models.first == ModelConfiguration.current.transcription.id)
@@ -163,7 +182,7 @@ actor EndpointTransport: HTTPTransport {
     let transport = EndpointTransport(transcript: "Hello.", draft: draftReply)
 
     await #expect(throws: GoldDrafter.GoldNoteExists.self) {
-      try await drafter(transport).draft(audio: audio, kind: .memo)
+      try await drafter(transport).draft(audio: audio, kind: .memo, language: .english)
     }
 
     #expect(try String(contentsOf: gold, encoding: .utf8) == "{\"kept\": true}")

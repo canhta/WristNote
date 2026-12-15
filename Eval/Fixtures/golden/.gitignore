@@ -1,3 +1,0 @@
-# Recording audio stays out of git unless every voice in it agreed (ADR-0008,
-# #9). To commit one fixture's audio, add a line `!<fixture>/audio.m4a`.
-*/audio.m4a

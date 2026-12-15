@@ -13,3 +13,9 @@ DerivedData/
 
 # macOS
 .DS_Store
+
+# The golden Eval set holds real people's recordings, transcripts and gold
+# Notes. This repository is public, so none of it is ever committed: the set
+# lives outside the repository (ADR-0008, #9). Only the README stays.
+Eval/Fixtures/golden/*
+!Eval/Fixtures/golden/README.md
