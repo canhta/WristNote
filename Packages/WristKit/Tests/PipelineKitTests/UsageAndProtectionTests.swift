@@ -108,17 +108,29 @@ import TransferKit
         == .none)
   }
 
-  /// The simulator and the Mac protect new files by default, so everything the
-  /// pipeline touches starts out in a different class and must be changed.
+  /// Starts a folder in a class other than the Notes' class, which the Mac
+  /// gives new files by default, so the test sees the pipeline change it.
+  /// Hosts differ in which classes a folder takes: the GitHub macOS runner
+  /// answers EINVAL for `completeUnlessOpen`. A host that takes neither
+  /// other class leaves the folder in its default class; the reads that
+  /// follow still check every file the pipeline wrote.
+  static func startInAnotherClass(_ folder: URL) throws {
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    for other in [FileProtectionType.complete, .completeUnlessOpen] {
+      do {
+        try FileManager.default.setAttributes(
+          [.protectionKey: other], ofItemAtPath: folder.path(percentEncoded: false))
+        return
+      } catch {
+        continue
+      }
+    }
+  }
+
   @Test func receivedChunksAndReassembledAudioAreFileProtected() async throws {
-    let other = FileProtectionType.completeUnlessOpen
     let chunksRoot = directory.appending(path: "chunks")
     let audioDirectory = directory.appending(path: "audio")
-    for existing in [chunksRoot, audioDirectory] {
-      try FileManager.default.createDirectory(at: existing, withIntermediateDirectories: true)
-      try FileManager.default.setAttributes(
-        [.protectionKey: other], ofItemAtPath: existing.path(percentEncoded: false))
-    }
+    for existing in [chunksRoot, audioDirectory] { try Self.startInAnotherClass(existing) }
     let chunks = try Fixture.chunks(count: 2)
     let noteID = chunks[0].metadata.recording.noteID
     let pipeline = pipeline(engine(seconds: 1, input: 1, output: 1))

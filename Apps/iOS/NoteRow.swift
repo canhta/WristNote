@@ -25,23 +25,24 @@ struct NoteRow: View {
         }
       }
       if note.status == .failed {
-        Button("Retry", systemImage: "arrow.clockwise") {
+        Button {
           let noteID = note.id
           Task { await retryNote(noteID) }
+        } label: {
+          IconButtonLabel(title: "Retry", systemImage: "arrow.clockwise")
         }
-        .labelStyle(.iconOnly)
         .font(.title)
         .buttonStyle(.borderless)
       }
       if note.recording?.hasAudio == true {
         let isPlaying = player.playingNoteID == note.id
-        Button(
-          isPlaying ? "Stop" : "Play Recording",
-          systemImage: isPlaying ? "stop.circle.fill" : "play.circle.fill"
-        ) {
+        Button {
           player.toggle(note)
+        } label: {
+          IconButtonLabel(
+            title: isPlaying ? "Stop" : "Play Recording",
+            systemImage: isPlaying ? "stop.circle.fill" : "play.circle.fill")
         }
-        .labelStyle(.iconOnly)
         .font(.title)
         .buttonStyle(.borderless)
       }
@@ -56,6 +57,20 @@ struct NoteRow: View {
     if note.status != .ready { parts.append(note.status.label) }
     if note.isPartial { parts.append("Partial") }
     return parts.joined(separator: " · ")
+  }
+}
+
+/// An icon-only button's label with the HIG's 44 by 44 pt tap area, however
+/// small the symbol. The title is what VoiceOver reads.
+struct IconButtonLabel: View {
+  let title: String
+  let systemImage: String
+
+  var body: some View {
+    Label(title, systemImage: systemImage)
+      .labelStyle(.iconOnly)
+      .frame(minWidth: 44, minHeight: 44)
+      .contentShape(.rect)
   }
 }
 
@@ -75,7 +90,7 @@ extension NoteStatus {
     switch self {
     case .recording: "Recording"
     case .syncing: "Syncing"
-    case .queued: "Queued"
+    case .queued: "Waiting"
     case .processing: "Processing"
     case .ready: "Ready"
     case .failed: "Failed"

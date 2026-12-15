@@ -120,7 +120,8 @@ private struct ReadyView: View {
   var body: some View {
     Button(action: record) {
       Image(systemName: "mic.fill")
-        .font(.system(size: 44))
+        .font(.largeTitle)
+        .imageScale(.large)
         .frame(width: 120, height: 120)
     }
     .buttonStyle(.borderedProminent)
@@ -144,12 +145,12 @@ private struct RecordingView: View {
       Circle()
         .fill(.red)
         .frame(width: 10, height: 10)
-        .accessibilityHidden(true)
+        .accessibilityLabel("Recording")
       Text(timerInterval: startedAt...Date.distantFuture, countsDown: false)
         .font(.title2.monospacedDigit())
     }
+    // One element that reads "Recording" and then the elapsed time.
     .accessibilityElement(children: .combine)
-    .accessibilityLabel("Recording")
     if let title = mode.title {
       Text(title)
         .font(.footnote)
