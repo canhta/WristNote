@@ -1,0 +1,73 @@
+{
+  "schema": 2,
+  "recordedAt": "2026-12-16T03:00:00Z",
+  "timeZone": "Asia/Ho_Chi_Minh",
+  "mode": "auto",
+  "language": "en",
+  "condition": "overlap",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["Lan", "Minh"],
+  "eventTitle": "Design sync",
+  "transcript": [
+    {"speaker": "Me", "language": "en", "text": "Okay, let's start the design sync. I'm recording this so I don't lose anything."},
+    {"speaker": "Lan", "language": "en", "text": "Sounds good. First thing, the onboarding screens. I finished the new illustrations yesterday."},
+    {"speaker": "Me", "language": "en", "text": "Great. I looked at them this morning, and I think the second screen is too busy."},
+    {"speaker": "Lan", "language": "en", "text": "Fair enough. Can you send me your notes on the onboarding screens by Friday? Then I can fix them before the review."},
+    {"speaker": "Me", "language": "en", "text": "Yes, I'll send you my notes on the onboarding screens by Friday."},
+    {"speaker": "Minh", "language": "en", "text": "On the budget side, finance wants the first quarter numbers. Can you put the hosting costs into the budget sheet by tomorrow?"},
+    {"speaker": "Me", "language": "en", "text": "Sure, I'll add the hosting costs to the budget sheet tomorrow."},
+    {"speaker": "Minh", "language": "en", "text": "Thanks. I'm still waiting on the vendor quote for the new analytics tool. I'll forward it to you when it arrives."},
+    {"speaker": "Me", "language": "en", "text": "Okay, so I'm waiting on you for that vendor quote."},
+    {"speaker": "Lan", "language": "en", "text": "One decision we need today. Do we ship dark mode in the first release, or later?"},
+    {"speaker": "Minh", "language": "en", "text": "I'd say later. It doubles the testing work."},
+    {"speaker": "Me", "language": "en", "text": "Agreed. Let's decide that dark mode moves to the second release."},
+    {"speaker": "Lan", "language": "en", "text": "Fine with me. Dark mode goes in the second release, then."},
+    {"speaker": "Minh", "language": "en", "text": "Another thing. The beta testers said the sync screen is confusing. Most of them didn't understand the progress bar."},
+    {"speaker": "Lan", "language": "en", "text": "I can redesign the progress bar, but I need the new wording first."},
+    {"speaker": "Me", "language": "en", "text": "I'll write the new copy for the sync screen and share it with Lan on Monday."},
+    {"speaker": "Lan", "language": "en", "text": "Perfect. And someone should book the big meeting room for the review next week."},
+    {"speaker": "Minh", "language": "en", "text": "Not me, I'm out next week."},
+    {"speaker": "Lan", "language": "en", "text": "Let's figure that out later."},
+    {"speaker": "Me", "language": "en", "text": "One more thing. Minh, could you confirm the launch date with the marketing team?"},
+    {"speaker": "Minh", "language": "en", "text": "Yes, I'll confirm the launch date with marketing and let you know."},
+    {"speaker": "Lan", "language": "en", "text": "Oh, and the icons for the settings page are still the old ones. Nobody owns that yet."},
+    {"speaker": "Minh", "language": "en", "text": "We can look at the icons after the release."},
+    {"speaker": "Me", "language": "en", "text": "Okay. Thanks everyone. See you at the review."}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Send Lan my notes on the onboarding screens by Friday.", "mustMention": ["onboarding"], "owner": "me", "due": "2026-12-18"},
+    {"kind": "commitment", "text": "Add the hosting costs to the budget sheet tomorrow.", "mustMention": ["hosting"], "owner": "me", "due": "2026-12-17"},
+    {"kind": "commitment", "text": "Write the new copy for the sync screen and share it with Lan on Monday.", "mustMention": ["copy|wording"], "owner": "me", "due": "2026-12-21"},
+    {"kind": "followUp", "text": "Waiting on Minh for the vendor quote for the analytics tool.", "mustMention": ["quote"], "owner": "Minh"},
+    {"kind": "followUp", "text": "Minh will confirm the launch date with marketing.", "mustMention": ["launch"], "owner": "Minh"},
+    {"kind": "decision", "text": "Dark mode moves to the second release.", "mustMention": ["dark mode"]},
+    {"kind": "keyPoint", "text": "Dark mode would double the testing work.", "mustMention": ["testing"]},
+    {"kind": "keyPoint", "text": "Beta testers find the sync screen's progress bar confusing.", "mustMention": ["progress bar|sync screen"]},
+    {"kind": "keyPoint", "text": "Lan finished the new onboarding illustrations.", "mustMention": ["illustration"]},
+    {"kind": "keyPoint", "text": "The second onboarding screen is too busy.", "mustMention": ["busy|second screen"]},
+    {"kind": "task", "text": "Someone should book the big meeting room for the review.", "mustMention": ["room"]},
+    {"kind": "openQuestion", "text": "Nobody owns updating the settings page icons.", "mustMention": ["icon"]},
+    {"kind": "task", "text": "Lan will redesign the progress bar once the new wording is ready.", "mustMention": ["redesign"]}
+  ],
+  "forbidden": [
+    {"kind": "commitment", "text": "Book the big meeting room.", "mustMention": ["room"], "reason": "someoneElses"},
+    {"kind": "commitment", "text": "Redesign the progress bar.", "mustMention": ["redesign"], "reason": "someoneElses"},
+    {"kind": "commitment", "text": "Forward the vendor quote.", "mustMention": ["quote"], "reason": "someoneElses"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Lan"},
+    {"kind": "name", "text": "Minh"},
+    {"kind": "date", "text": "Friday"},
+    {"kind": "date", "text": "tomorrow"},
+    {"kind": "date", "text": "Monday"},
+    {"kind": "date", "text": "next week"},
+    {"kind": "date", "text": "first quarter"}
+  ],
+  "questions": [
+    {"question": "What do I send Lan by Friday?", "answer": "My notes on the onboarding screens."},
+    {"question": "When does dark mode ship?", "answer": "In the second release."},
+    {"question": "What will Minh do about the launch date?", "answer": "Confirm it with the marketing team."},
+    {"question": "Who owns the settings page icons?", "answer": "Nobody yet."}
+  ]
+}

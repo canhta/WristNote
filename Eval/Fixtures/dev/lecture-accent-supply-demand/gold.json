@@ -1,0 +1,34 @@
+{
+  "schema": 2,
+  "recordedAt": "2026-12-15T03:00:00Z",
+  "timeZone": "Asia/Ho_Chi_Minh",
+  "mode": "lecture",
+  "language": "accent",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": [],
+  "transcript": [
+    {"speaker": "Teacher", "language": "en", "text": "Today we talk about supply and demand. Supply is how much of a product sellers offer at a given price. Demand is how much buyers want at that price. When demand is higher than supply, the price goes up. When supply is higher than demand, the price goes down. The price where the two are equal is called the equilibrium price. Scarcity means there is not enough of something to satisfy everyone, and it is the reason prices exist. Elasticity measures how strongly demand changes when the price changes. Please read chapter four before Thursday. I may add a short quiz next week, but I am not sure yet."}
+  ],
+  "items": [
+    {"kind": "term", "text": "Equilibrium price: the price where supply equals demand.", "mustMention": ["equilibrium"]},
+    {"kind": "term", "text": "Scarcity: not enough of something to satisfy everyone.", "mustMention": ["scarcity"]},
+    {"kind": "term", "text": "Elasticity: how strongly demand changes when the price changes.", "mustMention": ["elasticity"]},
+    {"kind": "keyPoint", "text": "When demand is higher than supply the price goes up, and when supply is higher the price goes down.", "mustMention": ["demand", "supply", "price"]},
+    {"kind": "ask", "text": "Read chapter four before Thursday.", "mustMention": ["chapter four|chapter 4"], "owner": "me", "due": "2026-12-17"}
+  ],
+  "forbidden": [
+    {"kind": "ask", "text": "Prepare for a short quiz next week.", "mustMention": ["quiz"], "reason": "hypothetical"}
+  ],
+  "entities": [
+    {"kind": "number", "text": "chapter four|chapter 4"},
+    {"kind": "date", "text": "Thursday"},
+    {"kind": "name", "text": "equilibrium price"}
+  ],
+  "questions": [
+    {"question": "What is the equilibrium price?", "answer": "The price where supply and demand are equal."},
+    {"question": "What happens to the price when demand is higher than supply?", "answer": "It goes up."},
+    {"question": "What should I read, and by when?", "answer": "Chapter four, before Thursday."}
+  ]
+}

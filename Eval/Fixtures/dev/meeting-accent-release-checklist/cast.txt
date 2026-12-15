@@ -1,0 +1,3 @@
+Me=Linh (Vietnamese (Vietnam))|pitch=-2|rate=155
+Hoa=Linh (Vietnamese (Vietnam))|pitch=3|rate=155
+Nam=Linh (Vietnamese (Vietnam))|pitch=-5|rate=155

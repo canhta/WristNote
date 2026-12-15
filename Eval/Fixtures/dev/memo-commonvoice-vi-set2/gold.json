@@ -1,0 +1,35 @@
+{
+  "schema": 2,
+  "recordedAt": "2026-12-14T02:00:00Z",
+  "timeZone": "Asia/Ho_Chi_Minh",
+  "mode": "memo",
+  "language": "vi",
+  "condition": "clean",
+  "expectedLanguage": "vi",
+  "reviewed": true,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "vi", "text": "Tháng mười rồi, đêm sẽ bỗng dài hơn?"},
+    {"language": "vi", "text": "Không heo may cũng chẳng cúc rợp chiều"},
+    {"language": "vi", "text": "Vợ tôi cũng bị một chiếc xe như vậy"},
+    {"language": "vi", "text": "Gió hãi hùng giật rú từng cơn"},
+    {"language": "vi", "text": "Để sớm mai sương giăng mành thổn thức"},
+    {"language": "vi", "text": "Dắt tay em, bước bên thềm hạnh phúc!"},
+    {"language": "vi", "text": "Trên thảm cỏ mấy hạt còn chưa nở"},
+    {"language": "vi", "text": "Bất ngờ cánh cửa trên tầng đóng sập lại"},
+    {"language": "vi", "text": "Phải về quán nằm nghỉ lúc nào khỏe thì đi"},
+    {"language": "vi", "text": "Thảo cố hết sức đạp vào người của em để ra ngoài"},
+    {"language": "vi", "text": "Thu dùng dằng nên hoa mãi ngẩn ngơ"},
+    {"language": "vi", "text": "Con của tao Ngoan hiền lắm dễ thương biết nghe lời"}
+  ],
+  "items": [],
+  "forbidden": [],
+  "entities": [
+    {"kind": "name", "text": "Thảo|Thao"},
+    {"kind": "name", "text": "Ngoan"}
+  ],
+  "questions": [
+    {"question": "Ai cố hết sức đạp vào người em để ra ngoài?", "answer": "Thảo."},
+    {"question": "Con của người nói hiền lành thế nào?", "answer": "Ngoan hiền, dễ thương, biết nghe lời."}
+  ]
+}

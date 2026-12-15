@@ -1,6 +1,6 @@
 # Gold Note, schema 2
 
-Each fixture is one folder holding `audio.m4a` (Watch Chunk format: AAC, mono, 16 kHz) and `gold.json`, the fixture's answer key. A synthetic fixture also holds `cast.txt` when several voices speak (`make-audio.sh`). The schema is decided in ADR-0009. In code it is `EvalKit.GoldNote`.
+Each fixture is one folder holding `audio.m4a` (Watch Chunk format: AAC, mono, 16 kHz) and `gold.json`, the fixture's answer key. A synthetic fixture also holds `cast.txt` (its voices) and, when the audio is augmented, `augment.txt` (`make-audio.sh`). A fixture built from a corpus holds `source.json` instead (`fetch-real.py`, credited in `ATTRIBUTION.md`). `coverage.sh` counts the fixtures by their place in the taxonomy. The schema is decided in ADR-0009. In code it is `EvalKit.GoldNote`.
 
 A gold Note without `"schema": 2` fails to load. `eval draft-gold` writes every field, with `"reviewed": false`, for a human to check.
 
