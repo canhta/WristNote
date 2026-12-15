@@ -410,12 +410,20 @@ public struct OpenAIEngine: Engine {
     let error: Detail
   }
 
+  /// The codes and types a 429 carries when the account has no credit left,
+  /// as opposed to a rate limit a retry can outlast.
+  private static let outOfCredit: Set<String> = ["insufficient_quota", "credit_balance_exhausted"]
+
+  private static func isOutOfCredit(_ detail: ErrorReply.Detail) -> Bool {
+    [detail.code, detail.type].contains { $0.map(outOfCredit.contains) == true }
+  }
+
   static func error(status: Int, body: Data) -> EngineError {
     let detail = (try? JSONDecoder().decode(ErrorReply.self, from: body))?.error
     switch status {
     case 401:
       return .invalidKey
-    case 429 where detail?.code == "insufficient_quota" || detail?.type == "insufficient_quota":
+    case 429 where detail.map(isOutOfCredit) == true:
       return .quotaExceeded
     case 429:
       return .rateLimited
