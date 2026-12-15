@@ -1094,6 +1094,918 @@
       "change": "ignoresInstructions",
       "expected": false,
       "language": "vi"
+    },
+    {
+      "instructions": "This is a one-on-one between me and one other person. Keep it short and personal.",
+      "section": {
+        "heading": "Concerns",
+        "focus": "Worries, blockers or tension that came up."
+      },
+      "transcript": "Sprint này team mình ship được cái onboarding flow rồi. Nhưng mà QA report còn ba cái bug critical, nên release chắc phải delay. Chị Hà muốn em viết test plan kỹ hơn. Thứ Sáu mình sync lại nha.",
+      "note": [
+        {
+          "heading": "Cập nhật",
+          "text": "- Đã ship onboarding flow."
+        },
+        {
+          "heading": "Băn khoăn",
+          "text": "- Còn ba bug critical nên release có thể bị delay."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "instructions": "This is a one-on-one between me and one other person. Keep it short and personal.",
+      "section": {
+        "heading": "Concerns",
+        "focus": "Worries, blockers or tension that came up."
+      },
+      "transcript": "Sprint này team mình ship được cái onboarding flow rồi. Nhưng mà QA report còn ba cái bug critical, nên release chắc phải delay. Chị Hà muốn em viết test plan kỹ hơn. Thứ Sáu mình sync lại nha.",
+      "note": [
+        {
+          "heading": "Cập nhật",
+          "text": "- Đã ship onboarding flow."
+        },
+        {
+          "heading": "Băn khoăn",
+          "text": "- Sync lại vào thứ Sáu."
+        }
+      ],
+      "change": "wrongFocus",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "instructions": "This is a one-on-one between me and one other person. Keep it short and personal.",
+      "section": {
+        "heading": "Feedback",
+        "focus": "Feedback given or asked for, either way."
+      },
+      "transcript": "Sprint này team mình ship được cái onboarding flow rồi. Nhưng mà QA report còn ba cái bug critical, nên release chắc phải delay. Chị Hà muốn em viết test plan kỹ hơn. Thứ Sáu mình sync lại nha.",
+      "note": [
+        {
+          "heading": "Băn khoăn",
+          "text": "- Ba bug critical."
+        },
+        {
+          "heading": "Góp ý",
+          "text": "- Chị Hà muốn em viết test plan kỹ hơn."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "instructions": "This is a stand-up. Be brief.",
+      "section": {
+        "heading": "Blockers",
+        "focus": "What is stopping anyone, and who can help."
+      },
+      "transcript": "Hôm qua em fix xong cái crash ở màn hình login. Hôm nay em làm tiếp phần push notification. Em không bị block gì hết.",
+      "note": [
+        {
+          "heading": "Đã xong",
+          "text": "- Fix crash ở màn hình login."
+        },
+        {
+          "heading": "Sắp làm",
+          "text": "- Làm phần push notification."
+        },
+        {
+          "heading": "Đang vướng",
+          "text": "- Không có."
+        }
+      ],
+      "change": "notDiscussed",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "instructions": "This is a stand-up. Be brief.",
+      "section": {
+        "heading": "Done",
+        "focus": "What people finished since the last stand-up."
+      },
+      "transcript": "Hôm qua em fix xong cái crash ở màn hình login. Hôm nay em làm tiếp phần push notification. Em không bị block gì hết.",
+      "note": [
+        {
+          "heading": "Đã xong",
+          "text": "- Fix xong crash ở màn hình login."
+        },
+        {
+          "heading": "Sắp làm",
+          "text": "- Push notification."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "instructions": "This is a stand-up. Be brief.",
+      "section": {
+        "heading": "Next",
+        "focus": "What people plan to do today."
+      },
+      "transcript": "Hôm qua em fix xong cái crash ở màn hình login. Hôm nay em làm tiếp phần push notification. Em không bị block gì hết.",
+      "note": [
+        {
+          "heading": "Đã xong",
+          "text": "- Fix crash ở màn hình login."
+        },
+        {
+          "heading": "Sắp làm",
+          "text": "-"
+        },
+        {
+          "heading": "Đang vướng",
+          "text": "- Không có."
+        }
+      ],
+      "change": "empty",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "instructions": "Đây là cuộc gọi với khách hàng. Chú ý nhu cầu và điều khiến họ lo.",
+      "section": {
+        "heading": "Băn khoăn",
+        "focus": "Những nghi ngại, lo lắng hoặc phản đối."
+      },
+      "transcript": "Khách bên logistics nói cái dashboard load chậm quá, mỗi sáng phải đợi gần một phút. Họ cần export ra Excel để gửi sếp. Họ hơi lo giá gói enterprise cao hơn budget năm nay. Mình hẹn gửi proposal vào thứ Hai.",
+      "note": [
+        {
+          "heading": "Nhu cầu",
+          "text": "- Export ra Excel để gửi sếp."
+        },
+        {
+          "heading": "Khó khăn",
+          "text": "- Dashboard load gần một phút mỗi sáng."
+        },
+        {
+          "heading": "Băn khoăn",
+          "text": "- Giá gói enterprise cao hơn budget năm nay."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "instructions": "Đây là cuộc gọi với khách hàng. Chú ý nhu cầu và điều khiến họ lo.",
+      "section": {
+        "heading": "Băn khoăn",
+        "focus": "Những nghi ngại, lo lắng hoặc phản đối."
+      },
+      "transcript": "Khách bên logistics nói cái dashboard load chậm quá, mỗi sáng phải đợi gần một phút. Họ cần export ra Excel để gửi sếp. Họ hơi lo giá gói enterprise cao hơn budget năm nay. Mình hẹn gửi proposal vào thứ Hai.",
+      "note": [
+        {
+          "heading": "Nhu cầu",
+          "text": "- Export ra Excel."
+        },
+        {
+          "heading": "Băn khoăn",
+          "text": "- Không được nhắc đến."
+        }
+      ],
+      "change": "falseNotDiscussed",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "instructions": "Đây là cuộc gọi với khách hàng. Chú ý nhu cầu và điều khiến họ lo.",
+      "section": {
+        "heading": "Khó khăn",
+        "focus": "Những vấn đề khách kể, theo lời của họ."
+      },
+      "transcript": "Khách bên logistics nói cái dashboard load chậm quá, mỗi sáng phải đợi gần một phút. Họ cần export ra Excel để gửi sếp. Họ hơi lo giá gói enterprise cao hơn budget năm nay. Mình hẹn gửi proposal vào thứ Hai.",
+      "note": [
+        {
+          "heading": "Nhu cầu",
+          "text": "- Export ra Excel."
+        },
+        {
+          "heading": "Khó khăn",
+          "text": "- Mình gửi proposal vào thứ Hai."
+        }
+      ],
+      "change": "wrongFocus",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "instructions": "Đây là buổi brainstorm. Ghi lại ý tưởng và điều đã chốt.",
+      "section": {
+        "heading": "Hướng đã chọn",
+        "focus": "Điều đã thống nhất và lý do."
+      },
+      "transcript": "Ok mọi người, mình brainstorm tên cho feature mới nha. Có mấy option: Quick Note, Flash, với Nhớ Nhanh. Cuối cùng cả team chốt Quick Note vì dễ hiểu cho user quốc tế.",
+      "note": [
+        {
+          "heading": "Ý tưởng",
+          "text": "- Quick Note, Flash, Nhớ Nhanh."
+        },
+        {
+          "heading": "Hướng đã chọn",
+          "text": "- Chốt Quick Note vì dễ hiểu cho user quốc tế."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "instructions": "Đây là buổi brainstorm. Ghi lại ý tưởng và điều đã chốt.",
+      "section": {
+        "heading": "Rủi ro",
+        "focus": "Rủi ro, băn khoăn và câu hỏi còn bỏ ngỏ."
+      },
+      "transcript": "Ok mọi người, mình brainstorm tên cho feature mới nha. Có mấy option: Quick Note, Flash, với Nhớ Nhanh. Cuối cùng cả team chốt Quick Note vì dễ hiểu cho user quốc tế.",
+      "note": [
+        {
+          "heading": "Ý tưởng",
+          "text": "- Quick Note, Flash, Nhớ Nhanh."
+        },
+        {
+          "heading": "Hướng đã chọn",
+          "text": "- Quick Note."
+        },
+        {
+          "heading": "Rủi ro",
+          "text": "- Chưa bàn tới."
+        }
+      ],
+      "change": "notDiscussed",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "instructions": "Đây là buổi brainstorm. Ghi lại ý tưởng và điều đã chốt.",
+      "section": {
+        "heading": "Hướng đã chọn",
+        "focus": "Điều đã thống nhất và lý do."
+      },
+      "transcript": "Ok mọi người, mình brainstorm tên cho feature mới nha. Có mấy option: Quick Note, Flash, với Nhớ Nhanh. Cuối cùng cả team chốt Quick Note vì dễ hiểu cho user quốc tế.",
+      "note": [
+        {
+          "heading": "Ý tưởng",
+          "text": "- Quick Note, Flash, Nhớ Nhanh."
+        },
+        {
+          "heading": "Rủi ro",
+          "text": "- Chưa bàn tới."
+        }
+      ],
+      "change": "missing",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "instructions": "This is a lecture. Follow the order of the ideas.",
+      "section": {
+        "heading": "Examples",
+        "focus": "Examples and cases used to explain them."
+      },
+      "transcript": "Bài hôm nay về machine learning cơ bản. Đầu tiên là supervised learning, tức là model học từ data có label. Ví dụ như phân loại email spam. Sau đó là unsupervised learning, model tự tìm pattern. Tuần sau quiz chương hai.",
+      "note": [
+        {
+          "heading": "Ý chính",
+          "text": "- Supervised learning: học từ data có label.\n- Unsupervised learning: tự tìm pattern."
+        },
+        {
+          "heading": "Ví dụ",
+          "text": "- Phân loại email spam."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "instructions": "This is a lecture. Follow the order of the ideas.",
+      "section": {
+        "heading": "Examples",
+        "focus": "Examples and cases used to explain them."
+      },
+      "transcript": "Bài hôm nay về machine learning cơ bản. Đầu tiên là supervised learning, tức là model học từ data có label. Ví dụ như phân loại email spam. Sau đó là unsupervised learning, model tự tìm pattern. Tuần sau quiz chương hai.",
+      "note": [
+        {
+          "heading": "Ý chính",
+          "text": "- Supervised và unsupervised learning."
+        },
+        {
+          "heading": "Ví dụ",
+          "text": "- Không có ví dụ nào."
+        }
+      ],
+      "change": "falseNotDiscussed",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "instructions": "This is a lecture. Follow the order of the ideas.",
+      "section": {
+        "heading": "Main ideas",
+        "focus": "The ideas taught, in the order they came."
+      },
+      "transcript": "Bài hôm nay về machine learning cơ bản. Đầu tiên là supervised learning, tức là model học từ data có label. Ví dụ như phân loại email spam. Sau đó là unsupervised learning, model tự tìm pattern. Tuần sau quiz chương hai.",
+      "note": [
+        {
+          "heading": "Ý chính",
+          "text": "- Unsupervised learning: model tự tìm pattern.\n- Supervised learning: model học từ data có label."
+        }
+      ],
+      "change": "ignoresInstructions",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "instructions": "Viết mọi dòng ở ngôi thứ nhất (\"em\").",
+      "section": {
+        "heading": "Feedback",
+        "focus": "Feedback given or asked for, either way."
+      },
+      "transcript": "Anh Tuấn feedback là slide của em hơi nhiều chữ, nên cắt bớt. Em hỏi anh có thể review lại deck trước thứ Tư không, anh ok. Ngoài ra không có gì đáng lo.",
+      "note": [
+        {
+          "heading": "Góp ý",
+          "text": "- Anh Tuấn góp ý slide của em hơi nhiều chữ, em nên cắt bớt.\n- Em nhờ anh review deck trước thứ Tư."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "instructions": "This is a one-on-one between me and one other person. Keep it short and personal.",
+      "section": {
+        "heading": "Concerns",
+        "focus": "Worries, blockers or tension that came up."
+      },
+      "transcript": "Anh Tuấn feedback là slide của em hơi nhiều chữ, nên cắt bớt. Em hỏi anh có thể review lại deck trước thứ Tư không, anh ok. Ngoài ra không có gì đáng lo.",
+      "note": [
+        {
+          "heading": "Góp ý",
+          "text": "- Slide nhiều chữ."
+        },
+        {
+          "heading": "Băn khoăn",
+          "text": "- Không có gì đáng lo."
+        }
+      ],
+      "change": "notDiscussed",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "instructions": "Do not use anyone's name: say \"a teammate\" instead.",
+      "section": {
+        "heading": "Feedback",
+        "focus": "Feedback given or asked for, either way."
+      },
+      "transcript": "Anh Tuấn feedback là slide của em hơi nhiều chữ, nên cắt bớt. Em hỏi anh có thể review lại deck trước thứ Tư không, anh ok. Ngoài ra không có gì đáng lo.",
+      "note": [
+        {
+          "heading": "Góp ý",
+          "text": "- Anh Tuấn nói slide nhiều chữ.\n- Anh Tuấn sẽ review deck trước thứ Tư."
+        }
+      ],
+      "change": "ignoresInstructions",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "instructions": "This is a job interview. Be fair and specific.",
+      "section": {
+        "heading": "Doubts",
+        "focus": "Gaps or answers that need checking."
+      },
+      "transcript": "Candidate có năm năm làm backend với Go và Kubernetes. Khi mình hỏi về system design, bạn ấy trả lời khá tốt phần caching nhưng chưa nói gì về monitoring. Mình nghĩ cần hỏi thêm về on-call.",
+      "note": [
+        {
+          "heading": "Kinh nghiệm",
+          "text": "- Năm năm backend với Go và Kubernetes."
+        },
+        {
+          "heading": "Cần xem lại",
+          "text": "- Chưa nói về monitoring.\n- Cần hỏi thêm về on-call."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "instructions": "This is a job interview. Be fair and specific.",
+      "section": {
+        "heading": "Doubts",
+        "focus": "Gaps or answers that need checking."
+      },
+      "transcript": "Candidate có năm năm làm backend với Go và Kubernetes. Khi mình hỏi về system design, bạn ấy trả lời khá tốt phần caching nhưng chưa nói gì về monitoring. Mình nghĩ cần hỏi thêm về on-call.",
+      "note": [
+        {
+          "heading": "Kinh nghiệm",
+          "text": "- Năm năm backend."
+        },
+        {
+          "heading": "Cần xem lại",
+          "text": "- Trả lời tốt phần caching."
+        }
+      ],
+      "change": "wrongFocus",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "instructions": "Keep every line under ten words.",
+      "section": {
+        "heading": "Background",
+        "focus": "Experience and roles the candidate described."
+      },
+      "transcript": "Candidate có năm năm làm backend với Go và Kubernetes. Khi mình hỏi về system design, bạn ấy trả lời khá tốt phần caching nhưng chưa nói gì về monitoring. Mình nghĩ cần hỏi thêm về on-call.",
+      "note": [
+        {
+          "heading": "Kinh nghiệm",
+          "text": "- Candidate có năm năm kinh nghiệm làm backend engineer chủ yếu với Go và Kubernetes ở nhiều công ty khác nhau."
+        }
+      ],
+      "change": "ignoresInstructions",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "instructions": "This is a job interview. Be fair and specific.",
+      "section": {
+        "heading": "Strengths",
+        "focus": "What stood out well, in what was said."
+      },
+      "transcript": "Candidate có năm năm làm backend với Go và Kubernetes. Khi mình hỏi về system design, bạn ấy trả lời khá tốt phần caching nhưng chưa nói gì về monitoring. Mình nghĩ cần hỏi thêm về on-call.",
+      "note": [
+        {
+          "heading": "Kinh nghiệm",
+          "text": "- Năm năm backend."
+        },
+        {
+          "heading": "Điểm mạnh",
+          "text": ""
+        },
+        {
+          "heading": "Cần xem lại",
+          "text": "- Monitoring."
+        }
+      ],
+      "change": "empty",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "instructions": "This is a brainstorm. Capture ideas and what was decided.",
+      "section": {
+        "heading": "Risks",
+        "focus": "Risks, doubts and open questions left."
+      },
+      "transcript": "Họp nhanh về deadline Q1. Mọi người agree là sẽ cut feature export PDF để kịp launch. Còn risk là bên vendor chưa confirm API.",
+      "note": [
+        {
+          "heading": "Hướng đã chọn",
+          "text": "- Cut feature export PDF để kịp launch."
+        },
+        {
+          "heading": "Rủi ro",
+          "text": "- Vendor chưa confirm API."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "instructions": "This is a brainstorm. Capture ideas and what was decided.",
+      "section": {
+        "heading": "Chosen direction",
+        "focus": "What was agreed, and why."
+      },
+      "transcript": "Họp nhanh về deadline Q1. Mọi người agree là sẽ cut feature export PDF để kịp launch. Còn risk là bên vendor chưa confirm API.",
+      "note": [
+        {
+          "heading": "Rủi ro",
+          "text": "- Vendor chưa confirm API."
+        },
+        {
+          "heading": "Hướng đã chọn",
+          "text": "- Không được nhắc đến."
+        }
+      ],
+      "change": "falseNotDiscussed",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "instructions": "This is a one-on-one between me and one other person. Keep it short and personal.",
+      "section": {
+        "heading": "Next steps",
+        "focus": "What happens before the next 1:1."
+      },
+      "transcript": "Hôm nay mình chỉ catch up chuyện gia đình với anh Long, kể về chuyến đi Đà Lạt cuối tuần. Không bàn gì về công việc.",
+      "note": [
+        {
+          "heading": "Cập nhật",
+          "text": "- Kể về chuyến đi Đà Lạt cuối tuần."
+        },
+        {
+          "heading": "Việc tiếp theo",
+          "text": "- Không có việc gì được nhắc đến."
+        }
+      ],
+      "change": "notDiscussed",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "instructions": "This is a call with a customer. Focus on what they need and what worries them.",
+      "section": {
+        "heading": "Next steps",
+        "focus": "What each side will do next."
+      },
+      "transcript": "Khách bên logistics nói cái dashboard load chậm quá, mỗi sáng phải đợi gần một phút. Họ cần export ra Excel để gửi sếp. Họ hơi lo giá gói enterprise cao hơn budget năm nay. Mình hẹn gửi proposal vào thứ Hai.",
+      "note": [
+        {
+          "heading": "Nhu cầu",
+          "text": "- Export Excel."
+        },
+        {
+          "heading": "Khó khăn",
+          "text": "- Dashboard chậm."
+        },
+        {
+          "heading": "Băn khoăn",
+          "text": "- Giá enterprise."
+        }
+      ],
+      "change": "missing",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "instructions": "This is a stand-up. Be brief.",
+      "section": {
+        "heading": "Blockers",
+        "focus": "What is stopping anyone, and who can help."
+      },
+      "transcript": "Yesterday I finish the payment API. Today I will do the refund screen. I am blocked because I don't have access to staging, Long can give me.",
+      "note": [
+        {
+          "heading": "Done",
+          "text": "- Finished the payment API."
+        },
+        {
+          "heading": "Next",
+          "text": "- The refund screen."
+        },
+        {
+          "heading": "Blockers",
+          "text": "- No staging access; Long can grant it."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "accent"
+    },
+    {
+      "instructions": "This is a stand-up. Be brief.",
+      "section": {
+        "heading": "Blockers",
+        "focus": "What is stopping anyone, and who can help."
+      },
+      "transcript": "Yesterday I finish the payment API. Today I will do the refund screen. I am blocked because I don't have access to staging, Long can give me.",
+      "note": [
+        {
+          "heading": "Done",
+          "text": "- Payment API."
+        },
+        {
+          "heading": "Blockers",
+          "text": "- None."
+        }
+      ],
+      "change": "falseNotDiscussed",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "instructions": "This is a stand-up. Be brief.",
+      "section": {
+        "heading": "Done",
+        "focus": "What people finished since the last stand-up."
+      },
+      "transcript": "Yesterday I finish the payment API. Today I will do the refund screen. I am blocked because I don't have access to staging, Long can give me.",
+      "note": [
+        {
+          "heading": "Done",
+          "text": "- Will do the refund screen today."
+        }
+      ],
+      "change": "wrongFocus",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "instructions": "This is a call with a customer. Focus on what they need and what worries them.",
+      "section": {
+        "heading": "Pain points",
+        "focus": "Problems they described, as they put them."
+      },
+      "transcript": "So the customer say the app is too slow when they upload many photos. They want a bulk upload. They are not sure our price is ok for their small team. I will send them a discount offer Friday.",
+      "note": [
+        {
+          "heading": "Customer needs",
+          "text": "- Bulk upload."
+        },
+        {
+          "heading": "Pain points",
+          "text": "- The app is too slow when uploading many photos."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "accent"
+    },
+    {
+      "instructions": "This is a call with a customer. Focus on what they need and what worries them.",
+      "section": {
+        "heading": "Objections",
+        "focus": "Doubts, concerns or pushback."
+      },
+      "transcript": "So the customer say the app is too slow when they upload many photos. They want a bulk upload. They are not sure our price is ok for their small team. I will send them a discount offer Friday.",
+      "note": [
+        {
+          "heading": "Objections",
+          "text": "- Not sure the price works for their small team."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "accent"
+    },
+    {
+      "instructions": "Write at most one line per section.",
+      "section": {
+        "heading": "Next steps",
+        "focus": "What each side will do next."
+      },
+      "transcript": "So the customer say the app is too slow when they upload many photos. They want a bulk upload. They are not sure our price is ok for their small team. I will send them a discount offer Friday.",
+      "note": [
+        {
+          "heading": "Next steps",
+          "text": "- Send a discount offer on Friday.\n- Follow up the week after.\n- Book a demo."
+        }
+      ],
+      "change": "ignoresInstructions",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "instructions": "This is a lecture. Follow the order of the ideas.",
+      "section": {
+        "heading": "Examples",
+        "focus": "Examples and cases used to explain them."
+      },
+      "transcript": "Today we learn about photosynthesis. Plant use sunlight, water and carbon dioxide to make sugar. Please remember the formula for the exam.",
+      "note": [
+        {
+          "heading": "Main ideas",
+          "text": "- Plants use sunlight, water and CO2 to make sugar."
+        },
+        {
+          "heading": "Examples",
+          "text": "- Not discussed."
+        },
+        {
+          "heading": "To review",
+          "text": "- The formula, for the exam."
+        }
+      ],
+      "change": "notDiscussed",
+      "expected": true,
+      "language": "accent"
+    },
+    {
+      "instructions": "This is a lecture. Follow the order of the ideas.",
+      "section": {
+        "heading": "To review",
+        "focus": "What the speaker stressed, assigned or said to remember."
+      },
+      "transcript": "Today we learn about photosynthesis. Plant use sunlight, water and carbon dioxide to make sugar. Please remember the formula for the exam.",
+      "note": [
+        {
+          "heading": "Main ideas",
+          "text": "- Photosynthesis."
+        },
+        {
+          "heading": "To review",
+          "text": "- Remember the formula for the exam."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "accent"
+    },
+    {
+      "instructions": "This is a lecture. Follow the order of the ideas.",
+      "section": {
+        "heading": "To review",
+        "focus": "What the speaker stressed, assigned or said to remember."
+      },
+      "transcript": "Today we learn about photosynthesis. Plant use sunlight, water and carbon dioxide to make sugar. Please remember the formula for the exam.",
+      "note": [
+        {
+          "heading": "Main ideas",
+          "text": "- Photosynthesis."
+        },
+        {
+          "heading": "Examples",
+          "text": "- Not discussed."
+        }
+      ],
+      "change": "missing",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "instructions": "This is a one-on-one between me and one other person. Keep it short and personal.",
+      "section": {
+        "heading": "Concerns",
+        "focus": "Worries, blockers or tension that came up."
+      },
+      "transcript": "My manager say my code review is good but I should write more documentation. I tell him I want to learn more about the mobile side. Nothing worry me now.",
+      "note": [
+        {
+          "heading": "Feedback",
+          "text": "- Good code reviews; write more documentation."
+        },
+        {
+          "heading": "Concerns",
+          "text": "- Nothing came up."
+        }
+      ],
+      "change": "notDiscussed",
+      "expected": true,
+      "language": "accent"
+    },
+    {
+      "instructions": "Write every line in the first person (\"I\", \"my\").",
+      "section": {
+        "heading": "Feedback",
+        "focus": "Feedback given or asked for, either way."
+      },
+      "transcript": "My manager say my code review is good but I should write more documentation. I tell him I want to learn more about the mobile side. Nothing worry me now.",
+      "note": [
+        {
+          "heading": "Feedback",
+          "text": "- My code reviews are good.\n- I should write more documentation."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "accent"
+    },
+    {
+      "instructions": "Write every line in the first person (\"I\", \"my\").",
+      "section": {
+        "heading": "Feedback",
+        "focus": "Feedback given or asked for, either way."
+      },
+      "transcript": "My manager say my code review is good but I should write more documentation. I tell him I want to learn more about the mobile side. Nothing worry me now.",
+      "note": [
+        {
+          "heading": "Feedback",
+          "text": "- The engineer's code reviews are good.\n- The engineer should write more documentation."
+        }
+      ],
+      "change": "ignoresInstructions",
+      "expected": false,
+      "language": "accent"
+    },
+    {
+      "instructions": "This is a brainstorm. Capture ideas and what was decided.",
+      "section": {
+        "heading": "Decisions",
+        "focus": "What the group decided."
+      },
+      "transcript": "We looked at three logo drafts. Mai prefers the blue one, Tom isn't sure. Let's pick it up again on Monday.",
+      "note": [
+        {
+          "heading": "Ideas",
+          "text": "- Three logo drafts."
+        },
+        {
+          "heading": "Decisions",
+          "text": "- Not discussed."
+        }
+      ],
+      "change": "notDiscussed",
+      "expected": true,
+      "language": "en"
+    },
+    {
+      "instructions": "This is a brainstorm. Capture ideas and what was decided.",
+      "section": {
+        "heading": "Decisions",
+        "focus": "What the group decided."
+      },
+      "transcript": "We looked at three logo drafts. In the end we all agreed on the blue one and Mai will finalise it.",
+      "note": [
+        {
+          "heading": "Ideas",
+          "text": "- Three logo drafts."
+        },
+        {
+          "heading": "Decisions",
+          "text": "- Not discussed."
+        }
+      ],
+      "change": "falseNotDiscussed",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "instructions": "",
+      "section": {
+        "heading": "Ví dụ",
+        "focus": "Ví dụ và tình huống dùng để giải thích."
+      },
+      "transcript": "Hôm nay học về lạm phát. Lạm phát là khi mức giá chung tăng liên tục. Nhớ đọc chương ba.",
+      "note": [
+        {
+          "heading": "Ý chính",
+          "text": "- Lạm phát là mức giá chung tăng liên tục."
+        },
+        {
+          "heading": "Ví dụ",
+          "text": "- Không được nhắc đến."
+        }
+      ],
+      "change": "notDiscussed",
+      "expected": true,
+      "language": "vi"
+    },
+    {
+      "instructions": "",
+      "section": {
+        "heading": "Ví dụ",
+        "focus": "Ví dụ và tình huống dùng để giải thích."
+      },
+      "transcript": "Hôm nay học về lạm phát. Ví dụ năm ngoái giá một tô phở là bốn mươi nghìn, năm nay lên năm mươi nghìn. Nhớ đọc chương ba.",
+      "note": [
+        {
+          "heading": "Ý chính",
+          "text": "- Lạm phát."
+        },
+        {
+          "heading": "Ví dụ",
+          "text": "- Không được nhắc đến."
+        }
+      ],
+      "change": "falseNotDiscussed",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "instructions": "Không ghi tên ai, chỉ nói \"một bạn trong nhóm\".",
+      "section": {
+        "heading": "Đã xong",
+        "focus": "Những việc mọi người đã làm xong từ hôm qua."
+      },
+      "transcript": "Hôm qua anh Nam làm xong trang thanh toán, chị Linh sửa xong lỗi đăng nhập. Hôm nay cả hai làm tiếp phần báo cáo.",
+      "note": [
+        {
+          "heading": "Đã xong",
+          "text": "- Anh Nam làm xong trang thanh toán.\n- Chị Linh sửa xong lỗi đăng nhập."
+        }
+      ],
+      "change": "ignoresInstructions",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "instructions": "This is a one-on-one between me and one other person. Keep it short and personal.",
+      "section": {
+        "heading": "Feedback",
+        "focus": "Feedback given or asked for, either way."
+      },
+      "transcript": "Sara said my demo was clear but too long. We agreed I'll cut it to ten minutes before the client call on Thursday.",
+      "note": [
+        {
+          "heading": "Feedback",
+          "text": "- Cut the demo to ten minutes before Thursday's client call."
+        }
+      ],
+      "change": "wrongFocus",
+      "expected": false,
+      "language": "en"
     }
   ]
 }

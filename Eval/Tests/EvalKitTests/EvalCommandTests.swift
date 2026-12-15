@@ -314,7 +314,7 @@ import Testing
     #expect(record.cost != nil)
     #expect(record.costPerRecordingHour != nil)
     #expect(record.judge?.model == "known-judge")
-    #expect(record.judge?.prompts == ["judge-item.v2", "judge-answer.v1", "judge-adherence.v1"])
+    #expect(record.judge?.prompts == ["judge-item.v2", "judge-answer.v1", "judge-adherence.v2"])
     #expect(record.judge?.calibrationSet == "judge-heldout.v1")
     #expect(record.judge?.estimates.first?.group == "all")
     #expect(record.judge?.calibration.passesGate == true)
