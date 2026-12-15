@@ -261,3 +261,112 @@ Legend: Y = yes, N = no, ? = UNVERIFIED, SA = Watch records standalone, iP = Wat
 - **Native Apple exports and Shortcuts actions** (Notes, Reminders, Journal; search, latest summary, export): Cleft Notes.
 - **Speaker naming:** Whisper Memos uses names spoken aloud; Notta adds voice profiles (v6.87.13).
 - **Simple pricing:** Just Press Record ($6.99 one-time) and WristMark ($6.99/yr) are the low-price anchors. Paywall surprises draw angry reviews (Letterly, Whisper Memos in §3).
+
+## 6. Templates: how competitors let people shape a note
+
+Researched 2026-12-15 for the Templates epic (#74). The same source rules apply as above. "Re-write" means re-running the summary of an existing meeting with another template.
+
+### Per product
+
+**Granola**
+- **Built-ins:** organised by category under "All templates…". The set shown depends on the user type picked at install. Without a template, notes are written by **Auto**, the default summarisation, which "adapts to most meetings". https://docs.granola.ai/help-center/taking-notes/customise-notes-with-templates.md
+- **Custom:** free text that covers purpose and context, length and style, plus template **sections**, each of which can hold its own prompt. No length limit is documented. Desktop only; mobile notes get a template after they sync. (Same URL.)
+- **When:** during a call (type `/`), or afterwards from the Enhanced tab's dropdown, which re-writes the notes. A 🔁 button re-writes with the same template. https://docs.granola.ai/help-center/taking-notes/ai-enhanced-notes.md
+- **Auto-choice:** a 2024 post says Granola "suggests the most relevant template" from the meeting title, description, attendees and past patterns. Current help pages don't describe it (UNVERIFIED today). https://www.granola.ai/updates/upgraded-meeting-note-templates
+- **Recipes:** saved prompts that produce a *separate* answer in chat, for one meeting or many. They don't re-write the note. They have no variables, and can be shared by link or remixed. https://docs.granola.ai/help-center/getting-more-from-your-notes/recipes.md
+- **Sharing:** templates are private by default. Sharing needs a company email domain. (Templates URL.)
+
+**Otter**
+- **Built-ins:** preset templates in every workspace. The blog names Team Meetings, Sales Calls and 1:1s. https://otter.ai/blog/otter-meeting-types-get-smarter-tailored-summaries-for-every-meeting
+- **Custom:** structured. Sections are toggled (Overview, Action Items, Insights, Outline, Custom Prompt). Each Insight has a name and a prompt **limited to 128 characters**; longer output goes in the Custom Prompt. Templates are created only in a browser; the mobile app can only apply them. https://help.otter.ai/hc/en-us/articles/31402572907415-Custom-Meeting-Type-Templates
+- **When:** pick one in a conversation and the Summary re-writes. Rules apply a template automatically. Their conditions are **AI Classification** (an AI-detected meeting type), meeting title, host or participant email, and host department. A rule can also run actions, such as sharing to a channel or sending email. (Same URL.)
+- **Snapshot behaviour:** an edited template marks conversations that used it as **Outdated** until the template is chosen again. A deleted template leaves its name and the content it generated on past conversations. (Same URL.)
+- **Sharing:** workspace templates are admin-only. Personal templates can't be shared. (Same URL.)
+
+**Fireflies**
+- **Custom:** write an instruction prompt, or upload or paste sample notes and Fireflies infers the structure. **AI Assist** expands a short description into a fuller prompt. https://guide.fireflies.ai/articles/7796555530-how-to-create-and-manage-custom-summary-templates
+- **Preview:** a **Preview** runs on the open meeting and sits next to the original summary for comparison. After saving, Fireflies asks "apply to all meetings?"; the help tip is to answer No until the template is trusted. (Same URL.)
+- **Limits:** built-ins can't be edited. The first custom template is free and more cost AI credits. Templates are personal, with optional sharing to the team. (Same URL.)
+
+**Fathom**
+- **Built-ins:** 17 (General/Enhanced, several sales methods, Q&A, Demo, Customer Success, One-on-One, Project Update, Project Kick-Off, Candidate Interview, Retrospective). https://help.fathom.video/en/articles/640768
+- **Custom:** add-on instructions sit on top of a built-in's base prompt ("builds on the default template rather than replacing it"). The flow is Regenerate Summary, then **Apply to Future Summaries**. https://help.fathom.video/en/articles/3239809
+- **Meeting Types:** an admin writes a name, a description and internal/external matching, and previews the matches against the last 20 calls. Types are checked in list order and **the first match wins**. A type's template overrides the host's personal default. Types apply to future calls only and never relabel past ones. https://help.fathom.video/en/articles/7905409
+
+**tl;dv**
+- **Custom:** a list of sections, each with a description, reordered by drag and drop. Templates can be switched on a meeting after it ends. https://intercom.help/tldv/en/articles/9670088-meeting-templates
+- **Auto-apply:** by internal/external meeting and title filter. Team templates add participant rules. https://intercom.help/tldv/en/articles/15033855-team-custom-ai-notes
+
+**Read.ai**
+- **Built-ins:** sales methods (SPICED, BANT, MEDDPICC), discovery calls, 1:1s, and the default "Read AI Recap". https://support.read.ai/hc/en-us/articles/52651209698707-What-are-report-templates
+- **Custom:** a name and instructions that list sections and what to capture in each. A template can be written from scratch or by **duplicating a built-in**, which stays unchanged. Edits to a template "affect everyone who uses it". https://support.read.ai/hc/en-us/articles/52652831476883-Create-a-custom-report-template
+- **Rules:** up to 10, each with up to 2 conditions (title, participants). When rules overlap, the **highest in the list wins**. Meetings that match no rule get the default template. Rules apply to future reports only. Deleting a template deletes the rules that use it. https://support.read.ai/hc/en-us/articles/54283502261139-Configuring-rules-for-applying-templates
+
+**Notion AI Meeting Notes**
+- **Built-ins:** instructions default to **Auto**, which structures notes by meeting type (sales call, standup, team meeting). https://www.notion.com/help/ai-meeting-notes
+- **Custom:** custom instructions are a Notion page holding the structure and instructions. Any set can be made the default.
+- **When:** changed instructions apply to new recordings. An existing summary needs **Retry summary**. Agenda notes written before the meeting feed the summary.
+- **Sharing:** instructions are private by default. A shared page can be added with "+ Add to my instructions".
+- All four points come from the same help page.
+
+**Zoom AI Companion**
+- **Built-ins:** 9 pre-built templates (One on One, Stand up, Brainstorm, Project Update, Discussion, Q&A, Customer Success, User Feedback, Lecture Summary), described by a Zoom employee. https://community.zoom.com/customer-success-forum-23/level-up-your-ai-companion-meeting-summaries-with-zoom-s-pre-built-custom-templates-75671
+- **Custom:** needs the paid Custom AI Companion add-on. (Same URL.)
+- **Complaint:** published custom templates don't appear in the picker, with 599 views and 7 replies. https://community.zoom.com/ai-companion-21/can-t-select-custom-template-79119
+
+**Microsoft Teams (Copilot recap)**
+- **Built-ins:** two, Speaker summary and Executive report.
+- **Custom:** written in plain language, or by pasting an example of a format that worked, with a preview before saving.
+- **When:** after the meeting, from Recap → Custom summary. Needs a transcribed meeting.
+- Source for all three: https://support.microsoft.com/en-us/office/customize-recap-summaries-in-microsoft-teams-04c45d0b-a729-4013-8351-beaa0dc2031c
+
+**Plaud**
+- **Built-ins:** "10,000+" official and community templates in a **Template Community**. https://support.plaud.ai/hc/en-us/articles/51041238925081-Summary-templates
+- **Custom:** a name plus a prompt, or **photo-to-template**. Custom templates are private, or published publicly to the community; there is no team-only sharing. https://support.plaud.ai/hc/en-us/articles/51041210733337-Custom-summary-templates, https://www.plaud.ai/blogs/news/plaud-templates
+- **Auto generation:** Plaud picks the template, model and language. Custom generation lets the user pick them, and a choice made there applies to that file only. Past recordings can be re-written. https://support.plaud.ai/hc/en-us/articles/58029408010137-Auto-generation-and-custom-generation
+- **Language:** "Plaud always generates insights in your original audio language, regardless of the template's native language." (Summary templates URL.)
+
+**Bee (Amazon)**
+- Templates for meetings, lectures and other settings. "Bee automatically formats the summary in the structure that works best for that moment". No custom authoring is documented. https://aboutamazon.com/news/devices/bee-amazon-wearable-ai-device-new-features
+
+**Limitless:** discontinued (§0), so not researched.
+
+**Apple Notes / Voice Memos**
+- Apple Intelligence makes one fixed summary of a recording's transcript. There are no templates or instructions. https://support.apple.com/en-au/guide/notes/apdb5106e334/4.13/mac/27
+- Writing Tools in Voice Memos summarise the transcript (§1).
+
+### Comparison
+
+| Product | Built-ins | Custom authoring | Chosen | Auto-choice | Re-write after | Edit/delete keeps old notes | Sharing |
+|---|---|---|---|---|---|---|---|
+| Granola | Category library + Auto | Free text + sections with prompts | During (`/`), after | Suggestion (2024, UNVERIFIED now) | Y | ? | Org domain |
+| Otter | Presets | Toggled sections, 128-char insight prompts, one custom prompt | After; rules | Rules incl. AI classification | Y | Y, marked Outdated | Workspace (admin) |
+| Fireflies | Several, read-only | Free text or sample notes; AI Assist | After; default | N | Y, with preview vs original | ? | Team toggle |
+| Fathom | 17 | Add-on text over a built-in | After; default; Meeting Type | Admin types matched by description, first match | Y | Y (future calls only) | Team |
+| tl;dv | Library | Sections with descriptions | After; rules | Title, internal/external, participants | Y | ? | Team |
+| Read.ai | Sales + 1:1 + Recap | Name + instructions with sections; duplicate a built-in | After; default; rules | Title/participants, top rule wins | Y | Edits affect all users | Workspace |
+| Notion | Auto + types | Instructions page | Before (default), after (Retry) | Auto | Y (Retry) | ? | Page share |
+| Zoom | 9 | Paid add-on | Default, at scheduling | N | Conflicting reports | ? | Account |
+| Teams | 2 | Free text or example | After | N | Y | ? | ? |
+| Plaud | 10,000+ (community) | Prompt or photo | Default, after | Auto generation | Y | ? | Public community only |
+| Bee | Few | N | Automatic | Y | ? | ? | N |
+| Apple Notes | 1 fixed | N | N | N | N | N/A | N |
+
+### What breaks or draws complaints
+
+- **Custom templates that can't be selected:** Zoom's admin, group and licence gating hides published templates from the picker (Zoom community thread above).
+- **Templates that don't follow their framework:** a hands-on test found Plaud's BANT template didn't follow Budget-Authority-Need-Timeline, and the infographic for a French call came out in English (SECONDARY). https://salesdorado.com/en/software-reviews/plaud/
+- **Edits lost on re-write:** Granola regenerates the whole enhanced note. It notes that edits to a note "apply only to that note", and a re-generate starts from the transcript and the private notes, not from the edited summary (AI-enhanced notes URL above).
+- **Shared-template drift:** Read.ai warns that editing a template changes it for everyone. Otter instead marks conversations Outdated and leaves them as they were until the template is chosen again (URLs above).
+- **Paywalls on custom templates:** Zoom needs an add-on, Fireflies charges credits after the first template, and Fathom needs Premium or Team (URLs above).
+
+### What this means for WristNote (observations; decisions live in ADR-0012)
+
+- Everyone pairs **built-ins plus custom text plus re-write after the fact**. Re-writing is universal, which supports re-writing from the stored transcript.
+- **Rules on title and participants with a list order** are the norm (Otter, Read.ai, tl;dv, Fathom). Read.ai and Fathom state the tie-break: the first match in list order wins.
+- **Defaults and rules apply to future notes only** (Fathom, Read.ai, Notion). Nobody re-writes past notes silently.
+- **Sections with a short description each** is the common structured form (Granola, Otter, tl;dv, Read.ai).
+- **Auto** is the default in Granola, Notion and Plaud. Otter and Fathom classify the meeting type with AI.
+- **Preview against the original** before saving is in Fireflies and Teams.
+- **The template's language doesn't change the note's language** (Plaud).
+- **No competitor promises a fixed item contract** under custom templates. Otter lets a template switch Action Items off.

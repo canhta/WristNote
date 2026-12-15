@@ -10,4 +10,7 @@ exclude = [
   # These sites answer 403 to automated clients from CI.
   '^https://support\.plaud\.ai/',
   '^https://turboscribe\.ai/',
+  '^https://help\.otter\.ai/',
+  '^https://support\.read\.ai/',
+  '^https://salesdorado\.com/',
 ]
