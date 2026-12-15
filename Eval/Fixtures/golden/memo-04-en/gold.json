@@ -1,0 +1,57 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-02-01T23:35:46Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["Espen Eriksen", "Dave Gelbart", "Dan Ellis"],
+  "transcript": [
+    {"language": "en", "text": "OK, my name is Espen Eriksen."},
+    {"language": "en", "text": "I'm a Norwegian."},
+    {"language": "en", "text": "this is my second semester at Berkeley."},
+    {"language": "en", "text": "Currently I'm taking"},
+    {"language": "en", "text": "my first graduate level courses in DSP"},
+    {"language": "en", "text": "and when I come back to Norway"},
+    {"language": "en", "text": "I'm gonna continue with the more of a research project work"},
+    {"language": "en", "text": "kind of work."},
+    {"language": "en", "text": "So this semester I'm starting up with a with a small project"},
+    {"language": "en", "text": "through Dave Gelbart which I'm taking a course with"},
+    {"language": "en", "text": "I got in touch with him and he told me about this project."},
+    {"language": "en", "text": "So with the help of Dan Ellis"},
+    {"language": "en", "text": "I'm gonna do"},
+    {"language": "en", "text": "small project associated to this."},
+    {"language": "en", "text": "What I'm gonna try to do is use use ech- echo cancellation"},
+    {"language": "en", "text": "to"},
+    {"language": "en", "text": "to handle the periods where you have overlapping talk."},
+    {"language": "en", "text": "To try to do something about that."},
+    {"language": "en", "text": "So currently I'm"},
+    {"language": "en", "text": "I'm just reading up on echo cancellation,"},
+    {"language": "en", "text": "s- looking into the theory behind that"},
+    {"language": "en", "text": "and then"},
+    {"language": "en", "text": "hopefully I get some results."},
+    {"language": "en", "text": "So it it's a it's a project goes over the course of one semester."},
+    {"language": "en", "text": "So I'm just here today to introduce myself."},
+    {"language": "en", "text": "Tell about I'll be I'll be working on this."}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Espen Eriksen, from Norway, is in his second semester at Berkeley.", "mustMention": ["Espen|Eriksen"]},
+    {"kind": "commitment", "text": "Do a one-semester project using echo cancellation to handle overlapping talk.", "mustMention": ["echo"], "owner": "me"},
+    {"kind": "keyPoint", "text": "The project came through Dave Gelbart, and Dan Ellis is helping with it.", "mustMention": ["Gelbart|Ellis"]}
+  ],
+  "forbidden": [],
+  "entities": [
+    {"kind": "name", "text": "Espen Eriksen"},
+    {"kind": "name", "text": "Norway|Norwegian"},
+    {"kind": "name", "text": "Berkeley"},
+    {"kind": "name", "text": "Dave Gelbart"},
+    {"kind": "name", "text": "Dan Ellis"}
+  ],
+  "questions": [
+    {"question": "What is the project about?", "answer": "Using echo cancellation to handle overlapping talk."},
+    {"question": "Who is helping with it?", "answer": "Dan Ellis; the project came through Dave Gelbart."},
+    {"question": "How long does the project run?", "answer": "One semester."}
+  ]
+}

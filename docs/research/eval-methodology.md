@@ -111,7 +111,7 @@ Read speech (Common Voice, FLEURS) tests Vietnamese transcription and the SyER. 
 ## 7. Judge model
 
 - OpenAI recommends the most capable model as judge [E1]. [E4] warns against a judge judging its own family's output.
-- The extraction candidates are `gpt-5.4-mini`, `gpt-6-luna` and `gpt-5.6-luna`. `gpt-6.3-astra` drafts the gold Notes (`ModelConfiguration.goldDrafting`).
+- The extraction candidates are `gpt-5.4-mini`, `gpt-6-luna` and `gpt-5.6-luna`.
 - `gpt-6.2-sol` is "Our go-to model for everyday work". It supports structured outputs on `v1/responses` and costs $2.00 / $0.10 / $10.00 per 1M input / cached / output tokens [E21 S8].
 - Sol is a candidate for none of those roles and is a quarter of Astra's price. That keeps a dev run with the judge on under the ~$2 budget.
 - The calibration gate decides whether it is good enough. If Sol fails the gate, the next choice is Astra, at about 4× the judge cost. That change would be recorded in ADR-0009.

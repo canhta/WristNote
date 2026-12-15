@@ -56,8 +56,12 @@
       ProcessInfo.processInfo.arguments.contains("-fixtureCalendar")
     }
 
+    /// A minute and a half in three Chunks, long enough for the Items to cite
+    /// moments spread through it.
     static let chunkCount = 3
-    static let chunkMilliseconds = 1_000
+    static let chunkMilliseconds = 30_000
+    /// The Wearer's Mark, while saying when Lan's deck is due.
+    static let markMilliseconds = 6_000
 
     /// Writes tone Chunks for a new Recording and delivers them out of order,
     /// with a duplicate, as WatchConnectivity might.
@@ -92,7 +96,8 @@
             recording: RecordingStart(noteID: noteID, mode: .auto, noticeGiven: true),
             sequence: sequence, startMilliseconds: sequence * chunkMilliseconds,
             durationMilliseconds: chunkMilliseconds, isFinal: sequence == chunkCount - 1,
-            marks: sequence == 0 ? [500] : []),
+            marks: (sequence * chunkMilliseconds..<(sequence + 1) * chunkMilliseconds)
+              .contains(markMilliseconds) ? [markMilliseconds] : []),
           file: file
         )
       }
@@ -168,21 +173,60 @@
     }
 
     func makeNote(from input: EngineInput) async throws -> EngineResult {
-      let segment = Segment(
-        id: 0,
-        startMilliseconds: 0,
-        durationMilliseconds: input.durationMilliseconds,
-        text: pick(
-          "I'll send Lan the revised deck before Friday's design review.",
-          "Tôi sẽ gửi Lan bản trình bày đã sửa trước buổi xem xét thiết kế thứ Sáu.")
-      )
+      // What was said, one Segment per Item, spread through the Recording.
+      let said: [(start: Int, duration: Int, text: String)] = [
+        (
+          4_000, 8_000,
+          pick(
+            "I'll send Lan the revised deck before Friday's design review.",
+            "Tôi sẽ gửi Lan bản trình bày đã sửa trước buổi xem xét thiết kế thứ Sáu.")
+        ),
+        (
+          14_000, 6_000,
+          pick("I also need to book the review room.", "Tôi cũng cần đặt phòng cho buổi xem xét.")
+        ),
+        (
+          23_000, 9_000,
+          pick(
+            "Minh asked for the Q1 budget numbers by Thursday.",
+            "Minh xin số liệu ngân sách quý một trước thứ Năm.")
+        ),
+        (
+          36_000, 7_000,
+          pick(
+            "I'm waiting on Hoa to confirm the meeting room.",
+            "Tôi đang chờ Hoa xác nhận phòng họp.")
+        ),
+        (
+          47_000, 8_000,
+          pick(
+            "We decided the launch moves to May.", "Chúng tôi quyết định dời ra mắt sang tháng Năm."
+          )
+        ),
+        (
+          62_000, 10_000,
+          pick("The deck needs the new pricing slide.", "Bản trình bày cần thêm trang giá mới.")
+        ),
+      ]
+      let segments = said.enumerated()
+        .map { index, line in
+          Segment(
+            id: index, startMilliseconds: line.start,
+            durationMilliseconds: min(line.duration, input.durationMilliseconds - line.start),
+            text: line.text)
+        }
+        .filter { $0.durationMilliseconds > 0 }
       func item(
         _ kind: ItemKind, _ text: String, _ wristText: String, owner: Owner,
-        due: SpokenDate? = nil
+        due: SpokenDate? = nil, segment: Int
       ) -> DraftItem {
-        DraftItem(
+        let cited = segments.indices.contains(segment) ? segment : 0
+        return DraftItem(
           kind: kind, text: text, wristText: wristText, owner: owner, due: due, confidence: 0.9,
-          evidence: Evidence(segmentIDs: [0], timestampMilliseconds: 0), quote: text)
+          evidence: Evidence(
+            segmentIDs: [cited],
+            timestampMilliseconds: segments.isEmpty ? 0 : segments[cited].startMilliseconds),
+          quote: text)
       }
       let friday = SpokenDate.daysAfterRecording(4)
       let items = [
@@ -191,28 +235,30 @@
           pick(
             "Send Lan the revised deck before Friday's design review.",
             "Gửi Lan bản trình bày đã sửa trước buổi xem xét thiết kế thứ Sáu."),
-          pick("Send Lan the revised deck", "Gửi Lan bản đã sửa"), owner: .me, due: friday),
+          pick("Send Lan the revised deck", "Gửi Lan bản đã sửa"), owner: .me, due: friday,
+          segment: 0),
         item(
           .commitment, pick("Book the review room.", "Đặt phòng cho buổi xem xét."),
-          pick("Book the review room", "Đặt phòng xem xét"), owner: .me),
+          pick("Book the review room", "Đặt phòng xem xét"), owner: .me, segment: 1),
         item(
           .ask,
           pick(
             "Minh asked for the Q1 budget numbers by Thursday.",
             "Minh xin số liệu ngân sách quý một trước thứ Năm."),
-          pick("Budget numbers for Minh", "Số liệu ngân sách cho Minh"), owner: .named("Minh")),
+          pick("Budget numbers for Minh", "Số liệu ngân sách cho Minh"), owner: .named("Minh"),
+          segment: 2),
         item(
           .followUp,
           pick(
             "Waiting on Hoa to confirm the meeting room.", "Đang chờ Hoa xác nhận phòng họp."),
-          pick("Hoa confirms the room", "Hoa xác nhận phòng"), owner: .named("Hoa")),
+          pick("Hoa confirms the room", "Hoa xác nhận phòng"), owner: .named("Hoa"), segment: 3),
         item(
           .decision, pick("The launch moves to May.", "Ra mắt dời sang tháng Năm."),
-          pick("Launch moves to May", "Ra mắt dời sang tháng Năm"), owner: .others),
+          pick("Launch moves to May", "Ra mắt dời sang tháng Năm"), owner: .others, segment: 4),
         item(
           .keyPoint,
           pick("The deck needs the new pricing slide.", "Bản trình bày cần trang giá mới."),
-          pick("New pricing slide", "Trang giá mới"), owner: .unknown),
+          pick("New pricing slide", "Trang giá mới"), owner: .unknown, segment: 5),
       ]
       return EngineResult(
         draft: NoteDraft(
@@ -222,7 +268,7 @@
             "Gửi Lan bản trình bày đã sửa trước buổi xem xét thiết kế."),
           mode: .memo,
           items: items,
-          segments: [segment],
+          segments: segments,
           flags: input.marks.map {
             DraftFlag(
               markIndex: $0.index,

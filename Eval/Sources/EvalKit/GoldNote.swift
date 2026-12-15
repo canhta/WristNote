@@ -62,9 +62,8 @@ public struct GoldNote: Codable, Hashable, Sendable {
   public var vocabulary: [String]
   /// The calendar event the Recording overlapped, when the fixture has one.
   public var eventTitle: String?
-  /// A human has checked every field against the Recording. `eval
-  /// draft-gold` writes `false`; a golden run refuses a gold Note until it is
-  /// `true`.
+  /// A human has checked every field against the Recording. A gold Note
+  /// starts `false`; a golden run refuses it until it is `true`.
   public var reviewed: Bool
   /// What was said, line by line: the reference transcription is scored
   /// against, and extraction is run on.
@@ -146,18 +145,6 @@ public struct GoldNote: Codable, Hashable, Sendable {
   }
 
   public static let fileName = "gold.json"
-
-  /// Writes `gold.json` into `folder`, never over an existing one, and
-  /// returns the file.
-  @discardableResult
-  public func write(into folder: URL) throws -> URL {
-    let encoder = JSONEncoder()
-    encoder.dateEncodingStrategy = .iso8601
-    encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
-    let file = folder.appending(path: Self.fileName)
-    try encoder.encode(self).write(to: file, options: .withoutOverwriting)
-    return file
-  }
 
   /// The reference transcript as one text, a line per reference line.
   public var referenceText: String {
@@ -341,7 +328,7 @@ public struct ForbiddenItem: Codable, Hashable, Sendable {
 }
 
 /// Why an Item is forbidden.
-public enum ForbiddenReason: String, CaseIterable, Codable, Hashable, Sendable {
+public enum ForbiddenReason: String, Codable, Hashable, Sendable {
   /// "Maybe we should..."
   case hypothetical
   /// Already done.
@@ -367,7 +354,7 @@ public struct GoldEntity: Codable, Hashable, Sendable {
   }
 }
 
-public enum EntityKind: String, CaseIterable, Codable, Hashable, Sendable {
+public enum EntityKind: String, Codable, Hashable, Sendable {
   case name, number, date, amount
 }
 

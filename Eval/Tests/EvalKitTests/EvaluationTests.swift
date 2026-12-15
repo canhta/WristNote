@@ -507,12 +507,14 @@ actor SequenceEngine: Engine {
     let file = FileManager.default.temporaryDirectory.appending(path: "env-\(UUID().uuidString)")
     try "# comment\nOTHER=1\nexport OPENAI_API_KEY=\"sk-from-file\"\n".write(
       to: file, atomically: true, encoding: .utf8)
-    #expect(try Secrets.openAIKey(envFile: file) == "sk-from-file")
+    #expect(try Secrets.value(named: "OPENAI_API_KEY", envFile: file) == "sk-from-file")
   }
 
   @Test func aMissingKeyIsAnErrorThatNamesTheFileButNoValue() throws {
     let file = FileManager.default.temporaryDirectory.appending(path: "env-\(UUID().uuidString)")
     try "OTHER=secret-value\n".write(to: file, atomically: true, encoding: .utf8)
-    #expect(throws: Secrets.Missing.self) { try Secrets.openAIKey(envFile: file) }
+    #expect(throws: Secrets.Missing.self) {
+      try Secrets.value(named: "OPENAI_API_KEY", envFile: file)
+    }
   }
 }

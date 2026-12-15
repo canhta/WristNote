@@ -9,11 +9,6 @@ public enum Secrets {
     public var description: String { "\(name) is not set in \(file)" }
   }
 
-  /// `OPENAI_API_KEY` from a `KEY=VALUE` env file.
-  public static func openAIKey(envFile: URL) throws -> String {
-    try value(named: "OPENAI_API_KEY", envFile: envFile)
-  }
-
   /// The value of `name` in a `KEY=VALUE` env file.
   public static func value(named variable: String, envFile: URL) throws -> String {
     let text = try String(contentsOf: envFile, encoding: .utf8)

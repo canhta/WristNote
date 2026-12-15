@@ -17,7 +17,7 @@ Each fixture's `gold.json` is the single home of its answers. Its fields are lis
 - `marks`: the Marks the Wearer placed, each with the flag a correct Note gives it, or none (#45).
 - `reviewed`.
 
-`"schema": 2` is required: a gold Note without it fails to load. `eval draft-gold` fills every field for the human to review.
+`"schema": 2` is required: a gold Note without it fails to load.
 
 ## Metrics, by stage
 
@@ -68,7 +68,7 @@ The headline number for the Wearer is **critical errors per Recording hour**. Th
 
 ## Judge
 
-- The judge is `ModelConfiguration.judge`, `gpt-6-luna`, which is also the app's extraction model. It is not the gold drafter. This is a compromise: the OpenAI balance ran out, and OpenCode Go (see Inference below) serves `gpt-6-luna` and `gpt-5.6-luna` but no stronger model. A judge that is also the extraction model risks self-preference bias (Panickssery et al. 2024). It is acceptable here for one reason: every live comparison on Go is luna-6 against luna-6 (prompt against prompt, Template against Default, run against run), so the bias is the same on both sides of a paired comparison and cancels in its difference. Three rules follow, enforced where they can be:
+- The judge is `ModelConfiguration.judge`, `gpt-6-luna`, which is also the app's extraction model. This is a compromise: the OpenAI balance ran out, and OpenCode Go (see Inference below) serves `gpt-6-luna` and `gpt-5.6-luna` but no stronger model. A judge that is also the extraction model risks self-preference bias (Panickssery et al. 2024). It is acceptable here for one reason: every live comparison on Go is luna-6 against luna-6 (prompt against prompt, Template against Default, run against run), so the bias is the same on both sides of a paired comparison and cancels in its difference. Three rules follow, enforced where they can be:
   - **Absolute scores are labelled.** A report whose judge is its extraction model says "judge = extraction model; absolute values may be optimistic" and that only systems on the same extraction model are to be compared.
   - **A comparison across extraction models needs a judge that is none of them.** `eval compare` refuses a judge that is one of two different extraction models (`--judge-model` picks another, `--no-judge` uses the keyword rule). That waits for OpenAI credit: `gpt-6.2-sol` (list price $2.00 / $0.10 / $10.00 per 1M tokens) was the judge until then, and is the one to return to for such a comparison.
   - **The gate is not lowered.** The judge passes the held-out calibration gate first, with no language group under 0.85 accuracy (below).
@@ -108,7 +108,7 @@ Only Eval has a choice of endpoint; the app always calls OpenAI with the Wearer'
 
 - `--runs N` repeats the whole set. It defaults to 3 for a decision (a golden run or `eval compare`) and to 1 for a dev run, which is for iterating.
 - Every metric prints its mean over runs, a 95% percentile bootstrap interval over fixtures, and the standard deviation between runs. A resample draws whole fixtures with replacement and keeps each fixture's runs together, because the Recording is the cluster. The generator is seeded, so the same scores print the same interval. A pooled metric (an F1, an error rate per hour) is recomputed from the resampled fixtures' pooled counts, never averaged from per-fixture rates.
-- `eval compare <A> <B>` runs two systems over the same fixtures and runs a paired bootstrap on the headline metrics: both systems' scores are recomputed on the same resampled fixtures, and the interval is of B minus A. A system is a `current` configuration or `extraction-model=<id>,reasoning-effort=<level>,keywords=on|off`. It names a winner only when the interval excludes zero, and otherwise says "no detectable difference". A golden comparison prints aggregates only and records both systems and the comparison under `Eval/Results` as `golden-compare-<time>.json`.
+- `eval compare <A> <B>` runs two systems over the same fixtures and runs a paired bootstrap on the headline metrics: both systems' scores are recomputed on the same resampled fixtures, and the interval is of B minus A. A system is the app's configuration (`current`) or one that changes its extraction model, reasoning effort, prompt, Template or keywords (syntax in AGENTS.md). It names a winner only when the interval excludes zero, and otherwise says "no detectable difference". A golden comparison prints aggregates only and records both systems and the comparison under `Eval/Results` as `golden-compare-<time>.json`.
 - Every report prints the minimum detectable difference for the set size: (z_{α/2} + z_β) times the standard error of the difference, at 95% confidence and 80% power. A single report takes the two systems as independent, so it multiplies the standard error by √2. A comparison uses the paired standard error.
 
 ## Cassettes and the offline regression test
@@ -135,4 +135,4 @@ A Template (ADR-0012) asks for sections and a focus. Eval scores it, and gates t
 - Old scores cannot be compared with new ones. The duplicate Asks that dev gold Notes listed beside the matching Commitments are removed, because one-to-one matching would count a correct Note as missing them.
 - `DraftItem` carries the Evidence quote so grounding can check it.
 - A judged run costs more and is no longer deterministic. Record and replay (cassettes) keep CI offline and deterministic.
-- At about 40 dev fixtures, only large differences are detectable. Real decisions still come from golden runs (ADR-0008).
+- At about 50 dev fixtures, only large differences are detectable. Real decisions still come from golden runs (ADR-0008).

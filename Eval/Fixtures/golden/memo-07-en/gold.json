@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-07-12T17:52:26Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["Carlos", "HTK"],
+  "transcript": [
+    {"language": "en", "text": "OK. And then there's another thing I wanna start looking at,"},
+    {"language": "en", "text": "wi- is, the choice of the analysis window length. So I've just been using two seconds"},
+    {"language": "en", "text": "just because that's what Carlos did before. I wrote to him asking about he chose the two seconds."},
+    {"language": "en", "text": "And it seemed like he chose it a bit informally. So,"},
+    {"language": "en", "text": "with the with the HTK set-up I should be able to do some experiments, on"},
+    {"language": "en", "text": "just varying that length, say between one and three seconds, in a few different reverberation conditions,"},
+    {"language": "en", "text": "say this room and also a few of the artificial impulse responses we have for reverberation,"},
+    {"language": "en", "text": "just, making some plots and seeing how they look."},
+    {"language": "en", "text": "And, so,"},
+    {"language": "en", "text": "with the the sampling rate I was using, one second or two seconds or four seconds is at a power of two"}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Experiment with the analysis window length, between one and three seconds, in several reverberation conditions, using the HTK setup.", "mustMention": ["window", "three"], "owner": "me"},
+    {"kind": "keyPoint", "text": "The two-second window came from Carlos, who chose it informally.", "mustMention": ["Carlos"]}
+  ],
+  "forbidden": [],
+  "entities": [
+    {"kind": "name", "text": "Carlos"},
+    {"kind": "name", "text": "HTK"},
+    {"kind": "number", "text": "two seconds|2 seconds"},
+    {"kind": "number", "text": "one and three seconds|1 and 3 seconds"}
+  ],
+  "questions": [
+    {"question": "What will the speaker vary?", "answer": "The analysis window length, between one and three seconds."},
+    {"question": "Where did the two-second window come from?", "answer": "Carlos chose it, informally."}
+  ]
+}

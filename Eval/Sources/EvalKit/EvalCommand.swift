@@ -108,13 +108,13 @@ public struct EvalCommand: Sendable {
     case .templates:
       "eval: the templates set is empty: no fixture folder with a variant.json in \(fixtures.path())"
     case .golden:
-      "eval: the golden set is empty: no fixture folder with a gold.json in \(fixtures.path()). It holds real recordings with human-reviewed gold Notes (#9, ADR-0008)"
+      "eval: the golden set is empty: no fixture folder with a gold.json in \(fixtures.path()). It holds real recordings others published openly, with reviewed gold Notes (#9, ADR-0008)"
     }
   }
 
   /// Names no fixture: a golden fixture stays unnamed in every output.
   private func unreviewedMessage(_ unreviewed: Int, of count: Int) -> String {
-    "eval: \(unreviewed) of \(count) gold Notes in the golden set are not reviewed (\"reviewed\": false). A golden run scores against human-reviewed gold Notes only: check each drafted Item against its Recording, then set \"reviewed\": true (#9)"
+    "eval: \(unreviewed) of \(count) gold Notes in the golden set are not reviewed (\"reviewed\": false). A golden run scores against reviewed gold Notes only: someone who did not write a gold Note checks it against its transcript with the checklist in Eval/Fixtures/GOLD.md, then sets \"reviewed\": true (#9)"
   }
 
   /// Why a golden run refuses the judge.

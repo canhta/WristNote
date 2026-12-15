@@ -22,17 +22,19 @@ sequenceDiagram
 
 The app targets in `Apps/` hold screens and wiring. All logic is in the Swift package `Packages/WristKit`, one module per seam.
 
-`NoteKit` has the domain types: Note, Recording, Item, Series, Rule, Profile. It depends on nothing.
+`NoteKit` has the domain types: Note, Recording, Item, Series, Rule, Template, Profile. It depends on nothing.
 
 `CaptureKit` records on the Watch in 30 s Chunks. The open Chunk is written as PCM, so a killed app loses nothing ([ADR-0007](adr/0007-open-chunk-is-pcm-until-it-closes.md)).
 
 `TransferKit` moves Chunks to the iPhone and messages back. A Chunk is deleted on the Watch only after the iPhone acknowledges it.
 
-`EngineKit` has the `Engine` protocol and the OpenAI Engine. Model IDs and prices live only in `ModelConfiguration`.
+`EngineKit` has the `Engine` protocol and the OpenAI Engine; the Apple Engine is [#21](https://github.com/canhta/WristNote/issues/21). Model IDs and prices live only in `ModelConfiguration`.
 
 `DestinationKit` has the `Destination` protocol, Reminders, share text and Shortcuts.
 
 `PipelineKit` is the iPhone pipeline. It reassembles audio, cuts long silences, calls the Engine, checks the draft, stores the Note, tells the Watch and runs the Rules.
+
+`DesignKit` holds the design tokens and the views both apps share ([DESIGN.md](../DESIGN.md)).
 
 A new Engine or Destination is one adapter behind its protocol ([ADR-0004](adr/0004-engines-and-destinations-are-seams.md)). `Eval/` is a command-line tool that scores Engines against fixtures ([ADR-0008](adr/0008-eval-dev-set-and-golden-set.md)).
 
@@ -46,5 +48,9 @@ A new Engine or Destination is one adapter behind its protocol ([ADR-0004](adr/0
 - [0006](adr/0006-file-protection-until-first-unlock.md): files are protected until first unlock
 - [0007](adr/0007-open-chunk-is-pcm-until-it-closes.md): the open Chunk is PCM
 - [0008](adr/0008-eval-dev-set-and-golden-set.md): Eval dev and golden sets
+- [0009](adr/0009-eval-methodology.md): Eval scores each stage with a calibrated judge and paired statistics
+- [0010](adr/0010-note-language-follows-the-speech.md): a Note is written in the language the Wearer mostly spoke
+- [0011](adr/0011-release-signing-and-secrets.md): release signing and secrets
+- [0012](adr/0012-templates-shape-the-summary-never-the-items.md): Templates shape the summary, never the Items
 
 Cited research is in [docs/research/](research/).

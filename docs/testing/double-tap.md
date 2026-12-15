@@ -4,25 +4,25 @@ Double Tap needs an Apple Watch Series 9, Ultra 2 or SE 3 or newer. Everything b
 
 ## How it is built
 
-- The Wearer picks Double Tap per context in the iPhone app (Notes, hand icon): while recording (Mark, Stop, Pause / Resume, Off), on a Note notification (Open Note, Add to Reminders, Off), in a Note (Next Page, Off). `NoteKit.DoubleTapSettings` holds the choice, `TransferKit.WatchOutbox` sends it by `transferUserInfo` (at launch, when the session can reach a Watch app, and after each change), the Watch applies the last one it received.
+- The Wearer picks Double Tap per context in the iPhone app (Settings menu > Double Tap): while recording (Mark, Stop, Pause / Resume, Off), on a Note notification (Open Note, Add to Reminders, Off), in a Note (Next Page, Off). `NoteKit.DoubleTapSettings` holds the choice, `TransferKit.WatchOutbox` sends it by `transferUserInfo` (at launch, when the session can reach a Watch app, and after each change), the Watch applies the last one it received.
 - Recording: `RecordingDoubleTap.control(during:)` names the one control Double Tap presses on each screen, and `RecordView` enables `handGestureShortcut(.primaryAction)` on that one button only. Double Tap and a tap run the same button action, so Stop by Double Tap goes through `Recorder.stop()` and always opens the 3-second Undo. Stop is a target only while audio is being recorded: a paused or interrupted Recording ends at once (no Undo), so Double Tap never ends it. While the Undo is open Double Tap presses nothing.
 - Where nothing is assigned during a Recording or the Undo, the home screen's scrolling by Double Tap is switched off, so a stray gesture does nothing.
 - Notification: the buttons under the "Note ready" notification are ordered by the choice, because watchOS presses the first non-destructive button on Double Tap (Apple: "Adding actions to notifications on watchOS"). Off registers no buttons. Open Note runs in the foreground on the Watch, Add to Reminders in the background on the iPhone.
 - Note pages: Double Tap scrolls a vertical-page TabView by itself; Off sets `scrollInputBehavior(.disabled, for: .handGestureShortcut)`.
-- Haptics (`Apps/Watch/RecordingHaptic.swift`): start `.start`, stop `.stop`, Mark `.success`, interruption `.failure` (Pause `.click`). Resume and Undo use the start haptic.
-- Status on the Watch: recording (timer screen), syncing ("Syncing x/y", "Sent to iPhone"), queued / processing / failed (Recent rows and `NoteStatusView`, sent by the iPhone as a bare `WatchNote` with a status, from #25), ready (the Note itself, "Partial" on its summary page when the Recording was cut short).
+- Haptics: [DESIGN.md](../../DESIGN.md#haptics) (`Apps/Watch/RecordingHaptic.swift`).
+- Status on the Watch: recording (timer screen), sending ("Sending to iPhone", "Sent to iPhone"), queued / processing / failed (Recent rows and `NoteStatusView`, sent by the iPhone as a bare `WatchNote` with a status, from #25), ready (the Note itself, "Partial" on its summary page when the Recording was cut short).
 
 ## Touch-only walkthrough (simulator, no Double Tap)
 
 Needs the paired simulators from AGENTS.md. Install the Watch app, then launch it. For a run without a GUI, add `-silentMicrophone` (records silence, skips the notification prompt); with the GUI, grant the microphone and notification prompts.
 
 1. Launch with `-seedFixtureNotes -seedFailedNote -scrollToRecent`. Recent shows the ready Notes and a failed one ("Failed"; tap it for the message and Retry).
-2. Tap the first ready Note ("Deck for Lan"). Swipe up (or turn the Digital Crown) through Commitments, Asks, Follow-ups, Decisions & Key Points, Summary (shows "Partial: the Recording was cut short."), Actions. Tap a line to expand it.
+2. Tap the first ready Note ("Deck for Lan"). Swipe up (or turn the Digital Crown) through its pages: Flagged, Commitments, Asks, Follow-ups, Decisions & Key Points and Terms & Review (each only when it has something), then Summary (shows "Partial: the Recording was cut short.") and Actions. Tap a line to expand it.
 3. Go back, scroll to the top, tap Record. The timer and red dot show. Tap Mark (the flag): the count shows "1 Mark". Tap Pause: "Paused" with Resume and Stop. Tap Resume.
-4. Tap Stop: "Stopped", Undo and a 3-second countdown. Tap Undo before it ends: the timer comes back. Stop again and wait: the home screen returns and "Syncing" then "Sent to iPhone" show (the simulator cannot run the transfer, so this stays on Syncing).
-5. In iPhone Notes tap the hand icon: Double Tap settings (three pickers) open; change them and close. Nothing on the Watch needs Double Tap for any step above.
+4. Tap Stop: "Stopped", Undo and a 3-second countdown. Tap Undo before it ends: the timer comes back. Stop again and wait: the home screen returns and "Sending to iPhone" then "Sent to iPhone" show (the simulator cannot run the transfer, so this stays on Sending).
+5. On the iPhone open the Settings menu > Double Tap: the settings (three pickers) open; change them and close. Nothing on the Watch needs Double Tap for any step above.
 
-What was checked in this change: both apps build; `-seedFixtureNotes` stores Notes with the partial flag (`Notes.json` in the Watch app container). The taps above were not run: the Mac's screen was locked, so the simulator could not be driven or screenshotted. A human should walk through steps 1 to 5 and report anything that needs Double Tap.
+`-seedFixtureNotes` stores Notes with the partial flag (`Notes.json` in the Watch app container). The walkthrough has not been run by an agent (#19); a human walks steps 1 to 5 and reports anything that needs Double Tap.
 
 ## Device steps for Double Tap (Apple Watch SE 3 paired with the iPhone 14 Pro Max, ready-for-human)
 
@@ -41,11 +41,11 @@ C. Haptics. With the screen on, then with the wrist down after starting: start (
 
 D. Note notification. Record a 10-second memo and put the wrist down. When the "Note ready" notification appears, double tap:
 - "Open Note": the Watch app opens on that Note's pages. Report whether it opens the Note or only the app, and whether the long look shows two buttons (Open Note, Add to Reminders).
-- "Add to Reminders": the iPhone adds the Note's Commitments (only once the Reminders Destination, issue #11, is merged; before that nothing is added and the iPhone logs that no Reminders Destination is set up). The Watch app does not open.
+- "Add to Reminders": the iPhone adds the Note's Commitments. The Watch app does not open.
 - "Off": the long look shows no buttons and Double Tap does nothing.
 
 E. Note pages. Open a Note with several pages. "Next Page": Double Tap moves down one page each time. "Off": Double Tap does not move; touch and Digital Crown still do.
 
-F. Status states. Record a memo with the iPhone out of range (Bluetooth and Wi-Fi off): the Watch shows "Syncing". Bring the iPhone back, with no OpenAI key set up (Reset on the key screen): the Note shows "Waiting to process". Add a key: "Processing", then the Note itself. To force "Couldn't make this Note", save a wrong key and record again. Report each state's wording and whether any state is missing.
+F. Status states. Record a memo with the iPhone out of range (Bluetooth and Wi-Fi off): the Watch shows "Sending to iPhone". Bring the iPhone back, with no OpenAI key set up (Remove Key on the OpenAI Key screen): the Note shows "Waiting to process". Add a key: "Processing", then the Note itself. To force "Failed", save a wrong key and record again. Report each state's wording and whether any state is missing.
 
 Report back on the issue: Watch model and watchOS build, which steps passed, and for each failure what the Watch showed.

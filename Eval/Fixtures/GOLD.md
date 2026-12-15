@@ -2,7 +2,7 @@
 
 Each fixture is one folder holding `audio.m4a` (Watch Chunk format: AAC, mono, 16 kHz) and `gold.json`, the fixture's answer key. A synthetic fixture also holds `cast.txt` (its voices) and, when the audio is augmented, `augment.txt` (`make-audio.sh`). A fixture built from a corpus holds `source.json` instead (`fetch-real.py`, credited in `ATTRIBUTION.md`). `coverage.sh` counts the fixtures by their place in the taxonomy. The schema is decided in ADR-0009. In code it is `EvalKit.GoldNote`.
 
-A gold Note without `"schema": 2` fails to load. `eval draft-gold` writes every field, with `"reviewed": false`, for a human to check.
+A gold Note without `"schema": 2` fails to load. A golden gold Note is written by hand from the reference transcript, with `"reviewed": false`, and reviewed by someone else against the checklist below (ADR-0008).
 
 ```json
 {
@@ -65,7 +65,7 @@ These say which cell of the fixture taxonomy the fixture fills. `--filter` reads
 ### Scoring
 
 - `expectedLanguage`: `en` or `vi`, the language the Note should be written in. This is the language most of the transcript is in.
-- `reviewed`: a human has checked every field against the audio. A golden run refuses `false` (ADR-0008).
+- `reviewed`: someone who did not write the gold Note has checked every field against its transcript, for a golden fixture with the checklist in "Reviewing a golden gold Note". A golden run refuses `false` (ADR-0008).
 - `transcript`: the reference transcript, as lines in order.
   - `language` (`en` or `vi`) is the language the line is mostly in. Mixed speech is scored per language by it.
   - `speaker` is optional. In synthetic fixtures it names a `cast.txt` voice, and `Me` is the Wearer.
@@ -110,6 +110,28 @@ These say which cell of the fixture taxonomy the fixture fills. `--filter` reads
 ## Dates
 
 Dev fixtures are recorded in December 2026 in `Asia/Ho_Chi_Minh`. Work each `due` out from `recordedAt` in that time zone: 2026-12-14T02:00:00Z is Monday 14 December at 09:00 local time.
+
+A golden fixture's `recordedAt` is when its source was recorded, in the source's own time zone: an ICSI window starts at the meeting's start time plus the window's start, in `America/Los_Angeles`. When the source gives no date (YODAS), `recordedAt` is approximate and no Item has a `due` day.
+
+## Reviewing a golden gold Note
+
+A golden gold Note is reviewed by someone who did not write it and has not seen its author's notes. Review it against its `transcript` (and the audio, if you can listen), with `source.json` for the window. Change what is wrong, or send the corrections to the author; set `"reviewed": true` only when every point holds.
+
+1. **Transcript.** The lines are the source's human transcript for the window, in order, with no line from outside it. Each line's `language` is the language it is mostly in. Note any line that is clearly not what was said; don't rewrite it from memory.
+2. **Taxonomy.** `mode`, `language` and `condition` follow the rules in the golden README (`accent` is a Vietnamese accent only; one condition, the first that applies). `expectedLanguage` is the language most of the transcript is in.
+3. **Dates.** `recordedAt` and `timeZone` match the source (README). Each `due` is the day said, resolved from `recordedAt` in `timeZone` ("tomorrow", "Friday"); no `due` when the day said is unclear ("next week", "mid-July") or the date is approximate.
+4. **Nothing missing.** Every commitment, request, promise by someone else, decision and key fact in the window is an Item. Read the whole transcript, not only the parts the Items point to.
+5. **Nothing invented.** Every Item is said in the window, with the same meaning: no Item from outside the window, and nothing hypothetical, done or called off listed as an Item (those go in `forbidden`).
+6. **Kinds and owners.**
+   - Memo: the speaker is the Wearer. What they will do is a Commitment (`owner: "me"`); what someone else promised them is a Follow-up owned by that person.
+   - Meeting: no Wearer. What someone takes on is a Follow-up, owned by the name said in the window, or `others` when no name is said there. Don't use a name only the corpus metadata knows.
+   - Lecture: key points and terms; no owners.
+   - An agreed request is one Item, not two.
+7. **`mustMention`.** One to three terms that any correct version of the Item must contain and that the transcript actually says (check the spelling in the transcript); alternatives as `a|b`. Not so common in the window that it matches other Items.
+8. **`forbidden`.** Each is something a careless Note would extract (a proposal that was turned down, an action already done or called off, a joke), with the right `reason`.
+9. **`entities`.** The names, numbers, dates and amounts a transcript must get right, as spoken, with alternative spellings.
+10. **`questions`.** Two to five, answerable from the window alone, in the Note's language, with short correct answers.
+11. **`vocabulary`.** Names and terms a Wearer could plausibly have as Keywords; nothing that gives an answer away.
 
 ## Template variants
 

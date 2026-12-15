@@ -4,32 +4,7 @@ Bug reports, questions and pull requests are welcome. For anything larger than a
 
 ## Setup
 
-You need Xcode 27 and XcodeGen (`brew install xcodegen`).
-
-```sh
-xcodegen generate   # again after any change to project.yml
-open WristNote.xcodeproj
-```
-
-Create the paired simulators once:
-
-```sh
-xcrun simctl pair \
-  "$(xcrun simctl create 'WristNote Watch' com.apple.CoreSimulator.SimDeviceType.Apple-Watch-SE-3-44mm)" \
-  "$(xcrun simctl create 'WristNote iPhone' com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro)"
-```
-
-## Checks
-
-These must pass before you send a change. CI runs them too.
-
-```sh
-swift test --package-path Packages/WristKit
-swift test --package-path Eval
-swift format lint --strict --recursive Apps Packages Eval
-xcodebuild -scheme WristNote -destination 'platform=iOS Simulator,name=WristNote iPhone' build
-xcodebuild -scheme 'WristNote Watch App' -destination 'platform=watchOS Simulator,name=WristNote Watch' build
-```
+Setup, the paired simulators and the checks are under [Commands in AGENTS.md](AGENTS.md#commands). Before you send a change, the WristKit and Eval tests, the format lint and both app builds must pass; CI runs them too.
 
 ## Rules
 

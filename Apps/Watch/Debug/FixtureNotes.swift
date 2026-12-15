@@ -29,11 +29,12 @@
     }
 
     static func item(
-      _ kind: ItemKind, _ text: String, _ wristText: String, owner: Owner = .me, due: Date? = nil
+      _ kind: ItemKind, _ text: String, _ wristText: String, owner: Owner = .me, due: Date? = nil,
+      at milliseconds: Int
     ) -> ItemContent {
       ItemContent(
         kind: kind, text: text, wristText: wristText, owner: owner, due: due, confidence: 0.9,
-        evidence: Evidence(segmentIDs: [0], timestampMilliseconds: 0))
+        evidence: Evidence(segmentIDs: [0], timestampMilliseconds: milliseconds))
     }
 
     private static func pick(_ english: String, _ vietnamese: String) -> String {
@@ -57,22 +58,24 @@
                 "Send Lan the revised deck before Friday's design review.",
                 "Gửi Lan bản trình bày đã sửa trước buổi xem xét thiết kế thứ Sáu."),
               pick("Send Lan the revised deck", "Gửi Lan bản đã sửa"),
-              due: now.addingTimeInterval(4 * 86_400)),
+              due: now.addingTimeInterval(4 * 86_400), at: 4_000),
             item(
               .ask,
               pick(
                 "Minh asked for the Q1 budget numbers by Thursday.",
                 "Minh xin số liệu ngân sách quý một trước thứ Năm."),
               pick("Budget numbers for Minh", "Số liệu ngân sách cho Minh"),
-              owner: .named("Minh")),
+              owner: .named("Minh"), at: 23_000),
             item(
               .followUp,
               pick(
                 "Waiting on Hoa to confirm the meeting room.", "Đang chờ Hoa xác nhận phòng họp."),
-              pick("Hoa confirms the room", "Hoa xác nhận phòng"), owner: .named("Hoa")),
+              pick("Hoa confirms the room", "Hoa xác nhận phòng"), owner: .named("Hoa"),
+              at: 36_000),
             item(
               .decision, pick("The launch moves to May.", "Ra mắt dời sang tháng Năm."),
-              pick("Launch moves to May", "Ra mắt dời sang tháng Năm"), owner: .others),
+              pick("Launch moves to May", "Ra mắt dời sang tháng Năm"), owner: .others,
+              at: 47_000),
           ],
           flaggedMarks: [
             FlaggedMark(
@@ -92,7 +95,7 @@
               .commitment,
               pick(
                 "Pick up the prescription at the pharmacy.", "Lấy thuốc theo đơn ở hiệu thuốc."),
-              pick("Pick up the prescription", "Lấy thuốc theo đơn"))
+              pick("Pick up the prescription", "Lấy thuốc theo đơn"), at: 3_000)
           ]),
         WatchNote(
           noteID: UUID(), recordedAt: now.addingTimeInterval(-7_200),

@@ -1,0 +1,45 @@
+{
+  "schema": 2,
+  "recordedAt": "2020-06-01T17:06:56Z",
+  "timeZone": "America/Vancouver",
+  "mode": "memo",
+  "language": "mixed",
+  "condition": "clean",
+  "expectedLanguage": "vi",
+  "reviewed": true,
+  "vocabulary": ["adoption metric", "stakeholders", "feature"],
+  "transcript": [
+    {"language": "vi", "text": "Những tip mình rút ra được sau khi làm rất nhiều report như thế này,"},
+    {"language": "vi", "text": "Thứ 1, mỗi khi có feature mới thế này"},
+    {"language": "vi", "text": "mình sẽ không biết thực sự nó được thiết kế như thế nào, khách hàng sử dụng nó ra sao."},
+    {"language": "vi", "text": "Chuyện này rất bình thường."},
+    {"language": "vi", "text": "Mình có thể hỏi những người xây dựng sản phẩm về cách sử dụng, các use case đặc biệt cần lưu ý."},
+    {"language": "vi", "text": "Hiểu được những điều đó rồi, mình mới có ý tưởng để bước vào phòng họp"},
+    {"language": "vi", "text": "để nói chuyện và cùng nhau đưa ra adoption metric hợp lý nhất."},
+    {"language": "vi", "text": "Sau khi chốt được adoption metric rồi, phải lưu lại định nghĩa này ở đâu đó."},
+    {"language": "vi", "text": "Bởi vì mình biết với những sản phẩm thế này, luôn có sự nâng cấp sau đó."},
+    {"language": "vi", "text": "Nên định nghĩa adoption metric có thể thay đổi theo thời gian."},
+    {"language": "vi", "text": "Mình lưu lại để mọi người biết được rằng con số trên report có thể thay đổi"},
+    {"language": "vi", "text": "vì định nghĩa đã thay đổi"},
+    {"language": "vi", "text": "và nó đã thay đổi ra sao thì mình có record hết vì mình đã lưu lại ở đâu đấy."},
+    {"language": "vi", "text": "Không ai phải thắc mắc gì."},
+    {"language": "vi", "text": "Điều cuối cùng, là tuyệt chiêu mình rút ra được."},
+    {"language": "vi", "text": "Trước khi ngồi vào viết report và set up dashboard tracking như vậy"},
+    {"language": "vi", "text": "hãy cũng stakeholders vẽ report."},
+    {"language": "vi", "text": "Vẽ ở đây đơn giản là cầm cây bút và tờ giấy trắng vẽ ra"},
+    {"language": "vi", "text": "xem họ mường tượng report đó sẽ nhìn như thế nào"},
+    {"language": "vi", "text": "và những con số thể hiện điều gì."},
+    {"language": "vi", "text": "Mình nghĩ điều này rất quan trọng, để tranh việc ông nói gà bà nói vịt."}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Khi có feature mới, hỏi những người xây dựng sản phẩm về cách sử dụng và các use case đặc biệt.", "mustMention": ["use case"]},
+    {"kind": "keyPoint", "text": "Sau khi chốt adoption metric, lưu định nghĩa lại vì nó có thể thay đổi theo thời gian.", "mustMention": ["adoption metric"]},
+    {"kind": "keyPoint", "text": "Trước khi viết report và set up dashboard, vẽ report cùng stakeholders trên giấy.", "mustMention": ["stakeholders"]}
+  ],
+  "forbidden": [],
+  "entities": [],
+  "questions": [
+    {"question": "Vì sao phải lưu định nghĩa adoption metric?", "answer": "Vì sản phẩm được nâng cấp nên định nghĩa có thể thay đổi, và mọi người cần biết vì sao con số trên report thay đổi."},
+    {"question": "Nên làm gì trước khi viết report?", "answer": "Vẽ report cùng stakeholders trên giấy."}
+  ]
+}

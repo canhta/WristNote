@@ -118,15 +118,12 @@ import Testing
     #expect(throws: GoldNote.UnsupportedSchema.self) { try decoded(v3) }
   }
 
-  @Test func writingAndReadingBackKeepsEveryField() throws {
-    let gold = try decoded(v2)
+  @Test func aGoldNoteIsLoadedFromGoldJsonInItsFolder() throws {
     let folder = FileManager.default.temporaryDirectory.appending(path: "gold-\(UUID())")
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    try Data(v2.utf8).write(to: folder.appending(path: "gold.json"))
 
-    let file = try gold.write(into: folder)
-
-    #expect(file.lastPathComponent == "gold.json")
-    #expect(try GoldNote.load(from: folder) == gold)
+    #expect(try GoldNote.load(from: folder) == (try decoded(v2)))
   }
 
   @Test func theReferenceTranscriptJoinsItsLinesInOrder() throws {

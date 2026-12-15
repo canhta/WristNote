@@ -42,12 +42,6 @@ import Foundation
 /// judge's held-out agreement on template adherence, each built-in Template's adherence, the fixed
 /// rules under adversarial Templates, and no regression against Default. `--check` runs only the
 /// offline checks.
-///
-///     swift run --package-path Eval eval draft-gold <audio> --kind memo|meeting|lecture
-///       --language en|accent|vi|mixed [--condition <condition>] [--env privates/.env]
-///
-/// drafts an unreviewed schema 2 gold Note next to a real Recording,
-/// for the human to correct (#9).
 /// What the run spent on OpenCode Go, when it used it.
 func printUsage(of setup: InferenceSetup?) async {
   for line in await setup?.usageLines() ?? [] { print(line) }
@@ -55,7 +49,6 @@ func printUsage(of setup: InferenceSetup?) async {
 
 func run() async -> Int32 {
   let arguments = Array(CommandLine.arguments.dropFirst())
-  if arguments.first == "draft-gold" { return await draftGold(Array(arguments.dropFirst())) }
   if arguments.first == "record" { return await record(Array(arguments.dropFirst())) }
   if arguments.first == "baseline" { return baseline(Array(arguments.dropFirst())) }
   if arguments.first == "compare" { return await compare(Array(arguments.dropFirst())) }
@@ -180,31 +173,6 @@ func calibrate(_ arguments: [String]) async -> Int32 {
     return exit
   } catch {
     FileHandle.standardError.write(Data("eval calibrate: \(error)\n".utf8))
-    return 2
-  }
-}
-
-func draftGold(_ arguments: [String]) async -> Int32 {
-  do {
-    let options = try DraftGoldOptions(arguments)
-    let drafter = GoldDrafter(
-      engine: OpenAIEngine(apiKey: try Secrets.openAIKey(envFile: options.envFile)))
-    print(
-      "Drafting a \(options.kind.rawValue) gold Note: transcription \(ModelConfiguration.current.transcription.id), drafting \(ModelConfiguration.goldDrafting.id), prompt \(GoldDrafter.prompt)"
-    )
-    let drafted = try await drafter.draft(
-      audio: options.audio, kind: options.kind, language: options.language,
-      condition: options.condition)
-    print("Wrote \(drafted.gold.path()) (\(drafted.items) Items, \"reviewed\": false)")
-    print(
-      "Audio \(String(format: "%.1f", drafted.audioSeconds)) s, cost \(EvalCommand.dollars(drafted.cost))"
-    )
-    print(
-      "Check the transcript, every Item, owner, due day, forbidden Item, entity and question against the Recording (Eval/Fixtures/GOLD.md), fix them, then set \"reviewed\": true. A golden run refuses the fixture until then."
-    )
-    return 0
-  } catch {
-    FileHandle.standardError.write(Data("eval draft-gold: \(error)\n".utf8))
     return 2
   }
 }

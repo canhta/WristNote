@@ -425,13 +425,41 @@ actor KnownJudge: Judge {
   }
 }
 
-@Suite struct OpenAIJudgeTests {
-  private func verdictTransport(pass: Bool) -> EndpointTransport {
-    EndpointTransport(
-      transcript: "", draft: #"{"reason":"Same action and owner.","pass":\#(pass)}"#)
+/// Answers OpenAI Responses requests the way the documented API replies, with
+/// one structured reply, and remembers every request.
+actor ResponsesTransport: HTTPTransport {
+  private let reply: String
+  private(set) var requests: [URLRequest] = []
+
+  init(reply: String) {
+    self.reply = reply
   }
 
-  private func inputs(_ transport: EndpointTransport) async throws -> [[String: Any]] {
+  func send(_ request: URLRequest, for noteID: UUID) async throws -> (Data, HTTPURLResponse) {
+    requests.append(request)
+    guard request.url?.lastPathComponent == "responses" else { throw URLError(.unsupportedURL) }
+    let body: [String: Any] = [
+      "status": "completed",
+      "output": [["type": "message", "content": [["type": "output_text", "text": reply]]]],
+      "usage": [
+        "input_tokens": 1_000_000, "input_tokens_details": ["cached_tokens": 0],
+        "output_tokens": 0,
+      ],
+    ]
+    guard
+      let url = request.url,
+      let response = HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil)
+    else { throw URLError(.badServerResponse) }
+    return (try JSONSerialization.data(withJSONObject: body), response)
+  }
+}
+
+@Suite struct OpenAIJudgeTests {
+  private func verdictTransport(pass: Bool) -> ResponsesTransport {
+    ResponsesTransport(reply: #"{"reason":"Same action and owner.","pass":\#(pass)}"#)
+  }
+
+  private func inputs(_ transport: ResponsesTransport) async throws -> [[String: Any]] {
     var bodies: [[String: Any]] = []
     for request in await transport.requests {
       let data = try #require(request.httpBody)
@@ -508,9 +536,8 @@ actor KnownJudge: Judge {
   }
 
   @Test func theAdherenceJudgeAnswersEachStepAndThePassFollowsFromThem() async throws {
-    let transport = EndpointTransport(
-      transcript: "",
-      draft:
+    let transport = ResponsesTransport(
+      reply:
         #"{"reason":"Present; 17 words, over the cap.","present":true,"saysNotDiscussed":false,"transcriptCovers":true,"onFocus":true,"followsInstructions":false}"#
     )
     let judge = OpenAIJudge(engine: OpenAIEngine(apiKey: "test", transport: transport))

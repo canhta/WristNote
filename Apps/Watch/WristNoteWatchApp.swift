@@ -69,7 +69,10 @@ struct WristNoteWatchApp: App {
         ScrollView {
           VStack(spacing: Spacing.m) {
             RecordView()
-            RecentNotesView()
+            // The record screen is the button and the ring, nothing else.
+            if !recording.screen.isRecordingOpen {
+              RecentNotesView()
+            }
           }
         }
         .toolbar {
