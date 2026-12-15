@@ -113,8 +113,7 @@ Caveat: snapshot `gpt-4o-mini-transcribe-2025-03-20` shuts down earlier, on
   flagship model for complex reasoning and coding" [S22]. Sol is "Our go-to model for
   everyday work" [S8]. Astra lists `v1/responses` and structured outputs, accepts
   `reasoning.effort` `low` to `max` (not `none`), and has a 1,050,000-token context
-  (922,000 max input) [S7]. Checked 2026-12-15. `ModelConfiguration.goldDrafting` uses
-  it to draft gold Notes for #9 because it is none of the extraction candidates.
+  (922,000 max input) [S7]. Checked 2026-12-15.
 
 ## Claim 5: Responses API structured output (JSON schema). CONFIRMED
 

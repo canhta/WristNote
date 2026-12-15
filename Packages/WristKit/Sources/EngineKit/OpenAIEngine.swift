@@ -76,7 +76,7 @@ public struct OpenAIEngine: Engine {
   }
 
   /// Transcribes every Segment with the configured transcription model, the
-  /// same way `makeNote` does. Eval also drafts gold Notes from it.
+  /// same way `makeNote` does.
   public func transcribe(
     _ segments: [SegmentAudio], vocabulary: [String], for noteID: UUID
   ) async throws -> Transcription {
@@ -310,7 +310,7 @@ public struct OpenAIEngine: Engine {
   }
 
   /// One Responses API call under a strict JSON schema, decoded as `Value`.
-  /// Eval also drafts gold Notes through it.
+  /// Eval's judge calls it too.
   public func respond<Value: Decodable>(
     model: ModelConfiguration.TextModel,
     instructions: String,

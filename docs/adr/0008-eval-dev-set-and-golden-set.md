@@ -23,7 +23,7 @@ Why: the dev fixtures were what the prompts were tuned against (#8, #13, #14, #3
 
 - Prompts, schemas and Engines are tuned on dev only. Nobody who tunes one reads golden. Only whoever builds the set and its reviewer read it, and neither tunes anything.
 - Code and tests never name a golden fixture. A test guards this.
-- **Gold Notes** are written by hand from the reference transcript, never from the output of an Engine or any other model; `eval draft-gold` is not run on golden audio. Each starts with `"reviewed": false`.
+- **Gold Notes** are written by hand from the reference transcript, never from the output of an Engine or any other model. Each starts with `"reviewed": false`.
 - **Review**: someone who did not write the gold Note, and has not seen its author's reasoning, checks it against the transcript with the checklist in `Eval/Fixtures/GOLD.md`, then sets `"reviewed": true` or sends corrections.
 - A golden run prints scores per kind and in total only, and refuses `--show-items`.
 - A golden run writes `Eval/Results/golden-<UTC time>.json`. It records models, prompt versions, fixture counts per kind and language mix, scores and cost. It names no fixture and holds no text. Decisions cite it.

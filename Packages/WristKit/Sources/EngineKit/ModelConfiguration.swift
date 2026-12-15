@@ -101,18 +101,6 @@ public struct ModelConfiguration: Hashable, Sendable {
     ),
   ]
 
-  /// The text model `eval draft-gold` drafts gold Notes with, for a human to
-  /// correct (#9). It is deliberately none of the `extractionCandidates`, so
-  /// gold Notes do not lean towards the model a golden run is judging. OpenAI's
-  /// flagship model ("Our flagship model for your hardest projects"), Standard
-  /// short-context prices. Source: docs/research/openai-audio-models.md.
-  public static let goldDrafting = TextModel(
-    id: "gpt-6.3-astra",
-    dollarsPerMillionInputTokens: Decimal(8),
-    dollarsPerMillionCachedInputTokens: Decimal(sign: .plus, exponent: -2, significand: 40),
-    dollarsPerMillionOutputTokens: Decimal(40)
-  )
-
   /// The text model Eval's judge runs on: it decides whether a predicted
   /// Item is the same Item as a gold one, and whether a Note answers a gold
   /// question (ADR-0009). It is `gpt-6-luna`, the app's own extraction model,
@@ -120,8 +108,7 @@ public struct ModelConfiguration: Hashable, Sendable {
   /// for a comparison of two systems on the same extraction model, where the
   /// judge's bias is the same on both sides; absolute scores are labelled as
   /// possibly optimistic, and a comparison across extraction models needs a
-  /// judge that is none of them. It is not `goldDrafting`, which wrote the gold
-  /// it compares against. A calibration gate decides whether it is good
+  /// judge that is none of them. A calibration gate decides whether it is good
   /// enough. Standard short-context prices (see `extractionCandidates`).
   public static let judge = extractionCandidates[1]
 

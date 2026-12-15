@@ -17,7 +17,7 @@ Each fixture's `gold.json` is the single home of its answers. Its fields are lis
 - `marks`: the Marks the Wearer placed, each with the flag a correct Note gives it, or none (#45).
 - `reviewed`.
 
-`"schema": 2` is required: a gold Note without it fails to load. `eval draft-gold` fills every field for the human to review.
+`"schema": 2` is required: a gold Note without it fails to load.
 
 ## Metrics, by stage
 
@@ -68,7 +68,7 @@ The headline number for the Wearer is **critical errors per Recording hour**. Th
 
 ## Judge
 
-- The judge is `ModelConfiguration.judge`, `gpt-6-luna`, which is also the app's extraction model. It is not the gold drafter. This is a compromise: the OpenAI balance ran out, and OpenCode Go (see Inference below) serves `gpt-6-luna` and `gpt-5.6-luna` but no stronger model. A judge that is also the extraction model risks self-preference bias (Panickssery et al. 2024). It is acceptable here for one reason: every live comparison on Go is luna-6 against luna-6 (prompt against prompt, Template against Default, run against run), so the bias is the same on both sides of a paired comparison and cancels in its difference. Three rules follow, enforced where they can be:
+- The judge is `ModelConfiguration.judge`, `gpt-6-luna`, which is also the app's extraction model. This is a compromise: the OpenAI balance ran out, and OpenCode Go (see Inference below) serves `gpt-6-luna` and `gpt-5.6-luna` but no stronger model. A judge that is also the extraction model risks self-preference bias (Panickssery et al. 2024). It is acceptable here for one reason: every live comparison on Go is luna-6 against luna-6 (prompt against prompt, Template against Default, run against run), so the bias is the same on both sides of a paired comparison and cancels in its difference. Three rules follow, enforced where they can be:
   - **Absolute scores are labelled.** A report whose judge is its extraction model says "judge = extraction model; absolute values may be optimistic" and that only systems on the same extraction model are to be compared.
   - **A comparison across extraction models needs a judge that is none of them.** `eval compare` refuses a judge that is one of two different extraction models (`--judge-model` picks another, `--no-judge` uses the keyword rule). That waits for OpenAI credit: `gpt-6.2-sol` (list price $2.00 / $0.10 / $10.00 per 1M tokens) was the judge until then, and is the one to return to for such a comparison.
   - **The gate is not lowered.** The judge passes the held-out calibration gate first, with no language group under 0.85 accuracy (below).

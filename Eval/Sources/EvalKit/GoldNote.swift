@@ -62,9 +62,8 @@ public struct GoldNote: Codable, Hashable, Sendable {
   public var vocabulary: [String]
   /// The calendar event the Recording overlapped, when the fixture has one.
   public var eventTitle: String?
-  /// A human has checked every field against the Recording. `eval
-  /// draft-gold` writes `false`; a golden run refuses a gold Note until it is
-  /// `true`.
+  /// A human has checked every field against the Recording. A gold Note
+  /// starts `false`; a golden run refuses it until it is `true`.
   public var reviewed: Bool
   /// What was said, line by line: the reference transcription is scored
   /// against, and extraction is run on.

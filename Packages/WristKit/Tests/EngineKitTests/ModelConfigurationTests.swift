@@ -63,14 +63,13 @@ import Testing
     #expect(current.extractionReasoningEffort == ReasoningEffort.off)
   }
 
-  @Test func theJudgeIsGPT6LunaAtItsListedPriceAndNotTheGoldDrafter() {
+  @Test func theJudgeIsGPT6LunaAtItsListedPrice() {
     let judge = ModelConfiguration.judge
     #expect(judge.id == "gpt-6-luna")
     #expect(judge == ModelConfiguration.extractionCandidates[1])
     #expect(judge.dollarsPerMillionInputTokens == Decimal(string: "0.10"))
     #expect(judge.dollarsPerMillionCachedInputTokens == Decimal(string: "0.01"))
     #expect(judge.dollarsPerMillionOutputTokens == Decimal(string: "0.50"))
-    #expect(judge.id != ModelConfiguration.goldDrafting.id)
   }
 
   @Test func theAnswerModelStaysOnGPT54Mini() {

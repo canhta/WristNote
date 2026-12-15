@@ -57,7 +57,7 @@ Gaps, and why (details in `docs/research/golden-sources.md`): no open source has
 1. The source is CC0, CC BY or public domain, with primary evidence in `docs/research/golden-sources.md`, and the audio comes from a host that permits downloading.
 2. It has a transcript written by people: the corpus's transcript or the captions the publisher uploaded. A clip without one is not used, and no model writes one.
 3. Add `source.json`, run `fetch-real.py` for the fixture, and check the transcript lines are the speech of that window.
-4. Write `gold.json` by hand from the transcript (`../GOLD.md`), with `"reviewed": false`. Never from the output of an Engine or any model, and never with `eval draft-gold`.
+4. Write `gold.json` by hand from the transcript (`../GOLD.md`), with `"reviewed": false`. Never from the output of an Engine or any model.
 5. Someone who did not write it reviews it against the checklist in `../GOLD.md` and sets `"reviewed": true`, or sends corrections.
 6. Credit the source in `../ATTRIBUTION.md`. Don't run golden to check your work.
 
