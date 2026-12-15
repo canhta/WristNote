@@ -30,6 +30,11 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Restore file times
+        run: .github/scripts/restore-mtimes.sh
 
       - uses: actions/cache@v6
         with:
@@ -53,6 +58,11 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Restore file times
+        run: .github/scripts/restore-mtimes.sh
 
       - uses: actions/cache@v6
         with:
@@ -112,6 +122,11 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Restore file times
+        run: .github/scripts/restore-mtimes.sh
 
       - uses: actions/cache@v6
         with:
@@ -144,6 +159,11 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Restore file times
+        run: .github/scripts/restore-mtimes.sh
 
       - uses: actions/cache@v6
         with:
