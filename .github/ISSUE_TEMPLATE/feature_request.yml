@@ -2,40 +2,13 @@ name: Feature request
 description: Suggest something WristNote should do.
 labels: [enhancement, needs-triage]
 body:
-  - type: markdown
-    attributes:
-      value: |
-        The v1 scope is the spec in issue #1. Search open issues and Discussions first; a feature that is already planned may have an issue you can add to.
   - type: textarea
     id: problem
     attributes:
-      label: The problem
-      description: What are you trying to do, and where does WristNote get in the way? Start with the situation; a solution can come in the next field.
+      label: What are you trying to do
     validations:
       required: true
   - type: textarea
     id: proposal
     attributes:
-      label: What you would like
-      description: How it could work, on the Watch, the iPhone, or both.
-    validations:
-      required: true
-  - type: textarea
-    id: alternatives
-    attributes:
-      label: What you do today instead
-  - type: dropdown
-    id: area
-    attributes:
-      label: Area
-      options:
-        - Recording on the Watch
-        - The Note (Items, Evidence, Marks)
-        - Asking a Question
-        - Destinations and Rules
-        - Organising Notes (timeline, search, Series)
-        - Engines and privacy
-        - Eval and developer tooling
-        - Other
-    validations:
-      required: true
+      label: What would help

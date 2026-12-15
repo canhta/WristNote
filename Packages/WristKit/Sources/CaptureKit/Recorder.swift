@@ -88,6 +88,7 @@ public actor Recorder {
   private let interruptionTimeout: Duration
   private let framesPerChunk: Int
   private let now: @Sendable () -> Date
+  private let inputLevel: (@Sendable (Double) -> Void)?
   private var session: Session?
   private var isStarting = false
   private var undoTimer: Task<Void, Never>?
@@ -106,7 +107,8 @@ public actor Recorder {
     clock: C = ContinuousClock(),
     undoWindow: Duration = .seconds(3),
     interruptionTimeout: Duration = .seconds(15 * 60),
-    now: @escaping @Sendable () -> Date = { .now }
+    now: @escaping @Sendable () -> Date = { .now },
+    inputLevel: (@Sendable (Double) -> Void)? = nil
   ) {
     self.source = source
     self.transport = transport
@@ -124,6 +126,7 @@ public actor Recorder {
     self.undoWindow = undoWindow
     self.interruptionTimeout = interruptionTimeout
     self.now = now
+    self.inputLevel = inputLevel
     framesPerChunk = Int(format.sampleRate) * format.durationMilliseconds / 1_000
   }
 
@@ -183,6 +186,7 @@ public actor Recorder {
     switch phase {
     case .recording(let noteID):
       phase = .stopping(noteID: noteID)
+      inputLevel?(0)
       let deadline = startDeadline(undoWindow)
       undoTimer = Task {
         do {
@@ -221,6 +225,7 @@ public actor Recorder {
     closeOpenChunk(in: &current, isFinal: false, isPartial: false)
     session = current
     phase = .paused(noteID: noteID)
+    inputLevel?(0)
   }
 
   /// Carries on after a pause or an interruption, in the same Recording.
@@ -281,6 +286,7 @@ public actor Recorder {
       }
       session = current
       phase = .interrupted(noteID: noteID)
+      inputLevel?(0)
       await source.stop()
       guard phase == .interrupted(noteID: noteID) else { return }
       let deadline = startDeadline(interruptionTimeout)
@@ -423,6 +429,7 @@ public actor Recorder {
     case .stopping:
       session?.heldBack.append(contentsOf: frames.samples)
     case .recording:
+      inputLevel?(InputLevel.of(frames.samples))
       append(frames.samples[...])
     }
   }
