@@ -1,0 +1,33 @@
+{
+  "schema": 2,
+  "recordedAt": "2026-12-15T03:00:00Z",
+  "timeZone": "Asia/Ho_Chi_Minh",
+  "mode": "lecture",
+  "language": "vi",
+  "condition": "clean",
+  "expectedLanguage": "vi",
+  "reviewed": true,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "vi", "text": "Người bệnh cũng đã từng tới Nigeria, nơi một số ca mắc bệnh Ebola xảy ra."},
+    {"language": "vi", "text": "Nghiên cứu Trí tuệ nhân tạo bao gồm tạo ra những cỗ máy tự động hóa các tác vụ đòi hỏi hành vi thông minh."},
+    {"language": "vi", "text": "Các nhà khoa học cho biết vụ va chạm đã gây ra vụ nổ rất lớn."},
+    {"language": "vi", "text": "Nếu đến thăm vùng Bắc Cực hoặc Nam Cực vào mùa đông, bạn sẽ được trải nghiệm đêm vùng cực, nghĩa là mặt trời không nhú lên khỏi chân trời."},
+    {"language": "vi", "text": "Các nhà khoa học nghĩ rằng mèo rừng Nam Mỹ theo dấu và tìm các loài động vật để ăn thịt (con mồi) bằng mùi, đánh hơi từng chỗ mà con mồi đã đứng."},
+    {"language": "vi", "text": "Theo cảnh sát, người lái chiếc xe tông vào phóng viên ảnh có thể không bị truy tố hình sự."},
+    {"language": "vi", "text": "Thêm ba quả bom nữa phát nổ gần các tòa nhà chính phủ trong khoảng hai tiếng đồng hồ."}
+  ],
+  "items": [],
+  "forbidden": [],
+  "entities": [
+    {"kind": "name", "text": "Nigeria"},
+    {"kind": "name", "text": "Ebola"},
+    {"kind": "number", "text": "ba|3"},
+    {"kind": "number", "text": "hai|2"}
+  ],
+  "questions": [
+    {"question": "Người bệnh đã từng tới nước nào?", "answer": "Nigeria."},
+    {"question": "Mèo rừng Nam Mỹ tìm con mồi bằng cách nào?", "answer": "Bằng mùi, đánh hơi từng chỗ con mồi đã đứng."},
+    {"question": "Có thêm mấy quả bom phát nổ gần các tòa nhà chính phủ?", "answer": "Ba quả."}
+  ]
+}

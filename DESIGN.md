@@ -32,6 +32,7 @@ The app icon is the same ring around a speech mark: `Apps/Icon/AppIcon.icon`, an
 | Token | Meaning | Light | Dark | Notes |
 |---|---|---|---|---|
 | `accent` (Ink) | WristNote's identity: tint, the voice ring at rest, Commitments, primary buttons | `#4F3FD8` | `#9B90FF` | Increased contrast: `#3A2BB8` / `#B9B1FF` |
+| `accentFill` | Ink under white text: filled buttons (Continue, Record on Watch, Got it) | #4F3FD8 | #5B4BE6 | White text on it is at least 4.5:1 in all four appearances |
 | `live` (Mic red) | **Only** "the microphone is on": the Stop control, the recording ring, the recording dot | system red | system red | Never for errors, never for delete, never while the microphone is off |
 | `attention` | Something needs the Wearer: failed Note, missing key | `#C2410C` | `#FF9F5A` | Always with a glyph and a word |
 | `waiting` | Queued, sending, making | secondary label | secondary label | Grey + ring glyph; waiting is not a problem |

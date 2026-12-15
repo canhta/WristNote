@@ -92,8 +92,10 @@ public struct KindHeader: View {
 
   public var body: some View {
     Label {
+      // `Color.primary`, not `.primary`: a List section header resolves the
+      // hierarchical `.primary` to its own secondary grey.
       title
-        .foregroundStyle(.primary)
+        .foregroundStyle(Color.primary)
     } icon: {
       Image(systemName: systemImage)
         .foregroundStyle(tint)

@@ -71,6 +71,12 @@ public enum Palette {
   public static let accent = AdaptiveColor(
     light: 0x4F3FD8, dark: 0x9B90FF, lightIncreased: 0x3A2BB8, darkIncreased: 0xB9B1FF)
 
+  /// Ink as a fill under white text: filled (prominent) buttons. Deeper than
+  /// `accent` in dark, where the light ink that reads as text on black would
+  /// leave white text on it unreadable.
+  public static let accentFill = AdaptiveColor(
+    light: 0x4F3FD8, dark: 0x5B4BE6, lightIncreased: 0x3A2BB8, darkIncreased: 0x4A3BD0)
+
   /// The microphone is on. Nothing else is ever this colour.
   public static let live = Color.red
 

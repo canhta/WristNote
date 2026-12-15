@@ -1,0 +1,33 @@
+{
+  "schema": 2,
+  "recordedAt": "2026-12-15T03:00:00Z",
+  "timeZone": "Asia/Ho_Chi_Minh",
+  "mode": "lecture",
+  "language": "vi",
+  "condition": "clean",
+  "expectedLanguage": "vi",
+  "reviewed": true,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "vi", "text": "Chi phí chiến tranh của chủ nghĩa đế quốc Hoa Kỳ trong cuộc chinh phạt Phi-líp-pin được chính những người dân Phi-líp-pin chi trả."},
+    {"language": "vi", "text": "Giải đấu lớn nhất trong năm diễn ra vào tháng Mười Hai trên sân mã cầu ở Las Cañitas."},
+    {"language": "vi", "text": "Các thành viên của một nhóm văn hóa thường thể hiện mối quan hệ thông qua việc sử dụng phong cách mang tính đặc trưng và biểu tượng như thời trang, cách ăn nói và tiếng lóng."},
+    {"language": "vi", "text": "Phật Giáo Tây Tạng dựa trên những lời dạy của Đức Phật, nhưng được mở rộng bằng con đường từ bi của Phật Giáo đại thừa và rất nhiều kỹ thuật Yoga Ấn Độ."},
+    {"language": "vi", "text": "Trong sân nhà thờ có những tác phẩm điêu khắc bằng đá cẩm thạch khá là độc đáo trên một số ngôi mộ."},
+    {"language": "vi", "text": "Ở Nhật, những bữa tiệc ngắm hoa anh đào đầu tiên được Hoàng đế tổ chức riêng cho mình và những thành viên quý tộc quanh khu vực Triều đình."},
+    {"language": "vi", "text": "Một lựa chọn ngày càng phổ biến cho những người có kế hoạch nghỉ phép một năm là đi du lịch và học hỏi."}
+  ],
+  "items": [],
+  "forbidden": [],
+  "entities": [
+    {"kind": "name", "text": "Phi-líp-pin"},
+    {"kind": "name", "text": "Las Cañitas|Las Canitas"},
+    {"kind": "date", "text": "tháng Mười Hai|thang Muoi Hai"},
+    {"kind": "name", "text": "Phật Giáo Tây Tạng|Phat Giao Tay Tang"}
+  ],
+  "questions": [
+    {"question": "Ai chi trả chi phí chiến tranh trong cuộc chinh phạt Phi-líp-pin?", "answer": "Chính những người dân Phi-líp-pin."},
+    {"question": "Giải đấu lớn nhất trong năm diễn ra khi nào, ở đâu?", "answer": "Vào tháng Mười Hai, trên sân mã cầu ở Las Cañitas."},
+    {"question": "Phật Giáo Tây Tạng dựa trên lời dạy của ai?", "answer": "Đức Phật."}
+  ]
+}

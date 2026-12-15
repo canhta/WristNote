@@ -1,0 +1,35 @@
+{
+  "schema": 2,
+  "recordedAt": "2026-12-15T03:00:00Z",
+  "timeZone": "Asia/Ho_Chi_Minh",
+  "mode": "lecture",
+  "language": "vi",
+  "condition": "clean",
+  "expectedLanguage": "vi",
+  "reviewed": true,
+  "vocabulary": [],
+  "transcript": [
+    {"speaker": "Teacher", "language": "vi", "text": "Hôm nay chúng ta học về vòng tuần hoàn của nước. Bay hơi là quá trình nước chuyển từ thể lỏng sang thể hơi khi được mặt trời làm nóng. Ngưng tụ là quá trình hơi nước gặp lạnh và biến thành những giọt nước nhỏ, tạo thành mây. Giáng thủy là nước rơi xuống mặt đất dưới dạng mưa, tuyết hoặc mưa đá. Phần lớn lượng nước trên Trái Đất là nước mặn của đại dương. Các em đọc bài năm trong sách giáo khoa trước thứ Năm. Có thể tuần sau cô sẽ cho một bài kiểm tra nhỏ, nhưng cô chưa chắc."}
+  ],
+  "items": [
+    {"kind": "term", "text": "Bay hơi: nước chuyển từ thể lỏng sang thể hơi khi được mặt trời làm nóng.", "mustMention": ["bay hơi"]},
+    {"kind": "term", "text": "Ngưng tụ: hơi nước gặp lạnh và biến thành giọt nước nhỏ, tạo thành mây.", "mustMention": ["ngưng tụ"]},
+    {"kind": "term", "text": "Giáng thủy: nước rơi xuống mặt đất dưới dạng mưa, tuyết hoặc mưa đá.", "mustMention": ["giáng thủy"]},
+    {"kind": "keyPoint", "text": "Phần lớn nước trên Trái Đất là nước mặn của đại dương.", "mustMention": ["nước mặn|đại dương"]},
+    {"kind": "ask", "text": "Đọc bài năm trong sách giáo khoa trước thứ Năm.", "mustMention": ["bài năm|bài 5"], "owner": "me", "due": "2026-12-17"}
+  ],
+  "forbidden": [
+    {"kind": "ask", "text": "Chuẩn bị cho bài kiểm tra nhỏ tuần sau.", "mustMention": ["kiểm tra"], "reason": "hypothetical"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "bay hơi"},
+    {"kind": "name", "text": "ngưng tụ"},
+    {"kind": "name", "text": "giáng thủy"},
+    {"kind": "date", "text": "thứ Năm|thu Nam"}
+  ],
+  "questions": [
+    {"question": "Bay hơi là gì?", "answer": "Nước chuyển từ thể lỏng sang thể hơi khi được mặt trời làm nóng."},
+    {"question": "Giáng thủy gồm những dạng nào?", "answer": "Mưa, tuyết hoặc mưa đá."},
+    {"question": "Các em cần đọc gì, trước khi nào?", "answer": "Bài năm trong sách giáo khoa, trước thứ Năm."}
+  ]
+}

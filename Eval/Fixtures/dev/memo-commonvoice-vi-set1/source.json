@@ -1,0 +1,18 @@
+{
+  "corpus": "common-voice",
+  "locale": "vi",
+  "clips": [
+    "common_voice_vi_28846908.mp3",
+    "common_voice_vi_26942577.mp3",
+    "common_voice_vi_26976787.mp3",
+    "common_voice_vi_27648100.mp3",
+    "common_voice_vi_26136615.mp3",
+    "common_voice_vi_27152897.mp3",
+    "common_voice_vi_31325468.mp3",
+    "common_voice_vi_30646474.mp3",
+    "common_voice_vi_23847785.mp3",
+    "common_voice_vi_27768856.mp3",
+    "common_voice_vi_25157829.mp3",
+    "common_voice_vi_25911366.mp3"
+  ]
+}

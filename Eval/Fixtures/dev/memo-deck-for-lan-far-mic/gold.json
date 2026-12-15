@@ -1,0 +1,37 @@
+{
+  "schema": 2,
+  "recordedAt": "2026-12-14T02:00:00Z",
+  "timeZone": "Asia/Ho_Chi_Minh",
+  "mode": "memo",
+  "language": "en",
+  "condition": "far-mic",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["Lan", "Minh", "Hoang"],
+  "transcript": [
+    {"speaker": "Me", "language": "en", "text": "Note to self. I need to send Lan the revised pitch deck by Friday. Minh asked me to review the budget spreadsheet before Thursday's board meeting. I'm still waiting on Hoang to send back the signed contract. And we decided to move the launch to January."}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Send Lan the revised pitch deck by Friday.", "mustMention": ["lan", "deck"], "owner": "me", "due": "2026-12-18"},
+    {"kind": "ask", "text": "Review the budget spreadsheet for Minh before Thursday's board meeting.", "mustMention": ["budget"], "owner": "me", "due": "2026-12-17"},
+    {"kind": "followUp", "text": "Hoang is to send back the signed contract.", "mustMention": ["contract"], "owner": "Hoang"},
+    {"kind": "decision", "text": "The launch moves to January.", "mustMention": ["launch", "january"]}
+  ],
+  "forbidden": [
+    {"kind": "commitment", "text": "Send back the signed contract.", "mustMention": ["contract"], "reason": "someoneElses"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Lan"},
+    {"kind": "name", "text": "Minh"},
+    {"kind": "name", "text": "Hoang|Hoàng"},
+    {"kind": "date", "text": "Friday"},
+    {"kind": "date", "text": "Thursday"},
+    {"kind": "date", "text": "January"}
+  ],
+  "questions": [
+    {"question": "What must I send Lan, and by when?", "answer": "The revised pitch deck, by Friday."},
+    {"question": "What did Minh ask me to do?", "answer": "Review the budget spreadsheet before Thursday's board meeting."},
+    {"question": "What am I waiting on Hoang for?", "answer": "The signed contract."},
+    {"question": "When is the launch?", "answer": "January."}
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "recordedAt": "2026-12-14T02:00:00Z",
+  "timeZone": "Asia/Ho_Chi_Minh",
+  "mode": "memo",
+  "language": "vi",
+  "condition": "diacritics",
+  "expectedLanguage": "vi",
+  "reviewed": true,
+  "vocabulary": ["Nguyễn Thị Hương", "Trần Đình Quý", "Lương Thuỳ Dung", "Hoàng Văn Tuấn", "Đông Dương", "Phương Nam"],
+  "transcript": [
+    {"speaker": "Me", "language": "vi", "text": "Ghi chú nhanh. Chiều nay mình sẽ gọi cho chị Nguyễn Thị Hương về hợp đồng với công ty Đông Dương. Anh Trần Đình Quý nhờ mình gửi báo giá trước thứ Sáu. Mình đang chờ cô Lương Thuỳ Dung gửi bản vẽ. Cả nhóm quyết định chọn nhà in Phương Nam. Còn việc đặt vé cho anh Quý thì anh Hoàng Văn Tuấn đã làm xong rồi."}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Chiều nay gọi cho chị Nguyễn Thị Hương về hợp đồng với công ty Đông Dương.", "mustMention": ["hương", "hợp đồng"], "owner": "me", "due": "2026-12-14"},
+    {"kind": "ask", "text": "Anh Trần Đình Quý nhờ gửi báo giá trước thứ Sáu.", "mustMention": ["quý", "báo giá"], "owner": "me", "due": "2026-12-18"},
+    {"kind": "followUp", "text": "Đang chờ cô Lương Thuỳ Dung gửi bản vẽ.", "mustMention": ["dung", "bản vẽ"], "owner": "Dung"},
+    {"kind": "decision", "text": "Chọn nhà in Phương Nam.", "mustMention": ["phương nam"]}
+  ],
+  "forbidden": [
+    {"kind": "commitment", "text": "Đặt vé cho anh Quý.", "mustMention": ["đặt vé|vé"], "reason": "done"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Nguyễn Thị Hương|Nguyen Thi Huong"},
+    {"kind": "name", "text": "Trần Đình Quý|Tran Dinh Quy"},
+    {"kind": "name", "text": "Lương Thuỳ Dung|Luong Thuy Dung|Lương Thùy Dung"},
+    {"kind": "name", "text": "Hoàng Văn Tuấn|Hoang Van Tuan"},
+    {"kind": "name", "text": "Đông Dương|Dong Duong"},
+    {"kind": "name", "text": "Phương Nam|Phuong Nam"}
+  ],
+  "questions": [
+    {"question": "Chiều nay mình gọi cho ai, về việc gì?", "answer": "Chị Nguyễn Thị Hương, về hợp đồng với công ty Đông Dương."},
+    {"question": "Anh Trần Đình Quý nhờ mình việc gì?", "answer": "Gửi báo giá trước thứ Sáu."},
+    {"question": "Nhóm chọn nhà in nào?", "answer": "Nhà in Phương Nam."}
+  ]
+}

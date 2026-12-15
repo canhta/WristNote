@@ -19,6 +19,10 @@ struct RecordView: View {
   @Environment(DoubleTapPreferences.self) private var preferences
   @Environment(\.motionPolicy) private var motion
 
+  private var isInUndoWindow: Bool {
+    if case .stopped = model.screen { true } else { false }
+  }
+
   var body: some View {
     let doubleTap = preferences.settings.recording.control(during: model.screen.activity)
     VStack(spacing: Spacing.xs) {
@@ -44,7 +48,9 @@ struct RecordView: View {
           doubleTap: doubleTap,
           resume: { Task { await model.resume() } }, stop: { Task { await model.stop() } })
       }
-      if let sync = model.sync {
+      // Chunks keep going to the iPhone during the Undo window, but the screen
+      // says one thing at a time: Undo first, then where the Recording is.
+      if let sync = model.sync, !isInUndoWindow {
         SyncStatusView(progress: sync)
       }
       if let notice = model.notice {
@@ -89,7 +95,7 @@ private struct EtiquetteSheet: View {
         .font(.footnote)
         Button("Got it", action: acknowledge)
           .buttonStyle(.glassProminent)
-          .tint(Palette.accent)
+          .tint(Palette.accentFill)
       }
     }
   }
