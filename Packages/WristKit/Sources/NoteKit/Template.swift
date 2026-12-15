@@ -125,6 +125,9 @@ extension TemplateID {
   public static let interview = TemplateID("interview")
   public static let lecture = TemplateID("lecture")
   public static let brainstorm = TemplateID("brainstorm")
+  /// A one-off instruction for one re-write: not a stored Template, so a
+  /// Note written with it keeps no Template ID.
+  public static let oneOff = TemplateID("one-off")
 }
 
 /// The language a built-in Template is read in. Both are written natively,
@@ -176,7 +179,7 @@ public struct AppliedTemplate: Codable, Hashable, Sendable {
   /// The snapshot as a Template again, to write the Note with it once more.
   public var template: Template {
     Template(
-      id: id ?? TemplateID("one-off"), name: name, instructions: instructions,
+      id: id ?? .oneOff, name: name, instructions: instructions,
       sections: sections)
   }
 

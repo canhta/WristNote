@@ -366,7 +366,7 @@ import WristKitTestSupport
     ])
     let pipeline = pipeline(engine: engine)
     let noteID = try await record(through: pipeline)
-    let oneOff = Template(id: TemplateID("one-off"), name: "", instructions: "Be brief.")
+    let oneOff = Template(id: .oneOff, name: "", instructions: "Be brief.")
 
     _ = try await pipeline.preview(noteID: noteID, template: oneOff)
     await #expect(throws: ScriptedEngine.Failure.self) {

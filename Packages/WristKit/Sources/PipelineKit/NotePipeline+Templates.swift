@@ -182,9 +182,7 @@ extension NotePipeline {
       }
       return ResolvedTemplate(template: template.limited(), source: .note)
     case .oneOff(let instructions):
-      let template = Template(
-        id: TemplateID("one-off"), name: "", instructions: instructions
-      ).limited()
+      let template = Template(id: .oneOff, name: "", instructions: instructions).limited()
       guard !template.instructions.isEmpty else { throw RewriteError.templateNotFound }
       return ResolvedTemplate(template: template, source: .oneOff)
     }
