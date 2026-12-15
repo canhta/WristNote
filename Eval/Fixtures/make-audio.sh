@@ -1,8 +1,9 @@
 #!/bin/zsh
-# Regenerates each synthetic dev fixture's audio.m4a from its script.txt with macOS
-# `say`, in the Watch Chunk format (AAC, mono, 16 kHz, ~32 kbps).
+# Regenerates each synthetic dev fixture's audio.m4a from the reference transcript in
+# its gold.json (`transcript`, read with jq) with macOS `say`, in the Watch Chunk
+# format (AAC, mono, 16 kHz, ~32 kbps).
 # A fixture with a cast.txt (`Name=say voice` per line) is a conversation: each
-# script line `Name: words` is spoken by that voice, with a short pause between
+# transcript line is spoken by its speaker's voice, with a short pause between
 # lines, joined with ffmpeg (brew install ffmpeg).
 # Usage: Eval/Fixtures/make-audio.sh   (ONLY=<fixture> for one)
 set -euo pipefail
@@ -22,7 +23,7 @@ encode() {
 for name voice in ${(kv)voices}; do
   [[ -n "${ONLY:-}" && "$name" != "$ONLY" ]] && continue
   aiff="$(mktemp -t "$name").aiff"
-  say -v "$voice" -f "$name/script.txt" -o "$aiff"
+  jq -r '[.transcript[].text] | join(" ")' "$name/gold.json" | say -v "$voice" -f - -o "$aiff"
   encode "$aiff" "$name"
   rm -f "$aiff"
 done
@@ -36,14 +37,11 @@ for cast in */cast.txt; do
   done < "$cast"
   work="$(mktemp -d -t "$name")"
   index=0
-  while IFS= read -r line; do
-    [[ -z "$line" ]] && continue
-    person="${line%%:*}"
-    words="${line#*: }"
+  while IFS=$'\t' read -r person words; do
     index=$((index + 1))
     say -v "${speaker[$person]}" -o "$work/$index.aiff" "$words [[slnc 700]]"
     echo "file '$work/$index.aiff'" >> "$work/list.txt"
-  done < "$name/script.txt"
+  done < <(jq -r '.transcript[] | "\(.speaker)\t\(.text)"' "$name/gold.json")
   ffmpeg -loglevel error -f concat -safe 0 -i "$work/list.txt" -ac 1 -ar 16000 "$work/all.aiff"
   encode "$work/all.aiff" "$name"
   rm -rf "$work"

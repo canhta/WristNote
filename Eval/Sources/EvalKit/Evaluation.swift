@@ -56,10 +56,7 @@ public struct Evaluation: Sendable {
   }
 
   static func gold(in folder: URL) throws -> GoldNote {
-    let decoder = JSONDecoder()
-    decoder.dateDecodingStrategy = .iso8601
-    return try decoder.decode(
-      GoldNote.self, from: Data(contentsOf: folder.appending(path: "gold.json")))
+    try GoldNote.load(from: folder)
   }
 
   private func fixtureFolders() throws -> [URL] {
@@ -89,7 +86,7 @@ public struct Evaluation: Sendable {
       durationMilliseconds: try Self.durationMilliseconds(of: audio),
       mode: gold.mode,
       recordedAt: gold.recordedAt,
-      timeZone: TimeZone(identifier: gold.timeZone) ?? .gmt,
+      timeZone: gold.recordingTimeZone,
       vocabulary: keywords ? gold.vocabulary : [],
       eventTitle: gold.eventTitle ?? ""
     )

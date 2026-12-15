@@ -3,8 +3,8 @@ import NoteKit
 
 /// The `eval draft-gold` command line:
 ///
-///     eval draft-gold <audio> --kind memo|meeting|lecture --language en|accent|mixed
-///       [--env <file>]
+///     eval draft-gold <audio> --kind memo|meeting|lecture --language en|accent|vi|mixed
+///       [--condition <condition>] [--env <file>]
 public struct DraftGoldOptions: Sendable {
   /// The Recording to draft a gold Note for. The draft goes next to it.
   public var audio: URL
@@ -12,6 +12,8 @@ public struct DraftGoldOptions: Sendable {
   public var kind: Mode
   /// How English and Vietnamese mix in the Recording.
   public var language: LanguageMix
+  /// What the Recording was made under; `clean` unless named.
+  public var condition = Condition.clean
   public var envFile = URL(fileURLWithPath: "privates/.env")
 
   public init(_ arguments: [String]) throws {
@@ -30,6 +32,11 @@ public struct DraftGoldOptions: Sendable {
           throw Usage()
         }
         language = mix
+      case "--condition":
+        guard let name = arguments.popFirst(), let chosen = Condition(rawValue: name) else {
+          throw Usage()
+        }
+        condition = chosen
       case "--env":
         guard let path = arguments.popFirst() else { throw Usage() }
         envFile = URL(fileURLWithPath: path)
@@ -47,7 +54,7 @@ public struct DraftGoldOptions: Sendable {
 
   public struct Usage: Error, CustomStringConvertible {
     public var description: String {
-      "usage: eval draft-gold <audio> --kind memo|meeting|lecture --language en|accent|mixed [--env <file>]"
+      "usage: eval draft-gold <audio> --kind memo|meeting|lecture --language en|accent|vi|mixed [--condition \(Condition.allCases.map(\.rawValue).joined(separator: "|"))] [--env <file>]"
     }
   }
 }

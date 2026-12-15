@@ -16,9 +16,9 @@ import Foundation
 /// Eval/Results (ADR-0008).
 ///
 ///     swift run --package-path Eval eval draft-gold <audio> --kind memo|meeting|lecture
-///       --language en|accent|mixed [--env privates/.env]
+///       --language en|accent|vi|mixed [--condition <condition>] [--env privates/.env]
 ///
-/// drafts an unreviewed gold Note and a transcript next to a real Recording,
+/// drafts an unreviewed schema 2 gold Note next to a real Recording,
 /// for the human to correct (#9).
 func run() async -> Int32 {
   let arguments = Array(CommandLine.arguments.dropFirst())
@@ -51,14 +51,14 @@ func draftGold(_ arguments: [String]) async -> Int32 {
       "Drafting a \(options.kind.rawValue) gold Note: transcription \(ModelConfiguration.current.transcription.id), drafting \(ModelConfiguration.goldDrafting.id), prompt \(GoldDrafter.prompt)"
     )
     let drafted = try await drafter.draft(
-      audio: options.audio, kind: options.kind, language: options.language)
+      audio: options.audio, kind: options.kind, language: options.language,
+      condition: options.condition)
     print("Wrote \(drafted.gold.path()) (\(drafted.items) Items, \"reviewed\": false)")
-    print("Wrote \(drafted.transcript.path())")
     print(
       "Audio \(String(format: "%.1f", drafted.audioSeconds)) s, cost \(EvalCommand.dollars(drafted.cost))"
     )
     print(
-      "Check every Item against the Recording, fix it, then set \"reviewed\": true. A golden run refuses the fixture until then."
+      "Check the transcript, every Item, owner, due day, forbidden Item, entity and question against the Recording (Eval/Fixtures/GOLD.md), fix them, then set \"reviewed\": true. A golden run refuses the fixture until then."
     )
     return 0
   } catch {
