@@ -1,0 +1,41 @@
+{
+  "problemMatcher": [
+    {
+      "owner": "swift-compiler",
+      "pattern": [
+        {
+          "regexp": "^(?:\\u001b\\[[0-9;]*m)*(.+?):(\\d+):(\\d+): (?:\\u001b\\[[0-9;]*m)*(error|warning): (?:\\u001b\\[[0-9;]*m)*(.+?)(?:\\u001b\\[[0-9;]*m)*$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "message": 5
+        }
+      ]
+    },
+    {
+      "owner": "swift-testing",
+      "pattern": [
+        {
+          "regexp": "^✘ Test (.+?) recorded an issue at (.+?):(\\d+):(\\d+): (.+)$",
+          "file": 2,
+          "line": 3,
+          "column": 4,
+          "message": 5
+        }
+      ]
+    },
+    {
+      "owner": "xctest",
+      "severity": "error",
+      "pattern": [
+        {
+          "regexp": "^(\\/.+?):(\\d+): error: (.+)$",
+          "file": 1,
+          "line": 2,
+          "message": 3
+        }
+      ]
+    }
+  ]
+}
