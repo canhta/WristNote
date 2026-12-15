@@ -29,8 +29,11 @@ public struct RunDescription: Codable, Hashable, Sendable {
   }
 }
 
-/// The result of one golden run, kept under Eval/Results so a decision can
-/// cite it. It holds scores and cost only: no fixture name, transcript or Item.
+/// The result of one golden run, kept under Eval/Results in the public
+/// repository so a decision can cite it. It holds aggregates only: scores per
+/// kind and in total, models, prompt versions, cost, and how many fixtures of
+/// each kind and language mix ran. No fixture name, transcript, Item or
+/// vocabulary (ADR-0008).
 public struct GoldenRunRecord: Codable, Hashable, Sendable {
   public struct Scores: Codable, Hashable, Sendable {
     public let commitmentRecall: RunSpread
@@ -41,6 +44,8 @@ public struct GoldenRunRecord: Codable, Hashable, Sendable {
   public let date: Date
   public let description: RunDescription
   public let fixtures: Int
+  /// Fixtures per kind and language mix, keyed `<kind>/<language>`.
+  public let fixturesByKindAndLanguage: [String: Int]
   public let scored: Int
   public let failed: Int
   /// Scores by kind of fixture (`memo`, `meeting`, `lecture`).
@@ -55,6 +60,7 @@ public struct GoldenRunRecord: Codable, Hashable, Sendable {
     self.date = date
     self.description = description
     fixtures = report.runs.first?.results.count ?? 0
+    fixturesByKindAndLanguage = report.runs.first?.fixturesByKindAndLanguage ?? [:]
     scored = report.scored
     failed = report.failures
     groups = Dictionary(

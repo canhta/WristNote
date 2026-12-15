@@ -6,7 +6,7 @@ import Foundation
 /// recall, hallucinated and misattributed Items, and cost. The key is read from
 /// the env file at runtime and never printed.
 ///
-///     swift run --package-path Eval eval [--set dev|golden] [--env privates/.env]
+///     swift run --package-path Eval eval [--set dev|golden] [--golden <dir>] [--env privates/.env]
 ///       [--runs 3] [--no-keywords] [--show-items] [--extraction-model <id>]
 ///       [--reasoning-effort none|low|medium|high|xhigh|max]
 ///
@@ -16,7 +16,7 @@ import Foundation
 /// Eval/Results (ADR-0008).
 ///
 ///     swift run --package-path Eval eval draft-gold <audio> --kind memo|meeting|lecture
-///       [--env privates/.env]
+///       --language en|accent|mixed [--env privates/.env]
 ///
 /// drafts an unreviewed gold Note and a transcript next to a real Recording,
 /// for the human to correct (#9).
@@ -50,7 +50,8 @@ func draftGold(_ arguments: [String]) async -> Int32 {
     print(
       "Drafting a \(options.kind.rawValue) gold Note: transcription \(ModelConfiguration.current.transcription.id), drafting \(ModelConfiguration.goldDrafting.id), prompt \(GoldDrafter.prompt)"
     )
-    let drafted = try await drafter.draft(audio: options.audio, kind: options.kind)
+    let drafted = try await drafter.draft(
+      audio: options.audio, kind: options.kind, language: options.language)
     print("Wrote \(drafted.gold.path()) (\(drafted.items) Items, \"reviewed\": false)")
     print("Wrote \(drafted.transcript.path())")
     print(

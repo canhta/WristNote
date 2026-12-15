@@ -99,6 +99,7 @@ public struct Evaluation: Sendable {
       let result = try await engine.makeNote(from: input)
       return FixtureResult(
         name: name,
+        language: gold.language,
         outcome: .scored(
           Score(draft: result.draft, gold: gold),
           draft: result.draft,
@@ -110,7 +111,7 @@ public struct Evaluation: Sendable {
       )
     } catch {
       return FixtureResult(
-        name: name, outcome: .failed(String(describing: error)),
+        name: name, language: gold.language, outcome: .failed(String(describing: error)),
         elapsed: ContinuousClock.now - started)
     }
   }
@@ -136,6 +137,7 @@ public struct FixtureResult: Hashable, Sendable {
   }
 
   public let name: String
+  public let language: LanguageMix
   public let outcome: Outcome
   public let elapsed: Duration
 }
@@ -171,6 +173,14 @@ public struct RunReport: Hashable, Sendable {
 
   static func group(of name: String) -> String {
     String(name.prefix { $0 != "-" })
+  }
+
+  /// How many fixtures there are of each kind and language mix, keyed
+  /// `<kind>/<language>` (`meeting/mixed`).
+  public var fixturesByKindAndLanguage: [String: Int] {
+    Dictionary(
+      results.map { ("\(Self.group(of: $0.name))/\($0.language.rawValue)", 1) },
+      uniquingKeysWith: +)
   }
 
   /// The summed cost, or `nil` when any scored fixture's cost is unknown.
