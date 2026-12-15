@@ -7,3 +7,5 @@ thay = "thay"
 thei = "thei"
 # MP4 atom name.
 trak = "trak"
+# ND is the CC "no derivatives" licence element.
+nd = "nd"
