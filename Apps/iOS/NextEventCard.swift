@@ -21,10 +21,15 @@ struct NextEventCard: View {
       )
       .font(.subheadline)
       .foregroundStyle(.secondary)
-      Button(promptSent ? "Sent to Your Watch" : "Record on Watch", systemImage: "applewatch") {
+      Button {
         record()
+      } label: {
+        // The glyph would otherwise take the ink tint and vanish into the ink button.
+        Label(promptSent ? "Sent to Your Watch" : "Record on Watch", systemImage: "applewatch")
+          .foregroundStyle(.white)
       }
       .buttonStyle(.glassProminent)
+      .tint(Palette.accentFill)
       .disabled(promptSent)
     }
     .frame(maxWidth: .infinity, alignment: .leading)
