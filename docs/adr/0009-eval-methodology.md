@@ -81,6 +81,12 @@ The headline number for the Wearer is **critical errors per Recording hour**. Th
 - `eval compare <A> <B>` runs two systems over the same fixtures and runs a paired bootstrap on the headline metrics: both systems' scores are recomputed on the same resampled fixtures, and the interval is of B minus A. A system is a `current` configuration or `extraction-model=<id>,reasoning-effort=<level>,keywords=on|off`. It names a winner only when the interval excludes zero, and otherwise says "no detectable difference". A golden comparison prints aggregates only and records both systems and the comparison under `Eval/Results` as `golden-compare-<time>.json`.
 - Every report prints the minimum detectable difference for the set size: (z_{α/2} + z_β) times the standard error of the difference, at 95% confidence and 80% power. A single report takes the two systems as independent, so it multiplies the standard error by √2. A comparison uses the paired standard error.
 
+## Cassettes and the offline regression test
+
+- `eval record` runs the dev fixtures through the Engine and saves, per fixture, the Engine's responses for each run (a take): the Note made from the audio (its Segments are the transcription) and the Note extracted from the reference transcript, with usage and latency. A cassette also embeds the gold Note it was scored against, so editing a fixture later does not move its scores; only a change to the scorer does. With the judge on (the default), the judge is calibrated first and the cassette keeps the pass or fail of every judge verdict its fixture's scoring needs (cassette schema 2). `eval record` never records the golden set.
+- `swift test --package-path Eval` scores the committed cassettes again with no network, key or audio. Items are matched by the recorded verdicts, through the same pairs a live run would ask the judge about, and the question check is replayed too. A cassette recorded with `--no-judge` scores by the keyword rule. A replay that needs a verdict the cassette lacks fails and asks for a new recording. The test compares every metric per fixture and in total with `Eval/Cassettes/baseline.json`, and fails when they differ. A deliberate scorer change is accepted by running `eval baseline` and committing the new baseline in the same commit.
+- CI runs this test in the Eval job.
+
 ## Consequences
 
 - Old scores cannot be compared with new ones. The duplicate Asks that dev gold Notes listed beside the matching Commitments are removed, because one-to-one matching would count a correct Note as missing them.

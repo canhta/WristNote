@@ -126,14 +126,6 @@ enum EvalFixture {
   }
 }
 
-extension NoteDraft {
-  /// This draft drawn from other Segments.
-  func withSegments(_ segments: [Segment]) -> NoteDraft {
-    NoteDraft(
-      title: title, oneLiner: oneLiner, mode: mode, items: items, segments: segments, flags: flags)
-  }
-}
-
 @Suite struct EvaluationTests {
   @Test func everyFixtureRunsThroughTheEngineAndIsScoredAndPriced() async throws {
     let fixtures = try EvalFixture.folder([

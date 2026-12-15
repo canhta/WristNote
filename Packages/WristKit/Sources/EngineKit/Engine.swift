@@ -115,7 +115,7 @@ public struct EngineResult: Hashable, Sendable {
 }
 
 /// The Engine's proposal for a Note, before the pipeline validates it.
-public struct NoteDraft: Hashable, Sendable {
+public struct NoteDraft: Codable, Hashable, Sendable {
   public let title: String
   public let oneLiner: String
   /// The Engine's classification of the Recording.
@@ -145,7 +145,7 @@ public struct NoteDraft: Hashable, Sendable {
 }
 
 /// What the Engine says was going on around one Mark.
-public struct DraftFlag: Hashable, Sendable {
+public struct DraftFlag: Codable, Hashable, Sendable {
   /// The `MarkContext.index` of the Mark.
   public let markIndex: Int
   public let summary: String

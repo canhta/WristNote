@@ -1,0 +1,98 @@
+{
+  "aggregate" : {
+    "commitmentRecall" : 1,
+    "criticalErrorsPerHour" : 18.477031,
+    "dueAccuracy" : 0.5,
+    "entityRecall" : 0.918919,
+    "foldedSyllableErrorRate" : 0.066667,
+    "itemF1" : 0.733333,
+    "notesPassingChecks" : 0.833333,
+    "ownerAccuracy" : 0.722222,
+    "questionsAnswered" : 1,
+    "referenceItemF1" : 0.652174,
+    "syllableErrorRate" : 0.066667,
+    "unsupportedItemRate" : 0,
+    "wordErrorRate" : 0.010262
+  },
+  "fixtures" : {
+    "lecture-photosynthesis" : {
+      "commitmentRecall" : 1,
+      "criticalErrorsPerHour" : 0,
+      "dueAccuracy" : 0,
+      "entityRecall" : 1,
+      "itemF1" : 0.714286,
+      "notesPassingChecks" : 0,
+      "ownerAccuracy" : 1,
+      "questionsAnswered" : 1,
+      "referenceItemF1" : 0.714286,
+      "unsupportedItemRate" : 0,
+      "wordErrorRate" : 0.006601
+    },
+    "meeting-design-sync" : {
+      "commitmentRecall" : 1,
+      "criticalErrorsPerHour" : 26.216137,
+      "dueAccuracy" : 0.333333,
+      "entityRecall" : 0.857143,
+      "itemF1" : 0.545455,
+      "notesPassingChecks" : 1,
+      "ownerAccuracy" : 0.6,
+      "questionsAnswered" : 1,
+      "referenceItemF1" : 0.380952,
+      "unsupportedItemRate" : 0,
+      "wordErrorRate" : 0.00625
+    },
+    "meeting-vendor-renewal" : {
+      "commitmentRecall" : 1,
+      "criticalErrorsPerHour" : 50.522061,
+      "dueAccuracy" : 1,
+      "entityRecall" : 0.875,
+      "itemF1" : 0.75,
+      "notesPassingChecks" : 1,
+      "ownerAccuracy" : 0.75,
+      "questionsAnswered" : 1,
+      "referenceItemF1" : 0.6,
+      "unsupportedItemRate" : 0,
+      "wordErrorRate" : 0.03125
+    },
+    "memo-deck-for-lan" : {
+      "commitmentRecall" : 1,
+      "criticalErrorsPerHour" : 0,
+      "dueAccuracy" : 0.5,
+      "entityRecall" : 0.833333,
+      "itemF1" : 1,
+      "notesPassingChecks" : 1,
+      "ownerAccuracy" : 0.666667,
+      "questionsAnswered" : 1,
+      "referenceItemF1" : 0.75,
+      "unsupportedItemRate" : 0,
+      "wordErrorRate" : 0
+    },
+    "memo-errands" : {
+      "commitmentRecall" : 1,
+      "criticalErrorsPerHour" : 0,
+      "dueAccuracy" : 0.333333,
+      "entityRecall" : 1,
+      "itemF1" : 1,
+      "notesPassingChecks" : 1,
+      "ownerAccuracy" : 1,
+      "questionsAnswered" : 1,
+      "referenceItemF1" : 0.857143,
+      "unsupportedItemRate" : 0,
+      "wordErrorRate" : 0
+    },
+    "memo-mixed-vi-en" : {
+      "commitmentRecall" : 1,
+      "criticalErrorsPerHour" : 0,
+      "dueAccuracy" : 1,
+      "entityRecall" : 1,
+      "foldedSyllableErrorRate" : 0.066667,
+      "itemF1" : 0.75,
+      "notesPassingChecks" : 1,
+      "ownerAccuracy" : 0.5,
+      "questionsAnswered" : 1,
+      "referenceItemF1" : 1,
+      "syllableErrorRate" : 0.066667,
+      "unsupportedItemRate" : 0
+    }
+  }
+}

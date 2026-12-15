@@ -131,29 +131,11 @@ public struct Evaluation: Sendable {
       let reference = try await engine.extractNote(
         from: Self.referenceSegments(gold.transcript, durationMilliseconds: duration),
         input: input)
-      let transcript = result.draft.segments.map(\.text).joined(separator: "\n")
-      let score = FixtureScore(
-        transcription: TranscriptionScore(
-          reference: gold.transcript, hypothesis: transcript, entities: gold.entities),
-        endToEnd: ExtractionScore(
-          draft: result.draft, gold: gold,
-          equivalence: try await Self.equivalence(gold, result.draft, judge)),
-        onReference: ExtractionScore(
-          draft: reference.draft, gold: gold,
-          equivalence: try await Self.equivalence(gold, reference.draft, judge)),
-        faithfulness: try await Self.faithfulness(gold, result.draft, judge),
-        recordingSeconds: Double(duration) / 1000)
-      return FixtureResult(
-        name: name,
-        language: gold.language,
-        outcome: .scored(
-          FixtureResult.Scored(
-            score: score, gold: gold, draft: result.draft, referenceDraft: reference.draft,
-            usage: result.usage, cost: configuration.cost(of: result.usage),
-            referenceCost: configuration.cost(of: reference.usage),
-            referenceUsage: reference.usage)),
-        elapsed: elapsed
-      )
+      let judgement = try await Judgement.live(
+        gold: gold, made: result.draft, reference: reference.draft, judge: judge)
+      return Self.result(
+        name: name, gold: gold, durationMilliseconds: duration, made: result, reference: reference,
+        judgement: judgement, elapsed: elapsed, configuration: configuration)
     } catch {
       return FixtureResult(
         name: name, language: gold.language, outcome: .failed(String(describing: error)),
@@ -161,18 +143,36 @@ public struct Evaluation: Sendable {
     }
   }
 
-  static func equivalence(
-    _ gold: GoldNote, _ draft: NoteDraft, _ judge: (any Judge)?
-  ) async throws -> ItemEquivalence {
-    guard let judge else { return .keywords(gold: gold, predicted: draft.items) }
-    return try await .judged(gold: gold, predicted: draft.items, judge: judge)
-  }
-
-  static func faithfulness(
-    _ gold: GoldNote, _ draft: NoteDraft, _ judge: (any Judge)?
-  ) async throws -> FaithfulnessCounts? {
-    guard let judge else { return nil }
-    return try await .judged(draft: draft, gold: gold, judge: judge)
+  /// One fixture scored: the Note the Engine made from the audio and the one
+  /// it extracted from the reference transcript, against the gold Note, with
+  /// Items matched as `judgement` says. A live run and a replay of a cassette
+  /// score through this, so there is one scorer.
+  static func result(
+    name: String, gold: GoldNote, durationMilliseconds duration: Int, made result: EngineResult,
+    reference: EngineResult, judgement: Judgement, elapsed: Duration,
+    configuration: ModelConfiguration
+  ) -> FixtureResult {
+    let transcript = result.draft.segments.map(\.text).joined(separator: "\n")
+    let score = FixtureScore(
+      transcription: TranscriptionScore(
+        reference: gold.transcript, hypothesis: transcript, entities: gold.entities),
+      endToEnd: ExtractionScore(
+        draft: result.draft, gold: gold, equivalence: judgement.endToEnd),
+      onReference: ExtractionScore(
+        draft: reference.draft, gold: gold, equivalence: judgement.onReference),
+      faithfulness: judgement.faithfulness,
+      recordingSeconds: Double(duration) / 1000)
+    return FixtureResult(
+      name: name,
+      language: gold.language,
+      outcome: .scored(
+        FixtureResult.Scored(
+          score: score, gold: gold, draft: result.draft, referenceDraft: reference.draft,
+          usage: result.usage, cost: configuration.cost(of: result.usage),
+          referenceCost: configuration.cost(of: reference.usage),
+          referenceUsage: reference.usage)),
+      elapsed: elapsed
+    )
   }
 
   /// The reference transcript as Segments, one per line, spread evenly over

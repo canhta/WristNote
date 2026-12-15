@@ -3,7 +3,7 @@ import Foundation
 
 /// The `eval` command line:
 ///
-///     eval [--set dev|golden] [--fixtures <root>] [--results <dir>] [--env <file>]
+///     eval [--set dev|golden] [--fixtures <root>] [--results <dir>] [--cassettes <dir>] [--env <file>]
 ///       [--runs <n>] [--filter kind=<k>,lang=<l>,cond=<c>] [--sample <n>] [--no-keywords] [--no-judge] [--show-items] [--extraction-model <id>]
 ///       [--reasoning-effort none|low|medium|high|xhigh|max]
 public struct EvalOptions: Sendable {
@@ -12,6 +12,8 @@ public struct EvalOptions: Sendable {
   public var fixturesRoot = URL(fileURLWithPath: "Eval/Fixtures", isDirectory: true)
   /// Where a golden run writes its record.
   public var results = URL(fileURLWithPath: "Eval/Results", isDirectory: true)
+  /// Where `eval record` writes the dev set's cassettes and their baseline.
+  public var cassettes = URL(fileURLWithPath: "Eval/Cassettes", isDirectory: true)
   public var envFile = URL(fileURLWithPath: "privates/.env")
   public var keywords = true
   /// Whether the judge matches Items and checks the Notes against the gold
@@ -68,6 +70,9 @@ public struct EvalOptions: Sendable {
       case "--results":
         guard let path = arguments.popFirst() else { throw Usage() }
         results = URL(fileURLWithPath: path, isDirectory: true)
+      case "--cassettes":
+        guard let path = arguments.popFirst() else { throw Usage() }
+        cassettes = URL(fileURLWithPath: path, isDirectory: true)
       case "--env":
         guard let path = arguments.popFirst() else { throw Usage() }
         envFile = URL(fileURLWithPath: path)
@@ -111,7 +116,7 @@ public struct EvalOptions: Sendable {
 
   public struct Usage: Error, CustomStringConvertible {
     public var description: String {
-      "usage: eval [--set dev|golden] [--fixtures <root>] [--results <dir>] [--env <file>] [--runs <n>] [--filter kind=<k>,lang=<l>,cond=<c>] [--sample <n>] [--no-keywords] [--no-judge] [--show-items] [--extraction-model <id>] [--reasoning-effort <level>]"
+      "usage: eval [--set dev|golden] [--fixtures <root>] [--results <dir>] [--cassettes <dir>] [--env <file>] [--runs <n>] [--filter kind=<k>,lang=<l>,cond=<c>] [--sample <n>] [--no-keywords] [--no-judge] [--show-items] [--extraction-model <id>] [--reasoning-effort <level>]"
     }
   }
 

@@ -12,11 +12,40 @@ extension ItemEquivalence {
   public static func judged(
     gold: GoldNote, predicted: [DraftItem], judge: any Judge
   ) async throws -> ItemEquivalence {
-    var questions: [JudgedPair] = []
+    let pairs = judgedPairs(gold: gold, predicted: predicted)
+    let verdicts = try await Judging.each(pairs) { pair in
+      try await judge.sameItem(gold: pair.gold, predicted: pair.predicted).pass
+    }
+    return filled(gold: gold, predicted: predicted, pairs: pairs, verdicts: verdicts)
+  }
+
+  /// The judge's equivalence as recorded in `book`, for a replay: the same
+  /// pairs as `judged`, each verdict read instead of asked. Throws when the
+  /// book lacks one, because the cassette no longer fits the scorer.
+  public static func recorded(
+    gold: GoldNote, predicted: [DraftItem], book: VerdictBook
+  ) throws -> ItemEquivalence {
+    let pairs = judgedPairs(gold: gold, predicted: predicted)
+    let verdicts = try pairs.map { pair in
+      guard let verdict = book.sameItem(gold: pair.gold, predicted: pair.predicted) else {
+        throw VerdictBook.Unrecorded(question: "\(pair.gold) | \(pair.predicted)")
+      }
+      return verdict
+    }
+    return filled(gold: gold, predicted: predicted, pairs: pairs, verdicts: verdicts)
+  }
+
+  /// Every pair worth the judge's time: gold and forbidden Items against
+  /// the predictions.
+  static func judgedPairs(gold: GoldNote, predicted: [DraftItem]) -> [JudgedPair] {
+    var pairs: [JudgedPair] = []
     for (row, goldItem) in gold.items.enumerated() {
       for (column, prediction) in predicted.enumerated()
       where worthJudging(goldItem.text, prediction.text, mustMention: goldItem.mustMention) {
-        questions.append(JudgedPair(table: .items, row: row, column: column, gold: goldItem.text))
+        pairs.append(
+          JudgedPair(
+            table: .items, row: row, column: column, gold: goldItem.text,
+            predicted: prediction.text))
       }
     }
     for (row, item) in gold.forbidden.enumerated() {
@@ -24,17 +53,23 @@ extension ItemEquivalence {
       where (item.kind == nil || item.kind == prediction.kind)
         && worthJudging(item.text, prediction.text, mustMention: item.mustMention)
       {
-        questions.append(JudgedPair(table: .forbidden, row: row, column: column, gold: item.text))
+        pairs.append(
+          JudgedPair(
+            table: .forbidden, row: row, column: column, gold: item.text,
+            predicted: prediction.text))
       }
     }
+    return pairs
+  }
+
+  private static func filled(
+    gold: GoldNote, predicted: [DraftItem], pairs: [JudgedPair], verdicts: [Bool]
+  ) -> ItemEquivalence {
     let row = Array(repeating: false, count: predicted.count)
     var equivalence = ItemEquivalence(
       items: Array(repeating: row, count: gold.items.count),
       forbidden: Array(repeating: row, count: gold.forbidden.count))
-    let verdicts = try await Judging.each(questions) { pair in
-      try await judge.sameItem(gold: pair.gold, predicted: predicted[pair.column].text).pass
-    }
-    for (pair, same) in zip(questions, verdicts) where same {
+    for (pair, same) in zip(pairs, verdicts) where same {
       switch pair.table {
       case .items: equivalence.items[pair.row][pair.column] = true
       case .forbidden: equivalence.forbidden[pair.row][pair.column] = true
@@ -69,12 +104,13 @@ extension ItemEquivalence {
   ]
 }
 
-private struct JudgedPair: Sendable {
+struct JudgedPair: Sendable {
   enum Table: Sendable { case items, forbidden }
   let table: Table
   let row: Int
   let column: Int
   let gold: String
+  let predicted: String
 }
 
 /// How many gold questions a Note answers, checked by the judge: the QAG
@@ -105,6 +141,21 @@ public struct FaithfulnessCounts: Codable, Hashable, Sendable {
     let note = noteText(draft)
     let verdicts = try await Judging.each(gold.questions) { question in
       try await judge.answers(question, in: note).pass
+    }
+    return FaithfulnessCounts(
+      questions: verdicts.count, answered: verdicts.filter { $0 }.count)
+  }
+
+  /// The judge's checks as recorded in `book`. Throws when it lacks one.
+  public static func recorded(
+    draft: NoteDraft, gold: GoldNote, book: VerdictBook
+  ) throws -> FaithfulnessCounts {
+    let note = noteText(draft)
+    let verdicts = try gold.questions.map { question in
+      guard let verdict = book.answers(question, in: note) else {
+        throw VerdictBook.Unrecorded(question: question.question)
+      }
+      return verdict
     }
     return FaithfulnessCounts(
       questions: verdicts.count, answered: verdicts.filter { $0 }.count)
