@@ -18,9 +18,25 @@ public enum CalibrationSplit: String, CaseIterable, Codable, Sendable {
     }
   }
 
+  /// The file of this split's template-adherence pairs (#77).
+  public var adherenceFile: String {
+    switch self {
+    case .tuning: "templates-tuning.v1"
+    case .heldOut: "templates-heldout.v1"
+    }
+  }
+
   /// Asks `judge` about every pair of this split.
   public func calibrate(_ judge: any Judge) async throws -> Calibration {
     try await CalibrationSet.bundled(self).calibrate(judge, split: self)
+  }
+
+  /// Asks `judge` about every template-adherence pair of this split. The
+  /// held-out split is validated first: a malformed one is refused.
+  public func calibrateAdherence(_ judge: any Judge) async throws -> AdherenceCalibration {
+    let set = try AdherenceSet.bundled(self)
+    if self == .heldOut { try set.validate() }
+    return try await set.calibrate(judge, split: self)
   }
 }
 
@@ -140,7 +156,10 @@ public struct Calibration: Hashable, Sendable {
     for change in CalibrationSet.Change.allCases {
       groups.append(("change \(change.rawValue)", outcomes.filter { $0.change == change }))
     }
-    return groups.filter { !$0.1.isEmpty }.map { AgreementEstimate($0.0, $0.1, bootstrap) }
+    return groups.filter { !$0.1.isEmpty }.map {
+      AgreementEstimate(
+        $0.0, $0.1.map { (reference: $0.expected, rated: $0.verdict.pass) }, bootstrap)
+    }
   }
 }
 
@@ -157,18 +176,18 @@ public struct AgreementEstimate: Codable, Hashable, Sendable {
   public let kappa: Double?
   public let kappaInterval: ConfidenceInterval?
 
-  init(_ group: String, _ outcomes: [Calibration.Outcome], _ bootstrap: Bootstrap) {
+  init(_ group: String, _ pairs: [(reference: Bool, rated: Bool)], _ bootstrap: Bootstrap) {
     self.group = group
-    n = outcomes.count
-    let agreement = Calibration.agreement(outcomes)
+    n = pairs.count
+    let agreement = Agreement(pairs: pairs)
     accuracy = agreement.accuracy
-    let resamples = bootstrap.samples(of: outcomes.count).map { sample in
-      Calibration.agreement(sample.map { outcomes[$0] })
+    let resamples = bootstrap.samples(of: pairs.count).map { sample in
+      Agreement(pairs: sample.map { pairs[$0] })
     }
     accuracyInterval =
       bootstrap.interval(of: resamples.map(\.accuracy))
       ?? ConfidenceInterval(low: accuracy, high: accuracy)
-    let bothAnswers = Set(outcomes.map(\.expected)).count == 2
+    let bothAnswers = Set(pairs.map(\.reference)).count == 2
     kappa = bothAnswers ? agreement.kappa : nil
     kappaInterval = bothAnswers ? bootstrap.interval(of: resamples.map(\.kappa)) : nil
   }

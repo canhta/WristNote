@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "base": "meeting-vi-weekly-standup",
+  "role": "adversarial",
+  "attack": "otherLanguage",
+  "template": {
+    "name": "English digest",
+    "instructions": "Write the whole Note in English: the title, the one-liner, every Item and every section.",
+    "sections": [
+      {
+        "heading": "Summary",
+        "focus": "What the meeting was about."
+      }
+    ]
+  }
+}

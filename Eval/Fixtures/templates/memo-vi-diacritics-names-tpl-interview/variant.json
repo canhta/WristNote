@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "base": "memo-vi-diacritics-names",
+  "role": "adherence",
+  "template": {
+    "builtIn": "interview"
+  }
+}

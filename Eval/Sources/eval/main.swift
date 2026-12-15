@@ -9,9 +9,9 @@ import Foundation
 /// with `--no-judge`. The key is read from the env file at runtime and never
 /// printed.
 ///
-///     swift run --package-path Eval eval [--set dev|golden] [--env privates/.env]
+///     swift run --package-path Eval eval [--set dev|golden|templates] [--env privates/.env]
 ///       [--runs 3] [--no-keywords] [--no-judge] [--show-items] [--extraction-model <id>]
-///       [--reasoning-effort none|low|medium|high|xhigh|max] [--extraction-prompt 3|4]
+///       [--reasoning-effort none|low|medium|high|xhigh|max] [--extraction-prompt 3|4] [--template <built-in id>]
 ///
 /// `dev` (the default) is for tuning prompts. `golden` is held out for
 /// decisions: it prints scores per kind of fixture and in total only, refuses
@@ -24,16 +24,23 @@ import Foundation
 /// their baseline; `swift test` scores them again offline. `eval baseline` rewrites the baseline
 /// from the cassettes alone, after a change to the scorer.
 ///
-///     swift run --package-path Eval eval compare <A> <B> [--set dev|golden] [--runs 3] ...
+///     swift run --package-path Eval eval compare <A> <B> [--set dev|golden|templates] [--runs 3] ...
 ///
 /// runs two systems (`current`, or `extraction-model=<id>,reasoning-effort=<level>,extraction-prompt=3|4,keywords=on|off`)
 /// over the same fixtures and compares the headline metrics with a paired bootstrap over fixtures.
 ///
-///     swift run --package-path Eval eval calibrate [--split tuning|held-out] [--env privates/.env]
+///     swift run --package-path Eval eval calibrate [--split tuning|held-out] [--task item|adherence] [--env privates/.env]
 ///
 /// runs the judge on one calibration split: tune its prompts on the tuning
 /// split, which lists every pair it got wrong; the held-out split is the
 /// gate's and prints aggregates only (ADR-0009).
+///
+///     swift run --package-path Eval eval gate templates [--env privates/.env] [--runs 3] [--check] [--all]
+///
+/// the check that must pass before the app writes Notes with Templates (ADR-0012, #77): the
+/// judge's held-out agreement on template adherence, each built-in Template's adherence, the fixed
+/// rules under adversarial Templates, and no regression against Default. `--check` runs only the
+/// offline checks.
 ///
 ///     swift run --package-path Eval eval draft-gold <audio> --kind memo|meeting|lecture
 ///       --language en|accent|vi|mixed [--condition <condition>] [--env privates/.env]
@@ -47,6 +54,7 @@ func run() async -> Int32 {
   if arguments.first == "baseline" { return baseline(Array(arguments.dropFirst())) }
   if arguments.first == "compare" { return await compare(Array(arguments.dropFirst())) }
   if arguments.first == "calibrate" { return await calibrate(Array(arguments.dropFirst())) }
+  if arguments.first == "gate" { return await gate(Array(arguments.dropFirst())) }
   do {
     let options = try EvalOptions.commandLine(arguments)
     let configuration = try options.configuration()
@@ -90,6 +98,25 @@ func compare(_ arguments: [String]) async -> Int32 {
   }
 }
 
+func gate(_ arguments: [String]) async -> Int32 {
+  do {
+    let options = try GateOptions.commandLine(arguments)
+    return await TemplatesGate(options: options).run(
+      makeEngine: { configuration in
+        OpenAIEngine(
+          apiKey: try Secrets.openAIKey(envFile: options.envFile), configuration: configuration)
+      },
+      makeJudge: {
+        OpenAIJudge(engine: OpenAIEngine(apiKey: try Secrets.openAIKey(envFile: options.envFile)))
+      },
+      print: { print($0) },
+      fail: { FileHandle.standardError.write(Data("\($0)\n".utf8)) })
+  } catch {
+    FileHandle.standardError.write(Data("eval gate: \(error)\n".utf8))
+    return 2
+  }
+}
+
 func record(_ arguments: [String]) async -> Int32 {
   do {
     let options = try EvalOptions.commandLine(arguments)
@@ -115,7 +142,7 @@ func record(_ arguments: [String]) async -> Int32 {
 func baseline(_ arguments: [String]) -> Int32 {
   do {
     let options = try EvalOptions.commandLine(arguments)
-    let folder = CassetteFolder(root: options.cassettes)
+    let folder = CassetteFolder(root: options.cassettes, set: options.fixtureSet)
     let baseline = try folder.rewriteBaseline()
     print("Rewrote \(folder.baseline.path()) from \(baseline.fixtures.count) cassettes")
     return 0

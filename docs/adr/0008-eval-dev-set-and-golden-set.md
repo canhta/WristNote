@@ -5,7 +5,9 @@ Eval has two sets:
 - **dev** (`Eval/Fixtures/dev`): synthetic fixtures. Anyone may use it to build and tune prompts.
 - **golden** (`Eval/Fixtures/golden`): real recordings from #9 with reviewed gold Notes. It is used only to decide between Engines, models and prompt versions.
 
-`eval --set dev|golden` defaults to `dev`.
+A third set, `Eval/Fixtures/templates`, holds Template variants of dev fixtures (the same audio and gold Items under a Template, ADR-0012). It is synthetic like dev, so it is tuned on like dev; golden is never varied by Template.
+
+`eval --set dev|golden|templates` defaults to `dev`.
 
 Why: the synthetic fixtures were what the prompts were tuned against (#8, #13, #14, #37, #40), so they cannot also pick the winning model. A set nobody reads while iterating keeps its numbers honest.
 

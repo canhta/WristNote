@@ -1,16 +1,22 @@
 import EngineKit
 import Foundation
 
-/// `eval calibrate [--split tuning|held-out] [--env <file>]`: the judge on
-/// one calibration split, alone. Tune a judge prompt with the tuning split,
+/// `eval calibrate [--split tuning|held-out] [--task item|adherence] [--env <file>]`:
+/// the judge on one calibration split, alone. Tune a judge prompt with the tuning split,
 /// which prints every pair the judge got wrong; check the gate with the
-/// held-out split, which prints aggregates only (ADR-0009).
+/// held-out split, which prints aggregates only (ADR-0009). `--task
+/// adherence` calibrates the template-adherence check instead of the Item and
+/// answer checks (#77).
 public struct CalibrateCommand: Sendable {
+  public enum Task: Sendable { case item, adherence }
+
   public let split: CalibrationSplit
+  public let task: Task
   public let envFile: URL
 
   public init(_ arguments: [String]) throws {
     var split = CalibrationSplit.tuning
+    var task = Task.item
     var envFile = URL(fileURLWithPath: "privates/.env")
     var arguments = arguments[...]
     while let argument = arguments.popFirst() {
@@ -21,6 +27,12 @@ public struct CalibrateCommand: Sendable {
         case "held-out": split = .heldOut
         default: throw Usage()
         }
+      case "--task":
+        switch arguments.popFirst() {
+        case "item": task = .item
+        case "adherence": task = .adherence
+        default: throw Usage()
+        }
       case "--env":
         guard let path = arguments.popFirst() else { throw Usage() }
         envFile = URL(fileURLWithPath: path)
@@ -28,12 +40,13 @@ public struct CalibrateCommand: Sendable {
       }
     }
     self.split = split
+    self.task = task
     self.envFile = envFile
   }
 
   public struct Usage: Error, CustomStringConvertible {
     public var description: String {
-      "usage: eval calibrate [--split tuning|held-out] [--env <file>]"
+      "usage: eval calibrate [--split tuning|held-out] [--task item|adherence] [--env <file>]"
     }
   }
 
@@ -47,11 +60,20 @@ public struct CalibrateCommand: Sendable {
       print(
         "Judge \(judge.model), prompts \(JudgePrompt.allCases.map(\.rawValue).joined(separator: ", "))"
       )
-      let calibration = try await split.calibrate(judge)
-      EvalCommand.calibrationLines(calibration, disagreements: true).forEach(print)
+      let agreement: Agreement
+      switch task {
+      case .item:
+        let calibration = try await split.calibrate(judge)
+        EvalCommand.calibrationLines(calibration, disagreements: true).forEach(print)
+        agreement = calibration.agreement
+      case .adherence:
+        let calibration = try await split.calibrateAdherence(judge)
+        EvalCommand.adherenceCalibrationLines(calibration, disagreements: true).forEach(print)
+        agreement = calibration.agreement
+      }
       print(
         "Judge cost          \(EvalCommand.dollars(OpenAIJudge.cost(of: await judge.tokens())))")
-      return split == .heldOut && !calibration.agreement.passesGate ? 1 : 0
+      return split == .heldOut && !agreement.passesGate ? 1 : 0
     } catch {
       fail("eval calibrate: \(error)")
       return 2

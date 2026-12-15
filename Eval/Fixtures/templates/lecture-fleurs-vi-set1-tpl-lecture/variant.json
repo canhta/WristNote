@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "base": "lecture-fleurs-vi-set1",
+  "role": "adherence",
+  "template": {
+    "builtIn": "lecture"
+  }
+}

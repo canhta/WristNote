@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "base": "meeting-accent-release-checklist",
+  "role": "adherence",
+  "template": {
+    "builtIn": "one-on-one"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "base": "meeting-vi-weekly-standup",
+  "role": "adherence",
+  "template": {
+    "builtIn": "stand-up"
+  }
+}

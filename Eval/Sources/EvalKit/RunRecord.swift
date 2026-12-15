@@ -1,5 +1,6 @@
 import EngineKit
 import Foundation
+import NoteKit
 
 /// What a run used, so a number can be traced to the Engine, models and
 /// prompt versions that produced it.
@@ -15,8 +16,14 @@ public struct RunDescription: Codable, Hashable, Sendable {
   public let prompts: [String]
   public let keywords: Bool
   public let runs: Int
+  /// The built-in Template every fixture was written with, `nil` for Default
+  /// or a set whose fixtures carry their own.
+  public let template: String?
 
-  public init(engine: String, configuration: ModelConfiguration, keywords: Bool, runs: Int) {
+  public init(
+    engine: String, configuration: ModelConfiguration, keywords: Bool, runs: Int,
+    template: TemplateID? = nil
+  ) {
     self.engine = engine
     transcriptionModel = configuration.transcription.id
     memoExtractionModel = configuration.memoExtraction?.id
@@ -26,6 +33,7 @@ public struct RunDescription: Codable, Hashable, Sendable {
     prompts = [configuration.extractionPrompt.id, Prompt.transcriptionContext.id]
     self.keywords = keywords
     self.runs = runs
+    self.template = template?.rawValue
   }
 }
 
@@ -118,7 +126,7 @@ public struct RunRecord: Codable, Hashable, Sendable {
     meanCostPerFixture = report.meanCostPerFixture
     costPerRecordingHour = report.costPerRecordingHour
     meanSecondsPerFixture = report.meanSecondsPerFixture
-    detail = set == .dev ? DevDetail(report) : nil
+    detail = set.isTunable ? DevDetail(report) : nil
   }
 
   private static func scores(_ report: EvalReport, group: String?) -> Scores {
@@ -143,7 +151,7 @@ public struct RunRecord: Codable, Hashable, Sendable {
   /// Where this run's files go under `results`: a golden run's directly
   /// there, to be committed; a dev run's in `dev`, which is not.
   public func folder(under results: URL) -> URL {
-    set == FixtureSet.dev.rawValue
+    FixtureSet(rawValue: set)?.isTunable == true
       ? results.appending(path: "dev", directoryHint: .isDirectory) : results
   }
 

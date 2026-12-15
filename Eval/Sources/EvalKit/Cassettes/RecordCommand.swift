@@ -1,24 +1,32 @@
 import EngineKit
 import Foundation
 
-/// The cassette folder: one cassette per dev fixture, and the baseline of
-/// their scores.
+/// The cassette folder of one set: one cassette per fixture, and the baseline
+/// of their scores. The dev set's baseline is `baseline.json`, the templates
+/// set's `templates-baseline.json`, both under the root.
 public struct CassetteFolder: Sendable {
   public let root: URL
+  /// `dev` or `templates`. There is no folder for the golden set: it is never
+  /// recorded (ADR-0008).
+  public let set: FixtureSet
 
-  public init(root: URL) { self.root = root }
+  public init(root: URL, set: FixtureSet = .dev) {
+    self.root = root
+    self.set = set
+  }
 
-  /// The dev set's cassettes. There is no folder for the golden set: it is
-  /// never recorded (ADR-0008).
-  public var dev: URL { root.appending(path: FixtureSet.dev.rawValue, directoryHint: .isDirectory) }
+  /// This set's cassettes.
+  public var cassettes: URL { root.appending(path: set.rawValue, directoryHint: .isDirectory) }
 
-  public var baseline: URL { root.appending(path: Baseline.fileName) }
+  public var baseline: URL {
+    root.appending(path: set == .dev ? Baseline.fileName : "\(set.rawValue)-\(Baseline.fileName)")
+  }
 
   /// Every cassette scored again, offline.
   public func replay(configuration: ModelConfiguration = .current) throws -> EvalReport {
-    let cassettes = try Cassette.load(folder: dev)
-    guard !cassettes.isEmpty else { throw NoCassettes(folder: dev.path()) }
-    return try Replay(cassettes: cassettes, configuration: configuration).report()
+    let loaded = try Cassette.load(folder: cassettes)
+    guard !loaded.isEmpty else { throw NoCassettes(folder: cassettes.path()) }
+    return try Replay(cassettes: loaded, configuration: configuration).report()
   }
 
   /// Scores the cassettes and writes the result as the baseline.
@@ -37,7 +45,7 @@ public struct CassetteFolder: Sendable {
   }
 }
 
-/// `eval record`: runs the dev fixtures through the Engine as `eval` does and
+/// `eval record`: runs the dev (or, with `--set templates`, the Template variant) fixtures through the Engine as `eval` does and
 /// saves the raw responses of every run, transcription and extraction, as
 /// cassettes, with the judge's verdicts on them unless `--no-judge`, then
 /// rewrites the baseline from all the cassettes, and writes the run's report as `eval` does. Never for
@@ -57,7 +65,8 @@ public struct RecordCommand: Sendable {
     self.configuration = configuration
     self.now = now
     description = RunDescription(
-      engine: engine, configuration: configuration, keywords: options.keywords, runs: options.runs)
+      engine: engine, configuration: configuration, keywords: options.keywords, runs: options.runs,
+      template: options.template)
   }
 
   /// Runs and returns the exit code: 0 when every fixture was recorded, 1
@@ -70,16 +79,17 @@ public struct RecordCommand: Sendable {
     print: (String) -> Void,
     fail: (String) -> Void
   ) async -> Int32 {
-    guard options.fixtureSet == .dev else {
+    guard options.fixtureSet.isTunable else {
       fail(
-        "eval record: only the dev set is recorded. A cassette holds the transcript and the gold Note, and the golden set is held out (ADR-0008)"
+        "eval record: only the dev and templates sets are recorded. A cassette holds the transcript and the gold Note, and the golden set is held out (ADR-0008)"
       )
       return 2
     }
     let evaluation = Evaluation(
       fixtures: options.fixtures, configuration: configuration, keywords: options.keywords,
-      runs: options.runs, filter: options.filter, sample: options.sample)
-    let folder = CassetteFolder(root: options.cassettes)
+      runs: options.runs, filter: options.filter, sample: options.sample,
+      builtInTemplate: options.template)
+    let folder = CassetteFolder(root: options.cassettes, set: options.fixtureSet)
     do {
       let count = try evaluation.fixtureNames().count
       let engine = try makeEngine()
@@ -104,14 +114,14 @@ public struct RecordCommand: Sendable {
           fixture: name, gold: scored.gold,
           durationMilliseconds: Int((scored.score.recordingSeconds * 1000).rounded()),
           results: results, verdicts: book)
-        let file = try cassette.write(into: folder.dev)
+        let file = try cassette.write(into: folder.cassettes)
         let bytes = (try? file.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
         print("\(name)  \(options.runs) \(options.runs == 1 ? "take" : "takes")  \(bytes) bytes")
         recorded += 1
       }
       try folder.rewriteBaseline()
       print(
-        "Recorded \(recorded) of \(count) fixtures in \(folder.dev.path()); baseline rewritten from every cassette there. Cost \(EvalCommand.dollars(report.totalCost))"
+        "Recorded \(recorded) of \(count) fixtures in \(folder.cassettes.path()); baseline rewritten from every cassette there. Cost \(EvalCommand.dollars(report.totalCost))"
       )
       var judgeRecord: JudgeRecord?
       if let judge, let calibration {
@@ -123,7 +133,8 @@ public struct RecordCommand: Sendable {
       }
       print("Runtime \(EvalCommand.minutes(report.totalSeconds))")
       let record = RunRecord(
-        date: now(), set: .dev, description: description, report: report, judge: judgeRecord)
+        date: now(), set: options.fixtureSet, description: description, report: report,
+        judge: judgeRecord)
       if let results = options.results {
         let file = try record.write(under: results)
         print(

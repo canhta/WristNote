@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "base": "lecture-accent-supply-demand",
+  "role": "adherence",
+  "template": {
+    "builtIn": "lecture"
+  }
+}

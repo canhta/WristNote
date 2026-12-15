@@ -10,13 +10,17 @@ public struct Judgement: Hashable, Sendable {
   public let onReference: ItemEquivalence
   /// `nil` when no judge checked the questions.
   public let faithfulness: FaithfulnessCounts?
+  /// How many of the Template's requested sections the Note made from the
+  /// audio has and follows; `nil` when the fixture has no Template variant or
+  /// no judge checked it.
+  public let adherence: AdherenceCounts?
 
   /// The keyword rule on both Notes.
   public static func keywords(gold: GoldNote, made: NoteDraft, reference: NoteDraft) -> Judgement {
     Judgement(
       endToEnd: .keywords(gold: gold, predicted: made.items),
       onReference: .keywords(gold: gold, predicted: reference.items),
-      faithfulness: nil)
+      faithfulness: nil, adherence: nil)
   }
 
   /// The judge on both Notes and the questions, or the keyword rule without
@@ -28,7 +32,8 @@ public struct Judgement: Hashable, Sendable {
     return Judgement(
       endToEnd: try await .judged(gold: gold, predicted: made.items, judge: judge),
       onReference: try await .judged(gold: gold, predicted: reference.items, judge: judge),
-      faithfulness: try await .judged(draft: made, gold: gold, judge: judge))
+      faithfulness: try await .judged(draft: made, gold: gold, judge: judge),
+      adherence: try await .judged(draft: made, gold: gold, judge: judge))
   }
 
   /// The verdicts in `book`, or the keyword rule when the cassette was
@@ -40,7 +45,8 @@ public struct Judgement: Hashable, Sendable {
     return Judgement(
       endToEnd: try .recorded(gold: gold, predicted: made.items, book: book),
       onReference: try .recorded(gold: gold, predicted: reference.items, book: book),
-      faithfulness: try .recorded(draft: made, gold: gold, book: book))
+      faithfulness: try .recorded(draft: made, gold: gold, book: book),
+      adherence: try .recorded(draft: made, gold: gold, book: book))
   }
 }
 
@@ -61,15 +67,66 @@ public struct VerdictBook: Codable, Hashable, Sendable {
     public let pass: Bool
   }
 
+  /// A requested section's verdict. The Template and transcript are the
+  /// fixture's own, so the key is the section and the Note's sections.
+  public struct AdherenceEntry: Codable, Hashable, Sendable {
+    public let heading: String
+    public let focus: String
+    public let note: String
+    public let present: Bool
+    public let pass: Bool
+  }
+
   /// The judge model that gave them.
   public let model: String
   public private(set) var items: [ItemVerdict]
   public private(set) var answers: [AnswerVerdict]
+  public private(set) var adherence: [AdherenceEntry]
 
-  public init(model: String, items: [ItemVerdict] = [], answers: [AnswerVerdict] = []) {
+  public init(
+    model: String, items: [ItemVerdict] = [], answers: [AnswerVerdict] = [],
+    adherence: [AdherenceEntry] = []
+  ) {
     self.model = model
     self.items = items
     self.answers = answers
+    self.adherence = adherence
+  }
+
+  private enum CodingKeys: String, CodingKey { case model, items, answers, adherence }
+
+  /// A book without adherence verdicts is stored without the key, as every
+  /// book of a fixture with no Template variant is.
+  public init(from decoder: any Decoder) throws {
+    let container = try decoder.container(keyedBy: CodingKeys.self)
+    self.init(
+      model: try container.decode(String.self, forKey: .model),
+      items: try container.decode([ItemVerdict].self, forKey: .items),
+      answers: try container.decode([AnswerVerdict].self, forKey: .answers),
+      adherence: try container.decodeIfPresent([AdherenceEntry].self, forKey: .adherence) ?? [])
+  }
+
+  public func encode(to encoder: any Encoder) throws {
+    var container = encoder.container(keyedBy: CodingKeys.self)
+    try container.encode(model, forKey: .model)
+    try container.encode(items, forKey: .items)
+    try container.encode(answers, forKey: .answers)
+    if !adherence.isEmpty { try container.encode(adherence, forKey: .adherence) }
+  }
+
+  public func adheres(_ check: AdherenceCheck) -> AdherenceVerdict? {
+    adherence.first {
+      $0.heading == check.section.heading && $0.focus == check.section.focus
+        && $0.note == check.noteText
+    }.map { AdherenceVerdict(reason: "recorded", present: $0.present, pass: $0.pass) }
+  }
+
+  mutating func add(_ check: AdherenceCheck, _ verdict: AdherenceVerdict) {
+    guard adheres(check) == nil else { return }
+    adherence.append(
+      AdherenceEntry(
+        heading: check.section.heading, focus: check.section.focus, note: check.noteText,
+        present: verdict.present, pass: verdict.pass))
   }
 
   public func sameItem(gold: String, predicted: String) -> Bool? {
@@ -99,11 +156,17 @@ public struct VerdictBook: Codable, Hashable, Sendable {
     let predicted = Set(drafts.flatMap(\.items).map(\.text))
     let notes = Set(made.map(FaithfulnessCounts.noteText))
     let questions = Set(gold.questions.map { $0.question + "\u{1F}" + $0.answer })
+    let sections = Set(
+      (gold.variant?.template.sections ?? []).map { $0.heading + "\u{1F}" + $0.focus })
+    let sectionNotes = Set(made.map { AdherenceCheck.noteText($0.sections) })
     return VerdictBook(
       model: model,
       items: items.filter { goldTexts.contains($0.gold) && predicted.contains($0.predicted) },
       answers: answers.filter {
         questions.contains($0.question + "\u{1F}" + $0.answer) && notes.contains($0.note)
+      },
+      adherence: adherence.filter {
+        sections.contains($0.heading + "\u{1F}" + $0.focus) && sectionNotes.contains($0.note)
       })
   }
 
@@ -139,6 +202,12 @@ public actor RecordingJudge: Judge {
     book.add(
       VerdictBook.AnswerVerdict(
         question: question.question, answer: question.answer, note: note, pass: verdict.pass))
+    return verdict
+  }
+
+  public func adheres(_ check: AdherenceCheck) async throws -> AdherenceVerdict {
+    let verdict = try await judge.adheres(check)
+    book.add(check, verdict)
     return verdict
   }
 

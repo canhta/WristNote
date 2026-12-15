@@ -23,10 +23,13 @@ public struct Evaluation: Sendable {
   public let filter: FixtureFilter
   /// Run only this many fixtures, spread over the taxonomy.
   public let sample: Int?
+  /// A built-in Template to write every Note with, in the fixture's language;
+  /// `nil` writes it with Default. A Template variant carries its own.
+  public let builtInTemplate: TemplateID?
 
   public init(
     fixtures: URL, configuration: ModelConfiguration, keywords: Bool = true, runs: Int = 1,
-    filter: FixtureFilter = .all, sample: Int? = nil
+    filter: FixtureFilter = .all, sample: Int? = nil, builtInTemplate: TemplateID? = nil
   ) {
     self.fixtures = fixtures
     self.configuration = configuration
@@ -34,6 +37,7 @@ public struct Evaluation: Sendable {
     self.runs = max(runs, 1)
     self.filter = filter
     self.sample = sample
+    self.builtInTemplate = builtInTemplate
   }
 
   public func run(_ engine: any Engine, judge: (any Judge)? = nil) async throws
@@ -66,11 +70,16 @@ public struct Evaluation: Sendable {
 
   /// How many fixtures' gold Notes a human has not reviewed yet.
   public func unreviewedFixtureCount() throws -> Int {
-    try fixtureFolders().filter { try !Self.gold(in: $0).reviewed }.count
+    try fixtureFolders().filter { try !fixture(in: $0).gold.reviewed }.count
   }
 
-  static func gold(in folder: URL) throws -> GoldNote {
-    try GoldNote.load(from: folder)
+  /// The fixture in `folder`. A Template variant's base fixture is in the
+  /// dev folder beside this set's.
+  func fixture(in folder: URL) throws -> Fixture {
+    try Fixture.load(
+      folder,
+      devFolder: fixtures.deletingLastPathComponent()
+        .appending(path: FixtureSet.dev.rawValue, directoryHint: .isDirectory))
   }
 
   private func fixtureFolders() throws -> [URL] {
@@ -79,13 +88,11 @@ public struct Evaluation: Sendable {
         at: fixtures, includingPropertiesForKeys: [.isDirectoryKey])) ?? []
     let folders =
       contents
-      .filter {
-        FileManager.default.fileExists(atPath: $0.appending(path: GoldNote.fileName).path())
-      }
+      .filter(Fixture.exists(in:))
       .sorted { $0.lastPathComponent < $1.lastPathComponent }
     guard !folders.isEmpty else { throw NoFixtures(folder: fixtures.path()) }
     guard filter != .all || sample != nil else { return folders }
-    let golds = try folders.map { (name: $0.lastPathComponent, gold: try Self.gold(in: $0)) }
+    let golds = try folders.map { (name: $0.lastPathComponent, gold: try fixture(in: $0).gold) }
     var chosen = golds.filter { filter.matches($0.gold) }
     guard !chosen.isEmpty else { throw NoFixturesMatch(folder: fixtures.path()) }
     if let sample { chosen = FixtureFilter.sample(sample, of: chosen) }
@@ -99,8 +106,9 @@ public struct Evaluation: Sendable {
     on folder: URL,
     segmentFolder: URL
   ) async throws -> FixtureResult {
-    let gold = try Self.gold(in: folder)
-    let audio = folder.appending(path: "audio.m4a")
+    let fixture = try fixture(in: folder)
+    let gold = fixture.gold
+    let audio = fixture.audio
     // The fixture goes to the Engine in Segments, as the pipeline sends it.
     let segmented = try Segmenter().segment(audio, into: segmentFolder)
     let duration = try Self.durationMilliseconds(of: audio)
@@ -112,9 +120,10 @@ public struct Evaluation: Sendable {
       recordedAt: gold.recordedAt,
       timeZone: gold.recordingTimeZone,
       vocabulary: keywords ? gold.vocabulary : [],
-      eventTitle: gold.eventTitle ?? ""
+      eventTitle: gold.eventTitle ?? "",
+      template: try template(for: gold)
     )
-    let name = folder.lastPathComponent
+    let name = fixture.name
     let started = ContinuousClock.now
     do {
       let result = try await engine.makeNote(from: input)
@@ -132,6 +141,18 @@ public struct Evaluation: Sendable {
         name: name, mode: gold.mode, language: gold.language, condition: gold.condition,
         outcome: .failed(String(describing: error)), elapsed: ContinuousClock.now - started)
     }
+  }
+
+  /// The Template a fixture's Note is written with: its variant's, else the
+  /// built-in this run applies to every fixture, else Default.
+  func template(for gold: GoldNote) throws -> Template {
+    if let variant = gold.variant { return variant.template }
+    let language = TemplateLanguage(rawValue: gold.expectedLanguage.rawValue) ?? .english
+    guard let builtInTemplate else { return .default(in: language) }
+    guard let template = Template.builtIn(builtInTemplate, in: language) else {
+      throw UnknownTemplate(id: builtInTemplate.rawValue)
+    }
+    return template
   }
 
   /// One fixture scored: the Note the Engine made from the audio and the one
@@ -152,6 +173,7 @@ public struct Evaluation: Sendable {
       onReference: ExtractionScore(
         draft: reference.draft, gold: gold, equivalence: judgement.onReference),
       faithfulness: judgement.faithfulness,
+      adherence: judgement.adherence,
       recordingSeconds: Double(duration) / 1000)
     return FixtureResult(
       name: name,
@@ -187,7 +209,15 @@ public struct Evaluation: Sendable {
 /// The folder holds no fixture to run.
 public struct NoFixtures: Error, CustomStringConvertible {
   public let folder: String
-  public var description: String { "no fixtures (folders with a gold.json) in \(folder)" }
+  public var description: String {
+    "no fixtures (folders with a gold.json or variant.json) in \(folder)"
+  }
+}
+
+/// A run was asked to write Notes with a built-in Template that does not exist.
+public struct UnknownTemplate: Error, CustomStringConvertible {
+  public let id: String
+  public var description: String { "no built-in Template \"\(id)\"" }
 }
 
 /// The folder has fixtures, but none in the cells `--filter` names.
@@ -208,17 +238,22 @@ public struct FixtureScore: Codable, Hashable, Sendable {
   /// How many gold questions the end-to-end Note answers, by the judge
   /// (QAG); `nil` when the run has no judge.
   public let faithfulness: FaithfulnessCounts?
+  /// How many of the Template's requested sections the Note has and follows,
+  /// by the judge; `nil` for a fixture with no Template variant, or no judge.
+  public let adherence: AdherenceCounts?
   /// The length of the Recording.
   public let recordingSeconds: Double
 
   public init(
     transcription: TranscriptionScore, endToEnd: ExtractionScore, onReference: ExtractionScore,
-    faithfulness: FaithfulnessCounts? = nil, recordingSeconds: Double
+    faithfulness: FaithfulnessCounts? = nil, adherence: AdherenceCounts? = nil,
+    recordingSeconds: Double
   ) {
     self.transcription = transcription
     self.endToEnd = endToEnd
     self.onReference = onReference
     self.faithfulness = faithfulness
+    self.adherence = adherence
     self.recordingSeconds = recordingSeconds
   }
 }
@@ -331,6 +366,9 @@ public struct RunTotals: Codable, Hashable, Sendable {
   public let onReference: ExtractionTotals
   /// Gold questions answered, over the fixtures the judge checked.
   public let faithfulness: FaithfulnessCounts
+  /// Template sections asked for, present and followed, over the Template
+  /// variants the judge checked.
+  public let adherence: AdherenceCounts
   public let recordingSeconds: Double
 
   public init(_ scores: [FixtureScore]) {
@@ -338,6 +376,7 @@ public struct RunTotals: Codable, Hashable, Sendable {
     endToEnd = ExtractionTotals(scores.map(\.endToEnd))
     onReference = ExtractionTotals(scores.map(\.onReference))
     faithfulness = scores.compactMap(\.faithfulness).reduce(.zero, +)
+    adherence = scores.compactMap(\.adherence).reduce(.zero, +)
     recordingSeconds = scores.map(\.recordingSeconds).reduce(0, +)
   }
 
@@ -419,6 +458,11 @@ public enum Metric: String, CaseIterable, Codable, Sendable {
   case notesPassingChecks
   /// Gold questions the Note answers, by the judge (QAG faithfulness).
   case questionsAnswered
+  /// The share of the sections a Template asked for that the Note has.
+  case sectionsPresent
+  /// The share of the sections a Template asked for that the Note has and
+  /// that follow the focus and the Template's instructions, by the judge.
+  case templateAdherence
 
   public var label: String {
     switch self {
@@ -435,6 +479,8 @@ public enum Metric: String, CaseIterable, Codable, Sendable {
     case .referenceItemF1: "Item F1 on ref"
     case .notesPassingChecks: "Notes within limits"
     case .questionsAnswered: "Questions answered"
+    case .sectionsPresent: "Sections present"
+    case .templateAdherence: "Template adherence"
     }
   }
 
@@ -468,6 +514,8 @@ public enum Metric: String, CaseIterable, Codable, Sendable {
     case .referenceItemF1: totals.onReference.total.f1
     case .notesPassingChecks: Double(totals.endToEnd.notesPassing) / Double(totals.endToEnd.notes)
     case .questionsAnswered: totals.faithfulness.rate
+    case .sectionsPresent: totals.adherence.presentRate
+    case .templateAdherence: totals.adherence.adheredRate
     }
   }
 }
