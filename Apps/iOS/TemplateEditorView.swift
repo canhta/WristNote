@@ -17,6 +17,7 @@ struct TemplateEditorView: View {
   @State private var instructions: String
   @State private var sections: [EditableSection]
   @State private var isConfirmingDiscard = false
+  @State private var editMode = EditMode.inactive
 
   struct EditableSection: Identifiable, Hashable {
     let id = UUID()
@@ -109,7 +110,18 @@ struct TemplateEditorView: View {
             }
           }
         } header: {
-          Text(template: "Sections")
+          HStack {
+            Text(template: "Sections")
+            Spacer()
+            if sections.count > 1 {
+              Button {
+                withAnimation { editMode = editMode.isEditing ? .inactive : .active }
+              } label: {
+                Text(template: editMode.isEditing ? "Done" : "Reorder")
+              }
+              .textCase(nil)
+            }
+          }
         } footer: {
           Text(
             template:
@@ -131,6 +143,7 @@ struct TemplateEditorView: View {
       }
       .navigationTitle(Text(template: isNew ? "New Template" : "Edit Template"))
       .navigationBarTitleDisplayMode(.inline)
+      .environment(\.editMode, $editMode)
       .interactiveDismissDisabled(hasChanges)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
@@ -139,9 +152,6 @@ struct TemplateEditorView: View {
           } label: {
             Text(template: "Cancel")
           }
-        }
-        ToolbarItem(placement: .primaryAction) {
-          EditButton()
         }
         ToolbarItem(placement: .confirmationAction) {
           Button {

@@ -27,14 +27,15 @@ struct NextEventCard: View {
       Button {
         record()
       } label: {
-        // Icon and title drawn explicitly in white: as a Label in a prominent
-        // button the glyph took the ink tint and vanished into the ink fill,
-        // leaving a gap before the title.
+        // Icon and title drawn explicitly: as a Label in a prominent button the
+        // glyph took the ink tint and vanished into the ink fill, leaving a gap
+        // before the title. White on the ink fill; once sent the button is
+        // disabled on a pale grey, where white would wash out, so secondary.
         HStack(spacing: Spacing.s) {
           Image(systemName: "applewatch")
           Text(promptSent ? "Sent to Your Watch" : "Record on Watch")
         }
-        .foregroundStyle(.white)
+        .foregroundStyle(promptSent ? AnyShapeStyle(.secondary) : AnyShapeStyle(.white))
       }
       .buttonStyle(.glassProminent)
       .tint(Palette.accentFill)

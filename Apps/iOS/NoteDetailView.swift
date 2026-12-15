@@ -169,7 +169,16 @@ struct NoteDetailView: View {
   @ViewBuilder private var items: some View {
     ForEach(note.sections, id: \.heading) { section in
       Section {
-        Text(section.text)
+        ForEach(Array(section.lines.enumerated()), id: \.offset) { _, line in
+          Label {
+            Text(line)
+          } icon: {
+            Image(systemName: "smallcircle.filled.circle")
+              .font(.caption2)
+              .foregroundStyle(.secondary)
+              .accessibilityHidden(true)
+          }
+        }
       } header: {
         Text(section.heading)
           .font(.headline)
