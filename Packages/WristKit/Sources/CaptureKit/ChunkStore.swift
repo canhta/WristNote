@@ -17,6 +17,9 @@ struct RecordingJournal: Codable, Equatable {
   var endMilliseconds = 0
   /// The final Chunk has been closed.
   var isFinished = false
+  /// The Marks in the Chunk being recorded, in milliseconds from the start of
+  /// the Recording, so they survive the app being killed with its audio.
+  var openChunkMarks: [Int] = []
 }
 
 /// The Watch's on-disk home for Chunks that the iPhone has not yet
@@ -25,7 +28,8 @@ struct RecordingJournal: Codable, Equatable {
 ///
 /// Each closed Chunk has its metadata saved next to its audio, and each
 /// Recording keeps a journal, so a relaunch knows which Chunks still need
-/// sending and which Recordings were cut short.
+/// sending and which Recordings were cut short. The Chunk being recorded is
+/// written to its own readable file, so a relaunch keeps its audio too.
 public struct ChunkStore: Sendable {
   public let directory: URL
 
@@ -59,11 +63,25 @@ public struct ChunkStore: Sendable {
     }
   }
 
+  /// Where the Chunk's audio is written while it is being recorded, before it
+  /// is encoded into `fileURL(for:)`.
+  func openFileURL(for key: ChunkKey) -> URL {
+    folder(for: key.noteID).appending(path: "\(key.sequence).caf", directoryHint: .notDirectory)
+  }
+
   func prepareFile(for key: ChunkKey) throws -> URL {
-    let url = fileURL(for: key)
+    try prepareFolder(for: key.noteID)
+    return fileURL(for: key)
+  }
+
+  func prepareOpenFile(for key: ChunkKey) throws -> URL {
+    try prepareFolder(for: key.noteID)
+    return openFileURL(for: key)
+  }
+
+  private func prepareFolder(for noteID: UUID) throws {
     try FileManager.default.createDirectory(
-      at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-    return url
+      at: folder(for: noteID), withIntermediateDirectories: true)
   }
 
   /// Saves a closed Chunk's metadata and moves its Recording's journal on.
@@ -73,8 +91,7 @@ public struct ChunkStore: Sendable {
   }
 
   func save(_ journal: RecordingJournal) throws {
-    try FileManager.default.createDirectory(
-      at: folder(for: journal.noteID), withIntermediateDirectories: true)
+    try prepareFolder(for: journal.noteID)
     try JSONEncoder().encode(journal).write(
       to: journalURL(noteID: journal.noteID), options: .atomic)
   }
