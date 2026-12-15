@@ -84,6 +84,16 @@ public struct ChunkStore: Sendable {
       at: folder(for: noteID), withIntermediateDirectories: true)
   }
 
+  /// Removes everything a Recording left on the Watch, for a Recording that
+  /// never began.
+  func discard(noteID: UUID) throws {
+    let folder = folder(for: noteID)
+    guard FileManager.default.fileExists(atPath: folder.path(percentEncoded: false)) else {
+      return
+    }
+    try FileManager.default.removeItem(at: folder)
+  }
+
   /// Saves a closed Chunk's metadata and moves its Recording's journal on.
   func record(closed metadata: ChunkMetadata, journal: RecordingJournal) throws {
     try JSONEncoder().encode(metadata).write(to: metadataURL(for: metadata.key), options: .atomic)

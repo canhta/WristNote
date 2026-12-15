@@ -14,12 +14,15 @@ import Testing
       evidence: Evidence(segmentIDs: [0], timestampMilliseconds: 0))
   }
 
-  func text(for items: [ItemContent], title: String = "Deck for Lan") -> String {
+  func text(
+    for items: [ItemContent], flaggedMarks: [FlaggedMark] = [], title: String = "Deck for Lan"
+  ) -> String {
     let recordedAt = Date(timeIntervalSince1970: 1_797_235_200)
     let shared = ShareText.format(
       Delivery(
         noteID: UUID(), recordedAt: recordedAt, title: title,
-        oneLiner: "Send Lan the deck by Friday.", mode: .memo, isPartial: false, items: items),
+        oneLiner: "Send Lan the deck by Friday.", mode: .memo, isPartial: false, items: items,
+        flaggedMarks: flaggedMarks),
       locale: Self.english, timeZone: Self.utc)
     return shared.replacingOccurrences(of: "\u{202F}", with: " ")
   }
@@ -60,6 +63,33 @@ import Testing
         Untitled Note
         Send Lan the deck by Friday.
         Recorded Mon, Dec 14, 2026 at 8:00 AM
+        """)
+  }
+
+  @Test func flaggedMarksAreSharedAsTheirSummariesBeforeTheItems() {
+    let shared = text(
+      for: [item(.commitment, "Send Lan the deck.")],
+      flaggedMarks: [
+        FlaggedMark(
+          summary: "Pricing was the open question.",
+          evidence: Evidence(segmentIDs: [0], timestampMilliseconds: 10_000)),
+        FlaggedMark(
+          summary: "Budget is frozen.",
+          evidence: Evidence(segmentIDs: [2], timestampMilliseconds: 215_000)),
+      ])
+
+    #expect(
+      shared == """
+        Deck for Lan
+        Send Lan the deck by Friday.
+        Recorded Mon, Dec 14, 2026 at 8:00 AM
+
+        Flagged
+        • Pricing was the open question.
+        • Budget is frozen.
+
+        Commitments
+        • Send Lan the deck.
         """)
   }
 }

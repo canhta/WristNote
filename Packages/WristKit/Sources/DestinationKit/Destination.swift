@@ -29,8 +29,11 @@ public struct Delivery: Hashable, Sendable {
   public let mode: Mode
   public let isPartial: Bool
   public let items: [ItemContent]
-  /// Where each Item's Evidence can be replayed from, while the Recording
-  /// audio exists.
+  /// The Wearer's flagged Marks. They are not Items: a Destination that takes
+  /// only some kinds of Item is given none.
+  public let flaggedMarks: [FlaggedMark]
+  /// Where each Item's and flagged Mark's Evidence can be replayed from, while
+  /// the Recording audio exists.
   public let evidence: DeliveredEvidence?
 
   public init(
@@ -41,6 +44,7 @@ public struct Delivery: Hashable, Sendable {
     mode: Mode,
     isPartial: Bool,
     items: [ItemContent],
+    flaggedMarks: [FlaggedMark] = [],
     evidence: DeliveredEvidence? = nil
   ) {
     self.noteID = noteID
@@ -50,12 +54,14 @@ public struct Delivery: Hashable, Sendable {
     self.mode = mode
     self.isPartial = isPartial
     self.items = items
+    self.flaggedMarks = flaggedMarks
     self.evidence = evidence
   }
 }
 
 /// The Recording audio of a delivered Note and the stretch of it that
-/// replays each Item's Evidence, by the Item's index in `Delivery.items`.
+/// replays each Item's Evidence, by the Item's index in `Delivery.items`, and
+/// each flagged Mark's, by `FlaggedMark.evidenceIndex`.
 public struct DeliveredEvidence: Hashable, Sendable {
   public let audio: URL
   public let replays: [Int: EvidenceReplay]
@@ -75,10 +81,17 @@ extension Delivery {
     var evidence: DeliveredEvidence?
     if let audioDirectory, let recording = note.recording, recording.hasAudio {
       var replays: [Int: EvidenceReplay] = [:]
-      for (index, item) in items.enumerated() {
-        replays[index] = EvidenceReplay(
-          evidence: item.evidence, segments: note.segments,
+      func replay(of evidence: Evidence) -> EvidenceReplay? {
+        EvidenceReplay(
+          evidence: evidence, segments: note.segments,
           recordingMilliseconds: recording.durationMilliseconds)
+      }
+      for (index, item) in items.enumerated() {
+        replays[index] = replay(of: item.evidence)
+      }
+      for (position, flag) in note.flaggedMarks.enumerated() {
+        replays[FlaggedMark.evidenceIndex(at: position, itemCount: items.count)] = replay(
+          of: flag.evidence)
       }
       evidence = DeliveredEvidence(
         audio: audioDirectory.appending(path: recording.audioFileName), replays: replays)
@@ -91,12 +104,14 @@ extension Delivery {
       mode: note.mode,
       isPartial: note.isPartial,
       items: items,
+      flaggedMarks: note.flaggedMarks,
       evidence: evidence
     )
   }
 
   /// The same delivery holding only the Items of the given kinds, without
-  /// Evidence replays (they are by position in the whole Note).
+  /// flagged Marks or Evidence replays (they are by position in the whole
+  /// Note).
   public func keeping(_ kinds: Set<ItemKind>) -> Delivery {
     Delivery(
       noteID: noteID, recordedAt: recordedAt, title: title, oneLiner: oneLiner, mode: mode,
@@ -107,4 +122,20 @@ extension Delivery {
 public enum DeliveryStatus: Hashable, Sendable {
   case delivered
   case failed
+}
+
+extension WatchNote {
+  /// A ready Note as the Watch shows it.
+  public init(_ delivery: Delivery) {
+    self.init(
+      noteID: delivery.noteID,
+      recordedAt: delivery.recordedAt,
+      title: delivery.title,
+      oneLiner: delivery.oneLiner,
+      mode: delivery.mode,
+      isPartial: delivery.isPartial,
+      items: delivery.items,
+      flaggedMarks: delivery.flaggedMarks
+    )
+  }
 }

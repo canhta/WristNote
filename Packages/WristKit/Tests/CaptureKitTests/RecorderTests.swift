@@ -189,6 +189,27 @@ struct RecorderTests {
     #expect(leftovers.isEmpty)
   }
 
+  @Test func aRecordingWhoseMicrophoneWillNotStartIsNotRecoveredAfterARelaunch() async throws {
+    let failing = Recorder(
+      source: ScriptedAudioSource(failsToStart: true), transport: transport, store: store,
+      clock: clock)
+    await #expect(throws: ScriptedAudioSource.StartFailure.self) {
+      try await failing.start(mode: .meeting)
+    }
+
+    let relaunchedTransport = InMemoryTransport()
+    let relaunched = Recorder(
+      source: ScriptedAudioSource(), transport: relaunchedTransport, store: store, clock: clock)
+    try await relaunched.recoverStoredRecordings()
+
+    #expect(relaunchedTransport.sent.isEmpty)
+    #expect(transport.sent.isEmpty)
+    let leftovers =
+      try FileManager.default.contentsOfDirectory(
+        atPath: store.directory.path(percentEncoded: false))
+    #expect(leftovers.isEmpty)
+  }
+
   @Test func marksAreCarriedInTheMetadataOfTheChunkTheyFallIn() async throws {
     _ = try await recorder.start()
     await source.emit(seconds: 10)

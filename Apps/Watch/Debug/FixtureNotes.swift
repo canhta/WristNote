@@ -55,6 +55,11 @@
               .followUp, "Waiting on Hoa to confirm the meeting room.",
               "Hoa confirms the room", owner: .named("Hoa")),
             item(.decision, "The launch moves to May.", "Launch moves to May", owner: .others),
+          ],
+          flaggedMarks: [
+            FlaggedMark(
+              summary: "Lan's deck is due before the design review.",
+              evidence: Evidence(segmentIDs: [0], timestampMilliseconds: 10_000))
           ]),
         WatchNote(
           noteID: UUID(), recordedAt: now.addingTimeInterval(-3_600),
