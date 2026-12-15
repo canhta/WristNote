@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["channelize", "PZM", "TCL"],
   "transcript": [
     {"language": "en", "text": "And,"},
@@ -65,7 +65,7 @@
     {"kind": "commitment", "text": "Do a more thorough editing for consistency of the conventions.", "mustMention": ["consistency"], "owner": "me"},
     {"kind": "decision", "text": "As a first pass, the units the current process gives are tried, and broken down further only if needed.", "mustMention": ["units"]},
     {"kind": "commitment", "text": "Run the edited data through channelize and give it to them.", "mustMention": ["channelize"], "owner": "me"},
-    {"kind": "keyPoint", "text": "There is now a convention for acronyms, and a similar one for numbers.", "mustMention": ["acronym"]},
+    {"kind": "keyPoint", "text": "A convention for acronyms such as PZM and TCL has been added to the transcription conventions.", "mustMention": ["acronym", "PZM|TCL"]},
     {"kind": "commitment", "text": "Mention the acronym convention to the transcribers for the next phase.", "mustMention": ["transcribers"], "owner": "me"}
   ],
   "forbidden": [],

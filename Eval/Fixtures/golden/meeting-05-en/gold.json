@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Jerry", "Bhaskara", "Keith", "Johno", "Eva", "Ami", "Nancy"],
   "transcript": [
     {"language": "en", "text": "this meeting is that"},
@@ -273,9 +273,9 @@
   ],
   "items": [
     {"kind": "decision", "text": "There is no meeting next Monday, Memorial Day; the whole group meets next Tuesday and presents its results.", "mustMention": ["Tuesday"]},
-    {"kind": "followUp", "text": "The three of them meet again this week to finish the values of the belief-net.", "mustMention": ["belief|Bayes"], "owner": "others"},
+    {"kind": "followUp", "text": "The three of them meet again this week, starting on Thursday rather than tomorrow, to finish the values of the belief-net.", "mustMention": ["belief|Bayes"], "owner": "others", "due": "2001-05-24"},
     {"kind": "keyPoint", "text": "Jerry leaves for Italy this Friday for two weeks.", "mustMention": ["Italy|Italia"]},
-    {"kind": "followUp", "text": "The speaker will send an email with a time suggestion, starting on Thursday.", "mustMention": ["email"], "owner": "others"},
+    {"kind": "followUp", "text": "The speaker will send an email with a time suggestion.", "mustMention": ["email"], "owner": "others"},
     {"kind": "decision", "text": "The weights for the discourse nodes are set to zero for now.", "mustMention": ["zero"]}
   ],
   "forbidden": [

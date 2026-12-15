@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Eurospeech", "Sunil", "Stephane", "Barry"],
   "transcript": [
     {"language": "en", "text": "Yeah."},
@@ -39,7 +39,7 @@
     {"kind": "keyPoint", "text": "The speaker misses the next weeks' meetings, partly because of a trip to Finland.", "mustMention": ["Finland"]},
     {"kind": "decision", "text": "There is no meeting on September sixth, during Eurospeech.", "mustMention": ["September"]},
     {"kind": "keyPoint", "text": "Sunil will be in Oregon, and Stephane and the speaker in Denmark.", "mustMention": ["Denmark|Oregon"]},
-    {"kind": "keyPoint", "text": "Meetings start again with Dave, Barry and Stephane on the thirteenth, after the speaker first said the twentieth.", "mustMention": ["thirteenth|13"]}
+    {"kind": "keyPoint", "text": "Meetings with Dave, Barry and Stephane start up again on the twentieth or the thirteenth; the speaker was not sure which.", "mustMention": ["thirteenth|twentieth|13|20"]}
   ],
   "forbidden": [],
   "entities": [
@@ -52,10 +52,11 @@
     {"kind": "name", "text": "Denmark"},
     {"kind": "name", "text": "Barry"},
     {"kind": "name", "text": "Dave"},
-    {"kind": "date", "text": "thirteenth|13th"}
+    {"kind": "date", "text": "thirteenth|13th"},
+    {"kind": "date", "text": "twentieth|20th"}
   ],
   "questions": [
     {"question": "Why is there no meeting on September sixth?", "answer": "It is during Eurospeech."},
-    {"question": "When do the meetings start again?", "answer": "On the thirteenth."}
+    {"question": "When do the meetings start again?", "answer": "On the twentieth or the thirteenth; the speaker was not sure."}
   ]
 }

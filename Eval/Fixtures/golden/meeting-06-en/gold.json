@@ -6,8 +6,8 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
-  "vocabulary": ["Eva", "Robert", "Ami", "Keith", "Ellen", "EPFL", "DFKI", "EML"],
+  "reviewed": true,
+  "vocabulary": ["Robert", "Ami", "Keith", "Ellen", "EPFL", "DFKI", "EML"],
   "transcript": [
     {"language": "en", "text": "that's"},
     {"language": "en", "text": "also"},
@@ -196,14 +196,15 @@
     {"language": "en", "text": "But"}
   ],
   "items": [
-    {"kind": "keyPoint", "text": "A new doctoral student, Eva, joins the project next week or on the first of August and will pick up the belief-net work.", "mustMention": ["Eva"]},
-    {"kind": "decision", "text": "The group continues for the next few weeks to get closure on the belief-net.", "mustMention": ["belief"]},
+    {"kind": "keyPoint", "text": "A new doctoral student, Eva, joins the project next week or on the first of August and will pick up the belief-net work.", "mustMention": ["Eva", "student"]},
+    {"kind": "decision", "text": "The group continues for the next few weeks to get closure on the belief-net.", "mustMention": ["few weeks|closure"]},
     {"kind": "keyPoint", "text": "Ami may go to Switzerland for two to four weeks in June or early July.", "mustMention": ["Switzerland"]},
     {"kind": "followUp", "text": "Ami will find out who the research institute in Geneva is associated with and send an email.", "mustMention": ["Geneva"], "owner": "Ami"},
-    {"kind": "followUp", "text": "A talk for Ami at EML or DFKI will be set up.", "mustMention": ["talk"], "owner": "others"},
+    {"kind": "followUp", "text": "A talk for Ami at EML or DFKI will be set up.", "mustMention": ["EML|DFKI"], "owner": "others"},
     {"kind": "followUp", "text": "By next week the two of them bring a version of the belief-net structure, part proposal and part questions.", "mustMention": ["proposal"], "owner": "others"},
     {"kind": "decision", "text": "The group aims to finish the belief-net decisions next Monday.", "mustMention": ["Monday"]},
-    {"kind": "followUp", "text": "Catch up with Ellen about the image schemas.", "mustMention": ["Ellen"], "owner": "others"}
+    {"kind": "followUp", "text": "Catch up with Ellen about the image schemas.", "mustMention": ["Ellen"], "owner": "others"},
+    {"kind": "followUp", "text": "Nancy, Johno and the speaker will talk about parsers.", "mustMention": ["parser"], "owner": "others"}
   ],
   "forbidden": [],
   "entities": [
@@ -220,7 +221,10 @@
     {"kind": "name", "text": "EPFL"},
     {"kind": "name", "text": "DFKI"},
     {"kind": "date", "text": "first of August"},
-    {"kind": "date", "text": "seventeenth"}
+    {"kind": "date", "text": "seventeenth"},
+    {"kind": "name", "text": "Heidelberg"},
+    {"kind": "name", "text": "Microsoft"},
+    {"kind": "name", "text": "EML"}
   ],
   "questions": [
     {"question": "Who is joining the project?", "answer": "Eva, a new doctoral student in computer science."},

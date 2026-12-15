@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["construction grammar"],
   "transcript": [
     {"language": "en", "text": "Or you can say \"how -\" you know, \"how do I get back? \""},

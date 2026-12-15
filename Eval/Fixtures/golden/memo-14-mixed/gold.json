@@ -6,7 +6,7 @@
   "language": "mixed",
   "condition": "clean",
   "expectedLanguage": "vi",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["adoption metric", "stakeholders", "feature"],
   "transcript": [
     {"language": "vi", "text": "Những tip mình rút ra được sau khi làm rất nhiều report như thế này,"},
@@ -34,7 +34,7 @@
   "items": [
     {"kind": "keyPoint", "text": "Khi có feature mới, hỏi những người xây dựng sản phẩm về cách sử dụng và các use case đặc biệt.", "mustMention": ["use case"]},
     {"kind": "keyPoint", "text": "Sau khi chốt adoption metric, lưu định nghĩa lại vì nó có thể thay đổi theo thời gian.", "mustMention": ["adoption metric"]},
-    {"kind": "keyPoint", "text": "Trước khi viết report và set up dashboard, vẽ report cùng stakeholders trên giấy.", "mustMention": ["vẽ"]}
+    {"kind": "keyPoint", "text": "Trước khi viết report và set up dashboard, vẽ report cùng stakeholders trên giấy.", "mustMention": ["stakeholders"]}
   ],
   "forbidden": [],
   "entities": [],

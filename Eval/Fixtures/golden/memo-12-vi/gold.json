@@ -6,7 +6,7 @@
   "language": "vi",
   "condition": "clean",
   "expectedLanguage": "vi",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Nghĩa Đô"],
   "transcript": [
     {"language": "vi", "text": "Vâng, kính thưa chủ tọa hội nghị, kính thưa các cụ, các ông các bà, đại biểu cử tri tổ dân phố số 2, tôi rất là vinh dự được Ủy ban Nhân dân phường Nghĩa Đô giới thiệu tôi ra ứng cử hội đồng nhân dân phường nhiệm kỳ 2016 - 2021."},
@@ -25,11 +25,11 @@
   "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Nghĩa Đô"},
-    {"kind": "date", "text": "2016-2021|2016 - 2021"},
+    {"kind": "date", "text": "2016-2021|2016 - 2021|2016–2021"},
     {"kind": "number", "text": "12|mười hai"}
   ],
   "questions": [
-    {"question": "Ông ứng cử vào đâu?", "answer": "Hội đồng Nhân dân phường Nghĩa Đô nhiệm kỳ 2016–2021."},
-    {"question": "Nếu trúng cử, ông hứa làm gì?", "answer": "Không ngừng học tập, gần gũi nhân dân hơn và kịp thời đưa chính sách tới nhân dân."}
+    {"question": "Người nói ứng cử vào đâu?", "answer": "Hội đồng Nhân dân phường Nghĩa Đô nhiệm kỳ 2016–2021."},
+    {"question": "Nếu trúng cử, người nói hứa làm gì?", "answer": "Không ngừng học tập, gần gũi nhân dân hơn và kịp thời đưa chính sách tới nhân dân."}
   ]
 }

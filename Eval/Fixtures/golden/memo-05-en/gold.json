@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": [],
   "transcript": [
     {"language": "en", "text": "No, I I plan to do that."},
@@ -47,7 +47,7 @@
   ],
   "items": [
     {"kind": "commitment", "text": "Explain the ideas on the blackboard.", "mustMention": ["blackboard"], "owner": "me"},
-    {"kind": "keyPoint", "text": "The work needs exact time marks for the overlapping zones and for zones of a single speaker.", "mustMention": ["overlap"]},
+    {"kind": "keyPoint", "text": "The work needs exact time marks for the overlapping zones and for zones of a single speaker.", "mustMention": ["time marks"]},
     {"kind": "keyPoint", "text": "The plan is to use a clustering or neural-net algorithm to find which features best separate speech from overlapping speech.", "mustMention": ["cluster|neural"]},
     {"kind": "keyPoint", "text": "Silence is the control set.", "mustMention": ["silence"]}
   ],

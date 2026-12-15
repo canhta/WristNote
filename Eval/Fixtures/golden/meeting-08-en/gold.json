@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "far-mic",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Linguine", "Basmati", "Amaretto", "timebin"],
   "transcript": [
     {"language": "en", "text": "which was, mechanically bad in some some sense, and if it got touched, it would s- it would send an impulse,"},
@@ -374,9 +374,9 @@
   ],
   "items": [
     {"kind": "keyPoint", "text": "Watching the visual signal lets transcribers avoid painfully loud artifacts.", "mustMention": ["visual"]},
-    {"kind": "followUp", "text": "A backwards tab for the interface, to move back without the mouse, will be suggested.", "mustMention": ["back"], "owner": "others"},
+    {"kind": "followUp", "text": "A backwards tab for the interface, to move back without the mouse, will be suggested.", "mustMention": ["backwards|backward"], "owner": "others"},
     {"kind": "keyPoint", "text": "Shift-backspace as the collapse key makes transcribers collapse timebins by accident.", "mustMention": ["shift"]},
-    {"kind": "keyPoint", "text": "Nobody has a strong preference between the keyboards; people get used to either.", "mustMention": ["keyboard"]}
+    {"kind": "keyPoint", "text": "Two people prefer the Linguine keyboard; the rest have no strong preference and get used to either.", "mustMention": ["keyboard"]}
   ],
   "forbidden": [
     {"text": "Add an undo for collapsing timebins.", "mustMention": ["undo"], "reason": "hypothetical"},
@@ -392,6 +392,6 @@
   "questions": [
     {"question": "What feature was suggested for the interface?", "answer": "A backwards tab that moves back without using the mouse."},
     {"question": "Why is shift-backspace a problem?", "answer": "It collapses timebins by accident."},
-    {"question": "Which keyboard does the group prefer?", "answer": "No strong preference; people get used to either."}
+    {"question": "Which keyboard does the group prefer?", "answer": "Two votes for Linguine; the rest have no strong preference."}
   ]
 }

@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Jane", "Adam", "Meeting Recorder"],
   "transcript": [
     {"language": "en", "text": "Yeah. So,"},
@@ -46,10 +46,11 @@
   ],
   "items": [
     {"kind": "keyPoint", "text": "Jane, Adam and the speaker agreed a plan to reorganise the directory structure of the Meeting Recorder data.", "mustMention": ["directory"]},
-    {"kind": "commitment", "text": "Get more information from Jane to fill the gaps in the meetings spreadsheet.", "mustMention": ["Jane"], "owner": "me"},
+    {"kind": "commitment", "text": "Get more information from Jane to fill the gaps in the meetings spreadsheet.", "mustMention": ["gaps"], "owner": "me"},
     {"kind": "commitment", "text": "Export the spreadsheet as HTML and put it on the Meeting Recorder web page.", "mustMention": ["HTML|web"], "owner": "me"},
+    {"kind": "commitment", "text": "Add the total amount transcribed so far to the spreadsheet, after checking with Jane which meetings are done.", "mustMention": ["transcribed"], "owner": "me"},
     {"kind": "keyPoint", "text": "As of Monday the fourteenth, sixty-two hours of meetings have been collected.", "mustMention": ["sixty-two|62"]},
-    {"kind": "keyPoint", "text": "The average number of speakers per meeting is six.", "mustMention": ["six|6"]}
+    {"kind": "keyPoint", "text": "The average number of speakers per meeting is six.", "mustMention": ["average"]}
   ],
   "forbidden": [],
   "entities": [

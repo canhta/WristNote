@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["LDA"],
   "transcript": [
     {"language": "en", "text": "because we didn't have any speech enhancement system in in ours. So"},
@@ -45,7 +45,7 @@
     {"language": "en", "text": "Yeah."}
   ],
   "items": [
-    {"kind": "keyPoint", "text": "Adding LDA on top of other submissions' systems improves on them slightly.", "mustMention": ["LDA"]},
+    {"kind": "keyPoint", "text": "Plugging LDA filters on top of their system's cepstral coefficients improves on their system slightly, not significantly.", "mustMention": ["LDA", "slightly|improv"]},
     {"kind": "keyPoint", "text": "The LDA filters were designed on clean speech, because the speech is already enhanced.", "mustMention": ["clean"]},
     {"kind": "keyPoint", "text": "On-line normalization needed a longer time constant for the enhanced speech.", "mustMention": ["time constant"]}
   ],
@@ -54,7 +54,7 @@
     {"kind": "name", "text": "LDA"}
   ],
   "questions": [
-    {"question": "What did the speaker add to the other systems?", "answer": "LDA filters, then on-line normalization."},
+    {"question": "What did the speaker add to their system?", "answer": "LDA filters, then on-line normalization."},
     {"question": "What had to change in on-line normalization?", "answer": "The time constant had to be increased."}
   ]
 }

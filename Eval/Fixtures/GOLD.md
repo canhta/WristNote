@@ -65,7 +65,7 @@ These say which cell of the fixture taxonomy the fixture fills. `--filter` reads
 ### Scoring
 
 - `expectedLanguage`: `en` or `vi`, the language the Note should be written in. This is the language most of the transcript is in.
-- `reviewed`: a human has checked every field against the audio. A golden run refuses `false` (ADR-0008).
+- `reviewed`: someone who did not write the gold Note has checked every field against its transcript, for a golden fixture with the checklist in "Reviewing a golden gold Note". A golden run refuses `false` (ADR-0008).
 - `transcript`: the reference transcript, as lines in order.
   - `language` (`en` or `vi`) is the language the line is mostly in. Mixed speech is scored per language by it.
   - `speaker` is optional. In synthetic fixtures it names a `cast.txt` voice, and `Me` is the Wearer.

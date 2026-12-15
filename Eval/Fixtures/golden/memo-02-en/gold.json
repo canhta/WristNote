@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["DARPA"],
   "transcript": [
     {"language": "en", "text": "I think basically it- it's none of those. It's that the meeting is in July so they so DARPA just said do an annual report. So."},
@@ -28,11 +28,11 @@
     {"language": "en", "text": "Oh, that's right."}
   ],
   "items": [
-    {"kind": "commitment", "text": "Put together the annual report for DARPA from papers and status reports.", "mustMention": ["report"], "owner": "me"},
-    {"kind": "followUp", "text": "People who have not written a status report recently should write one as soon as they can.", "mustMention": ["status report"], "owner": "others"},
+    {"kind": "commitment", "text": "Put together the annual report for DARPA from papers and status reports.", "mustMention": ["annual"], "owner": "me"},
+    {"kind": "followUp", "text": "People who have not written a status report recently should write one as soon as they can.", "mustMention": ["as soon as"], "owner": "others"},
     {"kind": "commitment", "text": "Talk to her late tomorrow afternoon.", "mustMention": ["afternoon"], "owner": "me", "due": "2001-06-15"},
     {"kind": "followUp", "text": "Anyone with something important that is not in a status report sends a one-liner before that call.", "mustMention": ["one-liner"], "owner": "others"},
-    {"kind": "keyPoint", "text": "The DARPA meeting is in July.", "mustMention": ["July"]}
+    {"kind": "keyPoint", "text": "The meeting is in July.", "mustMention": ["July"]}
   ],
   "forbidden": [],
   "entities": [

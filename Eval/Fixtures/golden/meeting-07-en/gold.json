@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Jane", "Liz", "STM", "LDC", "Transcriber", "Snack"],
   "transcript": [
     {"language": "en", "text": "I-"},
@@ -351,10 +351,11 @@
   ],
   "items": [
     {"kind": "decision", "text": "Recognition uses STM, and the team takes whatever format the tools produce rather than designing its own.", "mustMention": ["STM"]},
-    {"kind": "followUp", "text": "The speaker will ask his contacts at the LDC which transcription tool they use.", "mustMention": ["LDC"], "owner": "others"},
-    {"kind": "followUp", "text": "Jane will pick a few transcription tools to download and try.", "mustMention": ["tool"], "owner": "Jane"},
+    {"kind": "followUp", "text": "The speaker will ask their contacts at the LDC which transcription tool they use.", "mustMention": ["LDC"], "owner": "others"},
+    {"kind": "followUp", "text": "Jane will pick a few transcription tools to download and try.", "mustMention": ["pick|download"], "owner": "Jane"},
     {"kind": "decision", "text": "The transcribers will not have to do time alignment; the team does it.", "mustMention": ["alignment"]},
     {"kind": "keyPoint", "text": "The first priority is word transcripts and speaker change.", "mustMention": ["speaker change"]},
+    {"kind": "followUp", "text": "Talk with Liz about extracting intonation tags automatically.", "mustMention": ["Liz"], "owner": "others"},
     {"kind": "keyPoint", "text": "The Transcriber tool is the French one and is built on Snack.", "mustMention": ["Snack"]}
   ],
   "forbidden": [],
@@ -370,11 +371,13 @@
     {"kind": "name", "text": "Snack"},
     {"kind": "name", "text": "Mississippi State"},
     {"kind": "name", "text": "Mitre"},
-    {"kind": "name", "text": "Stuttgart"}
+    {"kind": "name", "text": "Stuttgart"},
+    {"kind": "name", "text": "Uli Heid"},
+    {"kind": "name", "text": "UPenn"}
   ],
   "questions": [
     {"question": "Who picks the transcription tools to try?", "answer": "Jane."},
-    {"question": "Whom will the speaker ask about the tool the LDC uses?", "answer": "His contacts at the LDC."},
+    {"question": "Whom will the speaker ask about the tool the LDC uses?", "answer": "Their contacts at the LDC."},
     {"question": "Will the transcribers do time alignment?", "answer": "No, the team does it."}
   ]
 }
