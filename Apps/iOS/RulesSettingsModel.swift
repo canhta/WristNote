@@ -28,6 +28,10 @@ final class RulesSettingsModel {
     rules.append(rule)
   }
 
+  func update(_ rule: Rule) {
+    rules.update(rule)
+  }
+
   func remove(atOffsets offsets: IndexSet) {
     rules.remove(atOffsets: offsets)
   }
