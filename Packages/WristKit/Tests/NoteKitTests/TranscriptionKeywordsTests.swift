@@ -53,4 +53,15 @@ import Testing
     #expect(TranscriptionKeywords.sanitised("  <Nguyen>\nVan ") == "Nguyen Van")
     #expect(TranscriptionKeywords.sanitised(" <> \n") == nil)
   }
+
+  @Test func vietnameseTermsKeepTheirDiacriticsAndAreNotMergedWithPlainSpellings() {
+    let keywords = TranscriptionKeywords.make(
+      wearerName: "Nguyễn Văn Đạt",
+      attendees: ["Đạt", "Dat", "ĐẠT"],
+      vocabulary: ["Phở Thìn"],
+      learnedTerms: []
+    )
+
+    #expect(keywords == ["Nguyễn Văn Đạt", "Đạt", "Dat", "Phở Thìn"])
+  }
 }

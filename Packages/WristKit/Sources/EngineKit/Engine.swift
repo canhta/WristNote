@@ -28,6 +28,8 @@ public struct EngineInput: Hashable, Sendable {
   /// The Wearer's name and role from their profile; empty when not given.
   public let wearerName: String
   public let wearerRole: String
+  /// The language the Wearer chose for their Notes (ADR-0010).
+  public let noteLanguage: NoteLanguage
   /// The title of the calendar event the Recording overlapped; empty when
   /// there was none. Context for extraction, never sent for transcription.
   public let eventTitle: String
@@ -48,7 +50,8 @@ public struct EngineInput: Hashable, Sendable {
     wearerRole: String = "",
     vocabulary: [String],
     marks: [MarkContext] = [],
-    eventTitle: String = ""
+    eventTitle: String = "",
+    noteLanguage: NoteLanguage = .automatic
   ) {
     self.noteID = noteID
     self.segments = segments
@@ -61,6 +64,7 @@ public struct EngineInput: Hashable, Sendable {
     self.vocabulary = vocabulary
     self.marks = marks
     self.eventTitle = eventTitle
+    self.noteLanguage = noteLanguage
   }
 }
 

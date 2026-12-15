@@ -62,7 +62,8 @@ extension NotePipeline {
           vocabulary: wearer.vocabulary,
           learnedTerms: try learnedTerms()),
         marks: markContexts,
-        eventTitle: event?.title ?? ""
+        eventTitle: event?.title ?? "",
+        noteLanguage: wearer.noteLanguage
       )
       result = try await engine.makeNote(from: input)
     } catch {
