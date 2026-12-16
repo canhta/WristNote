@@ -72,6 +72,14 @@ import Testing
     #expect(judge.dollarsPerMillionOutputTokens == Decimal(string: "0.50"))
   }
 
+  @Test func theIndependentJudgeIsClaudeHaikuAtItsListedPrice() {
+    let judge = ModelConfiguration.independentJudge
+    #expect(judge.id == "claude-haiku-5-5")
+    #expect(judge.dollarsPerMillionInputTokens == Decimal(string: "0.10"))
+    #expect(judge.dollarsPerMillionCachedInputTokens == Decimal(string: "0.01"))
+    #expect(judge.dollarsPerMillionOutputTokens == Decimal(string: "0.50"))
+  }
+
   @Test func theAnswerModelStaysOnGPT54Mini() {
     #expect(ModelConfiguration.current.answer.id == "gpt-5.4-mini")
   }

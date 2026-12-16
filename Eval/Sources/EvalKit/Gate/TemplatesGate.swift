@@ -148,7 +148,7 @@ public struct TemplatesGate: Sendable {
         "inference \(inference.rawValue): a plan allowance, not dollars; every cost is a list-price estimate"
       )
     }
-    if options.replayTranscription {
+    if options.transcription == .replay {
       labels.append(
         "transcription replayed from the dev cassettes, not re-measured: valid for extraction, prompt and Template decisions, not for transcription-model decisions"
       )
@@ -525,8 +525,8 @@ public struct GateOptions: Sendable {
   /// The endpoint for text-model calls; `nil` takes the env file's choice,
   /// else OpenAI.
   public var inference: Inference?
-  /// Extract from the transcriptions the dev cassettes recorded.
-  public var replayTranscription = false
+  /// `replay` extracts from the transcriptions the dev cassettes recorded.
+  public var transcription = TranscriptionSource.live
   public var judgeModel: String?
   /// How many times every fixture runs: at least 3, as every decision.
   public var runs = EvalOptions.decisionRuns
@@ -554,7 +554,7 @@ public struct GateOptions: Sendable {
       options.envFile = envFile
       options.cassettes = cassettes
       options.inference = inference
-      options.replayTranscription = replayTranscription
+      options.transcription = transcription
       options.judgeModel = judgeModel
       return options
     }
@@ -585,8 +585,8 @@ public struct GateOptions: Sendable {
         inference = chosen
       case "--transcription":
         switch arguments.popFirst() {
-        case "replay": replayTranscription = true
-        case "live": replayTranscription = false
+        case "replay": transcription = .replay
+        case "live": transcription = .live
         default: throw Usage()
         }
       case "--judge-model":

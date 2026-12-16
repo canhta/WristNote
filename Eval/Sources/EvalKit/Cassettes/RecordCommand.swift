@@ -67,7 +67,7 @@ public struct RecordCommand: Sendable {
     description = RunDescription(
       engine: engine, configuration: configuration, keywords: options.keywords, runs: options.runs,
       template: options.template, inference: options.inferenceName,
-      transcriptionReplayed: options.replayTranscription)
+      transcription: options.transcription)
   }
 
   /// Runs and returns the exit code: 0 when every fixture was recorded, 1
@@ -83,6 +83,12 @@ public struct RecordCommand: Sendable {
     guard options.fixtureSet.isTunable else {
       fail(
         "eval record: only the dev and templates sets are recorded. A cassette holds the transcript and the gold Note, and the golden set is held out (ADR-0008)"
+      )
+      return 2
+    }
+    guard options.transcription != .reference else {
+      fail(
+        "eval record: --transcription reference is refused: a cassette keeps what the Engine made of the audio"
       )
       return 2
     }

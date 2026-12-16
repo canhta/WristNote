@@ -37,7 +37,7 @@ public struct InferenceSetup: Sendable {
   public init(options: EvalOptions) throws {
     let inference = try Inference.resolve(flag: options.inference, envFile: options.envFile)
     let replayed =
-      options.replayTranscription
+      options.transcription == .replay
       ? try ReplayedTranscription.load(
         from: CassetteFolder(root: options.cassettes, set: .dev).cassettes) : nil
     if let replayed, replayed.isEmpty {
@@ -48,8 +48,6 @@ public struct InferenceSetup: Sendable {
       key: try Secrets.value(named: inference.keyName, envFile: options.envFile),
       replayed: replayed, judgeModel: options.judgeModel)
   }
-
-  public var transcriptionReplayed: Bool { replayed != nil }
 
   public func openAIEngine(configuration: ModelConfiguration = .current) -> OpenAIEngine {
     OpenAIEngine(apiKey: key, configuration: configuration, transport: transport)
@@ -92,7 +90,9 @@ extension ModelConfiguration {
     }
   }
 
-  private static var candidatesForJudge: [TextModel] { [judge] + extractionCandidates }
+  private static var candidatesForJudge: [TextModel] {
+    [judge, independentJudge] + extractionCandidates
+  }
 
   /// The judge's model: `id` among the configured models, or
   /// `ModelConfiguration.judge` when there is none.

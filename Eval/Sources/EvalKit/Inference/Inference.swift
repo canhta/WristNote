@@ -36,6 +36,19 @@ public enum Inference: String, CaseIterable, Codable, Sendable {
   }
 }
 
+/// Where the transcript a run extracts from comes from (`--transcription`).
+public enum TranscriptionSource: String, CaseIterable, Codable, Sendable {
+  /// The Engine transcribes the audio: the only source that measures
+  /// transcription, and the only one valid for a transcription decision.
+  case live
+  /// The transcription the dev cassettes recorded for the Recording.
+  case replay
+  /// The fixture's reference transcript, written by people: extraction alone
+  /// is measured, with no audio heard. Valid on golden for extraction, prompt
+  /// and model decisions (ADR-0008).
+  case reference
+}
+
 public enum InferenceError: Error, Equatable, CustomStringConvertible, Sendable {
   /// A request for `gpt-transcribe` went to Go, which does not serve it.
   case transcriptionNotOnGo
