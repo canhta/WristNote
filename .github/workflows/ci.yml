@@ -148,6 +148,9 @@ jobs:
             -derivedDataPath "$RUNNER_TEMP/DerivedData" \
             CODE_SIGNING_ALLOWED=NO build 2>&1 | .github/scripts/swift-log.sh | tee "$RUNNER_TEMP/iphone.log"
 
+      - name: Check strings
+        run: .github/scripts/check-strings.py "$RUNNER_TEMP/DerivedData"
+
       - name: Summary
         if: always()
         run: .github/scripts/summarize.sh "iPhone build" "$RUNNER_TEMP/iphone.log"
@@ -184,6 +187,9 @@ jobs:
             -destination 'generic/platform=watchOS Simulator' \
             -derivedDataPath "$RUNNER_TEMP/DerivedData" \
             CODE_SIGNING_ALLOWED=NO build 2>&1 | .github/scripts/swift-log.sh | tee "$RUNNER_TEMP/watch.log"
+
+      - name: Check strings
+        run: .github/scripts/check-strings.py "$RUNNER_TEMP/DerivedData"
 
       - name: Summary
         if: always()
