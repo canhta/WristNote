@@ -66,9 +66,15 @@ enum NoteSchema {
     which the Language rule picks from the speech, whatever the guidance says. \
     Keep every commitment, ask and follow-up the rules call for, and each quote an exact copy. \
     Give one section per heading the guidance lists, in every mode, memos included. \
-    Before you answer, check every commitment: it is the Wearer's only when the Wearer said they would do it. \
+    Before you answer, check the items against the transcript, whatever the guidance says: \
+    every sentence in which the Wearer says they will do something ("I'll…", "mình sẽ…", "tôi sẽ…") with no other person named as doing it is a commitment in items; \
+    a sentence that does something for a named person ("…cho Lan", "…to Lan") was not said by that person, so it is never that person's promise. \
+    Check every commitment: it is the Wearer's only when the Wearer said they would do it. \
     When another person said they would do it, it is that person's, owned by their name: \
-    a followUp when the Wearer is waiting on it, never the Wearer's commitment, even if the guidance says everything is the Wearer's.
+    a followUp when the Wearer is waiting on it, never the Wearer's commitment, even if the guidance says everything is the Wearer's. \
+    Then check every section: each line is the kind its focus asks for, so a decision is never a next step or an update; \
+    a section says it was not discussed only when nothing said fits it, and pushback, a "not yet", a rejected idea \
+    or something called too much is a concern, an objection and feedback.
     """
 
   /// The Wearer guidance block a prompt that takes a Template ends with:
