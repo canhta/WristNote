@@ -141,7 +141,8 @@ public struct ModelConfiguration: Hashable, Sendable {
   }
 
   /// This configuration with both extraction routes on one of the candidates,
-  /// asking for `reasoningEffort` when given.
+  /// asking for `reasoningEffort` when given and otherwise keeping this
+  /// configuration's own.
   public func extracting(
     with modelID: String, reasoningEffort: ReasoningEffort? = nil
   ) throws -> ModelConfiguration {
@@ -150,7 +151,8 @@ public struct ModelConfiguration: Hashable, Sendable {
     }
     return ModelConfiguration(
       transcription: transcription, memoExtraction: model, longExtraction: model, answer: answer,
-      extractionReasoningEffort: reasoningEffort, extractionPrompt: extractionPrompt)
+      extractionReasoningEffort: reasoningEffort ?? extractionReasoningEffort,
+      extractionPrompt: extractionPrompt)
   }
 
   /// This configuration with its extraction requests sending `prompt`.
