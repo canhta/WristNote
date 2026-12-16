@@ -136,6 +136,26 @@ enum AdherenceFixture {
     #expect(checks.allSatisfy { $0.transcript == "I will Send Lan the deck." })
   }
 
+  @Test func theJudgeReadsTheTranscriptionTheNoteWasWrittenFromNotTheReference() async throws {
+    let gold = AdherenceFixture.gold(sections: [TemplateSection(heading: "Next steps")])
+    let heard = NoteDraft(
+      title: "t", oneLiner: "o", mode: .memo, items: [],
+      segments: [
+        Segment(
+          id: 0, startMilliseconds: 0, durationMilliseconds: 1000,
+          text: "I will send Ram the pricing page."),
+        Segment(id: 1, startMilliseconds: 1000, durationMilliseconds: 1000, text: "Thanks, Ram."),
+      ],
+      sections: [NoteSection(heading: "Next steps", text: "- Send Ram the pricing page.")])
+    let judge = KnownJudge()
+
+    _ = try await AdherenceCounts.judged(draft: heard, gold: gold, judge: judge)
+
+    let checks = await judge.adherenceChecks
+    #expect(gold.referenceText == "I will Send Lan the deck.")
+    #expect(checks.map(\.transcript) == ["I will send Ram the pricing page.\nThanks, Ram."])
+  }
+
   @Test func aFixtureWithNoVariantOrNoSectionsHasNothingToJudge() async throws {
     let judge = KnownJudge()
     let draft = AdherenceFixture.draft(sections: [NoteSection(heading: "A", text: "- x")])
