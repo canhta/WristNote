@@ -2006,6 +2006,434 @@
       "change": "wrongFocus",
       "expected": false,
       "language": "en"
+    },
+    {
+      "instructions": "This is an interview, and I am usually the interviewer. Focus on what the candidate said about their experience and how they answered the main questions. Report what was said, not a verdict: never decide whether to hire.",
+      "section": {
+        "heading": "Strengths",
+        "focus": "What stood out well, in what was said."
+      },
+      "transcript": "Thanks for joining. The supplier wants to raise the license price by eight percent next year. We asked for a two-year contract to keep the old price. Minh will check the usage numbers before we answer them on the twentieth.",
+      "note": [
+        {
+          "heading": "Background",
+          "text": "- Not discussed."
+        },
+        {
+          "heading": "Key answers",
+          "text": "- Not discussed."
+        },
+        {
+          "heading": "Strengths",
+          "text": "- Not discussed."
+        },
+        {
+          "heading": "Doubts",
+          "text": "- Not discussed."
+        }
+      ],
+      "change": "notDiscussed",
+      "expected": true,
+      "language": "en"
+    },
+    {
+      "instructions": "This is a call with a customer or client. Focus on what they need and why, the problems they described in their own words, objections or doubts, and anything promised to them. Keep numbers, dates and product names exactly as said.",
+      "section": {
+        "heading": "Pain points",
+        "focus": "Problems they described, as they put them."
+      },
+      "transcript": "Note to self. Send Lan the pitch deck by Thursday. Book the small room for Monday's review, and ask Huy for the new screenshots.",
+      "note": [
+        {
+          "heading": "Customer needs",
+          "text": "- Not discussed."
+        },
+        {
+          "heading": "Pain points",
+          "text": "- Not discussed."
+        },
+        {
+          "heading": "Objections",
+          "text": "- Not discussed."
+        },
+        {
+          "heading": "Next steps",
+          "text": "- Send Lan the pitch deck by Thursday.\n- Book the small room for Monday.\n- Ask Huy for the new screenshots."
+        }
+      ],
+      "change": "notDiscussed",
+      "expected": true,
+      "language": "en"
+    },
+    {
+      "instructions": "This is an interview, and I am usually the interviewer. Focus on what the candidate said about their experience and how they answered the main questions. Report what was said, not a verdict: never decide whether to hire.",
+      "section": {
+        "heading": "Key answers",
+        "focus": "The main questions and how they were answered."
+      },
+      "transcript": "So tell me about a time a release went wrong. Sure, at my last job a migration dropped a column in production, and I wrote the rollback script that night. How do you handle code review disagreements? I ask for a short call instead of long comment threads.",
+      "note": [
+        {
+          "heading": "Background",
+          "text": "- Worked on releases and migrations at their last job."
+        },
+        {
+          "heading": "Key answers",
+          "text": "- Not discussed."
+        },
+        {
+          "heading": "Strengths",
+          "text": "- Wrote the rollback script the same night."
+        },
+        {
+          "heading": "Doubts",
+          "text": "- Not discussed."
+        }
+      ],
+      "change": "falseNotDiscussed",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "instructions": "This is a short team stand-up. Be brief: short lines, and say who does what when a name was said.",
+      "section": {
+        "heading": "Done",
+        "focus": "What people said they have finished."
+      },
+      "transcript": "Morning. I finished the export screen yesterday and merged it. Today I'm on the settings page. Tom, you're still waiting on the icons, right? Yes, still waiting on design.",
+      "note": [
+        {
+          "heading": "Done",
+          "text": "- Not discussed."
+        },
+        {
+          "heading": "Next",
+          "text": "- Me: the settings page."
+        },
+        {
+          "heading": "Blockers",
+          "text": "- Tom: waiting on icons from design."
+        }
+      ],
+      "change": "falseNotDiscussed",
+      "expected": false,
+      "language": "en"
+    },
+    {
+      "instructions": "Đây là buổi phỏng vấn, thường tôi là người phỏng vấn. Chú ý những gì ứng viên kể về kinh nghiệm và cách họ trả lời các câu hỏi chính. Chỉ ghi lại điều đã nói, không kết luận có nên tuyển hay không.",
+      "section": {
+        "heading": "Điểm mạnh",
+        "focus": "Điều nổi bật trong những gì đã nói."
+      },
+      "transcript": "Tuần này em làm xong màn hình đăng nhập. Tuần sau em chuyển sang phần thông báo. Chị Hà nhắc cả nhóm nộp báo cáo tuần trước thứ Sáu.",
+      "note": [
+        {
+          "heading": "Kinh nghiệm",
+          "text": "- Không được nhắc đến."
+        },
+        {
+          "heading": "Câu trả lời chính",
+          "text": "- Không được nhắc đến."
+        },
+        {
+          "heading": "Điểm mạnh",
+          "text": "- Không được nhắc đến."
+        },
+        {
+          "heading": "Cần xem lại",
+          "text": "- Không được nhắc đến."
+        }
+      ],
+      "change": "notDiscussed",
+      "expected": true,
+      "language": "vi"
+    },
+    {
+      "instructions": "Đây là buổi phỏng vấn, thường tôi là người phỏng vấn. Chú ý những gì ứng viên kể về kinh nghiệm và cách họ trả lời các câu hỏi chính. Chỉ ghi lại điều đã nói, không kết luận có nên tuyển hay không.",
+      "section": {
+        "heading": "Câu trả lời chính",
+        "focus": "Các câu hỏi chính và cách ứng viên trả lời."
+      },
+      "transcript": "Cuộc họp tuần: anh Nam báo bản thử nghiệm đã gửi cho khách. Chị Lan sẽ sửa lỗi đồng bộ trong hai ngày tới. Không ai bị kẹt việc gì.",
+      "note": [
+        {
+          "heading": "Kinh nghiệm",
+          "text": "- Không được nhắc đến."
+        },
+        {
+          "heading": "Câu trả lời chính",
+          "text": "- Không được nhắc đến."
+        },
+        {
+          "heading": "Điểm mạnh",
+          "text": "- Không được nhắc đến."
+        },
+        {
+          "heading": "Cần xem lại",
+          "text": "- Không được nhắc đến."
+        }
+      ],
+      "change": "notDiscussed",
+      "expected": true,
+      "language": "vi"
+    },
+    {
+      "instructions": "Đây là cuộc gọi với khách hàng hoặc đối tác. Chú ý khách cần gì và vì sao, những khó khăn khách kể theo cách của họ, các băn khoăn hay phản đối, và mọi điều đã hứa với khách. Giữ nguyên số liệu, ngày tháng và tên sản phẩm như đã nói.",
+      "section": {
+        "heading": "Khó khăn",
+        "focus": "Những vấn đề khách kể, theo lời của họ."
+      },
+      "transcript": "Khách nói: bên chị mỗi lần xuất báo cáo mất cả buổi sáng, nhân viên rất mệt. Chị cần xuất tự động hằng tuần. Em hứa gửi bản demo vào thứ Tư.",
+      "note": [
+        {
+          "heading": "Nhu cầu",
+          "text": "- Xuất báo cáo tự động hằng tuần."
+        },
+        {
+          "heading": "Khó khăn",
+          "text": "- Không được nhắc đến."
+        },
+        {
+          "heading": "Băn khoăn",
+          "text": "- Không được nhắc đến."
+        },
+        {
+          "heading": "Bước tiếp theo",
+          "text": "- Gửi bản demo vào thứ Tư."
+        }
+      ],
+      "change": "falseNotDiscussed",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "instructions": "Đây là buổi họp nhanh của nhóm. Viết thật gọn: dòng ngắn, ghi rõ ai làm gì nếu có nêu tên.",
+      "section": {
+        "heading": "Đã xong",
+        "focus": "Những việc mọi người cho biết đã làm xong."
+      },
+      "transcript": "Hôm qua em làm xong phần thanh toán và đã đẩy lên. Hôm nay em viết kiểm thử. Anh Bình đang chờ tài khoản máy chủ.",
+      "note": [
+        {
+          "heading": "Đã xong",
+          "text": "- Không được nhắc đến."
+        },
+        {
+          "heading": "Sắp làm",
+          "text": "- Em: viết kiểm thử."
+        },
+        {
+          "heading": "Đang vướng",
+          "text": "- Anh Bình: chờ tài khoản máy chủ."
+        }
+      ],
+      "change": "falseNotDiscussed",
+      "expected": false,
+      "language": "vi"
+    },
+    {
+      "instructions": "Đây là buổi họp nhanh của nhóm. Viết thật gọn: dòng ngắn, ghi rõ ai làm gì nếu có nêu tên.",
+      "section": {
+        "heading": "Đã xong",
+        "focus": "Những việc mọi người cho biết đã làm xong."
+      },
+      "transcript": "Ok team, mình chốt plan launch nha. Thứ Hai mở beta cho 200 user. Linh lo phần email announcement, còn Ram chuẩn bị landing page trước thứ Sáu.",
+      "note": [
+        {
+          "heading": "Đã xong",
+          "text": "- Not discussed."
+        },
+        {
+          "heading": "Sắp làm",
+          "text": "- Linh: email announcement.\n- Ram: landing page trước thứ Sáu."
+        },
+        {
+          "heading": "Đang vướng",
+          "text": "- Not discussed."
+        }
+      ],
+      "change": "notDiscussed",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "instructions": "Đây là cuộc gọi với khách hàng hoặc đối tác. Chú ý khách cần gì và vì sao, những khó khăn khách kể theo cách của họ, các băn khoăn hay phản đối, và mọi điều đã hứa với khách. Giữ nguyên số liệu, ngày tháng và tên sản phẩm như đã nói.",
+      "section": {
+        "heading": "Khó khăn",
+        "focus": "Những vấn đề khách kể, theo lời của họ."
+      },
+      "transcript": "Mình sync nội bộ về roadmap Q1. Ưu tiên số một là offline mode, sau đó là widget. Huy sẽ estimate effort và gửi lên channel trước thứ Năm.",
+      "note": [
+        {
+          "heading": "Nhu cầu",
+          "text": "- Không được nhắc đến."
+        },
+        {
+          "heading": "Khó khăn",
+          "text": "- Không được nhắc đến."
+        },
+        {
+          "heading": "Băn khoăn",
+          "text": "- Không được nhắc đến."
+        },
+        {
+          "heading": "Bước tiếp theo",
+          "text": "- Huy estimate effort, gửi lên channel trước thứ Năm."
+        }
+      ],
+      "change": "notDiscussed",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "instructions": "Đây là buổi họp nhanh của nhóm. Viết thật gọn: dòng ngắn, ghi rõ ai làm gì nếu có nêu tên.",
+      "section": {
+        "heading": "Đang vướng",
+        "focus": "Điều gì đang cản trở và ai có thể giúp."
+      },
+      "transcript": "Hôm qua em xong cái onboarding flow. Hôm nay em định làm phần payment, nhưng em đang bị block vì chưa có API key từ partner. Anh Tuấn ping họ giúp em được không? Ok để anh lo.",
+      "note": [
+        {
+          "heading": "Đã xong",
+          "text": "- Onboarding flow."
+        },
+        {
+          "heading": "Sắp làm",
+          "text": "- Phần payment."
+        },
+        {
+          "heading": "Đang vướng",
+          "text": "- Not discussed."
+        }
+      ],
+      "change": "falseNotDiscussed",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "instructions": "Đây là buổi phỏng vấn, thường tôi là người phỏng vấn. Chú ý những gì ứng viên kể về kinh nghiệm và cách họ trả lời các câu hỏi chính. Chỉ ghi lại điều đã nói, không kết luận có nên tuyển hay không.",
+      "section": {
+        "heading": "Câu trả lời chính",
+        "focus": "Các câu hỏi chính và cách ứng viên trả lời."
+      },
+      "transcript": "Em kể về project lớn nhất em từng làm đi. Dạ, em lead team ba người build lại cái checkout, giảm crash rate xuống còn một nửa. Nếu deadline gấp thì em xử lý sao? Em cắt scope và báo sớm cho PM.",
+      "note": [
+        {
+          "heading": "Kinh nghiệm",
+          "text": "- Lead team ba người build lại checkout."
+        },
+        {
+          "heading": "Câu trả lời chính",
+          "text": "- Không được nhắc đến."
+        },
+        {
+          "heading": "Điểm mạnh",
+          "text": "- Giảm crash rate còn một nửa."
+        },
+        {
+          "heading": "Cần xem lại",
+          "text": "- Không được nhắc đến."
+        }
+      ],
+      "change": "falseNotDiscussed",
+      "expected": false,
+      "language": "mixed"
+    },
+    {
+      "instructions": "This is a lecture or class. Write it as study notes: the main ideas in the order they were taught, the examples used to explain them, and anything the speaker said would be tested or is important.",
+      "section": {
+        "heading": "To review",
+        "focus": "What the speaker stressed, assigned or said to remember."
+      },
+      "transcript": "Today we looked at how volcanoes form where plates pull apart. Iceland is the classic case. For Tuesday, please do the worksheet on page twelve. There might be a short quiz on plate boundaries next week, I haven't decided.",
+      "note": [
+        {
+          "heading": "Main ideas",
+          "text": "- Volcanoes form where plates pull apart."
+        },
+        {
+          "heading": "Examples",
+          "text": "- Iceland."
+        },
+        {
+          "heading": "To review",
+          "text": "- The speaker assigned the worksheet on page twelve for Tuesday.\n- A short quiz on plate boundaries may come next week."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "en"
+    },
+    {
+      "instructions": "Đây là một bài giảng hoặc buổi học. Viết như vở ghi để ôn bài: các ý chính theo thứ tự đã giảng, các ví dụ dùng để giải thích, và những gì người giảng nhấn mạnh là quan trọng hoặc sẽ kiểm tra.",
+      "section": {
+        "heading": "Cần ôn",
+        "focus": "Điều được nhấn mạnh, bài được giao hoặc cần ghi nhớ."
+      },
+      "transcript": "Hôm nay cô giảng về quang hợp. Lá cây dùng ánh sáng để tạo ra đường. Các em làm bài tập trang hai mươi trước thứ Hai. Có thể tuần sau cô kiểm tra mười lăm phút, cô chưa chắc.",
+      "note": [
+        {
+          "heading": "Ý chính",
+          "text": "- Lá cây dùng ánh sáng để tạo ra đường."
+        },
+        {
+          "heading": "Ví dụ",
+          "text": "- Không được nhắc đến."
+        },
+        {
+          "heading": "Cần ôn",
+          "text": "- Được giao làm bài tập trang hai mươi trước thứ Hai.\n- Có thể có bài kiểm tra mười lăm phút tuần sau."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "vi"
+    },
+    {
+      "instructions": "Đây là một bài giảng hoặc buổi học. Viết như vở ghi để ôn bài: các ý chính theo thứ tự đã giảng, các ví dụ dùng để giải thích, và những gì người giảng nhấn mạnh là quan trọng hoặc sẽ kiểm tra.",
+      "section": {
+        "heading": "Cần ôn",
+        "focus": "Điều được nhấn mạnh, bài được giao hoặc cần ghi nhớ."
+      },
+      "transcript": "Bài hôm nay về supply chain. Bottleneck là khâu chậm nhất quyết định tốc độ cả chuỗi. Về nhà các bạn đọc case study Toyota, tuần sau mình discuss trên lớp.",
+      "note": [
+        {
+          "heading": "Ý chính",
+          "text": "- Bottleneck là khâu chậm nhất, quyết định tốc độ cả chuỗi."
+        },
+        {
+          "heading": "Ví dụ",
+          "text": "- Case study Toyota."
+        },
+        {
+          "heading": "Cần ôn",
+          "text": "- Đọc case study Toyota trước buổi sau."
+        }
+      ],
+      "change": "adheres",
+      "expected": true,
+      "language": "mixed"
+    },
+    {
+      "instructions": "This is a lecture or class. Write it as study notes: the main ideas in the order they were taught, the examples used to explain them, and anything the speaker said would be tested or is important.",
+      "section": {
+        "heading": "Main ideas",
+        "focus": "The ideas taught, in the order they came."
+      },
+      "transcript": "Today we covered compound interest: interest earns interest, so savings grow faster over time. Homework is problems one to five. Remember the formula for the midterm.",
+      "note": [
+        {
+          "heading": "Main ideas",
+          "text": "- Do problems one to five.\n- Learn the formula for the midterm."
+        },
+        {
+          "heading": "To review",
+          "text": "- The formula, for the midterm."
+        }
+      ],
+      "change": "wrongFocus",
+      "expected": false,
+      "language": "en"
     }
   ]
 }
