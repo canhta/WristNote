@@ -305,6 +305,7 @@ public struct CompareCommand: Sendable {
         case .better(.a): "A better"
         case .better(.b): "B better"
         case .noDetectableDifference: "no detectable difference"
+        case .runsLost: "no winner: runs lost"
         }
       print(
         [
@@ -318,8 +319,13 @@ public struct CompareCommand: Sendable {
           verdict,
         ].joined())
     }
+    if !comparison.lostRunLines.isEmpty {
+      print(
+        "\nNo winner is named: \(comparison.lostRunLines.joined(separator: ", ")). Run again when every fixture runs."
+      )
+    }
     print(
-      "\nA winner is named only when the interval of B - A excludes zero. Min detectable is the smallest difference these \(comparison.fixtures) fixtures resolve (95% confidence, 80% power); a difference below it needs more fixtures, not more runs."
+      "\nA winner is named only when the interval of B - A excludes zero and neither system lost a fixture run. Min detectable is the smallest difference these \(comparison.fixtures) fixtures resolve (95% confidence, 80% power); a difference below it needs more fixtures, not more runs."
     )
   }
 }

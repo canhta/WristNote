@@ -11,6 +11,9 @@ public enum Verdict: Codable, Hashable, Sendable {
   case better(Side)
   /// The interval of the difference holds zero.
   case noDetectableDifference
+  /// A system lost fixture runs, so the two are not compared on the same
+  /// work and no winner is named, whatever the interval says.
+  case runsLost
 }
 
 /// One metric of system A against system B, on the same fixtures.
@@ -26,11 +29,13 @@ public struct PairedComparison: Codable, Hashable, Sendable {
   /// The smallest difference these fixtures would resolve: what a difference
   /// smaller than this cannot be told from noise.
   public let minimumDetectableDifference: Double
-  /// A winner only when `interval` excludes zero.
+  /// A winner only when `interval` excludes zero and neither system lost a
+  /// fixture run.
   public let verdict: Verdict
 
   init(
-    metric: Metric, a: Double, b: Double, interval: ConfidenceInterval, standardError: Double
+    metric: Metric, a: Double, b: Double, interval: ConfidenceInterval, standardError: Double,
+    runsLost: Bool = false
   ) {
     self.metric = metric
     self.a = a
@@ -40,8 +45,10 @@ public struct PairedComparison: Codable, Hashable, Sendable {
     self.standardError = standardError
     minimumDetectableDifference = DetectableDifference.minimum(standardError: standardError)
     verdict =
-      interval.excludesZero
-      ? .better((b - a > 0) == metric.higherIsBetter ? .b : .a) : .noDetectableDifference
+      runsLost
+      ? .runsLost
+      : interval.excludesZero
+        ? .better((b - a > 0) == metric.higherIsBetter ? .b : .a) : .noDetectableDifference
   }
 }
 
@@ -51,8 +58,19 @@ public struct Comparison: Codable, Hashable, Sendable {
   public let fixtures: Int
   public let runsA: Int
   public let runsB: Int
+  /// Fixture runs each system lost (the Engine failed on them). Any lost run
+  /// means no metric names a winner.
+  public let lostRunsA: Int
+  public let lostRunsB: Int
   public let bootstrap: Int
   public let comparisons: [PairedComparison]
+
+  /// What was lost, one line per system that lost runs; empty when none did.
+  public var lostRunLines: [String] {
+    [("A", lostRunsA), ("B", lostRunsB)].compactMap { side, lost in
+      lost == 0 ? nil : "\(lost) fixture run\(lost == 1 ? "" : "s") lost (\(side))"
+    }
+  }
 }
 
 /// The two reports share no fixture to pair.
@@ -72,7 +90,8 @@ extension EvalReport {
   /// This report (A) against `other` (B) on the fixtures both ran: for each
   /// metric, the paired bootstrap of B minus A. Each resample draws the same
   /// fixtures for both, so what the fixtures share cancels out (Koehn 2004).
-  /// Only one kind of fixture when `group` is given.
+  /// Only one kind of fixture when `group` is given. When either system lost a
+  /// fixture run, every metric's verdict is `runsLost`.
   public func compare(
     to other: EvalReport, metrics: [Metric] = Metric.headline, group: String? = nil,
     bootstrap: Bootstrap = .standard
@@ -101,10 +120,12 @@ extension EvalReport {
       else { return nil }
       return PairedComparison(
         metric: metric, a: valueA, b: valueB, interval: interval,
-        standardError: Bootstrap.standardDeviation(of: values))
+        standardError: Bootstrap.standardDeviation(of: values),
+        runsLost: failures > 0 || other.failures > 0)
     }
     return Comparison(
       fixtures: a.names.count, runsA: runs.count, runsB: other.runs.count,
-      bootstrap: bootstrap.resamples, comparisons: comparisons)
+      lostRunsA: failures, lostRunsB: other.failures, bootstrap: bootstrap.resamples,
+      comparisons: comparisons)
   }
 }
