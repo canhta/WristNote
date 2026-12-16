@@ -37,7 +37,7 @@ public struct ModelConfiguration: Hashable, Sendable {
   /// OpenAI Engine extraction for meetings and lectures.
   public let longExtraction: TextModel?
   /// OpenAI Engine answers to the Wearer's questions about a Note: short input,
-  /// short output, so the cheapest model. Provisional until the golden run (#20).
+  /// short output, so the cheapest model. Provisional: not compared on golden yet (#91).
   public let answer: TextModel
   /// The `reasoning.effort` the extraction requests ask for, or `nil` to leave
   /// it at the model's default.
@@ -78,7 +78,9 @@ public struct ModelConfiguration: Hashable, Sendable {
   }
 
   /// The text models Eval may extract with. The app's extraction model,
-  /// `gpt-6-luna`, is chosen on dev results pending the golden run in #20.
+  /// `gpt-6-luna` with reasoning effort none, won the golden run of #20
+  /// against `gpt-5.6-luna` on unsupported Items
+  /// (Eval/Results/golden-compare-20261216T052458Z, docs/research/extraction-model-decision.md).
   /// Prices: docs/research/openai-audio-models.md.
   public static let extractionCandidates: [TextModel] = [
     TextModel(
