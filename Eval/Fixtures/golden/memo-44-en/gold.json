@@ -1,0 +1,46 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["GUI"],
+  "transcript": [
+    {"language": "en", "text": "I know if we'll have time to look at that before tomorrow"},
+    {"language": "en", "text": "We could just make it up"},
+    {"language": "en", "text": "Like i'll claim one you'll claim the other for the search things and then we could leave that one as a a joint one"},
+    {"language": "en", "text": "And that'd be good"},
+    {"language": "en", "text": "'kay"},
+    {"language": "en", "text": "I found finally today something that i can build it in and it i should have something for tomorrow"},
+    {"language": "en", "text": "I should you know at least very least have a gui and wire i'll be wiring that in hopefully tomorrow morning"},
+    {"language": "en", "text": "So i wanna get something i wanna see this i wanna get it together"},
+    {"language": "en", "text": "Have an image in my mind and i just wanna see it on the thing and then get a nice screen shot"},
+    {"language": "en", "text": "So"},
+    {"language": "en", "text": "Well"},
+    {"language": "en", "text": "W well well it doesn't really matter i mean you could write the sentences first as well"},
+    {"language": "en", "text": "I mean with the intention that this is done"},
+    {"language": "en", "text": "I mean and also some sometimes it's a bit of a motivating factor too"},
+    {"language": "en", "text": "I mean you write down the words and the ideas as oh okay"},
+    {"language": "en", "text": "Well i'll do this i'll do that you know it just all falls together"}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Have at least a GUI for tomorrow, wiring it in tomorrow morning.", "mustMention": ["gui|wiring|wire"], "owner": "me"},
+    {"kind": "commitment", "text": "Get a nice screenshot once it is together.", "mustMention": ["screen shot|screenshot"], "owner": "me"},
+    {"kind": "keyPoint", "text": "The speaker finally found something today to build it in.", "mustMention": ["build"]}
+  ],
+  "forbidden": [
+    {"kind": "commitment", "text": "Claim one of the search tasks.", "mustMention": ["claim"], "reason": "hypothetical"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "GUI|g. u. i."},
+    {"kind": "date", "text": "tomorrow morning"},
+    {"kind": "date", "text": "today"}
+  ],
+  "questions": [
+    {"question": "When will the speaker wire in the GUI?", "answer": "Tomorrow morning."},
+    {"question": "What will the speaker get once it is together?", "answer": "A nice screenshot."}
+  ]
+}

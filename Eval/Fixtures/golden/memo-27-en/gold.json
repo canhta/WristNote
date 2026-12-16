@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-05-24T17:47:53Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["Matlab"],
+  "transcript": [
+    {"language": "en", "text": "improves a lot , I I've been working on this signal subspace approach for speech enhancement where you"},
+    {"language": "en", "text": "take the noisy signal and then decomposing the signal s-"},
+    {"language": "en", "text": "and the noise subspace and then try to estimate the clean speech from the signal plus noise subspace."},
+    {"language": "en", "text": "And"},
+    {"language": "en", "text": "So, I've been actually running some s-"},
+    {"language": "en", "text": "So far I've been trying it only on Matlab. I have to"},
+    {"language": "en", "text": "to to test whether it works first or not and then I'll"},
+    {"language": "en", "text": "p- port it to C and I'll update it with the repository once I find it- it giving any some positive result."},
+    {"language": "en", "text": "So, yeah."}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "The speaker is working on a signal subspace approach to speech enhancement.", "mustMention": ["subspace"]},
+    {"kind": "commitment", "text": "Test in Matlab whether the subspace approach works.", "mustMention": ["Matlab|test"], "owner": "me"},
+    {"kind": "commitment", "text": "Port it to C and add it to the repository once it gives a positive result.", "mustMention": ["repository|port"], "owner": "me"}
+  ],
+  "forbidden": [],
+  "entities": [
+    {"kind": "name", "text": "Matlab"}
+  ],
+  "questions": [
+    {"question": "What approach is the speaker working on?", "answer": "A signal subspace approach to speech enhancement."},
+    {"question": "Where has it been tried so far?", "answer": "Only in Matlab."},
+    {"question": "When will it go into the repository?", "answer": "Once it gives a positive result, after porting it to C."}
+  ]
+}

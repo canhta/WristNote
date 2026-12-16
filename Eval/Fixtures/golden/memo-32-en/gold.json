@@ -1,0 +1,40 @@
+{
+  "schema": 2,
+  "recordedAt": "2000-11-09T22:55:48Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "M- I I haven't averaged it now but, I I will,"},
+    {"language": "en", "text": "I will do the the study of the with the with the program with the the different, the, nnn, distribution of the duration of the overlaps."},
+    {"language": "en", "text": "mmm, Because the the is ."},
+    {"language": "en", "text": "The duration is, the variation the variation of the duration is very big"},
+    {"language": "en", "text": "on the dat-"},
+    {"language": "en", "text": "but"},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "Because, on your surface a bit of zone of overlapping with the duration"},
+    {"language": "en", "text": "overlapped and another very very short."},
+    {"language": "en", "text": "i- probably it's very difficult to to because the the overlap is, on- is only the in the final \"S\""},
+    {"language": "en", "text": "of the of the the fin- the the end the end word of the, previous speaker"},
+    {"language": "en", "text": "with the the next word of the the new speaker."},
+    {"language": "en", "text": "I considered that's an overlap but it's very short, it's an \"X\" with a"},
+    {"language": "en", "text": "and the idea is probably, when when we studied th- th- that zone,"},
+    {"language": "en", "text": "we h- we have confusion with noise."},
+    {"language": "en", "text": "With that fricative sounds, but I have new information but I have to to study ."}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Study the distribution of the duration of the overlaps with the program.", "mustMention": ["duration"], "owner": "me"},
+    {"kind": "keyPoint", "text": "Overlap durations vary a lot; some are very short, only a final S of one speaker against the next speaker's first word.", "mustMention": ["short"]},
+    {"kind": "keyPoint", "text": "Very short overlaps with fricative sounds get confused with noise.", "mustMention": ["noise"]}
+  ],
+  "forbidden": [],
+  "entities": [],
+  "questions": [
+    {"question": "What will the speaker study?", "answer": "The distribution of the duration of the overlaps."},
+    {"question": "What are short overlaps confused with?", "answer": "Noise."}
+  ]
+}

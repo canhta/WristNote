@@ -1,0 +1,33 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-04-05T22:21:43Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "Oh also, at the same time she when she goes through this, she'll be If there's anything that was encoded as a pause, but really has something transcribable in it, then she's going to make a mark"},
+    {"language": "en", "text": "w- so you know, so that that bin would be marked as it as double dots and she'll just add an S. And in the other in the other case, if it's marked as speech,"},
+    {"language": "en", "text": "and really there's nothing transcribable in it,"},
+    {"language": "en", "text": "then she's going to put a s- dash, and I'll go through and it and you know,"},
+    {"language": "en", "text": "with a"},
+    {"language": "en", "text": "with a substitution command, get it so that it's clear that those are"},
+    {"language": "en", "text": "the other category. I'll just, you know, recode them. But"},
+    {"language": "en", "text": "the transcribable events that I'm considering in this, continue to be laugh, as well as speech, and cough and things like that, so I'm not stripping out anything, just just you know, being very lenient in what's considered speech."}
+  ],
+  "items": [
+    {"kind": "followUp", "text": "As she goes through it, she will mark a pause that really has something transcribable with an S, and speech with nothing transcribable with a dash.", "mustMention": ["dash"], "owner": "others"},
+    {"kind": "commitment", "text": "Go through her marks with a substitution command and recode them.", "mustMention": ["substitution|recode"], "owner": "me"},
+    {"kind": "keyPoint", "text": "Laughs and coughs still count as transcribable events; nothing is stripped out.", "mustMention": ["laugh|cough"]}
+  ],
+  "forbidden": [],
+  "entities": [],
+  "questions": [
+    {"question": "What will she mark with a dash?", "answer": "Speech with nothing transcribable in it."},
+    {"question": "How will the speaker recode the marks?", "answer": "With a substitution command."},
+    {"question": "Do laughs and coughs still count?", "answer": "Yes, they are transcribable events; nothing is stripped out."}
+  ]
+}

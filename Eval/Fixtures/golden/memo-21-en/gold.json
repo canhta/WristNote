@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-04-19T18:06:56Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "we'll have a lot of time. So,"},
+    {"language": "en", "text": "I'll,"},
+    {"language": "en", "text": "You know, he's he'll he'll be"},
+    {"language": "en", "text": "talking with everybody in this room So."},
+    {"language": "en", "text": "Not Thursday and Friday. Yeah. Cuz I will be at faculty retreat."},
+    {"language": "en", "text": "So."},
+    {"language": "en", "text": "I'll try to"},
+    {"language": "en", "text": "connect with him and"},
+    {"language": "en", "text": "people as as I can on on Wednesday. But"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "The speaker is not available Thursday and Friday because of the faculty retreat.", "mustMention": ["retreat"]},
+    {"kind": "commitment", "text": "Try to connect with him and the others on Wednesday.", "mustMention": ["Wednesday"], "owner": "me"}
+  ],
+  "forbidden": [],
+  "entities": [
+    {"kind": "date", "text": "Thursday"},
+    {"kind": "date", "text": "Friday"},
+    {"kind": "date", "text": "Wednesday"}
+  ],
+  "questions": [
+    {"question": "Why is the speaker away Thursday and Friday?", "answer": "The faculty retreat."},
+    {"question": "When will the speaker try to connect with him?", "answer": "On Wednesday."}
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "So do you wanna write him an email then"},
+    {"language": "en", "text": "That'd be good"},
+    {"language": "en", "text": "And when i get home today which will be before"},
+    {"language": "en", "text": "Before half past six i will make that file readable writable everything"},
+    {"language": "en", "text": "Well i i will"},
+    {"language": "en", "text": "Well i will i will need your snippets of code or it'd be good if i had them by tomorrow evening"}
+  ],
+  "items": [
+    {"kind": "followUp", "text": "The other person will write him an email.", "mustMention": ["email"], "owner": "others"},
+    {"kind": "commitment", "text": "Make that file readable and writable after getting home today, before half past six.", "mustMention": ["readable|writable"], "owner": "me"},
+    {"kind": "followUp", "text": "The other person sends the speaker their code snippets, by tomorrow evening.", "mustMention": ["snippets"], "owner": "others"}
+  ],
+  "forbidden": [],
+  "entities": [
+    {"kind": "date", "text": "half past six|6:30"},
+    {"kind": "date", "text": "today"},
+    {"kind": "date", "text": "tomorrow evening"}
+  ],
+  "questions": [
+    {"question": "When will the speaker fix the file?", "answer": "Today, before half past six."},
+    {"question": "What does the speaker need, and by when?", "answer": "The code snippets, by tomorrow evening."}
+  ]
+}

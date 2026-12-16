@@ -1,0 +1,37 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "I'll look at it like when my usual working hours are like from twelve o'clock till three o'clock or something"},
+    {"language": "en", "text": "So if you can work on it that and then like no actually not"},
+    {"language": "en", "text": "But i'm never online on the morning"},
+    {"language": "en", "text": "So yeah"},
+    {"language": "en", "text": "Yep"},
+    {"language": "en", "text": "Well"},
+    {"language": "en", "text": "Yeah do what you wanna do with it first and then i'll will look at yeah yeah"},
+    {"language": "en", "text": "And i'll send it out to you again tomorrow or whatever"},
+    {"language": "en", "text": "Yeah"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "The speaker's usual working hours are twelve to three, and she is never online in the morning.", "mustMention": ["twelve|morning"]},
+    {"kind": "commitment", "text": "Look at it once the other person has done what they want with it.", "mustMention": ["look"], "owner": "me"},
+    {"kind": "commitment", "text": "Send it out again tomorrow.", "mustMention": ["send"], "owner": "me"}
+  ],
+  "forbidden": [],
+  "entities": [
+    {"kind": "number", "text": "twelve o'clock|12 o'clock|twelve"},
+    {"kind": "number", "text": "three o'clock|3 o'clock|three"},
+    {"kind": "date", "text": "tomorrow"}
+  ],
+  "questions": [
+    {"question": "When does the speaker usually work?", "answer": "From twelve to three."},
+    {"question": "When will she send it out again?", "answer": "Tomorrow."}
+  ]
+}

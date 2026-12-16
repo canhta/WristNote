@@ -1,0 +1,63 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["Camtasia"],
+  "transcript": [
+    {"language": "en", "text": "Yeah so i'll try and try and get camtasia up and running so i can try it out when when when we've got her coming in"},
+    {"language": "en", "text": "And we'll just sort of do a run through of proper pilot just to just just so i can see th"},
+    {"language": "en", "text": "Yep"},
+    {"language": "en", "text": "Yep"},
+    {"language": "en", "text": "Yeah i'll make sure make sure they can actually pick up the f audio signal as well"},
+    {"language": "en", "text": "So but it should be the yeah the audio signal should be coming out the speakers once it's set up properly"},
+    {"language": "en", "text": "So that should that should make that slightly easier"},
+    {"language": "en", "text": "Yeah yep"},
+    {"language": "en", "text": "But yeah so they're fortunate have speakers o on the monitors inside the room"},
+    {"language": "en", "text": "So as long as and what we'll have done is just gonna set up so the whatever the asterisk sound is on windows is what gets played"},
+    {"language": "en", "text": "So so just change sound to whatever you like just go through the windows control panel"},
+    {"language": "en", "text": "Yep yeah so i'll i'll have that running over the weekend"},
+    {"language": "en", "text": "So la last week i tried it with a one kilo hertz sound"},
+    {"language": "en", "text": "And it was it c it could detect it but it wasn't but but it wasn't very clear"},
+    {"language": "en", "text": "Did it with ten kilo hertz and it's just really clear where you can tell exactly where exactly where the beep is now"},
+    {"language": "en", "text": "So yeah"},
+    {"language": "en", "text": "So tha it's ju just a matter of yeah you just ba basically just play it"},
+    {"language": "en", "text": "Just play a ten kilo hertz sound over the over the speech and then just compare the two signals basically"},
+    {"language": "en", "text": "So i've i've got a little script for doing it"},
+    {"language": "en", "text": "So so yeah yeah"},
+    {"language": "en", "text": "Yep yep not a problem"},
+    {"language": "en", "text": "Yep yeah the the one the one in just installed should have that now"},
+    {"language": "en", "text": "We'll double we'll double check and re install on software on the on the eye tracking machines"},
+    {"language": "en", "text": "But yeah it should should be updated without any"},
+    {"language": "en", "text": "So"},
+    {"language": "en", "text": "Yeah so so so we've got like a big circle with a white circle in the middle of it for an eye"},
+    {"language": "en", "text": "And we got like a rectangle with two like rectangle buttons on it for a mouse"},
+    {"language": "en", "text": "So"},
+    {"language": "en", "text": "No they're they're they're the same size as the as the original blobs basically"},
+    {"language": "en", "text": "But so they yeah i think the mouse is slightly bigger but it's not you know it's not it's not hugely bigger"}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Get Camtasia up and running to try it out in a run-through pilot when she comes in.", "mustMention": ["camtasia"], "owner": "me"},
+    {"kind": "commitment", "text": "Make sure it picks up the audio signal as well.", "mustMention": ["audio"], "owner": "me"},
+    {"kind": "commitment", "text": "Have it running over the weekend.", "mustMention": ["weekend"], "owner": "me"},
+    {"kind": "keyPoint", "text": "A ten kilohertz beep played over the speech is clearly detectable, unlike one kilohertz, and a script compares the two signals.", "mustMention": ["ten kilo|10"]},
+    {"kind": "commitment", "text": "Double-check and reinstall the software on the eye tracking machines.", "mustMention": ["eye track"], "owner": "me"},
+    {"kind": "keyPoint", "text": "The eye is shown as a big circle with a white circle in the middle, and the mouse as a rectangle with two buttons.", "mustMention": ["circle|rectangle"]}
+  ],
+  "forbidden": [],
+  "entities": [
+    {"kind": "name", "text": "Camtasia"},
+    {"kind": "name", "text": "Windows"},
+    {"kind": "number", "text": "ten kilo hertz|10 kHz|ten kilohertz"},
+    {"kind": "number", "text": "one kilo hertz|1 kHz|one kilohertz"}
+  ],
+  "questions": [
+    {"question": "What tool will the speaker get running?", "answer": "Camtasia."},
+    {"question": "Which beep frequency is clearly detectable?", "answer": "Ten kilohertz."},
+    {"question": "Where will the software be reinstalled?", "answer": "On the eye tracking machines."}
+  ]
+}

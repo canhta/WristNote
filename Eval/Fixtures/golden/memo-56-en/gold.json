@@ -1,0 +1,41 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-02-15T22:59:17Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["VOC", "NONVOC", "GLOSS"],
+  "transcript": [
+    {"language": "en", "text": "an explicit marker of what type of comment this is, so i- curly b- inside the curly brackets I'm gonna put either"},
+    {"language": "en", "text": "\"VOC\" for vocalized, like cough or like laugh or whatever,"},
+    {"language": "en", "text": "\"NONVOC\" for door-slam, and \"GLOSS\" for things that have to do with if they said a s- a spoken form with this m- this pronunciation error. I already had that convention but I"},
+    {"language": "en", "text": "I haven't been asking these people to do it systematically cuz I think it most ha- most efficiently handled by by a a filter. That was what I was always planing on. So that, you know you get a whole long list exactly what you're saying,"},
+    {"language": "en", "text": "you get a whole list of things that say \"curly bracket laugh curly bracket\","},
+    {"language": "en", "text": "then y- you know it's it's You you risk less error if you handle it by a filter,"},
+    {"language": "en", "text": "than if you have this transcriber ch- laboriously typing in sort of a VOC space, so man-"},
+    {"language": "en", "text": "So many ways that error prone."},
+    {"language": "en", "text": "So,"},
+    {"language": "en", "text": "I'm I'm going to convert that via a filter, into these tagged subcategorized comments,"},
+    {"language": "en", "text": "and same thing with you know, we see you get a subset"},
+    {"language": "en", "text": "when you do what you're saying, you end up with a s- with you're collapsing across a frequency you just have the tokens and you can have a filter which more efficiently makes those changes. But the numbers and acronyms have to be handled by hand, because, you know I mean, jus-"}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Put an explicit marker of the comment type inside the curly brackets: VOC for vocalized sounds, NONVOC for sounds like a door slam, GLOSS for pronunciation errors.", "mustMention": ["VOC"], "owner": "me"},
+    {"kind": "commitment", "text": "Convert the comments into these tagged, subcategorized comments with a filter.", "mustMention": ["filter"], "owner": "me"},
+    {"kind": "keyPoint", "text": "Numbers and acronyms have to be handled by hand.", "mustMention": ["acronym"]}
+  ],
+  "forbidden": [],
+  "entities": [
+    {"kind": "name", "text": "VOC"},
+    {"kind": "name", "text": "NONVOC"},
+    {"kind": "name", "text": "GLOSS"}
+  ],
+  "questions": [
+    {"question": "What markers go inside the curly brackets?", "answer": "VOC, NONVOC and GLOSS."},
+    {"question": "How will the comments be converted?", "answer": "With a filter."},
+    {"question": "What has to be handled by hand?", "answer": "Numbers and acronyms."}
+  ]
+}

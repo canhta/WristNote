@@ -1,0 +1,63 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-06-07T20:29:22Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["SmartKom", "Jerry", "Nancy"],
+  "transcript": [
+    {"language": "en", "text": "I'm gonna work on that today and tomorrow."},
+    {"language": "en", "text": "I'm gonna finish it today, hopefully."},
+    {"language": "en", "text": "I wanna do one of those things where I stay here. Cuz if I go home, I can't finish it. I've tried"},
+    {"language": "en", "text": "about five times so far,"},
+    {"language": "en", "text": "where I work for a while and then I'm like,"},
+    {"language": "en", "text": "I'm hungry."},
+    {"language": "en", "text": "So I go home, and then I think"},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "Either that or I think to myself, I can work at home. And then I try to work at home, but I fail miserably."},
+    {"language": "en", "text": "Like I ended up at Blakes last night."},
+    {"language": "en", "text": "No."},
+    {"language": "en", "text": "I almost got into a brawl."},
+    {"language": "en", "text": "But I did not finish"},
+    {"language": "en", "text": "the SmartKom."},
+    {"language": "en", "text": "But I've been looking into it."},
+    {"language": "en", "text": "I th- It's not like it's a blank slate."},
+    {"language": "en", "text": "I found everything that I need and stu- and"},
+    {"language": "en", "text": "At the b- furthermore, I told Jerry that I was gonna finish it before he got back. So."},
+    {"language": "en", "text": "Well,"},
+    {"language": "en", "text": "I think we think we'll see him definitely on Tuesday for the next Or, no, wait. The meetings are on Thursday."},
+    {"language": "en", "text": "Maybe."},
+    {"language": "en", "text": "Well, we'll see him next week."},
+    {"language": "en", "text": "I was thinking about that. I think"},
+    {"language": "en", "text": "I will try to work on the SmartKom stuff"},
+    {"language": "en", "text": "and I'll if I can finish it today, I'll help you with that tomorrow,"},
+    {"language": "en", "text": "if you work on it?"},
+    {"language": "en", "text": "I don't have a problem with us working on it though? So."},
+    {"language": "en", "text": "And it"},
+    {"language": "en", "text": "I mean we just I mean it wouldn't hurt to write up a paper, cuz then, I mean, yeah I was talking with Nancy and Nancy said, you don't know whether you have a paper to write up until you write it up. So."},
+    {"language": "en", "text": "And since Jerry's coming back, we can run it by him too. So."}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Work on the SmartKom stuff and finish it, hopefully today.", "mustMention": ["SmartKom"], "owner": "me", "due": "2001-06-07"},
+    {"kind": "commitment", "text": "Help with that tomorrow, if the SmartKom work is finished today.", "mustMention": ["help"], "owner": "me", "due": "2001-06-08"},
+    {"kind": "keyPoint", "text": "The speaker told Jerry the SmartKom work would be finished before he got back.", "mustMention": ["Jerry"]},
+    {"kind": "keyPoint", "text": "Writing up a paper would not hurt: Nancy said you don't know whether you have a paper until you write it up.", "mustMention": ["paper"]}
+  ],
+  "forbidden": [],
+  "entities": [
+    {"kind": "name", "text": "SmartKom"},
+    {"kind": "name", "text": "Jerry"},
+    {"kind": "name", "text": "Nancy"},
+    {"kind": "date", "text": "today"},
+    {"kind": "date", "text": "tomorrow"},
+    {"kind": "date", "text": "Thursday"}
+  ],
+  "questions": [
+    {"question": "What is the speaker going to finish today?", "answer": "The SmartKom work."},
+    {"question": "What did the speaker tell Jerry?", "answer": "That the SmartKom work would be finished before he got back."},
+    {"question": "What did Nancy say about writing a paper?", "answer": "You don't know whether you have a paper until you write it up."}
+  ]
+}

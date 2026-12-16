@@ -1,0 +1,45 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "The thing i remember like i have to find out how to do it without redrawing the display each time"},
+    {"language": "en", "text": "Because the display at the moment does take"},
+    {"language": "en", "text": "You see like it takes a fraction of a segment to display but probably too much to update it to completely repaint the whole thing every second"},
+    {"language": "en", "text": "So at the moment i'm just whenever it needs to be repainted"},
+    {"language": "en", "text": "I'm not thinking about to do and just repainting the thing as a whole with a moving bar that's not a good idea"},
+    {"language": "en", "text": "But until i think of something better"},
+    {"language": "en", "text": "What i'll just do is i'll just i'll probably not have a moving bar the whole length but just some indicator somewhere"},
+    {"language": "en", "text": "Like whatever just a triangle moving at the bottom for now or something"},
+    {"language": "en", "text": "And then i can just like repaint a small area or something"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Yeah i have to find i have to find out the the commands for like really just redrawing a small small piece"},
+    {"language": "en", "text": "So i have to just there's examples t for for doing stuff like that"},
+    {"language": "en", "text": "I just have to read up on it"},
+    {"language": "en", "text": "But yeah displaying the the current position bar will be easy provided that my whole calculations of like where we are in time here are all correct"},
+    {"language": "en", "text": "I mean that's just something that isn't tested so far"},
+    {"language": "en", "text": "But it should be"},
+    {"language": "en", "text": "I mean"},
+    {"language": "en", "text": "So the the general concept"},
+    {"language": "en", "text": "Will will you two just keep on working on improving the information density measures or do you think there'll be a point when you say well that's that's it"},
+    {"language": "en", "text": "We have we have an information density score and and we'll be looking for something else to do"},
+    {"language": "en", "text": "Or"}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Find out how to redraw just a small area instead of repainting the whole display, reading up on the examples.", "mustMention": ["redraw|repaint|small"], "owner": "me"},
+    {"kind": "commitment", "text": "For now, show the position with a small indicator, such as a triangle moving at the bottom, instead of a bar the whole length.", "mustMention": ["triangle|indicator"], "owner": "me"},
+    {"kind": "keyPoint", "text": "Displaying the current position will be easy if the time calculations are right, which is not tested yet.", "mustMention": ["tested|calculation"]}
+  ],
+  "forbidden": [],
+  "entities": [],
+  "questions": [
+    {"question": "What will show the position for now?", "answer": "A small indicator, such as a triangle moving at the bottom."},
+    {"question": "What does the speaker have to find out?", "answer": "How to redraw just a small piece instead of repainting the whole display."}
+  ]
+}

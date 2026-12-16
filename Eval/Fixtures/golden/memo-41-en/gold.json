@@ -1,0 +1,57 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["Nynke", "Ellen", "Heidi", "Ben Nevis"],
+  "transcript": [
+    {"language": "en", "text": "I'll th i'll ask her if she'd mind coming down and helping you out for a while"},
+    {"language": "en", "text": "But i guess ellen was gonna be your the p the person who yeah your spare head"},
+    {"language": "en", "text": "Right"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "So mine is well she's actually climbing ben nevis today i think"},
+    {"language": "en", "text": "But she'll be back tomorrow"},
+    {"language": "en", "text": "Her name's nynke"},
+    {"language": "en", "text": "Did you guys meet her"},
+    {"language": "en", "text": "This seems the sort of thing that people might might find i find amusing to look at"},
+    {"language": "en", "text": "So i i'll i'll see if if she'd be willing to"},
+    {"language": "en", "text": "Oh who is that"},
+    {"language": "en", "text": "Oh yeah heidi"},
+    {"language": "en", "text": "Oh yeah she's good"},
+    {"language": "en", "text": "You guys might actually have something in common 'cause she does well you know stuff for the video coding and gesturing"},
+    {"language": "en", "text": "And autism"},
+    {"language": "en", "text": "But"},
+    {"language": "en", "text": "So okay"},
+    {"language": "en", "text": "Right what am i writing"},
+    {"language": "en", "text": "Okay nynke to volunteer"},
+    {"language": "en", "text": "Well no i will actually give her the the option"},
+    {"language": "en", "text": "But it sounds like the kind of thing where you know"},
+    {"language": "en", "text": "I think it's quite useful when you're at that stage to see the different kinds of technologies people use"},
+    {"language": "en", "text": "So"}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Ask her if she would mind coming down and helping out for a while.", "mustMention": ["help"], "owner": "me"},
+    {"kind": "keyPoint", "text": "Ellen was going to be the spare head.", "mustMention": ["Ellen"]},
+    {"kind": "keyPoint", "text": "Nynke is climbing Ben Nevis today and will be back tomorrow.", "mustMention": ["Ben Nevis|Nynke"]},
+    {"kind": "commitment", "text": "Give Nynke the option to volunteer.", "mustMention": ["option|volunteer"], "owner": "me"},
+    {"kind": "keyPoint", "text": "Heidi does video coding, gesture and autism work, so they may have something in common.", "mustMention": ["Heidi"]}
+  ],
+  "forbidden": [],
+  "entities": [
+    {"kind": "name", "text": "Ellen"},
+    {"kind": "name", "text": "Nynke"},
+    {"kind": "name", "text": "Ben Nevis"},
+    {"kind": "name", "text": "Heidi"},
+    {"kind": "date", "text": "today"},
+    {"kind": "date", "text": "tomorrow"}
+  ],
+  "questions": [
+    {"question": "Where is Nynke today?", "answer": "Climbing Ben Nevis."},
+    {"question": "When will Nynke be back?", "answer": "Tomorrow."},
+    {"question": "What will the speaker offer Nynke?", "answer": "The option to volunteer."}
+  ]
+}

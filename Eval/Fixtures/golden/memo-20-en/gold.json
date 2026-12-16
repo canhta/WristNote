@@ -1,0 +1,41 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-08-16T17:54:22Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "compiled fine. No problems."},
+    {"language": "en", "text": "And, I grabbed the sample stuff but I haven't,"},
+    {"language": "en", "text": "compiled it."},
+    {"language": "en", "text": "No Well, I haven't grabbed that one yet. So there's two."},
+    {"language": "en", "text": "There was another short one, yeah. And so I haven't grabbed the latest one that he just, put out yet."},
+    {"language": "en", "text": "So."},
+    {"language": "en", "text": "but, the software seemed to compile fine and everything, so."},
+    {"language": "en", "text": "And,"},
+    {"language": "en", "text": "So."},
+    {"language": "en", "text": "No, I I d-"},
+    {"language": "en", "text": "You asked me to write to him and I think I forgot to ask him about that."},
+    {"language": "en", "text": "Or if I did ask him, he didn't reply. I I don't remember yet ."},
+    {"language": "en", "text": "I'll I'll d- I'll double check that and ask him again."},
+    {"language": "en", "text": "Yeah. Yeah."},
+    {"language": "en", "text": "Maybe I'll send it to the list."},
+    {"language": "en", "text": "Yeah."}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "The software compiled fine; the sample code was grabbed but not compiled, and the latest release he just put out was not grabbed yet.", "mustMention": ["compile"]},
+    {"kind": "commitment", "text": "Double-check whether he was asked about that, and ask him again.", "mustMention": ["double check|ask"], "owner": "me"},
+    {"kind": "commitment", "text": "Send it to the list.", "mustMention": ["list"], "owner": "me"}
+  ],
+  "forbidden": [],
+  "entities": [],
+  "questions": [
+    {"question": "Did the software compile?", "answer": "Yes, it compiled fine."},
+    {"question": "What did the speaker forget?", "answer": "To ask him about that, or he did not reply."},
+    {"question": "What will the speaker do about it?", "answer": "Double-check and ask him again, maybe by sending it to the list."}
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-03-22T23:06:32Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["Andreas", "Stephane", "Aurora"],
+  "transcript": [
+    {"language": "en", "text": "So, I'm gonna try,"},
+    {"language": "en", "text": "but,"},
+    {"language": "en", "text": "we'll just have to see. So actually I wanna get together with both Andreas and,"},
+    {"language": "en", "text": "Stephane"},
+    {"language": "en", "text": "with their respective systems."},
+    {"language": "en", "text": "Right,"},
+    {"language": "en", "text": "and I haven't had s- chance to sit down and listen. I was going to do that this afternoon."},
+    {"language": "en", "text": "Well, Morgan and I were were having a debate about that."},
+    {"language": "en", "text": "Whereas I think it- it's probably something pathologic and actually Stephane's results,"},
+    {"language": "en", "text": "I think confirm that. He s- he did"},
+    {"language": "en", "text": "the Aurora system"},
+    {"language": "en", "text": "also got very lousy average error, like fifteen or"},
+    {"language": "en", "text": "or,"},
+    {"language": "en", "text": "fifteen to twenty percent average?"},
+    {"language": "en", "text": "But then he ran it just on the lapel,"},
+    {"language": "en", "text": "and got about five or six percent word error?"},
+    {"language": "en", "text": "So that that means to me that somewhere in the other recordings there are some pathological cases. But,"},
+    {"language": "en", "text": "you know, we th- that may not be true. It may be just some of the segments they're just doing a lousy job on."},
+    {"language": "en", "text": "So I'll I'll listen to it and find out since you'd actually split it up by"},
+    {"language": "en", "text": "segment. So I can actually listen to it."}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Get together with Andreas and Stephane about their respective systems.", "mustMention": ["Andreas|Stephane"], "owner": "me"},
+    {"kind": "commitment", "text": "Listen to the segments this afternoon to find out what is going wrong.", "mustMention": ["listen"], "owner": "me", "due": "2001-03-22"},
+    {"kind": "keyPoint", "text": "Stephane's Aurora system got fifteen to twenty percent average error overall but about five or six percent on the lapel alone, which suggests pathological cases in the other recordings.", "mustMention": ["lapel"]}
+  ],
+  "forbidden": [],
+  "entities": [
+    {"kind": "name", "text": "Andreas"},
+    {"kind": "name", "text": "Stephane"},
+    {"kind": "name", "text": "Morgan"},
+    {"kind": "name", "text": "Aurora"},
+    {"kind": "number", "text": "fifteen to twenty percent|15 to 20 percent"},
+    {"kind": "number", "text": "five or six percent|5 or 6 percent"},
+    {"kind": "date", "text": "this afternoon"}
+  ],
+  "questions": [
+    {"question": "Whom will the speaker get together with?", "answer": "Andreas and Stephane."},
+    {"question": "When will the speaker listen to the segments?", "answer": "This afternoon."},
+    {"question": "What error did the Aurora system get on the lapel?", "answer": "About five or six percent."}
+  ]
+}

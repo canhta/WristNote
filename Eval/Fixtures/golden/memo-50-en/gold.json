@@ -1,0 +1,44 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "But i will yeah i was going to update that one just 'cause yeah it just makes sense that then you then you can test out yeah"},
+    {"language": "en", "text": "Right"},
+    {"language": "en", "text": "Right yeah and then update"},
+    {"language": "en", "text": "Yep"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Yeah i haven't i haven't made any changes to it yet"},
+    {"language": "en", "text": "So yeah"},
+    {"language": "en", "text": "Yeah i'll just make that one and i'll let you know"},
+    {"language": "en", "text": "'cause yeah like i say two lines of code if that"},
+    {"language": "en", "text": "So anyways and then you can play"},
+    {"language": "en", "text": "There's not much to do yet"},
+    {"language": "en", "text": "But have to get better results like better presented"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Yeah and just to wire in the the topics and summaries"},
+    {"language": "en", "text": "So yeah that's pr well also yeah like that that as well"},
+    {"language": "en", "text": "So yeah"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Just wanna find out what kind of objects those were that for the other ones"}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Make the update to that one, two lines of code at most, and let the other person know.", "mustMention": ["update|let you know"], "owner": "me"},
+    {"kind": "commitment", "text": "Wire in the topics and summaries.", "mustMention": ["topics|summar"], "owner": "me"},
+    {"kind": "commitment", "text": "Find out what kind of objects were used for the other ones.", "mustMention": ["objects"], "owner": "me"}
+  ],
+  "forbidden": [],
+  "entities": [
+    {"kind": "number", "text": "two lines|2 lines"}
+  ],
+  "questions": [
+    {"question": "How big is the change?", "answer": "Two lines of code, if that."},
+    {"question": "What still needs to be wired in?", "answer": "The topics and summaries."}
+  ]
+}

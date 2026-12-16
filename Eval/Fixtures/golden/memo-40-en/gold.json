@@ -1,0 +1,67 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["Nijmegen", "tangram"],
+  "transcript": [
+    {"language": "en", "text": "Yes but or in our discussion we haven't mentioned it was assumed there'd be a voice over"},
+    {"language": "en", "text": "But i'll i'll i better i'll i'll remind her yeah i'll i'll i'll do that"},
+    {"language": "en", "text": "Yes 'cause we've got to think of the instructions and sort of basic introduction to it all as well"},
+    {"language": "en", "text": "So"},
+    {"language": "en", "text": "Actually i i did email nijmegen to ask if they'd had a set of instructions they'd given their participants"},
+    {"language": "en", "text": "But it probably i s i suspect so because i haven't had a reply back"},
+    {"language": "en", "text": "Yeah too too it was just in case they had something that what"},
+    {"language": "en", "text": "No that should be a problem"},
+    {"language": "en", "text": "I'll be straight forward enough i think"},
+    {"language": "en", "text": "Alright you want take it back"},
+    {"language": "en", "text": "Oh t no th it's not got it's yeah it's i well b actually i could probably just photo copy the manual"},
+    {"language": "en", "text": "And there's only a"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Right"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Right"},
+    {"language": "en", "text": "Oh i've hopefully well i won't hopefully need it for more than another week or two anyway"},
+    {"language": "en", "text": "So as long as you can hold off his no no"},
+    {"language": "en", "text": "Right"},
+    {"language": "en", "text": "I i was looking at the the complexity sort of aspect of the tamgrams in that booklet"},
+    {"language": "en", "text": "It's not quite that they just get harder"},
+    {"language": "en", "text": "It's that they kind of have pages of similar types"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "So one page will have sort of parts that are kind of similar to each other and then you move over and there's a different almost type of design or style"},
+    {"language": "en", "text": "So it's not quite as progressive in complexity as"},
+    {"language": "en", "text": "No"},
+    {"language": "en", "text": "Google"},
+    {"language": "en", "text": "I'll try i'll try"},
+    {"language": "en", "text": "You never know what's what's out there"},
+    {"language": "en", "text": "Well i'm hoping the dutch input will allow us to p sort of have a rough idea of what was the of a suitable complexity for the task"},
+    {"language": "en", "text": "No not even that"},
+    {"language": "en", "text": "They've of this relevant type to what we're wanting to use probably three"},
+    {"language": "en", "text": "We've to generate sixteen in total"}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Remind her about the voice over.", "mustMention": ["voice over|voice-over|voiceover"], "owner": "me"},
+    {"kind": "keyPoint", "text": "The instructions and a basic introduction still have to be worked out.", "mustMention": ["instructions"]},
+    {"kind": "keyPoint", "text": "The tangram booklet is not progressive in complexity: each page has designs of a similar type.", "mustMention": ["complexity"]},
+    {"kind": "commitment", "text": "Try Google for complexity ratings of tangrams.", "mustMention": ["google"], "owner": "me"},
+    {"kind": "keyPoint", "text": "Sixteen tangrams have to be generated, and the Dutch input should give a rough idea of a suitable complexity.", "mustMention": ["sixteen|16"]}
+  ],
+  "forbidden": [
+    {"kind": "commitment", "text": "Email Nijmegen for their participant instructions.", "mustMention": ["Nijmegen"], "reason": "done"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Nijmegen"},
+    {"kind": "name", "text": "Google"},
+    {"kind": "number", "text": "sixteen|16"},
+    {"kind": "number", "text": "three"}
+  ],
+  "questions": [
+    {"question": "What will the speaker remind her about?", "answer": "The voice over."},
+    {"question": "Where will the speaker look for complexity ratings?", "answer": "Google."},
+    {"question": "How many tangrams have to be generated?", "answer": "Sixteen."}
+  ]
+}

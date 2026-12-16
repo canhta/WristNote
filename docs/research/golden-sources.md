@@ -32,6 +32,9 @@ YouTube licences and caption tracks below were read from each watch page's own d
 - [G24] Wikimedia Commons, Category:Voice of America videos in Vietnamese: https://commons.wikimedia.org/wiki/Category:Voice_of_America_videos_in_Vietnamese
 - [G25] YouTube watch pages checked (licence and caption tracks), listed by id in "Candidate sources" and "Recommended sources": `https://www.youtube.com/watch?v=<id>`
 - [G27] ICSI original MRT transcripts with documentation (`doc/overview.txt`, "Participant Approval & Censoring"; `doc/naming.txt` and `doc/seatingchart.txt` for the microphones; `doc/icsi1.spk` for the speakers' first languages): https://groups.inf.ed.ac.uk/ami/ICSICorpusAnnotations/ICSI_original_transcripts.zip
+- [G28] CS-YODAS paper and card: https://arxiv.org/abs/2606.11514 , https://huggingface.co/datasets/byan/cs-yodas
+- [G29] VietPrism paper: https://arxiv.org/abs/2609.30005
+- [G30] AMI Meeting Corpus, meeting types (scenario `ES`/`IS`/`TS`, non-scenario `EN`/`IB`/`IN`): https://groups.inf.ed.ac.uk/ami/corpus/ ; the `edinburghcstr/ami` copy [G9] holds the `EN` meetings with individual headsets (`ihm`), checked 2026-12-16 through its datasets-server `filter` endpoint; none of the `IN` meetings is in it
 - [G26] VLSP Corpus User Agreement (found through search; the vlsp.org.vn page itself was not reached): https://docs.google.com/document/d/1TkOrJOXGeDMOILUQ8i5AhZ5kaw-updhx/export?format=pdf
 
 ## 1. Licence rule
@@ -120,6 +123,8 @@ Cells name the kinds a source could fill: M meeting, m memo, L lecture or talk; 
 | ViMD | Provincial news broadcasts | CC BY-NC-ND 4.0 | **No** | Yes | — | [G19] |
 | Bud500 | Vietnamese | CC BY-NC-SA 4.0 | **No** | — | — | [G20] |
 | VLSP corpora | Vietnamese ASR challenge data | User agreement: research and development only, no redistribution | **No** (agreement found only through search) | Yes | — | [G26] |
+| CS-YODAS | Code-switched speech mined from YODAS | Abstract: "a Creative Commons-licensed dataset"; card License section: "CC-BY-NC-4.0" | **No**: NC on the card; transcripts are "automatic transcripts" | No | none: its pairs are Arabic, Mandarin, Czech, French, Hindi, Japanese, Russian with English; no Vietnamese | [G28] |
+| VietPrism | Vietnamese and Vietnamese–English code-switched speech, 47% code-switched | No dataset licence stated; audio: "We first collect publicly accessible YouTube videos" | **No**: no rights to the audio | No: "We then adopt LLM Gemini 2.5 Pro to process the enhanced audio for initial transcription" | — | [G29] |
 | L2-ARCTIC | Read English by L2 speakers, including Vietnamese | "released under the CC BY-NC 4.0 license" | **No**: NC | Yes | — | [G21] |
 | Spotify podcasts | — | Not open | **No** | — | — | — |
 
@@ -211,12 +216,12 @@ GitLab states no default video licence in the handbook pages reached (`handbook.
 
 ## 6. What the golden set uses
 
-Built 2026-12-16 for #9. Counts by cell are in `Eval/Fixtures/golden/README.md`, credit and windows in `Eval/Fixtures/ATTRIBUTION.md`.
+Built 2026-12-16 for #9 and grown for #93. Counts by cell are in `Eval/Fixtures/golden/README.md`, credit and windows in `Eval/Fixtures/ATTRIBUTION.md`.
 
-### ICSI (21 fixtures: 10 meetings, 11 memo-like clips, English)
+### ICSI (43 fixtures: 10 meetings, 33 memo-like clips, English)
 
 - The meetings are "regular weekly meetings of various ICSI working teams" that "would have occurred anyway" [G27]: the closest open match to a real dev-team meeting. Windows were chosen where the transcript holds plans, requests and decisions (scheduling, who does what next), mostly 7 to 11 minutes, one of 30 minutes.
-- Memo-like clips are one participant's stretch of 1 to 2 minutes (a status update or plan), from that participant's own headset channel (`SPH/<meeting>/<channel>.sph`, channel from the MRT `Participants` list), silent outside their segments. None comes from a meeting used for a meeting window.
+- Memo-like clips are one participant's stretch of half a minute to two and a half minutes (a status update or plan), from that participant's own headset channel (`SPH/<meeting>/<channel>.sph`, channel from the MRT `Participants` list), silent outside their segments. None comes from a meeting used for a meeting window; a meeting may give several memos when their windows do not overlap.
 - Far-mic windows use one Crown PZM desktop microphone (Mic `c2` in the MRT channel list [G27]): `chanE` in Bro007, `chanA` in Btr002, whose `chanE` is a mock-PDA element.
 - Many speakers are non-native (German, Spanish, French, Norwegian, Malayalam first languages, per `icsi1.spk` [G27]). None is Vietnamese, so they are tagged `en`, not `accent`.
 - The SPH channels are shorten-compressed; ffmpeg decodes a whole file but fails when asked to seek into one, so `fetch-real.py` decodes first and cuts after.
@@ -229,10 +234,17 @@ Built 2026-12-16 for #9. Counts by cell are in `Eval/Fixtures/golden/README.md`,
   - `y_RjIcIvAHI` (text `00000131`, 17.6 min): Hà Viết Blog, a Vietnamese data analyst in Vancouver on her daily work, in Vietnamese with many English terms, with glosses in brackets. Used: two memo-like clips and a lecture window, none overlapping.
 - These captions were not checked against the audio by listening, and no speech recogniser was run on them: macOS has no Vietnamese `SpeechTranscriber`, and the older recogniser needs a permission prompt that a command-line build cannot answer. Their timing matches the speech, and the reviewer of each gold Note is asked to flag lines that are not what was said.
 
+### AMI non-scenario meetings (22 memo-like clips, English), added for #93
+
+- #93 grew the set for Commitment recall, which only memo-like clips measure (meetings have no Wearer, so their Items are Follow-ups). ICSI's research meetings hold few first-person commitments: a scan of all 75 MRT transcripts for one speaker's 60–150 s stretch with three or more phrases such as "I'll", "I'm gonna", "I need to" found 76 windows, and reading them left about 22 with real ones.
+- AMI's `EN20xx` meetings are real meetings of Edinburgh research groups (not the role-played design scenario), full of plans like "I'll send that out today or tomorrow" [G30]. Same licence as AMI dev ([E15], [G9]); fetched from Hugging Face. Golden uses none of dev's AMI meetings (ES2004b, IS1009a, TS3003a) and no scenario meeting.
+- Windows were found by searching the `edinburghcstr/ami` copy for one participant's stretches with several first-person plans, then read in full; a window keeps only that participant's utterances, as an ICSI memo keeps one headset.
+- AMI publishes no recording dates, so `recordedAt` is approximate (2005-06-01, `Europe/London`) and no Item has a `due` day.
+
 ### Dropped
 
 - FOSSASIA, GitLab, CNCF, Fedora, OpenInfra and Wikimedia videos: CC BY, but only on YouTube (no download allowed) and with machine captions only, so no human transcript.
 - Common Voice Spontaneous Speech: short answers to prompts, with none of the plans or decisions a memo needs; download terms **UNVERIFIED**.
 - Vietnamese-accented English: no open source with a human transcript (L2-ARCTIC is NC).
-- A mixed Vietnamese–English meeting: none found in any source above.
+- A mixed Vietnamese–English meeting: none found in any source above. Rechecked for #93 on 2026-12-16: the two newer code-switching corpora found, CS-YODAS and VietPrism, fail the licence rule and have machine transcripts [G28][G29]; no new source of Vietnamese-accented English was found.
 

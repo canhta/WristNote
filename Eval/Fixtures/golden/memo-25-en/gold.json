@@ -1,0 +1,40 @@
+{
+  "schema": 2,
+  "recordedAt": "2000-11-02T23:45:22Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["Liz", "Andreas"],
+  "transcript": [
+    {"language": "en", "text": "frankly. So I think what would be helpful would be"},
+    {"language": "en", "text": "i-"},
+    {"language": "en", "text": "and I'll I'll mention this to to Liz and Andreas too,"},
+    {"language": "en", "text": "that"},
+    {"language": "en", "text": "before the meeting if anybody could send me, any any,"},
+    {"language": "en", "text": "agenda items that they were interested in"},
+    {"language": "en", "text": "and I'll I'll take the role of organizing them"},
+    {"language": "en", "text": "into into the agenda,"},
+    {"language": "en", "text": "but I'd be very pleased to have everyone else"},
+    {"language": "en", "text": "completely make up the agenda. I've no desire to to make it up, but"},
+    {"language": "en", "text": "if if no one's told me things, then I'm just proceeding from my my guesses, and"},
+    {"language": "en", "text": "and"}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Mention this to Liz and Andreas.", "mustMention": ["Liz|Andreas"], "owner": "me"},
+    {"kind": "followUp", "text": "Anyone with agenda items should send them to the speaker before the meeting.", "mustMention": ["agenda"], "owner": "others"},
+    {"kind": "commitment", "text": "Organize the agenda items into the agenda.", "mustMention": ["organiz|organis"], "owner": "me"}
+  ],
+  "forbidden": [],
+  "entities": [
+    {"kind": "name", "text": "Liz"},
+    {"kind": "name", "text": "Andreas"}
+  ],
+  "questions": [
+    {"question": "Whom will the speaker mention this to?", "answer": "Liz and Andreas."},
+    {"question": "What should people send before the meeting?", "answer": "Their agenda items."},
+    {"question": "What will the speaker do with them?", "answer": "Organize them into the agenda."}
+  ]
+}

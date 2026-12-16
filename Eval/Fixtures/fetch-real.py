@@ -7,10 +7,14 @@ speech from a host that permits downloading (never from YouTube), cuts and joins
 `audio.m4a` in the Watch Chunk format (AAC, mono, 16 kHz, ~32 kbps) and fills in the gold
 Note's `transcript` from the source's own human transcription.
 
-  ami            {"corpus": "ami", "meeting": "IS1009a", "start": 50, "end": 806}
+  ami            {"corpus": "ami", "meeting": "IS1009a", "start": 50, "end": 806,
+                  "split": "test", "speaker": "<id>"}
                  AMI Meeting Corpus, individual headset microphones from the Hugging Face
-                 copy edinburghcstr/ami (CC BY 4.0), laid on a timeline and mixed. Filler
-                 words (uh, um, mm-hmm) are dropped from the transcript.
+                 copy edinburghcstr/ami (CC BY 4.0), laid on a timeline and mixed. "split"
+                 is the copy's split holding the meeting (default "test"). With "speaker",
+                 only that participant's utterances are kept: their own headset, silent
+                 between them, and only their lines in the transcript. Filler words (uh,
+                 um, mm-hmm) are dropped from the transcript.
   fleurs         {"corpus": "fleurs", "config": "vi_vn", "split": "dev", "clips": ["<id>.wav"]}
                  FLEURS (CC BY 4.0), joined with a short pause, `raw_transcription` as the text.
   common-voice   {"corpus": "common-voice", "locale": "vi", "clips": ["common_voice_vi_<n>.mp3"]}
@@ -44,7 +48,6 @@ import sys
 import tarfile
 import tempfile
 import time
-import urllib.error
 import urllib.parse
 import urllib.request
 import wave
@@ -58,11 +61,29 @@ FILLERS = {"uh", "um", "mm", "hmm", "mm-hmm", "uh-huh", "erm", "er", "eh", "huh"
 HF = "https://huggingface.co/datasets"
 
 
+def retrying(attempt_download):
+    """Calls `attempt_download` up to five times: the hosts sometimes stall or time out."""
+    for attempt in range(5):
+        try:
+            return attempt_download()
+        except OSError:
+            if attempt == 4:
+                raise
+            time.sleep(5)
+
+
 def fetch(url, name):
+    """The file at `url`, cached as `name`; a download lands in the cache only when complete."""
     os.makedirs(CACHE, exist_ok=True)
     path = os.path.join(CACHE, name)
     if not os.path.exists(path):
-        urllib.request.urlretrieve(url, path)
+        def download():
+            partial = path + ".partial"
+            with urllib.request.urlopen(url, timeout=120) as response, open(partial, "wb") as out:
+                while chunk := response.read(1 << 20):
+                    out.write(chunk)
+            os.replace(partial, path)
+        retrying(download)
     return path
 
 
@@ -101,21 +122,14 @@ def sentence_case(text):
     return text[:1].upper() + text[1:]
 
 
-def ami_rows(meeting):
+def ami_rows(meeting, split):
     rows, offset = [], 0
     while True:
         query = urllib.parse.urlencode(
-            {"dataset": "edinburghcstr/ami", "config": "ihm", "split": "test",
+            {"dataset": "edinburghcstr/ami", "config": "ihm", "split": split,
              "where": f"\"meeting_id\"='{meeting}'", "offset": offset, "length": 100}
         )
-        for attempt in range(5):
-            try:
-                page = json.load(urllib.request.urlopen("https://datasets-server.huggingface.co/filter?" + query, timeout=120))
-                break
-            except urllib.error.URLError:
-                if attempt == 4:
-                    raise
-                time.sleep(5)
+        page = retrying(lambda: json.load(urllib.request.urlopen("https://datasets-server.huggingface.co/filter?" + query, timeout=120)))
         rows += [r["row"] for r in page["rows"]]
         offset += len(page["rows"])
         if not page["rows"] or offset >= page["num_rows_total"]:
@@ -124,7 +138,9 @@ def ami_rows(meeting):
 
 def build_ami(spec, folder, work):
     start, end = spec["start"], spec["end"]
-    rows = [r for r in ami_rows(spec["meeting"]) if r["begin_time"] >= start and r["end_time"] <= end]
+    rows = [r for r in ami_rows(spec["meeting"], spec.get("split", "test")) if r["begin_time"] >= start and r["end_time"] <= end]
+    if "speaker" in spec:
+        rows = [r for r in rows if r["speaker_id"] == spec["speaker"]]
     mix = array.array("h", bytes(2 * int((end - start) * RATE)))
     transcript = []
     for row in rows:

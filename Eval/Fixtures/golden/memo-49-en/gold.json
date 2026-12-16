@@ -1,0 +1,46 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "Which i d i really think we need to take into account"},
+    {"language": "en", "text": "I mean you may take it into account and say no you're wrong and here's why but i i i'm gonna need some convincing"},
+    {"language": "en", "text": "Or t or or two and see this one gives you this and this g and can't you know are they fundamentally incompatible"},
+    {"language": "en", "text": "Or can we yeah"},
+    {"language": "en", "text": "Okay"},
+    {"language": "en", "text": "I think this is gonna take about three weeks 'cause he's got plenty of reading to do"},
+    {"language": "en", "text": "So maybe we get together again in the yeah i mean i'll send them the references immediately"},
+    {"language": "en", "text": "Is that enough time for you do you think"},
+    {"language": "en", "text": "Is that enough time for you to to read and think about"},
+    {"language": "en", "text": "If y if if it's too tight you know i think m we can say four"},
+    {"language": "en", "text": "Or are you gonna be on holiday"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Maybe four weeks"},
+    {"language": "en", "text": "Okay"},
+    {"language": "en", "text": "Okay"},
+    {"language": "en", "text": "So we should get together probably in about four weeks yes"},
+    {"language": "en", "text": "So when are you gonna bring this beautiful baby in to see everybody"},
+    {"language": "en", "text": "Good good"},
+    {"language": "en", "text": "That's great"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "The other approach has to be taken into account, and the speaker will need convincing.", "mustMention": ["convinc"]},
+    {"kind": "commitment", "text": "Send them the references immediately.", "mustMention": ["references"], "owner": "me"},
+    {"kind": "decision", "text": "They get together again in about four weeks, since the reading will take about three.", "mustMention": ["four weeks"]}
+  ],
+  "forbidden": [],
+  "entities": [
+    {"kind": "number", "text": "three weeks|3 weeks"},
+    {"kind": "number", "text": "four weeks|4 weeks"}
+  ],
+  "questions": [
+    {"question": "What will the speaker send, and when?", "answer": "The references, immediately."},
+    {"question": "When will they get together again?", "answer": "In about four weeks."}
+  ]
+}

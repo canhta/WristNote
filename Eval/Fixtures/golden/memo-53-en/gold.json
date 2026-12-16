@@ -1,0 +1,67 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["Cedric"],
+  "transcript": [
+    {"language": "en", "text": "End of march might be okay"},
+    {"language": "en", "text": "I'm going away for two weeks on the fourth of april"},
+    {"language": "en", "text": "And then i'm coming back just in time for the conference"},
+    {"language": "en", "text": "So any organising at least stuff where i need to be where we need to meet physically has to be done before that"},
+    {"language": "en", "text": "I tell you one thing"},
+    {"language": "en", "text": "It's starting on the wednesday and the first day back is tuesday"},
+    {"language": "en", "text": "I think i'm coming back"},
+    {"language": "en", "text": "I'm trying to get this right"},
+    {"language": "en", "text": "Hopefully i'll be back in time that we'll be able to do something the day before"},
+    {"language": "en", "text": "'cause i think i'm gonna be back"},
+    {"language": "en", "text": "Might even have to come in in the evening"},
+    {"language": "en", "text": "But that's not the end of the world but we might have to set some things up"},
+    {"language": "en", "text": "Like maybe just get the chairs organised or whatever"},
+    {"language": "en", "text": "We might actually have to go into the rooms and get things ready"},
+    {"language": "en", "text": "And there's gonna be other things like getting the technology ready"},
+    {"language": "en", "text": "So not only is there a pressure to have"},
+    {"language": "en", "text": "Talks that are on a similar topic together but also if people need the same kind of computer set up"},
+    {"language": "en", "text": "It's good to have them together so we don't have to keep changing it"},
+    {"language": "en", "text": "So because i th i think it was cedric has already offered to do whatever we need him to do"},
+    {"language": "en", "text": "But he just needs to know in advance what people need so that he can be there and and get it ready for them"},
+    {"language": "en", "text": "So i think when people"},
+    {"language": "en", "text": "Well hopefully most people will d either have something like powerpoint or they'll just have p. d. f. slides or something"},
+    {"language": "en", "text": "Hopefully no one will have anything too specialized"},
+    {"language": "en", "text": "S sh z"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Yeah it's got a lot in there"},
+    {"language": "en", "text": "But i think it does take a little bit of i mean i think sometimes maybe people need to be in linux rather than windows and so booting in and out"},
+    {"language": "en", "text": "M is sometimes an issue i think"},
+    {"language": "en", "text": "But i think what we should say is when i put out this call"},
+    {"language": "en", "text": "I'll put both deadlines and i think i'll say that when you send in your abstract"},
+    {"language": "en", "text": "You need to mention that any technology you intend to use so that at least if we have all the information yeah"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "The speaker goes away for two weeks on the fourth of April and comes back just in time for the conference, so organising that needs a meeting in person must happen before then.", "mustMention": ["april"]},
+    {"kind": "keyPoint", "text": "Talks on similar topics, and talks that need the same computer setup, should be grouped together.", "mustMention": ["together"]},
+    {"kind": "keyPoint", "text": "Cedric has offered to set up the technology, but he needs to know in advance what people need.", "mustMention": ["Cedric"]},
+    {"kind": "commitment", "text": "Put both deadlines in the call, and ask people to mention any technology they intend to use when they send their abstract.", "mustMention": ["deadline|technology"], "owner": "me"}
+  ],
+  "forbidden": [
+    {"kind": "commitment", "text": "Come in the evening before to set up the chairs.", "mustMention": ["chairs"], "reason": "hypothetical"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Cedric"},
+    {"kind": "date", "text": "fourth of April|4th of April|April 4"},
+    {"kind": "date", "text": "end of March"},
+    {"kind": "number", "text": "two weeks|2 weeks"},
+    {"kind": "name", "text": "PowerPoint|powerpoint"},
+    {"kind": "name", "text": "Linux"},
+    {"kind": "name", "text": "Windows"}
+  ],
+  "questions": [
+    {"question": "When does the speaker go away?", "answer": "On the fourth of April, for two weeks."},
+    {"question": "Who will set up the technology?", "answer": "Cedric."},
+    {"question": "What will the call ask people to mention?", "answer": "Any technology they intend to use."}
+  ]
+}

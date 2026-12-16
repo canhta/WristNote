@@ -1,0 +1,50 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-06-07T21:58:18Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["DARPA", "Don", "Dave Gelbart", "Tcl-TK"],
+  "transcript": [
+    {"language": "en", "text": "Yeah, I haven't done that. So. I have lots of stuff to add that's just in my own directory. I'll try to get to that."},
+    {"language": "en", "text": "OK. So Jane also wanted to talk about participant approval, but I don't really think there's much to talk about. I'm just gonna do it. And if anyone objects too much then they can do it instead."},
+    {"language": "en", "text": "I'm gonna send out to the participants, with links to web pages which contain the transcripts and allow them to"},
+    {"language": "en", "text": "suggest edits. And then bleep them out."},
+    {"language": "en", "text": "For the ones that we have."},
+    {"language": "en", "text": "Nope, they'll have access to the audio also."},
+    {"language": "en", "text": "I mean that's my intention. Because the transcripts might not be right. So you want people to be able to listen to them."},
+    {"language": "en", "text": "Oh, that's a good point."},
+    {"language": "en", "text": "That's a good point. Yeah, it's it's probably going to have to be the uncompressed versions because, it takes too long to do random access decompression."},
+    {"language": "en", "text": "Well, that was the other point. Yep, that's another agenda item."},
+    {"language": "en", "text": "So,"},
+    {"language": "en", "text": "But that is a good point so we'll get to that, too. DARPA demo status, not much to say. The back-end stuff is working out fine. It's more or less ready to go. I've added some stuff that indes- indexes by the meeting type MR, EDU, et cetera and also by the user ID."},
+    {"language": "en", "text": "So that the front-end can then do filtering based on that as well."},
+    {"language": "en", "text": "The back-end is going more slowly as I s- I think I said before just cuz I'm not much of a Tcl-TK programmer."},
+    {"language": "en", "text": "And Dave Gelbart says he's a little too busy. So I think Don and I are gonna work on that and and you and I can just talk about it off-line more."},
+    {"language": "en", "text": "But the back-end was pretty smooth. So I think, we'll have something. It may not be as"},
+    {"language": "en", "text": "As pretty as we might like, but we'll have something."}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Add the stuff that is only in the speaker's own directory.", "mustMention": ["directory"], "owner": "me"},
+    {"kind": "commitment", "text": "Send the participants links to web pages with the transcripts and audio, so they can suggest edits, then bleep out what they ask.", "mustMention": ["participants"], "owner": "me"},
+    {"kind": "keyPoint", "text": "The audio for participant approval will probably have to be the uncompressed versions, since random access decompression is too slow.", "mustMention": ["uncompressed"]},
+    {"kind": "keyPoint", "text": "The DARPA demo back-end works and now indexes by meeting type and user ID.", "mustMention": ["DARPA|index"]},
+    {"kind": "commitment", "text": "Work on the slower Tcl-TK part with Don, since Dave Gelbart is too busy.", "mustMention": ["Don"], "owner": "me"}
+  ],
+  "forbidden": [],
+  "entities": [
+    {"kind": "name", "text": "Jane"},
+    {"kind": "name", "text": "DARPA"},
+    {"kind": "name", "text": "Dave Gelbart"},
+    {"kind": "name", "text": "Don"},
+    {"kind": "name", "text": "Tcl-TK|Tcl/Tk"}
+  ],
+  "questions": [
+    {"question": "How will participants approve the transcripts?", "answer": "Through web pages with the transcripts and audio, where they can suggest edits."},
+    {"question": "How far along is the DARPA demo back-end?", "answer": "It works and is more or less ready to go."},
+    {"question": "Who will work on the Tcl-TK part with the speaker?", "answer": "Don."}
+  ]
+}

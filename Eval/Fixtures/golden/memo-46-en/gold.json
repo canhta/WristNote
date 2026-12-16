@@ -1,0 +1,35 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "A sound server"},
+    {"language": "en", "text": "Hopefully yeah"},
+    {"language": "en", "text": "Yep i'll do that today"},
+    {"language": "en", "text": "And i'll yeah i'll make a script to run it and put that in the group directory"},
+    {"language": "en", "text": "And i'll send around the email when it's done"},
+    {"language": "en", "text": "It'll be the bit where it creates the clock"},
+    {"language": "en", "text": "Or is there stuff in the display as well"}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Make it today.", "mustMention": ["today"], "owner": "me"},
+    {"kind": "commitment", "text": "Make a script to run it and put it in the group directory.", "mustMention": ["script"], "owner": "me"},
+    {"kind": "commitment", "text": "Send around an email when it is done.", "mustMention": ["email"], "owner": "me"},
+    {"kind": "keyPoint", "text": "The change is probably in the bit that creates the clock, or maybe in the display as well.", "mustMention": ["clock"]}
+  ],
+  "forbidden": [],
+  "entities": [
+    {"kind": "date", "text": "today"}
+  ],
+  "questions": [
+    {"question": "When will the speaker do it?", "answer": "Today."},
+    {"question": "Where will the script go?", "answer": "In the group directory."},
+    {"question": "How will people know it is done?", "answer": "The speaker will send around an email."}
+  ]
+}

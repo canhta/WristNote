@@ -1,0 +1,46 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "I'll have to look"},
+    {"language": "en", "text": "I can't remember how this works now 'cause it was a while ago"},
+    {"language": "en", "text": "So"},
+    {"language": "en", "text": "Yeah and you'll get nothing back unless i look at it right"},
+    {"language": "en", "text": "So i best for for us for me to do that"},
+    {"language": "en", "text": "I i yeah i i mean it's really good that you're y putting things out for for review and saying like why for stuff"},
+    {"language": "en", "text": "But we don't we also don't want to burn too much of your time recording stuff that that nobody's ever gonna look at necessarily"},
+    {"language": "en", "text": "So i mean this this might be a good case for or it might or it might be that you should just like you know"},
+    {"language": "en", "text": "Talk to me about this stuff if i happen to be around at the time that you're doing it and not y so i if the writing stuff down on the wiki gets to be too high a proportion of things"},
+    {"language": "en", "text": "Then then you don't necessarily wanna do it"},
+    {"language": "en", "text": "You do you know what i mean"},
+    {"language": "en", "text": "The so i th i think it's great to have the records and that's really important"},
+    {"language": "en", "text": "Especially in in big dispersed groups but this is kind of a smaller group"},
+    {"language": "en", "text": "So it you know we can do things more informally where f you feel the wikis are getting in the way of things"},
+    {"language": "en", "text": "So"},
+    {"language": "en", "text": "Oh yeah it well if it aids you in thinking to write it down then definitely write it down"},
+    {"language": "en", "text": "'cause yeah we want clear thinking"},
+    {"language": "en", "text": "I can't actually remember i how it worked with the the moulds"},
+    {"language": "en", "text": "I mean i w i wanted to make sure that"},
+    {"language": "en", "text": "No i can't even remember"},
+    {"language": "en", "text": "So i'll i'll look at it"},
+    {"language": "en", "text": "But i'm sure it's fine 'cause it's just my memory of things"}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Look again at how it worked with the moulds.", "mustMention": ["look"], "owner": "me"},
+    {"kind": "keyPoint", "text": "Writing things on the wiki that nobody may read should not take too much time; in a small group things can be done more informally.", "mustMention": ["wiki"]},
+    {"kind": "keyPoint", "text": "If writing something down helps thinking, write it down.", "mustMention": ["write|writing"]}
+  ],
+  "forbidden": [],
+  "entities": [],
+  "questions": [
+    {"question": "What will the speaker check?", "answer": "How it worked with the moulds."},
+    {"question": "What does the speaker say about the wiki?", "answer": "Don't spend too much time writing things nobody will read; a small group can be informal."}
+  ]
+}

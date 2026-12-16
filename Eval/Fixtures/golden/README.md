@@ -9,9 +9,10 @@ Real recordings with reviewed gold Notes. They are used only to decide between E
 Nobody records for this set. Every fixture is a window of real speech that its publisher released under CC0, CC BY or the public domain, with a transcript written by people. The sources, their licences and the evidence are in `docs/research/golden-sources.md`; credit and changes are in `../ATTRIBUTION.md`.
 
 - **ICSI Meeting Corpus** (CC BY 4.0): real weekly meetings of research teams at ICSI, Berkeley, 2000 to 2002, with the corpus's time-aligned transcripts. All participants signed a consent form and knew the recordings would be published.
+- **AMI Meeting Corpus** (CC BY 4.0): the non-scenario meetings (`EN20xx`), real meetings of research groups at Edinburgh, with the corpus's human transcripts, from the Hugging Face copy. Only memo-like clips, and none of the meetings dev uses.
 - **YODAS2** (CC BY 4.0, from YouTube videos released under CC BY): Vietnamese and mixed Vietnamese–English speech with the captions the channel uploaded.
 
-The audio is not from a Watch microphone. ICSI is close-talking headsets (mixed, or one speaker's own) or one desktop microphone on the table; YODAS is whatever the channel recorded. Device conditions (wrist, pocket, screen off) come from the device spikes (#7), not from this set.
+The audio is not from a Watch microphone. ICSI is close-talking headsets (mixed, or one speaker's own) or one desktop microphone on the table; AMI is one speaker's own headset; YODAS is whatever the channel recorded. Device conditions (wrist, pocket, screen off) come from the device spikes (#7), not from this set.
 
 ## Fixture
 
@@ -31,7 +32,7 @@ It downloads only from hosts that permit it (groups.inf.ed.ac.uk, Hugging Face).
 
 ## Taxonomy
 
-- Kinds: `memo`, `meeting`, `lecture`. A golden memo is a memo-like clip: one speaker for about one to two minutes, a status update or a short stretch of a talk, with the speaker as the Wearer (`owner: "me"` for what they will do). An ICSI memo is that speaker's own headset, silent outside their segments, so other voices drop out.
+- Kinds: `memo`, `meeting`, `lecture`. A golden memo is a memo-like clip: one speaker for about half a minute to two and a half minutes, a status update or a short stretch of a talk, with the speaker as the Wearer (`owner: "me"` for what they will do). An ICSI or AMI memo is that speaker's own headset, silent outside their segments, so other voices drop out: what others promised them is a Follow-up only when the speaker says it.
 - Languages: `en`, `accent` (Vietnamese-accented English), `vi`, `mixed` (Vietnamese and English). Non-native English from other first languages (many ICSI speakers) is `en`: `accent` means a Vietnamese accent only.
 - Conditions, one per fixture, the first that applies:
   - `far-mic`: one desktop microphone on the table;
@@ -40,17 +41,25 @@ It downloads only from hosts that permit it (groups.inf.ed.ac.uk, Hugging Face).
   - `diacritics`: many names with Vietnamese diacritics;
   - `clean` otherwise. For YODAS, "clean" means no condition was identified; nobody listened for noise.
 - Meetings have no Wearer, as in dev's AMI fixtures: what someone takes on is a Follow-up, owned by the person's name when it is said and `others` when not.
-- `recordedAt` is when the source was recorded, in its own time zone, from the corpus (ICSI) or approximately (YODAS gives no date). With an approximate date, no gold Item has a `due` day.
+- `recordedAt` is when the source was recorded, in its own time zone, from the corpus (ICSI) or approximately (YODAS and AMI give no date; AMI's is 2005-06-01 in `Europe/London`). With an approximate date, no gold Item has a `due` day.
 
 ## Current set
 
 | Kind | en | accent | vi | mixed |
 |---|---|---|---|---|
 | meeting | 10 (clean 6, far-mic 2, overlap 1, long 1) | 0 | 1 (diacritics) | 0 |
-| memo | 11 (clean) | 0 | 1 (clean) | 2 (clean) |
+| memo | 55 (clean) | 0 | 1 (clean) | 2 (clean) |
 | lecture | 0 | 0 | 0 | 1 (clean) |
 
 Gaps, and why (details in `docs/research/golden-sources.md`): no open source has real Vietnamese-accented English with a human transcript, and none has a real mixed Vietnamese–English meeting. The YODAS Vietnamese captions are mostly machine captions uploaded as "manual"; only a few videos have captions a person wrote.
+
+## Size
+
+The set is sized for Commitment recall, the product's main promise (#93). Only memos carry Commitments, so the number that matters is how many Commitment Items the set holds, not how many fixtures.
+
+- The #20 decision record (`Eval/Results/golden-compare-20261216T052458Z.md`) had 20 Commitments in 10 memos. It resolved a Commitment recall difference of 22.8 points in the paired comparison, and 32.4 points on the line "Two systems on these fixtures differ detectably only by more than" (two independent systems, 95% confidence, 80% power).
+- A minimum detectable difference is 2.80 standard errors, and the bootstrap standard error of a recall pooled over Items falls as 1/√n when fixtures hold similar numbers of Items. So a 10-point paired difference needs about 20 × (22.8 / 10)² ≈ 104 Commitments, and 10 points on the independent line about 20 × (32.4 / 10)² ≈ 210.
+- The set holds 102 Commitments in 54 memos: expected about 10 points paired and about 14 on the independent line. The open sources hold too few first-person commitments for 210 (`docs/research/golden-sources.md`). The next golden run's report is the measure; the estimate assumes recall stays near the 67–80% measured, and a recall nearer 50% widens it.
 
 ## Adding a fixture
 

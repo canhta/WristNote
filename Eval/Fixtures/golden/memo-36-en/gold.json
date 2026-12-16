@@ -1,0 +1,65 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["Java", "NITE XML", "Dave"],
+  "transcript": [
+    {"language": "en", "text": "I've i've sort of i've written it for for dil just in half an hour or something similar"},
+    {"language": "en", "text": "It's just you put them in a hash table and and say well if it exists already in the hash table then you increase the count by one and i'll probably implement some filter for filtering out numbers or something"},
+    {"language": "en", "text": "Really"},
+    {"language": "en", "text": "How do you do that"},
+    {"language": "en", "text": "Okay well i don't know any perl"},
+    {"language": "en", "text": "I mean if anyone wants to do a perl script for that that does it does it nicely i"},
+    {"language": "en", "text": "I've no problem with that"},
+    {"language": "en", "text": "I but i think i have the java code virtually ready because for dil i wrote something very similar"},
+    {"language": "en", "text": "Like for dil i wrote something that counts the the different occurrences of all the tags"},
+    {"language": "en", "text": "Sorry"},
+    {"language": "en", "text": "The hash table"},
+    {"language": "en", "text": "I've never serialized anything"},
+    {"language": "en", "text": "Wouldn't that be absolutely massive though"},
+    {"language": "en", "text": "And then seriali and then write the serialization to a file"},
+    {"language": "en", "text": "So you want like a se like a file which is the serialization of a hash table"},
+    {"language": "en", "text": "Okay"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "I i'll i'll check if i understand how it works"},
+    {"language": "en", "text": "I mean otherwise i can give you the code for loading a dictionary"},
+    {"language": "en", "text": "Give you my my it's just it's it's sort of it's a line break separated file you know"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Yeah i'll see if i understand how to serialize"},
+    {"language": "en", "text": "There's a there's a serialise command so that gives me one mega mother of a s"},
+    {"language": "en", "text": "Yeah but do they automatically write to the file anyway i'll i'll figure that out"},
+    {"language": "en", "text": "We don't have to"},
+    {"language": "en", "text": "Yes is that pretty much"},
+    {"language": "en", "text": "Pretty much it"},
+    {"language": "en", "text": "So dave and me look at how nite x. m. l. works and we're"},
+    {"language": "en", "text": "I'll build a dictionary as soon as i get the text"},
+    {"language": "en", "text": "And yeah so that"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "The Java code that counts words in a hash table is virtually ready, since the speaker wrote something very similar for DIL.", "mustMention": ["hash table|java"]},
+    {"kind": "commitment", "text": "Implement a filter that filters out numbers.", "mustMention": ["filter"], "owner": "me"},
+    {"kind": "commitment", "text": "Check how to serialize the hash table to a file.", "mustMention": ["serializ|serialis"], "owner": "me"},
+    {"kind": "commitment", "text": "Build a dictionary as soon as the text arrives.", "mustMention": ["dictionary"], "owner": "me"},
+    {"kind": "commitment", "text": "Look at how NITE XML works, with Dave.", "mustMention": ["nite"], "owner": "me"}
+  ],
+  "forbidden": [
+    {"kind": "commitment", "text": "Write a Perl script for the counting.", "mustMention": ["perl"], "reason": "hypothetical"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Java"},
+    {"kind": "name", "text": "Perl"},
+    {"kind": "name", "text": "NITE XML|nite x. m. l."},
+    {"kind": "name", "text": "Dave"},
+    {"kind": "name", "text": "DIL|dil"}
+  ],
+  "questions": [
+    {"question": "What language is the counting code in?", "answer": "Java."},
+    {"question": "What will the filter remove?", "answer": "Numbers."},
+    {"question": "When will the speaker build the dictionary?", "answer": "As soon as the text arrives."}
+  ]
+}

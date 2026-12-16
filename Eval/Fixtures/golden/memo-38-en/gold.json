@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["Melissa", "Jean"],
+  "transcript": [
+    {"language": "en", "text": "If you hear just laughter on either side yeah do that"},
+    {"language": "en", "text": "Yeah yeah i don't know we'll have to i'll"},
+    {"language": "en", "text": "Okay so laughter during speech"},
+    {"language": "en", "text": "I'll f i'll talk to melissa and jean"},
+    {"language": "en", "text": "S"},
+    {"language": "en", "text": "No we don't have any qual tags like they use"},
+    {"language": "en", "text": "But i'll f i'll"},
+    {"language": "en", "text": "I'll figure that one out and put it up on the wiki or email you"},
+    {"language": "en", "text": "Good question"},
+    {"language": "en", "text": "I've come across that as well"},
+    {"language": "en", "text": "See"},
+    {"language": "en", "text": "Oh yeah i don't know what that that noise was indicating"},
+    {"language": "en", "text": "We can skip on"},
+    {"language": "en", "text": "There are other types of things i wanna point out"},
+    {"language": "en", "text": "Let's see"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Laughter heard on either side is marked that way.", "mustMention": ["laughter"]},
+    {"kind": "commitment", "text": "Talk to Melissa and Jean about laughter during speech.", "mustMention": ["Melissa|Jean"], "owner": "me"},
+    {"kind": "keyPoint", "text": "There are no qual tags like the ones they use.", "mustMention": ["qual"]},
+    {"kind": "commitment", "text": "Figure out the qual tags question and put the answer on the wiki or email it.", "mustMention": ["wiki|email"], "owner": "me"}
+  ],
+  "forbidden": [],
+  "entities": [
+    {"kind": "name", "text": "Melissa"},
+    {"kind": "name", "text": "Jean"}
+  ],
+  "questions": [
+    {"question": "Whom will the speaker talk to?", "answer": "Melissa and Jean."},
+    {"question": "Where will the answer about qual tags go?", "answer": "On the wiki or by email."}
+  ]
+}

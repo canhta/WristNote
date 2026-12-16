@@ -1,0 +1,58 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["Claire", "Robert"],
+  "transcript": [
+    {"language": "en", "text": "Well the first thing i think is we need to sort out the call for abstracts or the c the call for titles"},
+    {"language": "en", "text": "Because i think that's kind of overdue"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "So i volunteer to do that if you like"},
+    {"language": "en", "text": "Okay"},
+    {"language": "en", "text": "So"},
+    {"language": "en", "text": "And i'll do that"},
+    {"language": "en", "text": "By trying to think what is it thursday today i'll d i'll do that by the end of the week anyway"},
+    {"language": "en", "text": "So"},
+    {"language": "en", "text": "Yeah we're gonna do that but i think we should s probably send out separate calls okay"},
+    {"language": "en", "text": "So we'll send one but weren't men i mean we could mention the fact that we're inviting other people"},
+    {"language": "en", "text": "But i think it will probably just i mean it probably won't matter too much to the other linguists that we're having other people there"},
+    {"language": "en", "text": "We can mention it but it's not gonna be too essential and we might actually just end up making them worry that"},
+    {"language": "en", "text": "You know they're gonna lose their place or whatever because i don't know"},
+    {"language": "en", "text": "But we do we do have to decide a priority thing so that's something else we can look at a little bit"},
+    {"language": "en", "text": "Later down the line"},
+    {"language": "en", "text": "So so that's the one for ling basically and i'll send that out"},
+    {"language": "en", "text": "I'll do that today or tomorrow"},
+    {"language": "en", "text": "Now claire that's the other thing she can deal with the psychology"},
+    {"language": "en", "text": "Psychology people probably that's i reckon it's the best thing to do"},
+    {"language": "en", "text": "'cause she'll know which email address to use and and everything else"},
+    {"language": "en", "text": "So"},
+    {"language": "en", "text": "If one of us could email claire"},
+    {"language": "en", "text": "Okay yeah so if robert"},
+    {"language": "en", "text": "So i if robert emails claire and we're n gonna need to decide exactly what she's gonna say on there"},
+    {"language": "en", "text": "We might need to just remind her of the dates in case she doesn't know so she gets the dates right"},
+    {"language": "en", "text": "And she's i know she already knows that it's just anyone doing psycho linguistics basically"},
+    {"language": "en", "text": "So that's fine"}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Write the call for titles for the linguists and send it out today or tomorrow, by the end of the week.", "mustMention": ["call"], "owner": "me"},
+    {"kind": "decision", "text": "Separate calls go out to the linguists and to the other groups.", "mustMention": ["separate"]},
+    {"kind": "keyPoint", "text": "A priority order for the speakers still has to be decided later.", "mustMention": ["priority"]},
+    {"kind": "followUp", "text": "Robert will email Claire, so that she sends the call to the psychology people.", "mustMention": ["Claire"], "owner": "Robert"}
+  ],
+  "forbidden": [],
+  "entities": [
+    {"kind": "name", "text": "Claire"},
+    {"kind": "name", "text": "Robert"},
+    {"kind": "date", "text": "Thursday"}
+  ],
+  "questions": [
+    {"question": "When will the call for titles go out?", "answer": "Today or tomorrow, by the end of the week."},
+    {"question": "Who will reach the psychology people?", "answer": "Claire."},
+    {"question": "Who will email Claire?", "answer": "Robert."}
+  ]
+}

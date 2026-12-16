@@ -4,7 +4,7 @@ Eval fixtures, dev and golden, may include speech, noise and music from third-pa
 
 | Corpus | Licence | Allowed |
 |---|---|---|
-| AMI Meeting Corpus (signals, transcripts, manual annotations) | CC BY 4.0 | Yes, attribution below |
+| AMI Meeting Corpus (signals, transcripts, manual annotations) | CC BY 4.0 | Yes, attribution below (dev and golden) |
 | ICSI Meeting Corpus (signals, transcripts) | CC BY 4.0 | Yes, attribution below (golden) |
 | YODAS2 (`espnet/yodas2.1`), videos released under CC BY | CC BY 4.0 (dataset), CC BY 3.0 (videos) | Yes, attribution below (golden) |
 | Mozilla Common Voice, Vietnamese | CC0-1.0 | Yes |
@@ -19,7 +19,7 @@ Every fixture built from a corpus has a `source.json` that says which clips it h
 ### AMI Meeting Corpus (CC BY 4.0)
 
 - Credit: the AMI Meeting Corpus, © University of Edinburgh and the AMI consortium; Carletta et al., "The AMI Meeting Corpus: A Pre-announcement", MLMI 2005. Licence: <https://creativecommons.org/licenses/by/4.0/>. Corpus: <https://groups.inf.ed.ac.uk/ami/corpus/>.
-- Audio and transcript: the individual headset microphones (`ihm`, test split) of the Hugging Face copy `edinburghcstr/ami` (CC BY 4.0).
+- Audio and transcript (dev): the individual headset microphones (`ihm`, test split) of the Hugging Face copy `edinburghcstr/ami` (CC BY 4.0).
 - Gold Items: written for this repository from the corpus's manual annotations (abstractive summaries, v1.6.2: DECISIONS and ACTIONS, CC BY 4.0) checked against the transcript. No wearer is identified in an AMI meeting, so there are no Commitments or Asks: an action given to someone else is a Follow-up whose owner is `others`.
 - Changes: each fixture is one window of the meeting; the headset channels are laid on a timeline and mixed to mono, 16 kHz, AAC; the transcript is the corpus's words, lower-cased with sentence capitals, without fillers (uh, um, mm-hmm).
 
@@ -78,6 +78,60 @@ Every fixture built from a corpus has a `source.json` that says which clips it h
 | `memo-09-en` | Bmr016 | 13 s to 78 s | headset of me011 |
 | `memo-10-en` | Bmr013 | 2139 s to 2257 s | headset of fe008 |
 | `memo-11-en` | Bro019 | 731 s to 851 s | headset of mn052 |
+| `memo-15-en` | Bro011 | 1833 s to 1982 s | headset of me018 |
+| `memo-16-en` | Bns002 | 5646 s to 5769 s | headset of mn082 |
+| `memo-17-en` | Bed013 | 862 s to 972 s | headset of me003 |
+| `memo-18-en` | Bed003 | 3010 s to 3158 s | headset of mn015 |
+| `memo-19-en` | Bro022 | 2516 s to 2584 s | headset of mn052 |
+| `memo-20-en` | Bro027 | 562 s to 617 s | headset of me018 |
+| `memo-21-en` | Bro016 | 2216 s to 2241 s | headset of me013 |
+| `memo-22-en` | Bmr016 | 2394 s to 2443 s | headset of fe008 |
+| `memo-23-en` | Bro003 | 561 s to 658 s | headset of me013 |
+| `memo-24-en` | Bro024 | 102 s to 242 s | headset of me026 |
+| `memo-25-en` | Bmr006 | 3922 s to 3953 s | headset of me013 |
+| `memo-26-en` | Bmr020 | 2203 s to 2256 s | headset of fe008 |
+| `memo-27-en` | Bro019 | 1073 s to 1107 s | headset of mn052 |
+| `memo-28-en` | Bmr026 | 80 s to 164 s | headset of mn017 |
+| `memo-29-en` | Bmr026 | 198 s to 323 s | headset of me011 |
+| `memo-30-en` | Bmr025 | 400 s to 521 s | headset of me011 |
+| `memo-31-en` | Bmr018 | 992 s to 1060 s | headset of me011 |
+| `memo-32-en` | Bmr007 | 648 s to 734 s | headset of mn005 |
+| `memo-33-en` | Bmr006 | 3776 s to 3827 s | headset of fe008 |
+| `memo-56-en` | Bmr014 | 857 s to 927 s | headset of fe008 |
+| `memo-57-en` | Bed017 | 1098 s to 1129 s | headset of mn059 |
+| `memo-58-en` | Bro028 | 1382 s to 1444 s | headset of me018 |
+
+### AMI Meeting Corpus (CC BY 4.0), golden
+
+- Credit and licence as for the dev fixtures above. Golden uses only the non-scenario meetings (`EN20xx`: real meetings of Edinburgh research groups) and none of the meetings dev uses.
+- Audio and transcript: one participant's individual headset (`ihm`) utterances from the Hugging Face copy `edinburghcstr/ami`, from the split that holds the meeting.
+- Gold Items: written for this repository from the transcript. The participant is the Wearer of a memo-like clip.
+- Changes: each fixture is one window of the meeting holding only that participant's utterances, laid on a timeline (silent between them), converted to mono 16 kHz AAC; the transcript is their words, lower-cased with sentence capitals, without fillers (uh, um, mm-hmm).
+
+| Fixture | Meeting | Split | Window | Microphone |
+|---|---|---|---|---|
+| `memo-34-en` | EN2003a | train | 80 s to 255 s | headset of MEE075 |
+| `memo-35-en` | EN2003a | train | 1905 s to 2134 s | headset of MEE075 |
+| `memo-36-en` | EN2001a | train | 4875 s to 5033 s | headset of MEO069 |
+| `memo-37-en` | EN2001e | train | 3202 s to 3304 s | headset of MEO069 |
+| `memo-38-en` | EN2004a | train | 1577 s to 1657 s | headset of FEE078 |
+| `memo-39-en` | EN2004a | train | 2255 s to 2365 s | headset of FEE078 |
+| `memo-40-en` | EN2009b | train | 1511 s to 1694 s | headset of MEE094 |
+| `memo-41-en` | EN2009b | train | 224 s to 306 s | headset of FEE083 |
+| `memo-42-en` | EN2009b | train | 305 s to 458 s | headset of MEE095 |
+| `memo-43-en` | EN2009c | train | 1561 s to 1714 s | headset of MEE095 |
+| `memo-44-en` | EN2002b | test | 601 s to 669 s | headset of MEE073 |
+| `memo-45-en` | EN2002b | test | 266 s to 319 s | headset of FEO070 |
+| `memo-46-en` | EN2001e | train | 3532 s to 3598 s | headset of MEE067 |
+| `memo-47-en` | EN2002d | test | 1670 s to 1707 s | headset of FEO072 |
+| `memo-48-en` | EN2002c | test | 401 s to 481 s | headset of MEE071 |
+| `memo-49-en` | EN2005a | train | 5201 s to 5285 s | headset of FEE085 |
+| `memo-50-en` | EN2002c | test | 752 s to 813 s | headset of MEE073 |
+| `memo-51-en` | EN2001e | train | 2245 s to 2317 s | headset of MEE067 |
+| `memo-52-en` | EN2001d | train | 1544 s to 1652 s | headset of MEO069 |
+| `memo-53-en` | EN2003a | train | 1620 s to 1790 s | headset of MEE075 |
+| `memo-54-en` | EN2009c | train | 495 s to 583 s | headset of FEE083 |
+| `memo-55-en` | EN2009b | train | 1216 s to 1332 s | headset of FEE083 |
 
 ### YODAS2 (CC BY 4.0; videos CC BY 3.0), golden
 

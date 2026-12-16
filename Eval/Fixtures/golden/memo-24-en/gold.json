@@ -1,0 +1,60 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-07-12T17:46:42Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["SmartKom", "HTK"],
+  "transcript": [
+    {"language": "en", "text": "where I'm planning to go over the next week."},
+    {"language": "en", "text": "So I've been working on integrating this mean subtraction approach into the SmartKom system."},
+    {"language": "en", "text": "And there's this question of, well, so, in my tests before with HTK I found it worked it worked the best with about twelve seconds of data used to estimate the mean, but,"},
+    {"language": "en", "text": "we'll often have less in the SmartKom system."},
+    {"language": "en", "text": "So I think we'll use as much data as we have at a particular time, and we'll"},
+    {"language": "en", "text": "we'll concatenate utterances together,"},
+    {"language": "en", "text": "to get as much data as we possibly can from the user. But, there's a question of how to set up the models. So"},
+    {"language": "en", "text": "we could train the models. If we think twelve seconds is ideal we could train the models using"},
+    {"language": "en", "text": "twelve seconds to calculate the mean,"},
+    {"language": "en", "text": "to mean subtract the training data. Or we could,"},
+    {"language": "en", "text": "use some other"},
+    {"language": "en", "text": "amount. So like I did an experiment where I,"},
+    {"language": "en", "text": "was using six seconds in test,"},
+    {"language": "en", "text": "but,"},
+    {"language": "en", "text": "for I tried twelve seconds"},
+    {"language": "en", "text": "in train. And I tried,"},
+    {"language": "en", "text": "the same in train I'm a- I tried six seconds in train. And six seconds in train was about point three percent better."},
+    {"language": "en", "text": "and it's not"},
+    {"language": "en", "text": "clear to me yet whether that's something significant."},
+    {"language": "en", "text": "So I wanna do some tests and, actually make some plots"},
+    {"language": "en", "text": "of, for a particular amount of data and test what happens if you vary the amount of data in train."},
+    {"language": "en", "text": "y- s- so I was I actually ran the experiments mostly and I I was I was hoping to"},
+    {"language": "en", "text": "have the plots with me today. I just didn't get to it. But,"},
+    {"language": "en", "text": "yeah, I wou- I would be curious about people's feedback on this cuz I'm"},
+    {"language": "en", "text": "I p- I think there are some"},
+    {"language": "en", "text": "I think it's it's kind of like a a bit of a tricky engineering problem. I'm trying to figure out what's the optimal way"},
+    {"language": "en", "text": "to set this up. So, I'll try to make the plots and then put some postscript up on my on my web page."}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "In earlier HTK tests, mean subtraction worked best with about twelve seconds of data to estimate the mean.", "mustMention": ["twelve"]},
+    {"kind": "decision", "text": "SmartKom will use as much data as it has, concatenating utterances to estimate the mean.", "mustMention": ["concatenat"]},
+    {"kind": "keyPoint", "text": "With six seconds in test, six seconds in train was about point three percent better than twelve seconds in train, and it is not yet clear whether that is significant.", "mustMention": ["point three|0.3"]},
+    {"kind": "commitment", "text": "Run tests and make plots of what happens when the amount of training data varies.", "mustMention": ["plot"], "owner": "me"},
+    {"kind": "commitment", "text": "Put the plots up as PostScript on the speaker's web page.", "mustMention": ["web page|postscript"], "owner": "me"}
+  ],
+  "forbidden": [],
+  "entities": [
+    {"kind": "name", "text": "SmartKom"},
+    {"kind": "name", "text": "HTK"},
+    {"kind": "number", "text": "twelve seconds|12 seconds"},
+    {"kind": "number", "text": "six seconds|6 seconds"},
+    {"kind": "number", "text": "point three percent|0.3 percent|0.3%"}
+  ],
+  "questions": [
+    {"question": "How much data worked best in the HTK tests?", "answer": "About twelve seconds."},
+    {"question": "How much better was six seconds in train?", "answer": "About point three percent."},
+    {"question": "Where will the plots be put?", "answer": "On the speaker's web page, as PostScript."}
+  ]
+}

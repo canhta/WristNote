@@ -1,0 +1,56 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["Maplin", "Haymarket", "Steve"],
+  "transcript": [
+    {"language": "en", "text": "When you get worried go to maplin okay"},
+    {"language": "en", "text": "Phone them first to make sure that they're in there"},
+    {"language": "en", "text": "Somebody around must have a probably steve"},
+    {"language": "en", "text": "Somebody in the techie group will have a maplin catalogue"},
+    {"language": "en", "text": "Fact i'll see if i can yeah it's useful to know who's got a current one anyway"},
+    {"language": "en", "text": "I don't seem to get them anymore"},
+    {"language": "en", "text": "I guess i don't buy enough equipment"},
+    {"language": "en", "text": "Oh yeah"},
+    {"language": "en", "text": "Of course"},
+    {"language": "en", "text": "Duh"},
+    {"language": "en", "text": "So you can find out whether they have it"},
+    {"language": "en", "text": "But you'd have to phone over to find out if they have it in stock down there"},
+    {"language": "en", "text": "I actually live not that far from there"},
+    {"language": "en", "text": "So"},
+    {"language": "en", "text": "It would be a half hour diversion from my morning routine to pick up stuff"},
+    {"language": "en", "text": "W but then again it's also very close to haymarket so it's even less of a diversion for you probably"},
+    {"language": "en", "text": "Except you don't know your way around"},
+    {"language": "en", "text": "Ah yeah"},
+    {"language": "en", "text": "Oh yeah c yeah"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "I just think well you know for the sake of three quid or however many quid it how many batteries does this thing take"},
+    {"language": "en", "text": "Doesn't take a hundred"},
+    {"language": "en", "text": "Yeah then you know put your mind at rest"},
+    {"language": "en", "text": "'cause you know you wouldn't want it to be the morning you were supposed to be recording and then suddenly discover yeah"},
+    {"language": "en", "text": "You know this"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "If worried, go to Maplin, but phone first to check they have it in stock.", "mustMention": ["Maplin"]},
+    {"kind": "commitment", "text": "See whether someone in the techie group, probably Steve, has a current Maplin catalogue.", "mustMention": ["catalogue|catalog"], "owner": "me"},
+    {"kind": "keyPoint", "text": "Maplin is very close to Haymarket.", "mustMention": ["Haymarket"]},
+    {"kind": "keyPoint", "text": "Spare batteries cost only about three pounds, so buying them puts the mind at rest before a recording morning.", "mustMention": ["batter"]}
+  ],
+  "forbidden": [],
+  "entities": [
+    {"kind": "name", "text": "Maplin"},
+    {"kind": "name", "text": "Steve"},
+    {"kind": "name", "text": "Haymarket"},
+    {"kind": "amount", "text": "three quid|three pounds|£3"}
+  ],
+  "questions": [
+    {"question": "Who might have a Maplin catalogue?", "answer": "Someone in the techie group, probably Steve."},
+    {"question": "What should you do before going to Maplin?", "answer": "Phone to check they have it in stock."},
+    {"question": "Why buy spare batteries?", "answer": "They cost about three pounds and put the mind at rest."}
+  ]
+}

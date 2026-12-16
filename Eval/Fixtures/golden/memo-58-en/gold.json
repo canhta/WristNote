@@ -1,0 +1,44 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-09-27T21:53:02Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["Mississippi State", "Wall Street Journal"],
+  "transcript": [
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "Yeah. I'll go ahead and try to run it though with just the single CPU one, and I they they,"},
+    {"language": "en", "text": "released like a smaller data set that you can use that only takes like sixteen hours to train and stuff."},
+    {"language": "en", "text": "So I can I can run it on that just to make sure that the"},
+    {"language": "en", "text": "the thing works and everything."},
+    {"language": "en", "text": "It wasn't on the conference call this morning?"},
+    {"language": "en", "text": "Did they say anything"},
+    {"language": "en", "text": "on the conference call about,"},
+    {"language": "en", "text": "how the Wall Street Journal part of the test was going to be run?"},
+    {"language": "en", "text": "Because I"},
+    {"language": "en", "text": "I thought I remembered hearing that some sites"},
+    {"language": "en", "text": "were saying that they didn't have the compute to be able to run the Wall Street Journal stuff"},
+    {"language": "en", "text": "at their place,"},
+    {"language": "en", "text": "so there was some talk about having Mississippi State run the systems for them."},
+    {"language": "en", "text": "And I"},
+    {"language": "en", "text": "Did did that come up at all?"}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Try running it with the single-CPU version, on the smaller data set that takes about sixteen hours to train, to make sure it works.", "mustMention": ["single|sixteen"], "owner": "me"},
+    {"kind": "keyPoint", "text": "Some sites said they lacked the compute to run the Wall Street Journal part of the test, so Mississippi State might run the systems for them.", "mustMention": ["Mississippi|Wall Street"]}
+  ],
+  "forbidden": [],
+  "entities": [
+    {"kind": "name", "text": "Mississippi State"},
+    {"kind": "name", "text": "Wall Street Journal"},
+    {"kind": "number", "text": "sixteen hours|16 hours"}
+  ],
+  "questions": [
+    {"question": "What will the speaker run first?", "answer": "The single-CPU version on the smaller data set."},
+    {"question": "How long does the smaller set take to train?", "answer": "About sixteen hours."},
+    {"question": "Who might run the systems for other sites?", "answer": "Mississippi State."}
+  ]
+}

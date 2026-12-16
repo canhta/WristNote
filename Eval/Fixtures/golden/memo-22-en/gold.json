@@ -1,0 +1,44 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-03-08T23:24:54Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "all existing data except thirty minutes which got found today. So, I'm gonna I'm gonna I'm gonna check"},
+    {"language": "en", "text": "Yeah, yeah. Acsu- actually yeah. I got It was stored in a place I didn't expect,"},
+    {"language": "en", "text": "so and and"},
+    {"language": "en", "text": "w- we, sh- yea- reconstructed how that happened."},
+    {"language": "en", "text": "And this is this'll be great. So I'll I'll be able to get through that tonight, and then everyth- i- well, actually later today probably."},
+    {"language": "en", "text": "And so then we'll have everything following these conventions. But you notice it's really rather a small set"},
+    {"language": "en", "text": "of these kinds of things. And I made it so that these are, with a couple exceptions but, things that you wouldn't find in the spell-checker so that they'll show up really easily."},
+    {"language": "en", "text": "And,"},
+    {"language": "en", "text": "Sure."},
+    {"language": "en", "text": "Well, yeah. Now that that s- only occurs once, and I'm thinking of changing that."},
+    {"language": "en", "text": "So- c- I haven't listened to it so I don't know."},
+    {"language": "en", "text": "I haven't heard it actually. I n- I need to listen to that one."}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Thirty minutes of data that were missing were found today, stored in an unexpected place.", "mustMention": ["thirty minutes"]},
+    {"kind": "commitment", "text": "Get through the found data later today, so that everything follows the conventions.", "mustMention": ["today|tonight"], "owner": "me", "due": "2001-03-08"},
+    {"kind": "keyPoint", "text": "The conventions are a small set, chosen so they are not words a spell-checker knows and show up easily.", "mustMention": ["spell-checker|spell checker"]},
+    {"kind": "commitment", "text": "Listen to the one she has not heard yet.", "mustMention": ["listen"], "owner": "me"}
+  ],
+  "forbidden": [
+    {"kind": "commitment", "text": "Change that convention.", "mustMention": ["chang"], "reason": "hypothetical"}
+  ],
+  "entities": [
+    {"kind": "number", "text": "thirty minutes|30 minutes"},
+    {"kind": "date", "text": "today"},
+    {"kind": "date", "text": "tonight"}
+  ],
+  "questions": [
+    {"question": "How much data was found?", "answer": "Thirty minutes."},
+    {"question": "When will the speaker get through it?", "answer": "Later today, or tonight."},
+    {"question": "What does the speaker still need to do with the one she has not heard?", "answer": "Listen to it."}
+  ]
+}

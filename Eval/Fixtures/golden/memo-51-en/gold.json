@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "So can you"},
+    {"language": "en", "text": "So will that produce basically an agreement and a disagreement score for every dialogue act"},
+    {"language": "en", "text": "So could you put them in the same format as the other data"},
+    {"language": "en", "text": "And i'll make us t to read it in"},
+    {"language": "en", "text": "Oh right okay"},
+    {"language": "en", "text": "So i could probably i could probably read it from that file already"},
+    {"language": "en", "text": "My preferred would be dialogue act number then you can put both the scores in one file"},
+    {"language": "en", "text": "You can put both the scores in one file if it makes it easier"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Agreement and one disagreement"},
+    {"language": "en", "text": "So i'll read that into i'll make it part of the get measure thing"},
+    {"language": "en", "text": "So you can just get it with a flag"},
+    {"language": "en", "text": "Using get measure"}
+  ],
+  "items": [
+    {"kind": "followUp", "text": "The other person puts the agreement and disagreement scores in the same format as the other data, by dialogue act number, both in one file.", "mustMention": ["file|format"], "owner": "others"},
+    {"kind": "commitment", "text": "Read the scores in and make them part of get measure, chosen with a flag.", "mustMention": ["get measure|flag"], "owner": "me"}
+  ],
+  "forbidden": [],
+  "entities": [],
+  "questions": [
+    {"question": "How should the scores be delivered?", "answer": "In the same format as the other data, by dialogue act number, both in one file."},
+    {"question": "How will the scores be read?", "answer": "Through get measure, with a flag."}
+  ]
+}

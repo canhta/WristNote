@@ -1,0 +1,51 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-06-07T21:56:20Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["SmartKom", "Jane", "Munich"],
+  "transcript": [
+    {"language": "en", "text": "Because I"},
+    {"language": "en", "text": "I need to ask Jane whether it's it would be OK for her"},
+    {"language": "en", "text": "s- some of her people to"},
+    {"language": "en", "text": "transcribe some of the initial data we got from the SmartKom data collection, which is these short like five or seven minute sessions."},
+    {"language": "en", "text": "and we want it You know, we need"},
+    {"language": "en", "text": "The Again, we we have a similar"},
+    {"language": "en", "text": "logistic set-up where we are supposed to send the data to Munich and get it transcribed and get it back."},
+    {"language": "en", "text": "But to get going we would like some of the data transcribed right away so we can get started."},
+    {"language": "en", "text": "And so I wanted to ask Jane if if"},
+    {"language": "en", "text": "you know, maybe one of their"},
+    {"language": "en", "text": "transcribers could could do I mean since these are very short, that should really be"},
+    {"language": "en", "text": "It's Yeah. It's only two"},
+    {"language": "en", "text": "Right, s-"},
+    {"language": "en", "text": "Yeah. So So it's basically one channel to transcribe. And it's One session is only"},
+    {"language": "en", "text": "like seven"},
+    {"language": "en", "text": "Right. And some of it is read speech, so we could give them the"},
+    {"language": "en", "text": "the thing that they're reading and they just may"},
+    {"language": "en", "text": "And so"},
+    {"language": "en", "text": "I guess since she's I was gonna ask her but since she's not around I maybe I'll"},
+    {"language": "en", "text": "if if that's OK with you to to, you know,"},
+    {"language": "en", "text": "get that stuff to ask her for that, then I'll do that."}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Ask Jane whether some of her transcribers could transcribe the initial SmartKom data.", "mustMention": ["Jane"], "owner": "me"},
+    {"kind": "keyPoint", "text": "SmartKom data is normally sent to Munich to be transcribed, but some is wanted right away to get started.", "mustMention": ["Munich"]},
+    {"kind": "keyPoint", "text": "Each session is about five to seven minutes on one channel, and some of it is read speech whose text can be given to the transcribers.", "mustMention": ["seven|read"]}
+  ],
+  "forbidden": [],
+  "entities": [
+    {"kind": "name", "text": "Jane"},
+    {"kind": "name", "text": "SmartKom"},
+    {"kind": "name", "text": "Munich"},
+    {"kind": "number", "text": "five or seven minute|five|seven"}
+  ],
+  "questions": [
+    {"question": "Whom will the speaker ask about transcribing the data?", "answer": "Jane."},
+    {"question": "Where is SmartKom data normally transcribed?", "answer": "In Munich."},
+    {"question": "How long is a session?", "answer": "About five to seven minutes."}
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "All i have to do is get the dialogue acts"},
+    {"language": "en", "text": "I don't think that'll be difficult"},
+    {"language": "en", "text": "So then does this how does is how is this box populated"},
+    {"language": "en", "text": "Is it populated by the one present or the one highlighted"},
+    {"language": "en", "text": "The one present okay"},
+    {"language": "en", "text": "'cause at the moment i'm using there is there are methods that say for the using for other talks"},
+    {"language": "en", "text": "So that's and it says like get get talk time and you and y it takes a name"},
+    {"language": "en", "text": "So that w could call that would call that and call the meetings method that said return that"},
+    {"language": "en", "text": "And that would populate that which should be an easy thing to do"},
+    {"language": "en", "text": "And the same for that comes out there"},
+    {"language": "en", "text": "Meetings"},
+    {"language": "en", "text": "Yeah yeah"},
+    {"language": "en", "text": "Yep"},
+    {"language": "en", "text": "Yeah yeah that would be easy as well yeah"},
+    {"language": "en", "text": "Yeah okay"},
+    {"language": "en", "text": "So i'll w i'll just leave in lots of methods that st that'll just return one number at a time"},
+    {"language": "en", "text": "That'll be the easiest way to do yeah"}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Get the dialogue acts.", "mustMention": ["dialogue act"], "owner": "me"},
+    {"kind": "keyPoint", "text": "The box is populated by the one present, not the one highlighted.", "mustMention": ["present"]},
+    {"kind": "commitment", "text": "Leave in lots of methods that each return one number, like get talk time.", "mustMention": ["method"], "owner": "me"}
+  ],
+  "forbidden": [],
+  "entities": [],
+  "questions": [
+    {"question": "What does the speaker still have to get?", "answer": "The dialogue acts."},
+    {"question": "How will the numbers be exposed?", "answer": "Through methods that each return one number, like get talk time."}
+  ]
+}

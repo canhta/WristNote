@@ -1,0 +1,41 @@
+{
+  "schema": 2,
+  "recordedAt": "2000-11-02T23:42:56Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["Human Subjects Committee"],
+  "transcript": [
+    {"language": "en", "text": "and they'll be taking precautions, which are probably even the more important ones, to they'll be reviewing the transcripts, to see if there's something they don't like OK."},
+    {"language": "en", "text": "So, maybe, maybe that's enough protection. On the other hand,"},
+    {"language": "en", "text": "this is a small this is a small pool, and people who say things about topic X"},
+    {"language": "en", "text": "e- who are researchers and well-known in the field, they'll be identifiable and simply from the from the first name."},
+    {"language": "en", "text": "However, taking one step further back, they'd be identifiable anyway, even if we changed all the names."},
+    {"language": "en", "text": "So, is it really,"},
+    {"language": "en", "text": "You know?"},
+    {"language": "en", "text": "Now, in terms of like so I I did some results, which I'll report on n- next time,"},
+    {"language": "en", "text": "which do mention individual speakers by name."},
+    {"language": "en", "text": "Now, there, the Human Subjects Committee is very precise."},
+    {"language": "en", "text": "You don't wanna mention subjects by name"},
+    {"language": "en", "text": "in published reports."},
+    {"language": "en", "text": "Now, it would be very possible for me to take those data"},
+    {"language": "en", "text": "put them in a in a study, and just change everybody's name for the purpose of the publication."},
+    {"language": "en", "text": "And someone who looked"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Participants will review the transcripts, which may be enough protection, though well-known researchers would be identifiable even with changed names.", "mustMention": ["review|identifiable"]},
+    {"kind": "commitment", "text": "Report the results next time.", "mustMention": ["report"], "owner": "me"},
+    {"kind": "keyPoint", "text": "The Human Subjects Committee forbids naming subjects in published reports, so names could be changed for the publication.", "mustMention": ["Human Subjects"]}
+  ],
+  "forbidden": [],
+  "entities": [
+    {"kind": "name", "text": "Human Subjects Committee"}
+  ],
+  "questions": [
+    {"question": "When will the speaker report the results?", "answer": "Next time."},
+    {"question": "What does the Human Subjects Committee require?", "answer": "Not naming subjects in published reports."}
+  ]
+}

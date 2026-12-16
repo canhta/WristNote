@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-07-19T23:18:18Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "to have an opportunity to talk to some other researchers in the field. And and so I'll just n- sort of give you a real quick introduction to what I'm working on, and"},
+    {"language": "en", "text": "I just hope that you have some comments or, maybe you're interested in it to find out more, and and so I'll be happy to talk to you and and I'd also like to find out some more and and maybe I'll just walk around the office and"},
+    {"language": "en", "text": "and then and ask some some questions, in a couple days. So I'll be here for tomorrow and then the remainder of next week."}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "The speaker gives a quick introduction to their work and hopes for comments.", "mustMention": ["introduction"]},
+    {"kind": "commitment", "text": "Walk around the office in a couple of days and ask some questions.", "mustMention": ["question"], "owner": "me"},
+    {"kind": "keyPoint", "text": "The speaker is here tomorrow and for the rest of next week.", "mustMention": ["next week|tomorrow"]}
+  ],
+  "forbidden": [],
+  "entities": [
+    {"kind": "date", "text": "tomorrow"},
+    {"kind": "date", "text": "next week"}
+  ],
+  "questions": [
+    {"question": "When will the speaker ask questions around the office?", "answer": "In a couple of days."},
+    {"question": "How long is the speaker here?", "answer": "Tomorrow and the rest of next week."}
+  ]
+}

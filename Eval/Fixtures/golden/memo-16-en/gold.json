@@ -1,0 +1,61 @@
+{
+  "schema": 2,
+  "recordedAt": "2000-11-14T23:14:06Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["GPRS", "UMTS", "SGSN", "GTP"],
+  "transcript": [
+    {"language": "en", "text": "So,"},
+    {"language": "en", "text": "But take a look to the slides, I will deploy it"},
+    {"language": "en", "text": "electronically."},
+    {"language": "en", "text": "Sorry?"},
+    {"language": "en", "text": "I will send it electronically."},
+    {"language": "en", "text": "After the meeting."},
+    {"language": "en", "text": "I will. Future."},
+    {"language": "en", "text": "And, maybe you take a look to the last two slides,"},
+    {"language": "en", "text": "maybe the GPRS picture is still available. So you have, in principle, here now the"},
+    {"language": "en", "text": "mapping"},
+    {"language": "en", "text": "of the different areas, within GPS, and, in principle, the same applies for UMTS. There is no so much different."},
+    {"language": "en", "text": "You always have the SGSN and UMTS, they are called three-GSGSN."},
+    {"language": "en", "text": "And you have the protocol stack"},
+    {"language": "en", "text": "in on the slide number five,"},
+    {"language": "en", "text": "to see what"},
+    {"language": "en", "text": "is going on. And you see the difference. The amazing thing is that you have IP over IP."},
+    {"language": "en", "text": "As you take a look to the the GGSN, you have two-IP layer functionality and and all those things. And you have the"},
+    {"language": "en", "text": "GPS tunnel p- protocol GTP between the G and the S and the GTSN."},
+    {"language": "en", "text": "And and so on. So I believe they are very very difficult protocols stuck between the between the"},
+    {"language": "en", "text": "involved nodes, and"},
+    {"language": "en", "text": "making it necessary, in principle, to deal with our four building blocks"},
+    {"language": "en", "text": "in"},
+    {"language": "en", "text": "yeah, I believe, in a difficult way,"},
+    {"language": "en", "text": "if, we have in mind quality of service routing, and and qualit- mobility aspects and and all this kinds of things for IP layer functionality."},
+    {"language": "en", "text": "So that's, in principle, an overview,"},
+    {"language": "en", "text": "of the protocol stack and the involved nodes, and I will provide more and more information but I have to also figure out"},
+    {"language": "en", "text": "everything from the scratch. I am not a total expert for for the"},
+    {"language": "en", "text": "future wireless networks."},
+    {"language": "en", "text": "OK."}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Send the slides electronically after the meeting.", "mustMention": ["electronically"], "owner": "me"},
+    {"kind": "commitment", "text": "Provide more information on the future wireless network protocols.", "mustMention": ["information"], "owner": "me"},
+    {"kind": "keyPoint", "text": "In UMTS, as in GPRS, the protocol stack runs IP over IP, with the GTP tunnel protocol between the nodes.", "mustMention": ["IP over IP|GTP"]},
+    {"kind": "keyPoint", "text": "The protocol stack is on slide number five.", "mustMention": ["five"]}
+  ],
+  "forbidden": [],
+  "entities": [
+    {"kind": "name", "text": "GPRS"},
+    {"kind": "name", "text": "UMTS"},
+    {"kind": "name", "text": "SGSN"},
+    {"kind": "name", "text": "GTP"},
+    {"kind": "number", "text": "slide number five|slide 5"}
+  ],
+  "questions": [
+    {"question": "How will the slides be shared?", "answer": "Electronically, after the meeting."},
+    {"question": "Which slide shows the protocol stack?", "answer": "Slide number five."},
+    {"question": "What is unusual about the protocol stack?", "answer": "It runs IP over IP."}
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["Idiap"],
+  "transcript": [
+    {"language": "en", "text": "I don't think i'm gonna go through any more of these because i i think i've gotten through most of the types that i meant to point out"},
+    {"language": "en", "text": "Right right"},
+    {"language": "en", "text": "What are we going to do for that"},
+    {"language": "en", "text": "I d i did see s i've been looking at some guidelines for another corpus and i did see something about proper names"},
+    {"language": "en", "text": "So i'll i'll have a look at that and see how we can handle that here"},
+    {"language": "en", "text": "What"},
+    {"language": "en", "text": "Yeah quite possibly but since it's coming from icsi it's coming from idiap in switzerland"},
+    {"language": "en", "text": "Yeah it w it should be easy enough to get but it's it's one other step"},
+    {"language": "en", "text": "You know emailing somebody to find out who knows this information"},
+    {"language": "en", "text": "Anyway it's"},
+    {"language": "en", "text": "Yeah yeah because everyone signs a consent form when they participate in the experiment"},
+    {"language": "en", "text": "So we ought to be able to get that"},
+    {"language": "en", "text": "But but there shou we should also have a w a means of dealing with proper names when we don't know what it is or how it might be spelled at all and and flagging that in in some way"},
+    {"language": "en", "text": "So i'll th i'll i'll try to address both things"}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Look at another corpus's guidelines on proper names and see how to handle them here.", "mustMention": ["proper name"], "owner": "me"},
+    {"kind": "keyPoint", "text": "Speakers' names should be obtainable from Idiap in Switzerland, since everyone signs a consent form.", "mustMention": ["consent|idiap"]},
+    {"kind": "commitment", "text": "Work out a way to flag proper names whose spelling is not known.", "mustMention": ["flag"], "owner": "me"}
+  ],
+  "forbidden": [],
+  "entities": [
+    {"kind": "name", "text": "Idiap"},
+    {"kind": "name", "text": "ICSI"},
+    {"kind": "name", "text": "Switzerland"}
+  ],
+  "questions": [
+    {"question": "What guidelines will the speaker look at?", "answer": "Another corpus's guidelines on proper names."},
+    {"question": "Why should names be obtainable?", "answer": "Everyone signs a consent form."},
+    {"question": "Where is the data coming from?", "answer": "Idiap in Switzerland."}
+  ]
+}

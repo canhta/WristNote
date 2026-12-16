@@ -1,0 +1,46 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-06-21T18:11:56Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["Wiener filter", "Carlos", "Morgan"],
+  "transcript": [
+    {"language": "en", "text": "Yeah. Cubic root of power spectrum."},
+    {"language": "en", "text": "Yeah. And I'm, like, floating it to z- zeros right now."},
+    {"language": "en", "text": "So it has, like the spectrogram has, like it actually,"},
+    {"language": "en", "text": "enhances the onset and offset of I mean, the the begin and the end of the speech."},
+    {"language": "en", "text": "So it's there seems to be, like, deep valleys in the begin and the end of, like, high-energy regions, because the filter has, like, a sort of Mexican-hat type structure."},
+    {"language": "en", "text": "So, those are the regions where there are, like when I look at the spectrogram, there are those deep valleys on the begin and the end of the speech."},
+    {"language": "en", "text": "But the rest of it seems to be, like, pretty nice."},
+    {"language": "en", "text": "So."},
+    {"language": "en", "text": "That's something I observe using that filter."},
+    {"language": "en", "text": "And"},
+    {"language": "en", "text": "Yeah. There are a few very not a lot of because the filter doesn't have a really a deep negative portion,"},
+    {"language": "en", "text": "so that it's not really creating a lot of negative values in the cubic root."},
+    {"language": "en", "text": "So, I'll"},
+    {"language": "en", "text": "I'll s- may- continue with that for some w- I'll I'll Maybe I'll ask Carlos a little more about how to play with those filters,"},
+    {"language": "en", "text": "and but while making this Wiener filter better."},
+    {"language": "en", "text": "So."},
+    {"language": "en", "text": "Yeah. That that's it, Morgan."}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "With the cubic root of the power spectrum and the filter, the spectrogram's onsets and offsets are enhanced, with deep valleys at the start and end of high-energy regions.", "mustMention": ["onset|valleys"]},
+    {"kind": "commitment", "text": "Ask Carlos more about how to play with those filters.", "mustMention": ["Carlos"], "owner": "me"},
+    {"kind": "commitment", "text": "Keep making the Wiener filter better.", "mustMention": ["Wiener"], "owner": "me"}
+  ],
+  "forbidden": [],
+  "entities": [
+    {"kind": "name", "text": "Carlos"},
+    {"kind": "name", "text": "Morgan"},
+    {"kind": "name", "text": "Wiener"}
+  ],
+  "questions": [
+    {"question": "Whom will the speaker ask about the filters?", "answer": "Carlos."},
+    {"question": "What does the filter do to the spectrogram?", "answer": "It enhances the onset and offset of speech, leaving deep valleys at the start and end of high-energy regions."},
+    {"question": "What will the speaker keep improving?", "answer": "The Wiener filter."}
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["Appleton Tower", "NLSSD"],
+  "transcript": [
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "So anyway i haven't looked much into that"},
+    {"language": "en", "text": "So if if anybody looks into that then let me know"},
+    {"language": "en", "text": "Otherwise i'll start looking into it as soon as i have time again"},
+    {"language": "en", "text": "But if anybody"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "I found some stuff about it on the web and it just looked to me like proper coding"},
+    {"language": "en", "text": "Like i saw half page code samples which effectively just displayed a tool tip and i didn't have the time at that point to get deeper into that"},
+    {"language": "en", "text": "So if anybody gets any good samples of that never"},
+    {"language": "en", "text": "Anyways that is that it for now"},
+    {"language": "en", "text": "No but i'm gonna i'm going up appleton tower now and i have my external hard disk"},
+    {"language": "en", "text": "So i can"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Is there any dice machines in this building"},
+    {"language": "en", "text": "Freely accessible for me"},
+    {"language": "en", "text": "Can you show me where because i'm actually not going to appleton tower at the moment"},
+    {"language": "en", "text": "So then i don't have to go up and down"},
+    {"language": "en", "text": "Actually no but i have to go there anyway and put a piece of paper on two machines where some stuff of mine is running on"},
+    {"language": "en", "text": "Yeah and i think like i'll just i'll just kick in full time for n. l. s. s. d. next week 'cause there's nothing i have to do then"},
+    {"language": "en", "text": "Apart from cognitive modelling which i think i'll just do in five hours three hours"},
+    {"language": "en", "text": "You take a look at that"},
+    {"language": "en", "text": "I might just not go for the last question because usually the last question is takes half the time and gives you five percent or something like okay"}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Look into tool tips as soon as there is time again, unless someone else does first.", "mustMention": ["tool tip|tooltip"], "owner": "me"},
+    {"kind": "commitment", "text": "Go to Appleton Tower and put a piece of paper on the two machines running the speaker's jobs.", "mustMention": ["Appleton"], "owner": "me"},
+    {"kind": "commitment", "text": "Work full time on NLSSD next week.", "mustMention": ["full time"], "owner": "me"},
+    {"kind": "keyPoint", "text": "Cognitive modelling should take only three to five hours.", "mustMention": ["cognitive"]}
+  ],
+  "forbidden": [],
+  "entities": [
+    {"kind": "name", "text": "Appleton Tower"},
+    {"kind": "name", "text": "NLSSD|n. l. s. s. d."},
+    {"kind": "date", "text": "next week"},
+    {"kind": "number", "text": "five hours|three hours"}
+  ],
+  "questions": [
+    {"question": "Where is the speaker going?", "answer": "Appleton Tower."},
+    {"question": "What will the speaker do next week?", "answer": "Work full time on NLSSD."},
+    {"question": "How long will cognitive modelling take?", "answer": "Three to five hours."}
+  ]
+}
