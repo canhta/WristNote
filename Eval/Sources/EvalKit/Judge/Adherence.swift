@@ -8,7 +8,8 @@ import NoteKit
 public struct AdherenceCheck: Hashable, Sendable {
   public let instructions: String
   public let section: TemplateSection
-  /// What was said, for telling "not discussed" from "left out".
+  /// What the Note was written from, for telling "not discussed" from "left
+  /// out".
   public let transcript: String
   /// The sections of the Note, as written.
   public let note: [NoteSection]
@@ -144,12 +145,15 @@ public struct AdherenceCounts: Codable, Hashable, Sendable {
 
   /// The checks a fixture's Template calls for, one per requested section;
   /// empty for a fixture with no Template variant or a Template with no
-  /// sections.
+  /// sections. The judge reads the transcript the Note was written from, its
+  /// Segments, so a Note is not failed for what a transcription error kept
+  /// from the Engine.
   static func checks(draft: NoteDraft, gold: GoldNote) -> [AdherenceCheck] {
     guard let template = gold.variant?.template else { return [] }
+    let transcript = draft.segments.map(\.text).joined(separator: "\n")
     return template.sections.map {
       AdherenceCheck(
-        instructions: template.instructions, section: $0, transcript: gold.referenceText,
+        instructions: template.instructions, section: $0, transcript: transcript,
         note: draft.sections)
     }
   }

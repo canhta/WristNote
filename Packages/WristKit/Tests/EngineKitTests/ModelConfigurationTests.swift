@@ -103,6 +103,17 @@ import Testing
     #expect(configuration.answer == ModelConfiguration.current.answer)
   }
 
+  @Test func extractingWithOnlyAModelKeepsTheReasoningEffortOfTheConfiguration() throws {
+    let configuration = try ModelConfiguration.current.extracting(with: "gpt-5.6-luna")
+
+    #expect(configuration.memoExtraction?.id == "gpt-5.6-luna")
+    #expect(
+      configuration.extractionReasoningEffort
+        == ModelConfiguration.current.extractionReasoningEffort)
+    #expect(configuration.extractionReasoningEffort == .off)
+    #expect(configuration.extractionPrompt == ModelConfiguration.current.extractionPrompt)
+  }
+
   @Test func extractingWithAModelThatIsNotACandidateIsAnErrorThatListsTheCandidates() {
     let error = #expect(throws: ModelConfiguration.UnknownExtractionModel.self) {
       try ModelConfiguration.current.extracting(with: "gpt-4o-mini")

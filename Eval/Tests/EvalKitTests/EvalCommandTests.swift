@@ -69,6 +69,15 @@ import Testing
     #expect(configuration.extractionReasoningEffort == .off)
   }
 
+  @Test func anExtractionModelAloneKeepsTheAppsReasoningEffort() throws {
+    let configuration = try EvalOptions(["--extraction-model", "gpt-5.6-luna"]).configuration()
+
+    #expect(configuration.memoExtraction?.id == "gpt-5.6-luna")
+    #expect(
+      configuration.extractionReasoningEffort
+        == ModelConfiguration.current.extractionReasoningEffort)
+  }
+
   @Test func aReasoningEffortAloneAppliesToTheConfiguredModel() throws {
     let configuration = try EvalOptions(["--reasoning-effort", "high"]).configuration()
     #expect(configuration.memoExtraction == ModelConfiguration.current.memoExtraction)

@@ -223,6 +223,8 @@ import Testing
     let report = try String(contentsOf: folder.appending(path: files[1]), encoding: .utf8)
     for part in [
       "# Eval comparison: dev", "- A: `current`", "- B: `extraction-model=gpt-5.4-mini`",
+      "- A: `current` (extraction gpt-6-luna, reasoning effort none,",
+      "- B: `extraction-model=gpt-5.4-mini` (extraction gpt-5.4-mini, reasoning effort none,",
       "| Commitment recall | 0.0% | 100.0% | +100.0% |", "**B better**", "## System B on its own",
       "## Judge calibration",
     ] {

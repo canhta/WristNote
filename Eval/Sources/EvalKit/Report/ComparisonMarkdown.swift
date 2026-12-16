@@ -24,14 +24,18 @@ extension ComparisonRecord {
         case .better(.a): "**A better**"
         case .better(.b): "**B better**"
         case .noDetectableDifference: "no detectable difference"
+        case .runsLost: "no winner: runs lost"
         }
       out.append(
         "| \(metric.label) | \(format(row.a)) | \(format(row.b)) | \(signed(row.difference)) | [\(signed(row.interval.low)), \(signed(row.interval.high))] | \(format(row.minimumDetectableDifference)) | \(verdict) |"
       )
     }
+    if !comparison.lostRunLines.isEmpty {
+      out += ["", "**No winner is named: \(comparison.lostRunLines.joined(separator: ", ")).**"]
+    }
     out += [
       "",
-      "A winner is named only when the interval of B − A excludes zero. Min detectable is the smallest difference these \(comparison.fixtures) fixtures resolve (95% confidence, 80% power); a difference below it needs more fixtures, not more runs.",
+      "A winner is named only when the interval of B − A excludes zero and neither system lost a fixture run. Min detectable is the smallest difference these \(comparison.fixtures) fixtures resolve (95% confidence, 80% power); a difference below it needs more fixtures, not more runs.",
       "",
     ]
     for (name, record) in [("A", a), ("B", b)] {
