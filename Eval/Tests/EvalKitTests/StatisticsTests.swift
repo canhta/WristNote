@@ -52,6 +52,11 @@ enum StatFixture {
       elapsed: elapsed)
   }
 
+  /// A run where every fixture `memo-<i>` of `count` failed with `error`.
+  static func failureRun(_ count: Int, error: String) -> RunReport {
+    RunReport(results: (0..<count).map { failure("memo-\($0)", error: error, mode: .memo) })
+  }
+
   /// A run where fixture `memo-<i>` is right when `rights[i]`.
   static func run(_ rights: [Bool]) -> RunReport {
     RunReport(
@@ -231,6 +236,34 @@ enum StatFixture {
       comparison.minimumDetectableDifference
         == DetectableDifference.minimum(standardError: comparison.standardError))
     #expect(comparison.minimumDetectableDifference > 0)
+  }
+
+  @Test func aComparisonThatLostRunsNamesNoWinnerAndCountsThemPerSystem() throws {
+    let a = StatFixture.report([(0..<20).map { _ in true }, (0..<20).map { _ in true }])
+    var lossy = StatFixture.run((0..<20).map { $0 < 8 })
+    lossy = RunReport(
+      results: lossy.results.filter { $0.name != "memo-0" && $0.name != "memo-1" }
+        + [
+          StatFixture.failure("memo-0", error: "rateLimited"),
+          StatFixture.failure("memo-1", error: "rateLimited"),
+        ])
+    let b = EvalReport(runs: [lossy, StatFixture.failureRun(20, error: "rateLimited")])
+    let comparison = try a.compare(to: b, metrics: [.commitmentRecall])
+    #expect(comparison.lostRunsA == 0)
+    #expect(comparison.lostRunsB == 22)
+    #expect(comparison.comparisons.allSatisfy { $0.verdict == .runsLost })
+  }
+
+  @Test func theGateFindsNoAbsenceOfRegressionWhenRunsWereLost() throws {
+    let a = StatFixture.report([(0..<20).map { _ in true }])
+    let b = EvalReport(runs: [
+      RunReport(
+        results: StatFixture.run((0..<20).map { _ in true }).results.dropLast()
+          + [StatFixture.failure("memo-19", error: "rateLimited")])
+    ])
+    let check = try TemplatesGate.regressionCheck("No regression", from: a, to: b)
+    #expect(!check.passed)
+    #expect(check.details.contains { $0.contains("1 fixture run lost (B)") })
   }
 
   @Test func theSameSeedGivesTheSameComparison() throws {

@@ -421,6 +421,7 @@ public struct TemplatesGate: Sendable {
         verdict = "WORSE"
       case .better(.b): verdict = "better"
       case .noDetectableDifference: verdict = "within noise"
+      case .runsLost: verdict = "not compared: runs lost"
       }
       lines.append(
         "\(row.metric.label): \(format(row.a)) -> \(format(row.b)) (\(signed(row.difference)), 95% CI [\(signed(row.interval.low)), \(signed(row.interval.high))]) \(verdict)"
@@ -429,8 +430,11 @@ public struct TemplatesGate: Sendable {
     lines.append(
       "\(comparison.fixtures) fixtures, \(comparison.runsA) runs each, paired bootstrap of \(comparison.bootstrap) resamples"
     )
+    lines += comparison.lostRunLines
     return GateCheck(
-      name, passed: !regressed && comparison.comparisons.count == noRegression.count, lines)
+      name,
+      passed: !regressed && comparison.lostRunLines.isEmpty
+        && comparison.comparisons.count == noRegression.count, lines)
   }
 }
 
