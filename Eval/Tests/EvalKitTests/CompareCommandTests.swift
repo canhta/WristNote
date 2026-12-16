@@ -78,6 +78,20 @@ import Testing
     #expect(try EvalOptions(["--runs", "5"]).runs == 5)
   }
 
+  @Test func aGoldenComparisonOnTheReferenceTranscriptMayRunOnGo() throws {
+    let go = try CompareOptions.commandLine([
+      "extraction-model=gpt-6-luna", "extraction-model=gpt-5.6-luna", "--set", "golden",
+      "--transcription", "reference", "--inference", "opencode-go",
+    ])
+    #expect(go.shared.transcription == .reference)
+    #expect(go.shared.inference == .opencodeGo)
+    #expect(throws: EvalOptions.InferenceOnGolden.self) {
+      try CompareOptions.commandLine([
+        "current", "keywords=off", "--set", "golden", "--transcription", "replay",
+      ])
+    }
+  }
+
   @Test func missingSystemsAreAUsageError() {
     #expect(throws: CompareOptions.Usage.self) { try CompareOptions([]) }
     #expect(throws: CompareOptions.Usage.self) { try CompareOptions(["current"]) }

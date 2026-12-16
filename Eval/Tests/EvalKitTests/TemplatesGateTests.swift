@@ -187,14 +187,14 @@ enum GateFixture {
     ])
 
     #expect(options.inference == .opencodeGo)
-    #expect(options.replayTranscription)
+    #expect(options.transcription == .replay)
     #expect(options.judgeModel == "gpt-6-luna")
     let evaluation = try options.evaluation
     #expect(evaluation.inference == .opencodeGo)
-    #expect(evaluation.replayTranscription)
+    #expect(evaluation.transcription == .replay)
     #expect(evaluation.judgeModel == "gpt-6-luna")
     #expect(evaluation.cassettes.path() == "/tmp/cassettes/")
-    #expect(try GateOptions(["templates"]).replayTranscription == false)
+    #expect(try GateOptions(["templates"]).transcription == .live)
     for arguments in [
       ["templates", "--inference", "other"], ["templates", "--transcription", "maybe"],
       ["templates", "--judge-model"],

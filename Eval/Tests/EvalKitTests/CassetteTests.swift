@@ -342,6 +342,28 @@ import Testing
     return CassetteFolder(root: cassettes)
   }
 
+  @Test func aCassetteIsNeverRecordedFromTheReferenceTranscript() async throws {
+    let root = try EvalFixture.root(
+      dev: ["memo-a": EvalFixture.gold(commitment: "Send Lan the deck.", mustMention: ["deck"])],
+      golden: [:])
+    let options = try EvalOptions([
+      "--fixtures", root.path(), "--transcription", "reference", "--cassettes",
+      FileManager.default.temporaryDirectory.appending(path: "c-\(UUID().uuidString)").path(),
+    ])
+    var failure = ""
+    var engineMade = false
+    let exit = await RecordCommand(options: options, engine: "Scripted", configuration: .current)
+      .run(
+        makeEngine: {
+          engineMade = true
+          return ScriptedEngine(drafts: [:])
+        }, makeJudge: { KnownJudge() }, print: { _ in }, fail: { failure = $0 })
+
+    #expect(exit == 2)
+    #expect(!engineMade)
+    #expect(failure.contains("--transcription reference"))
+  }
+
   @Test func recordingWritesABaselineThatTheCassettesStillScoreTo() async throws {
     let folder = try await recorded()
 

@@ -124,26 +124,58 @@ private let goReply = """
   @Test func theFlagsChooseTheEndpointAndTheTranscription() throws {
     let options = try EvalOptions(["--inference", "opencode-go", "--transcription", "replay"])
     #expect(options.inference == .opencodeGo)
-    #expect(options.replayTranscription)
+    #expect(options.transcription == .replay)
     #expect(try EvalOptions([]).inference == nil)
-    #expect(try !EvalOptions(["--transcription", "live"]).replayTranscription)
+    #expect(try EvalOptions(["--transcription", "live"]).transcription == .live)
+    #expect(try EvalOptions([]).transcription == .live)
+    #expect(try EvalOptions(["--transcription", "reference"]).transcription == .reference)
     #expect(throws: EvalOptions.Usage.self) { try EvalOptions(["--inference", "azure"]) }
     #expect(throws: EvalOptions.Usage.self) { try EvalOptions(["--transcription", "never"]) }
   }
 
-  @Test func theGoldenSetRefusesAnotherEndpointAndReplayedTranscription() throws {
+  @Test func theGoldenSetRefusesReplayedTranscriptionAndGoWithLiveTranscription() throws {
     #expect(throws: EvalOptions.InferenceOnGolden.self) {
       try EvalOptions(["--set", "golden", "--inference", "opencode-go"])
     }
     #expect(throws: EvalOptions.InferenceOnGolden.self) {
       try EvalOptions(["--transcription", "replay", "--set", "golden"])
     }
+    #expect(throws: EvalOptions.InferenceOnGolden.self) {
+      try EvalOptions([
+        "--transcription", "replay", "--set", "golden", "--inference", "opencode-go",
+      ])
+    }
     #expect(try EvalOptions(["--set", "golden", "--inference", "openai"]).inference == .openai)
+  }
+
+  @Test func theGoldenSetExtractsFromItsReferenceTranscriptOnEitherEndpoint() throws {
+    let go = try EvalOptions([
+      "--set", "golden", "--transcription", "reference", "--inference", "opencode-go",
+    ])
+    #expect(go.transcription == .reference)
+    #expect(go.inference == .opencodeGo)
+    let env = FileManager.default.temporaryDirectory.appending(path: "env-\(UUID().uuidString)")
+    try "EVAL_INFERENCE=opencode-go\n".write(to: env, atomically: true, encoding: .utf8)
+    let fromEnv = try EvalOptions.commandLine([
+      "--set", "golden", "--transcription", "reference", "--env", env.path(),
+    ])
+    #expect(fromEnv.inference == .opencodeGo)
+    let live = try EvalOptions.commandLine(["--set", "golden", "--env", env.path()])
+    #expect(live.inference == .openai)
   }
 
   @Test func aJudgeModelIsNamedByID() throws {
     #expect(try EvalOptions(["--judge-model", "gpt-6-luna"]).judgeModel == "gpt-6-luna")
     #expect(try EvalOptions([]).judgeModel == nil)
+  }
+
+  @Test func theIndependentJudgeIsAKnownJudgeModelAndNoExtractionCandidate() throws {
+    let independent = try ModelConfiguration.judgeModel(id: "claude-haiku-5-5")
+    #expect(independent == ModelConfiguration.independentJudge)
+    #expect(!ModelConfiguration.extractionCandidates.map(\.id).contains(independent.id))
+    #expect(throws: ModelConfiguration.UnknownJudgeModel.self) {
+      try ModelConfiguration.judgeModel(id: "gemini-4-argon")
+    }
   }
 
   @Test func theEnvFileCanChooseTheEndpointAndTheFlagWins() throws {
@@ -263,17 +295,17 @@ actor ExtractionRecorder: Engine {
 }
 
 @Suite struct InferenceReportTests {
-  private func record(inference: String, replayed: Bool) -> RunRecord {
+  private func record(inference: String, transcription: TranscriptionSource) -> RunRecord {
     RunRecord(
       date: Date(timeIntervalSince1970: 0), set: .dev,
       description: RunDescription(
         engine: "OpenAI", configuration: .current, keywords: true, runs: 1, inference: inference,
-        transcriptionReplayed: replayed),
+        transcription: transcription),
       report: StatFixture.report([[true, false]]), judge: nil)
   }
 
   @Test func aGoRunWithReplayedTranscriptionSaysSoInItsReport() {
-    let text = record(inference: "opencode-go", replayed: true).markdown
+    let text = record(inference: "opencode-go", transcription: .replay).markdown
 
     #expect(text.contains("Inference: opencode-go"))
     #expect(text.contains("transcription replayed from the cassettes, not re-measured"))
@@ -281,10 +313,22 @@ actor ExtractionRecorder: Engine {
   }
 
   @Test func anOrdinaryRunSaysNothingOfTheKind() {
-    let text = record(inference: "openai", replayed: false).markdown
+    let text = record(inference: "openai", transcription: .live).markdown
 
     #expect(!text.contains("replayed"))
+    #expect(!text.contains("not measured"))
     #expect(!text.contains("list-price estimate"))
+  }
+
+  @Test func aRunOnTheReferenceTranscriptSaysTranscriptionWasNotMeasured() {
+    let text = record(inference: "opencode-go", transcription: .reference).markdown
+
+    #expect(
+      text.contains(
+        "transcription not measured: the Engine extracted from each fixture's reference transcript")
+    )
+    #expect(text.contains("| Transcription (not measured) |"))
+    #expect(!text.contains("replayed"))
   }
 }
 

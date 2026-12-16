@@ -70,7 +70,7 @@ The headline number for the Wearer is **critical errors per Recording hour**. Th
 
 - The judge is `ModelConfiguration.judge`, `gpt-6-luna`, which is also the app's extraction model. This is a compromise: the OpenAI balance ran out, and OpenCode Go (see Inference below) serves `gpt-6-luna` and `gpt-5.6-luna` but no stronger model. A judge that is also the extraction model risks self-preference bias (Panickssery et al. 2024). It is acceptable here for one reason: every live comparison on Go is luna-6 against luna-6 (prompt against prompt, Template against Default, run against run), so the bias is the same on both sides of a paired comparison and cancels in its difference. Three rules follow, enforced where they can be:
   - **Absolute scores are labelled.** A report whose judge is its extraction model says "judge = extraction model; absolute values may be optimistic" and that only systems on the same extraction model are to be compared.
-  - **A comparison across extraction models needs a judge that is none of them.** `eval compare` refuses a judge that is one of two different extraction models (`--judge-model` picks another, `--no-judge` uses the keyword rule). That waits for OpenAI credit: `gpt-6.2-sol` (list price $2.00 / $0.10 / $10.00 per 1M tokens) was the judge until then, and is the one to return to for such a comparison.
+  - **A comparison across extraction models needs a judge that is none of them.** `eval compare` refuses a judge that is one of two different extraction models (`--judge-model` picks another, `--no-judge` uses the keyword rule). That judge is `ModelConfiguration.independentJudge`, `claude-haiku-5-5` on OpenCode Go (list price $0.10 / $0.01 / $0.50 per 1M tokens), for Items and questions only (below). `gpt-6.2-sol` (list price $2.00 / $0.10 / $10.00 per 1M tokens), the judge before the OpenAI balance ran out, is not on Go.
   - **The gate is not lowered.** The judge passes the held-out calibration gate first, with no language group under 0.85 accuracy (below).
 - Its prompts are versioned files in `Eval/Sources/EvalKit/Prompts`: `judge-item` (are two Items the same Item?) and `judge-answer` (does the Note give a gold question's answer?).
 - It answers pass/fail with a one-sentence reason, in structured output. The reason comes first.
@@ -92,6 +92,11 @@ The headline number for the Wearer is **critical errors per Recording hour**. Th
   - Items (n 200): 98.5%, kappa 0.969 [0.929, 1.000]. Questions (n 40): 100%.
   - By language (n 60 each): en 98.3% (kappa 0.966), accent 98.3% (0.966), vi 98.3% (0.966), mixed 100%. None is under 0.85.
   - By change: scope 87.5% (n 24, the weakest; Sol was 95.8%), and paraphrase (n 96), owner, date, number, negation and object 100%.
+- `claude-haiku-5-5`, the independent judge, with the same prompts, reasoning effort none, through OpenCode Go, on 2026-12-16 (#83), with no change to a prompt or a threshold:
+  - Tuning split (54 pairs): 100%, kappa 1.000.
+  - Held-out split, all 240 pairs: accuracy 98.8% [97.1%, 100.0%], kappa 0.974 [0.940, 1.000]. Items (n 200) 99.0%, kappa 0.979; questions (n 40) 97.5%, kappa 0.947.
+  - By language (n 60 each): en 100%, accent 98.3%, vi 96.7% (kappa 0.930), mixed 100%. None is under 0.85. By change: paraphrase 96.9% (n 96), every other change 100%.
+  - It is not the adherence judge: on the adherence tuning split it scored 90.9% (kappa 0.818, mixed 86.7%), and on the adherence held-out split 89.3% (kappa 0.786, mixed 84.6%), under the gate. Adherence is judged only on the templates set, where every comparison is on one extraction model, so `gpt-6-luna` keeps it.
 - The tuning split's history: `judge-item.v1` scored 98.1% and kappa 0.962 on it. A miss on it, and one in a dev run, led to `judge-item.v2`, which scored 100% and 1.000 there. Those figures measure the set the prompt was tuned on, so they are not the gate's.
 - A judged dev run cost about $0.53 of judge tokens on Sol, on top of the Engine. On luna it is a small share of that at list price (the calibration is 89k tokens in and 8k out: $0.013).
 
@@ -102,7 +107,8 @@ Only Eval has a choice of endpoint; the app always calls OpenAI with the Wearer'
 - `--inference openai|opencode-go` (or `EVAL_INFERENCE` in `privates/.env`) sends the text-model calls, extraction and the judge, to OpenAI or to the OpenCode Go plan (`https://opencode.ai/inference/go/openai/v1/`, key `OPENCODE_API_KEY`, one `x-opencode-session` id per run). It is a transport behind `HTTPTransport`: model ids and prompts are the same. Go usage is a plan allowance, not dollars, so a Go run prints its calls, allowance and tokens and labels every cost "list-price estimate".
 - Go now and then refuses a request it serves on another try, with a 400 "Request blocked." (`invalid_response`, `invalid_prompt`). `OpenCodeGoTransport` sends it again, up to four times, so a run does not lose fixtures to it (#77: it cost the first gate 3 of 105 variant runs).
 - Go has no `gpt-transcribe`. `--transcription replay` therefore skips transcription: the Engine extracts from the transcription the dev cassettes recorded for the Recording (first take), with extraction and the judge live. The report says "transcription replayed from the cassettes, not re-measured" and marks the transcription rows. A replayed run is valid for decisions about extraction, a prompt or a Template; it is not valid for a decision about the transcription model.
-- Both flags are refused for the golden set (live transcription of held-out audio, never recorded: ADR-0008).
+- `--transcription reference` skips the audio instead: the Engine extracts from each fixture's reference transcript, once, and that Note is scored both end to end and on the reference. Transcription is not measured (the report says so in its header and marks the rows), costs leave out transcription, and Marks are not scored. Like replay, it is valid for extraction, prompt and model decisions and not for transcription decisions. `eval record` refuses it.
+- The golden set refuses replayed transcription, and Go with live transcription; it accepts the reference transcript on either endpoint (ADR-0008).
 
 ## Statistics
 

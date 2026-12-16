@@ -26,10 +26,15 @@ public struct Evaluation: Sendable {
   /// A built-in Template to write every Note with, in the fixture's language;
   /// `nil` writes it with Default. A Template variant carries its own.
   public let builtInTemplate: TemplateID?
+  /// With `.reference` the Engine hears no audio: the Note scored end to end
+  /// is the one it extracts from the reference transcript. Live and replayed
+  /// transcription are the Engine's business.
+  public let transcription: TranscriptionSource
 
   public init(
     fixtures: URL, configuration: ModelConfiguration, keywords: Bool = true, runs: Int = 1,
-    filter: FixtureFilter = .all, sample: Int? = nil, builtInTemplate: TemplateID? = nil
+    filter: FixtureFilter = .all, sample: Int? = nil, builtInTemplate: TemplateID? = nil,
+    transcription: TranscriptionSource = .live
   ) {
     self.fixtures = fixtures
     self.configuration = configuration
@@ -38,6 +43,7 @@ public struct Evaluation: Sendable {
     self.filter = filter
     self.sample = sample
     self.builtInTemplate = builtInTemplate
+    self.transcription = transcription
   }
 
   public func run(_ engine: any Engine, judge: (any Judge)? = nil) async throws
@@ -132,17 +138,24 @@ public struct Evaluation: Sendable {
     }
     let name = fixture.name
     let started = ContinuousClock.now
-    do {
-      let result = try await engine.makeNote(from: input(marks: marks))
-      let elapsed = ContinuousClock.now - started
-      let reference = try await engine.extractNote(
+    func extractFromReference() async throws -> EngineResult {
+      try await engine.extractNote(
         from: Self.referenceSegments(gold.transcript, durationMilliseconds: duration),
         input: input(marks: []))
+    }
+    do {
+      let heard = transcription != .reference
+      let result =
+        heard
+        ? try await engine.makeNote(from: input(marks: marks)) : try await extractFromReference()
+      let elapsed = ContinuousClock.now - started
+      let reference = heard ? try await extractFromReference() : result
       let judgement = try await Judgement.live(
         gold: gold, made: result.draft, reference: reference.draft, judge: judge)
       return Self.result(
         name: name, gold: gold, durationMilliseconds: duration, made: result, reference: reference,
-        judgement: judgement, marks: marks, elapsed: elapsed, configuration: configuration)
+        judgement: judgement, marks: heard ? marks : [], heardAudio: heard, elapsed: elapsed,
+        configuration: configuration)
     } catch {
       return FixtureResult(
         name: name, mode: gold.mode, language: gold.language, condition: gold.condition,
@@ -165,13 +178,16 @@ public struct Evaluation: Sendable {
   /// One fixture scored: the Note the Engine made from the audio and the one
   /// it extracted from the reference transcript, against the gold Note, with
   /// Items matched as `judgement` says. A live run and a replay of a cassette
-  /// score through this, so there is one scorer.
+  /// score through this, so there is one scorer. Without `heardAudio` the two
+  /// Notes are one extraction from the reference transcript: no Mark is
+  /// scored, and its cost is counted once.
   static func result(
     name: String, gold: GoldNote, durationMilliseconds duration: Int, made result: EngineResult,
-    reference: EngineResult, judgement: Judgement, marks: [MarkContext] = [], elapsed: Duration,
-    configuration: ModelConfiguration
+    reference: EngineResult, judgement: Judgement, marks: [MarkContext] = [],
+    heardAudio: Bool = true, elapsed: Duration, configuration: ModelConfiguration
   ) -> FixtureResult {
     let transcript = result.draft.segments.map(\.text).joined(separator: "\n")
+    let referenceUsage = heardAudio ? reference.usage : Usage(audioSeconds: 0, tokensByModel: [:])
     let score = FixtureScore(
       transcription: TranscriptionScore(
         reference: gold.transcript, hypothesis: transcript, entities: gold.entities),
@@ -181,7 +197,7 @@ public struct Evaluation: Sendable {
         draft: reference.draft, gold: gold, equivalence: judgement.onReference),
       faithfulness: judgement.faithfulness,
       adherence: judgement.adherence,
-      marks: gold.marks?.isEmpty == false
+      marks: heardAudio && gold.marks?.isEmpty == false
         ? MarkScore(draft: result.draft, gold: gold, contexts: marks) : nil,
       recordingSeconds: Double(duration) / 1000)
     return FixtureResult(
@@ -193,8 +209,8 @@ public struct Evaluation: Sendable {
         FixtureResult.Scored(
           score: score, gold: gold, draft: result.draft, referenceDraft: reference.draft,
           markContexts: marks, usage: result.usage, cost: configuration.cost(of: result.usage),
-          referenceCost: configuration.cost(of: reference.usage),
-          referenceUsage: reference.usage)),
+          referenceCost: configuration.cost(of: referenceUsage),
+          referenceUsage: referenceUsage)),
       elapsed: elapsed
     )
   }

@@ -198,6 +198,37 @@ enum EvalFixture {
     #expect(report.spread(of: .flagsOnTheMoment)?.mean == 1)
   }
 
+  @Test func fromTheReferenceTranscriptTheEngineExtractsOnceAndHearsNoAudio() async throws {
+    var gold = EvalFixture.gold(
+      commitment: "Send Lan the deck.", mustMention: ["lan", "deck"],
+      transcript: "Lan, I will send you the deck.")
+    gold.marks = [
+      GoldMark(milliseconds: 1000, flag: GoldFlag(text: "Deck.", mustMention: ["deck"]))
+    ]
+    let fixtures = try EvalFixture.folder(["memo-a": gold])
+    let engine = ScriptedEngine(drafts: [
+      "memo-a": EvalFixture.draft(commitment: "Send the deck to Lan.")
+    ])
+
+    let report = try await Evaluation(
+      fixtures: fixtures, configuration: .current, transcription: .reference
+    ).run(engine)
+
+    #expect(await engine.inputs.isEmpty)
+    #expect(
+      await engine.referenceTranscripts.map { $0.map(\.text) } == [
+        ["Lan, I will send you the deck."]
+      ])
+    let scored = try #require(report.runs[0].results.first?.scored)
+    #expect(scored.draft.segments.map(\.text) == ["Lan, I will send you the deck."])
+    #expect(scored.draft == scored.referenceDraft)
+    #expect(scored.usage.audioSeconds == 0)
+    #expect(scored.score.marks == nil)
+    #expect(report.runs[0].total.endToEnd.counts(of: .commitment).recall == 1)
+    // One extraction per fixture: 1M input tokens x $0.75, no audio.
+    #expect(report.totalCost == Decimal(string: "0.75"))
+  }
+
   @Test func aFixtureWithoutMarksHasNoMarkScoreOrMarkMetrics() async throws {
     let fixtures = try EvalFixture.folder([
       "memo-a": EvalFixture.gold(commitment: "Send Lan the deck.", mustMention: ["deck"])

@@ -43,9 +43,15 @@ extension RunRecord {
         "- Inference: \(description.inference) (a plan allowance, not dollars: every cost below is a list-price estimate)"
       )
     }
-    if description.transcriptionReplayed {
+    switch description.transcription {
+    case .live: break
+    case .replay:
       notes.append(
         "- Note: transcription replayed from the cassettes, not re-measured: WER, SyER and entity recall repeat the recording run, the audio cost is the recorded one, and latency is extraction only"
+      )
+    case .reference:
+      notes.append(
+        "- Note: transcription not measured: the Engine extracted from each fixture's reference transcript, written by people, and heard no audio. WER, SyER and entity recall compare that transcript with itself, the end-to-end Note is the one on the reference transcript, costs leave out transcription, and latency is extraction only. Valid for extraction, prompt and model decisions, not for transcription decisions"
       )
     }
     return [
@@ -54,6 +60,14 @@ extension RunRecord {
       "- Models: \(configuration)",
       "- Prompts: \(description.prompts.joined(separator: ", "))",
     ] + notes + [""]
+  }
+
+  private var transcriptionLabel: String {
+    switch description.transcription {
+    case .live: ""
+    case .replay: " (replayed)"
+    case .reference: " (not measured)"
+    }
   }
 
   func value(_ metric: Metric, _ value: Double?) -> String {
@@ -101,7 +115,7 @@ extension RunRecord {
     var out = [
       "## Stages", "", "Each stage scored on its own, pooled over every fixture and run.", "",
       "| Stage | Number | Value |", "|---|---|---|",
-      "| Transcription\(description.transcriptionReplayed ? " (replayed)" : "") | WER (en) | \(value(.wordErrorRate, transcription.wordErrorRate)) |",
+      "| Transcription\(transcriptionLabel) | WER (en) | \(value(.wordErrorRate, transcription.wordErrorRate)) |",
       "| | SyER (vi), tones counted | \(value(.syllableErrorRate, transcription.syllableErrorRate)) |",
       "| | SyER (vi), folded | \(value(.foldedSyllableErrorRate, transcription.foldedSyllableErrorRate)) |",
       "| | Entity recall | \(value(.entityRecall, transcription.entityRecall)) of \(transcription.entities) |",

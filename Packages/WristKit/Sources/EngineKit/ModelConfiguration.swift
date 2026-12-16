@@ -112,6 +112,18 @@ public struct ModelConfiguration: Hashable, Sendable {
   /// enough. Standard short-context prices (see `extractionCandidates`).
   public static let judge = extractionCandidates[1]
 
+  /// The judge for a comparison across extraction models (ADR-0009): a model
+  /// that is none of `extractionCandidates`, so neither compared model judges
+  /// itself. OpenCode Go serves it; it passed the held-out calibration gate
+  /// before its first comparison (#83). Price: platform.claude.com, Claude
+  /// Haiku 5.5 overview, prompts up to 100,000 tokens.
+  public static let independentJudge = TextModel(
+    id: "claude-haiku-5-5",
+    dollarsPerMillionInputTokens: Decimal(sign: .plus, exponent: -1, significand: 1),
+    dollarsPerMillionCachedInputTokens: Decimal(sign: .plus, exponent: -2, significand: 1),
+    dollarsPerMillionOutputTokens: Decimal(sign: .plus, exponent: -1, significand: 5)
+  )
+
   /// `modelID` is not in `extractionCandidates`.
   public struct UnknownExtractionModel: Error, CustomStringConvertible {
     public let modelID: String
