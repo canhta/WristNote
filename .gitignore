@@ -16,3 +16,4 @@ DerivedData/
 
 # Eval dev run reports
 Eval/Results/dev/
+.lycheecache
