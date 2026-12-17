@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": [],
   "transcript": [
     {"language": "en", "text": "The thing i remember like i have to find out how to do it without redrawing the display each time"},

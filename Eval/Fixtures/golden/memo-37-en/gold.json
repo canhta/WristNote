@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Appleton Tower", "NLSSD"],
   "transcript": [
     {"language": "en", "text": "Yeah"},
@@ -33,7 +33,7 @@
     {"language": "en", "text": "I might just not go for the last question because usually the last question is takes half the time and gives you five percent or something like okay"}
   ],
   "items": [
-    {"kind": "commitment", "text": "Look into tool tips as soon as there is time again, unless someone else does first.", "mustMention": ["tool tip|tooltip"], "owner": "me"},
+    {"kind": "commitment", "text": "Start looking into it as soon as there is time again, unless someone else does first; the samples found on the web, such as one that just displayed a tool tip, looked like proper coding.", "mustMention": ["look"], "owner": "me"},
     {"kind": "commitment", "text": "Go to Appleton Tower and put a piece of paper on the two machines running the speaker's jobs.", "mustMention": ["Appleton"], "owner": "me"},
     {"kind": "commitment", "text": "Work full time on NLSSD next week.", "mustMention": ["full time"], "owner": "me"},
     {"kind": "keyPoint", "text": "Cognitive modelling should take only three to five hours.", "mustMention": ["cognitive"]}

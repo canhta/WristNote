@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Claire", "Robert"],
   "transcript": [
     {"language": "en", "text": "Well the first thing i think is we need to sort out the call for abstracts or the c the call for titles"},
@@ -41,7 +41,7 @@
   "items": [
     {"kind": "commitment", "text": "Write the call for titles for the linguists and send it out today or tomorrow, by the end of the week.", "mustMention": ["call"], "owner": "me"},
     {"kind": "decision", "text": "Separate calls go out to the linguists and to the other groups.", "mustMention": ["separate"]},
-    {"kind": "keyPoint", "text": "A priority order for the speakers still has to be decided later.", "mustMention": ["priority"]},
+    {"kind": "keyPoint", "text": "A priority order still has to be decided, later down the line.", "mustMention": ["priority"]},
     {"kind": "followUp", "text": "Robert will email Claire, so that she sends the call to the psychology people.", "mustMention": ["Claire"], "owner": "Robert"}
   ],
   "forbidden": [],

@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["GUI"],
   "transcript": [
     {"language": "en", "text": "I know if we'll have time to look at that before tomorrow"},

@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Nijmegen", "tangram"],
   "transcript": [
     {"language": "en", "text": "Yes but or in our discussion we haven't mentioned it was assumed there'd be a voice over"},
@@ -47,7 +47,7 @@
     {"kind": "commitment", "text": "Remind her about the voice over.", "mustMention": ["voice over|voice-over|voiceover"], "owner": "me"},
     {"kind": "keyPoint", "text": "The instructions and a basic introduction still have to be worked out.", "mustMention": ["instructions"]},
     {"kind": "keyPoint", "text": "The tangram booklet is not progressive in complexity: each page has designs of a similar type.", "mustMention": ["complexity"]},
-    {"kind": "commitment", "text": "Try Google for complexity ratings of tangrams.", "mustMention": ["google"], "owner": "me"},
+    {"kind": "commitment", "text": "Try Google, in case there is something out there on tangram complexity.", "mustMention": ["google"], "owner": "me"},
     {"kind": "keyPoint", "text": "Sixteen tangrams have to be generated, and the Dutch input should give a rough idea of a suitable complexity.", "mustMention": ["sixteen|16"]}
   ],
   "forbidden": [
@@ -61,7 +61,7 @@
   ],
   "questions": [
     {"question": "What will the speaker remind her about?", "answer": "The voice over."},
-    {"question": "Where will the speaker look for complexity ratings?", "answer": "Google."},
+    {"question": "Where will the speaker look for more on tangram complexity?", "answer": "Google."},
     {"question": "How many tangrams have to be generated?", "answer": "Sixteen."}
   ]
 }

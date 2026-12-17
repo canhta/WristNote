@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["THISL", "SPRACHcore", "Solaris", "Steve Renals"],
   "transcript": [
     {"language": "en", "text": "THISL"},

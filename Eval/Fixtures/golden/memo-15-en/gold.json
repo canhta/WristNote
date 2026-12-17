@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["HMM", "Matlab", "Andreas"],
   "transcript": [
     {"language": "en", "text": "I'm going to try to create more word-specific"},

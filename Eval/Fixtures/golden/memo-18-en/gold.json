@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["SmartKom", "Fey", "Liz", "Jerry"],
   "transcript": [
     {"language": "en", "text": "I actually have also we can start looking at the SmartKom tables and I will"},

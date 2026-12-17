@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["PGC", "Mike"],
   "transcript": [
     {"language": "en", "text": "And then if i send it out tomorrow we'll say something like the el"},

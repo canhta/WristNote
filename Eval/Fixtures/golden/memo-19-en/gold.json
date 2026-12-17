@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Wiener filter", "Carlos", "Morgan"],
   "transcript": [
     {"language": "en", "text": "Yeah. Cubic root of power spectrum."},

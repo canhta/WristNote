@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Melissa", "Jean"],
   "transcript": [
     {"language": "en", "text": "If you hear just laughter on either side yeah do that"},

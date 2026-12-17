@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["GDF", "NXT", "Gest analyser", "SVG"],
   "transcript": [
     {"language": "en", "text": "Yeah so i still gotta work on the gest analyzer and turn that into the t into a g. d. f. outputter"},

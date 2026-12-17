@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Cedric"],
   "transcript": [
     {"language": "en", "text": "End of march might be okay"},

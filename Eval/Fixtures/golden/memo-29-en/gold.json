@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["DARPA", "Don", "Dave Gelbart", "Tcl-TK"],
   "transcript": [
     {"language": "en", "text": "Yeah, I haven't done that. So. I have lots of stuff to add that's just in my own directory. I'll try to get to that."},

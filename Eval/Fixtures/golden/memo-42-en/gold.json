@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Camtasia"],
   "transcript": [
     {"language": "en", "text": "Yeah so i'll try and try and get camtasia up and running so i can try it out when when when we've got her coming in"},

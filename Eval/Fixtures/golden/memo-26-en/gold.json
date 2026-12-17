@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": [],
   "transcript": [
     {"language": "en", "text": "Oh also, at the same time she when she goes through this, she'll be If there's anything that was encoded as a pause, but really has something transcribable in it, then she's going to make a mark"},

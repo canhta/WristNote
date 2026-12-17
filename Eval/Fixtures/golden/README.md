@@ -59,7 +59,7 @@ The set is sized for Commitment recall, the product's main promise (#93). Only m
 
 - The #20 decision record (`Eval/Results/golden-compare-20261216T052458Z.md`) had 20 Commitments in 10 memos. It resolved a Commitment recall difference of 22.8 points in the paired comparison, and 32.4 points on the line "Two systems on these fixtures differ detectably only by more than" (two independent systems, 95% confidence, 80% power).
 - A minimum detectable difference is 2.80 standard errors, and the bootstrap standard error of a recall pooled over Items falls as 1/√n when fixtures hold similar numbers of Items. So a 10-point paired difference needs about 20 × (22.8 / 10)² ≈ 104 Commitments, and 10 points on the independent line about 20 × (32.4 / 10)² ≈ 210.
-- The set holds 102 Commitments in 54 memos: expected about 10 points paired and about 14 on the independent line. The open sources hold too few first-person commitments for 210 (`docs/research/golden-sources.md`). The next golden run's report is the measure; the estimate assumes recall stays near the 67–80% measured, and a recall nearer 50% widens it.
+- The set holds 99 Commitments in 54 memos: expected about 10 points paired and about 15 on the independent line. The open sources hold too few first-person commitments for 210 (`docs/research/golden-sources.md`). The next golden run's report is the measure; the estimate assumes recall stays near the 67–80% measured, and a recall nearer 50% widens it.
 
 ## Adding a fixture
 

@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["VOC", "NONVOC", "GLOSS"],
   "transcript": [
     {"language": "en", "text": "an explicit marker of what type of comment this is, so i- curly b- inside the curly brackets I'm gonna put either"},
@@ -23,8 +23,8 @@
     {"language": "en", "text": "when you do what you're saying, you end up with a s- with you're collapsing across a frequency you just have the tokens and you can have a filter which more efficiently makes those changes. But the numbers and acronyms have to be handled by hand, because, you know I mean, jus-"}
   ],
   "items": [
-    {"kind": "commitment", "text": "Put an explicit marker of the comment type inside the curly brackets: VOC for vocalized sounds, NONVOC for sounds like a door slam, GLOSS for pronunciation errors.", "mustMention": ["VOC"], "owner": "me"},
-    {"kind": "commitment", "text": "Convert the comments into these tagged, subcategorized comments with a filter.", "mustMention": ["filter"], "owner": "me"},
+    {"kind": "commitment", "text": "Convert the comments with a filter into tagged comments, with the type inside the curly brackets: VOC for vocalized sounds, NONVOC for sounds like a door slam, GLOSS for pronunciation errors.", "mustMention": ["filter"], "owner": "me"},
+    {"kind": "keyPoint", "text": "A filter makes fewer errors than transcribers typing the markers by hand.", "mustMention": ["error"]},
     {"kind": "keyPoint", "text": "Numbers and acronyms have to be handled by hand.", "mustMention": ["acronym"]}
   ],
   "forbidden": [],

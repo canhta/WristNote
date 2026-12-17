@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": [],
   "transcript": [
     {"language": "en", "text": "compiled fine. No problems."},
@@ -28,8 +28,7 @@
   ],
   "items": [
     {"kind": "keyPoint", "text": "The software compiled fine; the sample code was grabbed but not compiled, and the latest release he just put out was not grabbed yet.", "mustMention": ["compile"]},
-    {"kind": "commitment", "text": "Double-check whether he was asked about that, and ask him again.", "mustMention": ["double check|ask"], "owner": "me"},
-    {"kind": "commitment", "text": "Send it to the list.", "mustMention": ["list"], "owner": "me"}
+    {"kind": "commitment", "text": "Double-check whether he was asked about that, and ask him again, maybe by sending it to the list.", "mustMention": ["double check|ask"], "owner": "me"}
   ],
   "forbidden": [],
   "entities": [],

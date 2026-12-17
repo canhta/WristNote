@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": [],
   "transcript": [
     {"language": "en", "text": "we'll have a lot of time. So,"},
@@ -21,7 +21,7 @@
   ],
   "items": [
     {"kind": "keyPoint", "text": "The speaker is not available Thursday and Friday because of the faculty retreat.", "mustMention": ["retreat"]},
-    {"kind": "commitment", "text": "Try to connect with him and the others on Wednesday.", "mustMention": ["Wednesday"], "owner": "me"}
+    {"kind": "commitment", "text": "Try to connect with him and the others on Wednesday.", "mustMention": ["Wednesday"], "owner": "me", "due": "2001-04-25"}
   ],
   "forbidden": [],
   "entities": [

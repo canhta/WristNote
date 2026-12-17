@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Oakland", "Barry"],
   "transcript": [
     {"language": "en", "text": "And, and yeah, that'll be plenty of time. It'll take it it it won't be bad traffic that time of day and"},

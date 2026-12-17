@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Nynke", "Ellen", "Heidi", "Ben Nevis"],
   "transcript": [
     {"language": "en", "text": "I'll th i'll ask her if she'd mind coming down and helping you out for a while"},
@@ -34,10 +34,9 @@
     {"language": "en", "text": "So"}
   ],
   "items": [
-    {"kind": "commitment", "text": "Ask her if she would mind coming down and helping out for a while.", "mustMention": ["help"], "owner": "me"},
+    {"kind": "commitment", "text": "Ask Nynke whether she would mind coming down and helping out for a while, giving her the option to volunteer.", "mustMention": ["help|volunteer|option"], "owner": "me"},
     {"kind": "keyPoint", "text": "Ellen was going to be the spare head.", "mustMention": ["Ellen"]},
     {"kind": "keyPoint", "text": "Nynke is climbing Ben Nevis today and will be back tomorrow.", "mustMention": ["Ben Nevis|Nynke"]},
-    {"kind": "commitment", "text": "Give Nynke the option to volunteer.", "mustMention": ["option|volunteer"], "owner": "me"},
     {"kind": "keyPoint", "text": "Heidi does video coding, gesture and autism work, so they may have something in common.", "mustMention": ["Heidi"]}
   ],
   "forbidden": [],

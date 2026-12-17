@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Maplin", "Haymarket", "Steve"],
   "transcript": [
     {"language": "en", "text": "When you get worried go to maplin okay"},

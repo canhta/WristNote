@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Java", "NITE XML", "Dave"],
   "transcript": [
     {"language": "en", "text": "I've i've sort of i've written it for for dil just in half an hour or something similar"},

@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Mississippi State", "Wall Street Journal"],
   "transcript": [
     {"language": "en", "text": "Yeah."},

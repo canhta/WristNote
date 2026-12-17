@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["SmartKom", "Jerry", "Nancy"],
   "transcript": [
     {"language": "en", "text": "I'm gonna work on that today and tomorrow."},

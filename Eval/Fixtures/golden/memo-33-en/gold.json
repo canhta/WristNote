@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Human Subjects Committee"],
   "transcript": [
     {"language": "en", "text": "and they'll be taking precautions, which are probably even the more important ones, to they'll be reviewing the transcripts, to see if there's something they don't like OK."},

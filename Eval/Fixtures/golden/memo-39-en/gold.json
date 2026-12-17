@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Idiap"],
   "transcript": [
     {"language": "en", "text": "I don't think i'm gonna go through any more of these because i i think i've gotten through most of the types that i meant to point out"},

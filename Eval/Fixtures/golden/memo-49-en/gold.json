@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": [],
   "transcript": [
     {"language": "en", "text": "Which i d i really think we need to take into account"},
@@ -30,7 +30,7 @@
     {"language": "en", "text": "That's great"}
   ],
   "items": [
-    {"kind": "keyPoint", "text": "The other approach has to be taken into account, and the speaker will need convincing.", "mustMention": ["convinc"]},
+    {"kind": "keyPoint", "text": "This has to be taken into account, and the speaker will need convincing otherwise.", "mustMention": ["convinc"]},
     {"kind": "commitment", "text": "Send them the references immediately.", "mustMention": ["references"], "owner": "me"},
     {"kind": "decision", "text": "They get together again in about four weeks, since the reading will take about three.", "mustMention": ["four weeks"]}
   ],

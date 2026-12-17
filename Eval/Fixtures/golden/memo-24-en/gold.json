@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["SmartKom", "HTK"],
   "transcript": [
     {"language": "en", "text": "where I'm planning to go over the next week."},

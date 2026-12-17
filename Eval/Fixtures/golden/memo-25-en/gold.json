@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Liz", "Andreas"],
   "transcript": [
     {"language": "en", "text": "frankly. So I think what would be helpful would be"},
