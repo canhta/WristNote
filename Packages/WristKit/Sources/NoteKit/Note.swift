@@ -135,9 +135,8 @@ public final class Item {
   public var due: Date?
   public var confidence = 0.0
   public var evidence = Evidence(segmentIDs: [], timestampMilliseconds: 0)
-  /// The Destinations this Item has reached. Re-writing the Note keeps such
-  /// an Item as it is, so it is never sent again nor changed under the copy a
-  /// Destination holds (ADR-0012).
+  /// The Destinations this Item has reached, so it is never sent to one
+  /// twice.
   public var deliveredTo: [DestinationID] = []
   public var note: Note?
 
