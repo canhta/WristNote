@@ -43,6 +43,10 @@ public struct FixtureLanguageAppleEngine: Transcriber, NoteWriter {
     try await engine(for: input.noteID).extractNote(from: transcript, input: input)
   }
 
+  public func writeSections(_ input: SectionsInput) async throws -> SectionsResult {
+    try await engine(for: input.noteID).writeSections(input)
+  }
+
   public func answer(_ input: QuestionInput) async throws -> AnswerResult {
     try await engine(for: input.noteID).answer(input)
   }

@@ -10,6 +10,8 @@ import TransferKit
 /// An Engine that transcribes each Segment as "Segment <id>" and drafts one
 /// key point per Segment, 500 ms into it on the Engine's timeline.
 actor EchoEngine: Engine {
+  func writeSections(_ input: SectionsInput) async throws -> SectionsResult { .none }
+
   private(set) var inputs: [EngineInput] = []
 
   func extractNote(from transcript: [Segment], input: EngineInput) async throws -> EngineResult {

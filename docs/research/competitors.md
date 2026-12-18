@@ -360,6 +360,18 @@ Researched 2026-12-15 for the Templates epic (#74). The same source rules apply 
 - **Shared-template drift:** Read.ai warns that editing a template changes it for everyone. Otter instead marks conversations Outdated and leaves them as they were until the template is chosen again (URLs above).
 - **Paywalls on custom templates:** Zoom needs an add-on, Fireflies charges credits after the first template, and Fathom needs Premium or Team (URLs above).
 
+### Do templates touch action items? (re-checked 2026-12-19 for #102)
+
+#77 tried writing Items and template sections in one call, and Items got worse. Do competitors keep action items apart from the template-shaped summary? The same source rules apply.
+
+- **Granola:** action items are one of the sections a template lists, and regenerating with another template re-writes the whole enhanced note, action items included. https://docs.granola.ai/help-center/taking-notes/customise-notes-with-templates, https://docs.granola.ai/help-center/taking-notes/ai-enhanced-notes
+- **Otter:** Action Items is a section the template toggles on or off (§6 above). The template decides whether they exist.
+- **Microsoft Teams:** AI notes and AI-recommended follow-up tasks are their own outputs on the Recap tab. A custom summary is chosen separately (Recap → Custom summary), over the transcript, and can remove sections of the summary. The support pages do not say that a custom summary changes the tasks. https://support.microsoft.com/en-us/office/customize-recap-summaries-in-microsoft-teams-04c45d0b-a729-4013-8351-beaa0dc2031c, https://support.microsoft.com/en-us/teams/meetings/recap-in-microsoft-teams
+- **Fathom:** custom instructions change the summary template (Regenerate Summary, then Apply to Future Summaries). The help page says nothing about action items. A secondary write-up describes action items as a separate list on every recording (SECONDARY, UNVERIFIED whether instructions reach it). https://help.fathom.video/en/articles/3239809, https://zapier.com/blog/fathom-features
+- **tl;dv, Read.ai, Fireflies:** their template pages describe sections and instructions only, with nothing on action items under a custom template (pages above).
+
+**Observation.** Where a product's action items are a template section (Granola, Otter), the template can change or drop them. Teams, and Fathom by the secondary account, keep tasks as an output apart from the customisable summary. None documents a guarantee. Writing the template's sections in a separate pass that never returns Items gives WristNote that guarantee by construction (ADR-0012).
+
 ### What this means for WristNote (observations; decisions live in ADR-0012)
 
 - Everyone pairs **built-ins plus custom text plus re-write after the fact**. Re-writing is universal, which supports re-writing from the stored transcript.

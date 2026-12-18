@@ -50,6 +50,8 @@ actor FakeStage: Transcriber, NoteWriter {
       usage: .none)
   }
 
+  func writeSections(_ input: SectionsInput) async throws -> SectionsResult { .none }
+
   func answer(_ input: QuestionInput) async throws -> AnswerResult { throw EngineError.refused }
 }
 

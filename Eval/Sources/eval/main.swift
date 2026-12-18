@@ -38,10 +38,10 @@ import Foundation
 ///     swift run --package-path Eval eval gate templates [--env privates/.env] [--inference openai|opencode-go]
 ///       [--transcription live|replay] [--judge-model <id>] [--runs 3] [--check] [--all]
 ///
-/// the check that must pass before the app writes Notes with Templates (ADR-0012, #102): the
-/// judge's held-out agreement on template adherence, each built-in Template's adherence, the fixed
-/// rules under adversarial Templates, and no regression against Default. `--check` runs only the
-/// offline checks; until an Engine writes with a Template (#102) only `--check` runs.
+/// the check that must pass before the app writes Notes with Templates (ADR-0012, #102): offline,
+/// that no Template reaches extraction; the judge's held-out agreement on template adherence, each
+/// built-in Template's adherence, and the fixed rules under adversarial Templates. `--check` runs
+/// only the offline checks.
 /// What the run spent on OpenCode Go, when it used it.
 func printUsage(of setup: InferenceSetup?) async {
   for line in await setup?.usageLines() ?? [] { print(line) }

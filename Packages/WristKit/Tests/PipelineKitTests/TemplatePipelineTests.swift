@@ -80,7 +80,7 @@ import WristKitTestSupport
   }
 
   func engine(
-    _ draft: NoteDraft = sectioned, rewrites: [ScriptedEngine.Script] = []
+    _ draft: NoteDraft = sectioned
   ) -> ScriptedEngine {
     ScriptedEngine(
       .result(
@@ -89,7 +89,7 @@ import WristKitTestSupport
           usage: Usage(
             audioSeconds: 1,
             tokensByModel: ["model": TokenUsage(input: 10, cachedInput: 0, output: 5)]))),
-      rewrites: rewrites)
+      sections: [])
   }
 
   // MARK: - Precedence
@@ -98,8 +98,8 @@ import WristKitTestSupport
     let engine = engine()
     let noteID = try await record(through: pipeline(engine: engine))
 
-    #expect(await engine.inputs.first?.template.id == .default)
-    #expect(await engine.extractions.isEmpty)
+    #expect(await engine.inputs.count == 1)
+    #expect(await engine.sectionInputs.isEmpty)
     let note = try storedNote(noteID)
     #expect(note.appliedTemplate?.source == .default)
     #expect(note.appliedTemplate?.id == .default)
@@ -110,8 +110,8 @@ import WristKitTestSupport
     let engine = engine()
     let noteID = try await record(through: pipeline(engine: engine), mode: .meeting)
 
-    let template = try #require(await engine.inputs.first?.template)
-    #expect(template == Template.builtIn(.oneOnOne, in: .english))
+    let template = try #require(Template.builtIn(.oneOnOne, in: .english))
+    #expect(await engine.sectionInputs.isEmpty, "no summary pass until its gate passes")
     let note = try storedNote(noteID)
     #expect(note.appliedTemplate?.source == .mode)
     #expect(note.appliedTemplate?.instructions == template.instructions)
@@ -128,7 +128,7 @@ import WristKitTestSupport
     let engine = engine()
     let noteID = try await record(through: pipeline(engine: engine, calendar: calendar))
 
-    #expect(await engine.inputs.first?.template.id == .standUp)
+    #expect(try storedNote(noteID).appliedTemplate?.id == .standUp)
     #expect(try storedNote(noteID).appliedTemplate?.source == .rule)
   }
 
@@ -144,7 +144,7 @@ import WristKitTestSupport
 
     let second = try await record(through: pipeline, at: 60)
 
-    #expect(await engine.inputs.map(\.template.id) == [.standUp, .brainstorm])
+    #expect(try storedNote(second).appliedTemplate?.id == .brainstorm)
     #expect(try storedNote(second).appliedTemplate?.source == .series)
   }
 
@@ -161,7 +161,7 @@ import WristKitTestSupport
 
     let second = try await record(through: pipeline, at: 60)
 
-    #expect(await engine.inputs.last?.template.id == .interview)
+    #expect(try storedNote(second).appliedTemplate?.id == .interview)
     #expect(try storedNote(second).appliedTemplate?.source == .note)
   }
 
@@ -172,9 +172,9 @@ import WristKitTestSupport
     let engine = engine()
     let noteID = try await record(through: pipeline(engine: engine))
 
-    // No Engine writes with a Template yet (#102): one run, no re-write.
-    #expect(await engine.inputs.map(\.template.id) == [.default])
-    #expect(await engine.extractions.isEmpty)
+    // The summary pass waits for its gate (#102): one run, no re-write.
+    #expect(await engine.inputs.count == 1)
+    #expect(await engine.sectionInputs.isEmpty)
     let note = try storedNote(noteID)
     // The Note keeps the Template precedence picked, and only one run is paid for.
     #expect(note.appliedTemplate?.id == .brainstorm)
@@ -188,8 +188,7 @@ import WristKitTestSupport
     let noteID = try await record(through: pipeline(engine: engine), mode: .auto)
 
     // A short auto Recording is a memo before the Engine runs.
-    #expect(await engine.inputs.first?.template.id == .standUp)
-    #expect(await engine.extractions.isEmpty)
+    #expect(try storedNote(noteID).appliedTemplate?.id == .standUp)
     #expect(try storedNote(noteID).appliedTemplate?.source == .mode)
   }
 
@@ -199,7 +198,6 @@ import WristKitTestSupport
     let engine = engine()
     let noteID = try await record(through: pipeline(engine: engine))
 
-    #expect(await engine.inputs.first?.template.name == "Họp nhanh")
     #expect(try storedNote(noteID).appliedTemplate?.name == "Họp nhanh")
   }
 
@@ -227,7 +225,7 @@ import WristKitTestSupport
 
   // MARK: - Re-writing
 
-  /// No Engine writes with a Template yet (#102): choosing one for a ready
+  /// Until the summary pass passes its gate (#102), choosing a Template for a ready
   /// Note keeps its snapshot and costs no Engine call.
   @Test @MainActor func aReWriteWithATemplateKeepsTheNoteAndCallsNoEngine() async throws {
     let watch = FakeWatch()

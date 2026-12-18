@@ -65,14 +65,13 @@ extension NotePipeline {
           learnedTerms: try learnedTerms()),
         marks: markContexts,
         eventTitle: event?.title ?? "",
-        noteLanguage: wearer.noteLanguage,
-        template: template.template
+        noteLanguage: wearer.noteLanguage
       )
       result = try await engine.makeNote(from: input)
       // Once the Mode and the words are known, a Rule or Mode default may
       // pick another Template. It is resolved and snapshotted on the Note;
-      // no Engine writes with a Template yet (ADR-0012, #102), so the Note is
-      // not written again.
+      // until the summary pass passes its gate (ADR-0012, #102), it does not
+      // change the Note.
       if let refined = try refinedTemplate(
         template, draft: result.draft,
         mode: recording.mode.resolved(

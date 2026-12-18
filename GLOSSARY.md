@@ -77,7 +77,7 @@ A condition the **Wearer** sets (on **Series**, **Mode**, words in the **Note**,
 _Avoid_: Automation, filter, workflow
 
 **Template**:
-A named set of instructions for how a **Note** is written: which sections the summary has, what to focus on and how long it is. Built in, or written by the **Wearer**. It shapes the summary and its sections, never the **Items**.
+A named set of instructions for a **Note**'s sections: which there are, what to focus on and how long they are. Built in, or written by the **Wearer**. A separate summary pass writes the sections after the **Items** are extracted, so a Template never changes an **Item**, the title or the one-liner.
 _Avoid_: Prompt, preset, style, format
 
 ## Vocabulary

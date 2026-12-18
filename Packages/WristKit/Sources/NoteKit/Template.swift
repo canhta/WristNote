@@ -114,6 +114,14 @@ public struct Template: Codable, Hashable, Sendable, Identifiable {
   /// Whether this is the Default Template: no instructions and no sections,
   /// so the Note is written exactly as it is without Templates.
   public var isDefault: Bool { id == .default }
+
+  /// Whether the Template asks for anything once cut to the limits:
+  /// instructions or sections. One that does not, Default above all, adds no
+  /// summary pass to the Note (ADR-0012).
+  public var asksForSections: Bool {
+    let limited = limited()
+    return !limited.instructions.isEmpty || !limited.sections.isEmpty
+  }
 }
 
 extension TemplateID {

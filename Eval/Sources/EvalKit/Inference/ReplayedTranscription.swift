@@ -60,6 +60,10 @@ public struct ReplayEngine: Engine {
     try await inner.extractNote(from: transcript, input: input)
   }
 
+  public func writeSections(_ input: SectionsInput) async throws -> SectionsResult {
+    try await inner.writeSections(input)
+  }
+
   public func answer(_ input: QuestionInput) async throws -> AnswerResult {
     try await inner.answer(input)
   }

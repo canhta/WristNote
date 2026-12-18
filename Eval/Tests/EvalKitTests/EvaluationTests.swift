@@ -42,6 +42,8 @@ actor ScriptedEngine: Engine {
     return EngineResult(draft: draft, usage: Self.usage)
   }
 
+  func writeSections(_ input: SectionsInput) async throws -> SectionsResult { .none }
+
   func extractNote(from transcript: [Segment], input: EngineInput) async throws -> EngineResult {
     referenceTranscripts.append(transcript)
     referenceInputs.append(input)
@@ -457,6 +459,8 @@ actor SequenceEngine: Engine {
     last = draft
     return EngineResult(draft: draft, usage: ScriptedEngine.usage)
   }
+
+  func writeSections(_ input: SectionsInput) async throws -> SectionsResult { .none }
 
   func extractNote(from transcript: [Segment], input: EngineInput) async throws -> EngineResult {
     guard let last else { throw EngineError.rateLimited }

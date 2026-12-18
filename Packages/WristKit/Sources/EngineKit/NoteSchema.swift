@@ -271,8 +271,9 @@ enum NoteSchema {
 }
 
 extension NoteLanguage {
-  /// The name the extraction prompt reads; nil when the speech decides.
-  fileprivate var promptName: String? {
+  /// The name the extraction and summary prompts read; nil when the speech
+  /// decides.
+  var promptName: String? {
     switch self {
     case .automatic: nil
     case .english: "English"

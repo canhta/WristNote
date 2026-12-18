@@ -136,8 +136,7 @@ public struct Evaluation: Sendable {
         timeZone: gold.recordingTimeZone,
         vocabulary: keywords ? gold.vocabulary : [],
         marks: marks,
-        eventTitle: gold.eventTitle ?? "",
-        template: noteTemplate
+        eventTitle: gold.eventTitle ?? ""
       )
     }
     let name = fixture.name
@@ -149,9 +148,15 @@ public struct Evaluation: Sendable {
     }
     do {
       let heard = transcription != .reference
-      let result =
+      let extracted =
         heard
         ? try await engine.makeNote(from: input(marks: marks)) : try await extractFromReference()
+      // The Template's sections come from the summary pass, as in the app
+      // (ADR-0012); with Default there is no pass.
+      let result = try await engine.addingSections(
+        to: extracted, noteID: input(marks: []).noteID,
+        mode: gold.mode.known(durationMilliseconds: duration) ?? extracted.draft.mode,
+        noteLanguage: .automatic, template: noteTemplate)
       let elapsed = ContinuousClock.now - started
       let reference = heard ? try await extractFromReference() : result
       let judgement = try await Judgement.live(

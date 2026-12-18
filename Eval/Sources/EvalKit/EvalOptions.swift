@@ -54,9 +54,8 @@ public struct EvalOptions: Sendable {
   /// A configured candidate to extract with, instead of the app's model.
   public var extractionModel: String?
   public var reasoningEffort: ReasoningEffort?
-  /// A built-in Template to write every fixture's Note with, instead of
-  /// Default (ADR-0012). The command line refuses it until an Engine writes
-  /// with a Template (#102).
+  /// A built-in Template to write every fixture's sections with, instead of
+  /// Default (ADR-0012).
   public var template: TemplateID?
 
   /// The folder of the chosen set under the fixtures root.
@@ -99,16 +98,9 @@ public struct EvalOptions: Sendable {
   /// defaulted to `defaultResults`.
   public static func commandLine(_ arguments: [String]) throws -> EvalOptions {
     var options = try EvalOptions(arguments)
-    if options.writesWithTemplates { throw NoEngineWritesTemplates() }
     options.inference = try options.resolvedInference()
     options.results = options.results ?? defaultResults
     return options
-  }
-
-  /// Whether this run scores Notes written with a Template other than
-  /// Default: the templates set, or `--template`.
-  public var writesWithTemplates: Bool {
-    fixtureSet == .templates || (template.map { $0 != .default } ?? false)
   }
 
   /// The endpoint from the flag or the env file. A golden run that
@@ -246,15 +238,6 @@ public struct EvalOptions: Sendable {
   public struct Usage: Error, CustomStringConvertible {
     public var description: String {
       "usage: eval [--set dev|golden|templates] [--transcribe-with openai|apple] [--extract-with openai|apple] [--spoken-language en|vi] [--fixtures <root>] [--results <dir>] [--cassettes <dir>] [--env <file>] [--runs <n>] [--filter kind=<k>,lang=<l>,cond=<c>] [--sample <n>] [--no-keywords] [--no-judge] [--inference openai|opencode-go] [--transcription live|replay|reference] [--judge-model <id>] [--show-items] [--extraction-model <id>] [--reasoning-effort <level>] [--template <built-in id>]"
-    }
-  }
-
-  /// No Engine writes the Note with a Template yet: scoring one would score
-  /// the Default Note under the Template's name (ADR-0012).
-  public struct NoEngineWritesTemplates: Error, CustomStringConvertible {
-    public init() {}
-    public var description: String {
-      "no Engine writes with a Template yet, see #102: the templates set, --template, template= and `eval gate templates` (but --check) are refused until it lands (ADR-0012)"
     }
   }
 

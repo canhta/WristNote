@@ -12,6 +12,8 @@ import WristKitTestSupport
 
 /// An Engine that fails with each scripted error in turn, then makes the Note.
 actor FlakyEngine: Engine {
+  func writeSections(_ input: SectionsInput) async throws -> SectionsResult { .none }
+
   private var failures: [any Error]
   private let draft: NoteDraft
   private(set) var inputs: [EngineInput] = []

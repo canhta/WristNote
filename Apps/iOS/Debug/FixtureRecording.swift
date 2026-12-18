@@ -164,6 +164,16 @@
         usage: .none)
     }
 
+    /// Each section the Template asks for, holding the fixture's first Item.
+    func writeSections(_ input: SectionsInput) async throws -> SectionsResult {
+      let line = "- \(input.items.first?.text ?? input.oneLiner)"
+      return SectionsResult(
+        sections: input.template.limited().sections.map {
+          NoteSection(heading: $0.heading, text: line)
+        },
+        usage: .none)
+    }
+
     private func pick(_ english: String, _ vietnamese: String) -> String {
       FixtureLanguage.pick(english, vietnamese)
     }

@@ -118,9 +118,6 @@ public struct CompareOptions: Sendable {
   /// defaulted to `EvalOptions.defaultResults`.
   public static func commandLine(_ arguments: [String]) throws -> CompareOptions {
     var options = try CompareOptions(arguments)
-    guard ![.a, .b].contains(where: { options.options(of: $0).writesWithTemplates }) else {
-      throw EvalOptions.NoEngineWritesTemplates()
-    }
     options.shared.inference = try options.shared.resolvedInference()
     options.shared.results = options.shared.results ?? EvalOptions.defaultResults
     return options

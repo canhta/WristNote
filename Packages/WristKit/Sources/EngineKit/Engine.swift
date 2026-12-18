@@ -13,6 +13,10 @@ public protocol Engine: Sendable {
   /// times are the ones the draft's Evidence is on.
   func extractNote(from transcript: [Segment], input: EngineInput) async throws -> EngineResult
 
+  /// The summary pass (ADR-0012): the sections `input.template` asks for,
+  /// written from a Note already made. It never returns Items.
+  func writeSections(_ input: SectionsInput) async throws -> SectionsResult
+
   /// Answers a question about one Note from its transcript alone.
   func answer(_ input: QuestionInput) async throws -> AnswerResult
 }
@@ -34,6 +38,8 @@ public protocol NoteWriter: Sendable {
   /// The Note from `transcript`. `input.segments` may be empty; the
   /// transcript's times are the ones the draft's Evidence is on.
   func extractNote(from transcript: [Segment], input: EngineInput) async throws -> EngineResult
+  /// The sections `input.template` asks for, from a Note already made.
+  func writeSections(_ input: SectionsInput) async throws -> SectionsResult
   func answer(_ input: QuestionInput) async throws -> AnswerResult
 }
 
@@ -77,10 +83,6 @@ public struct EngineInput: Hashable, Sendable {
   public let vocabulary: [String]
   /// The Wearer's Marks that have speech around them.
   public let marks: [MarkContext]
-  /// The Template the Note is written with, already resolved and cut to its
-  /// limits (ADR-0012). Its text is the Wearer's own words: an Engine never
-  /// logs it.
-  public let template: Template
 
   public init(
     noteID: UUID,
@@ -94,8 +96,7 @@ public struct EngineInput: Hashable, Sendable {
     vocabulary: [String],
     marks: [MarkContext] = [],
     eventTitle: String = "",
-    noteLanguage: NoteLanguage = .automatic,
-    template: Template = .default(in: .english)
+    noteLanguage: NoteLanguage = .automatic
   ) {
     self.noteID = noteID
     self.segments = segments
@@ -109,7 +110,6 @@ public struct EngineInput: Hashable, Sendable {
     self.marks = marks
     self.eventTitle = eventTitle
     self.noteLanguage = noteLanguage
-    self.template = template
   }
 }
 
@@ -188,7 +188,9 @@ public struct NoteDraft: Codable, Hashable, Sendable {
   public let segments: [Segment]
   /// A summary for each Mark in `EngineInput.marks`.
   public let flags: [DraftFlag]
-  /// The sections the Template asked for; empty with Default.
+  /// The sections the summary pass wrote for the Note's Template (ADR-0012):
+  /// extraction never writes them, and they are empty for a Template that
+  /// asks for nothing, Default above all.
   public let sections: [NoteSection]
 
   public init(
@@ -207,6 +209,15 @@ public struct NoteDraft: Codable, Hashable, Sendable {
     self.segments = segments
     self.flags = flags
     self.sections = sections
+  }
+}
+
+extension NoteDraft {
+  /// The same draft with `sections` in place of its own.
+  public func with(sections: [NoteSection]) -> NoteDraft {
+    NoteDraft(
+      title: title, oneLiner: oneLiner, mode: mode, items: items, segments: segments, flags: flags,
+      sections: sections)
   }
 }
 

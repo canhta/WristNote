@@ -254,18 +254,6 @@ enum StatFixture {
     #expect(comparison.comparisons.allSatisfy { $0.verdict == .runsLost })
   }
 
-  @Test func theGateFindsNoAbsenceOfRegressionWhenRunsWereLost() throws {
-    let a = StatFixture.report([(0..<20).map { _ in true }])
-    let b = EvalReport(runs: [
-      RunReport(
-        results: StatFixture.run((0..<20).map { _ in true }).results.dropLast()
-          + [StatFixture.failure("memo-19", error: "rateLimited")])
-    ])
-    let check = try TemplatesGate.regressionCheck("No regression", from: a, to: b)
-    #expect(!check.passed)
-    #expect(check.details.contains { $0.contains("1 fixture run lost (B)") })
-  }
-
   @Test func theSameSeedGivesTheSameComparison() throws {
     let a = StatFixture.report([[true, false, true, false, true, false]])
     let b = StatFixture.report([[true, true, true, false, true, true]])

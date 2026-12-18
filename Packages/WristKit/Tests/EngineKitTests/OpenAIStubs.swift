@@ -23,14 +23,13 @@ enum EngineFixture {
 
   /// Input whose Recording is one Segment held in `audio`.
   static func input(
-    audio: URL, vocabulary: [String] = ["Lan", "Minh"], template: Template = .default(in: .english)
+    audio: URL, vocabulary: [String] = ["Lan", "Minh"]
   ) -> EngineInput {
     input(
       segments: [
         SegmentAudio(id: 0, audio: audio, startMilliseconds: 0, durationMilliseconds: 21_000)
       ],
-      vocabulary: vocabulary,
-      template: template
+      vocabulary: vocabulary
     )
   }
 
@@ -39,8 +38,7 @@ enum EngineFixture {
     mode: Mode = .memo,
     vocabulary: [String] = ["Lan", "Minh"],
     marks: [MarkContext] = [],
-    noteLanguage: NoteLanguage = .automatic,
-    template: Template = .default(in: .english)
+    noteLanguage: NoteLanguage = .automatic
   ) -> EngineInput {
     EngineInput(
       noteID: UUID(),
@@ -52,8 +50,7 @@ enum EngineFixture {
       timeZone: TimeZone(identifier: "Asia/Ho_Chi_Minh") ?? .gmt,
       vocabulary: vocabulary,
       marks: marks,
-      noteLanguage: noteLanguage,
-      template: template
+      noteLanguage: noteLanguage
     )
   }
 }

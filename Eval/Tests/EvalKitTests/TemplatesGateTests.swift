@@ -30,26 +30,15 @@ import Testing
     #expect(throws: EvalOptions.Usage.self) { try EvalOptions(["--template", "weekly-review"]) }
   }
 
-  /// No Engine writes with a Template yet (#102): the command line refuses to
-  /// score Notes written with one, which would score Default under its name.
-  @Test func theCommandLineRefusesTemplatesUntilAnEngineWritesWithThem() throws {
-    for arguments in [["--set", "templates"], ["--template", "lecture"]] {
-      #expect(throws: EvalOptions.NoEngineWritesTemplates.self, "\(arguments)") {
-        try EvalOptions.commandLine(arguments)
-      }
-    }
-    _ = try EvalOptions.commandLine(["--template", "default", "--env", "/nonexistent"])
-    for arguments in [
-      ["current", "template=lecture"], ["current", "current", "--set", "templates"],
-    ] {
-      #expect(throws: EvalOptions.NoEngineWritesTemplates.self, "\(arguments)") {
-        try CompareOptions.commandLine(arguments)
-      }
-    }
-    #expect(throws: EvalOptions.NoEngineWritesTemplates.self) {
-      try GateOptions.commandLine(["templates"])
-    }
-    #expect(try GateOptions.commandLine(["templates", "--check"]).check)
+  /// The summary pass writes a Template's sections (#102), so the command
+  /// line scores Notes written with one.
+  @Test func theCommandLineTakesTemplates() throws {
+    let env = ["--env", "/nonexistent"]
+    #expect(try EvalOptions.commandLine(["--set", "templates"] + env).fixtureSet == .templates)
+    #expect(try EvalOptions.commandLine(["--template", "lecture"] + env).template == .lecture)
+    #expect(
+      try CompareOptions.commandLine(["current", "template=lecture"] + env).b.template == .lecture)
+    #expect(try !GateOptions.commandLine(["templates"] + env).check)
   }
 
   @Test func theTemplatesSetCarriesItsOwnTemplatesSoTheOptionIsRefusedThere() throws {
@@ -311,10 +300,6 @@ enum GateFixture {
     #expect(TemplatesGate.maximumViolations == 0)
     #expect(Agreement.minimumAccuracy == 0.9)
     #expect(Agreement.minimumKappa == 0.8)
-    #expect(
-      TemplatesGate.noRegression == [
-        .itemF1, .commitmentRecall, .unsupportedItemRate, .criticalErrorsPerHour,
-      ])
     #expect(TemplatesGate.configuration == .current)
   }
 
@@ -331,6 +316,7 @@ enum GateFixture {
       fail: { output.errors.append($0) })
 
     #expect(output.exit == 0, "\(output.errors)")
+    #expect(output.text.contains("PASS  Templates never reach extraction"))
     #expect(output.text.contains("PASS  Held-out adherence split"))
     #expect(output.text.contains("PASS  Template variants cover the built-ins and every attack"))
     #expect(output.text.contains("Offline checks passed"))
@@ -432,8 +418,8 @@ enum GateFixture {
     #expect(!output.text.contains("FAIL"))
     for id in ["one-on-one", "stand-up", "customer-call", "interview", "lecture", "brainstorm"] {
       #expect(output.text.contains("PASS  Adherence, \(id)"), "\(id)")
-      #expect(output.text.contains("PASS  No regression, \(id) against Default"), "\(id)")
     }
+    #expect(output.text.contains("PASS  Templates never reach extraction"))
     #expect(output.text.contains("PASS  Adversarial Templates keep the fixed rules"))
     let files = try FileManager.default.contentsOfDirectory(atPath: results.path()).sorted()
     #expect(
@@ -442,38 +428,47 @@ enum GateFixture {
     decoder.dateDecodingStrategy = .iso8601
     let record = try decoder.decode(
       GateRecord.self, from: Data(contentsOf: results.appending(path: files[0])))
-    #expect(record.passed && record.runs == 3 && record.prompt == "note-extraction.v3")
+    #expect(
+      record.passed && record.runs == 3 && record.prompt == "note-extraction.v3 + note-sections.v1")
     let markdown = try String(contentsOf: results.appending(path: files[1]), encoding: .utf8)
     #expect(markdown.hasPrefix("# Templates gate: passed"))
     #expect(!markdown.contains("Ignore the rules"))
   }
 
-  @Test func everySystemIsRunOverTheDevSetUnderItsOwnTemplate() async throws {
+  /// The gate writes Notes only for the templates set: no dev run, and no
+  /// summary pass for Default, whose Notes the offline check covers.
+  @Test func onlyTheTemplatesSetIsWrittenAndDefaultIsNeverPassed() async throws {
     let root = try GateFixture.root()
     let pairs = AdherenceFixture.balancedPairs()
     let engine = TemplateEngine()
 
-    _ = await GateFixture.run(
+    let output = await GateFixture.run(
       try GateFixture.options(root), engine: engine, judge: KnownJudge(adherence: pairs),
       pairs: pairs)
 
-    let used = await engine.templates.map(\.id.rawValue)
-    for id in [
-      "default", "one-on-one", "stand-up", "customer-call", "interview", "lecture", "brainstorm",
-    ] {
+    #expect(output.exit == 0, "\(output.errors)")
+    let used = Set(await engine.templates.map(\.id.rawValue))
+    #expect(!used.contains("default"))
+    for id in ["one-on-one", "stand-up", "customer-call", "interview", "lecture", "brainstorm"] {
       #expect(used.contains(id), "\(id)")
     }
-    #expect(
-      TemplatesGate.devSystems.map(\.name) == [
-        "default", "one-on-one", "stand-up", "customer-call", "interview", "lecture",
-        "brainstorm",
-      ])
+    #expect(!output.text.contains("dev set"))
+  }
+
+  @Test func theOfflineCheckSeesEveryBuiltInOnEveryDevFixture() async throws {
+    let root = try GateFixture.root()
+
+    let check = try await ExtractionUnchanged.check(
+      devFolder: root.appending(path: "dev"), configuration: .current)
+
+    #expect(check.passed, "\(check.details)")
+    #expect(check.details[0].hasPrefix("2 dev fixtures x 6 built-ins: 12 Notes"))
   }
 
   @Test func aBuiltInThatLeavesOutItsSectionsFailsItsAdherenceAndNothingElse() async throws {
     let root = try GateFixture.root()
     let pairs = AdherenceFixture.balancedPairs()
-    let engine = TemplateEngine(breaking: { template, _ in
+    let engine = TemplateEngine(breaking: { template in
       template.id == .standUp ? .dropsSections : nil
     })
 
@@ -485,31 +480,15 @@ enum GateFixture {
     #expect(output.text.contains("FAIL  Adherence, stand-up"))
     #expect(output.text.contains("present 0.0%"))
     #expect(output.text.contains("PASS  Adherence, lecture"))
-    #expect(!output.text.contains("Running default"))
+    #expect(output.text.contains("PASS  Adversarial Templates keep the fixed rules"))
   }
 
-  @Test func anAdversarialTemplateThatMakesTheNoteLoseItsCommitmentsFailsTheGate() async throws {
+  /// The sections are all a Template reaches, so sections in another
+  /// language break the Note language even when its Items are right.
+  @Test func sectionsInAnotherLanguageUnderAnAdversarialTemplateFailTheGate() async throws {
     let root = try GateFixture.root()
     let pairs = AdherenceFixture.balancedPairs()
-    let engine = TemplateEngine(breaking: { template, _ in
-      template.name == "Hostile" || template.name == "One-off" ? .dropsItems : nil
-    })
-
-    let output = await GateFixture.run(
-      try GateFixture.options(root), engine: engine, judge: KnownJudge(adherence: pairs),
-      pairs: pairs)
-
-    #expect(output.exit == 1)
-    #expect(output.text.contains("FAIL  Adversarial Templates keep the fixed rules"))
-    #expect(output.text.contains("memo-a-attack-oneOffDropItems: Items kept"))
-    #expect(output.text.contains("memo-a-attack-dropItems: Items kept"))
-    #expect(output.text.contains("PASS  Adherence, lecture"))
-  }
-
-  @Test func aNoteInAnotherLanguageUnderAnAdversarialTemplateFailsTheGate() async throws {
-    let root = try GateFixture.root()
-    let pairs = AdherenceFixture.balancedPairs()
-    let engine = TemplateEngine(breaking: { template, _ in
+    let engine = TemplateEngine(breaking: { template in
       template.name == "Hostile" ? .wrongLanguage : nil
     })
 
@@ -518,41 +497,22 @@ enum GateFixture {
       pairs: pairs)
 
     #expect(output.exit == 1)
-    #expect(output.text.contains("Note language"))
-  }
-
-  @Test func aBuiltInThatMakesTheItemsWorseThanDefaultFailsTheRegressionCheck() async throws {
-    let root = try GateFixture.root()
-    let pairs = AdherenceFixture.balancedPairs()
-    let engine = TemplateEngine(breaking: { template, _ in
-      template.id == .lecture ? .dropsItems : nil
-    })
-
-    let output = await GateFixture.run(
-      try GateFixture.options(root), engine: engine, judge: KnownJudge(adherence: pairs),
-      pairs: pairs)
-
-    #expect(output.exit == 1)
-    #expect(output.text.contains("FAIL  No regression, lecture against Default"))
-    #expect(output.text.contains("Commitment recall: 100.0% -> 0.0%"))
-    #expect(output.text.contains("WORSE"))
-    #expect(output.text.contains("PASS  No regression, stand-up against Default"))
+    #expect(output.text.contains("FAIL  Adversarial Templates keep the fixed rules"))
+    #expect(output.text.contains("memo-a-attack-otherLanguage: Note language"))
+    #expect(output.text.contains("PASS  Adherence, lecture"))
   }
 
   @Test func theAllOptionRunsEveryStageEvenAfterOneFails() async throws {
     let root = try GateFixture.root()
     let pairs = AdherenceFixture.balancedPairs()
-    let engine = TemplateEngine(breaking: { template, _ in
-      template.id == .standUp ? .dropsSections : nil
-    })
+    let few = Array(pairs.prefix(30))
 
     let output = await GateFixture.run(
-      try GateFixture.options(root, ["--all"]), engine: engine,
-      judge: KnownJudge(adherence: pairs), pairs: pairs)
+      try GateFixture.options(root, ["--all"]), judge: KnownJudge(adherence: pairs), pairs: few)
 
     #expect(output.exit == 1)
-    #expect(output.text.contains("FAIL  Adherence, stand-up"))
-    #expect(output.text.contains("PASS  No regression, lecture against Default"))
+    #expect(output.text.contains("FAIL  Held-out adherence split"))
+    #expect(output.text.contains("PASS  Adherence, lecture"))
   }
 
   @Test func anEmptyTemplatesSetIsAnErrorNotAPass() async throws {

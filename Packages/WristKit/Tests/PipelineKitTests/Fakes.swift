@@ -21,21 +21,34 @@ actor ScriptedEngine: Engine {
 
   private let script: Script
   private let answerScript: AnswerScript
-  /// What each `extractNote` call returns in turn; once it runs out, the
-  /// scripted result with the transcript it was given.
-  private var rewrites: [Script]
+  /// What each `writeSections` call returns in turn; once it runs out, one
+  /// line under each heading the Template asks for.
+  private var sectionScripts: [SectionsScript]
   private(set) var inputs: [EngineInput] = []
   private(set) var questions: [QuestionInput] = []
   /// Every transcript `extractNote` was given, with its input.
   private(set) var extractions: [(transcript: [Segment], input: EngineInput)] = []
+  /// Every summary pass asked for.
+  private(set) var sectionInputs: [SectionsInput] = []
 
   init(
-    _ script: Script, answers: AnswerScript = .failure(Failure()), rewrites: [Script] = []
+    _ script: Script, answers: AnswerScript = .failure(Failure()),
+    sections: [SectionsScript] = []
   ) {
     self.script = script
     self.answerScript = answers
-    self.rewrites = rewrites
+    self.sectionScripts = sections
   }
+
+  /// What one `writeSections` call does: return these, or throw.
+  enum SectionsScript {
+    case result(SectionsResult)
+    case failure
+  }
+
+  /// What a summary pass costs when the script does not say.
+  static let sectionsUsage = Usage(
+    audioSeconds: 0, tokensByModel: ["model": TokenUsage(input: 4, cachedInput: 0, output: 2)])
 
   /// What `answer` does: reply with a scripted draft, or throw.
   enum AnswerScript {
@@ -58,8 +71,7 @@ actor ScriptedEngine: Engine {
 
   func extractNote(from transcript: [Segment], input: EngineInput) async throws -> EngineResult {
     extractions.append((transcript, input))
-    let next = rewrites.isEmpty ? script : rewrites.removeFirst()
-    switch next {
+    switch script {
     case .result(let result):
       let draft = result.draft
       return EngineResult(
@@ -67,6 +79,21 @@ actor ScriptedEngine: Engine {
           title: draft.title, oneLiner: draft.oneLiner, mode: draft.mode, items: draft.items,
           segments: transcript, flags: draft.flags, sections: draft.sections),
         usage: Usage(audioSeconds: 0, tokensByModel: result.usage.tokensByModel))
+    case .failure: throw Failure()
+    }
+  }
+
+  func writeSections(_ input: SectionsInput) async throws -> SectionsResult {
+    sectionInputs.append(input)
+    guard !sectionScripts.isEmpty else {
+      return SectionsResult(
+        sections: input.template.sections.map {
+          NoteSection(heading: $0.heading, text: "- About \($0.heading).")
+        },
+        usage: Self.sectionsUsage)
+    }
+    switch sectionScripts.removeFirst() {
+    case .result(let result): return result
     case .failure: throw Failure()
     }
   }

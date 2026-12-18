@@ -60,6 +60,13 @@ public struct StagedEngine: Engine {
       stages: NoteStages(transcription: nil, writing: writer.name))
   }
 
+  public func writeSections(_ input: SectionsInput) async throws -> SectionsResult {
+    let (written, writer) = try await firstToRun(writing, input.noteID) {
+      try await $0.writeSections(input)
+    }
+    return SectionsResult(sections: written.sections, usage: written.usage, writing: writer.name)
+  }
+
   public func answer(_ input: QuestionInput) async throws -> AnswerResult {
     try await firstToRun(writing, input.noteID) { try await $0.answer(input) }.0
   }

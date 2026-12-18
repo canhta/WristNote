@@ -52,6 +52,30 @@ public struct OpenAIEngine: Transcriber, NoteWriter {
       usage: Usage(audioSeconds: 0, tokensByModel: [extractionModel.id: extraction.tokens]))
   }
 
+  /// The summary pass: the sections `input.template` asks for, with the
+  /// extraction model of the Note's route. A Template that asks for nothing
+  /// is not sent.
+  public func writeSections(_ input: SectionsInput) async throws -> SectionsResult {
+    let guidance = SectionsSchema.guidance(input.template)
+    guard !guidance.isEmpty else { return .none }
+    guard let model = extractionModel(for: input.mode) else {
+      throw EngineError.noExtractionModel
+    }
+    let reply: StructuredReply<SectionsSchema.Reply> = try await respond(
+      model: model,
+      instructions: try Prompt.noteSections.text() + "\n\n" + guidance + "\n\n"
+        + SectionsSchema.afterGuidance,
+      input: SectionsSchema.userMessage(input),
+      schemaName: "sections",
+      schema: SectionsSchema.jsonSchema,
+      reasoningEffort: configuration.extractionReasoningEffort,
+      for: input.noteID
+    )
+    return SectionsResult(
+      sections: reply.value.noteSections,
+      usage: Usage(audioSeconds: 0, tokensByModel: [model.id: reply.tokens]))
+  }
+
   /// Transcribes every Segment with the configured transcription model.
   public func transcribe(_ input: EngineInput) async throws -> Transcription {
     let transcripts = try await transcribe(
@@ -74,7 +98,11 @@ public struct OpenAIEngine: Transcriber, NoteWriter {
   // MARK: - Route
 
   private func extractionModel(for input: EngineInput) -> ModelConfiguration.TextModel? {
-    switch input.mode.known(durationMilliseconds: input.durationMilliseconds) {
+    extractionModel(for: input.mode.known(durationMilliseconds: input.durationMilliseconds))
+  }
+
+  private func extractionModel(for mode: Mode?) -> ModelConfiguration.TextModel? {
+    switch mode {
     case .memo:
       configuration.memoExtraction
     case .meeting, .lecture, .auto, nil:

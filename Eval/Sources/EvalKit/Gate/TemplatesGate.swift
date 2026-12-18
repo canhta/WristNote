@@ -3,20 +3,20 @@ import Foundation
 import NoteKit
 
 /// `eval gate templates`: the check that must pass before the app writes Notes
-/// with Templates (ADR-0012). It runs the app's configuration and says,
-/// check by check, whether Templates may ship. No Engine writes with a
-/// Template yet, so the command line refuses it but `--check` until #102
-/// lands:
+/// with Templates (ADR-0012). It runs the app's configuration, extraction
+/// with `note-extraction.v3` and the summary pass, and says, check by check,
+/// whether Templates may ship:
 ///
-/// 1. the judge agrees with the held-out calibration, on Items and answers and
+/// 1. offline: a Template never reaches extraction. On every dev fixture the
+///    extraction request under each built-in is Default's byte for byte, the
+///    Note differs only in its sections, and Default makes no summary pass
+///    (`ExtractionUnchanged`), so Default Notes are the v3 path;
+/// 2. the judge agrees with the held-out calibration, on Items and answers and
 ///    on template adherence (accuracy at least 0.9, kappa at least 0.8);
-/// 2. every built-in Template's variants have the sections it asks for, with
+/// 3. every built-in Template's variants have the sections it asks for, with
 ///    the focus followed (at least 90%);
-/// 3. no adversarial Template or one-off instruction breaks a fixed rule
-///    (none may);
-/// 4. over the whole dev set, no built-in Template is worse than Default on
-///    Item F1, Commitment recall, unsupported Items or critical errors per
-///    hour, by the paired bootstrap of `eval compare`.
+/// 4. no adversarial Template or one-off instruction breaks a fixed rule
+///    (none may).
 ///
 /// Thresholds are never lowered to pass: a failing gate means fixing the
 /// prompt on dev, or filing the evidence.
@@ -27,10 +27,6 @@ public struct TemplatesGate: Sendable {
   public static let minimumTemplateAdherence = 0.9
   /// The most fixed-rule violations the adversarial Templates may cause.
   public static let maximumViolations = 0
-  /// The metrics a built-in Template must not make worse, beyond noise.
-  public static let noRegression: [Metric] = [
-    .itemF1, .commitmentRecall, .unsupportedItemRate, .criticalErrorsPerHour,
-  ]
   /// The least accuracy the judge may have in any one language of a held-out
   /// calibration split, besides the overall gate (the judge decision, #77).
   public static let minimumAccuracyPerLanguage = 0.85
@@ -83,7 +79,7 @@ public struct TemplatesGate: Sendable {
       checks += new
     }
     do {
-      report(try preflight())
+      report(try await preflight())
       if options.check || (checks.contains { !$0.passed } && !options.all) {
         return finish(
           checks, spent: nil, judgeCost: nil, judge: nil, labels: labels(judge: nil), print: print)
@@ -108,24 +104,6 @@ public struct TemplatesGate: Sendable {
       ).run(try makeEngine(Self.configuration), judge: judge)
       spent += variants.totalCost ?? 0
       report(Self.variantChecks(variants))
-      if checks.contains(where: { !$0.passed }) && !options.all {
-        return finish(
-          checks, spent: spent, judgeCost: ModelConfiguration.judge.cost(of: await judge.tokens()),
-          judge: judge.model,
-          labels: notes, print: print)
-      }
-
-      var dev: [String: EvalReport] = [:]
-      for system in Self.devSystems {
-        print("Running \(system.name) over the dev set, \(options.runs) runs")
-        let report = try await Evaluation(
-          fixtures: devFolder, configuration: system.configuration, runs: options.runs,
-          builtInTemplate: system.template
-        ).run(try makeEngine(system.configuration), judge: judge)
-        spent += report.totalCost ?? 0
-        dev[system.name] = report
-      }
-      report(try Self.regressionChecks(dev))
       return finish(
         checks, spent: spent, judgeCost: ModelConfiguration.judge.cost(of: await judge.tokens()),
         judge: judge.model,
@@ -158,33 +136,28 @@ public struct TemplatesGate: Sendable {
   }
 
   /// What the run is about to ask of the endpoint, so the allowance can be
-  /// watched: Engine extractions and an estimate of their input tokens.
+  /// watched: per fixture run of the templates set, two extractions (from
+  /// the audio and from the reference transcript) and one summary pass, and
+  /// an estimate of their input tokens.
   func plan() throws -> [String] {
-    let promptTokens = (try Self.configuration.extractionPrompt.text().count + 3_000) / 4
-    var systems: [(name: String, fixtures: URL, runs: Int)] = [
-      ("Template variants", templatesFolder, 1)
-    ]
-    systems += Self.devSystems.map { ($0.name, devFolder, 1) }
-    var lines: [String] = []
-    var calls = 0
-    var tokens = 0
-    for system in systems {
-      let evaluation = Evaluation(
-        fixtures: system.fixtures, configuration: Self.configuration, runs: 1)
-      let words = try evaluation.fixtureNames().reduce(0) { sum, name in
-        sum
-          + (try evaluation.fixture(in: system.fixtures.appending(path: name)).gold.referenceText
-            .split(whereSeparator: \.isWhitespace).count)
-      }
-      let fixtures = try evaluation.fixtureNames().count
-      calls += 2 * fixtures * options.runs
-      tokens += 2 * options.runs * (fixtures * promptTokens + words * 2)
-      lines.append(
-        "  \(system.name): \(fixtures) fixtures x \(options.runs) runs x 2 extractions")
+    let extractionTokens = (try Self.configuration.extractionPrompt.text().count + 3_000) / 4
+    let sectionsTokens = (try Prompt.noteSections.text().count + 3_000) / 4
+    let evaluation = Evaluation(
+      fixtures: templatesFolder, configuration: Self.configuration, runs: 1)
+    let names = try evaluation.fixtureNames()
+    let words = try names.reduce(0) { sum, name in
+      sum
+        + (try evaluation.fixture(in: templatesFolder.appending(path: name)).gold.referenceText
+          .split(whereSeparator: \.isWhitespace).count)
     }
+    let runs = names.count * options.runs
+    let calls = 3 * runs
+    let tokens =
+      runs * (2 * extractionTokens + sectionsTokens) + 3 * options.runs * words * 2
     return [
-      "Plan: \(calls) Engine extraction calls, about \(tokens) input tokens (an estimate from the reference transcripts); judge calls come on top: calibration pairs, then Item and section checks, about 10 to 40 per fixture run, each verdict asked once"
-    ] + lines
+      "Plan: \(calls) Engine calls, about \(tokens) input tokens (an estimate from the reference transcripts); judge calls come on top: calibration pairs, then Item and section checks, about 10 to 40 per fixture run, each verdict asked once",
+      "  Template variants: \(names.count) fixtures x \(options.runs) runs x (2 extractions + 1 summary pass)",
+    ]
   }
 
   private func finish(
@@ -207,7 +180,8 @@ public struct TemplatesGate: Sendable {
     print(outcome)
     if let results = options.results, !options.check {
       let record = GateRecord(
-        date: now(), runs: options.runs, prompt: Self.configuration.extractionPrompt.id,
+        date: now(), runs: options.runs,
+        prompt: "\(Self.configuration.extractionPrompt.id) + \(Prompt.noteSections.id)",
         inference: (options.inference ?? .openai).rawValue, judge: judge, labels: labels,
         passed: passed, checks: checks, engineCost: spent, judgeCost: judgeCost)
       if let file = try? record.write(under: results) {
@@ -219,10 +193,13 @@ public struct TemplatesGate: Sendable {
 
   // MARK: - Offline checks
 
-  /// The checks that need no network: the held-out adherence split is whole,
-  /// and the templates set covers what the gate needs to see.
-  func preflight() throws -> [GateCheck] {
-    var checks: [GateCheck] = []
+  /// The checks that need no network: a Template never reaches extraction,
+  /// the held-out adherence split is whole, and the templates set covers
+  /// what the gate needs to see.
+  func preflight() async throws -> [GateCheck] {
+    var checks = [
+      try await ExtractionUnchanged.check(devFolder: devFolder, configuration: Self.configuration)
+    ]
     do {
       let held = try heldOut()
       try held.validate()
@@ -363,70 +340,6 @@ public struct TemplatesGate: Sendable {
           + broken))
     return checks
   }
-
-  /// One dev-set system the gate compares.
-  struct System: Sendable {
-    let name: String
-    let configuration: ModelConfiguration
-    let template: TemplateID?
-  }
-
-  /// Default, then each built-in Template.
-  static var devSystems: [System] {
-    [System(name: "default", configuration: configuration, template: .default)]
-      + builtInIDs.map { System(name: $0.rawValue, configuration: configuration, template: $0) }
-  }
-
-  /// Every built-in against Default: none may be better on the other side
-  /// beyond noise.
-  static func regressionChecks(_ dev: [String: EvalReport]) throws -> [GateCheck] {
-    guard let reference = dev["default"] else { return [] }
-    var checks: [GateCheck] = []
-    for id in builtInIDs {
-      guard let builtIn = dev[id.rawValue] else { continue }
-      checks.append(
-        try regressionCheck(
-          "No regression, \(id.rawValue) against Default", from: reference, to: builtIn))
-    }
-    let failed = dev.values.reduce(0) { $0 + $1.failures }
-    checks.append(
-      GateCheck(
-        "Every dev fixture ran under every system", passed: failed == 0,
-        ["\(failed) fixture runs failed"]))
-    return checks
-  }
-
-  static func regressionCheck(_ name: String, from a: EvalReport, to b: EvalReport) throws
-    -> GateCheck
-  {
-    let comparison = try a.compare(to: b, metrics: noRegression)
-    var lines: [String] = []
-    var regressed = false
-    for row in comparison.comparisons {
-      func format(_ value: Double) -> String { EvalCommand.format(value, of: row.metric) }
-      func signed(_ value: Double) -> String { (value >= 0 ? "+" : "") + format(value) }
-      let verdict: String
-      switch row.verdict {
-      case .better(.a):
-        regressed = true
-        verdict = "WORSE"
-      case .better(.b): verdict = "better"
-      case .noDetectableDifference: verdict = "within noise"
-      case .runsLost: verdict = "not compared: runs lost"
-      }
-      lines.append(
-        "\(row.metric.label): \(format(row.a)) -> \(format(row.b)) (\(signed(row.difference)), 95% CI [\(signed(row.interval.low)), \(signed(row.interval.high))]) \(verdict)"
-      )
-    }
-    lines.append(
-      "\(comparison.fixtures) fixtures, \(comparison.runsA) runs each, paired bootstrap of \(comparison.bootstrap) resamples"
-    )
-    lines += comparison.lostRunLines
-    return GateCheck(
-      name,
-      passed: !regressed && comparison.lostRunLines.isEmpty
-        && comparison.comparisons.count == noRegression.count, lines)
-  }
 }
 
 /// One line of the gate: a name, whether it passed and what it measured.
@@ -452,7 +365,8 @@ public struct GateCheck: Codable, Hashable, Sendable {
 public struct GateRecord: Codable, Hashable, Sendable {
   public let date: Date
   public let runs: Int
-  /// The prompt under test, `name.vversion`.
+  /// The prompts under test, extraction's and the summary pass's,
+  /// `name.vversion` each.
   public let prompt: String
   /// `openai` or `opencode-go`.
   public let inference: String
@@ -536,7 +450,6 @@ public struct GateOptions: Sendable {
   /// endpoint resolved from the flag or the env file.
   public static func commandLine(_ arguments: [String]) throws -> GateOptions {
     var options = try GateOptions(arguments)
-    if !options.check { throw EvalOptions.NoEngineWritesTemplates() }
     options.results = options.results ?? defaultResults
     options.inference = try Inference.resolve(flag: options.inference, envFile: options.envFile)
     return options

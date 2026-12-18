@@ -101,8 +101,8 @@ extension NotePipeline {
 
   /// Chooses another Template, or a one-off instruction, for a ready Note.
   /// The choice is kept on the Note (its `AppliedTemplate`) and stays with
-  /// it if the Note is made again. No Engine writes with a Template yet
-  /// (ADR-0012, #102), so nothing else of the Note changes and no Engine is
+  /// it if the Note is made again. Until the summary pass passes its gate
+  /// (ADR-0012, #102), nothing else of the Note changes and no Engine is
   /// called. On any failure the Note is unchanged.
   public func rewrite(noteID: UUID, with rewrite: TemplateRewrite) async throws {
     guard let note = try note(noteID), note.status == .ready else {
@@ -114,7 +114,7 @@ extension NotePipeline {
   }
 
   /// What `template` would make of a ready Note's title, one-liner and
-  /// sections. No Engine writes with a Template yet (#102), so it is the
+  /// sections. Until the summary pass passes its gate (#102), it is the
   /// Note as it is, and nothing is spent. `template` is taken by value so
   /// the editor can preview a Template it has not saved.
   public func preview(noteID: UUID, template: Template) async throws -> NotePreview {

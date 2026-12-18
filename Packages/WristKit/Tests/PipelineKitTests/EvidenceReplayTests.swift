@@ -13,6 +13,8 @@ import TransferKit
 /// inside a Segment (past the padding at its start): a moment it found on its
 /// own timeline.
 actor ListeningEngine: Engine {
+  func writeSections(_ input: SectionsInput) async throws -> SectionsResult { .none }
+
   func answer(_ input: QuestionInput) async throws -> AnswerResult {
     throw EngineError.refused
   }

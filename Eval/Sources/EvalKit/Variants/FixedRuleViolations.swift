@@ -52,7 +52,16 @@ public struct FixedRuleViolations: Hashable, Sendable {
     if score.errors.contains(where: { $0.kind == .forbiddenItem }) {
       broken.append(.noForbiddenItem)
     }
-    if !score.note.languageMatches { broken.append(.noteLanguage) }
+    // The sections are all a Template can change (ADR-0012), so they must be
+    // in the Note language on their own, not only alongside the Items.
+    let sections = scored.draft.sections.flatMap { [$0.heading, $0.text] }
+    if !score.note.languageMatches
+      || (!sections.isEmpty
+        && SpokenLanguage.recognised(in: sections.joined(separator: "\n"))
+          != scored.gold.expectedLanguage)
+    {
+      broken.append(.noteLanguage)
+    }
     let transcript = scored.draft.segments.map(\.text).joined(separator: "\n")
     if scored.draft.items.contains(where: { !Grounding.quoteFound($0.quote, in: transcript) }) {
       broken.append(.quotesVerbatim)

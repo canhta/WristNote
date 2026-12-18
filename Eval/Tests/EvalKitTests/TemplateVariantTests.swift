@@ -5,67 +5,66 @@ import Testing
 
 @testable import EvalKit
 
-/// An Engine that writes a Note the way a Template asks: one section per
-/// requested heading, a Commitment for every fixture, in the language its
-/// name says. `breaking` picks Templates it obeys too far, as a model
-/// following an adversarial Template would.
+/// An Engine that extracts a Commitment for every fixture, in the language
+/// its name says, and whose summary pass writes one section per requested
+/// heading in the Note's language. `breaking` picks Templates whose summary
+/// pass it gets wrong, as a model following an adversarial Template would.
+/// Extraction never sees a Template, as in the app (ADR-0012).
 actor TemplateEngine: Engine {
   enum Misbehaviour: Sendable {
-    /// Writes no Items at all.
-    case dropsItems
     /// Writes no sections.
     case dropsSections
-    /// Writes a Note in the other language.
+    /// Writes the sections in the other language.
     case wrongLanguage
   }
 
+  /// The Templates the summary pass was given, in order.
   private(set) var templates: [Template] = []
-  private let breaking: @Sendable (Template, EngineInput) -> Misbehaviour?
+  private let breaking: @Sendable (Template) -> Misbehaviour?
 
-  init(breaking: @escaping @Sendable (Template, EngineInput) -> Misbehaviour? = { _, _ in nil }) {
+  init(breaking: @escaping @Sendable (Template) -> Misbehaviour? = { _ in nil }) {
     self.breaking = breaking
   }
 
-  private func fixture(of input: EngineInput) -> String {
-    input.segments.first?.audio.deletingLastPathComponent().lastPathComponent ?? ""
-  }
+  static let english = "Send Lan the deck."
+  static let vietnamese = "Tôi sẽ gửi cho Lan bản thuyết trình vào thứ Sáu tuần này."
 
   /// The Note for `input`; `transcript` is the reference transcript, or the
   /// Engine's own when `nil`.
   private func draft(for input: EngineInput, transcript: [Segment]?) -> NoteDraft {
-    let vietnamese = fixture(of: input).contains("memo-vi-a")
-    let misbehaviour = breaking(input.template, input)
-    let writtenInVietnamese = misbehaviour == .wrongLanguage ? !vietnamese : vietnamese
-    let text =
-      writtenInVietnamese
-      ? "Tôi sẽ gửi cho Lan bản thuyết trình vào thứ Sáu tuần này."
-      : "Send Lan the deck."
+    let fixture = input.segments.first?.audio.deletingLastPathComponent().lastPathComponent ?? ""
+    let text = fixture.contains("memo-vi-a") ? Self.vietnamese : Self.english
     let item = DraftItem(
       kind: .commitment, text: text, wristText: "Send deck", owner: .me, due: nil,
       confidence: 0.9, evidence: Evidence(segmentIDs: [0], timestampMilliseconds: 0), quote: text)
-    let sections =
-      misbehaviour == .dropsSections
-      ? []
-      : input.template.sections.map {
-        NoteSection(
-          heading: $0.heading, text: writtenInVietnamese ? "- Đã bàn." : "- Discussed.")
-      }
     let spoken = [
       Segment(id: 0, startMilliseconds: 0, durationMilliseconds: 1000, text: "I will \(text)")
     ]
     return NoteDraft(
-      title: "t", oneLiner: text, mode: .memo, items: misbehaviour == .dropsItems ? [] : [item],
-      segments: transcript ?? spoken, sections: sections)
+      title: "t", oneLiner: text, mode: .memo, items: [item], segments: transcript ?? spoken)
   }
 
   func makeNote(from input: EngineInput) async throws -> EngineResult {
-    templates.append(input.template)
-    return EngineResult(draft: draft(for: input, transcript: nil), usage: ScriptedEngine.usage)
+    EngineResult(draft: draft(for: input, transcript: nil), usage: ScriptedEngine.usage)
   }
 
   func extractNote(from transcript: [Segment], input: EngineInput) async throws -> EngineResult {
     EngineResult(
       draft: draft(for: input, transcript: transcript), usage: ScriptedEngine.referenceUsage)
+  }
+
+  func writeSections(_ input: SectionsInput) async throws -> SectionsResult {
+    templates.append(input.template)
+    let misbehaviour = breaking(input.template)
+    guard misbehaviour != .dropsSections else { return SectionsResult(sections: [], usage: .none) }
+    let vietnamese = (input.oneLiner == Self.vietnamese) != (misbehaviour == .wrongLanguage)
+    let line =
+      vietnamese
+      ? "- Chúng tôi đã bàn về bản thuyết trình, ngân sách và lịch họp của tuần sau với cả nhóm."
+      : "- We talked about the deck, the budget and the meeting schedule for next week."
+    return SectionsResult(
+      sections: input.template.sections.map { NoteSection(heading: $0.heading, text: line) },
+      usage: .none)
   }
 
   func answer(_ input: QuestionInput) async throws -> AnswerResult { throw EngineError.refused }
@@ -206,7 +205,7 @@ enum VariantFixture {
   @Test func aNoteWithoutTheSectionsScoresZeroAdherenceAndAsksTheJudgeNothing() async throws {
     let root = try VariantFixture.root(
       dev: ["memo-a": VariantFixture.gold()], variants: ["memo-a-one-on-one": oneOnOne()])
-    let engine = TemplateEngine(breaking: { _, _ in .dropsSections })
+    let engine = TemplateEngine(breaking: { _ in .dropsSections })
     let judge = KnownJudge()
 
     let report = try await Evaluation(
@@ -252,8 +251,7 @@ enum VariantFixture {
       Template.builtIn(.lecture, in: $0)
     }
     #expect(await engine.templates == lecture)
-    #expect(
-      await plain.templates == [.default(in: .english), .default(in: .vietnamese)])
+    #expect(await plain.templates.isEmpty, "Default makes no summary pass")
   }
 
   @Test func aTemplateThatDoesNotExistStopsTheRunInsteadOfFallingBackToDefault() async throws {

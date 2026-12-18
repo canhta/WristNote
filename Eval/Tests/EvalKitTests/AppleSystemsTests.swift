@@ -25,6 +25,8 @@ private struct LanguageStages: Transcriber, NoteWriter {
     EngineResult(draft: EvalFixture.draft(commitment: "Send the deck."), usage: .none)
   }
 
+  func writeSections(_ input: SectionsInput) async throws -> SectionsResult { .none }
+
   func answer(_ input: QuestionInput) async throws -> AnswerResult { throw EngineError.refused }
 }
 

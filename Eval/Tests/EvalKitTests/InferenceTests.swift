@@ -209,6 +209,8 @@ actor ExtractionRecorder: Engine {
     throw EngineError.refused
   }
 
+  func writeSections(_ input: SectionsInput) async throws -> SectionsResult { .none }
+
   func extractNote(from transcript: [Segment], input: EngineInput) async throws -> EngineResult {
     transcripts.append(transcript)
     return EngineResult(
