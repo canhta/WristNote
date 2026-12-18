@@ -2,6 +2,7 @@ import EngineKit
 import Foundation
 import NoteKit
 import Synchronization
+import TestScratch
 import Testing
 
 @testable import EvalKit
@@ -56,7 +57,7 @@ private struct LanguageEngine: Engine {
   }
 
   @Test func theLanguagesOfTheDevFixturesAreTheirGoldNotesExpectedLanguages() throws {
-    let root = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+    let root = TestScratch.path("fixtures")
     defer { try? FileManager.default.removeItem(at: root) }
     for (name, language) in [("memo-a", SpokenLanguage.english), ("memo-b", .vietnamese)] {
       let folder = root.appending(path: name)
@@ -80,7 +81,7 @@ private struct LanguageEngine: Engine {
   }
 
   @Test func openAITranscriptionFeedsTheOtherEnginesExtraction() async throws {
-    let audio = FileManager.default.temporaryDirectory.appending(path: "\(UUID()).m4a")
+    let audio = TestScratch.path(".m4a")
     try Data([0, 1, 2]).write(to: audio)
     defer { try? FileManager.default.removeItem(at: audio) }
     let transport = FakeTransport([

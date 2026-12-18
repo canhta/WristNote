@@ -1,4 +1,5 @@
 import Foundation
+import TestScratch
 import Testing
 
 /// The held-out set stays held out: no source or test file may name a golden
@@ -61,7 +62,7 @@ import Testing
   }
 
   @Test func theGuardCatchesAGoldenFixtureNamedInATestAndInASource() throws {
-    let tree = FileManager.default.temporaryDirectory.appending(path: "guard-\(UUID().uuidString)")
+    let tree = TestScratch.path("guard")
     let golden = tree.appending(path: "Fixtures/golden/call-with-minh")
     try FileManager.default.createDirectory(at: golden, withIntermediateDirectories: true)
     try Data("{}".utf8).write(to: golden.appending(path: "gold.json"))

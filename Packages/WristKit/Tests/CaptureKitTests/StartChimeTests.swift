@@ -1,11 +1,12 @@
 import AVFAudio
 import CaptureKit
 import Foundation
+import TestScratch
 import Testing
 
 @Suite struct StartChimeTests {
   func chime() throws -> AVAudioPCMBuffer {
-    let url = FileManager.default.temporaryDirectory.appending(path: "chime-\(UUID()).wav")
+    let url = TestScratch.path("chime.wav")
     try StartChime.wavData().write(to: url)
     let file = try AVAudioFile(forReading: url)
     let buffer = try #require(

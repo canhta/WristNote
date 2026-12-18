@@ -30,6 +30,7 @@ let package = Package(
         "EvalKit",
         .product(name: "EngineKit", package: "WristKit"),
         .product(name: "NoteKit", package: "WristKit"),
+        .product(name: "TestScratch", package: "WristKit"),
       ]
     ),
   ],

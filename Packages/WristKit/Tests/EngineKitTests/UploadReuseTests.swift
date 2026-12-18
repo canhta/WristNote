@@ -1,4 +1,5 @@
 import Foundation
+import TestScratch
 import Testing
 
 @testable import EngineKit
@@ -19,8 +20,7 @@ import Testing
   var replies: URL { repliesFolder.appending(path: noteID.uuidString) }
 
   init() throws {
-    let root = FileManager.default.temporaryDirectory
-      .appending(path: "UploadReuseTests-\(UUID().uuidString)")
+    let root = TestScratch.path("UploadReuseTests")
     uploads = root.appending(path: "Uploads")
     repliesFolder = root.appending(path: "Replies")
     let configuration = URLSessionConfiguration.ephemeral
