@@ -37,12 +37,15 @@ import Testing
   @Test func aCacheWriteIsPricedAtOneAndAQuarterTimesInputOnGPT56AndLaterAndAtInputBefore() {
     let luna = ModelConfiguration.extractionCandidates[1]
     #expect(luna.dollarsPerMillionCacheWriteTokens == Decimal(string: "0.125"))
-    #expect(ModelConfiguration.extractionCandidates[2].dollarsPerMillionCacheWriteTokens == Decimal(string: "0.25"))
+    #expect(
+      ModelConfiguration.extractionCandidates[2].dollarsPerMillionCacheWriteTokens
+        == Decimal(string: "0.25"))
     let mini = ModelConfiguration.current.answer
     #expect(mini.dollarsPerMillionCacheWriteTokens == mini.dollarsPerMillionInputTokens)
     // 1M input, of which 0.4M cached and 0.2M written: 0.4M x 0.10 + 0.4M x 0.01 + 0.2M x 0.125.
     #expect(
-      luna.cost(of: TokenUsage(input: 1_000_000, cachedInput: 400_000, cacheWrite: 200_000, output: 0))
+      luna.cost(
+        of: TokenUsage(input: 1_000_000, cachedInput: 400_000, cacheWrite: 200_000, output: 0))
         == Decimal(string: "0.069"))
   }
 

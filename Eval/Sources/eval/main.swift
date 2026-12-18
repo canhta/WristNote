@@ -42,9 +42,11 @@ import Foundation
 /// judge's held-out agreement on template adherence, each built-in Template's adherence, the fixed
 /// rules under adversarial Templates, and no regression against Default. `--check` runs only the
 /// offline checks; until an Engine writes with a Template (#102) only `--check` runs.
-/// What the run spent on OpenCode Go, when it used it.
+/// What the run spent on OpenAI, and what its caches saved.
 func printUsage(of setup: InferenceSetup?) async {
-  for line in await setup?.usageLines() ?? [] { print(line) }
+  guard let setup else { return }
+  for line in await setup.usageLines() { print(line) }
+  for line in await setup.costSummary().lines() { print(line) }
 }
 
 func run() async -> Int32 {
@@ -67,6 +69,7 @@ func run() async -> Int32 {
         return try made.engine(configuration: configuration)
       },
       makeJudge: { try (setup ?? InferenceSetup(options: options)).judge() },
+      spend: { await setup?.costSummary() },
       print: { print($0) },
       fail: { FileHandle.standardError.write(Data("\($0)\n".utf8)) })
     await printUsage(of: setup)
@@ -88,6 +91,7 @@ func compare(_ arguments: [String]) async -> Int32 {
         return try made.engine(configuration: configuration)
       },
       makeJudge: { try (setup ?? InferenceSetup(options: options.shared)).judge() },
+      spend: { await setup?.costSummary() },
       print: { print($0) },
       fail: { FileHandle.standardError.write(Data("\($0)\n".utf8)) })
     await printUsage(of: setup)
@@ -134,6 +138,7 @@ func record(_ arguments: [String]) async -> Int32 {
         return try made.engine(configuration: configuration)
       },
       makeJudge: { try (setup ?? InferenceSetup(options: options)).judge() },
+      spend: { await setup?.costSummary() },
       print: { print($0) },
       fail: { FileHandle.standardError.write(Data("\($0)\n".utf8)) })
     await printUsage(of: setup)

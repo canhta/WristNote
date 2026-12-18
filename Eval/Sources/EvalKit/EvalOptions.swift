@@ -5,7 +5,7 @@ import NoteKit
 /// The `eval` command line:
 ///
 ///     eval [--set dev|golden|templates] [--transcribe-with openai|apple] [--extract-with openai|apple] [--spoken-language en|vi] [--fixtures <root>] [--results <dir>] [--cassettes <dir>] [--env <file>]
-///       [--runs <n>] [--filter kind=<k>,lang=<l>,cond=<c>] [--sample <n>] [--no-keywords] [--no-judge] [--inference openai|opencode-go] [--transcription live|replay|reference] [--judge-model <id>] [--show-items] [--extraction-model <id>]
+///       [--runs <n>] [--filter kind=<k>,lang=<l>,cond=<c>] [--sample <n>] [--no-keywords] [--no-judge] [--inference openai|opencode-go] [--transcription live|replay|reference] [--judge-model <id>] [--show-items] [--fresh] [--standard] [--extraction-model <id>]
 ///       [--reasoning-effort none|low|medium|high|xhigh|max] [--template <built-in id>]
 public struct EvalOptions: Sendable {
   public var fixtureSet = FixtureSet.dev
@@ -44,6 +44,13 @@ public struct EvalOptions: Sendable {
   /// questions; off, Items match by the keyword rule (ADR-0009).
   public var judge = true
   public var showItems = false
+  /// `--fresh`: every transcription is paid again and every judge verdict
+  /// asked again, instead of reusing the run's and the cache's. A run that
+  /// measures transcription's run-to-run spread needs it.
+  public var fresh = false
+  /// `--standard`: text calls go on Standard instead of Flex, which is slower,
+  /// for a run that measures latency.
+  public var standard = false
   /// How many times every fixture runs: 3 for a decision (a golden run or a
   /// comparison), 1 for a dev run, unless `--runs` says otherwise.
   public var runs = 1
@@ -204,6 +211,10 @@ public struct EvalOptions: Sendable {
         judge = false
       case "--show-items":
         showItems = true
+      case "--fresh":
+        fresh = true
+      case "--standard":
+        standard = true
       default:
         throw Usage()
       }
@@ -245,7 +256,7 @@ public struct EvalOptions: Sendable {
 
   public struct Usage: Error, CustomStringConvertible {
     public var description: String {
-      "usage: eval [--set dev|golden|templates] [--transcribe-with openai|apple] [--extract-with openai|apple] [--spoken-language en|vi] [--fixtures <root>] [--results <dir>] [--cassettes <dir>] [--env <file>] [--runs <n>] [--filter kind=<k>,lang=<l>,cond=<c>] [--sample <n>] [--no-keywords] [--no-judge] [--inference openai|opencode-go] [--transcription live|replay|reference] [--judge-model <id>] [--show-items] [--extraction-model <id>] [--reasoning-effort <level>] [--template <built-in id>]"
+      "usage: eval [--set dev|golden|templates] [--transcribe-with openai|apple] [--extract-with openai|apple] [--spoken-language en|vi] [--fixtures <root>] [--results <dir>] [--cassettes <dir>] [--env <file>] [--runs <n>] [--filter kind=<k>,lang=<l>,cond=<c>] [--sample <n>] [--no-keywords] [--no-judge] [--inference openai|opencode-go] [--transcription live|replay|reference] [--judge-model <id>] [--show-items] [--fresh] [--standard] [--extraction-model <id>] [--reasoning-effort <level>] [--template <built-in id>]"
     }
   }
 

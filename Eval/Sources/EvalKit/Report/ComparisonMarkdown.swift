@@ -42,6 +42,7 @@ extension ComparisonRecord {
       out += ["## System \(name) on its own", ""]
       out += record.headline.dropFirst(2)
     }
+    out += a.spendSection
     out += a.judgeSection
     return out.joined(separator: "\n") + "\n"
   }

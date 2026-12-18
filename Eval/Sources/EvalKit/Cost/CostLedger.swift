@@ -152,7 +152,8 @@ public struct CostSummary: Codable, Hashable, Sendable {
       )
     }
     if !unpricedModels.isEmpty {
-      lines.append("  not priced, left out of the dollars: \(unpricedModels.joined(separator: ", "))")
+      lines.append(
+        "  not priced, left out of the dollars: \(unpricedModels.joined(separator: ", "))")
     }
     return lines
   }

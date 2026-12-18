@@ -24,6 +24,7 @@ extension RunRecord {
     out += stagesSection
     out += breakdowns
     out += operationsSection
+    out += spendSection
     if let detail { out += worstSection(detail) }
     out += judgeSection
     return out.joined(separator: "\n") + "\n"
@@ -55,12 +56,23 @@ extension RunRecord {
         "- Note: transcription not measured: the Engine extracted from each fixture's reference transcript, written by people, and heard no audio. WER, SyER and entity recall compare that transcript with itself, the end-to-end Note is the one on the reference transcript, costs leave out transcription, and latency is extraction only. Valid for extraction, prompt and model decisions, not for transcription decisions"
       )
     }
+    if let spend, spend.flexCalls > 0 {
+      notes.append(
+        "- Note: \(spend.flexCalls) of \(spend.textCalls) OpenAI text calls ran on Flex, which is slower than Standard: the latency below is not the app's. `--standard` sends Standard, for a run that measures latency"
+      )
+    }
     return [
       "\(date.formatted(.iso8601)) · \(description.engine) · \(fixtures) fixtures, \(description.runs) \(description.runs == 1 ? "run" : "runs"), \(scored) scored, \(failed) failed",
       "",
       "- Models: \(configuration)",
       "- Prompts: \(description.prompts.joined(separator: ", "))",
     ] + notes + [""]
+  }
+
+  /// What the run paid OpenAI, with what Flex and the caches saved.
+  var spendSection: [String] {
+    guard let spend else { return [] }
+    return ["## OpenAI spend", "", "```"] + spend.lines() + ["```", ""]
   }
 
   private var transcriptionLabel: String {

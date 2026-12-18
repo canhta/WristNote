@@ -194,6 +194,7 @@ public struct CompareCommand: Sendable {
   public func run(
     makeEngine: (ModelConfiguration) throws -> any Engine,
     makeJudge: () throws -> any Judge,
+    spend: () async -> CostSummary? = { nil },
     print: (String) -> Void,
     fail: (String) -> Void
   ) async -> Int32 {
@@ -256,6 +257,7 @@ public struct CompareCommand: Sendable {
       }
       if shared.fixtureSet.isTunable || judgeRecord != nil {
         let date = now()
+        let spent = await spend()
         let records = (0..<2).map { index in
           RunRecord(
             date: date, set: shared.fixtureSet,
@@ -264,7 +266,7 @@ public struct CompareCommand: Sendable {
               keywords: sides[index].keywords, runs: shared.runs, template: sides[index].template,
               inference: shared.inferenceName, transcription: shared.transcription,
               spokenLanguage: shared.spokenLanguage),
-            report: reports[index], judge: judgeRecord)
+            report: reports[index], judge: judgeRecord, spend: spent)
         }
         let record = ComparisonRecord(
           date: date, systems: [options.a.text, options.b.text], a: records[0], b: records[1],

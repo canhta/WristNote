@@ -10,6 +10,8 @@ public struct InferenceSetup: Sendable {
   private let key: String
   private let transport: any HTTPTransport
   private let goTransport: OpenCodeGoTransport?
+  private let ledger: CostLedger
+  private let verdicts: VerdictCache
   private let replayed: [UUID: ReplayedTranscription.Recording]?
   private let judgeModelID: String?
   /// The one language the Apple Engine transcribes in (`--spoken-language`);
@@ -21,7 +23,8 @@ public struct InferenceSetup: Sendable {
   public init(
     inference: Inference, key: String, transport: any HTTPTransport = URLSessionTransport(),
     replayed: [UUID: ReplayedTranscription.Recording]? = nil, judgeModel: String? = nil,
-    spokenLanguage: SpokenLanguage? = nil, languages: [UUID: SpokenLanguage] = [:]
+    spokenLanguage: SpokenLanguage? = nil, languages: [UUID: SpokenLanguage] = [:],
+    savings: Savings = Savings()
   ) {
     self.inference = inference
     self.spokenLanguage = spokenLanguage
@@ -29,14 +32,47 @@ public struct InferenceSetup: Sendable {
     self.key = key
     self.replayed = replayed
     self.judgeModelID = judgeModel
+    let ledger = CostLedger()
+    self.ledger = ledger
+    verdicts = VerdictCache(
+      ledger: ledger, directory: savings.verdictDirectory, fresh: savings.fresh)
+    let costSaving = { (inner: any HTTPTransport) in
+      CostSavingTransport(
+        inner: inner, ledger: ledger, flex: savings.flex, reuseTranscriptions: !savings.fresh)
+    }
     switch inference {
     case .openai:
       goTransport = nil
-      self.transport = transport
+      self.transport = costSaving(transport)
     case .opencodeGo:
       let go = OpenCodeGoTransport(inner: transport)
       goTransport = go
-      self.transport = go
+      self.transport = costSaving(go)
+    }
+  }
+
+  /// How a run saves money (`CostSavingTransport`, `VerdictCache`).
+  public struct Savings: Sendable {
+    /// Whether text calls go on Flex; `--standard` turns it off, for a run
+    /// that measures latency.
+    public var flex = true
+    /// `--fresh`: every transcription is paid again and every verdict asked
+    /// again.
+    public var fresh = false
+    /// Where verdicts are kept across runs; `nil` keeps them in memory only.
+    public var verdictDirectory: URL?
+
+    /// What a command line asks for. A golden run keeps no verdict on disk.
+    public init(options: EvalOptions) {
+      self.init(
+        flex: !options.standard, fresh: options.fresh,
+        verdictDirectory: options.fixtureSet == .golden ? nil : VerdictCache.defaultDirectory)
+    }
+
+    public init(flex: Bool = true, fresh: Bool = false, verdictDirectory: URL? = nil) {
+      self.flex = flex
+      self.fresh = fresh
+      self.verdictDirectory = verdictDirectory
     }
   }
 
@@ -57,7 +93,8 @@ public struct InferenceSetup: Sendable {
       key: try Secrets.value(named: inference.keyName, envFile: options.envFile),
       replayed: replayed, judgeModel: options.judgeModel,
       spokenLanguage: options.spokenLanguage,
-      languages: try Evaluation.spokenLanguages(in: options.fixtures))
+      languages: try Evaluation.spokenLanguages(in: options.fixtures),
+      savings: Savings(options: options))
   }
 
   public func openAIEngine(configuration: ModelConfiguration = .current) -> OpenAIEngine {
@@ -94,8 +131,11 @@ public struct InferenceSetup: Sendable {
   public func judge() throws -> OpenAIJudge {
     OpenAIJudge(
       engine: openAIEngine(), model: try ModelConfiguration.judgeModel(id: judgeModelID),
-      reasoningEffort: ModelConfiguration.judgeReasoningEffort)
+      reasoningEffort: ModelConfiguration.judgeReasoningEffort, cache: verdicts)
   }
+
+  /// What the run has paid OpenAI so far, and what its caches saved.
+  public func costSummary() async -> CostSummary { await ledger.summary() }
 
   /// What the run spent on Go; `nil` when it did not use Go.
   public func goUsage() async -> GoUsage? { await goTransport?.usage() }

@@ -94,7 +94,8 @@ private func makeTransport(
   @Test func everyResponsesCallIsSentOnFlexAndKeepsItsOtherSettings() async throws {
     let inner = ScriptedTransport([(200, usageReply())])
 
-    _ = try await makeTransport(inner).send(try responsesRequest(model: "gpt-5.4-mini"), for: UUID())
+    _ = try await makeTransport(inner).send(
+      try responsesRequest(model: "gpt-5.4-mini"), for: UUID())
 
     let request = try #require(await inner.requests.first)
     let sent = try json(request)
@@ -125,7 +126,8 @@ private func makeTransport(
     let ledger = CostLedger()
     let transport = makeTransport(
       inner, ledger: ledger,
-      retry: .init(baseDelay: .seconds(2), maxDelay: .seconds(60), sleep: { await sleeps.record($0) })
+      retry: .init(
+        baseDelay: .seconds(2), maxDelay: .seconds(60), sleep: { await sleeps.record($0) })
     )
 
     let (_, response) = try await transport.send(try responsesRequest(), for: UUID())
@@ -140,7 +142,8 @@ private func makeTransport(
     let unavailable = #"{"error":{"code":"resource_unavailable"}}"#
     let inner = ScriptedTransport(Array(repeating: (429, unavailable), count: 20))
     let ledger = CostLedger()
-    let transport = makeTransport(inner, ledger: ledger, retry: .init(maxRetries: 3, sleep: { _ in }))
+    let transport = makeTransport(
+      inner, ledger: ledger, retry: .init(maxRetries: 3, sleep: { _ in }))
 
     let (_, response) = try await transport.send(try responsesRequest(), for: UUID())
 
@@ -161,7 +164,11 @@ private func makeTransport(
   @Test func theLedgerPricesFlexAndCacheReadsAndWritesAgainstStandard() async throws {
     // gpt-6-luna Standard: $0.10 input, $0.01 cached, $0.125 write, $0.50 output per 1M.
     let inner = ScriptedTransport([
-      (200, usageReply(tier: "flex", input: 1_000_000, cached: 600_000, written: 100_000, output: 200_000))
+      (
+        200,
+        usageReply(
+          tier: "flex", input: 1_000_000, cached: 600_000, written: 100_000, output: 200_000)
+      )
     ])
     let ledger = CostLedger()
 
@@ -341,7 +348,9 @@ private func makeTransport(
   }
 
   @Test func withNoDirectoryNothingIsWrittenToDisk() async throws {
-    let inner = ScriptedTransport([(200, verdictReply(pass: true)), (200, verdictReply(pass: true))])
+    let inner = ScriptedTransport([
+      (200, verdictReply(pass: true)), (200, verdictReply(pass: true)),
+    ])
     let ledger = CostLedger()
     _ = try await judge(inner, cache: VerdictCache(ledger: ledger), coin: true, ledger: ledger)
       .sameItem(gold: "Call Lan", predicted: "Phone Lan")
