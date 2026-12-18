@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-01-25T23:02:22Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "I I don't know."},
+    {"language": "en", "text": "I have t- I, you know I"},
+    {"language": "en", "text": "I think it would be difficult to do it that way. I really d- in my case"},
+    {"language": "en", "text": "Yes."},
+    {"language": "en", "text": "Well I th- I think so."},
+    {"language": "en", "text": "Yeah, I I would think that it would be kind of hard to come out with Yeah."},
+    {"language": "en", "text": "I agree."},
+    {"language": "en", "text": "And especially since a lot of these"},
+    {"language": "en", "text": "Yeah, we have."},
+    {"language": "en", "text": "Well, except I can say that my transcribers use the mixed signal mostly"},
+    {"language": "en", "text": "unless there's a huge disparity in terms of the volume on on the mix."},
+    {"language": "en", "text": "In which case, you know, they they wouldn't be able to catch anything except the prominent channel, then they'll switch between. But but really"},
+    {"language": "en", "text": "Well, OK. Yeah, well"},
+    {"language": "en", "text": "Well, I have to ask him. And that's that's my email to him. That needs to be forthcoming. But but the, I did want to say that"},
+    {"language": "en", "text": "it's hard to follow one channel of a conversation even if you know the people,"},
+    {"language": "en", "text": "and if you're dealing furthermore with highly abstract network concepts you've never heard of So, you know, one of these people was was"},
+    {"language": "en", "text": "transcribing the, networks group talk and she said,"},
+    {"language": "en", "text": "\"I don't really know what a lot of these abbreviations are,\" \"but I just put them in parentheses cuz that's the that's the convention and I just\" Cuz you know, if you don't know"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "The speaker's transcribers mostly use the mixed signal, switching channels only when the volumes differ a lot.", "mustMention": ["mixed signal"]},
+    {"kind": "commitment", "text": "Email him to ask.", "mustMention": ["email"], "owner": "me"},
+    {"kind": "keyPoint", "text": "It is hard to follow one channel of a conversation, especially with unfamiliar network concepts.", "mustMention": ["one channel"]},
+    {"kind": "keyPoint", "text": "Unknown abbreviations are put in parentheses, which is the convention.", "mustMention": ["parentheses"]}
+  ],
+  "entities": [],
+  "questions": [
+    {"question": "What do the speaker's transcribers mostly use?", "answer": "The mixed signal."},
+    {"question": "How will the speaker ask him?", "answer": "By email."},
+    {"question": "What do transcribers do with abbreviations they don't know?", "answer": "Put them in parentheses."}
+  ]
+}

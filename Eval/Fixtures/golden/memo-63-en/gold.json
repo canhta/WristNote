@@ -1,0 +1,55 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-05-03T21:54:40Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["Brian"],
+  "transcript": [
+    {"language": "en", "text": "Oh, that's an interesting idea."},
+    {"language": "en", "text": "No, no, no. But wait, maybe"},
+    {"language": "en", "text": "maybe what we have instead of a beep is a, synthesized number."},
+    {"language": "en", "text": "And they put the number in when they hear it."},
+    {"language": "en", "text": "So, inst- replacing the beep with \"twenty- three \","},
+    {"language": "en", "text": "\"twenty- four \","},
+    {"language": "en", "text": "\"twenty-five\" And then they have to transcribe what that number is each time."},
+    {"language": "en", "text": "Yeah, just a \"two three, two four\", that would be"},
+    {"language": "en", "text": "There'd be some kind of mark in front of it."},
+    {"language": "en", "text": "Well it would have t- yeah, it would have to be"},
+    {"language": "en", "text": "you know either obviously a s- sounding synthesized, little"},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "Or a beep and the number."},
+    {"language": "en", "text": "right."},
+    {"language": "en", "text": "In fact, we could put it at the beginning of each utterance. We could say \"beep"},
+    {"language": "en", "text": "one \"."},
+    {"language": "en", "text": "And then they'll hear the speech."},
+    {"language": "en", "text": "Or a number beep"},
+    {"language": "en", "text": "Yeah, and u- I think it would I Actually, I thi- I like that. I think it would"},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "But see that would that would definitely keep"},
+    {"language": "en", "text": "Yeah. Keep"},
+    {"language": "en", "text": "things from getting out of sequence. If they heard it over again they would know. It would be obvious from their transcript whether they did that one or not."},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "And we have plenty of digits data, so."},
+    {"language": "en", "text": "We-"},
+    {"language": "en", "text": "Yeah. I'll I'll I'll write him an"},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "I'll talk to Brian, and see what he"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Instead of a beep, a synthesized number could mark each segment, and transcribers would write the number down.", "mustMention": ["number"]},
+    {"kind": "keyPoint", "text": "Numbering keeps the transcripts from getting out of sequence when a section is heard again.", "mustMention": ["sequence"]},
+    {"kind": "commitment", "text": "Talk to Brian and see what he thinks.", "mustMention": ["Brian"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Brian"},
+    {"kind": "number", "text": "twenty- three|twenty-three|23"}
+  ],
+  "questions": [
+    {"question": "What could replace the beep?", "answer": "A synthesized number."},
+    {"question": "Who will the speaker talk to?", "answer": "Brian."}
+  ]
+}

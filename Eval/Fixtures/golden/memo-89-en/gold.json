@@ -1,0 +1,42 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-06-21T21:51:21Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "U- I'm I'm confused. is is this downloading something that happens once?"},
+    {"language": "en", "text": "And and then when you d- display different things, it's fine?"},
+    {"language": "en", "text": "So, in that case"},
+    {"language": "en", "text": "Well, a new meeting, a transcript. Right. But but"},
+    {"language": "en", "text": "i- i- for but for"},
+    {"language": "en", "text": "for presentation in,"},
+    {"language": "en", "text": "I wouldn't be"},
+    {"language": "en", "text": "Go wrong?"},
+    {"language": "en", "text": "I see. Yeah."},
+    {"language": "en", "text": "Oh! Oh, you're downloading a whole meeting."},
+    {"language": "en", "text": "Oh, yeah that ."},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "And then still do it ahead of time, but then at least you're covered if if,"},
+    {"language": "en", "text": "if there's a problem."},
+    {"language": "en", "text": "OK. Well, I'm gonna start working on this the week after next, so that's the point when I'll need to look more carefully at what y- what"},
+    {"language": "en", "text": "what you guys have."},
+    {"language": "en", "text": "Right. The week after th- th-"},
+    {"language": "en", "text": "The Monday the week after next is July second, which is the first day I get back. So"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Downloading a whole meeting ahead of time covers the presentation if something goes wrong.", "mustMention": ["ahead of time|whole meeting"]},
+    {"kind": "commitment", "text": "Start working on this on Monday July second and look more carefully at what they have.", "mustMention": ["July second|look more carefully"], "owner": "me", "due": "2001-07-02"}
+  ],
+  "entities": [
+    {"kind": "date", "text": "July second"}
+  ],
+  "questions": [
+    {"question": "When will the speaker start working on this?", "answer": "The week after next, on Monday July second."},
+    {"question": "Why then?", "answer": "It is the first day the speaker gets back."}
+  ]
+}

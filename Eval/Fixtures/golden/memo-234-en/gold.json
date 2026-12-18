@@ -1,0 +1,37 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["Susan"],
+  "transcript": [
+    {"language": "en", "text": "Like cubicles"},
+    {"language": "en", "text": "Yeah i i i will try to find out whether we can separate"},
+    {"language": "en", "text": "I think for the moment the answer at least is no because it's not only"},
+    {"language": "en", "text": "Well making a wall but also b making a new door"},
+    {"language": "en", "text": "So it's quite a lot of of work but i will try to find this out for the next time"},
+    {"language": "en", "text": "So at least for the moment as you can see there are i can show them here on the screen"},
+    {"language": "en", "text": "So there are these two rooms on the left that accommodate one person"},
+    {"language": "en", "text": "So at least some of the professors since you are four could could go well could take these these rooms"},
+    {"language": "en", "text": "And quite a lot of rooms with two persons"},
+    {"language": "en", "text": "How do you feel susan about the professor sharing the room with her assistants or the one which is the most involved in in the teaching"}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Find out by next time whether the rooms can be separated.", "mustMention": ["find this out|separate"], "owner": "me"},
+    {"kind": "keyPoint", "text": "Probably not, since it needs a new wall and a new door.", "mustMention": ["door"]},
+    {"kind": "keyPoint", "text": "The two one-person rooms on the left could go to some of the four professors.", "mustMention": ["professors"]}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Susan"},
+    {"kind": "number", "text": "four"}
+  ],
+  "questions": [
+    {"question": "What will the speaker find out?", "answer": "Whether the rooms can be separated."},
+    {"question": "Why is it unlikely?", "answer": "It needs a new wall and a new door."},
+    {"question": "Who could take the one-person rooms?", "answer": "Some of the professors."}
+  ]
+}

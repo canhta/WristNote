@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-03-22T18:56:16Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["CVS", "Eurospeech"],
+  "transcript": [
+    {"language": "en", "text": "Where is Eurospeech this year?"},
+    {"language": "en", "text": "Oh."},
+    {"language": "en", "text": "Well I could at least"},
+    {"language": "en", "text": "Well, I'm going to be out next week but I could"},
+    {"language": "en", "text": "try to look into like this CVS over the web. That seems to be a very popular"},
+    {"language": "en", "text": "way of"},
+    {"language": "en", "text": "people distributing changes and"},
+    {"language": "en", "text": "over, you know, multiple sites and things so maybe"},
+    {"language": "en", "text": "if I can figure out how do that easily and then pass the information on to everybody so that it's"},
+    {"language": "en", "text": "you know, as easy to do as possible and and people don't it won't interfere with their regular work, then maybe that would be good."}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "The speaker will be out next week.", "mustMention": ["out next week"]},
+    {"kind": "commitment", "text": "Look into CVS over the web for distributing changes across sites.", "mustMention": ["cvs"], "owner": "me"},
+    {"kind": "commitment", "text": "Pass the information on to everybody so it doesn't interfere with their work.", "mustMention": ["pass the information"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "CVS"},
+    {"kind": "name", "text": "Eurospeech"}
+  ],
+  "questions": [
+    {"question": "What will the speaker look into?", "answer": "CVS over the web."},
+    {"question": "When is the speaker away?", "answer": "Next week."}
+  ]
+}

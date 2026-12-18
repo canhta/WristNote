@@ -1,0 +1,48 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["F zero"],
+  "transcript": [
+    {"language": "en", "text": "Yep"},
+    {"language": "en", "text": "Should be possible"},
+    {"language": "en", "text": "Yep"},
+    {"language": "en", "text": "Yeah i hope to have some value quite soon"},
+    {"language": "en", "text": "But i just worked i mean i just calculated the values values for the average f. zeros and they're what's c i mean i didn't have a look at the data yet"},
+    {"language": "en", "text": "But they vary quite widely even for the same speaker across meetings"},
+    {"language": "en", "text": "So one speaker had an average of about a hun one hundred in one meeting and one hundred sixty in another meeting that's really that's strange"},
+    {"language": "en", "text": "I mean perhaps it's because of laughter or something that's what i was thinking but i didn't have"},
+    {"language": "en", "text": "I'll probably look at it"},
+    {"language": "en", "text": "Yeah that's what i read in one of those papers as well but"},
+    {"language": "en", "text": "Yeah but it could mess up things quite considerably"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "But ar yeah"},
+    {"language": "en", "text": "But all this is quite you know data intensive"},
+    {"language": "en", "text": "I when i let the just calculate the average f. zero levels"},
+    {"language": "en", "text": "It i think it needed more than half an hour considerably more than what have half an hour f to delay it for our meetings"},
+    {"language": "en", "text": "Because yeah m i mean we have seventy five hours per yeah"},
+    {"language": "en", "text": "Av average of six speakers and they're measured every o. point o. one six seconds"},
+    {"language": "en", "text": "And that gives us quite a lot of values"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Average F zeros vary widely for the same speaker across meetings, about one hundred in one and one hundred sixty in another.", "mustMention": ["one hundred sixty|f. zero"]},
+    {"kind": "commitment", "text": "Look into why the averages vary, perhaps laughter.", "mustMention": ["look at it"], "owner": "me"},
+    {"kind": "keyPoint", "text": "Calculating the averages took well over half an hour: seventy five hours, six speakers, a value every point o one six seconds.", "mustMention": ["half an hour|seventy five"]}
+  ],
+  "entities": [
+    {"kind": "number", "text": "one hundred"},
+    {"kind": "number", "text": "one hundred sixty"},
+    {"kind": "number", "text": "seventy five hours"},
+    {"kind": "number", "text": "six speakers"}
+  ],
+  "questions": [
+    {"question": "How much does one speaker's average F zero vary?", "answer": "From about one hundred in one meeting to one hundred sixty in another."},
+    {"question": "What might explain it?", "answer": "Laughter, perhaps."},
+    {"question": "How long did the calculation take?", "answer": "Considerably more than half an hour."}
+  ]
+}

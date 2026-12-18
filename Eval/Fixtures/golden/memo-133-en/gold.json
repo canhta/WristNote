@@ -1,0 +1,49 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["Ballard"],
+  "transcript": [
+    {"language": "en", "text": "Oh i found haven't fount it physically yet but a reference to a ninety two paper"},
+    {"language": "en", "text": "It's in the royal proceedings of something or other somewhere based on a an experiment that had blocks a model"},
+    {"language": "en", "text": "Blocks of parts and then an area where people had to build you know replicate the model out with the parts"},
+    {"language": "en", "text": "Just one person at a time of course"},
+    {"language": "en", "text": "But it did involve eye movements and monitoring where they're looking compared to their hand movements and that subject"},
+    {"language": "en", "text": "Ballard"},
+    {"language": "en", "text": "Back in ninety two"},
+    {"language": "en", "text": "Yes i think so"},
+    {"language": "en", "text": "The i'll not sure"},
+    {"language": "en", "text": "Yep"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "So there should still be well not that on"},
+    {"language": "en", "text": "Is it"},
+    {"language": "en", "text": "Y"},
+    {"language": "en", "text": "That's what i've m i'll have to try and find out"},
+    {"language": "en", "text": "If not the national library is bound to have it"},
+    {"language": "en", "text": "She's not here next week anyway"},
+    {"language": "en", "text": "It's next wednesday or thursday before she's back"},
+    {"language": "en", "text": "Oh is that what yeah she's got a yahoo account or something that things are getting forwarded to and"},
+    {"language": "en", "text": "Ah"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "There is a 1992 paper by Ballard on people replicating a block model, tracking eye and hand movements.", "mustMention": ["ballard"]},
+    {"kind": "commitment", "text": "Try to find out whether the paper is available, or else get it from the national library.", "mustMention": ["find out"], "owner": "me"},
+    {"kind": "keyPoint", "text": "She is not here next week and is back next Wednesday or Thursday.", "mustMention": ["wednesday|thursday"]}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Ballard"},
+    {"kind": "number", "text": "ninety two"},
+    {"kind": "date", "text": "wednesday"},
+    {"kind": "date", "text": "thursday"}
+  ],
+  "questions": [
+    {"question": "Whose paper did the speaker find a reference to?", "answer": "Ballard's."},
+    {"question": "When was it published?", "answer": "In 1992."},
+    {"question": "When is she back?", "answer": "Next Wednesday or Thursday."}
+  ]
+}

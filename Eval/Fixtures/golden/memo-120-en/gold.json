@@ -1,0 +1,58 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["Mits"],
+  "transcript": [
+    {"language": "en", "text": "The posters have always been in the coffee break which is why probably because normally they're limited on space and they"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Well i think keeping it"},
+    {"language": "en", "text": "Along side the conference is possibly one way of maintaining interest and"},
+    {"language": "en", "text": "And"},
+    {"language": "en", "text": "Yeah i think that's definitely the idea i think the best idea"},
+    {"language": "en", "text": "I can imagine it would seem a bit random just have like a poster session and bes yeah just have a p a poster session"},
+    {"language": "en", "text": "What would it be at the beginning"},
+    {"language": "en", "text": "So i suppose it is it normally second years do it like just after they've come back for the s"},
+    {"language": "en", "text": "The"},
+    {"language": "en", "text": "That's what it would be i think"},
+    {"language": "en", "text": "It"},
+    {"language": "en", "text": "Yeah but i d i don't think he means that it would be"},
+    {"language": "en", "text": "The first years who've only just arrived would do a poster"},
+    {"language": "en", "text": "That would be a bit odd wouldn't it"},
+    {"language": "en", "text": "Okay so at least anyone who's feeling yeah exactly"},
+    {"language": "en", "text": "Yeah i i might do i d i still th i'm little bit doubtful"},
+    {"language": "en", "text": "But so that's good anyway"},
+    {"language": "en", "text": "So"},
+    {"language": "en", "text": "We've got an idea"},
+    {"language": "en", "text": "I think there's thirty talks and and say six ten posters whatever we can manage to fit in the room"},
+    {"language": "en", "text": "So we need to look at we need to look at where we're gonna ho hold it"},
+    {"language": "en", "text": "We could have it in b. nine but there's things all over the wall"},
+    {"language": "en", "text": "There are those pictures that run all the way around so can we take the pictures down"},
+    {"language": "en", "text": "Can we use b. nine for the posters for instance"},
+    {"language": "en", "text": "Okay so poster boards"},
+    {"language": "en", "text": "And wha what i'll do i'll email mits about that okay"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Holding the poster session alongside the conference could keep interest up.", "mustMention": ["poster"]},
+    {"kind": "keyPoint", "text": "There are about thirty talks and six to ten posters, as many as fit in the room.", "mustMention": ["thirty"]},
+    {"kind": "keyPoint", "text": "B nine has pictures all round the walls, so they need to check whether they can be taken down.", "mustMention": ["b. nine"]},
+    {"kind": "commitment", "text": "Email Mits about poster boards.", "mustMention": ["mits"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Mits"},
+    {"kind": "number", "text": "thirty"},
+    {"kind": "number", "text": "six"},
+    {"kind": "number", "text": "ten"},
+    {"kind": "name", "text": "b. nine|B9"}
+  ],
+  "questions": [
+    {"question": "Who will the speaker email?", "answer": "Mits."},
+    {"question": "About what?", "answer": "Poster boards."},
+    {"question": "How many talks are there?", "answer": "About thirty."}
+  ]
+}

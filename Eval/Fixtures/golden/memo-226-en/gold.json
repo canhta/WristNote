@@ -1,0 +1,53 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["SVG", "Nijmegen", "xfig"],
+  "transcript": [
+    {"language": "en", "text": "When will yeah but no i'll i'll create a c i'll create a convex part just so next week ju yeah"},
+    {"language": "en", "text": "But it just it it just just happened to be a convex part that i was that i was i was playing with"},
+    {"language": "en", "text": "So it it handled that fine"},
+    {"language": "en", "text": "It didn't have any self intersections so that might be a problem"},
+    {"language": "en", "text": "So i'll just have to have check that"},
+    {"language": "en", "text": "But"},
+    {"language": "en", "text": "Yeah by by a by a part of it crosses over itself"},
+    {"language": "en", "text": "S so it's sorta like a b"},
+    {"language": "en", "text": "Yeah that sort of thing"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "So"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "If if it if it becomes a yeah"},
+    {"language": "en", "text": "Yep"},
+    {"language": "en", "text": "Yeah so for now we'll just just assume that non interse non intersecting and yeah"},
+    {"language": "en", "text": "And then there's this at the moment the e the s. v. g. stuff can output ones which aren't closed polygons"},
+    {"language": "en", "text": "But ones ones you ones that actually had turn up into parts list it creates a closed polygon by linking the l end point to the start point"},
+    {"language": "en", "text": "So so yeah so as long as long as they're yeah"},
+    {"language": "en", "text": "So so so as long as they're they're drawn well enough it should be alright"},
+    {"language": "en", "text": "So but yeah"},
+    {"language": "en", "text": "Suppose let nijmegen find their find their own s. v. g. sort of find something that does s. v. g. and then we'll see if there's any problems"},
+    {"language": "en", "text": "Yeah yeah"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "But it mi it might be worth just checking what software they are using 'cause it might crea it might create outputs slightly different from x. fig"},
+    {"language": "en", "text": "So"}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Create a convex part for next week.", "mustMention": ["convex"], "owner": "me"},
+    {"kind": "commitment", "text": "Check how self-intersecting parts are handled.", "mustMention": ["self intersection|check that"], "owner": "me"},
+    {"kind": "keyPoint", "text": "SVG output that isn't closed is closed by linking the end point to the start point.", "mustMention": ["closed polygon"]},
+    {"kind": "keyPoint", "text": "Nijmegen should find their own SVG software; it might differ from xfig.", "mustMention": ["nijmegen"]}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Nijmegen"},
+    {"kind": "name", "text": "x. fig|xfig"}
+  ],
+  "questions": [
+    {"question": "What will the speaker create for next week?", "answer": "A convex part."},
+    {"question": "What might be a problem?", "answer": "Self-intersecting parts."},
+    {"question": "Who needs to find SVG software?", "answer": "Nijmegen."}
+  ]
+}

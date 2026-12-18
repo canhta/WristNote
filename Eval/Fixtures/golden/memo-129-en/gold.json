@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["Camtasia", "Frank"],
+  "transcript": [
+    {"language": "en", "text": "I wouldn't i no i can probably at least email her and ask her if she's really needing it all that time"},
+    {"language": "en", "text": "I i well yeah at the m yep"},
+    {"language": "en", "text": "When people just if they can log on to it can book it"},
+    {"language": "en", "text": "I th in theory jast is meant to have it every morning"},
+    {"language": "en", "text": "But it there shouldn't be any changes in the physical connections or or anything"},
+    {"language": "en", "text": "No"},
+    {"language": "en", "text": "No"},
+    {"language": "en", "text": "That as long as p other people don't for some reason i don't know disconnect some bits of the equipment there's no reason why they should"},
+    {"language": "en", "text": "It's just the"},
+    {"language": "en", "text": "Yes it's it's on the p it's not on the booking system"},
+    {"language": "en", "text": "It's on a web page that frank created about the lab"},
+    {"language": "en", "text": "Which i don't know if anybody actually knows is there"},
+    {"language": "en", "text": "Yep"},
+    {"language": "en", "text": "Should should be"},
+    {"language": "en", "text": "I've also got to get camtasia we well yes the m the model builder"},
+    {"language": "en", "text": "I've got to get camtasia working as a sort of little multi media thing to generate a video of how to mi sort of a an instructional video"}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Email her and ask if she really needs it all that time.", "mustMention": ["email her"], "owner": "me"},
+    {"kind": "keyPoint", "text": "People who can log on can book it; the lab's details are on a web page Frank made.", "mustMention": ["frank"]},
+    {"kind": "commitment", "text": "Get Camtasia working to make an instructional video.", "mustMention": ["camtasia"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Frank"},
+    {"kind": "name", "text": "Camtasia"}
+  ],
+  "questions": [
+    {"question": "Who will the speaker email?", "answer": "Her, to ask if she needs it all that time."},
+    {"question": "What will Camtasia be used for?", "answer": "An instructional video."},
+    {"question": "Who made the lab's web page?", "answer": "Frank."}
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["gest analyser", "GDF", "Robin"],
+  "transcript": [
+    {"language": "en", "text": "Yeah yeah so this yeah"},
+    {"language": "en", "text": "Yes yes"},
+    {"language": "en", "text": "He'll he'll just be working with robin on what analysis we need to get out of the g. d. f. format"},
+    {"language": "en", "text": "So i'm gonna c basically i've got a the gest analyser's the base the basis for ascii to g. d. f. converter"},
+    {"language": "en", "text": "So what i'm gonna do is actually create an output a g. d. f. output part to it"},
+    {"language": "en", "text": "'cause at the moment only outputs the video"},
+    {"language": "en", "text": "But it does have internal structures will just make it easy to do the the x. m. l."},
+    {"language": "en", "text": "So so that's that's what i'm gonna look at"},
+    {"language": "en", "text": "And then once i've done that i can look at the whatever analysis we need to get done out of the g. d. f."},
+    {"language": "en", "text": "Yep"},
+    {"language": "en", "text": "Yeah yeah"},
+    {"language": "en", "text": "Yep"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "He will be working with Robin on what analysis they need from the GDF format.", "mustMention": ["robin"]},
+    {"kind": "commitment", "text": "Add a GDF output part to the gest analyser, which only outputs the video now.", "mustMention": ["output"], "owner": "me"},
+    {"kind": "commitment", "text": "Then look at whatever analysis is needed from the GDF.", "mustMention": ["analysis"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Robin"},
+    {"kind": "name", "text": "g. d. f.|GDF"}
+  ],
+  "questions": [
+    {"question": "What will the speaker add to the gest analyser?", "answer": "A GDF output part."},
+    {"question": "What does it output at the moment?", "answer": "Only the video."}
+  ]
+}

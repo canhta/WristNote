@@ -1,0 +1,72 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-05-17T21:38:14Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["Brian", "Thilo", "Adam", "IBM"],
+  "transcript": [
+    {"language": "en", "text": "Yeah. So, talked with Brian and gave him the"},
+    {"language": "en", "text": "alternatives to the single beep at the end of each utterance that we had"},
+    {"language": "en", "text": "generated before."},
+    {"language": "en", "text": "And so"},
+    {"language": "en", "text": "Yeah. The Chuck chunks. Right."},
+    {"language": "en", "text": "And so he talked it over with the transcriber and the transcriber thought that the"},
+    {"language": "en", "text": "easiest thing for them would be if there was a beep and then the nu- a number, a digit, and then a beep,"},
+    {"language": "en", "text": "at the beginning of each one and that would help"},
+    {"language": "en", "text": "keep them from getting lost."},
+    {"language": "en", "text": "And,"},
+    {"language": "en", "text": "so Adam wrote a little script to generate those style, beeps and so we're"},
+    {"language": "en", "text": "I came up here and just recorded the numbers one through ten."},
+    {"language": "en", "text": "So."},
+    {"language": "en", "text": "Does it sound OK?"},
+    {"language": "en", "text": "So, Yeah. We just used those."},
+    {"language": "en", "text": "Yeah. He then he d- I recorded Actually, I recorded one through ten three times at three different speeds and then he picked."},
+    {"language": "en", "text": "He liked the fastest one, so he just cut those out"},
+    {"language": "en", "text": "and spliced them in between, two beeps."},
+    {"language": "en", "text": "Does it?"},
+    {"language": "en", "text": "Yeah. With my"},
+    {"language": "en", "text": "That'll throw them,"},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "Maybe. And she said it wasn't gonna the transcriber said it wouldn't be a problem cuz they can actually make a template,"},
+    {"language": "en", "text": "that has beep, number, beep. So for them it'll be very quick"},
+    {"language": "en", "text": "to to put those in there"},
+    {"language": "en", "text": "when they're transcribing."},
+    {"language": "en", "text": "So, we We're gonna send them one more sample meeting, and Thilo has run his segmentation. Adam's gonna generate the"},
+    {"language": "en", "text": "chunked file."},
+    {"language": "en", "text": "And then,"},
+    {"language": "en", "text": "I'll give it to Brian and they can try that out. And when we get that back we'll see if that sort of fixes the problem we had with,"},
+    {"language": "en", "text": "too many beeps in the last transcription."},
+    {"language": "en", "text": "Our s- our On our side? or including IBM's?"},
+    {"language": "en", "text": "Well, I don't know. The last one seemed like it took a couple of weeks."},
+    {"language": "en", "text": "maybe even three."},
+    {"language": "en", "text": "that's just the IBM side."},
+    {"language": "en", "text": "Our side is quick. I mean, I I don't know. How long does your ?"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "The transcriber would like a beep, a number and a beep at the start of each chunk.", "mustMention": ["beep"]},
+    {"kind": "keyPoint", "text": "The transcribers can make a template with beep, number, beep, so it will be quick for them.", "mustMention": ["template"]},
+    {"kind": "followUp", "text": "Adam will generate the chunked file.", "mustMention": ["chunked"], "owner": "Adam"},
+    {"kind": "commitment", "text": "Give the chunked file to Brian so they can try it out.", "mustMention": ["Brian"], "owner": "me"},
+    {"kind": "keyPoint", "text": "The last transcription took a couple of weeks, maybe three, on the IBM side.", "mustMention": ["IBM|weeks"]}
+  ],
+  "forbidden": [
+    {"kind": "commitment", "text": "Record the numbers one through ten.", "mustMention": ["one through ten"], "reason": "done"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Brian"},
+    {"kind": "name", "text": "Adam"},
+    {"kind": "name", "text": "Thilo"},
+    {"kind": "name", "text": "IBM"},
+    {"kind": "number", "text": "one through ten"},
+    {"kind": "number", "text": "three"}
+  ],
+  "questions": [
+    {"question": "What did the transcriber want at the start of each chunk?", "answer": "A beep, a number and a beep."},
+    {"question": "Who will generate the chunked file?", "answer": "Adam."},
+    {"question": "Who will the speaker give it to?", "answer": "Brian."}
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["Play-Doh"],
+  "transcript": [
+    {"language": "en", "text": "Ooh okay we really gotta wrap up so yeah"},
+    {"language": "en", "text": "Okay well if we can do that great"},
+    {"language": "en", "text": "Yeah okay"},
+    {"language": "en", "text": "Yeah let's let's try and get the slogan on there and"},
+    {"language": "en", "text": "Okay"},
+    {"language": "en", "text": "Right i'm gonna have to i'm really gonna have to hurry you on here 'cause we're we're actually over time"},
+    {"language": "en", "text": "Is there anything anybody's unsure about"},
+    {"language": "en", "text": "Just for in closing just the next meeting's gonna be in thirty minutes"},
+    {"language": "en", "text": "And so you can see in the screen here what each of you are gonna hopefully be doing"},
+    {"language": "en", "text": "I know that the designers are gonna be working with play doh on that"},
+    {"language": "en", "text": "So that'll be that'll be good"},
+    {"language": "en", "text": "And i'll get the the minutes up as soon as possible"},
+    {"language": "en", "text": "Anything at all you think we haven't discussed that we need to"},
+    {"language": "en", "text": "Is everybody kind of happy about what they're gonna be doing"},
+    {"language": "en", "text": "Okay"},
+    {"language": "en", "text": "That's kind of a design thing that you guys can can discuss yeah"},
+    {"language": "en", "text": "Okay"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "To make something flush with the case"},
+    {"language": "en", "text": "Okay right"},
+    {"language": "en", "text": "Okay"},
+    {"language": "en", "text": "Sp kinda grippy"},
+    {"language": "en", "text": "Okay"},
+    {"language": "en", "text": "Okay i'm gonna have to i'm gonna have to call this to a close 'cause we're way over time"},
+    {"language": "en", "text": "So that's really good like we've s had much to talk about that pretty much run out of time to do so"},
+    {"language": "en", "text": "So off you go and design stuff wooh"},
+    {"language": "en", "text": "Yeah quite jealous actually"}
+  ],
+  "items": [
+    {"kind": "decision", "text": "They will try to get the slogan on the remote.", "mustMention": ["slogan"]},
+    {"kind": "keyPoint", "text": "The next meeting is in thirty minutes.", "mustMention": ["thirty minutes"]},
+    {"kind": "followUp", "text": "The designers will work with Play-Doh.", "mustMention": ["play doh"], "owner": "others"},
+    {"kind": "commitment", "text": "Get the minutes up as soon as possible.", "mustMention": ["minutes"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "number", "text": "thirty minutes"},
+    {"kind": "name", "text": "play doh|Play-Doh"}
+  ],
+  "questions": [
+    {"question": "When is the next meeting?", "answer": "In thirty minutes."},
+    {"question": "What will the designers work with?", "answer": "Play-Doh."},
+    {"question": "What will the speaker put up?", "answer": "The minutes."}
+  ]
+}

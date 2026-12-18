@@ -1,0 +1,32 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "It seems like we wouldn't wanna make it too busy and too sort of gaudy but"},
+    {"language": "en", "text": "Yeah i would say mayb maybe a couple of colours like like a black with with yellow and somewhere"},
+    {"language": "en", "text": "Like maybe the r. r. can be yellow or something like that"},
+    {"language": "en", "text": "I i guess the fact also that we are having a rubber case would prevent us from having the cover function that we thought of before"},
+    {"language": "en", "text": "I mean 'cause s so if we wanna have a lock of some sort it would have to be a button"},
+    {"language": "en", "text": "But i think that should be i mean i can speak with the button department"},
+    {"language": "en", "text": "But i think that it should be easy to have a button that just prevents prevents the other the other buttons from operating"},
+    {"language": "en", "text": "So that should be simple"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Keep it to a couple of colours, like black with yellow, so it isn't gaudy.", "mustMention": ["yellow"]},
+    {"kind": "keyPoint", "text": "A rubber case rules out the cover, so a lock would have to be a button.", "mustMention": ["rubber case|lock"]},
+    {"kind": "commitment", "text": "Speak with the button department about a lock button.", "mustMention": ["button department"], "owner": "me"}
+  ],
+  "entities": [],
+  "questions": [
+    {"question": "Which colours are suggested?", "answer": "Black with yellow."},
+    {"question": "Who will the speaker speak with?", "answer": "The button department."},
+    {"question": "Why can't they have a cover?", "answer": "The case is rubber."}
+  ]
+}

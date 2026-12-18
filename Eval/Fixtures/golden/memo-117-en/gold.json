@@ -1,0 +1,52 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "Yeah i w i w i would need the raw text pretty soon because i have to find out how i have to put the segments into bins"},
+    {"language": "en", "text": "And then yeah"},
+    {"language": "en", "text": "No that's not necessary"},
+    {"language": "en", "text": "Yes i did"},
+    {"language": "en", "text": "But i've only just got the notes"},
+    {"language": "en", "text": "I have to still have to order everything by the time and"},
+    {"language": "en", "text": "Yeah i think it's quite easy after the"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "So"},
+    {"language": "en", "text": "Yeah b i w that's what i was thought"},
+    {"language": "en", "text": "That you just combine them and then order the time stamps accordingly"},
+    {"language": "en", "text": "Okay"},
+    {"language": "en", "text": "What i found out was that there are quite a lot of things without without s time stamps in the beginning"},
+    {"language": "en", "text": "Yeah and x. m. l. files"},
+    {"language": "en", "text": "Yeah that's just an i. d. or something"},
+    {"language": "en", "text": "I don't know"},
+    {"language": "en", "text": "Just numbers"},
+    {"language": "en", "text": "Yes but what are the other things that's some kind of number"},
+    {"language": "en", "text": "F maybe the file number or something that is in the beginning"},
+    {"language": "en", "text": "What is that"},
+    {"language": "en", "text": "Do you know"},
+    {"language": "en", "text": "I think there are quite a lot of numbers in the beginning where n there is no time stamp for the numbers"},
+    {"language": "en", "text": "It's"},
+    {"language": "en", "text": "Think they say quite a lot of numbers and before that there's this number"},
+    {"language": "en", "text": "Was it"},
+    {"language": "en", "text": "Yeah there i are numbers in the the w. tag but there are no time stamps"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Yeah in the beginning as well sometimes i think"}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Find out how to put the segments into bins, once the raw text arrives.", "mustMention": ["bins"], "owner": "me"},
+    {"kind": "commitment", "text": "Order everything by time stamp.", "mustMention": ["order"], "owner": "me"},
+    {"kind": "keyPoint", "text": "Many numbers at the beginning of the XML files have no time stamps.", "mustMention": ["time stamps"]}
+  ],
+  "entities": [],
+  "questions": [
+    {"question": "What does the speaker need the raw text for?", "answer": "To find out how to put the segments into bins."},
+    {"question": "What has no time stamps?", "answer": "Many numbers at the beginning of the files."}
+  ]
+}

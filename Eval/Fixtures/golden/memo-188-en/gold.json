@@ -1,0 +1,33 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["NITE"],
+  "transcript": [
+    {"language": "en", "text": "I think there is"},
+    {"language": "en", "text": "Just because the the topic box and all this is is based on oh what's it called nom no nite text area or something"},
+    {"language": "en", "text": "In text area is that what it is"},
+    {"language": "en", "text": "It has some sort of highlighting stuff there"},
+    {"language": "en", "text": "So you should probably look at the"},
+    {"language": "en", "text": "I'm not sure if it's in built though to be honest"},
+    {"language": "en", "text": "What what what wh wh"},
+    {"language": "en", "text": "You don't"},
+    {"language": "en", "text": "Okay i'll do it"},
+    {"language": "en", "text": "Yeah i w i was thinking about i was going that direction anyway"},
+    {"language": "en", "text": "Yeah that"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "The topic box is based on a NITE text area, which has some highlighting.", "mustMention": ["text area"]},
+    {"kind": "commitment", "text": "Do the highlighting.", "mustMention": ["i'll do it"], "owner": "me"}
+  ],
+  "entities": [],
+  "questions": [
+    {"question": "What is the topic box based on?", "answer": "A NITE text area."},
+    {"question": "What will the speaker do?", "answer": "The highlighting."}
+  ]
+}

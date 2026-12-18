@@ -1,0 +1,44 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-04-05T18:15:14Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["OGI", "Ericsson"],
+  "transcript": [
+    {"language": "en", "text": "I see that. Oh, yeah."},
+    {"language": "en", "text": "Yeah. So with a short frame basically you have only two periods and it's not not enough to to have this kind of neat things. But"},
+    {"language": "en", "text": "Yeah. So probably we'll have to use, like, long f- long frames."},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "maybe."},
+    {"language": "en", "text": "Mmm."},
+    {"language": "en", "text": "I guess it depends."},
+    {"language": "en", "text": "How they're doing it? Yeah."},
+    {"language": "en", "text": "I guess Ericsson is on the, filter bank, no?"},
+    {"language": "en", "text": "It's on the filter bank, so. So, yeah, probably"},
+    {"language": "en", "text": "I- i- it Yeah."},
+    {"language": "en", "text": "Mmm."},
+    {"language": "en", "text": "Yeah, that's all."},
+    {"language": "en", "text": "So we'll perhaps"},
+    {"language": "en", "text": "try to convince OGI people to use the new"},
+    {"language": "en", "text": "the new filters and Yeah."},
+    {"language": "en", "text": "not yet but I wi- I will call them and"},
+    {"language": "en", "text": "now they are I think they have more time because they have this"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "With a short frame there are only two periods, so they will probably need long frames.", "mustMention": ["long frames|long f"]},
+    {"kind": "keyPoint", "text": "Ericsson works on the filter bank.", "mustMention": ["Ericsson"]},
+    {"kind": "commitment", "text": "Call the OGI people and try to convince them to use the new filters.", "mustMention": ["OGI|call them"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Ericsson"},
+    {"kind": "name", "text": "OGI"}
+  ],
+  "questions": [
+    {"question": "Who will the speaker call?", "answer": "The OGI people."},
+    {"question": "What will they try to convince them of?", "answer": "To use the new filters."}
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-03-12T23:04:00Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["Fey"],
+  "transcript": [
+    {"language": "en", "text": "Yeah. Also, Fey will not be here during spring break. So."},
+    {"language": "en", "text": "Yeah. Also, F- both Fey and I will,"},
+    {"language": "en", "text": "do something of which I may,"},
+    {"language": "en", "text": "kindly ask you to to do the same thing, which is we gonna check out our social infrastructures for possible subjects. Meaning,"},
+    {"language": "en", "text": "kid children's gymnastic classes, pre-school parents and so forth."},
+    {"language": "en", "text": "They also sometimes have flexible schedules."},
+    {"language": "en", "text": "So, if you happen to be sort of in a non-student social setting, and you know people who may be interested in being subjects"},
+    {"language": "en", "text": "We also considered using the Berkeley High School and their teachers, maybe,"},
+    {"language": "en", "text": "and get them interested in"},
+    {"language": "en", "text": "stuff."},
+    {"language": "en", "text": "And,"},
+    {"language": "en", "text": "So that's as far as our brainstorming was concerned."},
+    {"language": "en", "text": "So."},
+    {"language": "en", "text": "But I I will just make a first draft of the, note, the \"write-up\" note, send it to you and Fey and then"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Fey will not be here during spring break.", "mustMention": ["spring break"]},
+    {"kind": "commitment", "text": "Check their own social circles, such as gymnastics classes and pre-school parents, for possible subjects.", "mustMention": ["subjects"], "owner": "me"},
+    {"kind": "keyPoint", "text": "They also considered Berkeley High School and its teachers.", "mustMention": ["Berkeley High"]},
+    {"kind": "commitment", "text": "Write a first draft of the write-up note and send it to you and Fey.", "mustMention": ["draft|write-up"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Fey"},
+    {"kind": "name", "text": "Berkeley High School"}
+  ],
+  "questions": [
+    {"question": "Who will not be here during spring break?", "answer": "Fey."},
+    {"question": "What will the speaker draft?", "answer": "The write-up note."},
+    {"question": "Who will get the draft?", "answer": "The listener and Fey."}
+  ]
+}

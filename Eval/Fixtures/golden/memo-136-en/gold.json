@@ -1,0 +1,52 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["Alima"],
+  "transcript": [
+    {"language": "en", "text": "I believe we've actually been only working on this this one for about twenty so we can continue discussing more new ideas if you'd like"},
+    {"language": "en", "text": "But this is just a breakdown of what we'll be doing individually"},
+    {"language": "en", "text": "The industrial design alima will be doing the working design"},
+    {"language": "en", "text": "The user interface designer that's for"},
+    {"language": "en", "text": "Technical functions i guess like keeping in mind the buttons thing the size of the buttons"},
+    {"language": "en", "text": "User requirements so you'll be hearing about different trends about different things that people need"},
+    {"language": "en", "text": "I guess kind of the same discussion that we've been having we'll get from the actual consum s consumers"},
+    {"language": "en", "text": "'kay"},
+    {"language": "en", "text": "And you will get specific instructions sent by your personal coach"},
+    {"language": "en", "text": "I realised in this past one we we didn't have much we just wanted to get a little brain storming done"},
+    {"language": "en", "text": "So very exited to see all your animals and how what wonderful artists we all are"},
+    {"language": "en", "text": "Any questions"},
+    {"language": "en", "text": "I haven't gotten an agenda yet i'll put that together"},
+    {"language": "en", "text": "I'm sure as we'll each get our own instruction and then because what we gonna do is first our individual actions and then we'll come back together"},
+    {"language": "en", "text": "So i'm sure we'll all have more concrete things to contribute next time"},
+    {"language": "en", "text": "'kay i'll type up mi minutes and probably email those out to all of you"},
+    {"language": "en", "text": "Just including all the things that we talked about"},
+    {"language": "en", "text": "Yes i yes i think i can"},
+    {"language": "en", "text": "I'll just attach it to an email"},
+    {"language": "en", "text": "And you're you're number two three four"},
+    {"language": "en", "text": "Is that correct"},
+    {"language": "en", "text": "Okay"},
+    {"language": "en", "text": "Excellent"},
+    {"language": "en", "text": "It was lovely meeting you all"},
+    {"language": "en", "text": "Just make sure you keep checking the company web site and the emails"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Each role has its own work: Alima, the industrial designer, does the working design; the interface designer the technical functions; marketing the user requirements.", "mustMention": ["working design"]},
+    {"kind": "keyPoint", "text": "Everyone gets specific instructions from their personal coach.", "mustMention": ["personal coach"]},
+    {"kind": "commitment", "text": "Put together the agenda.", "mustMention": ["agenda"], "owner": "me"},
+    {"kind": "commitment", "text": "Type up the minutes and email them out to everyone.", "mustMention": ["minutes"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Alima"}
+  ],
+  "questions": [
+    {"question": "Who will do the working design?", "answer": "Alima, the industrial designer."},
+    {"question": "Where do the specific instructions come from?", "answer": "Each person's personal coach."},
+    {"question": "What will the speaker email out?", "answer": "The minutes."}
+  ]
+}

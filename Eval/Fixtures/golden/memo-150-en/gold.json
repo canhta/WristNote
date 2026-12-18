@@ -1,0 +1,27 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-06-21T23:35:48Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "OK, right."},
+    {"language": "en", "text": "OK, I can give you a more recent if you want well, that might have enough."},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "Which I can even email you then, you know, like there probably was a little few changes, not a big deal."},
+    {"language": "en", "text": "Yeah, you could steal anything you want, I don't care."}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Email the listener the more recent version.", "mustMention": ["email"], "owner": "me"},
+    {"kind": "keyPoint", "text": "There were probably only a few small changes.", "mustMention": ["changes"]}
+  ],
+  "entities": [],
+  "questions": [
+    {"question": "What will the speaker email?", "answer": "The more recent version."},
+    {"question": "How different is it?", "answer": "Only a few small changes."}
+  ]
+}

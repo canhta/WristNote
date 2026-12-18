@@ -1,0 +1,54 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-04-30T23:27:17Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["action planner"],
+  "transcript": [
+    {"language": "en", "text": "That would b- but that I think that that point has been realized and"},
+    {"language": "en", "text": "it's it's not really"},
+    {"language": "en", "text": "been defined yet but there's gonna be some kind of feedback and input from"},
+    {"language": "en", "text": "the action planner"},
+    {"language": "en", "text": "into all the analysis modules,"},
+    {"language": "en", "text": "telling them what to expect and what the current state of the discourse is."},
+    {"language": "en", "text": "Beyond what's currently being implemented which is just word lists."},
+    {"language": "en", "text": "Of of special interest."},
+    {"language": "en", "text": "Yes, Yes, yeah."},
+    {"language": "en", "text": "The specifics aren't really there yet. Yes."},
+    {"language": "en", "text": "So, there's work to do there."},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "And even on on a more basic level the the action planner"},
+    {"language": "en", "text": "actually needs to be able to have"},
+    {"language": "en", "text": "an expressive power that can deal with these structures."},
+    {"language": "en", "text": "And not just say"},
+    {"language": "en", "text": "the dialogue will consist of ten possible states"},
+    {"language": "en", "text": "and th- these states really are fixed in in a certain sense."},
+    {"language": "en", "text": "You have to"},
+    {"language": "en", "text": "That'd be nice."},
+    {"language": "en", "text": "It oughta be called a a dialogue manager."},
+    {"language": "en", "text": "cuz that's what everybody else calls it. Yeah."},
+    {"language": "en", "text": "Depends on who you talk to how. We'll see."},
+    {"language": "en", "text": "I'll go check, cause I completely agree."},
+    {"language": "en", "text": "Yeah, and I think this is just"},
+    {"language": "en", "text": "for historical reasons within"},
+    {"language": "en", "text": "the preparation phase of the project and not because somebody actually believes it ought to be action planner."},
+    {"language": "en", "text": "So if there is resistance"},
+    {"language": "en", "text": "against changing it, that's just because \"Oh, We don't want to change things.\""}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "The action planner will give feedback to all the analysis modules about what to expect, beyond word lists.", "mustMention": ["action planner"]},
+    {"kind": "keyPoint", "text": "The action planner needs the expressive power to handle these structures, not ten fixed dialogue states.", "mustMention": ["ten possible states|expressive"]},
+    {"kind": "commitment", "text": "Check whether it can be renamed dialogue manager.", "mustMention": ["check"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "number", "text": "ten"}
+  ],
+  "questions": [
+    {"question": "What should the action planner be called?", "answer": "A dialogue manager."},
+    {"question": "What will the speaker do?", "answer": "Check on renaming it."}
+  ]
+}

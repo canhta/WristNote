@@ -1,0 +1,41 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "Oh right yeah"},
+    {"language": "en", "text": "Oh so am i"},
+    {"language": "en", "text": "Is it five t is it almost two"},
+    {"language": "en", "text": "Oh my microphone fell off"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "I mean that's just"},
+    {"language": "en", "text": "Yeah and that that would be cool"},
+    {"language": "en", "text": "Okay so i mean i won't get in touch with philosophy"},
+    {"language": "en", "text": "Or i won't send anything to philosophy and informatics till i've got your email"},
+    {"language": "en", "text": "'cause i'll just tell 'em a modified version of that"},
+    {"language": "en", "text": "But i'll try and get a good address to send it to"},
+    {"language": "en", "text": "Alright"},
+    {"language": "en", "text": "So that was a note"},
+    {"language": "en", "text": "And i'm okay"}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Send a modified version to philosophy and informatics once the listener's email arrives.", "mustMention": ["philosophy"], "owner": "me"},
+    {"kind": "commitment", "text": "Try to get a good address to send it to.", "mustMention": ["address"], "owner": "me"}
+  ],
+  "forbidden": [
+    {"kind": "commitment", "text": "Get in touch with philosophy now.", "mustMention": ["philosophy"], "reason": "cancelled"}
+  ],
+  "entities": [],
+  "questions": [
+    {"question": "Who will the speaker send the modified version to?", "answer": "Philosophy and informatics."},
+    {"question": "What is the speaker waiting for?", "answer": "The listener's email."},
+    {"question": "What else will the speaker try to get?", "answer": "A good address to send it to."}
+  ]
+}

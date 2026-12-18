@@ -1,0 +1,41 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "'kay"},
+    {"language": "en", "text": "I just wondered so who's then doing the frequencies on on the words"},
+    {"language": "en", "text": "Because i'm i think i will also i could also make use of it for the agreement and disagreement thing"},
+    {"language": "en", "text": "Because i i in my outline i talked about using the discourse acts first"},
+    {"language": "en", "text": "And then in the chunks of text i found looking for word patterns and so on"},
+    {"language": "en", "text": "So i would for example need the most freq frequent words"},
+    {"language": "en", "text": "So if you cut off all that i'd won't be use or"},
+    {"language": "en", "text": "Yeah i i but i need it for my chunks then"},
+    {"language": "en", "text": "I would"},
+    {"language": "en", "text": "You know"},
+    {"language": "en", "text": "Yeah but i'd i would like to look at the frequency of words in my in the regions of text i found out to be interesting"},
+    {"language": "en", "text": "So i wouldn't need it"},
+    {"language": "en", "text": "It it would have to be re calculated only for my segments"},
+    {"language": "en", "text": "I think it would be you know l as as big at as the hot spot annotation things"},
+    {"language": "en", "text": "That's quite small yeah that's some utterances"},
+    {"language": "en", "text": "Yes"},
+    {"language": "en", "text": "Yeah yeah"},
+    {"language": "en", "text": "So i would probably just concatenate all my text chunks and then let's say m i will run over it"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "The speaker needs the most frequent words for the agreement and disagreement work.", "mustMention": ["agreement"]},
+    {"kind": "keyPoint", "text": "Word frequencies have to be recalculated only for the speaker's own text segments.", "mustMention": ["frequency|segments"]},
+    {"kind": "commitment", "text": "Concatenate the text chunks and run the frequency count over them.", "mustMention": ["concatenate"], "owner": "me"}
+  ],
+  "entities": [],
+  "questions": [
+    {"question": "What does the speaker need for the agreement work?", "answer": "The most frequent words."},
+    {"question": "What will the speaker concatenate?", "answer": "Their text chunks."}
+  ]
+}

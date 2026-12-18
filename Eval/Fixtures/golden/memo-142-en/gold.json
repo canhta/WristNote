@@ -1,0 +1,50 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "Right so we need one fifty off"},
+    {"language": "en", "text": "Take it down to just a scroll wheel"},
+    {"language": "en", "text": "We could do"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "You can have to scroll it straight r roll it straight down for for mute"},
+    {"language": "en", "text": "That's with the l. c."},
+    {"language": "en", "text": "We decided 'cause it's not on our list"},
+    {"language": "en", "text": "The scroll wheel is on the side"},
+    {"language": "en", "text": "We're point three over at the moment"},
+    {"language": "en", "text": "It's nothing n"},
+    {"language": "en", "text": "Yeah i have"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Rather than having three different things that people have to do"},
+    {"language": "en", "text": "There we go"},
+    {"language": "en", "text": "Oh look we're way under budget and we'll make huge profits and we'll all get bonuses"},
+    {"language": "en", "text": "Or or that we have to have some sort of special colour"},
+    {"language": "en", "text": "So that's alright"},
+    {"language": "en", "text": "We we'll leave it at that and then i'll take i can send it back to management and say we weren't quite sure about the colour"},
+    {"language": "en", "text": "If that costs extra then we've still got some space for it yeah"},
+    {"language": "en", "text": "Excellent"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "They need to take one fifty off, for example by going down to just a scroll wheel.", "mustMention": ["one fifty|scroll wheel"]},
+    {"kind": "keyPoint", "text": "They are point three over budget at the moment.", "mustMention": ["point three"]},
+    {"kind": "commitment", "text": "Send it back to management and say they weren't sure about the colour.", "mustMention": ["management"], "owner": "me"}
+  ],
+  "forbidden": [
+    {"text": "They are way under budget and will all get bonuses.", "mustMention": ["bonuses"], "reason": "quoted"}
+  ],
+  "entities": [
+    {"kind": "number", "text": "one fifty"},
+    {"kind": "number", "text": "point three"}
+  ],
+  "questions": [
+    {"question": "How much do they need to take off?", "answer": "One fifty."},
+    {"question": "Who will the speaker send it to?", "answer": "Management."},
+    {"question": "What were they unsure about?", "answer": "The colour."}
+  ]
+}

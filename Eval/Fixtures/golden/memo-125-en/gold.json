@@ -1,0 +1,40 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["Camtasia", "GDF"],
+  "transcript": [
+    {"language": "en", "text": "I think that's it"},
+    {"language": "en", "text": "And i'll t yeah"},
+    {"language": "en", "text": "I'll get get working on the camtasia stuff this week and then so once once once we've got some some idea about what analysis you want out of this"},
+    {"language": "en", "text": "I can think about whether g. d. f. 's got everything we need in it"},
+    {"language": "en", "text": "And f yeah what analysis we can pull out of it"},
+    {"language": "en", "text": "Yeah yeah"},
+    {"language": "en", "text": "So i'll i'll double check the g. d. f. specification against that just to make sure it's got everything you said that you'd you say you need from that list"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "'cause they i mean we w we got all this in the ascii format at the moment and it's just a matter of what data do we need to pull out of that into the g. d. f. so i can actually do the proper analysis"},
+    {"language": "en", "text": "'cause i think all the answers are gonna be run off the g. d. f. format 'cause 'cause we've decided that if we went and looked well if we're looking at dynamic reasons and whatever else"}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Work on the Camtasia stuff this week.", "mustMention": ["camtasia"], "owner": "me"},
+    {"kind": "commitment", "text": "Double-check the GDF specification against the list of what is needed.", "mustMention": ["specification"], "owner": "me"},
+    {"kind": "keyPoint", "text": "The analysis will run off the GDF format; the data is in ASCII for now.", "mustMention": ["ascii"]}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Camtasia"},
+    {"kind": "name", "text": "g. d. f.|GDF"}
+  ],
+  "questions": [
+    {"question": "What will the speaker work on this week?", "answer": "The Camtasia stuff."},
+    {"question": "What will the speaker double-check?", "answer": "The GDF specification against the list."}
+  ]
+}

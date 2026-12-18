@@ -1,0 +1,47 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-02-15T23:04:35Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["Liz"],
+  "transcript": [
+    {"language": "en", "text": "The channel u- thing?"},
+    {"language": "en", "text": "Oh, it's just I ran the recognizer the speech-nonspeech detector on different channels and,"},
+    {"language": "en", "text": "it's just in in this new multi-channel format and output, and"},
+    {"language": "en", "text": "I just gave one one meeting to to Liz who wanted to to try it for for the recognizer"},
+    {"language": "en", "text": "as apparently the recognizer had problems with those long chunks of speech, which took too much memory or whatever,"},
+    {"language": "en", "text": "and so she she will try that I think and I'm I'm working on it. So, I hope"},
+    {"language": "en", "text": "No."},
+    {"language": "en", "text": "I mmm, use some some different features but not not The basic thing is this base."},
+    {"language": "en", "text": "There is some, as the energy is normalized across channels yeah."},
+    {"language": "en", "text": "So. But basically that's one of the main changes."},
+    {"language": "en", "text": "Oh I just Mmm,"},
+    {"language": "en", "text": "I just use our loudness-based things now as they before there were they were some in in the log domain and I I changed this to the"},
+    {"language": "en", "text": "to the"},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "To"},
+    {"language": "en", "text": "No, I changed this to the to the to the loudness thingy with the with the how do you call it? I'm not sure."},
+    {"language": "en", "text": "With the,"},
+    {"language": "en", "text": "I'm not sure about the term."},
+    {"language": "en", "text": "I'll look it up. And say it to you."},
+    {"language": "en", "text": "OK, and Yeah. That's that's basically the the the thing."}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "The speech-nonspeech detector now runs on each channel with a multi-channel output.", "mustMention": ["speech-nonspeech|multi-channel"]},
+    {"kind": "keyPoint", "text": "One meeting went to Liz to try with the recognizer, which had memory problems with long chunks.", "mustMention": ["liz"]},
+    {"kind": "keyPoint", "text": "The features now use loudness instead of the log domain, with energy normalized across channels.", "mustMention": ["loudness"]},
+    {"kind": "commitment", "text": "Look up the term for the loudness measure and tell the listener.", "mustMention": ["look it up"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Liz"}
+  ],
+  "questions": [
+    {"question": "Who got a meeting to try?", "answer": "Liz."},
+    {"question": "What did the features change to?", "answer": "Loudness-based features."},
+    {"question": "What will the speaker look up?", "answer": "The term for the loudness measure."}
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-06-21T17:31:11Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["Morgan", "Aurora"],
+  "transcript": [
+    {"language": "en", "text": "you're gonna talk about Aurora stuff, per se? OK."},
+    {"language": "en", "text": "Well, this past week I've just been, getting down and dirty into writing my my proposal."},
+    {"language": "en", "text": "So,"},
+    {"language": "en", "text": "Mmm. I just finished a section on, on talking about these intermediate categories that I want to classify,"},
+    {"language": "en", "text": "as a as a middle step. And, I hope to hope to get this, a full rough draft done by, Monday so I can give it to Morgan."},
+    {"language": "en", "text": "my meeting with, ? Oh, oh, you mean the the quals. the quals are happening in July twenty-fifth."},
+    {"language": "en", "text": "Yeah. D-Day."},
+    {"language": "en", "text": "Right, right. So, y- you write up a proposal, and give it to people ahead of time, and you have a short presentation."},
+    {"language": "en", "text": "And, and then, then everybody asks you questions."},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "Yep. So, Y- s-"},
+    {"language": "en", "text": "Oh. a little bit about ?"},
+    {"language": "en", "text": "Oh, the the Right. Well, I was,"},
+    {"language": "en", "text": "I think one of the perplexing problems is,"},
+    {"language": "en", "text": "for a while I was thinking that I had to come up with a complete set of intermediate features in- intermediate categories to to classify right away."},
+    {"language": "en", "text": "But what I'm thinking now is, I would start with with a reasonable set. Something something like,"},
+    {"language": "en", "text": "like, re- regular phonetic features, just to just to start off that way."}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "The speaker has been writing the proposal, including a section on intermediate categories.", "mustMention": ["intermediate categories"]},
+    {"kind": "commitment", "text": "Finish a full rough draft of the proposal by Monday and give it to Morgan.", "mustMention": ["rough draft|morgan"], "owner": "me", "due": "2001-06-25"},
+    {"kind": "keyPoint", "text": "The quals are on July twenty-fifth.", "mustMention": ["july twenty-fifth"]},
+    {"kind": "keyPoint", "text": "The speaker will start with a reasonable set such as regular phonetic features.", "mustMention": ["phonetic features"]}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Morgan"},
+    {"kind": "date", "text": "monday"},
+    {"kind": "date", "text": "july twenty-fifth"}
+  ],
+  "questions": [
+    {"question": "When will the rough draft be done?", "answer": "By Monday."},
+    {"question": "Who will get it?", "answer": "Morgan."},
+    {"question": "When are the quals?", "answer": "July twenty-fifth."}
+  ]
+}

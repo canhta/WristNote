@@ -1,0 +1,44 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Well actually so the lounge could serve as some kind of meeting room"},
+    {"language": "en", "text": "But there are also more formal meeting rooms available in in the building as we now know"},
+    {"language": "en", "text": "So i think we need a"},
+    {"language": "en", "text": "Yeah and and i think also we need a separate discussion on the furnishing of the lounge which is a whole other topic"},
+    {"language": "en", "text": "Yeah yeah for the moment actually i think only one slot would be fully free"},
+    {"language": "en", "text": "That is yeah"},
+    {"language": "en", "text": "Yeah that means one visitor at a time"},
+    {"language": "en", "text": "Or one intern"},
+    {"language": "en", "text": "Yeah that's"},
+    {"language": "en", "text": "Yeah it's already in progress"},
+    {"language": "en", "text": "And you're you're working i think yeah w okay"},
+    {"language": "en", "text": "So one of the things i have to do for the next time is fin find out about the separations between rooms and"},
+    {"language": "en", "text": "Yeah i think it's quite a heavy transformation of the building"},
+    {"language": "en", "text": "And okay i'll try to find out"},
+    {"language": "en", "text": "And the other question is can we squeeze maybe four people in the or at least four places in the three three p. room"},
+    {"language": "en", "text": "Yeah hopefully visitors don't need as much say filing space or yeah they don't have that many papers"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "The lounge could serve as a meeting room, and more formal meeting rooms are in the building.", "mustMention": ["lounge"]},
+    {"kind": "keyPoint", "text": "The lounge furnishing needs a separate discussion.", "mustMention": ["furnishing"]},
+    {"kind": "keyPoint", "text": "Only one slot is fully free for now: one visitor or one intern at a time.", "mustMention": ["one visitor|intern"]},
+    {"kind": "commitment", "text": "Find out about the separations between rooms for next time.", "mustMention": ["separations"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "number", "text": "four"}
+  ],
+  "questions": [
+    {"question": "What could serve as a meeting room?", "answer": "The lounge."},
+    {"question": "What will the speaker find out?", "answer": "About the separations between rooms."},
+    {"question": "How many slots are fully free?", "answer": "One."}
+  ]
+}

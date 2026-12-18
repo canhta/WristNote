@@ -1,0 +1,46 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "Alternatively there's always the method of just giving it a really high score"},
+    {"language": "en", "text": "As a hack you know like just as long as you then don't well probably people wouldn't know"},
+    {"language": "en", "text": "Well you could you could put one point one when the other ones only go up to the one"},
+    {"language": "en", "text": "But no it's it's not it's not a nice way i'm just saying"},
+    {"language": "en", "text": "Yeah probably that actually true that if you're doing a search you're usually not interested in a condensed way but in the in the full thing anyway"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "I think proportion like i even though i'm i'm always getting myself confused about this but i think sort of making the summary length thing generally proportion"},
+    {"language": "en", "text": "Like as a as a proportional factor of of its original length is a good way of going about it"},
+    {"language": "en", "text": "Because anything with absolute length's sort of stupid because that means that a long long segment gets to one percent of its length and another one gets to exactly the same length and stuff"},
+    {"language": "en", "text": "So if we're doing it by a proportion then just having one point zero or something makes it very easy to always end up at the actually that's what i've currently like the current code just takes a tenth of the summary length"},
+    {"language": "en", "text": "So yeah"},
+    {"language": "en", "text": "And that's the type of slider that we can actually leave in and like show 'cause that's that's functionality"},
+    {"language": "en", "text": "Yeah that's sort of like your level of the zoom"},
+    {"language": "en", "text": "Of impending doom"},
+    {"language": "en", "text": "Shall we quit here"},
+    {"language": "en", "text": "Anything to be discussed"},
+    {"language": "en", "text": "'cause i'm gonna copy that stuff over"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Giving it a really high score, such as one point one, would work but is a hack.", "mustMention": ["hack|one point one"]},
+    {"kind": "keyPoint", "text": "Summary length should be a proportion of the original length, not an absolute length.", "mustMention": ["proportion"]},
+    {"kind": "keyPoint", "text": "The current code takes a tenth of the summary length, and the slider can stay in to show.", "mustMention": ["slider|tenth"]},
+    {"kind": "commitment", "text": "Copy that stuff over.", "mustMention": ["copy"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "number", "text": "one point one"},
+    {"kind": "number", "text": "one percent"}
+  ],
+  "questions": [
+    {"question": "How should summary length be set?", "answer": "As a proportion of the original length."},
+    {"question": "What does the current code take?", "answer": "A tenth of the summary length."},
+    {"question": "What will the speaker do next?", "answer": "Copy that stuff over."}
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-01-25T23:08:10Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["IBM", "Liz"],
+  "transcript": [
+    {"language": "en", "text": "Now wasn't I thought that one of the proposals was that IBM was going to do an initial forced alignment, after they"},
+    {"language": "en", "text": "OK."},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "Yeah. I I need to to write to him. I just you know, it's like I got over-taxed with the timing."},
+    {"language": "en", "text": "A good size. Good."},
+    {"language": "en", "text": "Well, I I was thinking it would be fun to to if if you wouldn't mind, to give us a pre-segmentation. maybe you have one already of that first m- of the meeting that"},
+    {"language": "en", "text": "the first transcribed meeting, the one that I transcribed. Do you have a could you generate a pre-segmentation?"},
+    {"language": "en", "text": "Oh, I see. Oh, darn. Of course, of course, of course. Yeah, OK."},
+    {"language": "en", "text": "Excellent, good."},
+    {"language": "en", "text": "Yeah, Liz and I spoke d- w- at some length on Tuesday and and I and I was planning to do just a a preliminary look over of the two that are finished and then give them to you."}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "One of the proposals was that IBM would do an initial forced alignment.", "mustMention": ["IBM"]},
+    {"kind": "commitment", "text": "Write to him.", "mustMention": ["write to him"], "owner": "me"},
+    {"kind": "commitment", "text": "Do a preliminary look over the two finished transcripts and then hand them over.", "mustMention": ["preliminary|look over"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "IBM"},
+    {"kind": "name", "text": "Liz"},
+    {"kind": "number", "text": "two"}
+  ],
+  "questions": [
+    {"question": "Who was going to do an initial forced alignment?", "answer": "IBM."},
+    {"question": "What will the speaker look over before handing them on?", "answer": "The two finished transcripts."}
+  ]
+}

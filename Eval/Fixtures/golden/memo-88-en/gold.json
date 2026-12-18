@@ -1,0 +1,35 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-02-01T23:05:12Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "Was it twenty minutes in, I thought"},
+    {"language": "en", "text": "Yeah, that might be that might be that might be my fault. I'm not"},
+    {"language": "en", "text": "yeah, I was pretty certain that it worked up until that time, so"},
+    {"language": "en", "text": "Yeah, I don't know exactly what affected it but I'll I'll talk to you about it, I'll show you the point."},
+    {"language": "en", "text": "That's what happened."},
+    {"language": "en", "text": "There was"},
+    {"language": "en", "text": "yeah, I mean"},
+    {"language": "en", "text": "Non-zero?"},
+    {"language": "en", "text": "there are like more"},
+    {"language": "en", "text": "cuz there's a lot of zeros I tacked on just because of the way the script ran, I mean but there were- there was a point."}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "It worked up until about twenty minutes in.", "mustMention": ["twenty minutes"]},
+    {"kind": "commitment", "text": "Show the listener the point where it went wrong.", "mustMention": ["show you|point"], "owner": "me"},
+    {"kind": "keyPoint", "text": "Many zeros were tacked on because of how the script ran.", "mustMention": ["zeros"]}
+  ],
+  "entities": [
+    {"kind": "number", "text": "twenty minutes"}
+  ],
+  "questions": [
+    {"question": "When did it stop working?", "answer": "About twenty minutes in."},
+    {"question": "What will the speaker show the listener?", "answer": "The point where it went wrong."}
+  ]
+}

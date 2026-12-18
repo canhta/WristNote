@@ -1,0 +1,56 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["LSA", "Jonathan", "Colin", "Dave"],
+  "transcript": [
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "And for you that would be quite easy to translate into those segments"},
+    {"language": "en", "text": "Yeah guess i've asked this question fifteen times now"},
+    {"language": "en", "text": "Sorry"},
+    {"language": "en", "text": "Oh they w they do exist"},
+    {"language": "en", "text": "The castrati corps of the international computer science institute"},
+    {"language": "en", "text": "Oh well"},
+    {"language": "en", "text": "I'm afraid i have to go soon"},
+    {"language": "en", "text": "But not quite sure i mean is there anything more we have to talk about anyway"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "See as soon as as soon as i'm halfway through my l. s. a. like basically as soon as i have the the matrix built"},
+    {"language": "en", "text": "If of the document by word stuff it's very easy to then calculate for each word a score"},
+    {"language": "en", "text": "And i can just give you those scores and you can do with them whatever you want"},
+    {"language": "en", "text": "Yeah i think colin dave and me will actually work on on the java stuff"},
+    {"language": "en", "text": "And it and we'll just see whatever you whatever you supply us we'll try to tie in and visualise in some way or another"},
+    {"language": "en", "text": "I'll ask jonathan if we can postpone the meeting to one o'clock"},
+    {"language": "en", "text": "So that would give us a chance of meeting in for an hour before that to discuss the questions that we had"},
+    {"language": "en", "text": "Yeah i haven't gotten like sort of my confirmation that w wednesday is fine"},
+    {"language": "en", "text": "I'm not sure if i'm supposed to expect a confirmation for my confirmation from him now or but i'll just email him again and s ask him if we can maybe make it one sorry"},
+    {"language": "en", "text": "We said twelve and i'm asking if he can make one"},
+    {"language": "en", "text": "This is a bit frustrating at the moment this project isn't it"},
+    {"language": "en", "text": "It's so like difficult to to get to the point where you understand enough to really feel that"},
+    {"language": "en", "text": "I don't know i'm not feeling that i'm really working at the moment i'm more just trying to make sense of everything"},
+    {"language": "en", "text": "And it's a bit too far into the meeting for that and into the project for that"}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Give the word scores once the LSA document-by-word matrix is built.", "mustMention": ["scores"], "owner": "me"},
+    {"kind": "commitment", "text": "Work on the Java stuff with Colin and Dave and tie in what is supplied.", "mustMention": ["java"], "owner": "me"},
+    {"kind": "commitment", "text": "Email Jonathan to ask if the meeting can move from twelve to one o'clock.", "mustMention": ["jonathan"], "owner": "me"},
+    {"kind": "keyPoint", "text": "That would give them an hour beforehand to discuss their questions.", "mustMention": ["hour"]}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Jonathan"},
+    {"kind": "name", "text": "Colin"},
+    {"kind": "name", "text": "Dave"},
+    {"kind": "date", "text": "wednesday"},
+    {"kind": "number", "text": "twelve"},
+    {"kind": "number", "text": "one o'clock"}
+  ],
+  "questions": [
+    {"question": "Who will the speaker email?", "answer": "Jonathan."},
+    {"question": "What time do they want the meeting moved to?", "answer": "One o'clock."},
+    {"question": "Who will work on the Java stuff?", "answer": "Colin, Dave and the speaker."}
+  ]
+}

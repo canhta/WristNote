@@ -1,0 +1,40 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-04-19T17:33:58Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "So for th-"},
+    {"language": "en", "text": "so the experiment is to,"},
+    {"language": "en", "text": "run our front-end like normal, with the default,"},
+    {"language": "en", "text": "insertion penalties and so forth,"},
+    {"language": "en", "text": "and then"},
+    {"language": "en", "text": "tweak that a little bit and see how much of a difference it makes"},
+    {"language": "en", "text": "if we were"},
+    {"language": "en", "text": "OK."},
+    {"language": "en", "text": "I I don't remember off the top of my head."},
+    {"language": "en", "text": "Yeah. I didn't even write them down."},
+    {"language": "en", "text": "I I I don't remember. I would need to Well, I did write down,"},
+    {"language": "en", "text": "So, when I was doing I just wrote down some numbers for the well-matched case."},
+    {"language": "en", "text": "Looking at the I wrote down what the deletions, substitutions, and insertions were,"},
+    {"language": "en", "text": "for different numbers of states per phone."},
+    {"language": "en", "text": "but, that that's all I wrote down."},
+    {"language": "en", "text": "So. I I would Yeah. I would need to do that."},
+    {"language": "en", "text": "I can do that for next week."}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "The experiment runs the front-end with the default insertion penalties, then tweaks them to see the difference.", "mustMention": ["insertion penalties"]},
+    {"kind": "keyPoint", "text": "Only the deletions, substitutions and insertions for the well-matched case were written down.", "mustMention": ["well-matched|deletions"]},
+    {"kind": "commitment", "text": "Work out the numbers for next week.", "mustMention": ["next week"], "owner": "me"}
+  ],
+  "entities": [],
+  "questions": [
+    {"question": "What does the experiment tweak?", "answer": "The insertion penalties."},
+    {"question": "When will the speaker have the numbers?", "answer": "Next week."}
+  ]
+}

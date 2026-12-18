@@ -1,0 +1,42 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-06-14T23:04:17Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["Morgan"],
+  "transcript": [
+    {"language": "en", "text": "Oh!"},
+    {"language": "en", "text": "You were gonna send me a note"},
+    {"language": "en", "text": "about hiring"},
+    {"language": "en", "text": "I didn't finish the sentence but he understood it."},
+    {"language": "en", "text": "OK."},
+    {"language": "en", "text": "But Nancy doesn't."},
+    {"language": "en", "text": "No."},
+    {"language": "en", "text": "Syntax."},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "Anyway, it We'll sort this out."},
+    {"language": "en", "text": "But anyway, send me the note and then I'll- I'll check with, Morgan on the money. I I don't anticipate any problem but we have to ask."},
+    {"language": "en", "text": "Oh, so this was"},
+    {"language": "en", "text": "You know, on the generation thing,"},
+    {"language": "en", "text": "if"},
+    {"language": "en", "text": "sh- y- she's really going to do that, then we should be able to get prosody as well. So it'll say it's nonsense with"},
+    {"language": "en", "text": "perfect intonation."}
+  ],
+  "items": [
+    {"kind": "followUp", "text": "Send the speaker the note about hiring.", "mustMention": ["note"], "owner": "others"},
+    {"kind": "commitment", "text": "Check with Morgan on the money once the note arrives.", "mustMention": ["Morgan"], "owner": "me"},
+    {"kind": "keyPoint", "text": "If she does the generation, they should be able to get prosody as well.", "mustMention": ["prosody"]}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Morgan"},
+    {"kind": "name", "text": "Nancy"}
+  ],
+  "questions": [
+    {"question": "What note is the speaker waiting for?", "answer": "The note about hiring."},
+    {"question": "Who will the speaker check with?", "answer": "Morgan, on the money."}
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "schema": 2,
+  "recordedAt": "2000-06-30T23:12:52Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["CrossPads"],
+  "transcript": [
+    {"language": "en", "text": "Well, before we leave the CrossPads and and call it done."},
+    {"language": "en", "text": "So, if I'm collecting data"},
+    {"language": "en", "text": "then there is this question of"},
+    {"language": "en", "text": "do I use CrossPads?"},
+    {"language": "en", "text": "So, I think that if"},
+    {"language": "en", "text": "we really seriously have me collect data"},
+    {"language": "en", "text": "and I can't use CrossPads, it's probably less useful for you guys to go to the trouble of using it,"},
+    {"language": "en", "text": "unless you think that the CrossPads are gonna"},
+    {"language": "en", "text": "n-"},
+    {"language": "en", "text": "I'm not I'm not sure what they're gonna do. But but having a small percentage of the data with it, I'm not sure"},
+    {"language": "en", "text": "whether that's useful or not. Maybe maybe it's no big deal. Maybe we just do it and see what happens."},
+    {"language": "en", "text": "Right."},
+    {"language": "en", "text": "Nothing."},
+    {"language": "en", "text": "OK."},
+    {"language": "en", "text": "Right. OK."},
+    {"language": "en", "text": "That's true. So if it if it seems to be really useful to you guys, we could probably get a donation to me."},
+    {"language": "en", "text": "Right."},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "Right."},
+    {"language": "en", "text": "Right."},
+    {"language": "en", "text": "OK."},
+    {"language": "en", "text": "OK. So CrossPads, we're just gonna try it and see what happens."},
+    {"language": "en", "text": "OK. The note-taking"},
+    {"language": "en", "text": "So, I I think that this is"},
+    {"language": "en", "text": "gonna be useful. So if we record data I will definitely ask for it."},
+    {"language": "en", "text": "So, I j- I think we should just say this is not we don't want to put any extra burden on people, but if they happen to generate minutes,"},
+    {"language": "en", "text": "could could they send it to us?"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "If the speaker collects data without CrossPads, using them here may be less useful.", "mustMention": ["crosspads"]},
+    {"kind": "keyPoint", "text": "If they are really useful, they could probably get a donation.", "mustMention": ["donation"]},
+    {"kind": "decision", "text": "They will just try the CrossPads and see what happens.", "mustMention": ["see what happens"]},
+    {"kind": "commitment", "text": "Ask for the note-taking minutes whenever data is recorded.", "mustMention": ["ask for it"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "CrossPads"}
+  ],
+  "questions": [
+    {"question": "What did they decide about the CrossPads?", "answer": "To try them and see what happens."},
+    {"question": "What will the speaker ask for when data is recorded?", "answer": "The minutes people take."}
+  ]
+}

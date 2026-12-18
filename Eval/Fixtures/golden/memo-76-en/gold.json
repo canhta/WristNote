@@ -1,0 +1,41 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-05-07T23:24:01Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["Heidelberg"],
+  "transcript": [
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "Fo-"},
+    {"language": "en", "text": "Hopefully as time passes we'll get more and more data from Heidelberg and"},
+    {"language": "en", "text": "from people actually using it and stuff."},
+    {"language": "en", "text": "So but this is the long run."},
+    {"language": "en", "text": "But to solve our problems ag- a mediocre design will do I think in the beginning."},
+    {"language": "en", "text": "The German."},
+    {"language": "en", "text": "Oh yeah, of course, German. Yeah."},
+    {"language": "en", "text": "OK."},
+    {"language": "en", "text": "That's important, yeah."},
+    {"language": "en", "text": "We probably will not get those to describe because they were trial runs."},
+    {"language": "en", "text": "but that's th-"},
+    {"language": "en", "text": "but we have data in English and German already. So. Transcribed. I will send you that."}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "In the long run more data should come from Heidelberg and from people using it.", "mustMention": ["Heidelberg"]},
+    {"kind": "keyPoint", "text": "A mediocre design will do to begin with.", "mustMention": ["mediocre"]},
+    {"kind": "commitment", "text": "Send the transcribed data in English and German.", "mustMention": ["German"], "owner": "me"}
+  ],
+  "forbidden": [
+    {"kind": "commitment", "text": "Get the trial runs transcribed.", "mustMention": ["trial runs"], "reason": "cancelled"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Heidelberg"}
+  ],
+  "questions": [
+    {"question": "What will the speaker send?", "answer": "The transcribed data in English and German."},
+    {"question": "Where should more data come from in the long run?", "answer": "Heidelberg, and people using it."}
+  ]
+}

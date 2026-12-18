@@ -1,0 +1,47 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["Dave", "Appleton Tower", "Colin"],
+  "transcript": [
+    {"language": "en", "text": "Shall we meet in an hour or so dave"},
+    {"language": "en", "text": "I'm probably gonna eat something quick"},
+    {"language": "en", "text": "Ah okay i was actually i was planning the same but we won't get so much done before three that's the thing"},
+    {"language": "en", "text": "'kay listen so why don't we meet after three then because then i can like until three make sure that i have all the display c"},
+    {"language": "en", "text": "Yeah sure yeah"},
+    {"language": "en", "text": "S oh so we could meet at five and i have the display code ready by then"},
+    {"language": "en", "text": "Which does the stuff like like having a bar where the position is and stuff"},
+    {"language": "en", "text": "And"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Yeah that's true"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "So we can meet in five in apple at five in appleton tower and just work on so i'll i'll have my displ i'll make sure that my display does all the stuff we've been talking about un until then"},
+    {"language": "en", "text": "And then we'll put those things together"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "But i mean like we we should discuss together which w like how the the search interacts with the rest"},
+    {"language": "en", "text": "So that's not something that colin should just do in his own"}
+  ],
+  "items": [
+    {"kind": "decision", "text": "They will meet at five in Appleton Tower.", "mustMention": ["five|appleton"]},
+    {"kind": "commitment", "text": "Have the display code ready by then, doing everything they talked about, including a bar for the position.", "mustMention": ["display"], "owner": "me"},
+    {"kind": "keyPoint", "text": "How search interacts with the rest should be discussed together, not left to Colin.", "mustMention": ["search"]}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Dave"},
+    {"kind": "name", "text": "Appleton Tower"},
+    {"kind": "name", "text": "Colin"},
+    {"kind": "number", "text": "three"},
+    {"kind": "number", "text": "five"}
+  ],
+  "questions": [
+    {"question": "Where and when will they meet?", "answer": "At five in Appleton Tower."},
+    {"question": "What will the speaker have ready?", "answer": "The display code."},
+    {"question": "What should they discuss together?", "answer": "How the search interacts with the rest."}
+  ]
+}

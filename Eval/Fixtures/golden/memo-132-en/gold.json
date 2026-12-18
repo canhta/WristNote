@@ -1,0 +1,49 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["Jean", "Sabrina"],
+  "transcript": [
+    {"language": "en", "text": "So one thing that would be very helpful for me because i haven't read i think we're in a situation where jean you know"},
+    {"language": "en", "text": "Has read a lot of literature and i've read a lot of literature and we there is some overlap"},
+    {"language": "en", "text": "But there's also quite a big space where we don't know the literature from the other side"},
+    {"language": "en", "text": "And since you're gonna be reading it i mean it would be probably be useful if you made some kind of"},
+    {"language": "en", "text": "You know report that described you know okay this what these people you know this is"},
+    {"language": "en", "text": "You know a synthesis okay here's the basic idea behind exchange structure and"},
+    {"language": "en", "text": "You know here's a couple of you know here's the two most relevant works that i've read or something like that you know to just"},
+    {"language": "en", "text": "Or even just like a paragraph of you know the basic idea"},
+    {"language": "en", "text": "Just because you know obviously i'm not gonna go rea off and read all this kind of stuff because i don't have time"},
+    {"language": "en", "text": "And you probably don't have time to read all this collaborative prol problem solving"},
+    {"language": "en", "text": "So"},
+    {"language": "en", "text": "Well in any way every time you write a paper you've got to go back and do this related work thing anyway"},
+    {"language": "en", "text": "So it just it just makes it a lot easier to get that"},
+    {"language": "en", "text": "Common ground i think you know"},
+    {"language": "en", "text": "I think it's a real advantage that we've read different things and come at it from a different side because i think this ha they the the previous approaches haven't really"},
+    {"language": "en", "text": "You know taken you know the good features from you know both sides and and tried to put them together"},
+    {"language": "en", "text": "Yeah me too"},
+    {"language": "en", "text": "I can send you a l"},
+    {"language": "en", "text": "Well i think we both wanna send w well i don't know maybe you've already done this but i you know"},
+    {"language": "en", "text": "I will send you or we can you know"},
+    {"language": "en", "text": "Chat off line for a minute a about a list of things that i think you really need to take a look at"},
+    {"language": "en", "text": "And jean probably maybe you should do the same"},
+    {"language": "en", "text": "And if sabrina has any ideas we'd be happy to hear from sabrina as well"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "The speaker and Jean have read different literatures, which is an advantage but leaves gaps.", "mustMention": ["literature"]},
+    {"kind": "keyPoint", "text": "A short synthesis or paragraph on exchange structure would help.", "mustMention": ["exchange structure"]},
+    {"kind": "commitment", "text": "Send a list of things the listener really needs to look at.", "mustMention": ["list"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Jean"},
+    {"kind": "name", "text": "Sabrina"}
+  ],
+  "questions": [
+    {"question": "What will the speaker send?", "answer": "A list of things the listener needs to look at."},
+    {"question": "What would help the speaker?", "answer": "A short report or paragraph on exchange structure."}
+  ]
+}

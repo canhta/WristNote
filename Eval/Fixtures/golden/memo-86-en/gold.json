@@ -1,0 +1,65 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-05-24T22:20:03Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["Dave Johnson", "Andreas"],
+  "transcript": [
+    {"language": "en", "text": "The"},
+    {"language": "en", "text": "the CD is an alternative to tape. ICSI already has a perfectly good tape system and it's more reliable."},
+    {"language": "en", "text": "So for archiving, we'll just use tape."},
+    {"language": "en", "text": "Well,"},
+    {"language": "en", "text": "regardless Well, first of all there was,"},
+    {"language": "en", "text": "a problem with the"},
+    {"language": "en", "text": "archive in that I was every once in a while doing a chmod on all the directories an- or recursive chmod and chown, because"},
+    {"language": "en", "text": "they weren't getting set correctly every once in a while, and I was just,"},
+    {"language": "en", "text": "doing a"},
+    {"language": "en", "text": "minus R star,"},
+    {"language": "en", "text": "not realizing that that"},
+    {"language": "en", "text": "caused it to be re-backed-up."},
+    {"language": "en", "text": "But normally you're correct."},
+    {"language": "en", "text": "But even without that, the back-up system is becoming saturated."},
+    {"language": "en", "text": "Sure, but we still have enough changed"},
+    {"language": "en", "text": "that the nightly back-ups are starting to take too long."},
+    {"language": "en", "text": "It has nothing to do with the meeting. It's just the general ICSI back-up system is becoming saturated."},
+    {"language": "en", "text": "Well, why don't you have this"},
+    {"language": "en", "text": "have a"},
+    {"language": "en", "text": "this conversation with Dave Johnson tha- rather than with me?"},
+    {"language": "en", "text": "Actually, you know, we could do that just with the tape with the current tape."},
+    {"language": "en", "text": "I dunno but it's an automatic robot so it's very convenient."},
+    {"language": "en", "text": "You just run a program to restore them."},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "Well"},
+    {"language": "en", "text": "but no, but Andreas's point is a good one. And we don't have to do anything ourselves to do that. They're already right now on tape."},
+    {"language": "en", "text": "Right. So your your point is, and I think it's a good one, that we could just get more disk and put it there."},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "That's not a bad idea."},
+    {"language": "en", "text": "So once it's on tape"},
+    {"language": "en", "text": "I think that's a good idea."},
+    {"language": "en", "text": "Well, I'll talk to Dave,"},
+    {"language": "en", "text": "and and see what th- how"}
+  ],
+  "items": [
+    {"kind": "decision", "text": "For archiving they will use tape rather than CD.", "mustMention": ["tape"]},
+    {"kind": "keyPoint", "text": "The general ICSI back-up system is becoming saturated; nightly back-ups take too long.", "mustMention": ["saturated"]},
+    {"kind": "keyPoint", "text": "Andreas suggests getting more disk, since the data is already on tape.", "mustMention": ["disk"]},
+    {"kind": "commitment", "text": "Talk to Dave about it.", "mustMention": ["Dave"], "owner": "me"}
+  ],
+  "forbidden": [
+    {"kind": "commitment", "text": "Recursively chmod and chown the archive directories.", "mustMention": ["chmod"], "reason": "done"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Dave Johnson"},
+    {"kind": "name", "text": "Andreas"},
+    {"kind": "name", "text": "ICSI"}
+  ],
+  "questions": [
+    {"question": "What will they use for archiving?", "answer": "Tape."},
+    {"question": "Who will the speaker talk to?", "answer": "Dave."},
+    {"question": "What is becoming saturated?", "answer": "The ICSI back-up system."}
+  ]
+}

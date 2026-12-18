@@ -1,0 +1,37 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["Gisella"],
+  "transcript": [
+    {"language": "en", "text": "Yeah the in she's the interface"},
+    {"language": "en", "text": "So"},
+    {"language": "en", "text": "Yep"},
+    {"language": "en", "text": "Yep"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Yeah i think yeah"},
+    {"language": "en", "text": "I think putting gisella with the other admin of the school is not an option because we weren't offered yeah"},
+    {"language": "en", "text": "It would be nice but okay i'll try to find out but"},
+    {"language": "en", "text": "I th"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Okay we'll try but all these yeah are say sort of difficult questions because they involve changing also the offices of the school and"},
+    {"language": "en", "text": "You know people just don't wanna change in general"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Putting Gisella with the school's other admin staff wasn't offered.", "mustMention": ["gisella"]},
+    {"kind": "commitment", "text": "Try to find out whether Gisella can sit with the other admin.", "mustMention": ["find out"], "owner": "me"},
+    {"kind": "keyPoint", "text": "These questions are hard because they involve changing the school's offices.", "mustMention": ["offices of the school"]}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Gisella"}
+  ],
+  "questions": [
+    {"question": "What will the speaker find out?", "answer": "Whether Gisella can sit with the other admin."},
+    {"question": "Why is it difficult?", "answer": "It means changing the school's offices."}
+  ]
+}

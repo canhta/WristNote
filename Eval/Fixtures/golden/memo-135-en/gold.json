@@ -1,0 +1,48 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Okay i think we're gonna have to wrap this up"},
+    {"language": "en", "text": "But if we go away with that that kind of general"},
+    {"language": "en", "text": "Specification in mind that we're looking at fifteen to thirty five year olds we want it to look simple"},
+    {"language": "en", "text": "But still have the buttons so it's easy to use but only those key buttons the major buttons and then one sort of menu one"},
+    {"language": "en", "text": "And then voice recognition included as an option but that obviously needs a little bit more working out as to whether it's really feasible and some of those problems we were mentioning"},
+    {"language": "en", "text": "What we have to do now is to go back to our little places"},
+    {"language": "en", "text": "Complete our questionnaire and some sort of summarisation which y you'll get immediately by email"},
+    {"language": "en", "text": "Send me your presentations so that i can use them to make the minutes"},
+    {"language": "en", "text": "And then we've got a lunch break and after lunch we go back to our own little stations and have thirty minutes more work"},
+    {"language": "en", "text": "I'll put the minutes in that project documents folder but i'll send you an email when i do it so that you know"},
+    {"language": "en", "text": "It should be on your desktop so on the yeah"},
+    {"language": "en", "text": "So i'll put it i'll put them there as soon as i've written them"},
+    {"language": "en", "text": "Yeah and email them round"},
+    {"language": "en", "text": "Yeah that would be great"},
+    {"language": "en", "text": "Oh yeah put them in there"},
+    {"language": "en", "text": "Yeah then you don't have to email them"}
+  ],
+  "items": [
+    {"kind": "decision", "text": "The remote is for fifteen to thirty-five year olds: simple-looking, with only the key buttons and one menu button.", "mustMention": ["fifteen to thirty five|thirty five"]},
+    {"kind": "keyPoint", "text": "Voice recognition is an option, but its feasibility needs more working out.", "mustMention": ["voice recognition"]},
+    {"kind": "keyPoint", "text": "Everyone completes the questionnaire and sends their presentation, then has thirty more minutes of work after lunch.", "mustMention": ["questionnaire|presentations"]},
+    {"kind": "commitment", "text": "Put the minutes in the project documents folder as soon as they are written.", "mustMention": ["minutes"], "owner": "me"}
+  ],
+  "forbidden": [
+    {"kind": "commitment", "text": "Email the minutes round.", "mustMention": ["email them"], "reason": "cancelled"}
+  ],
+  "entities": [
+    {"kind": "number", "text": "fifteen to thirty five"},
+    {"kind": "number", "text": "thirty minutes"}
+  ],
+  "questions": [
+    {"question": "Who is the target group?", "answer": "Fifteen to thirty-five year olds."},
+    {"question": "Where will the minutes go?", "answer": "In the project documents folder."},
+    {"question": "What feature still needs working out?", "answer": "Voice recognition."}
+  ]
+}

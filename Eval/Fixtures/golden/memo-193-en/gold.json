@@ -1,0 +1,35 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-05-14T23:47:27Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "Right, Right."},
+    {"language": "en", "text": "By the end of the summer, too."},
+    {"language": "en", "text": "Right."},
+    {"language": "en", "text": "Still, pretty formidable actually."},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "Right, Right. Existence proof, you know. Set up the"},
+    {"language": "en", "text": "infrastructure, yeah."},
+    {"language": "en", "text": "sometime, I have to talk to some subset of the people in this group, at least about"},
+    {"language": "en", "text": "what sort of constructions I'm looking for. I mean, you know obviously like just"},
+    {"language": "en", "text": "again, looking at this one thing, you know, I saw y- things from"},
+    {"language": "en", "text": "sort of as general as argument structure constructions. Oh, you know, I have to do Verb Phrase. I have to do unbounded dependencies, you know, which have a variety of constructions in instantiate that."},
+    {"language": "en", "text": "On the other hand I have to have, you know, there's particular"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Setting up the infrastructure by the end of the summer would be an existence proof.", "mustMention": ["existence proof|end of the summer"]},
+    {"kind": "commitment", "text": "Talk to some of the group about which constructions the speaker is looking for.", "mustMention": ["constructions"], "owner": "me"},
+    {"kind": "keyPoint", "text": "The speaker has to do Verb Phrase and unbounded dependencies.", "mustMention": ["unbounded dependencies"]}
+  ],
+  "entities": [],
+  "questions": [
+    {"question": "Who will the speaker talk to?", "answer": "Some of the people in the group."},
+    {"question": "What constructions does the speaker have to do?", "answer": "Verb Phrase and unbounded dependencies."}
+  ]
+}

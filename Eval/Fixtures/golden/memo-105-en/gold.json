@@ -1,0 +1,40 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["program manager"],
+  "transcript": [
+    {"language": "en", "text": "Yeah we need to get on that pretty shortly i think"},
+    {"language": "en", "text": "Okay so i'll need to do some changes to program manager to be able to handle changing results"},
+    {"language": "en", "text": "What kind of index"},
+    {"language": "en", "text": "Take and make them in a hash map or something"},
+    {"language": "en", "text": "Certainly for now yeah"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Well from the point of us developing it it doesn't really make much difference"},
+    {"language": "en", "text": "Well at the moment it's just a an old file"},
+    {"language": "en", "text": "It'd probably be yeah best to make a copy of it"},
+    {"language": "en", "text": "I'd have thought"},
+    {"language": "en", "text": "I don't think i'm gonna be able to do the speech tools through java native interface 'cause the documentation for them is horrific"},
+    {"language": "en", "text": "It's really bad"},
+    {"language": "en", "text": "So i think i'm thinking i'll just write out a script and do it with a system call"},
+    {"language": "en", "text": "Not yet"},
+    {"language": "en", "text": "Yeah the i just don't think it's worth wasting too much time on it"}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Change the program manager so it can handle changing results.", "mustMention": ["program manager"], "owner": "me"},
+    {"kind": "keyPoint", "text": "Results could be kept in a hash map for now.", "mustMention": ["hash map"]},
+    {"kind": "keyPoint", "text": "The speech tools' documentation for the Java native interface is horrific.", "mustMention": ["java native interface|documentation"]},
+    {"kind": "commitment", "text": "Write a script and run the speech tools with a system call.", "mustMention": ["system call"], "owner": "me"}
+  ],
+  "entities": [],
+  "questions": [
+    {"question": "What will the speaker change?", "answer": "The program manager, to handle changing results."},
+    {"question": "How will the speech tools be run?", "answer": "With a script and a system call."},
+    {"question": "Why not use the Java native interface?", "answer": "Its documentation is horrific."}
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-02-05T23:56:21Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["Swede", "Ralph", "Tilman", "Linux", "NT"],
+  "transcript": [
+    {"language": "en", "text": "Yeah, or you can split it up."},
+    {"language": "en", "text": "So, y-"},
+    {"language": "en", "text": "So that will be sort of the assignment for next week, is to"},
+    {"language": "en", "text": "to for slides and whatever net you picked and what it can do and and how far you've gotten. Pppt!"},
+    {"language": "en", "text": "OK. So this is"},
+    {"language": "en", "text": "Whi- while you were doing this,"},
+    {"language": "en", "text": "I received two lovely emails. The the full NT and the full Linux version are"},
+    {"language": "en", "text": "there."},
+    {"language": "en", "text": "I've downloaded them both,"},
+    {"language": "en", "text": "and I started to unpack the Linux one"},
+    {"language": "en", "text": "the NT one worked fine. and I started unta- pack the Linux one, it told me that I can't really unpack it because it contains a future date."},
+    {"language": "en", "text": "So this is the time difference between Germany. I had to wait until one o'clock this afternoon before I was able to unpack it."},
+    {"language": "en", "text": "Now,"},
+    {"language": "en", "text": "Then it will be my job to get this whole thing running both on Swede and on this machine."},
+    {"language": "en", "text": "And so that we have it."},
+    {"language": "en", "text": "And then"},
+    {"language": "en", "text": "Hopefully that hoping that my urgent message will now come through to Ralph and Tilman that it will send some more documentation along,"},
+    {"language": "en", "text": "we I control p-"},
+    {"language": "en", "text": "Maybe that's what I will do next Monday is show the state and show the system and show"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Next week's assignment: slides on the net each person picked, what it can do and how far they got.", "mustMention": ["next week"]},
+    {"kind": "keyPoint", "text": "The full NT and Linux versions arrived; the Linux one couldn't unpack until one o'clock because of a future date.", "mustMention": ["future date|linux"]},
+    {"kind": "commitment", "text": "Get the whole system running on Swede and on this machine.", "mustMention": ["swede"], "owner": "me"},
+    {"kind": "commitment", "text": "Maybe show the state of the system next Monday.", "mustMention": ["next monday"], "owner": "me", "due": "2001-02-12"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Swede"},
+    {"kind": "name", "text": "Ralph"},
+    {"kind": "name", "text": "Tilman"},
+    {"kind": "name", "text": "Linux"},
+    {"kind": "name", "text": "NT"},
+    {"kind": "date", "text": "next Monday"},
+    {"kind": "number", "text": "one o'clock"}
+  ],
+  "questions": [
+    {"question": "Where will the speaker get the system running?", "answer": "On Swede and on this machine."},
+    {"question": "When might the speaker show the system?", "answer": "Next Monday."},
+    {"question": "Who should send more documentation?", "answer": "Ralph and Tilman."}
+  ]
+}

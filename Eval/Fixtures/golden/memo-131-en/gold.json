@@ -1,0 +1,53 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["Joe", "JP"],
+  "transcript": [
+    {"language": "en", "text": "I haven't i haven't had any discussions with him since"},
+    {"language": "en", "text": "Well he's ph he's physically here"},
+    {"language": "en", "text": "If we want to pay him for some more time we can do that"},
+    {"language": "en", "text": "Would that be a just better use of our time in get"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Right"},
+    {"language": "en", "text": "But m he he he is around and i believe"},
+    {"language": "en", "text": "And if if the if i if it's a"},
+    {"language": "en", "text": "Right"},
+    {"language": "en", "text": "But if if everybody has a lot to do and you know"},
+    {"language": "en", "text": "Joe could give it a couple of hours which i is what it might take just to fix it"},
+    {"language": "en", "text": "Then let's do it because starting run time is now getting to be fairly urgent"},
+    {"language": "en", "text": "Right"},
+    {"language": "en", "text": "Right"},
+    {"language": "en", "text": "But we can't we can't make joe do this ec alright"},
+    {"language": "en", "text": "So there's some trade off between availability and speed from start to finish given that this is somebody else's code"},
+    {"language": "en", "text": "So you know"},
+    {"language": "en", "text": "Right so we're we're b we're building models"},
+    {"language": "en", "text": "Right"},
+    {"language": "en", "text": "We're we"},
+    {"language": "en", "text": "We have the design somewhere"},
+    {"language": "en", "text": "Well"},
+    {"language": "en", "text": "Okay"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "I think so"},
+    {"language": "en", "text": "'cause i have to check back with"},
+    {"language": "en", "text": "With j. p. fairly soon"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Joe is around and could be paid for a couple of hours to fix it, which is getting urgent.", "mustMention": ["joe"]},
+    {"kind": "keyPoint", "text": "There is a trade-off between availability and speed, since it is somebody else's code.", "mustMention": ["trade off"]},
+    {"kind": "commitment", "text": "Check back with JP fairly soon.", "mustMention": ["j. p."], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Joe"},
+    {"kind": "name", "text": "j. p.|JP"}
+  ],
+  "questions": [
+    {"question": "Who could fix it?", "answer": "Joe."},
+    {"question": "Who will the speaker check back with?", "answer": "JP."}
+  ]
+}

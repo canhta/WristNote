@@ -1,0 +1,33 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "Who wants to write summary"},
+    {"language": "en", "text": "Oh"},
+    {"language": "en", "text": "I'll do it"},
+    {"language": "en", "text": "Have you changed the the file yet"},
+    {"language": "en", "text": "Oh"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Yeah i forgot that actually"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "No when we when you said at the beginning i thought must check the read write and then i never did it"}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Write the summary.", "mustMention": ["summary|i'll do it"], "owner": "me"}
+  ],
+  "forbidden": [
+    {"kind": "commitment", "text": "Check the read write permissions on the file.", "mustMention": ["read write"], "reason": "done"}
+  ],
+  "entities": [],
+  "questions": [
+    {"question": "Who will write the summary?", "answer": "The speaker."},
+    {"question": "What did the speaker forget?", "answer": "To check the read write permissions."}
+  ]
+}

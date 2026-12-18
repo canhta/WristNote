@@ -1,0 +1,50 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["Jonathan", "NITE XML"],
+  "transcript": [
+    {"language": "en", "text": "Because then we can also do the display about who's speaking"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "But i'm i'm still confused 'cause i thought like that's just what jonathan said we do c that we can't do like load a massive document of that size"},
+    {"language": "en", "text": "On the other hand"},
+    {"language": "en", "text": "The other hand i mean it shouldn't be like should be like fifty mega byte in ram or something it shouldn't be massive should it"},
+    {"language": "en", "text": "Actually fifty hundred megabyte is quite big in ram"},
+    {"language": "en", "text": "Just thinking what's the simp so"},
+    {"language": "en", "text": "We do get an error message with the project if we load everything into the project with all the data they load"},
+    {"language": "en", "text": "So we know that doesn't work"},
+    {"language": "en", "text": "So our hope is essentially that we load less into it"},
+    {"language": "en", "text": "What's this lazy loading thing somebody explain lazy loading to me"},
+    {"language": "en", "text": "Ah okay"},
+    {"language": "en", "text": "So that is that only by type of file"},
+    {"language": "en", "text": "Like if if if the same thing is in different files would it then maybe like you know"},
+    {"language": "en", "text": "If if utterances are split over three or ten or w hundred different files"},
+    {"language": "en", "text": "Is then a chance maybe that it doesn't try to load them all into memory at the same time but just"},
+    {"language": "en", "text": "So why does it fail then in the first place"},
+    {"language": "en", "text": "Then it shouldn't ever fail because then it should never"},
+    {"language": "en", "text": "Yeah but yeah but it it it failed right when you load it right the nite x. m. l. kit so that's interesting"},
+    {"language": "en", "text": "Let's check that out"},
+    {"language": "en", "text": "I'll p i'll probably ask jonathan about it"},
+    {"language": "en", "text": "So alternatively if we realise we can't do the whole thing in one go"},
+    {"language": "en", "text": "We can probably just process some sort of meta data you know what i mean like sort of sort of for the whole series"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Loading all the data into the project with the NITE XML kit gives an error.", "mustMention": ["nite"]},
+    {"kind": "commitment", "text": "Ask Jonathan about lazy loading.", "mustMention": ["jonathan"], "owner": "me"},
+    {"kind": "keyPoint", "text": "If it can't be done in one go, they could process metadata for the whole series instead.", "mustMention": ["meta data|metadata"]}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Jonathan"},
+    {"kind": "amount", "text": "fifty mega byte"}
+  ],
+  "questions": [
+    {"question": "Who will the speaker ask?", "answer": "Jonathan."},
+    {"question": "What fails when everything is loaded?", "answer": "The NITE XML kit gives an error."},
+    {"question": "What is the alternative if it can't be done in one go?", "answer": "Process metadata for the whole series."}
+  ]
+}

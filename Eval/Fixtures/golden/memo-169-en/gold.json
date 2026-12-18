@@ -1,0 +1,61 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["Christine", "Ed"],
+  "transcript": [
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Th christine yeah"},
+    {"language": "en", "text": "Which is"},
+    {"language": "en", "text": "Yes"},
+    {"language": "en", "text": "Yeah so basically you need to interact with christine more okay for the user acceptability okay and the testing okay then you will"},
+    {"language": "en", "text": "Yes"},
+    {"language": "en", "text": "Yes"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Yep"},
+    {"language": "en", "text": "But what i request okay keep ed in the loop okay"},
+    {"language": "en", "text": "In between your meeting and christine meeting because he should know what's happening"},
+    {"language": "en", "text": "Yes"},
+    {"language": "en", "text": "Okay and please please copy all the mails okay all the discussions to me okay so i need to submit to the management"},
+    {"language": "en", "text": "So any questions for time being"},
+    {"language": "en", "text": "Yes"},
+    {"language": "en", "text": "Okay"},
+    {"language": "en", "text": "To come up with the functional design and to discuss with ed okay"},
+    {"language": "en", "text": "And how it's going to be work and first of all with your user acceptance"},
+    {"language": "en", "text": "Okay how it looks like and how it's going to be work in the market okay so then we can discuss about further things"},
+    {"language": "en", "text": "So we'll meet when the we'll discuss on the further meeting"},
+    {"language": "en", "text": "It's okay"},
+    {"language": "en", "text": "Thanks for coming"},
+    {"language": "en", "text": "Yes i will"},
+    {"language": "en", "text": "Yes"},
+    {"language": "en", "text": "I'll copy le let us keep all the emails and all the copies okay"},
+    {"language": "en", "text": "Share each other okay so you know everybody what's happening okay"},
+    {"language": "en", "text": "And if anything you need anytime so please either you can call me or just send me email"},
+    {"language": "en", "text": "Or just come and knock my door okay so i'm available here"},
+    {"language": "en", "text": "It's good"},
+    {"language": "en", "text": "Okay thanks for coming and i wish you a nice time then"},
+    {"language": "en", "text": "Okay see you later"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "The marketing expert should work with Christine on user acceptability and testing.", "mustMention": ["christine"]},
+    {"kind": "keyPoint", "text": "Keep Ed in the loop, and copy every mail and discussion to the speaker for management.", "mustMention": ["loop|copy"]},
+    {"kind": "keyPoint", "text": "Next: come up with the functional design and discuss it with Ed.", "mustMention": ["functional design"]},
+    {"kind": "commitment", "text": "Copy and share all the emails so everyone knows what is happening.", "mustMention": ["emails"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Christine"},
+    {"kind": "name", "text": "Ed"}
+  ],
+  "questions": [
+    {"question": "Who should be kept in the loop?", "answer": "Ed."},
+    {"question": "Why copy the mails to the speaker?", "answer": "To submit to management."},
+    {"question": "How can people reach the speaker?", "answer": "By phone, email, or knocking on the door."}
+  ]
+}

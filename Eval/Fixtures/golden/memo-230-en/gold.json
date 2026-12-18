@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "And what else was i thinking of that i haven't written down and therefore fallen out my head programmability"},
+    {"language": "en", "text": "O okay"},
+    {"language": "en", "text": "And also integrating the remember to integrate the logo and the s slogan"},
+    {"language": "en", "text": "Okay so"},
+    {"language": "en", "text": "Can you put all these reports in the project documents folder if they're not already in there as well"},
+    {"language": "en", "text": "So it just helps me summarize them"},
+    {"language": "en", "text": "And i'll put any i'm i'm putting anything i do in there anyway so"},
+    {"language": "en", "text": "Pro project documents"},
+    {"language": "en", "text": "On"},
+    {"language": "en", "text": "A. m. i. scenario controller"},
+    {"language": "en", "text": "Where am i"},
+    {"language": "en", "text": "Project documents yeah it's on your desktop as well"},
+    {"language": "en", "text": "And i will tr getting strings of information i'll try and forward any specific to anybody in particular"},
+    {"language": "en", "text": "As soon as i get them now rather than i was about to sort of tell you about the changes before the meeting"},
+    {"language": "en", "text": "And then the meeting turned up so"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Programmability, and integrating the logo and slogan, still need to be covered.", "mustMention": ["logo|slogan"]},
+    {"kind": "keyPoint", "text": "Everyone's reports should go in the project documents folder to help the summary.", "mustMention": ["project documents"]},
+    {"kind": "commitment", "text": "Forward any specific information to the right person as soon as it arrives.", "mustMention": ["forward"], "owner": "me"}
+  ],
+  "entities": [],
+  "questions": [
+    {"question": "Where should the reports go?", "answer": "In the project documents folder."},
+    {"question": "What will the speaker forward?", "answer": "Any specific information, as soon as it arrives."}
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-01-25T23:00:26Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["Brian Kingsbury"],
+  "transcript": [
+    {"language": "en", "text": "OK, now I also wanted to say in a different a different"},
+    {"language": "en", "text": "direction is,"},
+    {"language": "en", "text": "Brian Kingsbury. So, I corresponded briefly with him. I,"},
+    {"language": "en", "text": "c- I He still has an account here. I told him he could SSH on and use multi-trans, and have a look at the already done, transcription. And he and he did."},
+    {"language": "en", "text": "And what he said was that, what they'll be providing is"},
+    {"language": "en", "text": "will not be as fine grained in terms of the time information."},
+    {"language": "en", "text": "And, that's, You know, I need to get back to him and and, you know, explore that a little bit more and see what they'll be giving us in specific, but I just haven't had time yet."},
+    {"language": "en", "text": "Sorry, what?"},
+    {"language": "en", "text": "Yes."},
+    {"language": "en", "text": "Apparently Well, I get the sense they're kind of like that. Like it's like a pool of of somewhat secretarial"},
+    {"language": "en", "text": "I don't think that they're court reporters. I don't think they have the special keyboards and that and that type of training. I I get the sense they're more secretarial. And that,"},
+    {"language": "en", "text": "what they're doing is giving them"},
+    {"language": "en", "text": "Yep."},
+    {"language": "en", "text": "Up to now it's been monologues, as far my understood. And and what they're doing is Brian himself downloaded So"},
+    {"language": "en", "text": "So, Adam sent them a CD and Brian himself downloaded"},
+    {"language": "en", "text": "cuz, you know, I mean, we wanted to have it so that they were in familiar f- terms with what they wanted to do."},
+    {"language": "en", "text": "He downloaded"},
+    {"language": "en", "text": "from the CD onto audio tapes. And apparently he did it"},
+    {"language": "en", "text": "one channel per audio tape. So each of these people is transcribing from one channel."},
+    {"language": "en", "text": "And then what he's going to do is check it,"},
+    {"language": "en", "text": "a- before they go be- beyond the first one."},
+    {"language": "en", "text": "Check it and, you know, adjust it, and all that."}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Brian Kingsbury said what they will provide will not be as fine-grained in its time information.", "mustMention": ["fine grained|fine-grained"]},
+    {"kind": "commitment", "text": "Get back to Brian and explore what specifically they will be giving.", "mustMention": ["get back"], "owner": "me"},
+    {"kind": "keyPoint", "text": "Brian copied the CD onto audio tapes, one channel per tape, so each person transcribes one channel.", "mustMention": ["one channel"]},
+    {"kind": "followUp", "text": "Brian will check the first one and adjust it before they go beyond it.", "mustMention": ["check"], "owner": "Brian"}
+  ],
+  "forbidden": [
+    {"kind": "commitment", "text": "Tell Brian he can SSH on and use multi-trans.", "mustMention": ["SSH"], "reason": "done"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Brian Kingsbury"},
+    {"kind": "name", "text": "Adam"}
+  ],
+  "questions": [
+    {"question": "Who will the speaker get back to?", "answer": "Brian Kingsbury."},
+    {"question": "How are the transcribers working?", "answer": "From one channel per audio tape."},
+    {"question": "What will Brian do before they go beyond the first one?", "answer": "Check it and adjust it."}
+  ]
+}

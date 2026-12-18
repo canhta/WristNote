@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["Dalry Road"],
+  "transcript": [
+    {"language": "en", "text": "Well i suppose i could gi i could give you a call on the way in tomorrow and if th not bi it's not been in your in your f pigeon hole"},
+    {"language": "en", "text": "I can easy go off the train and early and just pick 'em up from there"},
+    {"language": "en", "text": "Right yeah"},
+    {"language": "en", "text": "Well i'll make sure i make a i'll make sure of i got the f the phone number in my phone so i can call them"},
+    {"language": "en", "text": "All true"},
+    {"language": "en", "text": "True"},
+    {"language": "en", "text": "It's dalry road isn't it"}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Call on the way in tomorrow and pick them up from there if they're not in the pigeon hole.", "mustMention": ["pigeon hole|call"], "owner": "me"},
+    {"kind": "commitment", "text": "Save the phone number in the phone to call them.", "mustMention": ["phone number"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "dalry road|Dalry Road"}
+  ],
+  "questions": [
+    {"question": "When will the speaker call?", "answer": "On the way in tomorrow."},
+    {"question": "What will the speaker save?", "answer": "The phone number."}
+  ]
+}

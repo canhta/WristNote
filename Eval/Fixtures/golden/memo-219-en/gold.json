@@ -1,0 +1,47 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-04-05T18:19:10Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["Avendano", "feacalc"],
+  "transcript": [
+    {"language": "en", "text": "N- not- not- not much is new. So when I talked about what I'm planning to do last time,"},
+    {"language": "en", "text": "I said I was, going to use Avendano's method of,"},
+    {"language": "en", "text": "using a transformation, to map from"},
+    {"language": "en", "text": "long analysis frames which are used for removing reverberation to short analysis frames for feature calculation."},
+    {"language": "en", "text": "He has a trick for doing that involving viewing the DFT as a matrix."},
+    {"language": "en", "text": "but, I decided not to do that after all because"},
+    {"language": "en", "text": "I I realized to use it I'd need to have these"},
+    {"language": "en", "text": "short analysis frames get plugged directly into the feature computation somehow and right now I think our feature computation is set to up to,"},
+    {"language": "en", "text": "take, audio as input,"},
+    {"language": "en", "text": "in general."},
+    {"language": "en", "text": "So I decided that I I'll do the reverberation removal on the long analysis windows and then just re-synthesize audio and then send that."},
+    {"language": "en", "text": "or"},
+    {"language": "en", "text": "or even if I'm using our system, I was thinking it might be easier to just re-synthesize the audio,"},
+    {"language": "en", "text": "because then I could just feacalc as is and I wouldn't have to change the code."},
+    {"language": "en", "text": "Right. That's true."},
+    {"language": "en", "text": "But e- u-"},
+    {"language": "en", "text": "From the re-synthesis? O- OK. I don't know anything about re-synthesis. how likely do you think that is?"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "The feature computation takes audio as input, so the short frames can't be plugged in directly.", "mustMention": ["audio as input|feature computation"]},
+    {"kind": "commitment", "text": "Do the reverberation removal on the long analysis windows, then re-synthesize the audio.", "mustMention": ["re-synthesize"], "owner": "me"},
+    {"kind": "keyPoint", "text": "Re-synthesizing lets feacalc run as is, without changing code.", "mustMention": ["feacalc"]}
+  ],
+  "forbidden": [
+    {"kind": "commitment", "text": "Use Avendano's method to map long analysis frames to short ones.", "mustMention": ["avendano"], "reason": "cancelled"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Avendano"},
+    {"kind": "name", "text": "DFT"}
+  ],
+  "questions": [
+    {"question": "Whose method did the speaker drop?", "answer": "Avendano's."},
+    {"question": "What will the speaker do instead?", "answer": "Remove reverberation on long windows and re-synthesize audio."},
+    {"question": "Why re-synthesize?", "answer": "So feacalc runs as is without code changes."}
+  ]
+}

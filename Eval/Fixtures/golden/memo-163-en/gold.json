@@ -1,0 +1,54 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-06-21T18:05:19Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["Makhoul", "VAD"],
+  "transcript": [
+    {"language": "en", "text": "Well, actually if I don't maybe don't want to work too much of on it right now. I just wanted to to see if it's"},
+    {"language": "en", "text": "what I observed was the re- was caused by this this VAD problem. And it seems to be the case."},
+    {"language": "en", "text": "the second thing is the this spectral subtraction."},
+    {"language": "en", "text": "which I've just started yesterday to launch a bunch of,"},
+    {"language": "en", "text": "twenty-five experiments,"},
+    {"language": "en", "text": "with different,"},
+    {"language": "en", "text": "values for the parameters that are used. So,"},
+    {"language": "en", "text": "it's the Makhoul-type spectral subtraction which use an over-estimation factor. So, we substr- I subtract more,"},
+    {"language": "en", "text": "noise than"},
+    {"language": "en", "text": "the noise spectra that is estimated on the noise portion of the s- the utterances."},
+    {"language": "en", "text": "So I tried several,"},
+    {"language": "en", "text": "over-estimation factors."},
+    {"language": "en", "text": "And after subtraction, I also add a constant noise, and I also try different,"},
+    {"language": "en", "text": "noise, values and we'll see what happen."},
+    {"language": "en", "text": "But st- still when we look at the,"},
+    {"language": "en", "text": "Well, it depends on the parameters that you use, but"},
+    {"language": "en", "text": "for moderate over-estimation factors and moderate noise level that you add, you st- have a lot of musical noise."},
+    {"language": "en", "text": "On the other hand, when you subtract more and when you add more noise, you get rid of this musical noise but maybe you distort a lot of speech. So."},
+    {"language": "en", "text": "Well."},
+    {"language": "en", "text": "Mmm."},
+    {"language": "en", "text": "Well, it until now, it doesn't seem to help. But"},
+    {"language": "en", "text": "We'll see."},
+    {"language": "en", "text": "So the next thing, maybe I what I will try to to do is just to try to smooth"},
+    {"language": "en", "text": "mmm,"},
+    {"language": "en", "text": "the,"},
+    {"language": "en", "text": "to smooth the d- the result of the subtraction, to get rid of the musical noise, using some kind of filter, or"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "The problem observed was caused by the VAD.", "mustMention": ["vad"]},
+    {"kind": "keyPoint", "text": "Twenty-five spectral subtraction experiments were launched, with different over-estimation factors and added noise.", "mustMention": ["twenty-five"]},
+    {"kind": "keyPoint", "text": "Moderate settings leave musical noise; stronger ones distort speech; so far it does not help.", "mustMention": ["musical noise"]},
+    {"kind": "commitment", "text": "Try smoothing the result of the subtraction with a filter to get rid of the musical noise.", "mustMention": ["smooth"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Makhoul"},
+    {"kind": "number", "text": "twenty-five"}
+  ],
+  "questions": [
+    {"question": "How many experiments were launched?", "answer": "Twenty-five."},
+    {"question": "What problem does spectral subtraction leave?", "answer": "Musical noise."},
+    {"question": "What will the speaker try next?", "answer": "Smoothing the result of the subtraction."}
+  ]
+}

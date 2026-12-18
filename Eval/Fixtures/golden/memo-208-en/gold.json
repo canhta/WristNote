@@ -1,0 +1,52 @@
+{
+  "schema": 2,
+  "recordedAt": "2000-10-26T21:58:51Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "OK. I I remind that me my first objective in the project is to to study difference parameters to to find a a good solution to detect the overlapping zone in speech recorded."},
+    {"language": "en", "text": "But tsk, ehhh"},
+    {"language": "en", "text": "In that way I"},
+    {"language": "en", "text": "I"},
+    {"language": "en", "text": "I begin to to study and to analyze the ehn the recorded speech the different session to to find and to locate and to mark the the different overlapping zone."},
+    {"language": "en", "text": "And so I was I am transcribing the the first session and I I have found one thousand acoustic events,"},
+    {"language": "en", "text": "besides the overlapping zones,"},
+    {"language": "en", "text": "I I I mean the breaths aspiration talk clap,"},
+    {"language": "en", "text": "I don't know what is the different names you use to to name the the n-"},
+    {"language": "en", "text": "speech"},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "I I I do- I don't need to to to mmm to m-"},
+    {"language": "en", "text": "to label the the different acoustic, but I prefer because"},
+    {"language": "en", "text": "I would like to to study if I"},
+    {"language": "en", "text": "I will find a good parameters to detect overlapping I would like to to to test these parameters with the another acoustic events,"},
+    {"language": "en", "text": "to nnn to to find what is the ehm the false the false hypothesis nnn, which are produced when we use the the ehm this parameter I mean pitch difference feature"},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "Ye-"},
+    {"language": "en", "text": "I I I I t- I t-"},
+    {"language": "en", "text": "I talk about acoustic events in general,"},
+    {"language": "en", "text": "but my my objective will be to study overlapping zone."}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "The speaker's first objective is to find parameters that detect overlapping speech.", "mustMention": ["overlapping"]},
+    {"kind": "keyPoint", "text": "Transcribing the first session found one thousand acoustic events besides overlaps.", "mustMention": ["one thousand"]},
+    {"kind": "commitment", "text": "Test the overlap parameters, such as pitch difference, against the other acoustic events to find false hypotheses.", "mustMention": ["false hypothesis|pitch difference"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "number", "text": "one thousand"}
+  ],
+  "questions": [
+    {"question": "What is the speaker's first objective?", "answer": "To find parameters that detect overlapping speech."},
+    {"question": "How many acoustic events were found?", "answer": "One thousand."},
+    {"question": "What will the parameters be tested against?", "answer": "The other acoustic events."}
+  ]
+}

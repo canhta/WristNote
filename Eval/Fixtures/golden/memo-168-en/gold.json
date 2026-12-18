@@ -1,0 +1,56 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["Eddie", "Christine"],
+  "transcript": [
+    {"language": "en", "text": "Yeah so"},
+    {"language": "en", "text": "Yeah the the i'm sorry because the last meeting we supposed to discuss about the financial thing"},
+    {"language": "en", "text": "Let me go quickly maybe if i can go back"},
+    {"language": "en", "text": "I know the project plan and the budget"},
+    {"language": "en", "text": "So i can close this not sure"},
+    {"language": "en", "text": "Was in"},
+    {"language": "en", "text": "S"},
+    {"language": "en", "text": "This"},
+    {"language": "en", "text": "So let me see where is this file"},
+    {"language": "en", "text": "This is christine"},
+    {"language": "en", "text": "That's yours okay"},
+    {"language": "en", "text": "Saving"},
+    {"language": "en", "text": "Okay i will i will send you a mail okay"},
+    {"language": "en", "text": "The project may be the the project aim okay"},
+    {"language": "en", "text": "At the end of the day the company wants to make at least the fifty million euro"},
+    {"language": "en", "text": "Okay and of course the price will be very reasonable on the the sales side"},
+    {"language": "en", "text": "Okay"},
+    {"language": "en", "text": "That maybe eddie will talk to you about how much the price and what's how much its cost for the manufacturing and how much it's going to be we sell in the market"},
+    {"language": "en", "text": "Okay"},
+    {"language": "en", "text": "Then you can come back with your feedback"},
+    {"language": "en", "text": "And i i have one maybe the suggestion or opinion"},
+    {"language": "en", "text": "This remote control okay it can be for like universal to use for any t. v."},
+    {"language": "en", "text": "Okay and it will be slim okay and"},
+    {"language": "en", "text": "Not fat"},
+    {"language": "en", "text": "Okay"},
+    {"language": "en", "text": "Yep"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Last meeting they were supposed to discuss the project plan and budget.", "mustMention": ["budget"]},
+    {"kind": "commitment", "text": "Send a mail about the project aim.", "mustMention": ["mail"], "owner": "me"},
+    {"kind": "keyPoint", "text": "The company wants to make at least fifty million euro, at a reasonable price.", "mustMention": ["fifty million"]},
+    {"kind": "keyPoint", "text": "Eddie will talk about the price and the manufacturing cost.", "mustMention": ["eddie"]},
+    {"kind": "keyPoint", "text": "The speaker suggests a slim universal remote that works with any TV.", "mustMention": ["universal|slim"]}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Eddie"},
+    {"kind": "name", "text": "Christine"},
+    {"kind": "amount", "text": "fifty million euro"}
+  ],
+  "questions": [
+    {"question": "How much does the company want to make?", "answer": "At least fifty million euro."},
+    {"question": "Who will talk about price and cost?", "answer": "Eddie."},
+    {"question": "What will the speaker send?", "answer": "A mail about the project aim."}
+  ]
+}

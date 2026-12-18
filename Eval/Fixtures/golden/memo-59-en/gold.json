@@ -1,0 +1,52 @@
+{
+  "schema": 2,
+  "recordedAt": "2000-11-09T23:13:58Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "Can."},
+    {"language": "en", "text": "Right."},
+    {"language": "en", "text": "Yeah, we talked about this repeatedly."},
+    {"language": "en", "text": "It just seems like that's a very different thing than what we're doing."},
+    {"language": "en", "text": "Barriers!"},
+    {"language": "en", "text": "OK, we can record, but no one can look at each other."},
+    {"language": "en", "text": "Close your eyes."},
+    {"language": "en", "text": "Turn off the lights."},
+    {"language": "en", "text": "what I had"},
+    {"language": "en", "text": "thought we were gonna do is just take pictures of the whiteboards."},
+    {"language": "en", "text": "rather than take pictures of the meeting."},
+    {"language": "en", "text": "And,"},
+    {"language": "en", "text": "Seat number, that's a good idea."},
+    {"language": "en", "text": "I'll do that. I'll do that on the next set of forms."},
+    {"language": "en", "text": "I finally remembered to put,"},
+    {"language": "en", "text": "put native language on the newer forms."},
+    {"language": "en", "text": "No."},
+    {"language": "en", "text": "The wireless ones."},
+    {"language": "en", "text": "And even the jacks, I mean, I'm sitting here and the jack is over in front of you."},
+    {"language": "en", "text": "It would be another task."},
+    {"language": "en", "text": "Having having ground tu- truth would be nice, so seat number would be good."},
+    {"language": "en", "text": "So I'm gonna put little labels on all the chairs with the seat number. That's a good idea."},
+    {"language": "en", "text": "But,"},
+    {"language": "en", "text": "Yep."},
+    {"language": "en", "text": "Yep."},
+    {"language": "en", "text": "Yeah."}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "The plan had been to take pictures of the whiteboards rather than of the meeting.", "mustMention": ["whiteboards"]},
+    {"kind": "commitment", "text": "Add the seat number to the next set of forms.", "mustMention": ["seat number", "forms"], "owner": "me"},
+    {"kind": "commitment", "text": "Put little labels with the seat number on all the chairs.", "mustMention": ["labels", "chairs"], "owner": "me"}
+  ],
+  "forbidden": [
+    {"kind": "commitment", "text": "Put native language on the forms.", "mustMention": ["native language"], "reason": "done"}
+  ],
+  "entities": [],
+  "questions": [
+    {"question": "What will be added to the next set of forms?", "answer": "The seat number."},
+    {"question": "What will go on the chairs?", "answer": "Little labels with the seat number."}
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["data manager", "summariser"],
+  "transcript": [
+    {"language": "en", "text": "No hold on you it wouldn't need three internal time scales"},
+    {"language": "en", "text": "'cause only one's synched to the clock or it c and the others are all absolute real time aren't they"},
+    {"language": "en", "text": "That's what's displayed on that the bar is real time isn't it"},
+    {"language": "en", "text": "So they would all be in the same time scale"},
+    {"language": "en", "text": "No no only one of them synchs and two of them are just yeah"},
+    {"language": "en", "text": "'cause it doesn't really matter"},
+    {"language": "en", "text": "They synch up for the purpose of evaluating the data"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "I mean not in the final version just for now"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "How easy would it be to make it so you can add arbitrary numbers of them do you think"},
+    {"language": "en", "text": "No like different measures to the display"},
+    {"language": "en", "text": "Well that's the thing if it's gonna take more than like an hour or something it's not worth it"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "But that's easy 'cause mine can take any number of parameters"},
+    {"language": "en", "text": "Mine i'll need to make a minor addition to the data manager and the summariser"},
+    {"language": "en", "text": "But it's more or less ready to go with that"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Only one time scale is synched to the clock; the others are absolute real time.", "mustMention": ["real time"]},
+    {"kind": "keyPoint", "text": "Adding arbitrary numbers of measures is not worth it if it takes more than about an hour.", "mustMention": ["hour"]},
+    {"kind": "commitment", "text": "Make a minor addition to the data manager and the summariser.", "mustMention": ["data manager|summariser"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "number", "text": "three"}
+  ],
+  "questions": [
+    {"question": "What will the speaker add to?", "answer": "The data manager and the summariser."},
+    {"question": "When is adding more measures not worth it?", "answer": "If it takes more than about an hour."}
+  ]
+}

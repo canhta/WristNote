@@ -1,0 +1,58 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "One thing i do need to do we need to look at is the costs"},
+    {"language": "en", "text": "Well yeah"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Right"},
+    {"language": "en", "text": "Okay now i think we'll do this i could do you know i can do this o on my own or i could do it with you"},
+    {"language": "en", "text": "But it's just easy enough to go through it with you so we're going for the kinetic power"},
+    {"language": "en", "text": "And the electronics we decided on it being just a simple the easiest"},
+    {"language": "en", "text": "Thing that's inside it"},
+    {"language": "en", "text": "Ooh"},
+    {"language": "en", "text": "So the case we've gone for the double curved"},
+    {"language": "en", "text": "And it's made out of rubber"},
+    {"language": "en", "text": "The interface is push buttons"},
+    {"language": "en", "text": "And button supplements well they're in diff special colours aren't they"},
+    {"language": "en", "text": "So special colours"},
+    {"language": "en", "text": "Special form yeah they're a special form there in shapes and stuff"},
+    {"language": "en", "text": "Yep"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Are they made out of any special material"},
+    {"language": "en", "text": "No they're not"},
+    {"language": "en", "text": "They're not made out of wood or titanium or rubber or anything they're just simple"},
+    {"language": "en", "text": "Okay"},
+    {"language": "en", "text": "Right"},
+    {"language": "en", "text": "So let's see if that comes within budget"},
+    {"language": "en", "text": "And it does"},
+    {"language": "en", "text": "That is gonna cost yeah"},
+    {"language": "en", "text": "That's gonna cost ten ten euro seventy cents a unit to make"},
+    {"language": "en", "text": "And our target was it had to come in at under twelve fifty"},
+    {"language": "en", "text": "So"},
+    {"language": "en", "text": "This is all very very good"},
+    {"language": "en", "text": "The bosses will be very pleased"},
+    {"language": "en", "text": "Okay let's just save this so i can e mail it to you"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "They chose kinetic power, simple electronics, a double curved rubber case and push buttons in special colours and shapes.", "mustMention": ["kinetic"]},
+    {"kind": "keyPoint", "text": "It costs ten euro seventy a unit, under the target of twelve fifty.", "mustMention": ["seventy|twelve fifty"]},
+    {"kind": "commitment", "text": "Save the cost sheet and email it to them.", "mustMention": ["e mail|email"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "amount", "text": "ten euro seventy cents"},
+    {"kind": "amount", "text": "twelve fifty"}
+  ],
+  "questions": [
+    {"question": "What does it cost to make?", "answer": "Ten euro seventy a unit."},
+    {"question": "What was the target?", "answer": "Under twelve fifty."},
+    {"question": "What will the speaker email?", "answer": "The cost sheet."}
+  ]
+}

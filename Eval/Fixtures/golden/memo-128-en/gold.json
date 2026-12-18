@@ -1,0 +1,52 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["GDF", "gest analyser"],
+  "transcript": [
+    {"language": "en", "text": "Yeah so so they they we're allowed to do whatever without without source code"},
+    {"language": "en", "text": "There's no c sort of restrictions on that"},
+    {"language": "en", "text": "Fair enough fair enough"},
+    {"language": "en", "text": "Yeah i suppose i can easy look through and start writing up some documentation on it"},
+    {"language": "en", "text": "That'll gi that'll give us a starting point for us to sort to talk about it to look for what analysis we n actually need to do on it and things"},
+    {"language": "en", "text": "Yeah easy"},
+    {"language": "en", "text": "C yeah create all the switches and whatever else you need to do"},
+    {"language": "en", "text": "So"},
+    {"language": "en", "text": "Okay"},
+    {"language": "en", "text": "Okay"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "So we'll on once yeah"},
+    {"language": "en", "text": "Well once i've had once i've had a bit of bit more look at this g. d. f. stuff then start looking through that"},
+    {"language": "en", "text": "Start looking through that and make sure that works"},
+    {"language": "en", "text": "'cause"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Yeah yeah"},
+    {"language": "en", "text": "I've l yeah i've no no noticed that the the the gest analyser knows quite a few things as well"},
+    {"language": "en", "text": "So but as"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Well i use it that useful for generating this g. d. f. stuff"},
+    {"language": "en", "text": "I can easily incorporate whatever functions it takes from into gest analyser when i'm do doing the g. d. f. stuff"},
+    {"language": "en", "text": "So"},
+    {"language": "en", "text": "Yeah yeah"},
+    {"language": "en", "text": "I mean but what yeah say what what i'll what i'll plan to do with it then is take the is take to the software"},
+    {"language": "en", "text": "Find out what functions are useful for us in that"},
+    {"language": "en", "text": "And then use those functions to generate the stuff that goes into the x. m. l. file the the g. f. format"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "They are allowed to do anything with it without source code restrictions.", "mustMention": ["source code"]},
+    {"kind": "commitment", "text": "Look through it and start writing up some documentation, as a starting point for the analysis.", "mustMention": ["documentation"], "owner": "me"},
+    {"kind": "commitment", "text": "Find which functions of the software are useful and use them to generate the GDF XML.", "mustMention": ["functions"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "g. d. f.|GDF"}
+  ],
+  "questions": [
+    {"question": "What will the speaker start writing?", "answer": "Documentation on it."},
+    {"question": "What will the useful functions be used for?", "answer": "Generating the GDF XML."}
+  ]
+}

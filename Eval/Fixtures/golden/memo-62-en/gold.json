@@ -1,0 +1,50 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-02-01T23:24:14Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["Dan"],
+  "transcript": [
+    {"language": "en", "text": "Dot EDU?"},
+    {"language": "en", "text": "Yeah, we could do it with the cross pads."},
+    {"language": "en", "text": "Yeah, and use that. Not a bad idea."},
+    {"language": "en", "text": "I don't know."},
+    {"language": "en", "text": "I don't know."},
+    {"language": "en", "text": "I'll send mail to Dan and ask. I I think"},
+    {"language": "en", "text": "that it's the maximum we can do without a lot of effort because it's one board with two"},
+    {"language": "en", "text": "digital channels."},
+    {"language": "en", "text": "E- eight each. So it it takes two fibers in to the one board."},
+    {"language": "en", "text": "And so w- I think if we wanna do that more than that"},
+    {"language": "en", "text": "we'd have to have two boards, and then you have the synchronization issue."},
+    {"language": "en", "text": "Right."},
+    {"language": "en", "text": "Eight."},
+    {"language": "en", "text": "It's eight."},
+    {"language": "en", "text": "I have no idea."},
+    {"language": "en", "text": "But each each fiber channel has eight eight"},
+    {"language": "en", "text": "channels"},
+    {"language": "en", "text": "and"},
+    {"language": "en", "text": "there are two ch- two fibers that go in to the card."},
+    {"language": "en", "text": "So"},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "I mean then we'd also have to get another ADD and another mixer and all that sort of stuff."},
+    {"language": "en", "text": "So I I'll send a mail to Dan and ask him."}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "One board with two fibers of eight channels each is the most they can do without a lot of effort.", "mustMention": ["board"]},
+    {"kind": "keyPoint", "text": "More channels would need two boards, which brings a synchronization issue, plus another ADD and mixer.", "mustMention": ["synchronization|two boards"]},
+    {"kind": "commitment", "text": "Send mail to Dan and ask him.", "mustMention": ["Dan"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Dan"},
+    {"kind": "number", "text": "eight"},
+    {"kind": "number", "text": "two"}
+  ],
+  "questions": [
+    {"question": "Who will the speaker ask?", "answer": "Dan."},
+    {"question": "How many channels does each fiber carry?", "answer": "Eight."}
+  ]
+}

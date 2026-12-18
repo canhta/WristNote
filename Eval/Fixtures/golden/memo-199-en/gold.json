@@ -1,0 +1,59 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-06-07T22:13:02Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["Mari"],
+  "transcript": [
+    {"language": "en", "text": "Yeah, e- again, you know, any one of these things is certainly not a big deal. If there was a person dedicated to doing it they would happen pretty easily but it's it's jus- every- ever- everybody everybody has a has"},
+    {"language": "en", "text": "Well all of us have long lists of different things we're doing."},
+    {"language": "en", "text": "But at any rate I think that there's a there's a longer term thing and there's immediate need and I think we need a a conversation with"},
+    {"language": "en", "text": "maybe maybe after after tea or something you and I can go down and and talk to him about it Just say \"wha- you know, what should we do right now?\""},
+    {"language": "en", "text": "eleven days or something?"},
+    {"language": "en", "text": "Yeah basically tomorrow and all of the week after."},
+    {"language": "en", "text": "Let's see. The only oth- thing other thing I was gonna add was that"},
+    {"language": "en", "text": "I talked briefly to Mari and we"},
+    {"language": "en", "text": "had both been busy with other things so we haven't really connected that much since the last meeting we had here"},
+    {"language": "en", "text": "but we agreed that we would have a telephone meeting"},
+    {"language": "en", "text": "the Friday after next."},
+    {"language": "en", "text": "And I I I wanted to make it,"},
+    {"language": "en", "text": "after the next one of these meetings, so something that we wanna"},
+    {"language": "en", "text": "do next meeting is is to"},
+    {"language": "en", "text": "put together a kind of reasonable list for ourselves of what is it,"},
+    {"language": "en", "text": "that"},
+    {"language": "en", "text": "we've done."},
+    {"language": "en", "text": "I mean just sort of"},
+    {"language": "en", "text": "bulletize I mean o- e- do- do- I can I can dream up text but this is basically gonna lead to the annual report."},
+    {"language": "en", "text": "So If w-"},
+    {"language": "en", "text": "that would"},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "So, we can This So that's an"},
+    {"language": "en", "text": "No, no but I I I don't need other folks for the meeting. I can do it. A- A- All I'm saying is that on"},
+    {"language": "en", "text": "Yeah so what I meant was on the me- this meeting"},
+    {"language": "en", "text": "if I wa- something I I I'm making a major thing in the agenda is I wanna help in getting together a list of what it is that we've done so I can tell her."},
+    {"language": "en", "text": "I think I have a pretty good idea but but"},
+    {"language": "en", "text": "and then the next day late in the day I'll"},
+    {"language": "en", "text": "be having that that discussion with her."}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "None of these tasks is a big deal, but nobody is dedicated to them.", "mustMention": ["dedicated"]},
+    {"kind": "commitment", "text": "After tea, go down with the listener and talk to him about what to do right now.", "mustMention": ["after tea"], "owner": "me"},
+    {"kind": "commitment", "text": "Have a telephone meeting with Mari the Friday after next.", "mustMention": ["telephone meeting"], "owner": "me", "due": "2001-06-15"},
+    {"kind": "commitment", "text": "Make a list of what they've done a major item on the next meeting's agenda, for the annual report.", "mustMention": ["list|annual report"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Mari"},
+    {"kind": "date", "text": "the Friday after next"},
+    {"kind": "number", "text": "eleven days"}
+  ],
+  "questions": [
+    {"question": "Who will the speaker have a telephone meeting with?", "answer": "Mari."},
+    {"question": "When is the telephone meeting?", "answer": "The Friday after next."},
+    {"question": "What will the list lead to?", "answer": "The annual report."}
+  ]
+}

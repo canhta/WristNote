@@ -1,0 +1,50 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["Agnes"],
+  "transcript": [
+    {"language": "en", "text": "So we'll we'll have actually i i'll present this to"},
+    {"language": "en", "text": "Well with the other i'll compare it with the other one and try to make a decision actually"},
+    {"language": "en", "text": "I think it's even a bit later or in two days or something like this"},
+    {"language": "en", "text": "Again okay"},
+    {"language": "en", "text": "We yeah"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "W we can leave it like this and then"},
+    {"language": "en", "text": "Yeah there will be names on the doors"},
+    {"language": "en", "text": "So she'll be a visitor"},
+    {"language": "en", "text": "Okay"},
+    {"language": "en", "text": "Yeah we'll we'll keep it like this"},
+    {"language": "en", "text": "Okay i well"},
+    {"language": "en", "text": "I'll try to to express all these constraints and and say in particular that the two rooms over here actually are sort of"},
+    {"language": "en", "text": "Well s things could be changed over there but on some other sides"},
+    {"language": "en", "text": "Yeah the visitor space yeah i'll"},
+    {"language": "en", "text": "Yeah that's true"},
+    {"language": "en", "text": "And"},
+    {"language": "en", "text": "Well"},
+    {"language": "en", "text": "I think this i i'm not very sure but i think this will be done after the meeting when okay"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "A as far as know i think agnes is also taking care of a proposal so okay yeah i'll circulate this"},
+    {"language": "en", "text": "Perfect"}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Present this, compare it with the other proposal and try to make a decision, maybe in two days.", "mustMention": ["compare|decision"], "owner": "me"},
+    {"kind": "keyPoint", "text": "There will be names on the doors.", "mustMention": ["names on the doors"]},
+    {"kind": "commitment", "text": "Express all these constraints, in particular about the two rooms over there.", "mustMention": ["constraints"], "owner": "me"},
+    {"kind": "keyPoint", "text": "Agnes is also working on a proposal.", "mustMention": ["agnes"]},
+    {"kind": "commitment", "text": "Circulate this.", "mustMention": ["circulate"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Agnes"}
+  ],
+  "questions": [
+    {"question": "What will the speaker compare this with?", "answer": "The other proposal."},
+    {"question": "Who else is working on a proposal?", "answer": "Agnes."},
+    {"question": "What will the speaker do with this proposal?", "answer": "Circulate it."}
+  ]
+}

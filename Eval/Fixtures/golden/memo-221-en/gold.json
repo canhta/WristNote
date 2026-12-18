@@ -1,0 +1,56 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-07-05T17:58:09Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["SpeechDat-Car", "TI-digits", "VAD"],
+  "transcript": [
+    {"language": "en", "text": "So so one of one of the things that I tried, like I said, was to remove those zeros in the fri- filter by doing some smoothing of the filter."},
+    {"language": "en", "text": "Like, you estimate the edge of square and then you do a f- smoothing across the frequency so that those zeros get, like, flattened out."},
+    {"language": "en", "text": "And that doesn't seems to be improving by trying it on the first time. So what I did was like I p- did this and then you I plugged in the one more"},
+    {"language": "en", "text": "the same thing but with the smoothed filter the second time. And that seems to be working."},
+    {"language": "en", "text": "So that's where I got like fifty-six point five percent improvement on SpeechDat-Car with that."},
+    {"language": "en", "text": "And"},
+    {"language": "en", "text": "So the other thing what I tried was I used still the ten frames of noise estimate but I used this channel zero VAD to drop the frames."},
+    {"language": "en", "text": "So I'm not still not estimating. And that has taken the performance to like sixty-seven percent in SpeechDat-Car, which is"},
+    {"language": "en", "text": "which which like sort of shows that by using a proper VAD you can just"},
+    {"language": "en", "text": "take it to further,"},
+    {"language": "en", "text": "better levels. And"},
+    {"language": "en", "text": "So."},
+    {"language": "en", "text": "Yeah, so far I've seen sixty-seven I mean, no, I haven't seen s- like sixty-seven percent."},
+    {"language": "en", "text": "And, using the channel zero VAD to estimate the noise also seems to be improving but I don't have the results for all the cases with that."},
+    {"language": "en", "text": "So I used channel zero VAD to estimate noise as a lesser 2x frame, which is like,"},
+    {"language": "en", "text": "everywhere I use the channel zero VAD. And that seems to be the best combination, rather than using a few frames to estimate and then drop a channel."},
+    {"language": "en", "text": "Nnn,"},
+    {"language": "en", "text": "no. This is just to test whether we can really improve by using a better VAD."},
+    {"language": "en", "text": "So, I mean So this is like the noise compensation f- is fixed but you make a better decision on the endpoints."},
+    {"language": "en", "text": "That's, like seems to be"},
+    {"language": "en", "text": "so we c-"},
+    {"language": "en", "text": "so I mean, which which means, like,"},
+    {"language": "en", "text": "by using this technique what we improve just the VAD we can just take the performance by another ten percent or better."},
+    {"language": "en", "text": "So, that that was just the, reason for doing that experiment."},
+    {"language": "en", "text": "And, w-"},
+    {"language": "en", "text": "Yeah, but this all these things, I have to still try it on the TI-digits, which is like I'm just running. And there seems to be not improving a"},
+    {"language": "en", "text": "a lot on the TI-digits, so I'm like investigating that, why it's not."}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Smoothing the filter and applying it twice gave fifty-six point five percent improvement on SpeechDat-Car.", "mustMention": ["fifty-six point five"]},
+    {"kind": "keyPoint", "text": "Using the channel zero VAD to drop frames reached about sixty-seven percent.", "mustMention": ["sixty-seven"]},
+    {"kind": "commitment", "text": "Still try all of this on TI-digits and investigate why it isn't improving there.", "mustMention": ["ti-digits"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "SpeechDat-Car"},
+    {"kind": "name", "text": "TI-digits"},
+    {"kind": "number", "text": "fifty-six point five percent"},
+    {"kind": "number", "text": "sixty-seven percent"}
+  ],
+  "questions": [
+    {"question": "What improvement did the smoothed filter give?", "answer": "Fifty-six point five percent."},
+    {"question": "What did the channel zero VAD reach?", "answer": "About sixty-seven percent."},
+    {"question": "What does the speaker still have to try?", "answer": "All of it on TI-digits."}
+  ]
+}

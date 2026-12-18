@@ -1,0 +1,49 @@
+{
+  "schema": 2,
+  "recordedAt": "2000-11-02T19:45:23Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["Albayzin", "HTK", "Feacalc", "LabeCut"],
+  "transcript": [
+    {"language": "en", "text": "It's a bit I'll do better."},
+    {"language": "en", "text": "and I think to to"},
+    {"language": "en", "text": "to recognize the Italian digits with the neural netw- Spanish neural network,"},
+    {"language": "en", "text": "and also to train another neural network with the Spanish digits, the database of Spanish digits."},
+    {"language": "en", "text": "And I working that."},
+    {"language": "en", "text": "But prepa- to prepare the the database are difficult."},
+    {"language": "en", "text": "Was for me,"},
+    {"language": "en", "text": "n- it was a difficult work last week"},
+    {"language": "en", "text": "with the labels because the the program with the label obtained that I have, the Albayzin, is different w- to the label to train the neural network."},
+    {"language": "en", "text": "And that is another work that we must to do, to to change ."},
+    {"language": "en", "text": "for example Albayzin database was labeled automatically with HTK."},
+    {"language": "en", "text": "It's not hand it's not labels by hand. Labels. I'm sorry, I'm sorry. The labels. I'm sorry."},
+    {"language": "en", "text": "The labels."},
+    {"language": "en", "text": "Oh, also that Yes."},
+    {"language": "en", "text": "The Spanish labels? That was in different format, that the format for the em the program to train the neural network."},
+    {"language": "en", "text": "I necessary to convert."},
+    {"language": "en", "text": "And someti- well"},
+    {"language": "en", "text": "It's it's Yeah."},
+    {"language": "en", "text": "Yeah, but n- yes, because they have one program, Feacalc, but no, l- LabeCut, but don't doesn't, include the HTK format to convert."}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Recognize the Italian digits with the Spanish neural network.", "mustMention": ["italian"], "owner": "me"},
+    {"kind": "commitment", "text": "Train another neural network on the Spanish digits database.", "mustMention": ["spanish digits"], "owner": "me"},
+    {"kind": "keyPoint", "text": "The Albayzin labels were made automatically with HTK and are in a different format.", "mustMention": ["albayzin"]},
+    {"kind": "commitment", "text": "Convert the Spanish labels to the network training format.", "mustMention": ["convert"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Albayzin"},
+    {"kind": "name", "text": "HTK"},
+    {"kind": "name", "text": "Feacalc"},
+    {"kind": "name", "text": "LabeCut"}
+  ],
+  "questions": [
+    {"question": "Which network will recognize the Italian digits?", "answer": "The Spanish neural network."},
+    {"question": "How were the Albayzin labels made?", "answer": "Automatically with HTK."},
+    {"question": "What must be converted?", "answer": "The Spanish labels."}
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "But we don't we don't need it evaluated for the presentation do we"},
+    {"language": "en", "text": "Is it"},
+    {"language": "en", "text": "Oh 'cause it was moved back wasn't it"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "I can rope people in to to doing it a few people at least"},
+    {"language": "en", "text": "As long as we design it as long as we design it before hand i think we can probably manage to actually do it in the three days after"},
+    {"language": "en", "text": "You're talking about the user evaluation"},
+    {"language": "en", "text": "We should probably write some user documentation 'cause i bet that will get us marks"},
+    {"language": "en", "text": "Yeah they'd love that kind of stuff"},
+    {"language": "en", "text": "Just we'll just write you know little help files or something"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Have you java doc ed it"},
+    {"language": "en", "text": "And also where is it"},
+    {"language": "en", "text": "Okay 'cause the code version in the group directory is not the right one"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Okay"},
+    {"language": "en", "text": "In directory yeah"},
+    {"language": "en", "text": "Okay"},
+    {"language": "en", "text": "Well we should wait till we have it ready for you guys to use"},
+    {"language": "en", "text": "Then we'll put it back in the group directory"},
+    {"language": "en", "text": "So i'll try and do that today"},
+    {"language": "en", "text": "'cause i've got time today"},
+    {"language": "en", "text": "And as long as i don't run into problems i don't see it taking too long"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "The evaluation is not needed for the presentation, since it was moved back.", "mustMention": ["presentation"]},
+    {"kind": "commitment", "text": "Rope a few people in to do the user evaluation.", "mustMention": ["rope"], "owner": "me"},
+    {"kind": "keyPoint", "text": "If it is designed beforehand, the evaluation can be done in the three days after.", "mustMention": ["three days"]},
+    {"kind": "keyPoint", "text": "They should write some user documentation, such as little help files.", "mustMention": ["documentation|help files"]},
+    {"kind": "commitment", "text": "Put the right version of the code back in the group directory today.", "mustMention": ["group directory"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "number", "text": "three days"}
+  ],
+  "questions": [
+    {"question": "Who will do the user evaluation?", "answer": "A few people the speaker ropes in."},
+    {"question": "What documentation should they write?", "answer": "User documentation, such as little help files."},
+    {"question": "What will the speaker do today?", "answer": "Put the right version of the code in the group directory."}
+  ]
+}

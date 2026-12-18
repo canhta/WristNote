@@ -1,0 +1,55 @@
+{
+  "schema": 2,
+  "recordedAt": "2000-02-17T00:37:12Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["Transcriber", "Jane", "Liz"],
+  "transcript": [
+    {"language": "en", "text": "Well, I think to some extent with things like"},
+    {"language": "en", "text": "the stress and the other prosodic"},
+    {"language": "en", "text": "things an- and tighter time alignments that we can do"},
+    {"language": "en", "text": "I think"},
+    {"language": "en", "text": "we should probably do those"},
+    {"language": "en", "text": "but only once we have a consumer of that data"},
+    {"language": "en", "text": "You know, so right now we have a consumer of"},
+    {"language": "en", "text": "the word transcripts and the"},
+    {"language": "en", "text": "speaker change. Me. I want those things to work."},
+    {"language": "en", "text": "And so I would like to get that done as quickly as possible."},
+    {"language": "en", "text": "And so, if"},
+    {"language": "en", "text": "if Liz or someone else wants to do some work on"},
+    {"language": "en", "text": "prosody and on stress and so on"},
+    {"language": "en", "text": "then"},
+    {"language": "en", "text": "we can go back to the data and generate the"},
+    {"language": "en", "text": "the transcripts that we need."},
+    {"language": "en", "text": "Even for an undergrad?"},
+    {"language": "en", "text": "Right."},
+    {"language": "en", "text": "Accuracy?"},
+    {"language": "en", "text": "Certainty, islands of certainty."},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "No."},
+    {"language": "en", "text": "Sure."},
+    {"language": "en", "text": "All caps."},
+    {"language": "en", "text": "Anything else?"},
+    {"language": "en", "text": "I'm gonna go download \"Transcriber\" and Jane and I will look at it"},
+    {"language": "en", "text": "Oh"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Prosody, stress and tighter time alignments should wait until someone needs that data.", "mustMention": ["consumer"]},
+    {"kind": "keyPoint", "text": "The word transcripts and speaker change are needed now, as quickly as possible.", "mustMention": ["speaker change|word transcripts"]},
+    {"kind": "commitment", "text": "Download Transcriber and look at it with Jane.", "mustMention": ["transcriber"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Liz"},
+    {"kind": "name", "text": "Jane"},
+    {"kind": "name", "text": "Transcriber"}
+  ],
+  "questions": [
+    {"question": "What does the speaker want done as quickly as possible?", "answer": "The word transcripts and speaker change."},
+    {"question": "What will the speaker download?", "answer": "Transcriber."},
+    {"question": "Who will look at it with the speaker?", "answer": "Jane."}
+  ]
+}

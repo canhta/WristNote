@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "I don't know can you access other people's"},
+    {"language": "en", "text": "Yeah sure"},
+    {"language": "en", "text": "I don't know if it's readable at the moment but you can sure have a d have a look"},
+    {"language": "en", "text": "Alright"},
+    {"language": "en", "text": "'kay"},
+    {"language": "en", "text": "Right well i'll make that readable then"},
+    {"language": "en", "text": "So the directory is my number"},
+    {"language": "en", "text": "Well this is not difficult"},
+    {"language": "en", "text": "It's in all the emails"},
+    {"language": "en", "text": "Not o. four"},
+    {"language": "en", "text": "O. four five five five"},
+    {"language": "en", "text": "Six o."},
+    {"language": "en", "text": "O. four five five five six o."},
+    {"language": "en", "text": "And then there's a folder n. l. s. s. d."}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Make the directory readable for the others.", "mustMention": ["readable"], "owner": "me"},
+    {"kind": "keyPoint", "text": "The directory is the speaker's number, in all the emails, with a folder NLSSD.", "mustMention": ["n. l. s. s. d.|directory"]}
+  ],
+  "entities": [
+    {"kind": "number", "text": "o. four five five five six o."}
+  ],
+  "questions": [
+    {"question": "What will the speaker make readable?", "answer": "The directory."},
+    {"question": "Where is the directory name?", "answer": "In all the emails."}
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-03-19T23:03:59Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["Carol Snow", "Jerry"],
+  "transcript": [
+    {"language": "en", "text": "Yeah, yeah, yeah."},
+    {"language": "en", "text": "But"},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "So it was really"},
+    {"language": "en", "text": "Carol Snow who was confused, not"},
+    {"language": "en", "text": "me and not Jerry."},
+    {"language": "en", "text": "That's good."},
+    {"language": "en", "text": "So I should still do that."},
+    {"language": "en", "text": "OK."},
+    {"language": "en", "text": "And"},
+    {"language": "en", "text": "using the"},
+    {"language": "en", "text": "thing that you wrote up."},
+    {"language": "en", "text": "OK."},
+    {"language": "en", "text": "I guess. See that's what I suggested to him,"},
+    {"language": "en", "text": "that people like like Jerry and George and et cetera just"},
+    {"language": "en", "text": "Yeah or even I could you know I could do the actual"},
+    {"language": "en", "text": "That's generally the way it's done."},
+    {"language": "en", "text": "A mailing list."},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "That's"},
+    {"language": "en", "text": "I can send it. I'll send it, yeah."}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "It was Carol Snow who was confused, not the speaker or Jerry.", "mustMention": ["carol snow"]},
+    {"kind": "commitment", "text": "Still do it, using what the listener wrote up.", "mustMention": ["wrote up"], "owner": "me"},
+    {"kind": "commitment", "text": "Send it to the mailing list.", "mustMention": ["send it"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Carol Snow"},
+    {"kind": "name", "text": "Jerry"},
+    {"kind": "name", "text": "George"}
+  ],
+  "questions": [
+    {"question": "Who was confused?", "answer": "Carol Snow."},
+    {"question": "What will the speaker use?", "answer": "The thing the listener wrote up."},
+    {"question": "What will the speaker send?", "answer": "It, to the mailing list."}
+  ]
+}

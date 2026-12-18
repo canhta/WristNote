@@ -1,0 +1,50 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-01-25T22:57:28Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["Jonathan Fiscus", "ATLAS"],
+  "transcript": [
+    {"language": "en", "text": "teleconference I had with, Jonathan Fiscus. We spoke for an hour and a half"},
+    {"language": "en", "text": "and, had an awful lot of things in common. He,"},
+    {"language": "en", "text": "he in- indicated to me that they've that he's been,"},
+    {"language": "en", "text": "looking, spending a lot of time with I'm not quite sure the connection, but spending a lot of time with the ATLAS system."},
+    {"language": "en", "text": "And I guess that I mean, I I need to read up on that. And there's a web site that has lots of papers. But it looks to me like that's"},
+    {"language": "en", "text": "the name that has developed for the system that Bird and Liberman developed for the annotated graphs approach."},
+    {"language": "en", "text": "So what he wants me to do and what we what we"},
+    {"language": "en", "text": "will do and is to provide them with the u- already transcribed meeting"},
+    {"language": "en", "text": "for him to be able to experiment with in this ATLAS"},
+    {"language": "en", "text": "System. And they do have some sort of software, at least that's my impression, related to ATLAS and that he wants to experiment with taking our data and putting them in that format, and see how that works out."},
+    {"language": "en", "text": "I I I explained to him in in detail the, conventions that we're using here in this"},
+    {"language": "en", "text": "in this word level transcript. And,"},
+    {"language": "en", "text": "you know, I I explained, you know, the reasons that that we were not"},
+    {"language": "en", "text": "coding more elaborately and and the focus on reliability."},
+    {"language": "en", "text": "He expressed a lot of interest in reliability. It's like he's he's really up on these things. He's he's very"},
+    {"language": "en", "text": "independently he asked, \"well what about reliability?\" So, he's interested in the consistency of the encoding and that sort of thing. OK,"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "The speaker had an hour-and-a-half teleconference with Jonathan Fiscus, who is spending a lot of time with the ATLAS system.", "mustMention": ["Fiscus|ATLAS"]},
+    {"kind": "commitment", "text": "Read up on the ATLAS system.", "mustMention": ["read up"], "owner": "me"},
+    {"kind": "commitment", "text": "Provide them with the already transcribed meeting to experiment with in ATLAS.", "mustMention": ["transcribed meeting"], "owner": "me"},
+    {"kind": "keyPoint", "text": "He is very interested in reliability and the consistency of the encoding.", "mustMention": ["reliability"]}
+  ],
+  "forbidden": [
+    {"kind": "commitment", "text": "Explain the transcription conventions to Jonathan Fiscus.", "mustMention": ["conventions"], "reason": "done"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Jonathan Fiscus"},
+    {"kind": "name", "text": "ATLAS"},
+    {"kind": "name", "text": "Bird"},
+    {"kind": "name", "text": "Liberman"},
+    {"kind": "number", "text": "an hour and a half"}
+  ],
+  "questions": [
+    {"question": "Who did the speaker have a teleconference with?", "answer": "Jonathan Fiscus."},
+    {"question": "What will they provide him with?", "answer": "The already transcribed meeting."},
+    {"question": "What system will he experiment with?", "answer": "ATLAS."}
+  ]
+}

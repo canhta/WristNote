@@ -1,0 +1,37 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["Julianne Moore", "American Beauty"],
+  "transcript": [
+    {"language": "en", "text": "So do we have something"},
+    {"language": "en", "text": "Yeah that's the only thing that's worrying me but it should be okay"},
+    {"language": "en", "text": "Yeah yeah"},
+    {"language": "en", "text": "So you select you wanted actually me to select the this design"},
+    {"language": "en", "text": "That takes a bit more time but if you c if all of you can send me one image i can make something on the left"},
+    {"language": "en", "text": "Select one image from the movie and"},
+    {"language": "en", "text": "With a different title"},
+    {"language": "en", "text": "Okay"},
+    {"language": "en", "text": "No but i'll make something"},
+    {"language": "en", "text": "Julianne moore actually"},
+    {"language": "en", "text": "She's playing in the no"},
+    {"language": "en", "text": "In american beauty"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "The selected design takes more time; each person could send one image from the movie.", "mustMention": ["one image"]},
+    {"kind": "commitment", "text": "Make the poster design anyway.", "mustMention": ["make something"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "julianne moore|Julianne Moore"},
+    {"kind": "name", "text": "american beauty|American Beauty"}
+  ],
+  "questions": [
+    {"question": "What could everyone send?", "answer": "One image from the movie."},
+    {"question": "What will the speaker do?", "answer": "Make the poster design."}
+  ]
+}

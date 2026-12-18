@@ -1,0 +1,29 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["Maggie", "Pierrette"],
+  "transcript": [
+    {"language": "en", "text": "Okay i'll ask maggie and pierrette if they have any preferences"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "No"},
+    {"language": "en", "text": "Yeah since they're not at the meeting i think it's in out of courtesy we should first ask them"}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Ask Maggie and Pierrette if they have any preferences.", "mustMention": ["maggie|pierrette"], "owner": "me"},
+    {"kind": "keyPoint", "text": "They are not at the meeting, so out of courtesy they should be asked first.", "mustMention": ["courtesy"]}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Maggie"},
+    {"kind": "name", "text": "Pierrette"}
+  ],
+  "questions": [
+    {"question": "Who will the speaker ask?", "answer": "Maggie and Pierrette."},
+    {"question": "Why ask them first?", "answer": "Out of courtesy, since they are not at the meeting."}
+  ]
+}

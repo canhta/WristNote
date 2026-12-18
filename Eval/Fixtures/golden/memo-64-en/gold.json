@@ -1,0 +1,54 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-05-03T22:08:18Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "I mean"},
+    {"language": "en", "text": "th-"},
+    {"language": "en", "text": "We abs- th-"},
+    {"language": "en", "text": "We have lots o- of choices of microphones. So"},
+    {"language": "en", "text": "Mmm."},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "Right."},
+    {"language": "en", "text": "Right."},
+    {"language": "en", "text": "I mean, so we can go microphone shopping, and get get more microphones. It's just w-"},
+    {"language": "en", "text": "I'm just not sure what we should do."},
+    {"language": "en", "text": "Yep."},
+    {"language": "en", "text": "Well, I"},
+    {"language": "en", "text": "I agree with that, and so my feeling is,"},
+    {"language": "en", "text": "we should get mikes that people like."},
+    {"language": "en", "text": "And so I- my feeling is, going out and buying a few more mikes is fine."},
+    {"language": "en", "text": "So should I just go do that?"},
+    {"language": "en", "text": "OK."},
+    {"language": "en", "text": "And then also, should we go ahead and get another wireless system?"},
+    {"language": "en", "text": "You know, for whatever it's gonna be,"},
+    {"language": "en", "text": "no, actually, get we need another box. Because each each box in the back room can only take six."},
+    {"language": "en", "text": "So we could-"},
+    {"language": "en", "text": "Yep."},
+    {"language": "en", "text": "OK."},
+    {"language": "en", "text": "So I'll just go d- I'll do that."},
+    {"language": "en", "text": "Yep."},
+    {"language": "en", "text": "Yep."},
+    {"language": "en", "text": "OK. Then I will just go do that, and send the bill to"},
+    {"language": "en", "text": "what's-her-name."},
+    {"language": "en", "text": "Whoever will pay. You."}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "The speaker thinks they should get mikes that people like.", "mustMention": ["mikes"]},
+    {"kind": "keyPoint", "text": "Each box in the back room can only take six, so another box is needed.", "mustMention": ["box", "six"]},
+    {"kind": "commitment", "text": "Go and buy a few more mikes, and send the bill to whoever will pay.", "mustMention": ["mikes|bill"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "number", "text": "six"}
+  ],
+  "questions": [
+    {"question": "What will the speaker go and buy?", "answer": "A few more mikes."},
+    {"question": "How many can each box in the back room take?", "answer": "Six."}
+  ]
+}

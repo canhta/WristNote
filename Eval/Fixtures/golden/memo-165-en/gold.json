@@ -1,0 +1,32 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-08-09T18:05:42Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["VAD"],
+  "transcript": [
+    {"language": "en", "text": "Well, it has t- I mean"},
+    {"language": "en", "text": "the th-"},
+    {"language": "en", "text": "Yeah, if it has to fit the delays and all this stuff."},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "So, I'll,"},
+    {"language": "en", "text": "I'll actually after the meeting I'll add the second stream"},
+    {"language": "en", "text": "to the VAD and maybe I'll start with the feature net in that case."},
+    {"language": "en", "text": "It's like, you're looking at the VAD, right?"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "It has to fit the delays.", "mustMention": ["delays"]},
+    {"kind": "commitment", "text": "After the meeting, add the second stream to the VAD, maybe starting with the feature net.", "mustMention": ["second stream"], "owner": "me"}
+  ],
+  "entities": [],
+  "questions": [
+    {"question": "What will the speaker add after the meeting?", "answer": "The second stream to the VAD."},
+    {"question": "What might the speaker start with?", "answer": "The feature net."}
+  ]
+}

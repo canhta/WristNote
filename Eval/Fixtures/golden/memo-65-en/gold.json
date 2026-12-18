@@ -1,0 +1,57 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-02-15T22:50:10Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "Yeah, actually I I was going to say we need to talk about that too."},
+    {"language": "en", "text": "OK. the new microphones, the two new ones are in."},
+    {"language": "en", "text": "And they are being assembled as we speak, I hope."},
+    {"language": "en", "text": "And I didn't bring my car today so I'm gonna pick them up tomorrow."},
+    {"language": "en", "text": "and then the other question I was thinking about is"},
+    {"language": "en", "text": "well, a couple things. First of all,"},
+    {"language": "en", "text": "if the other headsets are a lot more comfortable, we should probably just go ahead and get them."},
+    {"language": "en", "text": "So we'll have to evaluate that when they come in,"},
+    {"language": "en", "text": "and get people's opinions on on what they think of them."},
+    {"language": "en", "text": "then the other question I had is maybe we should get another wireless."},
+    {"language": "en", "text": "Another wireless setup. I mean it's expensive, but it does seem to be better than the wired."},
+    {"language": "en", "text": "well,"},
+    {"language": "en", "text": "I'm pretty sure that you can daisy-chain them together so what we would do is replace the wired mikes with wireless."},
+    {"language": "en", "text": "So we currently have one base station with six wireless mike,"},
+    {"language": "en", "text": "possibility of six wireless receivers, and apparently you can chain those together."},
+    {"language": "en", "text": "And so we could replace our wired mikes with wireless if we bought another base station and more wireless mikes."},
+    {"language": "en", "text": "And"},
+    {"language": "en", "text": "So, you know it's still, it's fifteen minus six."},
+    {"language": "en", "text": "Right? So we could have up to nine."},
+    {"language": "en", "text": "Right."},
+    {"language": "en", "text": "And we have five, we're getting one more."},
+    {"language": "en", "text": "And it's about nine hundred dollars for the base station,"},
+    {"language": "en", "text": "and then eight hundred per channel."},
+    {"language": "en", "text": "Right."},
+    {"language": "en", "text": "OK."},
+    {"language": "en", "text": "OK, so I'll look into how you daisy-chain them and and then just go ahead and order them."}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "The two new microphones are in and being assembled.", "mustMention": ["microphones"]},
+    {"kind": "commitment", "text": "Pick up the new microphones tomorrow.", "mustMention": ["pick"], "owner": "me", "due": "2001-02-16"},
+    {"kind": "keyPoint", "text": "If the other headsets are a lot more comfortable they should get them, after getting people's opinions.", "mustMention": ["headsets"]},
+    {"kind": "keyPoint", "text": "Another wireless base station is about nine hundred dollars plus eight hundred per channel, and would allow up to nine wireless mikes.", "mustMention": ["nine hundred|base station"]},
+    {"kind": "commitment", "text": "Look into how to daisy-chain the base stations, then order them.", "mustMention": ["daisy-chain"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "amount", "text": "nine hundred dollars"},
+    {"kind": "amount", "text": "eight hundred"},
+    {"kind": "number", "text": "nine"},
+    {"kind": "number", "text": "six"}
+  ],
+  "questions": [
+    {"question": "When will the speaker pick up the microphones?", "answer": "Tomorrow."},
+    {"question": "What does a base station cost?", "answer": "About nine hundred dollars."},
+    {"question": "What will the speaker look into before ordering?", "answer": "How to daisy-chain them."}
+  ]
+}

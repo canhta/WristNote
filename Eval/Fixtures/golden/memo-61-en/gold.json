@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "recordedAt": "2000-11-02T22:57:29Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["Haas Business School"],
+  "transcript": [
+    {"language": "en", "text": "Yeah, I thought so too."},
+    {"language": "en", "text": "Well, I was thinking, lunch after."},
+    {"language": "en", "text": "Yep."},
+    {"language": "en", "text": "I had a I spoke with some people up at Haas Business School who volunteered."},
+    {"language": "en", "text": "Should I pursue that?"},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "So. They they originally"},
+    {"language": "en", "text": "They've decided not to do go into speech."},
+    {"language": "en", "text": "So I'm not sure whether they'll still be so willing to volunteer, but I'll send an email and ask. I'll tell them about the free lunch. And they'll say there's no such thing."},
+    {"language": "en", "text": "So."},
+    {"language": "en", "text": "Right."},
+    {"language": "en", "text": "That's alright. No, the- they they're very weird."}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "People at Haas Business School had volunteered, but they have decided not to go into speech.", "mustMention": ["Haas"]},
+    {"kind": "commitment", "text": "Email the Haas volunteers to ask if they will still volunteer, and tell them about the free lunch.", "mustMention": ["email|lunch"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Haas Business School"}
+  ],
+  "questions": [
+    {"question": "Who will the speaker email?", "answer": "The people at Haas Business School who volunteered."},
+    {"question": "What will the speaker tell them about?", "answer": "The free lunch."}
+  ]
+}

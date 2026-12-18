@@ -1,0 +1,46 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "But do the younger generation have the money"},
+    {"language": "en", "text": "They they don't"},
+    {"language": "en", "text": "It's older generation they're the ones that have gone out and"},
+    {"language": "en", "text": "People people from the age of thirty f there's a big drop off there"},
+    {"language": "en", "text": "For people up to the age of thirty five you're kinda saying yeah they want it"},
+    {"language": "en", "text": "But no they're not sort of most people that have the money are people from the age of thirty five to fifty five"},
+    {"language": "en", "text": "'cause they're the ones that have been working for twenty years"},
+    {"language": "en", "text": "D and tha and that's a that's quite a minority there so yeah it's not even like fifty fifty that's th thirty five per cent"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "I would say scra i'd say scrap that straight off"},
+    {"language": "en", "text": "So y so it's so it's so you got so that's something we should have a look into then i when desi when designing the ergonomics of see have a look if there's any w any medical background we can find out about this"},
+    {"language": "en", "text": "Let's jus we just want need to cover our arses so that people aren't gonna sue us in ten years' time"},
+    {"language": "en", "text": "Say your remote control gave me repetitive strain injury"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "They're having a lunch break at the moment but yeah"},
+    {"language": "en", "text": "I'll see if i can get see if i can get hold of them for the next meeting"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Okay"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Most people with money are thirty five to fifty five, not the younger generation.", "mustMention": ["fifty five"]},
+    {"kind": "commitment", "text": "Look into any medical background on the ergonomics, so nobody sues over repetitive strain injury.", "mustMention": ["medical"], "owner": "me"},
+    {"kind": "commitment", "text": "Try to get hold of them for the next meeting.", "mustMention": ["next meeting"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "number", "text": "thirty five"},
+    {"kind": "number", "text": "fifty five"},
+    {"kind": "number", "text": "thirty five per cent"}
+  ],
+  "questions": [
+    {"question": "Which age group has the money?", "answer": "Thirty five to fifty five."},
+    {"question": "What will they look into for the ergonomics?", "answer": "Any medical background."},
+    {"question": "What injury do they want to avoid being sued over?", "answer": "Repetitive strain injury."}
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "schema": 2,
+  "recordedAt": "2000-03-09T00:24:36Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": ["Dan"],
+  "transcript": [
+    {"language": "en", "text": "And we have we have quite a disparate number of"},
+    {"language": "en", "text": "web and other sorts of documents on this project sort of spread around. I have several and Dan has a few, and"},
+    {"language": "en", "text": "Yep."},
+    {"language": "en", "text": "Try try to s- consolidate. I mean, who wants to do that though? No one wants to do that. So."},
+    {"language": "en", "text": "Yeah, I own the project but I don't wanna do it."},
+    {"language": "en", "text": "It's mine! All mine!"},
+    {"language": "en", "text": "\"Wah-hah-hah-hah-hah-hah.\""},
+    {"language": "en", "text": "Yeah, I I'm talking about putting together all the data in a form that that is"},
+    {"language": "en", "text": "legible, and pleasant to read, and up to date, and et cetera, et cetera, et cetera."},
+    {"language": "en", "text": "Absolutely."},
+    {"language": "en", "text": "It's it's absolutely against the law to use a tool."},
+    {"language": "en", "text": "I haven't found any tools that I like. It's just as easy to use to edit the raw HTML as anything else."},
+    {"language": "en", "text": "It's obviously not true."},
+    {"language": "en", "text": "Now, I guess if I were if I were doing more powerful excuse me more complex web sites I might want to. But"},
+    {"language": "en", "text": "most of the web sites I do aren't that complex."},
+    {"language": "en", "text": "But."},
+    {"language": "en", "text": "I think both."},
+    {"language": "en", "text": "Mostly in house."},
+    {"language": "en", "text": "OK, well, send me links and I wi- send me pointers, rather, and I'll put it together."}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "The project's web and other documents are spread around and need consolidating.", "mustMention": ["documents|consolidate"]},
+    {"kind": "keyPoint", "text": "The speaker edits the raw HTML rather than use a tool.", "mustMention": ["HTML"]},
+    {"kind": "commitment", "text": "Put the web pages together once people send pointers.", "mustMention": ["put it together|pointers"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Dan"}
+  ],
+  "questions": [
+    {"question": "What will the speaker put together?", "answer": "The project's documents, from the pointers people send."},
+    {"question": "How does the speaker edit web sites?", "answer": "In raw HTML."}
+  ]
+}

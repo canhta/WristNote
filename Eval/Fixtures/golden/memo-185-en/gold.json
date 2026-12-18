@@ -1,0 +1,63 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "Well it's in the code"},
+    {"language": "en", "text": "Just that it you know it yeah you define a search object and then you search on that string"},
+    {"language": "en", "text": "I had to figure out how to how to do the same thing for the summary"},
+    {"language": "en", "text": "That's how i"},
+    {"language": "en", "text": "I had to i had to understand how to do the transcript how they did the transcript to do the summary myself"},
+    {"language": "en", "text": "Yeah just search for a specific string"},
+    {"language": "en", "text": "So you could just you know you could use that when you if you wanna take the data out and put it somewhere"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "If you have a a question about w what the p the code means or where to find the code that you wanna"},
+    {"language": "en", "text": "You know whatever you wanna do then just send me an email"},
+    {"language": "en", "text": "I can explain it"},
+    {"language": "en", "text": "Oh yeah"},
+    {"language": "en", "text": "Actually in the moment it's got a load of rubbish because the the the browser that i used from this from you know"},
+    {"language": "en", "text": "That they gave us had a lot of extra stuff in"},
+    {"language": "en", "text": "And i haven't dared throwing out to through out all the functions i haven't you know that i don't need"},
+    {"language": "en", "text": "Yeah just in case"},
+    {"language": "en", "text": "Exactly"},
+    {"language": "en", "text": "Yes"},
+    {"language": "en", "text": "So they're all in there ye still"},
+    {"language": "en", "text": "A lot of rubbish but they will be get will be chucked out right at the end i think"},
+    {"language": "en", "text": "Yes"},
+    {"language": "en", "text": "Exactly yes"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Precisely"},
+    {"language": "en", "text": "The weekend"},
+    {"language": "en", "text": "The weekend's still four days off"},
+    {"language": "en", "text": "Oh"},
+    {"language": "en", "text": "I don't actually have that much to do at the moment"},
+    {"language": "en", "text": "Well oh dear"},
+    {"language": "en", "text": "Well"},
+    {"language": "en", "text": "I can't remember what i'm supposed to do by the way"},
+    {"language": "en", "text": "Am i supposed to do the summarisation thingibob"},
+    {"language": "en", "text": "No"},
+    {"language": "en", "text": "You do"},
+    {"language": "en", "text": "Well i'll do that then"},
+    {"language": "en", "text": "Shall i do that then"},
+    {"language": "en", "text": "I mean"},
+    {"language": "en", "text": "Or you know"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "The search defines a search object and searches on a string; the summary was done the same way.", "mustMention": ["search object|string"]},
+    {"kind": "keyPoint", "text": "The browser still holds unused functions, to be thrown out at the end.", "mustMention": ["rubbish"]},
+    {"kind": "commitment", "text": "Do the summarisation.", "mustMention": ["summarisation|i'll do that"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "number", "text": "four days"}
+  ],
+  "questions": [
+    {"question": "How does the search work?", "answer": "It defines a search object and searches on a string."},
+    {"question": "What will the speaker do?", "answer": "The summarisation."}
+  ]
+}

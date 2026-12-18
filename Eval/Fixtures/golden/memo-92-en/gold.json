@@ -1,0 +1,58 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-07-12T22:04:16Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": false,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "Or you could just You could have it no active connection. Just SCP them."},
+    {"language": "en", "text": "Actually, it wouldn't be bad to have that, plus put on that machine a CD burner."},
+    {"language": "en", "text": "No."},
+    {"language": "en", "text": "A DVD burner, yeah."},
+    {"language": "en", "text": "I guess the real question is, where would we put it and who would do it? I guess whoever records the meeting."},
+    {"language": "en", "text": "I mean, it- it's not a big deal, but it's yet another thing you have to do."},
+    {"language": "en", "text": "No, because the transcription company does what they do."},
+    {"language": "en", "text": "Actually there are a few I saw a web-based one at one point."},
+    {"language": "en", "text": "Where you could send them audio files over the web and they send you back text files over the web. I should look that up again."},
+    {"language": "en", "text": "Mmm. Mmm."},
+    {"language": "en", "text": "I assume that you can send them anything that they can access"},
+    {"language": "en", "text": "with HTTP."},
+    {"language": "en", "text": "Half a gig."},
+    {"language": "en", "text": "Oh, no, wait. They're the beep files. Yeah, it's a p- hundred meg. They're the beep files. That's right. So they're smaller."},
+    {"language": "en", "text": "Yes."},
+    {"language": "en", "text": "And we are sending them the compressed ones, right?"},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "Were \"shortened\". Yeah."},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "The beep files, actually the \"shorten\" doesn't save a whole lot."},
+    {"language": "en", "text": "Right? Because the whole point is that it's extracting pie- pars- parts that are loud anyway."},
+    {"language": "en", "text": "So."},
+    {"language": "en", "text": "I think it only saves, like, half. Only."},
+    {"language": "en", "text": "OK. So I think we just gotta let things slide for now, and see"},
+    {"language": "en", "text": "see what's gonna happen. Nothing else really to do."},
+    {"language": "en", "text": "We have new equipment that I'm gonna try to set up tomorrow."},
+    {"language": "en", "text": "New wireless."},
+    {"language": "en", "text": "And so,"},
+    {"language": "en", "text": "Give us a couple more wireless channels."},
+    {"language": "en", "text": "Yep."}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "It wouldn't be bad to put a CD or DVD burner on that machine, done by whoever records the meeting.", "mustMention": ["burner"]},
+    {"kind": "commitment", "text": "Look up the web-based transcription service again.", "mustMention": ["look that up"], "owner": "me"},
+    {"kind": "keyPoint", "text": "The beep files are about a hundred meg, and shorten only saves about half on them.", "mustMention": ["beep files"]},
+    {"kind": "commitment", "text": "Set up the new wireless equipment tomorrow.", "mustMention": ["wireless"], "owner": "me", "due": "2001-07-13"}
+  ],
+  "entities": [
+    {"kind": "amount", "text": "half a gig"},
+    {"kind": "amount", "text": "hundred meg"}
+  ],
+  "questions": [
+    {"question": "What will the speaker set up tomorrow?", "answer": "The new wireless equipment."},
+    {"question": "What will the speaker look up?", "answer": "The web-based transcription service."},
+    {"question": "How big are the beep files?", "answer": "About a hundred meg."}
+  ]
+}
