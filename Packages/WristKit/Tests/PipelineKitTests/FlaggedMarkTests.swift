@@ -136,6 +136,40 @@ import TransferKit
     #expect(note.flaggedMarks.map(\.summary) == ["A real one."])
   }
 
+  @Test @MainActor
+  func aFlagForAMarkWhoseSegmentsHoldNoSpeechNeverReachesTheNoteTheWatchOrADestination()
+    async throws
+  {
+    let engine = ScriptedEngine(
+      draft: NoteDraft(
+        title: "Standup", oneLiner: "One line.", mode: .meeting, items: [],
+        segments: [Fixture.segment(0), Fixture.segment(1, "  \n"), Fixture.segment(2)],
+        flags: [
+          DraftFlag(markIndex: 0, summary: "Pricing was the open question."),
+          DraftFlag(markIndex: 2, summary: "I didn’t say anything in this segment."),
+          DraftFlag(markIndex: 3, summary: "Nothing was said."),
+          DraftFlag(markIndex: 4, summary: "Budget is frozen."),
+        ]))
+    let destination = ScriptedDestination("files")
+    let watch = FakeWatch()
+    let pipeline = NotePipeline(
+      modelContainer: container,
+      inbox: ChunkInbox(directory: directory.appending(path: "chunks")),
+      audioDirectory: directory.appending(path: "audio"),
+      engine: { engine },
+      destinations: [destination],
+      watch: watch
+    )
+    let chunks = try chunks()
+    for chunk in chunks { try await pipeline.receive(chunk) }
+
+    let summaries = ["Pricing was the open question.", "Budget is frozen."]
+    let note = try #require(try storedNote(chunks[0].metadata.recording.noteID))
+    #expect(note.flaggedMarks.map(\.summary) == summaries)
+    #expect(destination.deliveries.map { $0.flaggedMarks.map(\.summary) } == [summaries])
+    #expect(watch.notes.map { $0.flaggedMarks.map(\.summary) } == [summaries])
+  }
+
   @Test @MainActor func aMarkIsFlaggedOnceAndABlankSummaryIsNotAnEntry() async throws {
     let engine = ScriptedEngine(
       draft: draft(flags: [

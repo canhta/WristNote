@@ -31,7 +31,7 @@ enum NoteSchema {
       .filter { !$0.1.isEmpty }.map { "\($0.0): \($0.1)" }
     return """
       \(header.joined(separator: "\n"))
-      \(marksSection(input.marks))
+      \(marksSection(input.marks.compactMap { $0.speaking(in: segments) }))
       Transcript Segments:
       \(transcript)
       """
