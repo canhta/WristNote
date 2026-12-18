@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["JCD", "Marloes"],
   "transcript": [
     {"language": "en", "text": "Yeah"},

@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["OGI", "Ericsson"],
   "transcript": [
     {"language": "en", "text": "I see that. Oh, yeah."},

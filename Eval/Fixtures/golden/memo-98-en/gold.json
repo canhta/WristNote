@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Avendano"],
   "transcript": [
     {"language": "en", "text": "OK. And so I've been looking at Avendano's work and"},

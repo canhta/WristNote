@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Alima"],
   "transcript": [
     {"language": "en", "text": "I believe we've actually been only working on this this one for about twenty so we can continue discussing more new ideas if you'd like"},

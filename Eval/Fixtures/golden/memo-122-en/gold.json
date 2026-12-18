@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Appleton Tower"],
   "transcript": [
     {"language": "en", "text": "When it gets into the holidays and we're not necessarily around in the holidays and and"},
@@ -32,7 +32,7 @@
   "items": [
     {"kind": "keyPoint", "text": "If microphones plug into the Appleton Tower computers, the speaker could do it there too.", "mustMention": ["appleton"]},
     {"kind": "commitment", "text": "Sort out the tax forms before sending the paperwork in.", "mustMention": ["tax"], "owner": "me"},
-    {"kind": "keyPoint", "text": "Human resources asks for the A level examining board and copies of degrees, which seems ridiculous.", "mustMention": ["examining board"]}
+    {"kind": "keyPoint", "text": "A form asks for the A level examining board, which seems ridiculous to the speaker.", "mustMention": ["examining board"]}
   ],
   "entities": [
     {"kind": "name", "text": "Appleton Tower"}

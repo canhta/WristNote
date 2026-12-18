@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Nutmeg", "Mustard"],
   "transcript": [
     {"language": "en", "text": "Yeah, I'm not sure what's available on is it you said Nutmeg and what was the other one?"},

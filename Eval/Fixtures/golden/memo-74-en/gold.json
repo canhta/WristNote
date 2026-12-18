@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["IBM", "Liz"],
   "transcript": [
     {"language": "en", "text": "Now wasn't I thought that one of the proposals was that IBM was going to do an initial forced alignment, after they"},

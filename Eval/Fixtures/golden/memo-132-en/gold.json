@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Jean", "Sabrina"],
   "transcript": [
     {"language": "en", "text": "So one thing that would be very helpful for me because i haven't read i think we're in a situation where jean you know"},

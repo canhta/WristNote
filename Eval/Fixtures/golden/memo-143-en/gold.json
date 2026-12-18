@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": [],
   "transcript": [
     {"language": "en", "text": "We want large buttons for the essential things"},
@@ -36,7 +36,7 @@
     {"language": "en", "text": "I'll make sure to put up the minutes and the project documentation and including these powerpoint slides"}
   ],
   "items": [
-    {"kind": "keyPoint", "text": "The essential functions: something to keep it from getting lost, large accessible buttons, the extra functions hidden away, and fashionable.", "mustMention": ["large|lost"]},
+    {"kind": "keyPoint", "text": "The essentials are large accessible buttons, with the extra functions hidden away, and it should be fashionable.", "mustMention": ["large"]},
     {"kind": "keyPoint", "text": "They also want to think about a long life battery or charging, and space in living rooms.", "mustMention": ["battery|charging"]},
     {"kind": "keyPoint", "text": "After the meeting everyone completes a questionnaire and a summary, then lunch, then thirty minutes of individual work.", "mustMention": ["questionnaire"]},
     {"kind": "commitment", "text": "Put up the minutes and the project documentation, including the PowerPoint slides.", "mustMention": ["minutes"], "owner": "me"}

@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Pernilla"],
   "transcript": [
     {"language": "en", "text": "Right so anyone else got anything to say"},

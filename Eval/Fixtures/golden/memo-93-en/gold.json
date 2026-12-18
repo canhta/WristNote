@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["David", "Guenter"],
   "transcript": [
     {"language": "en", "text": "we're OK. We've got for the, compressed meetings we've still got about, I think it was four gigs,"},

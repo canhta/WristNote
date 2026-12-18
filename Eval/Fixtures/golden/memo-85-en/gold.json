@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Brian", "Thilo", "Adam", "IBM"],
   "transcript": [
     {"language": "en", "text": "Yeah. So, talked with Brian and gave him the"},

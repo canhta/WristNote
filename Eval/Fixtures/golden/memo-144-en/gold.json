@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["iPod"],
   "transcript": [
     {"language": "en", "text": "Yeah 'cause otherwise your fingers can't move around"},

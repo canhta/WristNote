@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Mits"],
   "transcript": [
     {"language": "en", "text": "The posters have always been in the coffee break which is why probably because normally they're limited on space and they"},

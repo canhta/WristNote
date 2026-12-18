@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["DICE"],
   "transcript": [
     {"language": "en", "text": "Can you send me a link to that paper so that i'll implement that in summarizer"},
@@ -39,7 +39,7 @@
     {"kind": "commitment", "text": "Implement the method from the paper in the summarizer, once the link is sent.", "mustMention": ["summarizer"], "owner": "me"},
     {"kind": "keyPoint", "text": "The speaker has time today, tomorrow and probably Friday.", "mustMention": ["friday"]},
     {"kind": "keyPoint", "text": "The sound tools have to be built on a DICE machine, and most DICE machines have no working sound card.", "mustMention": ["sound card"]},
-    {"kind": "commitment", "text": "Change the script to call the sound tools on DICE over SSH and copy the results back.", "mustMention": ["s. s. h.|script"], "owner": "me"}
+    {"kind": "keyPoint", "text": "The speaker can make the script return dummy stuff so it works on machines without sound.", "mustMention": ["dummy"]}
   ],
   "entities": [
     {"kind": "name", "text": "DICE"},

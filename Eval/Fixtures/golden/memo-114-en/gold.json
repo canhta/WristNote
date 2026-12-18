@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Jonathan", "NITE XML"],
   "transcript": [
     {"language": "en", "text": "Because then we can also do the display about who's speaking"},
@@ -35,7 +35,7 @@
   ],
   "items": [
     {"kind": "keyPoint", "text": "Loading all the data into the project with the NITE XML kit gives an error.", "mustMention": ["nite"]},
-    {"kind": "commitment", "text": "Ask Jonathan about lazy loading.", "mustMention": ["jonathan"], "owner": "me"},
+    {"kind": "commitment", "text": "Ask Jonathan about the NITE XML kit failing when everything is loaded.", "mustMention": ["jonathan"], "owner": "me"},
     {"kind": "keyPoint", "text": "If it can't be done in one go, they could process metadata for the whole series instead.", "mustMention": ["meta data|metadata"]}
   ],
   "entities": [

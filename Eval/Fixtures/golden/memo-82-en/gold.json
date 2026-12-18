@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Transcriber", "Mississippi State"],
   "transcript": [
     {"language": "en", "text": "OK, So, so, it's called \" Transcriber \" you said?"},

@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["origo", "EML"],
   "transcript": [
     {"language": "en", "text": "I can also give you a pointer to a paper of mine which is the the ultimate taxonomy of reference frames. So. I'm the only person in the world who actually knows how it works."},

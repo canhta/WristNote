@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Joe", "JP"],
   "transcript": [
     {"language": "en", "text": "I haven't i haven't had any discussions with him since"},

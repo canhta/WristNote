@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Java"],
   "transcript": [
     {"language": "en", "text": "It's like if it's fast enough on the fly then sure"},
@@ -47,7 +47,7 @@
   "items": [
     {"kind": "keyPoint", "text": "The only concern with doing it on the fly is speed and memory, with Java loading and processing the file.", "mustMention": ["on the fly"]},
     {"kind": "keyPoint", "text": "The end could have a point-form list of things still being worked on.", "mustMention": ["point form"]},
-    {"kind": "commitment", "text": "Take one quick look over the slides once they are sent.", "mustMention": ["look over"], "owner": "me"}
+    {"kind": "commitment", "text": "Take one quick look over them once they are sent to the speaker.", "mustMention": ["look over"], "owner": "me"}
   ],
   "entities": [
     {"kind": "name", "text": "Java"}
