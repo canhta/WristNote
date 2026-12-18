@@ -52,22 +52,22 @@ extension Range<Int> {
 
 extension NoteDraft {
   /// The draft's flags as they may be stored: one per Mark in `contexts`, the
-  /// first the Engine gave, with a summary that says something. The Evidence
-  /// is the Segments around the Mark that the draft's transcript contains,
-  /// and the Mark's own time, whatever the Engine cited.
+  /// first the Engine gave, with a summary that says something, for a Mark
+  /// with speech behind it in the draft's transcript. The Evidence is the
+  /// Segments around the Mark that hold speech, and the Mark's own time,
+  /// whatever the Engine cited.
   func validatedFlags(for contexts: [MarkContext]) -> [FlaggedMark] {
-    let known = Set(segments.map(\.id))
+    let spoken = contexts.compactMap { $0.speaking(in: segments) }
     var flagged = Set<Int>()
     return flags.compactMap { flag in
       let summary = flag.summary.trimmingCharacters(in: .whitespacesAndNewlines)
-      guard !summary.isEmpty, let context = contexts.first(where: { $0.index == flag.markIndex }),
+      guard !summary.isEmpty, let context = spoken.first(where: { $0.index == flag.markIndex }),
         flagged.insert(flag.markIndex).inserted
       else { return nil }
-      let segmentIDs = context.segmentIDs.filter(known.contains)
-      guard !segmentIDs.isEmpty else { return nil }
       return FlaggedMark(
         summary: summary,
-        evidence: Evidence(segmentIDs: segmentIDs, timestampMilliseconds: context.milliseconds))
+        evidence: Evidence(
+          segmentIDs: context.segmentIDs, timestampMilliseconds: context.milliseconds))
     }
     .sorted { $0.markMilliseconds < $1.markMilliseconds }
   }

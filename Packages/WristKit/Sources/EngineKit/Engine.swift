@@ -110,6 +110,20 @@ public struct MarkContext: Codable, Hashable, Sendable {
     self.milliseconds = milliseconds
     self.segmentIDs = segmentIDs
   }
+
+  /// The Mark with only the Segments of `transcript` that hold speech, or nil
+  /// when none does: the Segmenter keeps noisy audio whole, so a Segment near
+  /// a Mark can come back from transcription with no words, and a Mark with
+  /// nothing said around it gets no flag.
+  public func speaking(in transcript: [Segment]) -> MarkContext? {
+    let spoken = Set(
+      transcript.filter {
+        !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+      }.map(\.id))
+    let heard = segmentIDs.filter(spoken.contains)
+    return heard.isEmpty
+      ? nil : MarkContext(index: index, milliseconds: milliseconds, segmentIDs: heard)
+  }
 }
 
 /// One Segment's audio as an Engine receives it.
