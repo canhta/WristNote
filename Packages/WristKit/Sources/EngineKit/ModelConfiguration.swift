@@ -17,6 +17,22 @@ public struct ModelConfiguration: Hashable, Sendable {
     public let dollarsPerMillionInputTokens: Decimal
     public let dollarsPerMillionCachedInputTokens: Decimal
     public let dollarsPerMillionOutputTokens: Decimal
+    /// Whether the model takes `prompt_cache_options` and bills a cache write
+    /// at 1.25 times its input price: GPT-5.6 and later. Earlier models cache
+    /// implicitly and charge no write (developers.openai.com/api/docs/guides/prompt-caching).
+    public let explicitCaching: Bool
+
+    public init(
+      id: String, dollarsPerMillionInputTokens: Decimal,
+      dollarsPerMillionCachedInputTokens: Decimal, dollarsPerMillionOutputTokens: Decimal,
+      explicitCaching: Bool = false
+    ) {
+      self.id = id
+      self.dollarsPerMillionInputTokens = dollarsPerMillionInputTokens
+      self.dollarsPerMillionCachedInputTokens = dollarsPerMillionCachedInputTokens
+      self.dollarsPerMillionOutputTokens = dollarsPerMillionOutputTokens
+      self.explicitCaching = explicitCaching
+    }
 
     /// What `tokens` cost in dollars at this model's prices: uncached input,
     /// cached input and output, each per million.
@@ -98,13 +114,15 @@ public struct ModelConfiguration: Hashable, Sendable {
       id: "gpt-6-luna",
       dollarsPerMillionInputTokens: Decimal(sign: .plus, exponent: -1, significand: 1),
       dollarsPerMillionCachedInputTokens: Decimal(sign: .plus, exponent: -2, significand: 1),
-      dollarsPerMillionOutputTokens: Decimal(sign: .plus, exponent: -1, significand: 5)
+      dollarsPerMillionOutputTokens: Decimal(sign: .plus, exponent: -1, significand: 5),
+      explicitCaching: true
     ),
     TextModel(
       id: "gpt-5.6-luna",
       dollarsPerMillionInputTokens: Decimal(sign: .plus, exponent: -1, significand: 2),
       dollarsPerMillionCachedInputTokens: Decimal(sign: .plus, exponent: -2, significand: 2),
-      dollarsPerMillionOutputTokens: Decimal(sign: .plus, exponent: -1, significand: 12)
+      dollarsPerMillionOutputTokens: Decimal(sign: .plus, exponent: -1, significand: 12),
+      explicitCaching: true
     ),
   ]
 

@@ -50,13 +50,16 @@ public protocol Judge: Sendable {
 
 /// The judge on `ModelConfiguration.judge` through the Responses API with a
 /// strict schema. It shows the two Items in random order to cancel position
-/// bias, and keeps each verdict so a pair is judged once a run.
+/// bias, and keeps each verdict so a pair is judged once a run, and with a
+/// `VerdictCache` once across runs: the key is the prompt, schema, model and
+/// reasoning effort with the pair itself, whatever order it was shown in.
 public actor OpenAIJudge: Judge {
   public nonisolated let model: String
   private let engine: OpenAIEngine
   private let textModel: ModelConfiguration.TextModel
   private let reasoningEffort: ReasoningEffort?
   private let coin: @Sendable () -> Bool
+  private let cache: VerdictCache?
   private var verdicts: [String: JudgeVerdict] = [:]
   private var adherenceVerdicts: [String: AdherenceVerdict] = [:]
   private var spent = TokenUsage(input: 0, cachedInput: 0, output: 0)
@@ -66,8 +69,10 @@ public actor OpenAIJudge: Judge {
     engine: OpenAIEngine,
     model: ModelConfiguration.TextModel = ModelConfiguration.judge,
     reasoningEffort: ReasoningEffort? = nil,
+    cache: VerdictCache? = nil,
     coin: @escaping @Sendable () -> Bool = { Bool.random() }
   ) {
+    self.cache = cache
     self.engine = engine
     self.textModel = model
     self.reasoningEffort = reasoningEffort
@@ -79,7 +84,8 @@ public actor OpenAIJudge: Judge {
     let key = "item\u{1F}\(gold)\u{1F}\(predicted)"
     if let verdict = verdicts[key] { return verdict }
     let (first, second) = coin() ? (gold, predicted) : (predicted, gold)
-    let verdict = try await ask(.item, "Item 1: \(first)\nItem 2: \(second)")
+    let verdict: JudgeVerdict = try await respond(
+      .item, "Item 1: \(first)\nItem 2: \(second)", pair: key)
     verdicts[key] = verdict
     return verdict
   }
@@ -87,16 +93,17 @@ public actor OpenAIJudge: Judge {
   public func answers(_ question: GoldQuestion, in note: String) async throws -> JudgeVerdict {
     let key = "answer\u{1F}\(question.question)\u{1F}\(question.answer)\u{1F}\(note)"
     if let verdict = verdicts[key] { return verdict }
-    let verdict = try await ask(
+    let verdict: JudgeVerdict = try await respond(
       .answer,
-      "Question: \(question.question)\nReference answer: \(question.answer)\n\nNote:\n\(note)")
+      "Question: \(question.question)\nReference answer: \(question.answer)\n\nNote:\n\(note)",
+      pair: key)
     verdicts[key] = verdict
     return verdict
   }
 
   public func adheres(_ check: AdherenceCheck) async throws -> AdherenceVerdict {
     if let verdict = adherenceVerdicts[check.input] { return verdict }
-    let steps: AdherenceSteps = try await respond(.adherence, check.input)
+    let steps: AdherenceSteps = try await respond(.adherence, check.input, pair: check.input)
     let verdict = steps.verdict
     adherenceVerdicts[check.input] = verdict
     return verdict
@@ -104,27 +111,37 @@ public actor OpenAIJudge: Judge {
 
   public func tokens() -> TokenUsage { spent }
 
-  private func ask(_ prompt: JudgePrompt, _ input: String) async throws -> JudgeVerdict {
-    try await respond(prompt, input)
-  }
-
-  private func respond<Value: Decodable>(_ prompt: JudgePrompt, _ input: String) async throws
-    -> Value
-  {
+  /// `input` is what the model reads; `pair` is what the verdict is a verdict
+  /// on, which the cache keys on in place of the order the pair was shown in.
+  private func respond<Value: Codable>(
+    _ prompt: JudgePrompt, _ input: String, pair: String
+  ) async throws -> Value {
+    let instructions = try prompt.text()
+    let schema = prompt == .adherence ? Self.adherenceSchema : Self.schema
+    let key = DiskCache.digest([
+      instructions, Self.canonical(schema), textModel.id, reasoningEffort?.rawValue ?? "", pair,
+    ])
+    if let cache, let cached: Value = await cache.verdict(for: key) { return cached }
     let reply: OpenAIEngine.StructuredReply<Value> = try await engine.respond(
       model: textModel,
-      instructions: try prompt.text(),
+      instructions: instructions,
       input: input,
       schemaName: prompt == .adherence ? "adherence_verdict" : "verdict",
-      schema: prompt == .adherence ? Self.adherenceSchema : Self.schema,
+      schema: schema,
       reasoningEffort: reasoningEffort,
       for: UUID()
     )
+    cache?.store(reply.value, for: key)
     spent = TokenUsage(
       input: spent.input + reply.tokens.input,
       cachedInput: spent.cachedInput + reply.tokens.cachedInput,
       output: spent.output + reply.tokens.output)
     return reply.value
+  }
+
+  private static func canonical(_ schema: [String: Any]) -> String {
+    let data = try? JSONSerialization.data(withJSONObject: schema, options: .sortedKeys)
+    return String(decoding: data ?? Data(), as: UTF8.self)
   }
 
   /// The reason comes before the verdict, so the model gives it first.
