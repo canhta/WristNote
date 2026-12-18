@@ -5,6 +5,7 @@ import Foundation
 import NoteKit
 import SwiftData
 import Synchronization
+import TestScratch
 import TransferKit
 
 @testable import PipelineKit
@@ -114,8 +115,7 @@ enum Fixture {
   }
 
   static func directory() throws -> URL {
-    let url = FileManager.default.temporaryDirectory
-      .appending(path: "PipelineKitTests-\(UUID().uuidString)", directoryHint: .isDirectory)
+    let url = TestScratch.path("PipelineKitTests")
     try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
     return url
   }
@@ -282,19 +282,5 @@ enum Fixture {
       items: items,
       segments: segments
     )
-  }
-}
-
-/// A value the test changes while a pipeline reads it, such as the wall clock.
-final class Changeable<Value: Sendable>: Sendable {
-  private let value: Mutex<Value>
-
-  init(_ value: Value) {
-    self.value = Mutex(value)
-  }
-
-  var current: Value {
-    get { value.withLock { $0 } }
-    set { value.withLock { $0 = newValue } }
   }
 }

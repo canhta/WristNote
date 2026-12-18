@@ -137,13 +137,32 @@ public struct ModelConfiguration: Hashable, Sendable {
     dollarsPerMillionOutputTokens: 0
   )
 
-  /// What the Apple Engine runs on: on-device transcription and the
-  /// on-device model, both free. Eval records a run of the Apple Engine
-  /// under it.
-  public static let apple = ModelConfiguration(
-    transcription: TranscriptionModel(id: "apple-speech-on-device", dollarsPerAudioMinute: 0),
-    memoExtraction: appleOnDevice, longExtraction: appleOnDevice, answer: appleOnDevice,
-    extractionReasoningEffort: nil, extractionPrompt: .appleNoteExtraction)
+  /// Apple's on-device transcription, which the Apple Engine hears with:
+  /// free, like the on-device model.
+  public static let appleSpeech = TranscriptionModel(
+    id: "apple-speech-on-device", dollarsPerAudioMinute: 0)
+
+  /// The models of an Engine whose stages run where `transcription` and
+  /// `writing` say (ADR-0004): Apple's on-device models for an Apple stage,
+  /// this configuration's for an OpenAI one. Eval records a run under it.
+  public func staged(transcription: EngineName, writing: EngineName) -> ModelConfiguration {
+    let apple = writing == .apple
+    return ModelConfiguration(
+      transcription: transcription == .apple ? Self.appleSpeech : self.transcription,
+      memoExtraction: apple ? Self.appleOnDevice : memoExtraction,
+      longExtraction: apple ? Self.appleOnDevice : longExtraction,
+      answer: apple ? Self.appleOnDevice : answer,
+      extractionReasoningEffort: apple ? nil : extractionReasoningEffort,
+      extractionPrompt: apple ? .appleNoteExtraction : extractionPrompt)
+  }
+
+  /// The Engine that transcribes under this configuration.
+  public var transcriptionEngine: EngineName {
+    transcription == Self.appleSpeech ? .apple : .openAI
+  }
+
+  /// The Engine that writes under this configuration.
+  public var writingEngine: EngineName { answer == Self.appleOnDevice ? .apple : .openAI }
 
   /// `modelID` is not in `extractionCandidates`.
   public struct UnknownExtractionModel: Error, CustomStringConvertible {

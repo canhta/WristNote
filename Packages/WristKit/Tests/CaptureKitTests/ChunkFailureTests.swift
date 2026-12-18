@@ -1,6 +1,7 @@
 import CaptureKit
 import Foundation
 import NoteKit
+import TestScratch
 import Testing
 import TransferKit
 import WristKitTestSupport
@@ -19,8 +20,7 @@ struct ChunkFailureTests {
 
   init() {
     store = ChunkStore(
-      directory: FileManager.default.temporaryDirectory
-        .appending(path: "ChunkFailureTests-\(UUID().uuidString)")
+      directory: TestScratch.path("ChunkFailureTests")
     )
     recorder = Recorder(source: source, transport: transport, store: store, clock: clock)
   }

@@ -229,7 +229,7 @@ extension CalendarEvent {
       modelContainer: container,
       inbox: ChunkInbox(directory: directory.appending(path: "chunks")),
       audioDirectory: directory.appending(path: "audio"),
-      engine: { try setup.engine() },
+      engine: { try setup.engine().map { StagedEngine($0) } },
       destinations: [],
       calendar: { FakeCalendar([event]) }
     )

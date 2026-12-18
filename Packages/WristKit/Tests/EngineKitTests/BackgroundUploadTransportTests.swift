@@ -1,6 +1,7 @@
 import Foundation
 import NoteKit
 import Synchronization
+import TestScratch
 import Testing
 
 @testable import EngineKit
@@ -139,8 +140,7 @@ func eventually(
   let noteID = UUID()
 
   init() throws {
-    uploads = FileManager.default.temporaryDirectory
-      .appending(path: "BackgroundUploadTransportTests-\(UUID().uuidString)")
+    uploads = TestScratch.path("BackgroundUploadTransportTests")
     let configuration = URLSessionConfiguration.ephemeral
     configuration.protocolClasses = [ScriptedServer.self]
     transport = try BackgroundUploadTransport(

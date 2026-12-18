@@ -1,6 +1,7 @@
 import EngineKit
 import Foundation
 import NoteKit
+import TestScratch
 import Testing
 
 @testable import EvalKit
@@ -59,8 +60,7 @@ import Testing
       variants: [
         "memo-a-one-on-one": VariantFixture.file(base: "memo-a", .init(builtIn: "one-on-one"))
       ])
-    let cassettes = FileManager.default.temporaryDirectory.appending(
-      path: "eval-cassettes-\(UUID().uuidString)")
+    let cassettes = TestScratch.path("eval-cassettes")
     let options = try EvalOptions([
       "--set", "templates", "--fixtures", root.path(), "--cassettes", cassettes.path(),
     ])
@@ -205,8 +205,7 @@ enum GateFixture {
 
   @Test func theRecordSaysWhatAReaderMustKnowAboutHowItWasMade() async throws {
     let root = try GateFixture.root()
-    let results = FileManager.default.temporaryDirectory.appending(
-      path: "gate-results-\(UUID().uuidString)")
+    let results = TestScratch.path("gate-results")
     let pairs = AdherenceFixture.balancedPairs()
     var options = try GateFixture.options(
       root, results: results, ["--inference", "opencode-go", "--transcription", "replay"])
@@ -406,8 +405,7 @@ enum GateFixture {
     async throws
   {
     let root = try GateFixture.root()
-    let results = FileManager.default.temporaryDirectory.appending(
-      path: "gate-results-\(UUID().uuidString)")
+    let results = TestScratch.path("gate-results")
     let pairs = AdherenceFixture.balancedPairs()
 
     let output = await GateFixture.run(

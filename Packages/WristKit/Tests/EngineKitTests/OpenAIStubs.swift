@@ -1,5 +1,6 @@
 import Foundation
 import NoteKit
+import TestScratch
 
 @testable import EngineKit
 
@@ -15,8 +16,7 @@ actor SleepRecorder {
 enum EngineFixture {
   /// A small file standing in for the reassembled Recording audio.
   static func audioFile() throws -> URL {
-    let url = FileManager.default.temporaryDirectory
-      .appending(path: "engine-\(UUID().uuidString).m4a")
+    let url = TestScratch.path("engine.m4a")
     try Data("fake-aac-bytes".utf8).write(to: url)
     return url
   }

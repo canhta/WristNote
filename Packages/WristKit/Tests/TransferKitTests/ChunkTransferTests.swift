@@ -1,6 +1,7 @@
 import CaptureKit
 import Foundation
 import NoteKit
+import TestScratch
 import Testing
 import TransferKit
 import WristKitTestSupport
@@ -18,8 +19,7 @@ struct ChunkTransferTests {
   let noteID = UUID()
 
   init() {
-    root = FileManager.default.temporaryDirectory
-      .appending(path: "ChunkTransferTests-\(UUID().uuidString)", directoryHint: .isDirectory)
+    root = TestScratch.path("ChunkTransferTests")
     let watchStore = ChunkStore(directory: root.appending(path: "Watch"))
     self.watchStore = watchStore
     phoneInbox = ChunkInbox(directory: root.appending(path: "Phone"))

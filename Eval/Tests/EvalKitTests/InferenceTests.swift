@@ -1,6 +1,7 @@
 import EngineKit
 import Foundation
 import NoteKit
+import TestScratch
 import Testing
 
 @testable import EvalKit
@@ -154,7 +155,7 @@ private let goReply = """
     ])
     #expect(go.transcription == .reference)
     #expect(go.inference == .opencodeGo)
-    let env = FileManager.default.temporaryDirectory.appending(path: "env-\(UUID().uuidString)")
+    let env = TestScratch.path("env")
     try "EVAL_INFERENCE=opencode-go\n".write(to: env, atomically: true, encoding: .utf8)
     let fromEnv = try EvalOptions.commandLine([
       "--set", "golden", "--transcription", "reference", "--env", env.path(),
@@ -179,20 +180,20 @@ private let goReply = """
   }
 
   @Test func theEnvFileCanChooseTheEndpointAndTheFlagWins() throws {
-    let env = FileManager.default.temporaryDirectory.appending(path: "env-\(UUID().uuidString)")
+    let env = TestScratch.path("env")
     try "OPENCODE_API_KEY=go-secret\nEVAL_INFERENCE=opencode-go\n".write(
       to: env, atomically: true, encoding: .utf8)
 
     #expect(try Inference.resolve(flag: nil, envFile: env) == .opencodeGo)
     #expect(try Inference.resolve(flag: .openai, envFile: env) == .openai)
     #expect(try Secrets.value(named: "OPENCODE_API_KEY", envFile: env) == "go-secret")
-    let empty = FileManager.default.temporaryDirectory.appending(path: "env-\(UUID().uuidString)")
+    let empty = TestScratch.path("env")
     try "OPENAI_API_KEY=k\n".write(to: empty, atomically: true, encoding: .utf8)
     #expect(try Inference.resolve(flag: nil, envFile: empty) == .openai)
     #expect(throws: Secrets.Missing.self) {
       try Secrets.value(named: "OPENCODE_API_KEY", envFile: empty)
     }
-    let wrong = FileManager.default.temporaryDirectory.appending(path: "env-\(UUID().uuidString)")
+    let wrong = TestScratch.path("env")
     try "EVAL_INFERENCE=azure\n".write(to: wrong, atomically: true, encoding: .utf8)
     #expect(throws: Inference.Unknown.self) { try Inference.resolve(flag: nil, envFile: wrong) }
   }
@@ -262,7 +263,7 @@ actor ExtractionRecorder: Engine {
   }
 
   @Test func theTranscriptionsAreReadFromTheCassettesByFixture() throws {
-    let folder = FileManager.default.temporaryDirectory.appending(path: "cass-\(UUID().uuidString)")
+    let folder = TestScratch.path("cass")
     let draft = EvalFixture.draft(commitment: "Send the deck.", transcript: "I will send the deck.")
     let usage = Usage(audioSeconds: 12.5, tokensByModel: [:])
     let result = StatFixture.result("memo-a", right: true)

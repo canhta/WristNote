@@ -2,6 +2,7 @@ import CaptureKit
 import Foundation
 import NoteKit
 import Synchronization
+import TestScratch
 import Testing
 import TransferKit
 import WristKitTestSupport
@@ -14,8 +15,7 @@ struct StartNoticeTests {
   let transport = InMemoryTransport()
   let clock = TestClock()
   let store = ChunkStore(
-    directory: FileManager.default.temporaryDirectory
-      .appending(path: "StartNoticeTests-\(UUID().uuidString)"))
+    directory: TestScratch.path("StartNoticeTests"))
 
   func recorder(
     sound: (any StartSound)?, plays: @escaping @Sendable () -> Bool = { true }

@@ -1,6 +1,7 @@
 import EngineKit
 import Foundation
 import NoteKit
+import TestScratch
 import Testing
 
 @testable import EvalKit
@@ -125,7 +126,7 @@ import Testing
   }
 
   private func scratch() -> URL {
-    FileManager.default.temporaryDirectory.appending(path: "eval-results-\(UUID().uuidString)")
+    TestScratch.path("eval-results")
   }
 
   private func twoSets() throws -> URL {

@@ -1,5 +1,6 @@
 import Foundation
 import NoteKit
+import TestScratch
 import Testing
 
 @testable import TransferKit
@@ -10,8 +11,7 @@ import Testing
   let directory: URL
 
   init() throws {
-    directory = FileManager.default.temporaryDirectory
-      .appending(path: "EvidenceClipTests-\(UUID().uuidString)", directoryHint: .isDirectory)
+    directory = TestScratch.path("EvidenceClipTests")
     try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
   }
 

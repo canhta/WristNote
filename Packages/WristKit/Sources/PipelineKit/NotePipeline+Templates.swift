@@ -130,6 +130,9 @@ extension NotePipeline {
     note.flaggedMarks = result.draft.validatedFlags(for: marks)
     note.appliedTemplate = resolved.applied
     note.usage = note.usage.adding(result.usage)
+    if let written = result.stages?.writing {
+      note.stages = NoteStages(transcription: note.stages?.transcription, writing: written)
+    }
     try modelContext.save()
     log.info(
       "Note \(noteID, privacy: .public) re-written, kept \(kept.count) delivered items")

@@ -1,6 +1,7 @@
 import CaptureKit
 import Foundation
 import NoteKit
+import TestScratch
 import Testing
 import TransferKit
 import WristKitTestSupport
@@ -15,8 +16,7 @@ struct WatchRelaunchTests {
   let source = ScriptedAudioSource()
 
   init() {
-    let root = FileManager.default.temporaryDirectory
-      .appending(path: "WatchRelaunchTests-\(UUID().uuidString)", directoryHint: .isDirectory)
+    let root = TestScratch.path("WatchRelaunchTests")
     store = ChunkStore(directory: root.appending(path: "Watch"))
     phoneInbox = ChunkInbox(directory: root.appending(path: "Phone"))
   }

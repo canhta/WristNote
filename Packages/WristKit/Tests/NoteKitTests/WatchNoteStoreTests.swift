@@ -1,4 +1,5 @@
 import Foundation
+import TestScratch
 import Testing
 
 @testable import NoteKit
@@ -8,8 +9,7 @@ import Testing
   let file: URL
 
   init() {
-    file = FileManager.default.temporaryDirectory
-      .appending(path: "WatchNoteStoreTests-\(UUID().uuidString)")
+    file = TestScratch.path("WatchNoteStoreTests")
       .appending(path: "notes.json")
   }
 

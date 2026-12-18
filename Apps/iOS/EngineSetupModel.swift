@@ -4,40 +4,58 @@ import NoteKit
 import Observation
 import os
 
-/// Which Engine makes the Wearer's Notes, and the Wearer's actions on the
-/// OpenAI key. The key goes straight from the text field into the Keychain
-/// and is never read back for display.
+/// Where each stage of making a Note runs (ADR-0004), and the Wearer's
+/// actions on the OpenAI key. The key goes straight from the text field into
+/// the Keychain and is never read back for display.
 @MainActor @Observable
 final class EngineSetupModel {
-  /// Whether an Engine can make Notes: Apple Intelligence, or OpenAI with a
-  /// saved key.
+  /// The Wearer's choice for each stage. Changing it is stored at once, and
+  /// Notes that waited are made when it lets a stage run.
+  var settings: EngineSettings {
+    didSet {
+      guard settings != oldValue else { return }
+      do {
+        try settings.store()
+      } catch {
+        logger.error("Storing the Engine settings failed: \(error)")
+      }
+      Task { await refresh() }
+    }
+  }
+  /// Whether both stages can run: Notes are made.
   private(set) var isReady = false
-  /// Whether the Wearer saved an OpenAI key, which opts into OpenAI.
+  /// Why a stage cannot run, while one cannot.
+  private(set) var block: EngineSelection.Block?
+  /// Whether the Wearer saved an OpenAI key.
   private(set) var hasOpenAIKey = false
-  /// Whether this iPhone can make Notes with Apple Intelligence.
+  /// Whether Apple Intelligence can write Notes on this iPhone now.
   private(set) var isAppleIntelligenceAvailable = false
+  /// Whether this iPhone transcribes on device.
+  private(set) var canTranscribeOnDevice = false
   private(set) var problem: LocalizedStringResource?
 
   @ObservationIgnored private let setup: OpenAISetup
   @ObservationIgnored private let selection: EngineSelection
-  @ObservationIgnored private let appleIntelligence: @Sendable () -> AppleIntelligence
+  @ObservationIgnored private let apple: @Sendable () -> AppleCapabilities
   @ObservationIgnored private let engineBecameReady: @Sendable () async -> Void
   private let logger = Logger(category: "EngineSetup")
 
   init(
-    setup: OpenAISetup, appleIntelligence: @escaping @Sendable () -> AppleIntelligence,
+    setup: OpenAISetup, selection: EngineSelection,
+    apple: @escaping @Sendable () -> AppleCapabilities,
     engineBecameReady: @escaping @Sendable () async -> Void
   ) {
     self.setup = setup
-    self.selection = EngineSelection(openAI: setup, appleIntelligence: appleIntelligence)
-    self.appleIntelligence = appleIntelligence
+    self.selection = selection
+    self.apple = apple
     self.engineBecameReady = engineBecameReady
+    settings = .stored()
     read()
   }
 
-  /// Reads the choice again, as Apple Intelligence can become ready (its
+  /// Reads the plans again, as Apple Intelligence can become ready (its
   /// model finished downloading) while the app runs, and processes the Notes
-  /// that waited when an Engine became ready.
+  /// that waited when both stages became able to run.
   func refresh() async {
     let wasReady = isReady
     read()
@@ -72,16 +90,34 @@ final class EngineSetupModel {
     }
   }
 
+  /// What the Wearer reads while a stage cannot run.
+  var blockText: LocalizedStringResource? {
+    switch block {
+    case .openAIKeyNeeded:
+      LocalizedStringResource(
+        "Until you add your OpenAI key, your Recordings wait safely on this iPhone.")
+    case .appleIntelligenceUnavailable:
+      LocalizedStringResource(
+        "Apple Intelligence can't write Notes on this iPhone now. Choose Automatic or OpenAI for writing, or your Recordings wait safely on this iPhone."
+      )
+    case .onDeviceTranscriptionUnavailable:
+      LocalizedStringResource(
+        "This iPhone can't transcribe on its own. Choose Automatic or OpenAI for transcription, or your Recordings wait safely on this iPhone."
+      )
+    case nil: nil
+    }
+  }
+
   private func read() {
-    isAppleIntelligenceAvailable = appleIntelligence() == .available
+    let device = apple()
+    isAppleIntelligenceAvailable = device.writing == .available
+    canTranscribeOnDevice = device.transcription
     do {
       hasOpenAIKey = try setup.isReady()
-      switch try selection.choice() {
-      case .apple, .openAI: isReady = true
-      case .openAIKeyNeeded(let reason):
-        isReady = false
-        logger.info(
-          "Apple Intelligence is unavailable: \(String(describing: reason), privacy: .public)")
+      block = try selection.plans().block
+      isReady = block == nil
+      if let block {
+        logger.info("A stage cannot run: \(String(describing: block), privacy: .public)")
       }
     } catch {
       logger.error("Reading the Engine setup failed: \(error)")

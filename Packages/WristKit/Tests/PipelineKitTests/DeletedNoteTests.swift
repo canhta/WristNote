@@ -3,6 +3,7 @@ import NoteKit
 import SwiftData
 import Testing
 import TransferKit
+import WristKitTestSupport
 
 @testable import EngineKit
 @testable import PipelineKit

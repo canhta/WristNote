@@ -189,7 +189,7 @@ protocol EngineHarness: Sendable, CustomTestStringConvertible {
   /// An Engine that hears `speech[i]` in the audio of `input.segments[i]`
   /// and whose model gives `replies` in order.
   func engine(input: EngineInput, speech: [String], replies: [ContractReply]) async throws
-    -> any Engine
+    -> StagedEngine
   /// How many Segments the last Engine transcribed.
   func heardAudio() async -> Int
 }
@@ -199,7 +199,7 @@ final class OpenAIHarness: EngineHarness {
   var testDescription: String { "OpenAI Engine" }
 
   func engine(input: EngineInput, speech: [String], replies: [ContractReply]) async throws
-    -> any Engine
+    -> StagedEngine
   {
     let stub = ContractTransport(
       speech: Dictionary(uniqueKeysWithValues: zip(input.segments.map(\.id), speech)),
@@ -212,9 +212,10 @@ final class OpenAIHarness: EngineHarness {
         }
       })
     transport.withLock { $0 = stub }
-    return OpenAIEngine(
-      apiKey: "sk-test-not-a-real-key", transport: stub,
-      retryPolicy: RetryPolicy(maxRetries: 0, baseDelay: .zero, jitter: { 1 }, sleep: { _ in }))
+    return StagedEngine(
+      OpenAIEngine(
+        apiKey: "sk-test-not-a-real-key", transport: stub,
+        retryPolicy: RetryPolicy(maxRetries: 0, baseDelay: .zero, jitter: { 1 }, sleep: { _ in })))
   }
 
   func heardAudio() async -> Int {
@@ -260,12 +261,18 @@ final class AppleHarness: EngineHarness {
   var testDescription: String { "Apple Engine" }
 
   func engine(input: EngineInput, speech: [String], replies: [ContractReply]) async throws
-    -> any Engine
+    -> StagedEngine
   {
     let scripted = ScriptedTranscriber(
       speech: Dictionary(uniqueKeysWithValues: zip(input.segments.map(\.audio), speech)))
     transcriber.withLock { $0 = scripted }
-    return AppleEngine(
+    return StagedEngine(appleEngine(scripted, replies: replies))
+  }
+
+  private func appleEngine(_ scripted: ScriptedTranscriber, replies: [ContractReply])
+    -> AppleEngine
+  {
+    AppleEngine(
       transcriber: scripted,
       model: ScriptedLanguageModel(
         replies.map { reply in

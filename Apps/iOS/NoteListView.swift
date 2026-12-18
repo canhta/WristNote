@@ -10,6 +10,7 @@ struct NoteListView: View {
   @State private var player = RecordingPlayer()
   @State private var isOnboarding = false
   @State private var isSettingUpEngine = false
+  @State private var isShowingEngineSettings = false
   @State private var isChoosingReminders = false
   @State private var isChoosingCalendar = false
   @State private var isShowingPrivacy = false
@@ -77,7 +78,12 @@ struct NoteListView: View {
       engineReady: engineSetup.isReady, hasQueuedNotes: notes.contains { $0.status == .queued })
     {
     case .onboarding: isOnboarding = true
-    case .engineSetup: isSettingUpEngine = true
+    case .engineSetup:
+      if engineSetup.block == .openAIKeyNeeded {
+        isSettingUpEngine = true
+      } else {
+        isShowingEngineSettings = true
+      }
     case nil: break
     }
   }
@@ -95,11 +101,19 @@ struct NoteListView: View {
               .listRowBackground(Color.clear)
           }
         }
-        if !engineSetup.isReady {
+        if engineSetup.block == .openAIKeyNeeded {
           Section {
             Button("Add Your OpenAI Key", systemImage: "key") { isSettingUpEngine = true }
           } footer: {
             Text("Until you add one, your Recordings wait safely on this iPhone.")
+          }
+        } else if let blockText = engineSetup.blockText {
+          Section {
+            Button("Transcription and Writing", systemImage: "waveform") {
+              isShowingEngineSettings = true
+            }
+          } footer: {
+            Text(blockText)
           }
         }
         if let event = nextEvent.event, search.isEmpty {
@@ -157,6 +171,9 @@ struct NoteListView: View {
       .sheet(isPresented: $isOnboarding) {
         OnboardingView()
       }
+      .sheet(isPresented: $isShowingEngineSettings) {
+        EngineSettingsView()
+      }
       .sheet(isPresented: $isSettingUpEngine) {
         EngineSetupView()
       }
@@ -198,7 +215,9 @@ struct NoteListView: View {
         // for iOS: limit onscreen controls).
         ToolbarItem(placement: .topBarTrailing) {
           Menu("Settings", systemImage: "gearshape") {
-            Button("OpenAI Key", systemImage: "key") { isSettingUpEngine = true }
+            Button("Transcription and Writing", systemImage: "waveform") {
+              isShowingEngineSettings = true
+            }
             Button("Profile", systemImage: "person.crop.circle") { isShowingProfile = true }
             Button("Reminders", systemImage: "checklist") { isChoosingReminders = true }
             Button("Calendar", systemImage: "calendar") { isChoosingCalendar = true }
@@ -231,6 +250,7 @@ struct NoteListView: View {
         if arguments.contains("-openProfile") { isShowingProfile = true }
         if arguments.contains("-openRules") { isShowingRules = true }
         if arguments.contains("-openEngineSetup") { isSettingUpEngine = true }
+        if arguments.contains("-openEngineSettings") { isShowingEngineSettings = true }
         if arguments.contains("-openReminders") { isChoosingReminders = true }
         if arguments.contains("-openCalendar") { isChoosingCalendar = true }
         if arguments.contains("-openDoubleTap") { isShowingDoubleTap = true }
