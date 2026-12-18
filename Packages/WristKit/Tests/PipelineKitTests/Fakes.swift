@@ -28,16 +28,13 @@ actor ScriptedEngine: Engine {
   private(set) var questions: [QuestionInput] = []
   /// Every transcript `extractNote` was given, with its input.
   private(set) var extractions: [(transcript: [Segment], input: EngineInput)] = []
-  nonisolated let takesTemplate: Bool
 
   init(
-    _ script: Script, answers: AnswerScript = .failure(Failure()), rewrites: [Script] = [],
-    takesTemplate: Bool = true
+    _ script: Script, answers: AnswerScript = .failure(Failure()), rewrites: [Script] = []
   ) {
     self.script = script
     self.answerScript = answers
     self.rewrites = rewrites
-    self.takesTemplate = takesTemplate
   }
 
   /// What `answer` does: reply with a scripted draft, or throw.

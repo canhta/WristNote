@@ -14,7 +14,6 @@ public struct SystemSpec: Hashable, Sendable {
   public let extractionModel: String?
   public let reasoningEffort: ReasoningEffort?
   public let keywords: Bool?
-  public let extractionPrompt: Prompt?
   public let template: TemplateID?
 
   public init(_ text: String) throws {
@@ -24,7 +23,6 @@ public struct SystemSpec: Hashable, Sendable {
     var extractionModel: String?
     var reasoningEffort: ReasoningEffort?
     var keywords: Bool?
-    var extractionPrompt: Prompt?
     var template: TemplateID?
     if text != "current" {
       for pair in text.split(separator: ",") {
@@ -44,11 +42,6 @@ public struct SystemSpec: Hashable, Sendable {
         case "keywords":
           guard ["on", "off"].contains(parts[1]) else { throw Invalid(text: text) }
           keywords = parts[1] == "on"
-        case "extraction-prompt":
-          guard let prompt = EvalOptions.extractionPrompt(version: parts[1]) else {
-            throw Invalid(text: text)
-          }
-          extractionPrompt = prompt
         case "template":
           guard Template.builtIn(TemplateID(parts[1]), in: .english) != nil else {
             throw Invalid(text: text)
@@ -60,7 +53,7 @@ public struct SystemSpec: Hashable, Sendable {
       guard
         transcription != nil || extraction != nil || extractionModel != nil
           || reasoningEffort != nil || keywords != nil
-          || extractionPrompt != nil || template != nil
+          || template != nil
       else {
         throw Invalid(text: text)
       }
@@ -70,14 +63,13 @@ public struct SystemSpec: Hashable, Sendable {
     self.extractionModel = extractionModel
     self.reasoningEffort = reasoningEffort
     self.keywords = keywords
-    self.extractionPrompt = extractionPrompt
     self.template = template
   }
 
   public struct Invalid: Error, CustomStringConvertible {
     public let text: String
     public var description: String {
-      "not a system: \"\(text)\". Write `current` or key=value pairs of transcription (openai|apple), extraction (openai|apple), extraction-model, reasoning-effort, extraction-prompt (3|4), template (a built-in Template's ID) and keywords (on|off), separated by commas"
+      "not a system: \"\(text)\". Write `current` or key=value pairs of transcription (openai|apple), extraction (openai|apple), extraction-model, reasoning-effort, template (a built-in Template's ID) and keywords (on|off), separated by commas"
     }
   }
 
@@ -89,7 +81,6 @@ public struct SystemSpec: Hashable, Sendable {
     options.extractionModel = extractionModel ?? options.extractionModel
     options.reasoningEffort = reasoningEffort ?? options.reasoningEffort
     options.keywords = keywords ?? options.keywords
-    options.extractionPrompt = extractionPrompt ?? options.extractionPrompt
     options.template = template ?? options.template
     return options
   }
@@ -120,6 +111,9 @@ public struct CompareOptions: Sendable {
   /// defaulted to `EvalOptions.defaultResults`.
   public static func commandLine(_ arguments: [String]) throws -> CompareOptions {
     var options = try CompareOptions(arguments)
+    guard ![.a, .b].contains(where: { options.options(of: $0).writesWithTemplates }) else {
+      throw EvalOptions.NoEngineWritesTemplates()
+    }
     options.shared.inference = try options.shared.resolvedInference()
     options.shared.results = options.shared.results ?? EvalOptions.defaultResults
     return options
@@ -127,7 +121,7 @@ public struct CompareOptions: Sendable {
 
   public struct Usage: Error, CustomStringConvertible {
     public var description: String {
-      "usage: eval compare <A> <B> [--set dev|golden|templates] [--fixtures <root>] [--results <dir>] [--env <file>] [--runs <n>] [--filter kind=<k>,lang=<l>,cond=<c>] [--sample <n>] [--no-judge] [--inference openai|opencode-go] [--transcription live|replay|reference] [--judge-model <id>], [--spoken-language en|vi], where A and B are `current` or key=value pairs of transcription (openai|apple), extraction (openai|apple), extraction-model, reasoning-effort, extraction-prompt (3|4), template (a built-in Template's ID) and keywords (on|off)"
+      "usage: eval compare <A> <B> [--set dev|golden|templates] [--fixtures <root>] [--results <dir>] [--env <file>] [--runs <n>] [--filter kind=<k>,lang=<l>,cond=<c>] [--sample <n>] [--no-judge] [--inference openai|opencode-go] [--transcription live|replay|reference] [--judge-model <id>], [--spoken-language en|vi], where A and B are `current` or key=value pairs of transcription (openai|apple), extraction (openai|apple), extraction-model, reasoning-effort, template (a built-in Template's ID) and keywords (on|off)"
     }
   }
 

@@ -19,7 +19,6 @@ public struct OpenAIEngine: Transcriber, NoteWriter {
   private let configuration: ModelConfiguration
 
   public var name: EngineName { .openAI }
-  public var takesTemplate: Bool { configuration.extractionPrompt.takesTemplate }
   private let transport: any HTTPTransport
   private let retryPolicy: RetryPolicy
 
@@ -242,20 +241,12 @@ public struct OpenAIEngine: Transcriber, NoteWriter {
     input: EngineInput,
     model: ModelConfiguration.TextModel
   ) async throws -> Extraction {
-    let prompt = configuration.extractionPrompt
-    var instructions = try prompt.text()
-    if prompt.takesTemplate {
-      let guidance = NoteSchema.guidance(input.template)
-      if !guidance.isEmpty {
-        instructions += "\n\n" + guidance + "\n\n" + NoteSchema.afterGuidance
-      }
-    }
     let reply: StructuredReply<NoteSchema.Note> = try await respond(
       model: model,
-      instructions: instructions,
+      instructions: try configuration.extractionPrompt.text(),
       input: NoteSchema.userMessage(segments: segments, input: input),
       schemaName: "note",
-      schema: NoteSchema.jsonSchema(withSections: prompt.takesTemplate),
+      schema: NoteSchema.jsonSchema,
       reasoningEffort: configuration.extractionReasoningEffort,
       for: input.noteID
     )

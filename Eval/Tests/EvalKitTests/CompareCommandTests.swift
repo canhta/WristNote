@@ -26,24 +26,16 @@ import Testing
     }
   }
 
-  @Test func theTemplatePromptCandidateIsChosenByVersionAndTheAppsStaysTheDefault() throws {
-    let spec = try SystemSpec("extraction-prompt=4")
-    #expect(spec.extractionPrompt == .noteExtractionCandidate)
-    let options = spec.apply(to: try EvalOptions([], comparing: true))
-    #expect(try options.configuration().extractionPrompt == .noteExtractionCandidate)
-    #expect(
-      try EvalOptions([], comparing: true).configuration().extractionPrompt == .noteExtraction)
-    let direct = try EvalOptions(["--extraction-prompt", "4", "--extraction-model", "gpt-5.4-mini"])
-    #expect(try direct.configuration().extractionPrompt == .noteExtractionCandidate)
-    #expect(try direct.configuration().memoExtraction?.id == "gpt-5.4-mini")
-    #expect(
-      RunDescription(
-        engine: "OpenAI", configuration: try direct.configuration(), keywords: true, runs: 1
-      ).prompts.first == "note-extraction.v4")
-    for text in ["extraction-prompt=2", "extraction-prompt=v4", "extraction-prompt="] {
+  @Test func theExtractionPromptIsNotASetting() throws {
+    for text in ["extraction-prompt=3", "extraction-prompt=4"] {
       #expect(throws: SystemSpec.Invalid.self, "\(text)") { try SystemSpec(text) }
     }
-    #expect(throws: EvalOptions.Usage.self) { try EvalOptions(["--extraction-prompt", "5"]) }
+    #expect(throws: EvalOptions.Usage.self) { try EvalOptions(["--extraction-prompt", "3"]) }
+    #expect(
+      RunDescription(
+        engine: "OpenAI", configuration: try EvalOptions([]).configuration(), keywords: true,
+        runs: 1
+      ).prompts.first == "note-extraction.v3")
   }
 
   @Test func aSystemChangesOnlyWhatItNames() throws {

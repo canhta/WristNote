@@ -80,8 +80,7 @@ import WristKitTestSupport
   }
 
   func engine(
-    _ draft: NoteDraft = sectioned, rewrites: [ScriptedEngine.Script] = [],
-    takesTemplate: Bool = true
+    _ draft: NoteDraft = sectioned, rewrites: [ScriptedEngine.Script] = []
   ) -> ScriptedEngine {
     ScriptedEngine(
       .result(
@@ -90,7 +89,7 @@ import WristKitTestSupport
           usage: Usage(
             audioSeconds: 1,
             tokensByModel: ["model": TokenUsage(input: 10, cachedInput: 0, output: 5)]))),
-      rewrites: rewrites, takesTemplate: takesTemplate)
+      rewrites: rewrites)
   }
 
   // MARK: - Precedence
@@ -166,30 +165,15 @@ import WristKitTestSupport
     #expect(try storedNote(second).appliedTemplate?.source == .note)
   }
 
-  @Test @MainActor func aRuleOnTheNotesWordsWritesItAgainOnceTheWordsAreKnown() async throws {
+  @Test @MainActor func aRuleOnTheNotesWordsPicksTheTemplateWithoutWritingTheNoteAgain()
+    async throws
+  {
     rules.current = [Rule(when: .word("deck"), useTemplate: .brainstorm)]
     let engine = engine()
     let noteID = try await record(through: pipeline(engine: engine))
 
+    // No Engine writes with a Template yet (#102): one run, no re-write.
     #expect(await engine.inputs.map(\.template.id) == [.default])
-    let extractions = await engine.extractions
-    #expect(extractions.map(\.input.template.id) == [.brainstorm])
-    #expect(extractions.first?.transcript == Self.sectioned.segments)
-    let note = try storedNote(noteID)
-    #expect(note.appliedTemplate?.id == .brainstorm)
-    #expect(note.appliedTemplate?.source == .rule)
-    // Both Engine runs are counted.
-    #expect(note.usage.tokensByModel["model"] == TokenUsage(input: 20, cachedInput: 0, output: 10))
-  }
-
-  @Test @MainActor func anEngineWhosePromptTakesNoTemplateIsNotPaidToWriteItAgain()
-    async throws
-  {
-    rules.current = [Rule(when: .word("deck"), useTemplate: .brainstorm)]
-    let engine = engine(takesTemplate: false)
-    let noteID = try await record(through: pipeline(engine: engine))
-
-    #expect(await engine.inputs.count == 1)
     #expect(await engine.extractions.isEmpty)
     let note = try storedNote(noteID)
     // The Note keeps the Template precedence picked, and only one run is paid for.

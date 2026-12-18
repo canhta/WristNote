@@ -42,9 +42,8 @@ public struct ModelConfiguration: Hashable, Sendable {
   /// The `reasoning.effort` the extraction requests ask for, or `nil` to leave
   /// it at the model's default.
   public let extractionReasoningEffort: ReasoningEffort?
-  /// The instructions the extraction requests send. The app keeps
-  /// `Prompt.noteExtraction` until the Templates gate passes (#77); Eval may
-  /// run `Prompt.noteExtractionCandidate`.
+  /// The instructions the extraction requests send: `Prompt.noteExtraction`
+  /// for the OpenAI Engine, `Prompt.appleNoteExtraction` for the Apple one.
   public let extractionPrompt: Prompt
 
   public init(
@@ -191,14 +190,6 @@ public struct ModelConfiguration: Hashable, Sendable {
       transcription: transcription, memoExtraction: model, longExtraction: model, answer: answer,
       extractionReasoningEffort: reasoningEffort ?? extractionReasoningEffort,
       extractionPrompt: extractionPrompt)
-  }
-
-  /// This configuration with its extraction requests sending `prompt`.
-  public func extracting(with prompt: Prompt) -> ModelConfiguration {
-    ModelConfiguration(
-      transcription: transcription, memoExtraction: memoExtraction,
-      longExtraction: longExtraction, answer: answer,
-      extractionReasoningEffort: extractionReasoningEffort, extractionPrompt: prompt)
   }
 
   public static let current = ModelConfiguration(

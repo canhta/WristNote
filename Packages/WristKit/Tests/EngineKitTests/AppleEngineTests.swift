@@ -304,10 +304,6 @@ import WristKitTestSupport
     }
   }
 
-  @Test func theAppleEngineWritesNoTemplate() {
-    #expect(!Self.engine(ScriptedLanguageModel([])).takesTemplate)
-  }
-
   // MARK: - Answers (#43)
 
   private static func question(_ segments: [Segment]) -> QuestionInput {
