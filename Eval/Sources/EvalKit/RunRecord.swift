@@ -19,7 +19,8 @@ public struct RunDescription: Codable, Hashable, Sendable {
   /// Where the text-model calls went: `openai` or `opencode-go`.
   public let inference: String
   /// What the Engine extracted from: its own transcription (`live`), the
-  /// cassettes' (`replay`), or the reference transcript (`reference`).
+  /// cassettes' (`replay`), the reference transcript (`reference`), or
+  /// OpenAI's live transcription (`openai`).
   public let transcription: TranscriptionSource
   /// The built-in Template every fixture was written with, `nil` for Default
   /// or a set whose fixtures carry their own.
@@ -31,12 +32,15 @@ public struct RunDescription: Codable, Hashable, Sendable {
     transcription: TranscriptionSource = .live, spokenLanguage: SpokenLanguage? = nil
   ) {
     self.engine = engine
-    transcriptionModel = configuration.transcription.id
+    transcriptionModel =
+      transcription == .openai
+      ? ModelConfiguration.current.transcription.id : configuration.transcription.id
     memoExtractionModel = configuration.memoExtraction?.id
     longExtractionModel = configuration.longExtraction?.id
     extractionReasoningEffort = configuration.extractionReasoningEffort?.rawValue
     if configuration == .apple {
-      languages = spokenLanguage.map { [$0.rawValue] } ?? []
+      // Without a named language each fixture is transcribed in its own.
+      languages = (spokenLanguage.map { [$0] } ?? SpokenLanguage.allCases).map(\.rawValue)
       prompts = [Prompt.appleNoteExtraction.id, Prompt.appleNoteMerge.id]
     } else {
       languages = OpenAIEngine.languages

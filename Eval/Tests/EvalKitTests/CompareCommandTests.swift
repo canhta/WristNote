@@ -138,7 +138,7 @@ import Testing
       arguments + ["--fixtures", root.path(), "--results", (results ?? scratch()).path()])
     var transcript = Transcript()
     var configurations: [ModelConfiguration] = []
-    transcript.exit = await CompareCommand(options: options, engine: "Scripted", now: { instant })
+    transcript.exit = await CompareCommand(options: options, now: { instant })
       .run(
         makeEngine: {
           configurations.append($0)

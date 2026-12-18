@@ -53,6 +53,10 @@ extension RunRecord {
       notes.append(
         "- Note: transcription not measured: the Engine extracted from each fixture's reference transcript, written by people, and heard no audio. WER, SyER and entity recall compare that transcript with itself, the end-to-end Note is the one on the reference transcript, costs leave out transcription, and latency is extraction only. Valid for extraction, prompt and model decisions, not for transcription decisions"
       )
+    case .openai:
+      notes.append(
+        "- Note: transcribed by OpenAI (\(description.transcriptionModel), live), whichever Engine wrote the Note: Item F1 here against the Engine's own transcription is what that transcription costs, and against the reference transcript what extraction costs"
+      )
     }
     return [
       "\(date.formatted(.iso8601)) · \(description.engine) · \(fixtures) fixtures, \(description.runs) \(description.runs == 1 ? "run" : "runs"), \(scored) scored, \(failed) failed",
@@ -67,6 +71,7 @@ extension RunRecord {
     case .live: ""
     case .replay: " (replayed)"
     case .reference: " (not measured)"
+    case .openai: " (OpenAI)"
     }
   }
 

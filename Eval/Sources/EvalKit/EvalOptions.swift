@@ -5,7 +5,7 @@ import NoteKit
 /// The `eval` command line:
 ///
 ///     eval [--set dev|golden|templates] [--engine openai|apple] [--spoken-language en|vi] [--fixtures <root>] [--results <dir>] [--cassettes <dir>] [--env <file>]
-///       [--runs <n>] [--filter kind=<k>,lang=<l>,cond=<c>] [--sample <n>] [--no-keywords] [--no-judge] [--inference openai|opencode-go] [--transcription live|replay|reference] [--judge-model <id>] [--show-items] [--extraction-model <id>]
+///       [--runs <n>] [--filter kind=<k>,lang=<l>,cond=<c>] [--sample <n>] [--no-keywords] [--no-judge] [--inference openai|opencode-go] [--transcription live|replay|reference|openai] [--judge-model <id>] [--show-items] [--extraction-model <id>]
 ///       [--reasoning-effort none|low|medium|high|xhigh|max] [--extraction-prompt 3|4]
 public struct EvalOptions: Sendable {
   public var fixtureSet = FixtureSet.dev
@@ -208,9 +208,10 @@ public struct EvalOptions: Sendable {
     }
     runs = requestedRuns ?? (comparing || fixtureSet == .golden ? Self.decisionRuns : 1)
     if fixtureSet == .templates && template != nil { throw TemplateOnTemplates() }
-    if comparing && (engine != .openai || spokenLanguage != nil) { throw AppleEngineIsFixed() }
+    if comparing && engine != .openai { throw AppleEngineIsFixed() }
     if fixtureSet == .golden
-      && (transcription == .replay || (endpointChosen && transcription == .live))
+      && (transcription == .replay || transcription == .openai
+        || (endpointChosen && transcription == .live))
     {
       throw InferenceOnGolden()
     }
@@ -224,20 +225,20 @@ public struct EvalOptions: Sendable {
   /// OpenAI configurations.
   public struct AppleEngineIsFixed: Error, CustomStringConvertible {
     public var description: String {
-      "--engine apple runs the on-device model with the Apple prompts: --extraction-model, --reasoning-effort, --extraction-prompt and --template do not apply, and eval compare takes no --engine"
+      "--engine apple runs the on-device model with the Apple prompts: --extraction-model, --reasoning-effort, --extraction-prompt and --template do not apply, and eval compare takes no --engine: name it in a system, `engine=apple`"
     }
   }
 
   /// No cassette holds held-out audio, and OpenCode Go cannot transcribe it.
   public struct InferenceOnGolden: Error, CustomStringConvertible {
     public var description: String {
-      "--transcription replay is refused for the golden set, which is never recorded, and so is --inference opencode-go with live transcription, which Go cannot do: transcribe live on OpenAI, or extract from the reference transcript with --transcription reference (ADR-0008)"
+      "--transcription replay and openai are refused for the golden set, which is never recorded and takes no mixed systems, and so is --inference opencode-go with live transcription, which Go cannot do: transcribe live on OpenAI, or extract from the reference transcript with --transcription reference (ADR-0008)"
     }
   }
 
   public struct Usage: Error, CustomStringConvertible {
     public var description: String {
-      "usage: eval [--set dev|golden|templates] [--engine openai|apple] [--spoken-language en|vi] [--fixtures <root>] [--results <dir>] [--cassettes <dir>] [--env <file>] [--runs <n>] [--filter kind=<k>,lang=<l>,cond=<c>] [--sample <n>] [--no-keywords] [--no-judge] [--inference openai|opencode-go] [--transcription live|replay|reference] [--judge-model <id>] [--show-items] [--extraction-model <id>] [--reasoning-effort <level>] [--extraction-prompt 3|4] [--template <built-in id>]"
+      "usage: eval [--set dev|golden|templates] [--engine openai|apple] [--spoken-language en|vi] [--fixtures <root>] [--results <dir>] [--cassettes <dir>] [--env <file>] [--runs <n>] [--filter kind=<k>,lang=<l>,cond=<c>] [--sample <n>] [--no-keywords] [--no-judge] [--inference openai|opencode-go] [--transcription live|replay|reference|openai] [--judge-model <id>] [--show-items] [--extraction-model <id>] [--reasoning-effort <level>] [--extraction-prompt 3|4] [--template <built-in id>]"
     }
   }
 

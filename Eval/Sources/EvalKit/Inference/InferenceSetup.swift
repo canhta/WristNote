@@ -11,17 +11,24 @@ public struct InferenceSetup: Sendable {
   private let goTransport: OpenCodeGoTransport?
   private let replayed: [UUID: ReplayedTranscription.Recording]?
   private let judgeModelID: String?
-  /// The Apple Engine's spoken language, when the run scores the Apple
-  /// Engine; `nil` for the OpenAI Engine.
-  private let apple: SpokenLanguage?
+  /// The one language the Apple Engine transcribes in (`--spoken-language`);
+  /// `nil` for each fixture's own, from `languages`.
+  private let spokenLanguage: SpokenLanguage?
+  /// Each fixture's language, by the note ID it runs under.
+  private let languages: [UUID: SpokenLanguage]
+  /// Whether OpenAI transcribes for every Engine (`--transcription openai`).
+  private let openAITranscription: Bool
 
   public init(
     inference: Inference, key: String, transport: any HTTPTransport = URLSessionTransport(),
     replayed: [UUID: ReplayedTranscription.Recording]? = nil, judgeModel: String? = nil,
-    apple: SpokenLanguage? = nil
+    spokenLanguage: SpokenLanguage? = nil, languages: [UUID: SpokenLanguage] = [:],
+    openAITranscription: Bool = false
   ) {
     self.inference = inference
-    self.apple = apple
+    self.spokenLanguage = spokenLanguage
+    self.languages = languages
+    self.openAITranscription = openAITranscription
     self.key = key
     self.replayed = replayed
     self.judgeModelID = judgeModel
@@ -52,21 +59,29 @@ public struct InferenceSetup: Sendable {
       inference: inference,
       key: try Secrets.value(named: inference.keyName, envFile: options.envFile),
       replayed: replayed, judgeModel: options.judgeModel,
-      apple: options.engine == .apple ? options.spokenLanguage ?? .preferred() : nil)
+      spokenLanguage: options.spokenLanguage,
+      languages: try Evaluation.spokenLanguages(in: options.fixtures),
+      openAITranscription: options.transcription == .openai)
   }
 
   public func openAIEngine(configuration: ModelConfiguration = .current) -> OpenAIEngine {
     OpenAIEngine(apiKey: key, configuration: configuration, transport: transport)
   }
 
-  /// The Engine to run: Apple's or OpenAI's, with transcription replayed
-  /// when asked. The Apple Engine needs Apple Intelligence on this Mac.
+  /// The Engine to run: Apple's for the Apple configuration, else OpenAI's,
+  /// with transcription replayed or done by OpenAI when asked. The Apple
+  /// Engine needs Apple Intelligence on this Mac.
   public func engine(configuration: ModelConfiguration) throws -> any Engine {
     let engine: any Engine
-    if let apple {
+    if configuration == .apple {
       let state = AppleIntelligence.current()
       guard state == .available else { throw AppleIntelligenceUnavailable(state: state) }
-      engine = AppleEngine(spokenLanguage: apple)
+      let apple = FixtureLanguageAppleEngine(
+        languages: spokenLanguage == nil ? languages : [:],
+        fallback: spokenLanguage ?? .preferred())
+      engine =
+        openAITranscription
+        ? OpenAITranscribedEngine(transcriber: openAIEngine(), writer: apple) : apple
     } else {
       engine = openAIEngine(configuration: configuration)
     }

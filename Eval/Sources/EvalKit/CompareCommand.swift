@@ -4,9 +4,11 @@ import NoteKit
 
 /// One system in `eval compare`: the app's configuration with some changes,
 /// written `key=value,key=value` (`extraction-model=gpt-6-luna,keywords=off`)
-/// or `current` for the app's configuration as it is.
+/// or `current` for the app's configuration as it is. `engine=apple` is the
+/// Apple Engine, which takes no other change but `keywords`.
 public struct SystemSpec: Hashable, Sendable {
   public let text: String
+  public let engine: EvalEngine?
   public let extractionModel: String?
   public let reasoningEffort: ReasoningEffort?
   public let keywords: Bool?
@@ -15,6 +17,7 @@ public struct SystemSpec: Hashable, Sendable {
 
   public init(_ text: String) throws {
     self.text = text
+    var engine: EvalEngine?
     var extractionModel: String?
     var reasoningEffort: ReasoningEffort?
     var keywords: Bool?
@@ -25,6 +28,9 @@ public struct SystemSpec: Hashable, Sendable {
         let parts = pair.split(separator: "=", maxSplits: 1).map(String.init)
         guard parts.count == 2 else { throw Invalid(text: text) }
         switch parts[0] {
+        case "engine":
+          guard let chosen = EvalEngine(rawValue: parts[1]) else { throw Invalid(text: text) }
+          engine = chosen
         case "extraction-model": extractionModel = parts[1]
         case "reasoning-effort":
           guard let effort = ReasoningEffort(rawValue: parts[1]) else { throw Invalid(text: text) }
@@ -46,12 +52,13 @@ public struct SystemSpec: Hashable, Sendable {
         }
       }
       guard
-        extractionModel != nil || reasoningEffort != nil || keywords != nil
+        engine != nil || extractionModel != nil || reasoningEffort != nil || keywords != nil
           || extractionPrompt != nil || template != nil
       else {
         throw Invalid(text: text)
       }
     }
+    self.engine = engine
     self.extractionModel = extractionModel
     self.reasoningEffort = reasoningEffort
     self.keywords = keywords
@@ -62,13 +69,14 @@ public struct SystemSpec: Hashable, Sendable {
   public struct Invalid: Error, CustomStringConvertible {
     public let text: String
     public var description: String {
-      "not a system: \"\(text)\". Write `current` or key=value pairs of extraction-model, reasoning-effort, extraction-prompt (3|4), template (a built-in Template's ID) and keywords (on|off), separated by commas"
+      "not a system: \"\(text)\". Write `current` or key=value pairs of engine (openai|apple), extraction-model, reasoning-effort, extraction-prompt (3|4), template (a built-in Template's ID) and keywords (on|off), separated by commas"
     }
   }
 
   /// `options` with this system's changes applied.
   func apply(to options: EvalOptions) -> EvalOptions {
     var options = options
+    options.engine = engine ?? options.engine
     options.extractionModel = extractionModel ?? options.extractionModel
     options.reasoningEffort = reasoningEffort ?? options.reasoningEffort
     options.keywords = keywords ?? options.keywords
@@ -110,7 +118,7 @@ public struct CompareOptions: Sendable {
 
   public struct Usage: Error, CustomStringConvertible {
     public var description: String {
-      "usage: eval compare <A> <B> [--set dev|golden|templates] [--fixtures <root>] [--results <dir>] [--env <file>] [--runs <n>] [--filter kind=<k>,lang=<l>,cond=<c>] [--sample <n>] [--no-judge] [--inference openai|opencode-go] [--transcription live|replay|reference] [--judge-model <id>], where A and B are `current` or key=value pairs of extraction-model, reasoning-effort, extraction-prompt (3|4), template (a built-in Template's ID) and keywords (on|off)"
+      "usage: eval compare <A> <B> [--set dev|golden|templates] [--fixtures <root>] [--results <dir>] [--env <file>] [--runs <n>] [--filter kind=<k>,lang=<l>,cond=<c>] [--sample <n>] [--no-judge] [--inference openai|opencode-go] [--transcription live|replay|reference|openai] [--judge-model <id>], [--spoken-language en|vi], where A and B are `current` or key=value pairs of engine (openai|apple), extraction-model, reasoning-effort, extraction-prompt (3|4), template (a built-in Template's ID) and keywords (on|off)"
     }
   }
 
@@ -159,14 +167,12 @@ public struct ComparisonRecord: Codable, Hashable, Sendable {
 /// systems, so a pair both produce gets the same verdict.
 public struct CompareCommand: Sendable {
   public let options: CompareOptions
-  let engine: String
   let now: @Sendable () -> Date
 
   public init(
-    options: CompareOptions, engine: String, now: @escaping @Sendable () -> Date = { Date() }
+    options: CompareOptions, now: @escaping @Sendable () -> Date = { Date() }
   ) {
     self.options = options
-    self.engine = engine
     self.now = now
   }
 
@@ -244,9 +250,10 @@ public struct CompareCommand: Sendable {
           RunRecord(
             date: date, set: shared.fixtureSet,
             description: RunDescription(
-              engine: engine, configuration: configurations[index],
+              engine: sides[index].engine.name, configuration: configurations[index],
               keywords: sides[index].keywords, runs: shared.runs, template: sides[index].template,
-              inference: shared.inferenceName, transcription: shared.transcription),
+              inference: shared.inferenceName, transcription: shared.transcription,
+              spokenLanguage: shared.spokenLanguage),
             report: reports[index], judge: judgeRecord)
         }
         let record = ComparisonRecord(

@@ -81,7 +81,7 @@ func compare(_ arguments: [String]) async -> Int32 {
   do {
     let options = try CompareOptions.commandLine(arguments)
     var setup: InferenceSetup?
-    let exit = await CompareCommand(options: options, engine: "OpenAI").run(
+    let exit = await CompareCommand(options: options).run(
       makeEngine: { configuration in
         let made = try setup ?? InferenceSetup(options: options.shared)
         setup = made

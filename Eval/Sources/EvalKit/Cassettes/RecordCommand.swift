@@ -86,9 +86,9 @@ public struct RecordCommand: Sendable {
       )
       return 2
     }
-    guard options.transcription != .reference else {
+    guard options.transcription == .live || options.transcription == .replay else {
       fail(
-        "eval record: --transcription reference is refused: a cassette keeps what the Engine made of the audio"
+        "eval record: --transcription \(options.transcription.rawValue) is refused: a cassette keeps what the Engine made of the audio"
       )
       return 2
     }
