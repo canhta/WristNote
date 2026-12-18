@@ -36,6 +36,7 @@ extension RunRecord {
       "long extraction \(description.longExtractionModel ?? "none")",
       "reasoning effort \(description.extractionReasoningEffort ?? "default")",
       "keywords \(description.keywords ? "on" : "off")",
+      "languages \(description.languages.isEmpty ? "none" : description.languages.joined(separator: "+"))",
     ].joined(separator: ", ")
     var notes: [String] = []
     if description.inference != Inference.openai.rawValue {

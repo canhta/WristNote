@@ -37,6 +37,9 @@ public struct EvalOptions: Sendable {
   public var cassettes = URL(fileURLWithPath: "Eval/Cassettes", isDirectory: true)
   public var envFile = URL(fileURLWithPath: "privates/.env")
   public var keywords = true
+  /// Whether transcription hints the app's languages (`languages[]`); off
+  /// sends none. Only `eval compare` turns it off (`language-hint=off`).
+  public var languageHint = true
   /// Whether the judge matches Items and checks the Notes against the gold
   /// questions; off, Items match by the keyword rule (ADR-0009).
   public var judge = true
@@ -75,7 +78,8 @@ public struct EvalOptions: Sendable {
   }
 
   private func openAIConfiguration() throws -> ModelConfiguration {
-    let current = ModelConfiguration.current
+    var current = ModelConfiguration.current
+    if !languageHint { current = current.transcribing(withLanguages: []) }
     guard extractionModel != nil || reasoningEffort != nil else { return current }
     guard let id = extractionModel ?? current.memoExtraction?.id else {
       throw ModelConfiguration.UnknownExtractionModel(modelID: "none")

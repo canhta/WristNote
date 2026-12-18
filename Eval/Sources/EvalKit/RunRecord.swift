@@ -40,7 +40,7 @@ public struct RunDescription: Codable, Hashable, Sendable {
     languages =
       configuration.transcriptionEngine == .apple
       ? (spokenLanguage.map { [$0] } ?? SpokenLanguage.allCases).map(\.rawValue)
-      : OpenAIEngine.languages
+      : configuration.transcriptionLanguages
     let writing =
       configuration.writingEngine == .apple
       ? [Prompt.appleNoteExtraction.id, Prompt.appleNoteMerge.id]

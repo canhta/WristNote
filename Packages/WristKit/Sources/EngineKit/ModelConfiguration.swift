@@ -45,11 +45,15 @@ public struct ModelConfiguration: Hashable, Sendable {
   /// The instructions the extraction requests send: `Prompt.noteExtraction`
   /// for the OpenAI Engine, `Prompt.appleNoteExtraction` for the Apple one.
   public let extractionPrompt: Prompt
+  /// The language hints sent with every transcription request as
+  /// `languages[]` (ISO 639-1); empty sends none.
+  public let transcriptionLanguages: [String]
 
   public init(
     transcription: TranscriptionModel, memoExtraction: TextModel?, longExtraction: TextModel?,
     answer: TextModel, extractionReasoningEffort: ReasoningEffort?,
-    extractionPrompt: Prompt = .noteExtraction
+    extractionPrompt: Prompt = .noteExtraction,
+    transcriptionLanguages: [String] = ["en", "vi"]
   ) {
     self.transcription = transcription
     self.memoExtraction = memoExtraction
@@ -57,6 +61,7 @@ public struct ModelConfiguration: Hashable, Sendable {
     self.answer = answer
     self.extractionReasoningEffort = extractionReasoningEffort
     self.extractionPrompt = extractionPrompt
+    self.transcriptionLanguages = transcriptionLanguages
   }
 
   public var allModelIDs: [String] {
@@ -152,7 +157,8 @@ public struct ModelConfiguration: Hashable, Sendable {
       longExtraction: apple ? Self.appleOnDevice : longExtraction,
       answer: apple ? Self.appleOnDevice : answer,
       extractionReasoningEffort: apple ? nil : extractionReasoningEffort,
-      extractionPrompt: apple ? .appleNoteExtraction : extractionPrompt)
+      extractionPrompt: apple ? .appleNoteExtraction : extractionPrompt,
+      transcriptionLanguages: transcriptionLanguages)
   }
 
   /// The Engine that transcribes under this configuration.
@@ -189,7 +195,16 @@ public struct ModelConfiguration: Hashable, Sendable {
     return ModelConfiguration(
       transcription: transcription, memoExtraction: model, longExtraction: model, answer: answer,
       extractionReasoningEffort: reasoningEffort ?? extractionReasoningEffort,
-      extractionPrompt: extractionPrompt)
+      extractionPrompt: extractionPrompt, transcriptionLanguages: transcriptionLanguages)
+  }
+
+  /// This configuration with its transcription requests hinting `languages`.
+  public func transcribing(withLanguages languages: [String]) -> ModelConfiguration {
+    ModelConfiguration(
+      transcription: transcription, memoExtraction: memoExtraction,
+      longExtraction: longExtraction, answer: answer,
+      extractionReasoningEffort: extractionReasoningEffort, extractionPrompt: extractionPrompt,
+      transcriptionLanguages: languages)
   }
 
   public static let current = ModelConfiguration(
@@ -201,7 +216,8 @@ public struct ModelConfiguration: Hashable, Sendable {
     longExtraction: extractionCandidates[1],
     answer: extractionCandidates[0],
     extractionReasoningEffort: .off,
-    extractionPrompt: .noteExtraction
+    extractionPrompt: .noteExtraction,
+    transcriptionLanguages: ["en", "vi"]
   )
 }
 

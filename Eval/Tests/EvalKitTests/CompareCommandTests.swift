@@ -38,6 +38,25 @@ import Testing
       ).prompts.first == "note-extraction.v3")
   }
 
+  @Test func theLanguageHintIsOnForTheAppAndOffDropsEveryLanguage() throws {
+    let current = try EvalOptions([], comparing: true)
+    #expect(try current.configuration().transcriptionLanguages == ["en", "vi"])
+    let off = try SystemSpec("language-hint=off").apply(to: current)
+    #expect(try off.configuration().transcriptionLanguages.isEmpty)
+    #expect(
+      RunDescription(
+        engine: "OpenAI", configuration: try off.configuration(), keywords: true, runs: 1
+      ).languages.isEmpty)
+    let on = try SystemSpec("language-hint=on").apply(to: current)
+    #expect(try on.configuration().transcriptionLanguages == ["en", "vi"])
+    let both = try SystemSpec("language-hint=off,extraction-model=gpt-5.4-mini").apply(to: current)
+    #expect(try both.configuration().transcriptionLanguages.isEmpty)
+    #expect(try both.configuration().memoExtraction?.id == "gpt-5.4-mini")
+    for text in ["language-hint=vi", "language-hint="] {
+      #expect(throws: SystemSpec.Invalid.self, "\(text)") { try SystemSpec(text) }
+    }
+  }
+
   @Test func aSystemChangesOnlyWhatItNames() throws {
     let base = try EvalOptions(["--no-keywords", "--reasoning-effort", "high"], comparing: true)
     let options = try SystemSpec("extraction-model=gpt-6-luna").apply(to: base)

@@ -138,7 +138,7 @@ private struct LanguageStages: Transcriber, NoteWriter {
     #expect(mixed.engine == "OpenAI transcription, Apple extraction")
     #expect(mixed.transcriptionModel == ModelConfiguration.current.transcription.id)
     #expect(mixed.memoExtractionModel == ModelConfiguration.appleOnDevice.id)
-    #expect(mixed.languages == OpenAIEngine.languages)
+    #expect(mixed.languages == ModelConfiguration.current.transcriptionLanguages)
     #expect(
       mixed.prompts == [
         Prompt.appleNoteExtraction.id, Prompt.appleNoteMerge.id, Prompt.transcriptionContext.id,

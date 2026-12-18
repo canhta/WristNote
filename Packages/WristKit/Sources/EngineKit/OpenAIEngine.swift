@@ -6,8 +6,6 @@ import NoteKit
 /// the Responses API with JSON-schema structured output for the Note. Request shapes follow
 /// docs/research/openai-audio-models.md and the OpenAI API reference.
 public struct OpenAIEngine: Transcriber, NoteWriter {
-  /// The language hints sent with every transcription (ISO 639-1).
-  public static let languages = ["en", "vi"]
   /// The most Segments transcribed at once.
   static let maxConcurrentTranscriptions = 4
   /// The most characters of the previous Segment's transcript in a prompt.
@@ -143,7 +141,7 @@ public struct OpenAIEngine: Transcriber, NoteWriter {
     let audio = try Data(contentsOf: segment.audio)
     var form = MultipartForm()
     form.addField("model", configuration.transcription.id)
-    for language in Self.languages {
+    for language in configuration.transcriptionLanguages {
       form.addField("languages[]", language)
     }
     for keyword in keywords {

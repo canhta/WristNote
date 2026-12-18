@@ -193,7 +193,7 @@ public struct EvalCommand: Sendable {
   ) {
     print("Engine: \(description.engine)")
     print(
-      "  transcription \(description.transcriptionModel), languages \(description.languages.joined(separator: "+")), keywords \(description.keywords ? "on" : "off")"
+      "  transcription \(description.transcriptionModel), languages \(description.languages.isEmpty ? "none" : description.languages.joined(separator: "+")), keywords \(description.keywords ? "on" : "off")"
     )
     print("  memo extraction \(description.memoExtractionModel ?? "none")")
     print("  long extraction \(description.longExtractionModel ?? "none")")
