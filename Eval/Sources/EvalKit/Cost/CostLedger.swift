@@ -1,16 +1,14 @@
 import EngineKit
 import Foundation
+import NoteKit
 
 /// What a run paid OpenAI, added up from the `usage` of every reply, and what
-/// it did not pay because a Flex or cache answer stood in. Prices are
-/// `ModelConfiguration`'s Standard rates; the tier and cache rules are
-/// developers.openai.com/api/docs/guides/flex-processing and
-/// .../guides/prompt-caching.
+/// it did not pay because a kept answer stood in. Prices are
+/// `ModelConfiguration`'s Standard rates, with cache reads and writes; Flex is
+/// half of Standard (developers.openai.com/api/docs/guides/flex-processing).
 public actor CostLedger {
   /// Flex is priced at half of Standard.
   static let flexMultiplier = Decimal(string: "0.5") ?? 0
-  /// A cache write on GPT-5.6 and later is billed at 1.25 times input.
-  static let cacheWriteMultiplier = Decimal(string: "1.25") ?? 0
 
   struct TextSpend: Hashable {
     var calls = 0
@@ -26,19 +24,19 @@ public actor CostLedger {
   private var audioSeconds = 0.0
   private var flexRetries = 0
   private var reusedVerdicts = 0
+  private var paidVerdicts = 0
   private var reusedTranscriptions = 0
 
   public init() {}
 
-  func recordText(model: String, tier: String?, input: Int, cached: Int, written: Int, output: Int)
-  {
+  func recordText(model: String, tier: String?, tokens: TokenUsage) {
     var spend = text[model, default: TextSpend()]
     spend.calls += 1
     spend.flexCalls += tier == "flex" ? 1 : 0
-    spend.input += input
-    spend.cached += cached
-    spend.written += written
-    spend.output += output
+    spend.input += tokens.input
+    spend.cached += tokens.cachedInput
+    spend.written += tokens.cacheWrite
+    spend.output += tokens.output
     text[model] = spend
   }
 
@@ -50,6 +48,7 @@ public actor CostLedger {
   /// A Flex request answered `429 Resource Unavailable` and was sent again.
   func recordFlexRetry() { flexRetries += 1 }
   func recordReusedVerdict() { reusedVerdicts += 1 }
+  func recordPaidVerdict() { paidVerdicts += 1 }
   func recordReusedTranscription() { reusedTranscriptions += 1 }
 
   public func summary() -> CostSummary {
@@ -67,18 +66,13 @@ public actor CostLedger {
         unpriced.append(id)
         continue
       }
-      let input = model.dollarsPerMillionInputTokens
-      let ordinary = Decimal(spend.input - spend.cached - spend.written)
-      let tokens =
-        ordinary * input + Decimal(spend.cached) * model.dollarsPerMillionCachedInputTokens
-        + Decimal(spend.written) * input * Self.cacheWriteMultiplier
-        + Decimal(spend.output) * model.dollarsPerMillionOutputTokens
+      let atStandard = model.cost(
+        of: TokenUsage(
+          input: spend.input, cachedInput: spend.cached, cacheWrite: spend.written,
+          output: spend.output))
       let flexShare = Decimal(spend.flexCalls) / Decimal(spend.calls)
-      let tier = 1 - flexShare * (1 - Self.flexMultiplier)
-      paid += tokens * tier / 1_000_000
-      standard +=
-        (Decimal(spend.input) * input + Decimal(spend.output) * model.dollarsPerMillionOutputTokens)
-        / 1_000_000
+      standard += atStandard
+      paid += atStandard * (1 - flexShare * (1 - Self.flexMultiplier))
     }
     let audio =
       Decimal(audioSeconds) / 60 * ModelConfiguration.current.transcription.dollarsPerAudioMinute
@@ -86,7 +80,7 @@ public actor CostLedger {
       paid: paid + audio, standard: standard + audio, models: models,
       unpricedModels: unpriced, transcriptionCalls: transcriptionCalls,
       audioSeconds: audioSeconds, flexRetries: flexRetries, reusedVerdicts: reusedVerdicts,
-      reusedTranscriptions: reusedTranscriptions)
+      paidVerdicts: paidVerdicts, reusedTranscriptions: reusedTranscriptions)
   }
 }
 
@@ -99,7 +93,7 @@ extension ModelConfiguration {
 
 /// A run's OpenAI spend: `paid` is what OpenAI billed (Flex rate, cache reads
 /// and writes), `standard` what the same calls and tokens cost at Standard
-/// rates with no cache.
+/// rates.
 public struct CostSummary: Codable, Hashable, Sendable {
   public struct ModelSpend: Codable, Hashable, Sendable {
     public let model: String
@@ -121,8 +115,10 @@ public struct CostSummary: Codable, Hashable, Sendable {
   public let audioSeconds: Double
   /// Flex requests sent again after `429 Resource Unavailable`.
   public let flexRetries: Int
-  /// Verdicts and transcripts served from the disk cache instead of paid.
+  /// Verdicts served from the cache instead of paid, and verdicts paid.
   public let reusedVerdicts: Int
+  public let paidVerdicts: Int
+  /// Transcriptions served from the run's memory instead of paid.
   public let reusedTranscriptions: Int
 
   public var inputTokens: Int { models.map(\.inputTokens).reduce(0, +) }
@@ -135,20 +131,21 @@ public struct CostSummary: Codable, Hashable, Sendable {
     inputTokens == 0 ? 0 : Double(cachedTokens) / Double(inputTokens)
   }
 
+  /// The share of the judge's verdicts that came from the cache.
+  public var verdictHitRate: Double {
+    let all = reusedVerdicts + paidVerdicts
+    return all == 0 ? 0 : Double(reusedVerdicts) / Double(all)
+  }
+
   /// The report lines: the cost first, then what produced it.
   public func lines() -> [String] {
     var lines = [
-      "OpenAI cost         paid \(EvalCommand.dollars(paid)), Standard \(EvalCommand.dollars(standard)) for the same calls with no Flex and no cache"
+      "OpenAI cost         paid \(EvalCommand.dollars(paid)), Standard \(EvalCommand.dollars(standard)) for the same calls and tokens",
+      "OpenAI calls        \(textCalls) text (\(flexCalls) on Flex, \(flexRetries) Flex retries after 429), \(transcriptionCalls) transcriptions (\(String(format: "%.1f", audioSeconds / 60)) min)",
+      "Prompt cache        \(String(format: "%.1f", cachedShare * 100))% of \(inputTokens) input tokens read from the cache",
+      "Judge verdicts      \(reusedVerdicts) of \(reusedVerdicts + paidVerdicts) from the cache (\(String(format: "%.1f", verdictHitRate * 100))% hit rate)",
+      "Transcriptions      \(reusedTranscriptions) reused from this run's memory, \(transcriptionCalls) paid",
     ]
-    lines.append(
-      "OpenAI calls        \(textCalls) text (\(flexCalls) on Flex), \(transcriptionCalls) transcriptions (\(String(format: "%.1f", audioSeconds / 60)) min), \(flexRetries) Flex retries after 429"
-    )
-    lines.append(
-      "Prompt cache        \(String(format: "%.1f", cachedShare * 100))% of \(inputTokens) input tokens read from the cache"
-    )
-    lines.append(
-      "Reused from disk    \(reusedVerdicts) judge verdicts, \(reusedTranscriptions) transcriptions (not paid)"
-    )
     for model in models {
       lines.append(
         "  \(model.model): \(model.calls) calls, in \(model.inputTokens) (cached \(model.cachedTokens), written \(model.cacheWriteTokens)), out \(model.outputTokens)"

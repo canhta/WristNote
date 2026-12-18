@@ -350,6 +350,22 @@ import WristKitTestSupport
         ))
   }
 
+  @Test func reportsTheTokensWrittenToThePromptCacheAndPricesThemAboveInput() async throws {
+    let transport = StubTransport([
+      OpenAIReply.transcription("Hello.", seconds: 21),
+      OpenAIReply.extraction(
+        OpenAIReply.memoNote, inputTokens: 1_000_000, cachedTokens: 600_000,
+        cacheWriteTokens: 100_000, outputTokens: 0),
+    ])
+    let result = try await engine(transport).makeNote(
+      from: EngineFixture.input(audio: try EngineFixture.audioFile()))
+
+    let tokens = try #require(result.usage.tokensByModel["gpt-6-luna"])
+    #expect(tokens == TokenUsage(input: 1_000_000, cachedInput: 600_000, cacheWrite: 100_000, output: 0))
+    // 0.3M x $0.10 + 0.6M x $0.01 + 0.1M x $0.125, a write being 1.25 times input.
+    #expect(ModelConfiguration.judge.cost(of: tokens) == Decimal(string: "0.04850"))
+  }
+
   @Test func anOwnerNamedWithoutANameIsUnknown() async throws {
     var note = OpenAIReply.memoNote
     note["items"] = [

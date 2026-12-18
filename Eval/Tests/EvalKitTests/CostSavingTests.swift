@@ -81,11 +81,13 @@ private func json(_ request: URLRequest) throws -> [String: Any] {
 }
 
 private func makeTransport(
-  _ inner: ScriptedTransport, ledger: CostLedger = CostLedger(),
-  cache: DiskCache = DiskCache(directory: TestScratch.path("cache")),
+  _ inner: ScriptedTransport, ledger: CostLedger = CostLedger(), flex: Bool = true,
+  reuseTranscriptions: Bool = true,
   retry: CostSavingTransport.FlexRetry = .init(sleep: { _ in })
 ) -> CostSavingTransport {
-  CostSavingTransport(inner: inner, ledger: ledger, cache: cache, retry: retry)
+  CostSavingTransport(
+    inner: inner, ledger: ledger, flex: flex, reuseTranscriptions: reuseTranscriptions,
+    retry: retry)
 }
 
 @Suite struct CostSavingTransportTests {
@@ -94,50 +96,26 @@ private func makeTransport(
 
     _ = try await makeTransport(inner).send(try responsesRequest(model: "gpt-5.4-mini"), for: UUID())
 
-    let sent = try json(try #require(await inner.requests.first))
+    let request = try #require(await inner.requests.first)
+    let sent = try json(request)
     #expect(sent["service_tier"] as? String == "flex")
     #expect(sent["model"] as? String == "gpt-5.4-mini")
     #expect(sent["store"] as? Bool == false)
     #expect((sent["reasoning"] as? [String: Any])?["effort"] as? String == "none")
     #expect(sent["instructions"] as? String == "Write the Note.")
     #expect(sent["input"] as? String == "Hi")
-    #expect(sent["prompt_cache_options"] == nil)
-    let timeout = try #require(await inner.requests.first).timeoutInterval
-    #expect(timeout == CostSavingTransport.flexTimeout)
+    #expect(request.timeoutInterval == CostSavingTransport.flexTimeout)
   }
 
-  @Test func theCacheKeyIsStablePerInstructionsAndChangesWithThem() async throws {
-    let inner = ScriptedTransport([])
-    let transport = makeTransport(inner)
+  @Test func aStandardRunSendsTheRequestAsItIs() async throws {
+    let original = try responsesRequest()
+    let inner = ScriptedTransport([(200, usageReply(tier: "default"))])
 
-    _ = try await transport.send(try responsesRequest(input: "one"), for: UUID())
-    _ = try await transport.send(try responsesRequest(input: "two"), for: UUID())
-    _ = try await transport.send(try responsesRequest(instructions: "Judge."), for: UUID())
+    _ = try await makeTransport(inner, flex: false).send(original, for: UUID())
 
-    let keys = try await inner.requests.map { try json($0)["prompt_cache_key"] as? String }
-    #expect(keys[0] != nil)
-    #expect(keys[0] == keys[1])
-    #expect(keys[0] != keys[2])
-  }
-
-  @Test func aModelWithExplicitCachingGetsItsInstructionsFirstAndAloneInTheCache() async throws {
-    let inner = ScriptedTransport([])
-
-    _ = try await makeTransport(inner).send(
-      try responsesRequest(instructions: "RUBRIC", input: "the pair"), for: UUID())
-
-    let sent = try json(try #require(await inner.requests.first))
-    #expect(sent["instructions"] == nil)
-    #expect((sent["prompt_cache_options"] as? [String: Any])?["mode"] as? String == "explicit")
-    let input = try #require(sent["input"] as? [[String: Any]])
-    #expect(input.count == 2)
-    #expect(input[0]["role"] as? String == "developer")
-    let block = try #require((input[0]["content"] as? [[String: Any]])?.first)
-    #expect(block["type"] as? String == "input_text")
-    #expect(block["text"] as? String == "RUBRIC")
-    #expect((block["prompt_cache_breakpoint"] as? [String: Any])?["mode"] as? String == "explicit")
-    #expect(input[1]["role"] as? String == "user")
-    #expect(input[1]["content"] as? String == "the pair")
+    let sent = try #require(await inner.requests.first)
+    #expect(sent.httpBody == original.httpBody)
+    #expect(try json(sent)["service_tier"] == nil)
   }
 
   @Test func aFlexRequestWithNoCapacityIsSentAgainWithGrowingWaitsAndCounted() async throws {
@@ -190,9 +168,8 @@ private func makeTransport(
     _ = try await makeTransport(inner, ledger: ledger).send(try responsesRequest(), for: UUID())
 
     let summary = await ledger.summary()
-    // Standard, no cache: 1M x 0.10 + 0.2M x 0.50 = 0.20.
-    #expect(summary.standard == Decimal(string: "0.2"))
-    // Tokens: 0.3M x 0.10 + 0.6M x 0.01 + 0.1M x 0.125 + 0.2M x 0.50 = 0.1485; Flex halves it.
+    // 0.3M x 0.10 + 0.6M x 0.01 + 0.1M x 0.125 + 0.2M x 0.50 = 0.1485 at Standard; Flex halves it.
+    #expect(summary.standard == Decimal(string: "0.1485"))
     #expect(summary.paid == Decimal(string: "0.07425"))
     #expect(summary.cachedShare == 0.6)
     #expect(summary.flexCalls == 1)
@@ -233,24 +210,30 @@ private func makeTransport(
     #expect(summary.audioSeconds == 18)
   }
 
-  @Test func aFreshRunTranscribesAgainAndReplacesTheCachedAnswer() async throws {
-    let directory = TestScratch.path("fresh")
-    let inner = ScriptedTransport([(200, #"{"text":"old"}"#), (200, #"{"text":"new"}"#)])
-    _ = try await makeTransport(inner, cache: DiskCache(directory: directory)).send(
-      try transcriptionRequest(audio: "AAA"), for: UUID())
+  @Test func aFreshRunPaysForEveryTranscription() async throws {
+    let inner = ScriptedTransport([(200, #"{"text":"one"}"#), (200, #"{"text":"two"}"#)])
+    let transport = makeTransport(inner, reuseTranscriptions: false)
 
-    let (data, _) = try await makeTransport(
-      inner, cache: DiskCache(directory: directory, fresh: true)
-    ).send(try transcriptionRequest(audio: "AAA"), for: UUID())
-    let (later, _) = try await makeTransport(inner, cache: DiskCache(directory: directory)).send(
-      try transcriptionRequest(audio: "AAA"), for: UUID())
+    let (first, _) = try await transport.send(try transcriptionRequest(audio: "AAA"), for: UUID())
+    let (second, _) = try await transport.send(try transcriptionRequest(audio: "AAA"), for: UUID())
 
-    #expect(String(decoding: data, as: UTF8.self) == #"{"text":"new"}"#)
-    #expect(later == data)
+    #expect(first != second)
     #expect(await inner.requests.count == 2)
   }
 
-  @Test func aFailedTranscriptionIsNotCached() async throws {
+  @Test func transcriptionsAskedForAtOnceArePaidOnce() async throws {
+    let inner = ScriptedTransport([(200, #"{"text":"one"}"#), (200, #"{"text":"two"}"#)])
+    let transport = makeTransport(inner)
+
+    async let first = transport.send(try transcriptionRequest(audio: "AAA"), for: UUID())
+    async let second = transport.send(try transcriptionRequest(audio: "AAA"), for: UUID())
+    let replies = try await [first.0, second.0]
+
+    #expect(replies[0] == replies[1])
+    #expect(await inner.requests.count == 1)
+  }
+
+  @Test func aFailedTranscriptionIsNotKept() async throws {
     let inner = ScriptedTransport([(500, "{}"), (200, #"{"text":"ok"}"#)])
     let transport = makeTransport(inner)
 
@@ -290,60 +273,82 @@ private func makeTransport(
   }
 
   private func judge(
-    _ inner: ScriptedTransport, directory: URL, fresh: Bool = false, coin: Bool,
-    ledger: CostLedger = CostLedger()
+    _ inner: ScriptedTransport, cache: VerdictCache, coin: Bool, ledger: CostLedger
   ) -> OpenAIJudge {
-    let cache = DiskCache(directory: directory, fresh: fresh)
     let transport = CostSavingTransport(
-      inner: inner, ledger: ledger, cache: cache, retry: .init(sleep: { _ in }))
+      inner: inner, ledger: ledger, retry: .init(sleep: { _ in }))
     return OpenAIJudge(
       engine: OpenAIEngine(apiKey: "k", transport: transport),
-      reasoningEffort: .off, cache: VerdictCache(cache: cache, ledger: ledger), coin: { coin })
+      reasoningEffort: .off, cache: cache, coin: { coin })
   }
 
-  @Test func aPairJudgedBeforeIsNotPaidAgainWhicheverOrderItIsShownIn() async throws {
-    let directory = TestScratch.path("verdicts")
+  @Test func aPairJudgedBeforeIsNotPaidAgainWhicheverOrderItIsShownInOrByWhichJudge() async throws {
     let inner = ScriptedTransport([(200, verdictReply(pass: true))])
     let ledger = CostLedger()
-    let first = try await judge(inner, directory: directory, coin: true, ledger: ledger)
+    let cache = VerdictCache(ledger: ledger)
+    let first = try await judge(inner, cache: cache, coin: true, ledger: ledger)
       .sameItem(gold: "Call Lan", predicted: "Phone Lan")
 
-    let again = try await judge(inner, directory: directory, coin: false, ledger: ledger)
+    let again = try await judge(inner, cache: cache, coin: false, ledger: ledger)
       .sameItem(gold: "Call Lan", predicted: "Phone Lan")
 
     #expect(first == again)
     #expect(again.pass)
     #expect(await inner.requests.count == 1)
-    #expect(await ledger.summary().reusedVerdicts == 1)
+    let summary = await ledger.summary()
+    #expect(summary.reusedVerdicts == 1)
+    #expect(summary.paidVerdicts == 1)
+    #expect(summary.verdictHitRate == 0.5)
   }
 
   @Test func aDifferentPairIsJudgedAgain() async throws {
-    let directory = TestScratch.path("verdicts")
     let inner = ScriptedTransport([
       (200, verdictReply(pass: true)), (200, verdictReply(pass: false)),
     ])
-    _ = try await judge(inner, directory: directory, coin: true)
+    let ledger = CostLedger()
+    let cache = VerdictCache(ledger: ledger)
+    _ = try await judge(inner, cache: cache, coin: true, ledger: ledger)
       .sameItem(gold: "Call Lan", predicted: "Phone Lan")
 
-    let other = try await judge(inner, directory: directory, coin: true)
+    let other = try await judge(inner, cache: cache, coin: true, ledger: ledger)
       .sameItem(gold: "Call Lan", predicted: "Call Minh")
 
     #expect(!other.pass)
     #expect(await inner.requests.count == 2)
   }
 
-  @Test func aFreshRunAsksTheJudgeAgain() async throws {
+  @Test func theVerdictsOfAnEarlierRunAreReadFromDiskUnlessTheRunIsFresh() async throws {
     let directory = TestScratch.path("verdicts")
     let inner = ScriptedTransport([
       (200, verdictReply(pass: true)), (200, verdictReply(pass: false)),
     ])
-    _ = try await judge(inner, directory: directory, coin: true)
+    let ledger = CostLedger()
+    _ = try await judge(
+      inner, cache: VerdictCache(ledger: ledger, directory: directory), coin: true, ledger: ledger
+    ).sameItem(gold: "Call Lan", predicted: "Phone Lan")
+
+    let later = try await judge(
+      inner, cache: VerdictCache(ledger: ledger, directory: directory), coin: false, ledger: ledger
+    ).sameItem(gold: "Call Lan", predicted: "Phone Lan")
+    let fresh = try await judge(
+      inner, cache: VerdictCache(ledger: ledger, directory: directory, fresh: true), coin: true,
+      ledger: ledger
+    ).sameItem(gold: "Call Lan", predicted: "Phone Lan")
+
+    #expect(later.pass)
+    #expect(!fresh.pass)
+    #expect(await inner.requests.count == 2)
+  }
+
+  @Test func withNoDirectoryNothingIsWrittenToDisk() async throws {
+    let inner = ScriptedTransport([(200, verdictReply(pass: true)), (200, verdictReply(pass: true))])
+    let ledger = CostLedger()
+    _ = try await judge(inner, cache: VerdictCache(ledger: ledger), coin: true, ledger: ledger)
       .sameItem(gold: "Call Lan", predicted: "Phone Lan")
 
-    let again = try await judge(inner, directory: directory, fresh: true, coin: true)
+    _ = try await judge(inner, cache: VerdictCache(ledger: ledger), coin: true, ledger: ledger)
       .sameItem(gold: "Call Lan", predicted: "Phone Lan")
 
-    #expect(!again.pass)
     #expect(await inner.requests.count == 2)
   }
 }

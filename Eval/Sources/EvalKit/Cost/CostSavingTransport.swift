@@ -1,20 +1,23 @@
 import EngineKit
 import Foundation
+import NoteKit
 
 /// The transport Eval's OpenAI calls go through (the app's Engine is not
-/// changed: its requests are rewritten here). Every Responses call is sent on
-/// Flex, at half of Standard, laid out for the prompt cache, and every reply's
-/// `usage` goes to the ledger. Live transcription is served from the disk
-/// cache when the same audio and options were transcribed before.
+/// changed: its requests are changed here). It adds up every reply's `usage`
+/// in the ledger, and does two things that save money:
 ///
-/// - Flex: `service_tier: "flex"`; a `429 Resource Unavailable`, which is
-///   not charged, is sent again with a growing wait and counted
-///   (developers.openai.com/api/docs/guides/flex-processing).
-/// - Cache: the instructions come first, as a developer message that ends in
-///   an explicit cache breakpoint, and the variable input follows and is
-///   never written to the cache. `prompt_cache_key` is stable per instructions.
-///   Only models with `explicitCaching` take this layout
-///   (developers.openai.com/api/docs/guides/prompt-caching).
+/// - Flex: every Responses call is sent with `service_tier: "flex"`, at half
+///   of Standard. A `429 Resource Unavailable`, which is not charged, is sent
+///   again with a growing wait and counted
+///   (developers.openai.com/api/docs/guides/flex-processing). Flex is slow, so
+///   the latency of a Flex run is not the app's: `flex: false` (`--standard`)
+///   sends Standard for a run that measures latency.
+/// - Transcription is paid once per audio and set of options for as long as
+///   the transport lives: later runs, and the other side of a compare, get the
+///   same text. It is kept in memory only, never on disk, so a golden
+///   transcript is not kept. `reuseTranscriptions: false` (`--fresh`) pays each
+///   one again, which a run that measures transcription's run-to-run spread
+///   needs.
 public struct CostSavingTransport: HTTPTransport {
   /// How a Flex request that finds no capacity is sent again.
   public struct FlexRetry: Sendable {
@@ -43,20 +46,18 @@ public struct CostSavingTransport: HTTPTransport {
 
   private let inner: any HTTPTransport
   private let ledger: CostLedger
-  private let cache: DiskCache
-  private let explicitCaching: Set<String>
+  private let flex: Bool
+  private let transcriptions: TranscriptionMemo?
   private let retry: FlexRetry
 
   public init(
-    inner: any HTTPTransport, ledger: CostLedger, cache: DiskCache,
-    explicitCaching: Set<String> = Set(
-      ModelConfiguration.extractionCandidates.filter(\.explicitCaching).map(\.id)),
-    retry: FlexRetry = FlexRetry()
+    inner: any HTTPTransport, ledger: CostLedger, flex: Bool = true,
+    reuseTranscriptions: Bool = true, retry: FlexRetry = FlexRetry()
   ) {
     self.inner = inner
     self.ledger = ledger
-    self.cache = cache
-    self.explicitCaching = explicitCaching
+    self.flex = flex
+    self.transcriptions = reuseTranscriptions ? TranscriptionMemo() : nil
     self.retry = retry
   }
 
@@ -76,19 +77,23 @@ public struct CostSavingTransport: HTTPTransport {
     _ request: URLRequest, for noteID: UUID
   ) async throws -> (Data, HTTPURLResponse) {
     guard let body = request.httpBody,
-      let object = try? JSONSerialization.jsonObject(with: body) as? [String: Any],
+      var object = try? JSONSerialization.jsonObject(with: body) as? [String: Any],
       let model = object["model"] as? String
     else { return try await inner.send(request, for: noteID) }
-    var tuned = request
-    tuned.httpBody = try JSONSerialization.data(
-      withJSONObject: tunedBody(object, model: model), options: .sortedKeys)
-    tuned.timeoutInterval = Self.flexTimeout
+    var sent = request
+    if flex {
+      object["service_tier"] = "flex"
+      sent.httpBody = try JSONSerialization.data(withJSONObject: object, options: .sortedKeys)
+      sent.timeoutInterval = Self.flexTimeout
+    }
     var retries = 0
     while true {
-      let (data, response) = try await inner.send(tuned, for: noteID)
+      let (data, response) = try await inner.send(sent, for: noteID)
       if (200..<300).contains(response.statusCode) {
         await recordUsage(of: data, model: model)
-      } else if response.statusCode == 429, !Self.isOutOfCredit(data), retries < retry.maxRetries {
+      } else if flex, response.statusCode == 429, !Self.isOutOfCredit(data),
+        retries < retry.maxRetries
+      {
         retries += 1
         await ledger.recordFlexRetry()
         try await retry.sleep(retry.delay(beforeRetry: retries))
@@ -96,31 +101,6 @@ public struct CostSavingTransport: HTTPTransport {
       }
       return (data, response)
     }
-  }
-
-  func tunedBody(_ object: [String: Any], model: String) -> [String: Any] {
-    var body = object
-    body["service_tier"] = "flex"
-    guard let instructions = object["instructions"] as? String else { return body }
-    body["prompt_cache_key"] = "eval-" + DiskCache.digest([instructions]).prefix(16)
-    guard explicitCaching.contains(model), let input = object["input"] as? String else {
-      return body
-    }
-    body["instructions"] = nil
-    body["prompt_cache_options"] = ["mode": "explicit"]
-    body["input"] = [
-      [
-        "role": "developer",
-        "content": [
-          [
-            "type": "input_text", "text": instructions,
-            "prompt_cache_breakpoint": ["mode": "explicit"],
-          ] as [String: Any]
-        ],
-      ] as [String: Any],
-      ["role": "user", "content": input],
-    ]
-    return body
   }
 
   /// A 429 that waiting does not cure: the account is out of credit or has
@@ -155,9 +135,10 @@ public struct CostSavingTransport: HTTPTransport {
       return
     }
     await ledger.recordText(
-      model: model, tier: reply.serviceTier, input: usage.inputTokens,
-      cached: usage.inputTokensDetails?.cachedTokens ?? 0,
-      written: usage.inputTokensDetails?.cacheWriteTokens ?? 0, output: usage.outputTokens)
+      model: model, tier: reply.serviceTier,
+      tokens: TokenUsage(
+        input: usage.inputTokens, cachedInput: usage.inputTokensDetails?.cachedTokens ?? 0,
+        cacheWrite: usage.inputTokensDetails?.cacheWriteTokens ?? 0, output: usage.outputTokens))
   }
 
   // MARK: - Transcription
@@ -165,20 +146,22 @@ public struct CostSavingTransport: HTTPTransport {
   private func sendTranscription(
     _ request: URLRequest, for noteID: UUID
   ) async throws -> (Data, HTTPURLResponse) {
-    guard let body = request.httpBody, let url = request.url else {
-      return try await inner.send(request, for: noteID)
+    guard let transcriptions, let body = request.httpBody else {
+      return try await paidTranscription(request, for: noteID)
     }
-    let key = DiskCache.digest([Self.withoutBoundary(body, request), Data(url.path.utf8)])
-    if let reply = cache.read(key, in: "transcription"),
-      let response = HTTPURLResponse(
-        url: url, statusCode: 200, httpVersion: nil, headerFields: nil)
-    {
-      await ledger.recordReusedTranscription()
-      return (reply, response)
+    let key = sha256Hex([Self.withoutBoundary(body, request)])
+    let (reply, reused) = try await transcriptions.reply(for: key) {
+      try await paidTranscription(request, for: noteID)
     }
+    if reused { await ledger.recordReusedTranscription() }
+    return reply
+  }
+
+  private func paidTranscription(
+    _ request: URLRequest, for noteID: UUID
+  ) async throws -> (Data, HTTPURLResponse) {
     let (data, response) = try await inner.send(request, for: noteID)
     if (200..<300).contains(response.statusCode) {
-      cache.write(data, key: key, in: "transcription")
       await ledger.recordTranscription(seconds: Self.seconds(in: data))
     }
     return (data, response)
@@ -199,5 +182,28 @@ public struct CostSavingTransport: HTTPTransport {
       let usage: Usage?
     }
     return (try? JSONDecoder().decode(Reply.self, from: data))?.usage?.seconds ?? 0
+  }
+}
+
+/// The transcriptions a transport has paid for, by the hash of their request.
+/// A request in flight is shared, so two runs that ask at once pay once; a
+/// failed one is forgotten, so the next asks again.
+private actor TranscriptionMemo {
+  private var replies: [String: Task<(Data, HTTPURLResponse), Error>] = [:]
+
+  func reply(
+    for key: String, paying: @escaping @Sendable () async throws -> (Data, HTTPURLResponse)
+  ) async throws -> ((Data, HTTPURLResponse), reused: Bool) {
+    if let task = replies[key] { return (try await task.value, true) }
+    let task = Task { try await paying() }
+    replies[key] = task
+    do {
+      let reply = try await task.value
+      if !(200..<300).contains(reply.1.statusCode) { replies[key] = nil }
+      return (reply, false)
+    } catch {
+      replies[key] = nil
+      throw error
+    }
   }
 }

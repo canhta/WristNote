@@ -17,30 +17,32 @@ public struct ModelConfiguration: Hashable, Sendable {
     public let dollarsPerMillionInputTokens: Decimal
     public let dollarsPerMillionCachedInputTokens: Decimal
     public let dollarsPerMillionOutputTokens: Decimal
-    /// Whether the model takes `prompt_cache_options` and bills a cache write
-    /// at 1.25 times its input price: GPT-5.6 and later. Earlier models cache
-    /// implicitly and charge no write (developers.openai.com/api/docs/guides/prompt-caching).
-    public let explicitCaching: Bool
+    /// What a million tokens written to the prompt cache cost: 1.25 times the
+    /// input price on GPT-5.6 and later, the input price (no extra charge) on
+    /// earlier models (developers.openai.com/api/docs/guides/prompt-caching).
+    public let dollarsPerMillionCacheWriteTokens: Decimal
 
     public init(
       id: String, dollarsPerMillionInputTokens: Decimal,
       dollarsPerMillionCachedInputTokens: Decimal, dollarsPerMillionOutputTokens: Decimal,
-      explicitCaching: Bool = false
+      dollarsPerMillionCacheWriteTokens: Decimal? = nil
     ) {
       self.id = id
       self.dollarsPerMillionInputTokens = dollarsPerMillionInputTokens
       self.dollarsPerMillionCachedInputTokens = dollarsPerMillionCachedInputTokens
       self.dollarsPerMillionOutputTokens = dollarsPerMillionOutputTokens
-      self.explicitCaching = explicitCaching
+      self.dollarsPerMillionCacheWriteTokens =
+        dollarsPerMillionCacheWriteTokens ?? dollarsPerMillionInputTokens
     }
 
     /// What `tokens` cost in dollars at this model's prices: uncached input,
-    /// cached input and output, each per million.
+    /// cached input, cache writes and output, each per million.
     public func cost(of tokens: TokenUsage) -> Decimal {
-      let uncachedInput = Decimal(tokens.input - tokens.cachedInput)
+      let uncachedInput = Decimal(tokens.input - tokens.cachedInput - tokens.cacheWrite)
       let perMillion =
         uncachedInput * dollarsPerMillionInputTokens
         + Decimal(tokens.cachedInput) * dollarsPerMillionCachedInputTokens
+        + Decimal(tokens.cacheWrite) * dollarsPerMillionCacheWriteTokens
         + Decimal(tokens.output) * dollarsPerMillionOutputTokens
       return perMillion / 1_000_000
     }
@@ -114,14 +116,14 @@ public struct ModelConfiguration: Hashable, Sendable {
       dollarsPerMillionInputTokens: Decimal(sign: .plus, exponent: -1, significand: 1),
       dollarsPerMillionCachedInputTokens: Decimal(sign: .plus, exponent: -2, significand: 1),
       dollarsPerMillionOutputTokens: Decimal(sign: .plus, exponent: -1, significand: 5),
-      explicitCaching: true
+      dollarsPerMillionCacheWriteTokens: Decimal(sign: .plus, exponent: -3, significand: 125)
     ),
     TextModel(
       id: "gpt-5.6-luna",
       dollarsPerMillionInputTokens: Decimal(sign: .plus, exponent: -1, significand: 2),
       dollarsPerMillionCachedInputTokens: Decimal(sign: .plus, exponent: -2, significand: 2),
       dollarsPerMillionOutputTokens: Decimal(sign: .plus, exponent: -1, significand: 12),
-      explicitCaching: true
+      dollarsPerMillionCacheWriteTokens: Decimal(sign: .plus, exponent: -2, significand: 25)
     ),
   ]
 

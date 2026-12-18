@@ -223,6 +223,7 @@ public struct OpenAIEngine: Transcriber, NoteWriter {
     struct Usage: Decodable {
       struct InputDetails: Decodable {
         let cachedTokens: Int?
+        let cacheWriteTokens: Int?
       }
       let inputTokens: Int
       let inputTokensDetails: InputDetails?
@@ -338,6 +339,7 @@ public struct OpenAIEngine: Transcriber, NoteWriter {
       tokens: TokenUsage(
         input: usage.inputTokens,
         cachedInput: usage.inputTokensDetails?.cachedTokens ?? 0,
+        cacheWrite: usage.inputTokensDetails?.cacheWriteTokens ?? 0,
         output: usage.outputTokens
       )
     )

@@ -113,12 +113,12 @@ public actor OpenAIJudge: Judge {
 
   /// `input` is what the model reads; `pair` is what the verdict is a verdict
   /// on, which the cache keys on in place of the order the pair was shown in.
-  private func respond<Value: Codable>(
+  private func respond<Value: Codable & Sendable>(
     _ prompt: JudgePrompt, _ input: String, pair: String
   ) async throws -> Value {
     let instructions = try prompt.text()
     let schema = prompt == .adherence ? Self.adherenceSchema : Self.schema
-    let key = DiskCache.digest([
+    let key = sha256Hex([
       instructions, Self.canonical(schema), textModel.id, reasoningEffort?.rawValue ?? "", pair,
     ])
     if let cache, let cached: Value = await cache.verdict(for: key) { return cached }
@@ -131,10 +131,11 @@ public actor OpenAIJudge: Judge {
       reasoningEffort: reasoningEffort,
       for: UUID()
     )
-    cache?.store(reply.value, for: key)
+    await cache?.store(reply.value, for: key)
     spent = TokenUsage(
       input: spent.input + reply.tokens.input,
       cachedInput: spent.cachedInput + reply.tokens.cachedInput,
+      cacheWrite: spent.cacheWrite + reply.tokens.cacheWrite,
       output: spent.output + reply.tokens.output)
     return reply.value
   }
