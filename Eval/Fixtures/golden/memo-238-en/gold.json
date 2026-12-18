@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": [],
   "transcript": [
     {"language": "en", "text": "Thinking about internet connections i think it's quite okay for the the for the the printer to be there"},

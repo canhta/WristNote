@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["SRI", "HTK", "Macrophone", "Andreas", "Barry"],
   "transcript": [
     {"language": "en", "text": "Oh. OK, sure. So, last week I finally got results from the SRI system about this mean subtraction approach."},
@@ -29,8 +29,8 @@
     {"language": "en", "text": "set of, read speech, and,"}
   ],
   "items": [
-    {"kind": "keyPoint", "text": "With the SRI system, mean subtraction improved far-mike word error rate from six to four point five percent.", "mustMention": ["four point five"]},
-    {"kind": "keyPoint", "text": "Near-mike performance worsened from one point two to two point four percent.", "mustMention": ["two point four"]},
+    {"kind": "keyPoint", "text": "With the SRI system, mean subtraction improved far-mike word error rate from six to four point five percent.", "mustMention": ["four point five|4.5"]},
+    {"kind": "keyPoint", "text": "Near-mike performance worsened from one point two to two point four percent.", "mustMention": ["two point four|2.4"]},
     {"kind": "keyPoint", "text": "The likely reasons: SRI already does channel adaptation, and its finer-grained models are sensitive to echo artifacts.", "mustMention": ["channel adaptation|echo"]},
     {"kind": "commitment", "text": "Train on a larger data set, the Macrophone read speech.", "mustMention": ["macrophone|larger data set"], "owner": "me"}
   ],
@@ -40,10 +40,10 @@
     {"kind": "name", "text": "Andreas"},
     {"kind": "name", "text": "Barry"},
     {"kind": "name", "text": "Macrophone"},
-    {"kind": "number", "text": "six percent"},
-    {"kind": "number", "text": "four point five percent"},
-    {"kind": "number", "text": "one point two percent"},
-    {"kind": "number", "text": "two point four percent"}
+    {"kind": "number", "text": "six percent|6%|6 percent"},
+    {"kind": "number", "text": "four point five percent|4.5%|4.5 percent"},
+    {"kind": "number", "text": "one point two percent|1.2%|1.2 percent"},
+    {"kind": "number", "text": "two point four percent|2.4%|2.4 percent"}
   ],
   "questions": [
     {"question": "How much did far-mike word error rate improve?", "answer": "From six to four point five percent."},

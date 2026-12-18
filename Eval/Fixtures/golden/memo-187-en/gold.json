@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": [],
   "transcript": [
     {"language": "en", "text": "But if m any of you guys know how we could do the like from the extract words that you did"},

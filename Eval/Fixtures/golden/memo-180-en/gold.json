@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": [],
   "transcript": [
     {"language": "en", "text": "Yeah i appreciate this idea because then this this will help us in our advertisement also and we can relate with fruits and vegetables the people's choices"},
@@ -21,11 +21,11 @@
   ],
   "items": [
     {"kind": "keyPoint", "text": "Linking the design to fruits and vegetables would help the advertising, since the fashion trend favours them.", "mustMention": ["fruits"]},
-    {"kind": "commitment", "text": "Run a public survey on two or three shapes and let the public choose.", "mustMention": ["survey"], "owner": "me"}
+    {"kind": "keyPoint", "text": "Suggestion: design two or three shapes and let the public choose in a survey.", "mustMention": ["survey"]}
   ],
   "entities": [],
   "questions": [
     {"question": "What does the fashion trend favour?", "answer": "Fruits and vegetables."},
-    {"question": "What will the speaker do?", "answer": "Run a public survey on two or three shapes."}
+    {"question": "What does the speaker suggest for choosing the shape?", "answer": "Design two or three shapes and have a public survey."}
   ]
 }

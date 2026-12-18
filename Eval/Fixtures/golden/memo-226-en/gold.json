@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["SVG", "Nijmegen", "xfig"],
   "transcript": [
     {"language": "en", "text": "When will yeah but no i'll i'll create a c i'll create a convex part just so next week ju yeah"},

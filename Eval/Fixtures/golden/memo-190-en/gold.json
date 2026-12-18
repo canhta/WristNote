@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["NXT"],
   "transcript": [
     {"language": "en", "text": "I have one one m one little question that i reckon we should have a little icon for our browser"},

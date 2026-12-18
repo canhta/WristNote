@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Dalry Road"],
   "transcript": [
     {"language": "en", "text": "Well i suppose i could gi i could give you a call on the way in tomorrow and if th not bi it's not been in your in your f pigeon hole"},
@@ -18,7 +18,7 @@
     {"language": "en", "text": "It's dalry road isn't it"}
   ],
   "items": [
-    {"kind": "commitment", "text": "Call on the way in tomorrow and pick them up from there if they're not in the pigeon hole.", "mustMention": ["pigeon hole|call"], "owner": "me"},
+    {"kind": "commitment", "text": "Call the listener on the way in tomorrow and, if they're not in the pigeon hole, get off the train early and pick them up from there.", "mustMention": ["pigeon hole|call"], "owner": "me"},
     {"kind": "commitment", "text": "Save the phone number in the phone to call them.", "mustMention": ["phone number"], "owner": "me"}
   ],
   "entities": [

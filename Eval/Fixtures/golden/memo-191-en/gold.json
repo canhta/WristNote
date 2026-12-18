@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Wilbert", "Miguel", "Juan Peire", "Rao", "Landay", "UCB"],
   "transcript": [
     {"language": "en", "text": "my last point, in principle, is the proposal itself."},
@@ -59,7 +59,7 @@
   ],
   "items": [
     {"kind": "keyPoint", "text": "Wilbert is leaving at the end of January and will have no time for this activity.", "mustMention": ["wilbert"]},
-    {"kind": "keyPoint", "text": "Miguel is expected to give a more detailed vision, discussed one-to-one afterwards.", "mustMention": ["miguel"]},
+    {"kind": "followUp", "text": "Miguel is expected to give a more detailed vision of his contribution, discussed one-to-one afterwards.", "mustMention": ["miguel"], "owner": "Miguel"},
     {"kind": "commitment", "text": "Write on the proposal while still here.", "mustMention": ["proposal"], "owner": "me"},
     {"kind": "commitment", "text": "Distribute a list of the small cluster of people.", "mustMention": ["distribute|list"], "owner": "me"},
     {"kind": "commitment", "text": "Try to get an appointment with Professor Rao about the intelligent classroom.", "mustMention": ["rao|appointment"], "owner": "me"}

@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": [],
   "transcript": [
     {"language": "en", "text": "But do the younger generation have the money"},
@@ -29,14 +29,14 @@
     {"language": "en", "text": "Okay"}
   ],
   "items": [
-    {"kind": "keyPoint", "text": "Most people with money are thirty five to fifty five, not the younger generation.", "mustMention": ["fifty five"]},
+    {"kind": "keyPoint", "text": "Most people with money are thirty five to fifty five, not the younger generation.", "mustMention": ["fifty five|fifty-five|55"]},
     {"kind": "commitment", "text": "Look into any medical background on the ergonomics, so nobody sues over repetitive strain injury.", "mustMention": ["medical"], "owner": "me"},
     {"kind": "commitment", "text": "Try to get hold of them for the next meeting.", "mustMention": ["next meeting"], "owner": "me"}
   ],
   "entities": [
-    {"kind": "number", "text": "thirty five"},
-    {"kind": "number", "text": "fifty five"},
-    {"kind": "number", "text": "thirty five per cent"}
+    {"kind": "number", "text": "thirty five|thirty-five|35"},
+    {"kind": "number", "text": "fifty five|fifty-five|55"},
+    {"kind": "number", "text": "thirty five per cent|thirty-five percent|35%|35 per cent|35 percent"}
   ],
   "questions": [
     {"question": "Which age group has the money?", "answer": "Thirty five to fifty five."},

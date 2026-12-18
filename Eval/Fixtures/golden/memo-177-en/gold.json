@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": [],
   "transcript": [
     {"language": "en", "text": "One thing i do need to do we need to look at is the costs"},
@@ -43,16 +43,16 @@
   ],
   "items": [
     {"kind": "keyPoint", "text": "They chose kinetic power, simple electronics, a double curved rubber case and push buttons in special colours and shapes.", "mustMention": ["kinetic"]},
-    {"kind": "keyPoint", "text": "It costs ten euro seventy a unit, under the target of twelve fifty.", "mustMention": ["seventy|twelve fifty"]},
-    {"kind": "commitment", "text": "Save the cost sheet and email it to them.", "mustMention": ["e mail|email"], "owner": "me"}
+    {"kind": "keyPoint", "text": "It costs ten euro seventy a unit, under the target of twelve fifty.", "mustMention": ["seventy|twelve fifty|10.70|10,70|12.50|12,50"]},
+    {"kind": "commitment", "text": "Save this and email it to them.", "mustMention": ["e mail|email"], "owner": "me"}
   ],
   "entities": [
-    {"kind": "amount", "text": "ten euro seventy cents"},
-    {"kind": "amount", "text": "twelve fifty"}
+    {"kind": "amount", "text": "ten euro seventy cents|10.70|10,70|10 euro 70|€10.70"},
+    {"kind": "amount", "text": "twelve fifty|12.50|12,50"}
   ],
   "questions": [
     {"question": "What does it cost to make?", "answer": "Ten euro seventy a unit."},
     {"question": "What was the target?", "answer": "Under twelve fifty."},
-    {"question": "What will the speaker email?", "answer": "The cost sheet."}
+    {"question": "How will the speaker pass the figures on?", "answer": "By saving them and emailing them."}
   ]
 }

@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Susan"],
   "transcript": [
     {"language": "en", "text": "Like cubicles"},
@@ -22,12 +22,12 @@
   ],
   "items": [
     {"kind": "commitment", "text": "Find out by next time whether the rooms can be separated.", "mustMention": ["find this out|separate"], "owner": "me"},
-    {"kind": "keyPoint", "text": "Probably not, since it needs a new wall and a new door.", "mustMention": ["door"]},
+    {"kind": "keyPoint", "text": "Separating the rooms is probably not possible: it needs a new wall and a new door.", "mustMention": ["door"]},
     {"kind": "keyPoint", "text": "The two one-person rooms on the left could go to some of the four professors.", "mustMention": ["professors"]}
   ],
   "entities": [
     {"kind": "name", "text": "Susan"},
-    {"kind": "number", "text": "four"}
+    {"kind": "number", "text": "four|4"}
   ],
   "questions": [
     {"question": "What will the speaker find out?", "answer": "Whether the rooms can be separated."},

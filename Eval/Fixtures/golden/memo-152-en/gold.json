@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["SPINE", "Aurora", "Carmen", "Stephane", "Dan"],
   "transcript": [
     {"language": "en", "text": "and,"},

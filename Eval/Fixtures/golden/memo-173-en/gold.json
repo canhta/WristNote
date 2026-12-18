@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": [],
   "transcript": [
     {"language": "en", "text": "So we can't use the flat buttons"},
@@ -39,7 +39,7 @@
     {"language": "en", "text": "I think i'll just check it"}
   ],
   "items": [
-    {"kind": "keyPoint", "text": "A 3D curved remote needs rubber buttons rather than flat ones.", "mustMention": ["rubber"]},
+    {"kind": "keyPoint", "text": "They can't use the flat buttons.", "mustMention": ["flat buttons"]},
     {"kind": "keyPoint", "text": "One scroll wheel for the volume is enough.", "mustMention": ["scroll wheels|volume"]},
     {"kind": "keyPoint", "text": "An LCD needs the most expensive chip; with scroll wheels they need the regular chip.", "mustMention": ["regular chip"]},
     {"kind": "keyPoint", "text": "The case is hard plastic; titanium is too expensive.", "mustMention": ["titanium|hard plastic"]},
@@ -49,6 +49,6 @@
   "questions": [
     {"question": "Which chip do they need?", "answer": "The regular chip."},
     {"question": "Why not titanium?", "answer": "It is too expensive."},
-    {"question": "What kind of buttons does a curved remote need?", "answer": "Rubber buttons."}
+    {"question": "What kind of buttons can't they use?", "answer": "The flat buttons."}
   ]
 }

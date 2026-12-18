@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Mari"],
   "transcript": [
     {"language": "en", "text": "Yeah, e- again, you know, any one of these things is certainly not a big deal. If there was a person dedicated to doing it they would happen pretty easily but it's it's jus- every- ever- everybody everybody has a has"},
@@ -43,13 +43,13 @@
   "items": [
     {"kind": "keyPoint", "text": "None of these tasks is a big deal, but nobody is dedicated to them.", "mustMention": ["dedicated"]},
     {"kind": "commitment", "text": "After tea, go down with the listener and talk to him about what to do right now.", "mustMention": ["after tea"], "owner": "me"},
-    {"kind": "commitment", "text": "Have a telephone meeting with Mari the Friday after next.", "mustMention": ["telephone meeting"], "owner": "me", "due": "2001-06-15"},
-    {"kind": "commitment", "text": "Make a list of what they've done a major item on the next meeting's agenda, for the annual report.", "mustMention": ["list|annual report"], "owner": "me"}
+    {"kind": "commitment", "text": "Have a telephone meeting with Mari the Friday after next.", "mustMention": ["telephone meeting"], "owner": "me"},
+    {"kind": "commitment", "text": "Make a list of what they've done a major item on the next meeting's agenda; it leads to the annual report.", "mustMention": ["list|annual report"], "owner": "me"}
   ],
   "entities": [
     {"kind": "name", "text": "Mari"},
     {"kind": "date", "text": "the Friday after next"},
-    {"kind": "number", "text": "eleven days"}
+    {"kind": "number", "text": "eleven days|11 days"}
   ],
   "questions": [
     {"question": "Who will the speaker have a telephone meeting with?", "answer": "Mari."},

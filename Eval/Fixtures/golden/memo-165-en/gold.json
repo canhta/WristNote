@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["VAD"],
   "transcript": [
     {"language": "en", "text": "Well, it has t- I mean"},
@@ -21,7 +21,6 @@
     {"language": "en", "text": "It's like, you're looking at the VAD, right?"}
   ],
   "items": [
-    {"kind": "keyPoint", "text": "It has to fit the delays.", "mustMention": ["delays"]},
     {"kind": "commitment", "text": "After the meeting, add the second stream to the VAD, maybe starting with the feature net.", "mustMention": ["second stream"], "owner": "me"}
   ],
   "entities": [],

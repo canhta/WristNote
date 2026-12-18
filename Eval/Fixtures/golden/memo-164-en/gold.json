@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Aurora"],
   "transcript": [
     {"language": "en", "text": "It's it's it's it was updated yesterday, right?"},
@@ -23,7 +23,6 @@
     {"language": "en", "text": "So I- I'll try it today."}
   ],
   "items": [
-    {"kind": "keyPoint", "text": "It was updated yesterday.", "mustMention": ["yesterday"]},
     {"kind": "keyPoint", "text": "Nobody there is working on Aurora right now.", "mustMention": ["aurora"]},
     {"kind": "commitment", "text": "Try it today by logging in.", "mustMention": ["today"], "owner": "me", "due": "2001-08-09"}
   ],

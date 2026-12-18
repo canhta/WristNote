@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["SmartKom", "M-three-L"],
   "transcript": [
     {"language": "en", "text": "what we can sort of do, if we look closer a- closer at the the data"},

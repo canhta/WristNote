@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["NITE"],
   "transcript": [
     {"language": "en", "text": "I think there is"},
@@ -22,12 +22,12 @@
     {"language": "en", "text": "Yeah that"}
   ],
   "items": [
-    {"kind": "keyPoint", "text": "The topic box is based on a NITE text area, which has some highlighting.", "mustMention": ["text area"]},
-    {"kind": "commitment", "text": "Do the highlighting.", "mustMention": ["i'll do it"], "owner": "me"}
+    {"kind": "keyPoint", "text": "The topic box is based on a NITE text area, which has some highlighting.", "mustMention": ["topic box"]},
+    {"kind": "commitment", "text": "Look at the NITE text area and its highlighting.", "mustMention": ["text area|highlight"], "owner": "me"}
   ],
   "entities": [],
   "questions": [
     {"question": "What is the topic box based on?", "answer": "A NITE text area."},
-    {"question": "What will the speaker do?", "answer": "The highlighting."}
+    {"question": "What will the speaker look at?", "answer": "The NITE text area and its highlighting."}
   ]
 }

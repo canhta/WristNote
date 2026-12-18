@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": [],
   "transcript": [
     {"language": "en", "text": "Technological if they don't need to be 'cause that'll keep our manufacturing price way down"},
@@ -27,9 +27,9 @@
     {"language": "en", "text": "I hope i didn't go through that too quickly"}
   ],
   "items": [
-    {"kind": "keyPoint", "text": "Keeping components simple keeps the manufacturing price down.", "mustMention": ["manufacturing price"]},
+    {"kind": "keyPoint", "text": "Avoiding technology where it isn't needed keeps the manufacturing price way down.", "mustMention": ["manufacturing price"]},
     {"kind": "commitment", "text": "Let the team know as soon as any pictures arrive.", "mustMention": ["pictures"], "owner": "me"},
-    {"kind": "keyPoint", "text": "A double curved case can't contain titanium, though it is marketed from the space programme.", "mustMention": ["titanium"]}
+    {"kind": "keyPoint", "text": "A double curved case can't contain titanium, though titanium is marketed hard as used in the space programme.", "mustMention": ["titanium"]}
   ],
   "entities": [],
   "questions": [

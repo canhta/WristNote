@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["SpeechDat-Car", "France Telecom", "VAD", "TI-digits"],
   "transcript": [
     {"language": "en", "text": "So what I did is just to simply replace the VAD-based, noise estimate by this estimate,"},
@@ -31,15 +31,15 @@
     {"language": "en", "text": "Not yet, because I did this in parallel, and I was working on one and the other."}
   ],
   "items": [
-    {"kind": "keyPoint", "text": "Replacing the VAD-based noise estimate was about one percent relative worse on SpeechDat-Car, whose noises are stationary.", "mustMention": ["one percent"]},
+    {"kind": "keyPoint", "text": "Replacing the VAD-based noise estimate was about one percent relative worse on SpeechDat-Car, whose noises are stationary.", "mustMention": ["one percent|1%|1 percent|one per cent"]},
     {"kind": "commitment", "text": "Test the new noise estimate on TI-digits, where the noises vary.", "mustMention": ["test it|ti-digits"], "owner": "me"},
-    {"kind": "keyPoint", "text": "The best system is still theirs with the France Telecom noise compensation.", "mustMention": ["france-telecom|france telecom"]}
+    {"kind": "keyPoint", "text": "The best system they still have is their own system with France Telecom's noise compensation scheme.", "mustMention": ["france-telecom|france telecom"]}
   ],
   "entities": [
     {"kind": "name", "text": "SpeechDat-Car"},
     {"kind": "name", "text": "TI-digits"},
     {"kind": "name", "text": "France-Telecom|France Telecom"},
-    {"kind": "number", "text": "one percent"}
+    {"kind": "number", "text": "one percent|1%|1 percent|one per cent"}
   ],
   "questions": [
     {"question": "How did the new noise estimate do on SpeechDat-Car?", "answer": "About one percent relative worse."},

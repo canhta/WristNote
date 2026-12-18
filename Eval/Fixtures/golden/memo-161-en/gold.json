@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Pmake"],
   "transcript": [
     {"language": "en", "text": "wanna be careful with that because you don't wanna saturate the network."},
@@ -29,14 +29,14 @@
     {"language": "en", "text": "I can get some documentation."}
   ],
   "items": [
-    {"kind": "keyPoint", "text": "Don't run more than about ten jobs at a time, so the network isn't saturated.", "mustMention": ["ten"]},
+    {"kind": "keyPoint", "text": "Don't run more than about ten jobs at a time, so the network isn't saturated.", "mustMention": ["ten|10"]},
     {"kind": "keyPoint", "text": "With Pmake and a Make file, dash capital J sets how many machines are used at once.", "mustMention": ["dash capital j|pmake"]},
     {"kind": "commitment", "text": "Get some documentation.", "mustMention": ["documentation"], "owner": "me"}
   ],
   "entities": [
-    {"kind": "number", "text": "ten"},
-    {"kind": "number", "text": "fifty"},
-    {"kind": "number", "text": "a thousand"}
+    {"kind": "number", "text": "ten|10"},
+    {"kind": "number", "text": "fifty|50"},
+    {"kind": "number", "text": "a thousand|1,000|1000"}
   ],
   "questions": [
     {"question": "How many jobs should one person run at once?", "answer": "About ten."},

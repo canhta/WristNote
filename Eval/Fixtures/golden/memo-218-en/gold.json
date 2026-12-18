@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Jane", "ICSI", "Berkeley"],
   "transcript": [
     {"language": "en", "text": "so, transferring your money from Europe t-"},
@@ -35,7 +35,7 @@
     {"language": "en", "text": "Yeah, I talk to Jane about this."}
   ],
   "items": [
-    {"kind": "keyPoint", "text": "Newcomer information could cover transferring money from Europe and things to do in Berkeley.", "mustMention": ["berkeley|money"]},
+    {"kind": "keyPoint", "text": "The information could cover transferring money from Europe and things to do in Berkeley.", "mustMention": ["berkeley|money"]},
     {"kind": "keyPoint", "text": "None of this is on the ICSI page yet.", "mustMention": ["icsi"]},
     {"kind": "commitment", "text": "Talk with Jane about using this information on the ICSI home page.", "mustMention": ["jane"], "owner": "me"}
   ],

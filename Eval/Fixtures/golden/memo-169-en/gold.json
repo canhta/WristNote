@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Christine", "Ed"],
   "transcript": [
     {"language": "en", "text": "Yeah"},
@@ -44,7 +44,7 @@
     {"language": "en", "text": "Okay see you later"}
   ],
   "items": [
-    {"kind": "keyPoint", "text": "The marketing expert should work with Christine on user acceptability and testing.", "mustMention": ["christine"]},
+    {"kind": "keyPoint", "text": "The listener should interact more with Christine on user acceptability and testing.", "mustMention": ["christine"]},
     {"kind": "keyPoint", "text": "Keep Ed in the loop, and copy every mail and discussion to the speaker for management.", "mustMention": ["loop|copy"]},
     {"kind": "keyPoint", "text": "Next: come up with the functional design and discuss it with Ed.", "mustMention": ["functional design"]},
     {"kind": "commitment", "text": "Copy and share all the emails so everyone knows what is happening.", "mustMention": ["emails"], "owner": "me"}

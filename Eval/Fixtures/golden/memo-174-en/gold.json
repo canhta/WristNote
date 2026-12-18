@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": [],
   "transcript": [
     {"language": "en", "text": "Yeah you yeah"},
@@ -34,10 +34,10 @@
   "items": [
     {"kind": "keyPoint", "text": "Zapping is the highest priority.", "mustMention": ["zapping"]},
     {"kind": "commitment", "text": "Take a look at it.", "mustMention": ["take a look"], "owner": "me"},
-    {"kind": "keyPoint", "text": "They need to work thirty minutes again.", "mustMention": ["thirty minutes"]}
+    {"kind": "keyPoint", "text": "They need to work thirty minutes again.", "mustMention": ["thirty minutes|30 minutes"]}
   ],
   "entities": [
-    {"kind": "number", "text": "thirty minutes"}
+    {"kind": "number", "text": "thirty minutes|30 minutes"}
   ],
   "questions": [
     {"question": "What is the highest priority?", "answer": "Zapping."},

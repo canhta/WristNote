@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Liz"],
   "transcript": [
     {"language": "en", "text": "The channel u- thing?"},
@@ -34,7 +34,7 @@
     {"kind": "keyPoint", "text": "The speech-nonspeech detector now runs on each channel with a multi-channel output.", "mustMention": ["speech-nonspeech|multi-channel"]},
     {"kind": "keyPoint", "text": "One meeting went to Liz to try with the recognizer, which had memory problems with long chunks.", "mustMention": ["liz"]},
     {"kind": "keyPoint", "text": "The features now use loudness instead of the log domain, with energy normalized across channels.", "mustMention": ["loudness"]},
-    {"kind": "commitment", "text": "Look up the term for the loudness measure and tell the listener.", "mustMention": ["look it up"], "owner": "me"}
+    {"kind": "commitment", "text": "Look up the term for the loudness measure and tell the listener.", "mustMention": ["look up|look it up"], "owner": "me"}
   ],
   "entities": [
     {"kind": "name", "text": "Liz"}

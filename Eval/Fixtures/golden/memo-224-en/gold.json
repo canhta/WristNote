@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["AMI", "Barbara"],
   "transcript": [
     {"language": "en", "text": "So it i like things kinda tidy"},
@@ -22,15 +22,15 @@
   ],
   "items": [
     {"kind": "keyPoint", "text": "They should discuss how much work is left and when it's needed.", "mustMention": ["work is there left"]},
-    {"kind": "keyPoint", "text": "Set A of the AMI data is transcribed in final form; the wikis have details.", "mustMention": ["wikis"]},
-    {"kind": "commitment", "text": "Look up who did the chunks Barbara mentioned.", "mustMention": ["look up"], "owner": "me"}
+    {"kind": "keyPoint", "text": "The AMI data is there; hub set A is, the speaker thinks, transcribed in final form, and the wikis can be checked.", "mustMention": ["wikis"]},
+    {"kind": "commitment", "text": "Look up what Barbara says somebody has done for chunks.", "mustMention": ["look up"], "owner": "me"}
   ],
   "entities": [
     {"kind": "name", "text": "a. m. i.|AMI"},
     {"kind": "name", "text": "Barbara"}
   ],
   "questions": [
-    {"question": "What will the speaker look up?", "answer": "Who did the chunks Barbara mentioned."},
+    {"question": "What will the speaker look up?", "answer": "What Barbara says somebody has done for chunks."},
     {"question": "Where can they check the data?", "answer": "The wikis."}
   ]
 }

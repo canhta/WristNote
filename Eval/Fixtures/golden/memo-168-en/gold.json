@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Eddie", "Christine"],
   "transcript": [
     {"language": "en", "text": "Yeah so"},
@@ -37,20 +37,20 @@
     {"language": "en", "text": "Yep"}
   ],
   "items": [
-    {"kind": "keyPoint", "text": "Last meeting they were supposed to discuss the project plan and budget.", "mustMention": ["budget"]},
-    {"kind": "commitment", "text": "Send a mail about the project aim.", "mustMention": ["mail"], "owner": "me"},
-    {"kind": "keyPoint", "text": "The company wants to make at least fifty million euro, at a reasonable price.", "mustMention": ["fifty million"]},
+    {"kind": "keyPoint", "text": "Last meeting they were supposed to discuss the financial side; the speaker has the project plan and the budget.", "mustMention": ["financial|budget"]},
+    {"kind": "commitment", "text": "Send a mail.", "mustMention": ["mail"], "owner": "me"},
+    {"kind": "keyPoint", "text": "The company wants to make at least fifty million euro, at a reasonable price.", "mustMention": ["fifty million|50 million"]},
     {"kind": "keyPoint", "text": "Eddie will talk about the price and the manufacturing cost.", "mustMention": ["eddie"]},
     {"kind": "keyPoint", "text": "The speaker suggests a slim universal remote that works with any TV.", "mustMention": ["universal|slim"]}
   ],
   "entities": [
     {"kind": "name", "text": "Eddie"},
     {"kind": "name", "text": "Christine"},
-    {"kind": "amount", "text": "fifty million euro"}
+    {"kind": "amount", "text": "fifty million euro|50 million euro|50 million euros|€50 million"}
   ],
   "questions": [
     {"question": "How much does the company want to make?", "answer": "At least fifty million euro."},
     {"question": "Who will talk about price and cost?", "answer": "Eddie."},
-    {"question": "What will the speaker send?", "answer": "A mail about the project aim."}
+    {"question": "What will the speaker send?", "answer": "A mail."}
   ]
 }

@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": [],
   "transcript": [
     {"language": "en", "text": "And what else was i thinking of that i haven't written down and therefore fallen out my head programmability"},
@@ -27,7 +27,7 @@
   ],
   "items": [
     {"kind": "keyPoint", "text": "Programmability, and integrating the logo and slogan, still need to be covered.", "mustMention": ["logo|slogan"]},
-    {"kind": "keyPoint", "text": "Everyone's reports should go in the project documents folder to help the summary.", "mustMention": ["project documents"]},
+    {"kind": "keyPoint", "text": "The speaker asks for all the reports to go in the project documents folder, to help summarise them.", "mustMention": ["project documents"]},
     {"kind": "commitment", "text": "Forward any specific information to the right person as soon as it arrives.", "mustMention": ["forward"], "owner": "me"}
   ],
   "entities": [],

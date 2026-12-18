@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": [],
   "transcript": [
     {"language": "en", "text": "Okay then let me explain very briefly the the rationale for for this"},
@@ -25,11 +25,11 @@
     {"language": "en", "text": "Because i i think that sometimes they ju they just discuss together and it's easier if they are in the same office"}
   ],
   "items": [
-    {"kind": "commitment", "text": "Call the caller back in about half an hour.", "mustMention": ["half an hour"], "owner": "me"},
+    {"kind": "commitment", "text": "Call the caller back in about half an hour.", "mustMention": ["half an hour|30 minutes|half hour"], "owner": "me"},
     {"kind": "keyPoint", "text": "The plan groups people by project because they discuss together.", "mustMention": ["projects"]}
   ],
   "entities": [
-    {"kind": "number", "text": "half an hour"}
+    {"kind": "number", "text": "half an hour|30 minutes|half hour"}
   ],
   "questions": [
     {"question": "When will the speaker call back?", "answer": "In about half an hour."},

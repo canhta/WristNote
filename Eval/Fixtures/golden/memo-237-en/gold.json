@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["David"],
   "transcript": [
     {"language": "en", "text": "And then if we can work out a solu a common solution from this one then we go back to to this slide"},

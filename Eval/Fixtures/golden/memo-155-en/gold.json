@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["THISL"],
   "transcript": [
     {"language": "en", "text": "Does anyone have anything to add to the agenda?"},

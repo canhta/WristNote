@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Miguel Sanchez", "Jordi Domingo Pasqual", "UPC", "ICSI", "UMTS"],
   "transcript": [
     {"language": "en", "text": "OK. So, welcome to our next meeting. today we will have a talk from Miguel Sanchez concerning his work related to ad-hoc networks."},
@@ -32,7 +32,7 @@
   "items": [
     {"kind": "keyPoint", "text": "Today Miguel Sanchez talks about ad-hoc networks; Jordi Domingo Pasqual from UPC talks tomorrow.", "mustMention": ["ad-hoc|jordi"]},
     {"kind": "commitment", "text": "After Miguel's talk, give a few slides on where the project proposal is going.", "mustMention": ["slides|project proposal"], "owner": "me"},
-    {"kind": "keyPoint", "text": "Homework for next meeting: get familiar with the UMTS services pointer.", "mustMention": ["homework"]}
+    {"kind": "keyPoint", "text": "Homework for the next meeting, probably the UMTS services pointer everybody got from the speaker.", "mustMention": ["homework"]}
   ],
   "entities": [
     {"kind": "name", "text": "Miguel Sanchez"},
@@ -44,6 +44,6 @@
   "questions": [
     {"question": "Who talks today?", "answer": "Miguel Sanchez, about ad-hoc networks."},
     {"question": "What will the speaker present after the talk?", "answer": "A few slides on the project proposal."},
-    {"question": "What is the homework?", "answer": "Get familiar with the UMTS services pointer."}
+    {"question": "What did everybody get from the speaker?", "answer": "The pointer from Miguel about UMTS services."}
   ]
 }

@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Vera", "Jasmine", "Dave", "GIMP"],
   "transcript": [
     {"language": "en", "text": "No"},
@@ -47,7 +47,8 @@
     {"kind": "keyPoint", "text": "Jasmine's and Vera's measures could be shown together if colour can display two dimensions.", "mustMention": ["jasmine|vera"]},
     {"kind": "keyPoint", "text": "They should assume a non-linguistic user.", "mustMention": ["non linguistic"]},
     {"kind": "commitment", "text": "Try red green blue for the colour display.", "mustMention": ["red green blue"], "owner": "me"},
-    {"kind": "commitment", "text": "Look at the Photoshop or GIMP colour cube.", "mustMention": ["colour cube"], "owner": "me"}
+    {"kind": "commitment", "text": "Look at the Photoshop or GIMP colour cube.", "mustMention": ["colour cube"], "owner": "me"},
+    {"kind": "commitment", "text": "Produce a version that opens with a dialogue box for selecting a file.", "mustMention": ["dialogue box"], "owner": "me"}
   ],
   "entities": [
     {"kind": "name", "text": "Vera"},

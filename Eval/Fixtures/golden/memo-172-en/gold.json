@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["LCD"],
   "transcript": [
     {"language": "en", "text": "Yeah i'll get back on that"},
@@ -34,7 +34,7 @@
   "items": [
     {"kind": "keyPoint", "text": "The technology department emailed: speech offers more possibilities and they recommend it.", "mustMention": ["technology department"]},
     {"kind": "commitment", "text": "Check what the technology department exactly means.", "mustMention": ["check"], "owner": "me"},
-    {"kind": "keyPoint", "text": "They don't say what it costs; with speech recognition an LCD would be better too.", "mustMention": ["l. c. d."]},
+    {"kind": "keyPoint", "text": "They don't say what it costs; with speech recognition an LCD would be better too.", "mustMention": ["lcd|l. c. d."]},
     {"kind": "commitment", "text": "Give them the design.", "mustMention": ["design"], "owner": "me"}
   ],
   "entities": [],

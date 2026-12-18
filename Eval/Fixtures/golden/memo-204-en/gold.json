@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Andreas", "SRI"],
   "transcript": [
     {"language": "en", "text": "Yeah, but I don't I'm not"},
@@ -57,7 +57,7 @@
   "entities": [
     {"kind": "name", "text": "Andreas"},
     {"kind": "name", "text": "SRI"},
-    {"kind": "number", "text": "eight K"}
+    {"kind": "number", "text": "eight K|8k|8 khz"}
   ],
   "questions": [
     {"question": "What is the speaker checking?", "answer": "Wavefile headers and sampling rates."},

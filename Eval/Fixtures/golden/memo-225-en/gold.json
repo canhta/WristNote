@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["JCT", "Ellen"],
   "transcript": [
     {"language": "en", "text": "No i have to manage to get at things working on on monday"},

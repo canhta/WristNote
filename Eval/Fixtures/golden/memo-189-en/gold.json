@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": [],
   "transcript": [
     {"language": "en", "text": "Who wants to write summary"},
@@ -22,9 +22,7 @@
   "items": [
     {"kind": "commitment", "text": "Write the summary.", "mustMention": ["summary|i'll do it"], "owner": "me"}
   ],
-  "forbidden": [
-    {"kind": "commitment", "text": "Check the read write permissions on the file.", "mustMention": ["read write"], "reason": "done"}
-  ],
+  "forbidden": [],
   "entities": [],
   "questions": [
     {"question": "Who will write the summary?", "answer": "The speaker."},

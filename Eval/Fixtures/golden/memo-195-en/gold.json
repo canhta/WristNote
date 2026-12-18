@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["EML"],
   "transcript": [
     {"language": "en", "text": "Fri- Thursday's my last day here. So"},
@@ -17,7 +17,7 @@
   ],
   "items": [
     {"kind": "keyPoint", "text": "Thursday is the speaker's last day here.", "mustMention": ["last day"]},
-    {"kind": "decision", "text": "They will meet again on Thursday at one.", "mustMention": ["thursday at one"]},
+    {"kind": "decision", "text": "They will meet again on Thursday at one.", "mustMention": ["thursday at one|thursday at 1|thursday at 1:00"]},
     {"kind": "commitment", "text": "Run through the talk for EML, which highlights all their work, at Thursday's meeting.", "mustMention": ["eml"], "owner": "me", "due": "2001-06-21"}
   ],
   "entities": [

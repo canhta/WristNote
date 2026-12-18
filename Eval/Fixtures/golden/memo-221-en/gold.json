@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["SpeechDat-Car", "TI-digits", "VAD"],
   "transcript": [
     {"language": "en", "text": "So so one of one of the things that I tried, like I said, was to remove those zeros in the fri- filter by doing some smoothing of the filter."},
@@ -38,15 +38,15 @@
     {"language": "en", "text": "a lot on the TI-digits, so I'm like investigating that, why it's not."}
   ],
   "items": [
-    {"kind": "keyPoint", "text": "Smoothing the filter and applying it twice gave fifty-six point five percent improvement on SpeechDat-Car.", "mustMention": ["fifty-six point five"]},
-    {"kind": "keyPoint", "text": "Using the channel zero VAD to drop frames reached about sixty-seven percent.", "mustMention": ["sixty-seven"]},
+    {"kind": "keyPoint", "text": "Smoothing the filter and applying it twice gave fifty-six point five percent improvement on SpeechDat-Car.", "mustMention": ["fifty-six point five|56.5"]},
+    {"kind": "keyPoint", "text": "Using the channel zero VAD to drop frames reached about sixty-seven percent.", "mustMention": ["sixty-seven|67"]},
     {"kind": "commitment", "text": "Still try all of this on TI-digits and investigate why it isn't improving there.", "mustMention": ["ti-digits"], "owner": "me"}
   ],
   "entities": [
     {"kind": "name", "text": "SpeechDat-Car"},
     {"kind": "name", "text": "TI-digits"},
-    {"kind": "number", "text": "fifty-six point five percent"},
-    {"kind": "number", "text": "sixty-seven percent"}
+    {"kind": "number", "text": "fifty-six point five percent|56.5%|56.5 percent"},
+    {"kind": "number", "text": "sixty-seven percent|67%|67 percent"}
   ],
   "questions": [
     {"question": "What improvement did the smoothed filter give?", "answer": "Fifty-six point five percent."},

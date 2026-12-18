@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Albayzin", "HTK", "Feacalc", "LabeCut"],
   "transcript": [
     {"language": "en", "text": "It's a bit I'll do better."},

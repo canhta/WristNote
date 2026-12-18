@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Makhoul", "VAD"],
   "transcript": [
     {"language": "en", "text": "Well, actually if I don't maybe don't want to work too much of on it right now. I just wanted to to see if it's"},
@@ -38,13 +38,13 @@
   ],
   "items": [
     {"kind": "keyPoint", "text": "The problem observed was caused by the VAD.", "mustMention": ["vad"]},
-    {"kind": "keyPoint", "text": "Twenty-five spectral subtraction experiments were launched, with different over-estimation factors and added noise.", "mustMention": ["twenty-five"]},
+    {"kind": "keyPoint", "text": "Twenty-five spectral subtraction experiments were launched, with different over-estimation factors and added noise.", "mustMention": ["twenty-five|25"]},
     {"kind": "keyPoint", "text": "Moderate settings leave musical noise; stronger ones distort speech; so far it does not help.", "mustMention": ["musical noise"]},
     {"kind": "commitment", "text": "Try smoothing the result of the subtraction with a filter to get rid of the musical noise.", "mustMention": ["smooth"], "owner": "me"}
   ],
   "entities": [
     {"kind": "name", "text": "Makhoul"},
-    {"kind": "number", "text": "twenty-five"}
+    {"kind": "number", "text": "twenty-five|25"}
   ],
   "questions": [
     {"question": "How many experiments were launched?", "answer": "Twenty-five."},

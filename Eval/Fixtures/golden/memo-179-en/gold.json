@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Andre"],
   "transcript": [
     {"language": "en", "text": "And all the rooms have windows luckily so there's no fights about who gets a window and who doesn't"},
@@ -45,10 +45,10 @@
   ],
   "entities": [
     {"kind": "name", "text": "Andre"},
-    {"kind": "number", "text": "three"},
-    {"kind": "number", "text": "five"},
-    {"kind": "number", "text": "two"},
-    {"kind": "date", "text": "the second"}
+    {"kind": "number", "text": "three|3"},
+    {"kind": "number", "text": "five|5"},
+    {"kind": "number", "text": "two|2"},
+    {"kind": "date", "text": "the second|2nd|the 2nd"}
   ],
   "questions": [
     {"question": "How many two-person rooms are there?", "answer": "Five."},

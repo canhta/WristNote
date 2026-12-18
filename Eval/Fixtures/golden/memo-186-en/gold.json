@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Google"],
   "transcript": [
     {"language": "en", "text": "Well how about we get it done by then"},

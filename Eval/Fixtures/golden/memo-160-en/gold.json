@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Pmake", "Customs", "Andreas", "SUN Blade"],
   "transcript": [
     {"language": "en", "text": "I could say a few words about some of the compute stuff that's happening around here, so that people in the group know."},
@@ -43,7 +43,7 @@
     {"language": "en", "text": "If there's already a job running, on some machine that you're trying to select, your job will get queued up,"}
   ],
   "items": [
-    {"kind": "keyPoint", "text": "They ordered about twelve new SUN Blade one hundreds as a compute farm.", "mustMention": ["twelve"]},
+    {"kind": "keyPoint", "text": "They ordered about twelve new SUN Blade one hundreds as a compute farm.", "mustMention": ["twelve|12"]},
     {"kind": "keyPoint", "text": "Andreas set up Pmake and Customs; run dash command sends a job to the fastest available machine.", "mustMention": ["run dash command|run command"]},
     {"kind": "commitment", "text": "Send an email around, or write an FAQ on the web site, about using it.", "mustMention": ["email|faq"], "owner": "me"},
     {"kind": "keyPoint", "text": "Machines have attributes such as memory, speed and operating system that a job can ask for.", "mustMention": ["attributes"]}
@@ -53,7 +53,7 @@
     {"kind": "name", "text": "Pmake"},
     {"kind": "name", "text": "Customs"},
     {"kind": "name", "text": "SUN-Blade-one-hundreds|Sun Blade 100"},
-    {"kind": "number", "text": "twelve"},
+    {"kind": "number", "text": "twelve|12"},
     {"kind": "name", "text": "Linux"}
   ],
   "questions": [

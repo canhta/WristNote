@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": [],
   "transcript": [
     {"language": "en", "text": "If they go quickly then it could be a month"},
@@ -17,17 +17,17 @@
     {"language": "en", "text": "Okay i'll get back to you on that"}
   ],
   "items": [
-    {"kind": "keyPoint", "text": "It could take a month, or six months if other projects run into problems.", "mustMention": ["six months|a month"]},
-    {"kind": "keyPoint", "text": "Two weeks might be close enough.", "mustMention": ["two weeks"]},
-    {"kind": "commitment", "text": "Get back to them on whether other people will contribute to the plan.", "mustMention": ["get back"], "owner": "me"}
+    {"kind": "keyPoint", "text": "It could take a month, or six months if other projects run into problems.", "mustMention": ["six months|a month|6 months|one month|1 month"]},
+    {"kind": "keyPoint", "text": "The speaker asks whether two weeks is close enough.", "mustMention": ["two weeks|2 weeks"]},
+    {"kind": "commitment", "text": "Get back to them on that.", "mustMention": ["get back"], "owner": "me"}
   ],
   "entities": [
-    {"kind": "number", "text": "a month"},
-    {"kind": "number", "text": "six months"},
-    {"kind": "number", "text": "two weeks"}
+    {"kind": "number", "text": "a month|one month|1 month"},
+    {"kind": "number", "text": "six months|6 months"},
+    {"kind": "number", "text": "two weeks|2 weeks"}
   ],
   "questions": [
     {"question": "How long could it take?", "answer": "A month, or six months if other projects have problems."},
-    {"question": "What will the speaker get back on?", "answer": "Whether others will contribute to the plan."}
+    {"question": "What does the speaker ask is close enough?", "answer": "Two weeks."}
   ]
 }

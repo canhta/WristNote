@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["France Telecom"],
   "transcript": [
     {"language": "en", "text": "But the first thing that I don't understand is that they"},
@@ -27,7 +27,7 @@
     {"language": "en", "text": "Well. I I will look to try if I move this parameter in their code what happens, maybe everything is"}
   ],
   "items": [
-    {"kind": "keyPoint", "text": "The France Telecom code uses the log energy with a constant in the expression, and its meaning is unclear.", "mustMention": ["log energy|constant"]},
+    {"kind": "keyPoint", "text": "Their code uses the log energy with a constant in the expression, and the speaker doesn't know what it means.", "mustMention": ["log energy|constant"]},
     {"kind": "keyPoint", "text": "The constant may be a threshold, but why that exact value is unknown.", "mustMention": ["threshold"]},
     {"kind": "commitment", "text": "Try moving this parameter in their code to see what happens.", "mustMention": ["parameter"], "owner": "me"}
   ],

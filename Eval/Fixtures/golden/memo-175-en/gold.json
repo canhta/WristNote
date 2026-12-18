@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["iPod"],
   "transcript": [
     {"language": "en", "text": "I didn't have a specification of that"},
@@ -49,14 +49,14 @@
     {"language": "en", "text": "Since that allows us to use two d. buttons non rubber buttons"}
   ],
   "items": [
-    {"kind": "keyPoint", "text": "Speech recognition needs options to configure it, which can go on the back.", "mustMention": ["configure"]},
+    {"kind": "keyPoint", "text": "The configuration options are needed only at first and can go on the back.", "mustMention": ["configure"]},
     {"kind": "keyPoint", "text": "The main zap buttons are central; on/off is bigger; text and mute are together; the scroll wheel is on the left.", "mustMention": ["zap|scrollwheel"]},
-    {"kind": "keyPoint", "text": "There are twelve buttons, and the form is taken from the iPod.", "mustMention": ["twelve|ipod"]},
-    {"kind": "commitment", "text": "Get back to them later about the missing button.", "mustMention": ["get back"], "owner": "me"},
+    {"kind": "keyPoint", "text": "There are twelve buttons, and the form is taken from the iPod.", "mustMention": ["twelve|ipod|12"]},
+    {"kind": "commitment", "text": "Get back to it later.", "mustMention": ["get back"], "owner": "me"},
     {"kind": "keyPoint", "text": "They will use hard plastic, which allows non-rubber buttons.", "mustMention": ["hard plastic"]}
   ],
   "entities": [
-    {"kind": "number", "text": "twelve"},
+    {"kind": "number", "text": "twelve|12"},
     {"kind": "name", "text": "ipod|iPod"}
   ],
   "questions": [

@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Craig"],
   "transcript": [
     {"language": "en", "text": "Yeah"},
@@ -28,7 +28,7 @@
   "items": [
     {"kind": "keyPoint", "text": "Don't spend weeks on fripperies; the real work is still to come.", "mustMention": ["fripperies"]},
     {"kind": "commitment", "text": "Look at what's next before the next time they meet.", "mustMention": ["what's next"], "owner": "me"},
-    {"kind": "keyPoint", "text": "The listener collects on Monday and will say whether to cancel the meeting or just talk to Craig.", "mustMention": ["craig"]}
+    {"kind": "followUp", "text": "The listener will tell the speaker whether to cancel the meeting or whether the speaker just talks to Craig.", "mustMention": ["craig"], "owner": "others"}
   ],
   "entities": [
     {"kind": "name", "text": "Craig"},

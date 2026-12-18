@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Wahlster"],
   "transcript": [
     {"language": "en", "text": "So I did note- i- i- it looks like the, metaphor didn't get in yet."},

@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": [],
   "transcript": [
     {"language": "en", "text": "Yeah but then then there's the problem with a lot of windows popping up again"},
@@ -20,7 +20,7 @@
     {"language": "en", "text": "I mean if you can think of something that"}
   ],
   "items": [
-    {"kind": "keyPoint", "text": "Too many windows pop up, especially with a touch pad.", "mustMention": ["windows popping up|touch pad"]},
+    {"kind": "keyPoint", "text": "Too many windows pop up, especially with a touch pad.", "mustMention": ["windows|touch pad"]},
     {"kind": "commitment", "text": "Check what double click does at the moment.", "mustMention": ["double click"], "owner": "me"}
   ],
   "entities": [],

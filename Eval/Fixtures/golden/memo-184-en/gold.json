@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": [],
   "transcript": [
     {"language": "en", "text": "Yeah another thing"},
@@ -49,12 +49,12 @@
   ],
   "items": [
     {"kind": "keyPoint", "text": "They need to decide whether to integrate the single channel audio files into the browser.", "mustMention": ["single channel"]},
-    {"kind": "keyPoint", "text": "The speaker wants everything customisable, with the summary in its own window.", "mustMention": ["customisable"]},
-    {"kind": "commitment", "text": "Have a look at using tabs.", "mustMention": ["have a look"], "owner": "me"}
+    {"kind": "keyPoint", "text": "The speaker wants everything customisable and wants the summary included.", "mustMention": ["customisable"]},
+    {"kind": "commitment", "text": "Have a look at it.", "mustMention": ["have a look"], "owner": "me"}
   ],
   "entities": [],
   "questions": [
     {"question": "What audio question is open?", "answer": "Whether to integrate the single channel files."},
-    {"question": "What will the speaker look at?", "answer": "Using tabs."}
+    {"question": "What had the speaker been thinking of for the windows?", "answer": "Tabs."}
   ]
 }

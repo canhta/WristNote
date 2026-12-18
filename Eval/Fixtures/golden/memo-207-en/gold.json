@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["FrameNet"],
   "transcript": [
     {"language": "en", "text": "I think that's right."},

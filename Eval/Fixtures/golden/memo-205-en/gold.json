@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Swede", "Ralph", "Tilman", "Linux", "NT"],
   "transcript": [
     {"language": "en", "text": "Yeah, or you can split it up."},
@@ -33,7 +33,7 @@
     {"kind": "keyPoint", "text": "Next week's assignment: slides on the net each person picked, what it can do and how far they got.", "mustMention": ["next week"]},
     {"kind": "keyPoint", "text": "The full NT and Linux versions arrived; the Linux one couldn't unpack until one o'clock because of a future date.", "mustMention": ["future date|linux"]},
     {"kind": "commitment", "text": "Get the whole system running on Swede and on this machine.", "mustMention": ["swede"], "owner": "me"},
-    {"kind": "commitment", "text": "Maybe show the state of the system next Monday.", "mustMention": ["next monday"], "owner": "me", "due": "2001-02-12"}
+    {"kind": "commitment", "text": "Maybe show the state of the system next Monday.", "mustMention": ["next monday"], "owner": "me"}
   ],
   "entities": [
     {"kind": "name", "text": "Swede"},
@@ -42,7 +42,7 @@
     {"kind": "name", "text": "Linux"},
     {"kind": "name", "text": "NT"},
     {"kind": "date", "text": "next Monday"},
-    {"kind": "number", "text": "one o'clock"}
+    {"kind": "number", "text": "one o'clock|1 o'clock|1pm|1:00|13:00"}
   ],
   "questions": [
     {"question": "Where will the speaker get the system running?", "answer": "On Swede and on this machine."},

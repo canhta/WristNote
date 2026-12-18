@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Avendano", "feacalc"],
   "transcript": [
     {"language": "en", "text": "N- not- not- not much is new. So when I talked about what I'm planning to do last time,"},
@@ -29,7 +29,7 @@
   ],
   "items": [
     {"kind": "keyPoint", "text": "The feature computation takes audio as input, so the short frames can't be plugged in directly.", "mustMention": ["audio as input|feature computation"]},
-    {"kind": "commitment", "text": "Do the reverberation removal on the long analysis windows, then re-synthesize the audio.", "mustMention": ["re-synthesize"], "owner": "me"},
+    {"kind": "commitment", "text": "Do the reverberation removal on the long analysis windows, then re-synthesize the audio.", "mustMention": ["re-synthes|resynthes"], "owner": "me"},
     {"kind": "keyPoint", "text": "Re-synthesizing lets feacalc run as is, without changing code.", "mustMention": ["feacalc"]}
   ],
   "forbidden": [

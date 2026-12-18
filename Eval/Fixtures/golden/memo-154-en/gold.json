@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Switchboard", "CallHome", "Don"],
   "transcript": [
     {"language": "en", "text": "Well, but it's interesting cuz,"},

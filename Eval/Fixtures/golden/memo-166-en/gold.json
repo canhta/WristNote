@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["CrossPads"],
   "transcript": [
     {"language": "en", "text": "Well, before we leave the CrossPads and and call it done."},
@@ -41,7 +41,7 @@
     {"kind": "keyPoint", "text": "If the speaker collects data without CrossPads, using them here may be less useful.", "mustMention": ["crosspads"]},
     {"kind": "keyPoint", "text": "If they are really useful, they could probably get a donation.", "mustMention": ["donation"]},
     {"kind": "decision", "text": "They will just try the CrossPads and see what happens.", "mustMention": ["see what happens"]},
-    {"kind": "commitment", "text": "Ask for the note-taking minutes whenever data is recorded.", "mustMention": ["ask for it"], "owner": "me"}
+    {"kind": "commitment", "text": "Ask for the note-taking minutes whenever data is recorded.", "mustMention": ["ask for|minutes"], "owner": "me"}
   ],
   "entities": [
     {"kind": "name", "text": "CrossPads"}

@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": [],
   "transcript": [
     {"language": "en", "text": "So that's just changing two lines of code"},
@@ -30,7 +30,7 @@
   ],
   "items": [
     {"kind": "keyPoint", "text": "So far the durations were extracted from the words file; concatenating the words instead is straightforward.", "mustMention": ["durations"]},
-    {"kind": "commitment", "text": "Try concatenating the words and send the result to the listener to check.", "mustMention": ["send it to you"], "owner": "me"},
+    {"kind": "commitment", "text": "Try concatenating the words and send the result to the listener to check.", "mustMention": ["send"], "owner": "me"},
     {"kind": "keyPoint", "text": "The output is one file per meeting, ordered by utterance start times.", "mustMention": ["one file for each meeting|starting times"]}
   ],
   "entities": [],

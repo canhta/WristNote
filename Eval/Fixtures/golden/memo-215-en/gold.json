@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Miguel", "Claudia"],
   "transcript": [
     {"language": "en", "text": "So, thanks, Miguel."},
@@ -62,9 +62,9 @@
     {"language": "en", "text": "This is responsible for"}
   ],
   "items": [
-    {"kind": "keyPoint", "text": "Miguel may give a talk next Tuesday and should send an abstract so it can be announced.", "mustMention": ["abstract"]},
-    {"kind": "followUp", "text": "Put the HTML for the web pages online in the next days.", "mustMention": ["web pages"], "owner": "Claudia"},
-    {"kind": "commitment", "text": "Send an email asking everybody to check their web pages match their own views.", "mustMention": ["send an email"], "owner": "me"},
+    {"kind": "followUp", "text": "Miguel is to send the speaker an abstract for his talk, maybe next Tuesday, so it can be announced.", "mustMention": ["abstract"], "owner": "Miguel"},
+    {"kind": "keyPoint", "text": "Claudia wrote the web page text as HTML; they plan to put it online in the next days.", "mustMention": ["html|web pages"]},
+    {"kind": "commitment", "text": "Send an email asking everybody to check their web pages match their own views.", "mustMention": ["email"], "owner": "me"},
     {"kind": "keyPoint", "text": "Everybody is responsible for their own web page; Claudia is not the webmaster.", "mustMention": ["webmaster"]}
   ],
   "entities": [

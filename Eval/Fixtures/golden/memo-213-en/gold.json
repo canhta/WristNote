@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": [],
   "transcript": [
     {"language": "en", "text": "So when you used"},
@@ -47,10 +47,12 @@
   ],
   "items": [
     {"kind": "commitment", "text": "Get started on redoing the crossed-out experiment with small models.", "mustMention": ["small models"], "owner": "me"},
-    {"kind": "commitment", "text": "Ask him to cut the segments for the distant mike from a different channel.", "mustMention": ["distant mike|segments"], "owner": "me"},
+    {"kind": "commitment", "text": "Ask Don to cut the segments for the distant mike from a different channel.", "mustMention": ["distant mike|segments"], "owner": "me"},
     {"kind": "keyPoint", "text": "With the distant microphone, speaker normalization is an issue because the speaker is unknown.", "mustMention": ["speaker normalization"]}
   ],
-  "entities": [],
+  "entities": [
+    {"kind": "name", "text": "Don"}
+  ],
   "questions": [
     {"question": "What will the speaker redo?", "answer": "The crossed-out experiment, with small models."},
     {"question": "What needs to be cut?", "answer": "The segments for the distant mike."},

@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Christine"],
   "transcript": [
     {"language": "en", "text": "So for anybody need any help for time being on this subjects okay so please come back to me and christine"},

@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Gisella"],
   "transcript": [
     {"language": "en", "text": "Yeah the in she's the interface"},

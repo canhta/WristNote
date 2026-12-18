@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": [],
   "transcript": [
     {"language": "en", "text": "I have one concept a- t- I I want to say,"},
@@ -34,7 +34,7 @@
   ],
   "items": [
     {"kind": "keyPoint", "text": "It is good that the deleted parts keep their time duration rather than being snipped out.", "mustMention": ["time relations|duration"]},
-    {"kind": "keyPoint", "text": "The speaker has the script now and can work off it until his algorithm runs.", "mustMention": ["script"]},
+    {"kind": "keyPoint", "text": "The speaker has the script now; once someone else's algorithm is running they can do it that way.", "mustMention": ["script"]},
     {"kind": "commitment", "text": "Take a look at the backchannels and how many there are.", "mustMention": ["backchannels"], "owner": "me"}
   ],
   "entities": [],

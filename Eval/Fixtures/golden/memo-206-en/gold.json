@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["action planner"],
   "transcript": [
     {"language": "en", "text": "That would b- but that I think that that point has been realized and"},
@@ -41,11 +41,11 @@
   ],
   "items": [
     {"kind": "keyPoint", "text": "The action planner will give feedback to all the analysis modules about what to expect, beyond word lists.", "mustMention": ["action planner"]},
-    {"kind": "keyPoint", "text": "The action planner needs the expressive power to handle these structures, not ten fixed dialogue states.", "mustMention": ["ten possible states|expressive"]},
+    {"kind": "keyPoint", "text": "The action planner needs the expressive power to handle these structures, not ten fixed dialogue states.", "mustMention": ["ten possible states|expressive|10 possible states|ten states"]},
     {"kind": "commitment", "text": "Check whether it can be renamed dialogue manager.", "mustMention": ["check"], "owner": "me"}
   ],
   "entities": [
-    {"kind": "number", "text": "ten"}
+    {"kind": "number", "text": "ten|10"}
   ],
   "questions": [
     {"question": "What should the action planner be called?", "answer": "A dialogue manager."},

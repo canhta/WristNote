@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Chuck Fillmore", "Lila"],
   "transcript": [
     {"language": "en", "text": "I guess I wanted to,"},

@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["ICSI", "Pacific Bell"],
   "transcript": [
     {"language": "en", "text": "Yeah, yeah."},
@@ -81,7 +81,7 @@
   "items": [
     {"kind": "keyPoint", "text": "The web pages still have gaps, and the text needs editing.", "mustMention": ["gaps"]},
     {"kind": "commitment", "text": "Put a link on the logo back to the ICSI home page.", "mustMention": ["logo"], "owner": "me"},
-    {"kind": "commitment", "text": "Add information to the page for newcomers, such as phone, cars and health insurance.", "mustMention": ["new comers|newbies"], "owner": "me"}
+    {"kind": "commitment", "text": "Add information to the page for newcomers, such as phone, cars and health insurance.", "mustMention": ["new comers|newcomers|newbies"], "owner": "me"}
   ],
   "entities": [
     {"kind": "name", "text": "ICSI"},

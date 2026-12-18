@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": [],
   "transcript": [
     {"language": "en", "text": "Well it's in the code"},
@@ -54,7 +54,7 @@
     {"kind": "commitment", "text": "Do the summarisation.", "mustMention": ["summarisation|i'll do that"], "owner": "me"}
   ],
   "entities": [
-    {"kind": "number", "text": "four days"}
+    {"kind": "number", "text": "four days|4 days"}
   ],
   "questions": [
     {"question": "How does the search work?", "answer": "It defines a search object and searches on a string."},

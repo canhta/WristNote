@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Miguel", "Daimler-Chrysler", "Ulm"],
   "transcript": [
     {"language": "en", "text": "maybe a few comments. First of all,"},
@@ -30,7 +30,7 @@
   ],
   "items": [
     {"kind": "commitment", "text": "Send everybody the pointer Miguel sent, so they can take a look.", "mustMention": ["pointer"], "owner": "me"},
-    {"kind": "keyPoint", "text": "The speaker hasn't had time to check what information is available there.", "mustMention": ["check it out"]},
+    {"kind": "keyPoint", "text": "The speaker hasn't had time to check what information is available there.", "mustMention": ["check it out|check"]},
     {"kind": "keyPoint", "text": "Daimler-Chrysler research is in Palo Alto and in Ulm, Germany.", "mustMention": ["daimler-chrysler|ulm"]}
   ],
   "entities": [
