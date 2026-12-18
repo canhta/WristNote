@@ -4,26 +4,44 @@ import NoteKit
 import Observation
 import os
 
-/// Whether the OpenAI Engine is set up, and the Wearer's actions on it. The
-/// key goes straight from the text field into the Keychain and is never read
-/// back for display.
+/// Which Engine makes the Wearer's Notes, and the Wearer's actions on the
+/// OpenAI key. The key goes straight from the text field into the Keychain
+/// and is never read back for display.
 @MainActor @Observable
 final class EngineSetupModel {
+  /// Whether an Engine can make Notes: Apple Intelligence, or OpenAI with a
+  /// saved key.
   private(set) var isReady = false
+  /// Whether the Wearer saved an OpenAI key, which opts into OpenAI.
+  private(set) var hasOpenAIKey = false
+  /// Whether this iPhone can make Notes with Apple Intelligence.
+  private(set) var isAppleIntelligenceAvailable = false
   private(set) var problem: LocalizedStringResource?
 
   @ObservationIgnored private let setup: OpenAISetup
+  @ObservationIgnored private let selection: EngineSelection
+  @ObservationIgnored private let appleIntelligence: @Sendable () -> AppleIntelligence
   @ObservationIgnored private let engineBecameReady: @Sendable () async -> Void
   private let logger = Logger(category: "EngineSetup")
 
-  init(setup: OpenAISetup, engineBecameReady: @escaping @Sendable () async -> Void) {
+  init(
+    setup: OpenAISetup, appleIntelligence: @escaping @Sendable () -> AppleIntelligence,
+    engineBecameReady: @escaping @Sendable () async -> Void
+  ) {
     self.setup = setup
+    self.selection = EngineSelection(openAI: setup, appleIntelligence: appleIntelligence)
+    self.appleIntelligence = appleIntelligence
     self.engineBecameReady = engineBecameReady
-    do {
-      isReady = try setup.isReady()
-    } catch {
-      logger.error("Reading the Engine setup failed: \(error)")
-    }
+    read()
+  }
+
+  /// Reads the choice again, as Apple Intelligence can become ready (its
+  /// model finished downloading) while the app runs, and processes the Notes
+  /// that waited when an Engine became ready.
+  func refresh() async {
+    let wasReady = isReady
+    read()
+    if isReady && !wasReady { await engineBecameReady() }
   }
 
   /// Records that the Wearer accepted the disclosure and saves their key,
@@ -40,17 +58,33 @@ final class EngineSetupModel {
       return
     }
     problem = nil
-    isReady = true
+    read()
     await engineBecameReady()
   }
 
   func removeKey() {
     do {
       try setup.reset()
-      isReady = false
+      read()
     } catch {
       logger.error("Removing the key failed: \(error)")
       problem = LocalizedStringResource("The key couldn't be removed from the Keychain.")
+    }
+  }
+
+  private func read() {
+    isAppleIntelligenceAvailable = appleIntelligence() == .available
+    do {
+      hasOpenAIKey = try setup.isReady()
+      switch try selection.choice() {
+      case .apple, .openAI: isReady = true
+      case .openAIKeyNeeded(let reason):
+        isReady = false
+        logger.info(
+          "Apple Intelligence is unavailable: \(String(describing: reason), privacy: .public)")
+      }
+    } catch {
+      logger.error("Reading the Engine setup failed: \(error)")
     }
   }
 }

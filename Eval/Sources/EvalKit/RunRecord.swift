@@ -28,15 +28,20 @@ public struct RunDescription: Codable, Hashable, Sendable {
   public init(
     engine: String, configuration: ModelConfiguration, keywords: Bool, runs: Int,
     template: TemplateID? = nil, inference: String = Inference.openai.rawValue,
-    transcription: TranscriptionSource = .live
+    transcription: TranscriptionSource = .live, spokenLanguage: SpokenLanguage? = nil
   ) {
     self.engine = engine
     transcriptionModel = configuration.transcription.id
     memoExtractionModel = configuration.memoExtraction?.id
     longExtractionModel = configuration.longExtraction?.id
     extractionReasoningEffort = configuration.extractionReasoningEffort?.rawValue
-    languages = OpenAIEngine.languages
-    prompts = [configuration.extractionPrompt.id, Prompt.transcriptionContext.id]
+    if configuration == .apple {
+      languages = spokenLanguage.map { [$0.rawValue] } ?? []
+      prompts = [Prompt.appleNoteExtraction.id, Prompt.appleNoteMerge.id]
+    } else {
+      languages = OpenAIEngine.languages
+      prompts = [configuration.extractionPrompt.id, Prompt.transcriptionContext.id]
+    }
     self.keywords = keywords
     self.runs = runs
     self.inference = inference

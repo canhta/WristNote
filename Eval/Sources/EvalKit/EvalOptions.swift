@@ -4,11 +4,17 @@ import NoteKit
 
 /// The `eval` command line:
 ///
-///     eval [--set dev|golden|templates] [--fixtures <root>] [--results <dir>] [--cassettes <dir>] [--env <file>]
+///     eval [--set dev|golden|templates] [--engine openai|apple] [--spoken-language en|vi] [--fixtures <root>] [--results <dir>] [--cassettes <dir>] [--env <file>]
 ///       [--runs <n>] [--filter kind=<k>,lang=<l>,cond=<c>] [--sample <n>] [--no-keywords] [--no-judge] [--inference openai|opencode-go] [--transcription live|replay|reference] [--judge-model <id>] [--show-items] [--extraction-model <id>]
 ///       [--reasoning-effort none|low|medium|high|xhigh|max] [--extraction-prompt 3|4]
 public struct EvalOptions: Sendable {
   public var fixtureSet = FixtureSet.dev
+  /// The Engine the run scores (`--engine`).
+  public var engine = EvalEngine.openai
+  /// The language the Apple Engine transcribes in (`--spoken-language`), as
+  /// the app's Wearer preferred it; `nil` takes this Mac's preferred
+  /// languages, as the app does.
+  public var spokenLanguage: SpokenLanguage?
   /// The folder holding one folder per set.
   public var fixturesRoot = URL(fileURLWithPath: "Eval/Fixtures", isDirectory: true)
   /// Where a run writes its record and report; `nil` writes none. `--results`
@@ -69,6 +75,11 @@ public struct EvalOptions: Sendable {
   /// effort this run asks for. Throws when the model is not a configured
   /// candidate.
   public func configuration() throws -> ModelConfiguration {
+    if engine == .apple {
+      guard extractionModel == nil, reasoningEffort == nil, extractionPrompt == nil, template == nil
+      else { throw AppleEngineIsFixed() }
+      return .apple
+    }
     var current = ModelConfiguration.current
     if let extractionPrompt { current = current.extracting(with: extractionPrompt) }
     if let template, template != .default, !current.extractionPrompt.takesTemplate {
@@ -118,6 +129,16 @@ public struct EvalOptions: Sendable {
           throw Usage()
         }
         fixtureSet = chosen
+      case "--engine":
+        guard let name = arguments.popFirst(), let chosen = EvalEngine(rawValue: name) else {
+          throw Usage()
+        }
+        engine = chosen
+      case "--spoken-language":
+        guard let name = arguments.popFirst(), let chosen = SpokenLanguage(rawValue: name) else {
+          throw Usage()
+        }
+        spokenLanguage = chosen
       case "--fixtures":
         guard let path = arguments.popFirst() else { throw Usage() }
         fixturesRoot = URL(fileURLWithPath: path, isDirectory: true)
@@ -187,6 +208,7 @@ public struct EvalOptions: Sendable {
     }
     runs = requestedRuns ?? (comparing || fixtureSet == .golden ? Self.decisionRuns : 1)
     if fixtureSet == .templates && template != nil { throw TemplateOnTemplates() }
+    if comparing && (engine != .openai || spokenLanguage != nil) { throw AppleEngineIsFixed() }
     if fixtureSet == .golden
       && (transcription == .replay || (endpointChosen && transcription == .live))
     {
@@ -195,6 +217,15 @@ public struct EvalOptions: Sendable {
     if fixtureSet == .golden && showItems { throw ShowItemsOnGolden() }
     if fixtureSet == .golden && !judge { throw JudgeOffOnGolden() }
     if fixtureSet == .golden && (filtered || sample != nil) { throw FilterOnGolden() }
+  }
+
+  /// The Apple Engine runs Apple's models with its own prompts: nothing of
+  /// the OpenAI Engine's configuration applies, and `eval compare` compares
+  /// OpenAI configurations.
+  public struct AppleEngineIsFixed: Error, CustomStringConvertible {
+    public var description: String {
+      "--engine apple runs the on-device model with the Apple prompts: --extraction-model, --reasoning-effort, --extraction-prompt and --template do not apply, and eval compare takes no --engine"
+    }
   }
 
   /// No cassette holds held-out audio, and OpenCode Go cannot transcribe it.
@@ -206,7 +237,7 @@ public struct EvalOptions: Sendable {
 
   public struct Usage: Error, CustomStringConvertible {
     public var description: String {
-      "usage: eval [--set dev|golden|templates] [--fixtures <root>] [--results <dir>] [--cassettes <dir>] [--env <file>] [--runs <n>] [--filter kind=<k>,lang=<l>,cond=<c>] [--sample <n>] [--no-keywords] [--no-judge] [--inference openai|opencode-go] [--transcription live|replay|reference] [--judge-model <id>] [--show-items] [--extraction-model <id>] [--reasoning-effort <level>] [--extraction-prompt 3|4] [--template <built-in id>]"
+      "usage: eval [--set dev|golden|templates] [--engine openai|apple] [--spoken-language en|vi] [--fixtures <root>] [--results <dir>] [--cassettes <dir>] [--env <file>] [--runs <n>] [--filter kind=<k>,lang=<l>,cond=<c>] [--sample <n>] [--no-keywords] [--no-judge] [--inference openai|opencode-go] [--transcription live|replay|reference] [--judge-model <id>] [--show-items] [--extraction-model <id>] [--reasoning-effort <level>] [--extraction-prompt 3|4] [--template <built-in id>]"
     }
   }
 
@@ -244,6 +275,22 @@ public struct EvalOptions: Sendable {
   public struct ShowItemsOnGolden: Error, CustomStringConvertible {
     public var description: String {
       "--show-items is refused for the golden set: it is held out and never feeds a prompt edit (ADR-0008)"
+    }
+  }
+}
+
+/// An Engine Eval can score.
+public enum EvalEngine: String, Sendable, CaseIterable {
+  case openai
+  /// On-device transcription and Foundation Models (#21). It needs a Mac
+  /// with Apple Intelligence ready.
+  case apple
+
+  /// The name a report gives it.
+  public var name: String {
+    switch self {
+    case .openai: "OpenAI"
+    case .apple: "Apple"
     }
   }
 }

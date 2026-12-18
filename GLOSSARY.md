@@ -110,7 +110,7 @@ _Avoid_: Provider, backend, model
 
 ## Wearer-facing words (en / vi)
 
-What the **Wearer** reads, one word per concept on every surface (iPhone, Watch, Controls, Shortcuts, notifications). English is the development language; Vietnamese is plain and short, with no anglicism where a common word exists. "AI", "OpenAI", "iPhone", "Apple Watch" and "WristNote" stay as they are. The words live in the String Catalogs (`*.xcstrings`, one table per feature, `StringCatalogTests`); change a pair here and there together.
+What the **Wearer** reads, one word per concept on every surface (iPhone, Watch, Controls, Shortcuts, notifications). English is the development language; Vietnamese is plain and short, with no anglicism where a common word exists. "AI", "OpenAI", "Apple Intelligence", "iPhone", "Apple Watch" and "WristNote" stay as they are. The words live in the String Catalogs (`*.xcstrings`, one table per feature, `StringCatalogTests`); change a pair here and there together.
 
 | English | Vietnamese | Note |
 |---|---|---|

@@ -2,8 +2,9 @@ import DesignKit
 import EngineKit
 import SwiftUI
 
-/// The onboarding step for the OpenAI Engine: what happens to the Wearer's
-/// audio, then their key. Accepting and saving are one action, so no audio
+/// The OpenAI Engine's setup: what happens to the Wearer's audio, then their
+/// key, which opts into OpenAI even where Apple Intelligence could make the
+/// Notes. Accepting and saving are one action, so no audio
 /// leaves the iPhone before the disclosure is accepted.
 struct EngineSetupView: View {
   @Environment(EngineSetupModel.self) private var model
@@ -29,10 +30,14 @@ struct EngineSetupView: View {
             .accessibilityElement(children: .combine)
           }
         }
-        if model.isReady {
+        if model.hasOpenAIKey {
           Section {
             Label("Your OpenAI key is saved on this iPhone.", systemImage: "key.fill")
             Button("Remove Key", role: .destructive) { model.removeKey() }
+          } footer: {
+            if model.isAppleIntelligenceAvailable {
+              Text("Remove the key to go back to Apple Intelligence.")
+            }
           }
         } else {
           Section {
@@ -45,7 +50,7 @@ struct EngineSetupView: View {
                 isSaving = true
                 await model.accept(key: key)
                 isSaving = false
-                if model.isReady {
+                if model.hasOpenAIKey {
                   key = ""
                   dismiss()
                 }
@@ -53,7 +58,14 @@ struct EngineSetupView: View {
             }
             .disabled(key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || isSaving)
           } footer: {
-            Text("Create a key at platform.openai.com. You can remove it here at any time.")
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+              if model.isAppleIntelligenceAvailable {
+                Text(
+                  "Apple Intelligence makes your Notes on this iPhone now. With a key, OpenAI makes them instead."
+                )
+              }
+              Text("Create a key at platform.openai.com. You can remove it here at any time.")
+            }
           }
         }
         if let problem = model.problem {

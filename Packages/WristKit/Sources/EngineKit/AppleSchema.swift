@@ -1,0 +1,109 @@
+import Foundation
+import FoundationModels
+import NoteKit
+
+/// The shapes the Apple Engine asks Foundation Models to generate, by guided
+/// generation (developer.apple.com/documentation/foundationmodels/generable,
+/// .../guide(description:_:)). Their properties have the names and values of
+/// the OpenAI Engine's JSON schemas, so generated content decodes into the
+/// same `NoteSchema.Note` and `AnswerSchema.Answer` and becomes a draft the
+/// same way.
+enum AppleSchema {
+  @Generable
+  struct Note {
+    @Guide(description: "The language the Note is written in.", .anyOf(["en", "vi"]))
+    var chosenLanguage: String
+    @Guide(description: "At most 60 characters.")
+    var title: String
+    @Guide(description: "One sentence, at most 140 characters.")
+    var oneLiner: String
+    @Guide(.anyOf(["memo", "meeting", "lecture"]))
+    var mode: String
+    var items: [Item]
+    var flags: [Flag]
+  }
+
+  @Generable
+  struct Item {
+    @Guide(.anyOf(ItemKind.allCases.map(\.rawValue)))
+    var kind: String
+    @Guide(description: "One full sentence.")
+    var text: String
+    @Guide(description: "The same Item in at most 8 words.")
+    var wristText: String
+    var owner: Owner
+    var due: Due
+    @Guide(.range(0...1))
+    var confidence: Double
+    @Guide(description: "The Segments the Item is drawn from, at least one.")
+    var segmentIDs: [Int]
+    @Guide(description: "The first 3 to 8 words of where it was said, copied exactly.")
+    var quote: String
+  }
+
+  @Generable
+  struct Owner {
+    @Guide(.anyOf(["me", "others", "named", "unknown"]))
+    var kind: String
+    @Guide(description: "The spoken name, only when kind is named.")
+    var name: String?
+  }
+
+  @Generable
+  struct Due {
+    @Guide(.anyOf(["none", "date", "daysAfterRecording", "weekday", "ambiguous"]))
+    var kind: String
+    var year: Int?
+    var month: Int?
+    var day: Int?
+    var days: Int?
+    @Guide(.anyOf(NoteSchema.weekdays))
+    var weekday: String?
+    var weeksAhead: Int?
+  }
+
+  @Generable
+  struct Flag {
+    var mark: Int
+    @Guide(description: "One sentence, at most 200 characters.")
+    var summary: String
+  }
+
+  /// The parts of a Note that come from the whole Recording, written from
+  /// the windows of a transcript too long for one request.
+  @Generable
+  struct Overview {
+    @Guide(description: "The language the Note is written in.", .anyOf(["en", "vi"]))
+    var chosenLanguage: String
+    @Guide(description: "At most 60 characters.")
+    var title: String
+    @Guide(description: "One sentence, at most 140 characters.")
+    var oneLiner: String
+    @Guide(.anyOf(["memo", "meeting", "lecture"]))
+    var mode: String
+  }
+
+  @Generable
+  struct Answer {
+    var inTranscript: Bool
+    @Guide(description: "At most 60 words, in the language of the question.")
+    var answer: String
+    var segmentIDs: [Int]
+  }
+
+  /// `content` decoded as `Value`, the shape the OpenAI Engine decodes.
+  static func decode<Value: Decodable>(_ content: GeneratedContent, as: Value.Type) throws
+    -> Value
+  {
+    guard let value = try? JSONDecoder().decode(Value.self, from: Data(content.jsonString.utf8))
+    else { throw EngineError.malformedResponse }
+    return value
+  }
+
+  /// The overview's fields, as decoded.
+  struct DecodedOverview: Decodable {
+    let title: String
+    let oneLiner: String
+    let mode: Mode
+  }
+}

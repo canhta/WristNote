@@ -67,7 +67,7 @@ public struct ModelConfiguration: Hashable, Sendable {
   /// What `usage` cost in dollars at these prices, or `nil` when it names a
   /// text model this configuration does not price.
   public func cost(of usage: Usage) -> Decimal? {
-    let textModels = [memoExtraction, longExtraction, answer].compactMap { $0 }
+    let textModels = [memoExtraction, longExtraction, answer, Self.appleOnDevice].compactMap { $0 }
     var dollars =
       Decimal(usage.audioSeconds) / 60 * transcription.dollarsPerAudioMinute
     for (id, tokens) in usage.tokensByModel {
@@ -125,6 +125,25 @@ public struct ModelConfiguration: Hashable, Sendable {
     dollarsPerMillionCachedInputTokens: Decimal(sign: .plus, exponent: -2, significand: 1),
     dollarsPerMillionOutputTokens: Decimal(sign: .plus, exponent: -1, significand: 5)
   )
+
+  /// Apple's on-device foundation model, which the Apple Engine extracts and
+  /// answers with. It runs on the Wearer's device: no token is billed
+  /// (developer.apple.com/documentation/foundationmodels, "Unlimited"
+  /// on-device usage in the Private Cloud Compute article's table).
+  public static let appleOnDevice = TextModel(
+    id: "apple-on-device",
+    dollarsPerMillionInputTokens: 0,
+    dollarsPerMillionCachedInputTokens: 0,
+    dollarsPerMillionOutputTokens: 0
+  )
+
+  /// What the Apple Engine runs on: on-device transcription and the
+  /// on-device model, both free. Eval records a run of the Apple Engine
+  /// under it.
+  public static let apple = ModelConfiguration(
+    transcription: TranscriptionModel(id: "apple-speech-on-device", dollarsPerAudioMinute: 0),
+    memoExtraction: appleOnDevice, longExtraction: appleOnDevice, answer: appleOnDevice,
+    extractionReasoningEffort: nil, extractionPrompt: .appleNoteExtraction)
 
   /// `modelID` is not in `extractionCandidates`.
   public struct UnknownExtractionModel: Error, CustomStringConvertible {

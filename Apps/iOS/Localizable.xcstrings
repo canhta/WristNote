@@ -498,6 +498,40 @@
         }
       }
     },
+    "Apple Intelligence makes your Notes on this iPhone now. With a key, OpenAI makes them instead.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence makes your Notes on this iPhone now. With a key, OpenAI makes them instead."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiện Apple Intelligence đang tạo ghi chú của bạn trên iPhone này. Khi có khóa, OpenAI sẽ tạo ghi chú thay cho Apple Intelligence."
+          }
+        }
+      }
+    },
+    "Apple Intelligence turns your Recordings into Notes on this iPhone, with nothing to set up. To use OpenAI instead, add your own key.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence turns your Recordings into Notes on this iPhone, with nothing to set up. To use OpenAI instead, add your own key."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence biến bản ghi âm của bạn thành ghi chú ngay trên iPhone này, không cần cài đặt gì. Muốn dùng OpenAI thay thế, hãy thêm khóa riêng của bạn."
+          }
+        }
+      }
+    },
     "Attendee": {
       "extractionState": "manual",
       "localizations": {
@@ -2096,6 +2130,23 @@
         }
       }
     },
+    "Remove the key to go back to Apple Intelligence.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove the key to go back to Apple Intelligence."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xóa khóa để quay lại dùng Apple Intelligence."
+          }
+        }
+      }
+    },
     "Retry": {
       "extractionState": "manual",
       "localizations": {
@@ -2704,6 +2755,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dùng sự kiện trên Lịch"
+          }
+        }
+      }
+    },
+    "Use OpenAI Instead": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use OpenAI Instead"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dùng OpenAI thay thế"
           }
         }
       }

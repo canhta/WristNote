@@ -11,12 +11,17 @@ public struct InferenceSetup: Sendable {
   private let goTransport: OpenCodeGoTransport?
   private let replayed: [UUID: ReplayedTranscription.Recording]?
   private let judgeModelID: String?
+  /// The Apple Engine's spoken language, when the run scores the Apple
+  /// Engine; `nil` for the OpenAI Engine.
+  private let apple: SpokenLanguage?
 
   public init(
     inference: Inference, key: String, transport: any HTTPTransport = URLSessionTransport(),
-    replayed: [UUID: ReplayedTranscription.Recording]? = nil, judgeModel: String? = nil
+    replayed: [UUID: ReplayedTranscription.Recording]? = nil, judgeModel: String? = nil,
+    apple: SpokenLanguage? = nil
   ) {
     self.inference = inference
+    self.apple = apple
     self.key = key
     self.replayed = replayed
     self.judgeModelID = judgeModel
@@ -46,16 +51,25 @@ public struct InferenceSetup: Sendable {
     self.init(
       inference: inference,
       key: try Secrets.value(named: inference.keyName, envFile: options.envFile),
-      replayed: replayed, judgeModel: options.judgeModel)
+      replayed: replayed, judgeModel: options.judgeModel,
+      apple: options.engine == .apple ? options.spokenLanguage ?? .preferred() : nil)
   }
 
   public func openAIEngine(configuration: ModelConfiguration = .current) -> OpenAIEngine {
     OpenAIEngine(apiKey: key, configuration: configuration, transport: transport)
   }
 
-  /// The Engine to run: OpenAI's, with transcription replayed when asked.
-  public func engine(configuration: ModelConfiguration) -> any Engine {
-    let engine = openAIEngine(configuration: configuration)
+  /// The Engine to run: Apple's or OpenAI's, with transcription replayed
+  /// when asked. The Apple Engine needs Apple Intelligence on this Mac.
+  public func engine(configuration: ModelConfiguration) throws -> any Engine {
+    let engine: any Engine
+    if let apple {
+      let state = AppleIntelligence.current()
+      guard state == .available else { throw AppleIntelligenceUnavailable(state: state) }
+      engine = AppleEngine(spokenLanguage: apple)
+    } else {
+      engine = openAIEngine(configuration: configuration)
+    }
     guard let replayed else { return engine }
     return ReplayEngine(inner: engine, transcripts: replayed)
   }
@@ -75,6 +89,14 @@ public struct InferenceSetup: Sendable {
     return [
       "Go usage            \(usage.calls) calls (\(usage.failedCalls) failed), allowance \(String(format: "%.4f", usage.allowance)), list-price estimate \(EvalCommand.dollars(Decimal(usage.listCost))), tokens in \(usage.inputTokens) out \(usage.outputTokens)"
     ]
+  }
+}
+
+/// The Apple Engine cannot run on this Mac.
+public struct AppleIntelligenceUnavailable: Error, CustomStringConvertible {
+  public let state: AppleIntelligence
+  public var description: String {
+    "--engine apple needs Apple Intelligence on this Mac, which reports \(state) (System Settings > Apple Intelligence & Siri)"
   }
 }
 

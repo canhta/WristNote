@@ -14,12 +14,6 @@ public enum LanguageMix: String, CaseIterable, Codable, Hashable, Sendable {
   case mixed
 }
 
-/// A language a line of speech, or a Note, is in.
-public enum SpokenLanguage: String, CaseIterable, Codable, Hashable, Sendable {
-  case english = "en"
-  case vietnamese = "vi"
-}
-
 /// What a fixture Recording was made under: the third axis of the fixture
 /// taxonomy, after kind and language mix (ADR-0009).
 public enum Condition: String, CaseIterable, Codable, Hashable, Sendable {

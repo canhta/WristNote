@@ -59,12 +59,12 @@ func run() async -> Int32 {
     let configuration = try options.configuration()
     var setup: InferenceSetup?
     let exit = await EvalCommand(
-      options: options, engine: "OpenAI", configuration: configuration
+      options: options, engine: options.engine.name, configuration: configuration
     ).run(
       makeEngine: {
         let made = try InferenceSetup(options: options)
         setup = made
-        return made.engine(configuration: configuration)
+        return try made.engine(configuration: configuration)
       },
       makeJudge: { try (setup ?? InferenceSetup(options: options)).judge() },
       print: { print($0) },
@@ -85,7 +85,7 @@ func compare(_ arguments: [String]) async -> Int32 {
       makeEngine: { configuration in
         let made = try setup ?? InferenceSetup(options: options.shared)
         setup = made
-        return made.engine(configuration: configuration)
+        return try made.engine(configuration: configuration)
       },
       makeJudge: { try (setup ?? InferenceSetup(options: options.shared)).judge() },
       print: { print($0) },
@@ -107,7 +107,7 @@ func gate(_ arguments: [String]) async -> Int32 {
       makeEngine: { configuration in
         let made = try setup ?? InferenceSetup(options: evaluation)
         setup = made
-        return made.engine(configuration: configuration)
+        return try made.engine(configuration: configuration)
       },
       makeJudge: { try (setup ?? InferenceSetup(options: evaluation)).judge() },
       print: { print($0) },
@@ -126,12 +126,12 @@ func record(_ arguments: [String]) async -> Int32 {
     let configuration = try options.configuration()
     var setup: InferenceSetup?
     let exit = await RecordCommand(
-      options: options, engine: "OpenAI", configuration: configuration
+      options: options, engine: options.engine.name, configuration: configuration
     ).run(
       makeEngine: {
         let made = try InferenceSetup(options: options)
         setup = made
-        return made.engine(configuration: configuration)
+        return try made.engine(configuration: configuration)
       },
       makeJudge: { try (setup ?? InferenceSetup(options: options)).judge() },
       print: { print($0) },
