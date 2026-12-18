@@ -99,29 +99,55 @@ extension NotePipeline {
     ).first
   }
 
-  /// Chooses another Template, or a one-off instruction, for a ready Note.
-  /// The choice is kept on the Note (its `AppliedTemplate`) and stays with
-  /// it if the Note is made again. Until the summary pass passes its gate
-  /// (ADR-0012, #102), nothing else of the Note changes and no Engine is
-  /// called. On any failure the Note is unchanged.
+  /// Writes a ready Note's sections again with another Template, or a
+  /// one-off instruction, by the summary pass alone: from its stored
+  /// transcript and Items, without transcribing or extracting. Its title,
+  /// one-liner, Items and flagged Marks never change, so nothing is sent to
+  /// a Destination; the Watch gets the Note with its new sections. The
+  /// choice is kept on the Note (its `AppliedTemplate`) and stays with it if
+  /// the Note is made again. On any failure the Note is unchanged.
   public func rewrite(noteID: UUID, with rewrite: TemplateRewrite) async throws {
     guard let note = try note(noteID), note.status == .ready else {
       throw RewriteError.noteNotReady
     }
-    note.appliedTemplate = try template(for: rewrite).applied
+    let resolved = try template(for: rewrite)
+    let written = try await sections(of: note, with: resolved.template)
+    note.sections = written.sections.validated
+    note.appliedTemplate = resolved.applied
+    note.usage = note.usage.adding(written.usage)
     try modelContext.save()
     log.info("Note \(noteID, privacy: .public) given another Template")
+    await watch?.send(Delivery(note, audioDirectory: audioDirectory))
   }
 
-  /// What `template` would make of a ready Note's title, one-liner and
-  /// sections. Until the summary pass passes its gate (#102), it is the
-  /// Note as it is, and nothing is spent. `template` is taken by value so
-  /// the editor can preview a Template it has not saved.
+  /// What `template` would make of a ready Note's sections, from its stored
+  /// transcript and Items. The Note is left as it is, apart from the call's
+  /// usage, which is added because it spent the Wearer's key. Nothing goes to
+  /// a Destination or the Watch. `template` is taken by value so the editor
+  /// can preview a Template it has not saved.
   public func preview(noteID: UUID, template: Template) async throws -> NotePreview {
     guard let note = try note(noteID), note.status == .ready else {
       throw RewriteError.noteNotReady
     }
-    return NotePreview(title: note.title, oneLiner: note.oneLiner, sections: note.sections)
+    let written = try await sections(of: note, with: template.limited())
+    note.usage = note.usage.adding(written.usage)
+    try modelContext.save()
+    log.info("Note \(noteID, privacy: .public) previewed")
+    return NotePreview(
+      title: note.title, oneLiner: note.oneLiner, sections: written.sections.validated)
+  }
+
+  /// The summary pass on a stored Note; no call for a Template that asks
+  /// for nothing.
+  private func sections(of note: Note, with template: Template) async throws -> SectionsResult {
+    guard template.asksForSections else { return .none }
+    guard let engine = try engine() else { throw RewriteError.noEngine }
+    return try await engine.writeSections(
+      SectionsInput(
+        noteID: note.id, mode: note.mode, noteLanguage: profile().noteLanguage,
+        title: note.title, oneLiner: note.oneLiner,
+        items: note.orderedItems.map { SectionsInput.Item(kind: $0.kind, text: $0.text) },
+        segments: note.segments, template: template))
   }
 
   /// The Template a re-write asks for, in the Wearer's language.
@@ -140,11 +166,11 @@ extension NotePipeline {
   }
 }
 
-extension NoteDraft {
-  /// The draft's sections as they may be stored: each with a heading and
-  /// something under it, at most as many as a Template may ask for.
-  var validatedSections: [NoteSection] {
-    sections.map {
+extension [NoteSection] {
+  /// The sections as they may be stored: each with a heading and something
+  /// under it, at most as many as a Template may ask for.
+  var validated: [NoteSection] {
+    map {
       NoteSection(
         heading: $0.heading.trimmingCharacters(in: .whitespacesAndNewlines),
         text: $0.text.trimmingCharacters(in: .whitespacesAndNewlines))
