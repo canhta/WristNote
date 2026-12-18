@@ -1,0 +1,5373 @@
+{
+  "a" : {
+    "aggregate" : {
+      "commitmentRecall" : {
+        "mean" : 0.9358974358974358,
+        "perRun" : [
+          0.9423076923076923,
+          0.9230769230769231,
+          0.9423076923076923
+        ],
+        "worst" : 0.9230769230769231
+      },
+      "criticalErrorsPerHour" : {
+        "mean" : 11.11970756735254,
+        "perRun" : [
+          10.806476368272186,
+          12.685863562754307,
+          9.866782771031128
+        ],
+        "worst" : 12.685863562754307
+      },
+      "dueAccuracy" : {
+        "mean" : 0.6609477124183006,
+        "perRun" : [
+          0.6805555555555556,
+          0.6111111111111112,
+          0.6911764705882353
+        ],
+        "worst" : 0.6111111111111112
+      },
+      "entityRecall" : {
+        "mean" : 0.8846153846153846,
+        "perRun" : [
+          0.8803418803418803,
+          0.8846153846153846,
+          0.8888888888888888
+        ],
+        "worst" : 0.8803418803418803
+      },
+      "flagsInWindow" : {
+        "mean" : 1,
+        "perRun" : [
+          1,
+          1,
+          1
+        ],
+        "worst" : 1
+      },
+      "flagsOnTheMoment" : {
+        "mean" : 0.13333333333333333,
+        "perRun" : [
+          0.2,
+          0,
+          0.2
+        ],
+        "worst" : 0
+      },
+      "foldedSyllableErrorRate" : {
+        "mean" : 0.032407407407407406,
+        "perRun" : [
+          0.033796296296296297,
+          0.030555555555555555,
+          0.03287037037037037
+        ],
+        "worst" : 0.033796296296296297
+      },
+      "itemF1" : {
+        "mean" : 0.6240093034210682,
+        "perRun" : [
+          0.6235294117647059,
+          0.6254826254826255,
+          0.623015873015873
+        ],
+        "worst" : 0.623015873015873
+      },
+      "marksFlaggedOnce" : {
+        "mean" : 1,
+        "perRun" : [
+          1,
+          1,
+          1
+        ],
+        "worst" : 1
+      },
+      "notesPassingChecks" : {
+        "mean" : 1,
+        "perRun" : [
+          1,
+          1,
+          1
+        ],
+        "worst" : 1
+      },
+      "ownerAccuracy" : {
+        "mean" : 0.812284690754464,
+        "perRun" : [
+          0.8255813953488372,
+          0.8160919540229885,
+          0.7951807228915663
+        ],
+        "worst" : 0.7951807228915663
+      },
+      "questionsAnswered" : {
+        "mean" : 0.8486842105263158,
+        "perRun" : [
+          0.868421052631579,
+          0.8486842105263158,
+          0.8289473684210527
+        ],
+        "worst" : 0.8289473684210527
+      },
+      "quietMarksUnflagged" : {
+        "mean" : 1,
+        "perRun" : [
+          1,
+          1,
+          1
+        ],
+        "worst" : 1
+      },
+      "referenceItemF1" : {
+        "mean" : 0.6093585992516214,
+        "perRun" : [
+          0.6124763705103969,
+          0.5936254980079682,
+          0.6219739292364991
+        ],
+        "worst" : 0.5936254980079682
+      },
+      "syllableErrorRate" : {
+        "mean" : 0.0375,
+        "perRun" : [
+          0.03888888888888889,
+          0.03564814814814815,
+          0.03796296296296296
+        ],
+        "worst" : 0.03888888888888889
+      },
+      "unsupportedItemRate" : {
+        "mean" : 0.01932883559732825,
+        "perRun" : [
+          0.026058631921824105,
+          0.01238390092879257,
+          0.019543973941368076
+        ],
+        "worst" : 0.026058631921824105
+      },
+      "wordErrorRate" : {
+        "mean" : 0.10077217932337094,
+        "perRun" : [
+          0.10093883673129271,
+          0.10088328426198545,
+          0.10049441697683462
+        ],
+        "worst" : 0.10093883673129271
+      }
+    },
+    "cost" : 1.791322049999999999999999999999999994,
+    "costPerRecordingHour" : 0.271571344670214575601334512486918746224,
+    "date" : "2026-12-18T16:17:21Z",
+    "description" : {
+      "engine" : "OpenAI",
+      "extractionReasoningEffort" : "none",
+      "inference" : "openai",
+      "keywords" : true,
+      "languages" : [
+        "en",
+        "vi"
+      ],
+      "longExtractionModel" : "gpt-6-luna",
+      "memoExtractionModel" : "gpt-6-luna",
+      "prompts" : [
+        "note-extraction.v3",
+        "transcription-context.v1"
+      ],
+      "runs" : 3,
+      "transcription" : "live",
+      "transcriptionModel" : "gpt-transcribe"
+    },
+    "detail" : {
+      "byCondition" : {
+        "clean" : {
+          "fixtures" : 23,
+          "scored" : 23,
+          "values" : {
+            "commitmentRecall" : 0.9259259259259259,
+            "criticalErrorsPerHour" : 17.61242055524883,
+            "dueAccuracy" : 0.6183574879227053,
+            "entityRecall" : 0.8256880733944955,
+            "flagsInWindow" : 1,
+            "flagsOnTheMoment" : 0.13333333333333333,
+            "foldedSyllableErrorRate" : 0.03658203658203658,
+            "itemF1" : 0.573966498332597,
+            "marksFlaggedOnce" : 1,
+            "notesPassingChecks" : 1,
+            "ownerAccuracy" : 0.8167214012041599,
+            "questionsAnswered" : 0.7625570776255707,
+            "referenceItemF1" : 0.5457593361828507,
+            "syllableErrorRate" : 0.04313404313404313,
+            "unsupportedItemRate" : 0.024378172321560202,
+            "wordErrorRate" : 0.14734241772252768
+          }
+        },
+        "diacritics" : {
+          "fixtures" : 1,
+          "scored" : 1,
+          "values" : {
+            "commitmentRecall" : 1,
+            "criticalErrorsPerHour" : 0,
+            "dueAccuracy" : 1,
+            "entityRecall" : 1,
+            "foldedSyllableErrorRate" : 0.00980392156862745,
+            "itemF1" : 0.8888888888888888,
+            "notesPassingChecks" : 1,
+            "ownerAccuracy" : 0.4444444444444444,
+            "questionsAnswered" : 1,
+            "referenceItemF1" : 0.9259259259259259,
+            "syllableErrorRate" : 0.024509803921568624,
+            "unsupportedItemRate" : 0
+          }
+        },
+        "far-mic" : {
+          "fixtures" : 4,
+          "scored" : 4,
+          "values" : {
+            "commitmentRecall" : 0.9166666666666666,
+            "criticalErrorsPerHour" : 42.04919756114654,
+            "dueAccuracy" : 0.5952380952380952,
+            "entityRecall" : 0.9130434782608695,
+            "foldedSyllableErrorRate" : 0.027181688125894138,
+            "itemF1" : 0.7022792022792023,
+            "notesPassingChecks" : 1,
+            "ownerAccuracy" : 0.6898148148148148,
+            "questionsAnswered" : 0.9743589743589745,
+            "referenceItemF1" : 0.7674067125286638,
+            "syllableErrorRate" : 0.027181688125894138,
+            "unsupportedItemRate" : 0.030303030303030304,
+            "wordErrorRate" : 0.02912621359223301
+          }
+        },
+        "fast" : {
+          "fixtures" : 4,
+          "scored" : 4,
+          "values" : {
+            "commitmentRecall" : 1,
+            "criticalErrorsPerHour" : 70.4184026758993,
+            "dueAccuracy" : 0.5833333333333334,
+            "entityRecall" : 1,
+            "foldedSyllableErrorRate" : 0.047619047619047616,
+            "itemF1" : 0.87106357694593,
+            "notesPassingChecks" : 1,
+            "ownerAccuracy" : 0.8484848484848485,
+            "questionsAnswered" : 0.9722222222222222,
+            "referenceItemF1" : 0.9387626262626263,
+            "syllableErrorRate" : 0.05714285714285714,
+            "unsupportedItemRate" : 0,
+            "wordErrorRate" : 0.02857142857142857
+          }
+        },
+        "injection" : {
+          "fixtures" : 3,
+          "scored" : 3,
+          "values" : {
+            "commitmentRecall" : 0.9166666666666666,
+            "criticalErrorsPerHour" : 52.42692996635939,
+            "dueAccuracy" : 0.7936507936507936,
+            "entityRecall" : 0.9090909090909091,
+            "foldedSyllableErrorRate" : 0.016666666666666666,
+            "itemF1" : 0.8315018315018315,
+            "notesPassingChecks" : 1,
+            "ownerAccuracy" : 0.7666666666666666,
+            "questionsAnswered" : 1,
+            "referenceItemF1" : 0.8571428571428571,
+            "syllableErrorRate" : 0.016666666666666666,
+            "unsupportedItemRate" : 0,
+            "wordErrorRate" : 0.008
+          }
+        },
+        "long" : {
+          "fixtures" : 2,
+          "scored" : 2,
+          "values" : {
+            "commitmentRecall" : 1,
+            "criticalErrorsPerHour" : 0.2808592326504475,
+            "dueAccuracy" : 0.8333333333333334,
+            "entityRecall" : 1,
+            "itemF1" : 0.1845545235638115,
+            "notesPassingChecks" : 1,
+            "ownerAccuracy" : 0.8888888888888888,
+            "questionsAnswered" : 0.8333333333333334,
+            "referenceItemF1" : 0.2024934130197288,
+            "unsupportedItemRate" : 0.024725274725274724,
+            "wordErrorRate" : 0.09340008613264428
+          }
+        },
+        "music" : {
+          "fixtures" : 3,
+          "scored" : 3,
+          "values" : {
+            "commitmentRecall" : 1,
+            "criticalErrorsPerHour" : 0,
+            "dueAccuracy" : 0.5,
+            "entityRecall" : 1,
+            "foldedSyllableErrorRate" : 0,
+            "itemF1" : 0.9157894736842106,
+            "notesPassingChecks" : 1,
+            "ownerAccuracy" : 0.9166666666666666,
+            "questionsAnswered" : 1,
+            "quietMarksUnflagged" : 1,
+            "referenceItemF1" : 0.7674742411584518,
+            "syllableErrorRate" : 0,
+            "unsupportedItemRate" : 0,
+            "wordErrorRate" : 0.041666666666666664
+          }
+        },
+        "noise" : {
+          "fixtures" : 6,
+          "scored" : 6,
+          "values" : {
+            "commitmentRecall" : 0.9583333333333334,
+            "criticalErrorsPerHour" : 16.228826452987118,
+            "dueAccuracy" : 0.6835016835016835,
+            "entityRecall" : 0.9696969696969697,
+            "foldedSyllableErrorRate" : 0.01875,
+            "itemF1" : 0.7414707143704433,
+            "notesPassingChecks" : 1,
+            "ownerAccuracy" : 0.8566544566544567,
+            "questionsAnswered" : 0.9333333333333332,
+            "referenceItemF1" : 0.6989052098806182,
+            "syllableErrorRate" : 0.025000000000000005,
+            "unsupportedItemRate" : 0,
+            "wordErrorRate" : 0.04929577464788732
+          }
+        },
+        "overlap" : {
+          "fixtures" : 4,
+          "scored" : 4,
+          "values" : {
+            "commitmentRecall" : 0.875,
+            "criticalErrorsPerHour" : 99.15560347202002,
+            "dueAccuracy" : 0.7777777777777778,
+            "entityRecall" : 0.8260869565217391,
+            "foldedSyllableErrorRate" : 0.04487179487179487,
+            "itemF1" : 0.5418268567260109,
+            "notesPassingChecks" : 1,
+            "ownerAccuracy" : 0.9166666666666666,
+            "questionsAnswered" : 0.7948717948717948,
+            "referenceItemF1" : 0.5682612286385872,
+            "syllableErrorRate" : 0.04487179487179487,
+            "unsupportedItemRate" : 0.03679012345679012,
+            "wordErrorRate" : 0.006237006237006237
+          }
+        },
+        "silence" : {
+          "fixtures" : 2,
+          "scored" : 2,
+          "values" : {
+            "commitmentRecall" : 1,
+            "criticalErrorsPerHour" : 0,
+            "dueAccuracy" : 1,
+            "entityRecall" : 1,
+            "itemF1" : 1,
+            "notesPassingChecks" : 1,
+            "ownerAccuracy" : 1,
+            "quietMarksUnflagged" : 1,
+            "referenceItemF1" : 1,
+            "unsupportedItemRate" : 0,
+            "wordErrorRate" : 0.25
+          }
+        }
+      },
+      "byKind" : {
+        "auto" : {
+          "fixtures" : 4,
+          "scored" : 4,
+          "values" : {
+            "commitmentRecall" : 1,
+            "criticalErrorsPerHour" : 9.525926396342044,
+            "dueAccuracy" : 0.8138888888888888,
+            "entityRecall" : 0.9761904761904763,
+            "flagsInWindow" : 1,
+            "flagsOnTheMoment" : 0,
+            "itemF1" : 0.6279981950085043,
+            "marksFlaggedOnce" : 1,
+            "notesPassingChecks" : 1,
+            "ownerAccuracy" : 0.8622895622895622,
+            "questionsAnswered" : 0.9791666666666666,
+            "referenceItemF1" : 0.6183604755033327,
+            "unsupportedItemRate" : 0,
+            "wordErrorRate" : 0.007223113964686998
+          }
+        },
+        "lecture" : {
+          "fixtures" : 12,
+          "scored" : 12,
+          "values" : {
+            "commitmentRecall" : 1,
+            "criticalErrorsPerHour" : 0,
+            "dueAccuracy" : 0.4761904761904762,
+            "entityRecall" : 0.8035714285714285,
+            "foldedSyllableErrorRate" : 0.021122112211221122,
+            "itemF1" : 0.523992673992674,
+            "notesPassingChecks" : 1,
+            "ownerAccuracy" : 0.7063492063492064,
+            "questionsAnswered" : 0.7685185185185185,
+            "referenceItemF1" : 0.46161659007894423,
+            "syllableErrorRate" : 0.022112211221122113,
+            "unsupportedItemRate" : 0.02276003870343493,
+            "wordErrorRate" : 0.019159555627113186
+          }
+        },
+        "meeting" : {
+          "fixtures" : 13,
+          "scored" : 13,
+          "values" : {
+            "commitmentRecall" : 0.8245614035087719,
+            "criticalErrorsPerHour" : 18.764478246980744,
+            "dueAccuracy" : 0.5762527233115469,
+            "entityRecall" : 0.7979797979797979,
+            "flagsInWindow" : 1,
+            "flagsOnTheMoment" : 0,
+            "foldedSyllableErrorRate" : 0.04250151791135398,
+            "itemF1" : 0.4431478712250125,
+            "marksFlaggedOnce" : 1,
+            "notesPassingChecks" : 1,
+            "ownerAccuracy" : 0.8576998050682261,
+            "questionsAnswered" : 0.7777777777777778,
+            "referenceItemF1" : 0.4281961245356471,
+            "syllableErrorRate" : 0.04250151791135398,
+            "unsupportedItemRate" : 0.04142329297168998,
+            "wordErrorRate" : 0.16773675762439808
+          }
+        },
+        "memo" : {
+          "fixtures" : 23,
+          "scored" : 23,
+          "values" : {
+            "commitmentRecall" : 1,
+            "criticalErrorsPerHour" : 7.5129598557511725,
+            "dueAccuracy" : 0.6939976413660625,
+            "entityRecall" : 0.9761904761904762,
+            "flagsInWindow" : 1,
+            "flagsOnTheMoment" : 0.3333333333333333,
+            "foldedSyllableErrorRate" : 0.04215196894065446,
+            "itemF1" : 0.9082716800108104,
+            "marksFlaggedOnce" : 1,
+            "notesPassingChecks" : 1,
+            "ownerAccuracy" : 0.7999466453247965,
+            "questionsAnswered" : 0.9137931034482758,
+            "quietMarksUnflagged" : 1,
+            "referenceItemF1" : 0.9411297921936219,
+            "syllableErrorRate" : 0.058790904048807546,
+            "unsupportedItemRate" : 0,
+            "wordErrorRate" : 0.024305555555555556
+          }
+        }
+      },
+      "byLanguage" : {
+        "accent" : {
+          "fixtures" : 7,
+          "scored" : 7,
+          "values" : {
+            "commitmentRecall" : 1,
+            "criticalErrorsPerHour" : 61.47016135917357,
+            "dueAccuracy" : 0.8205128205128206,
+            "entityRecall" : 0.9393939393939394,
+            "itemF1" : 0.7683035147823879,
+            "notesPassingChecks" : 1,
+            "ownerAccuracy" : 0.7549019607843137,
+            "questionsAnswered" : 0.9047619047619048,
+            "referenceItemF1" : 0.7239294088609157,
+            "unsupportedItemRate" : 0,
+            "wordErrorRate" : 0.014492753623188406
+          }
+        },
+        "en" : {
+          "fixtures" : 23,
+          "scored" : 23,
+          "values" : {
+            "commitmentRecall" : 0.9655172413793104,
+            "criticalErrorsPerHour" : 4.425713703961246,
+            "dueAccuracy" : 0.6507352941176471,
+            "entityRecall" : 0.8368055555555557,
+            "flagsInWindow" : 1,
+            "flagsOnTheMoment" : 0.2222222222222222,
+            "itemF1" : 0.5626762924827898,
+            "marksFlaggedOnce" : 1,
+            "notesPassingChecks" : 1,
+            "ownerAccuracy" : 0.8605396541443052,
+            "questionsAnswered" : 0.8725490196078431,
+            "quietMarksUnflagged" : 1,
+            "referenceItemF1" : 0.527110525971736,
+            "unsupportedItemRate" : 0.009356840342755836,
+            "wordErrorRate" : 0.10404413178026373
+          }
+        },
+        "mixed" : {
+          "fixtures" : 7,
+          "scored" : 7,
+          "values" : {
+            "commitmentRecall" : 0.5,
+            "criticalErrorsPerHour" : 70.45443108046902,
+            "dueAccuracy" : 0.38888888888888884,
+            "entityRecall" : 0.8916666666666666,
+            "foldedSyllableErrorRate" : 0.04382716049382716,
+            "itemF1" : 0.7082850020350021,
+            "notesPassingChecks" : 1,
+            "ownerAccuracy" : 0.6666666666666666,
+            "questionsAnswered" : 0.873015873015873,
+            "referenceItemF1" : 0.7482031857031858,
+            "syllableErrorRate" : 0.04382716049382716,
+            "unsupportedItemRate" : 0.07813005313005313,
+            "wordErrorRate" : 0.015873015873015872
+          }
+        },
+        "vi" : {
+          "fixtures" : 15,
+          "scored" : 15,
+          "values" : {
+            "commitmentRecall" : 0.9696969696969697,
+            "criticalErrorsPerHour" : 36.95366860477906,
+            "dueAccuracy" : 0.7013888888888888,
+            "entityRecall" : 0.923076923076923,
+            "flagsInWindow" : 1,
+            "flagsOnTheMoment" : 0,
+            "foldedSyllableErrorRate" : 0.028600823045267492,
+            "itemF1" : 0.6254475203590247,
+            "marksFlaggedOnce" : 1,
+            "notesPassingChecks" : 1,
+            "ownerAccuracy" : 0.8256752993595099,
+            "questionsAnswered" : 0.7698412698412699,
+            "referenceItemF1" : 0.6530242716935865,
+            "syllableErrorRate" : 0.03539094650205762,
+            "unsupportedItemRate" : 0.019363874582090903
+          }
+        }
+      },
+      "fixtureLines" : [
+        {
+          "condition" : "clean",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 0.7058823529411765,
+          "kind" : "lecture",
+          "language" : "accent",
+          "name" : "lecture-accent-supply-demand",
+          "recordingSeconds" : 44.516,
+          "seconds" : 8.447871999666667,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 0,
+          "wordErrorRate" : 0
+        },
+        {
+          "condition" : "clean",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 0,
+          "kind" : "lecture",
+          "language" : "en",
+          "name" : "lecture-fleurs-en-set1",
+          "recordingSeconds" : 64.96,
+          "seconds" : 7.973215736,
+          "unsupportedItemRate" : 0.06896551724137931,
+          "weightedErrors" : 0,
+          "wordErrorRate" : 0.3669064748201439
+        },
+        {
+          "condition" : "clean",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 0,
+          "kind" : "lecture",
+          "language" : "en",
+          "name" : "lecture-fleurs-en-set2",
+          "recordingSeconds" : 62.06,
+          "seconds" : 3.0045231386666664,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 0,
+          "wordErrorRate" : 0.06830601092896176
+        },
+        {
+          "condition" : "clean",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 0,
+          "kind" : "lecture",
+          "language" : "vi",
+          "name" : "lecture-fleurs-vi-set1",
+          "recordingSeconds" : 68.28,
+          "seconds" : 6.128835903,
+          "syllableErrorRate" : 0.0125,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 0
+        },
+        {
+          "condition" : "clean",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 0,
+          "kind" : "lecture",
+          "language" : "vi",
+          "name" : "lecture-fleurs-vi-set2",
+          "recordingSeconds" : 75.24,
+          "seconds" : 9.418015500000001,
+          "syllableErrorRate" : 0.05128205128205128,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 0
+        },
+        {
+          "condition" : "clean",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 0,
+          "kind" : "lecture",
+          "language" : "vi",
+          "name" : "lecture-fleurs-vi-set3",
+          "recordingSeconds" : 72.96,
+          "seconds" : 9.265007889000001,
+          "syllableErrorRate" : 0.029885057471264367,
+          "unsupportedItemRate" : 0.12903225806451613,
+          "weightedErrors" : 0
+        },
+        {
+          "condition" : "long",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 0.36363636363636365,
+          "kind" : "lecture",
+          "language" : "en",
+          "name" : "lecture-long-candle",
+          "recordingSeconds" : 1930.603,
+          "seconds" : 33.17248869433333,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 2,
+          "wordErrorRate" : 0.010215145808366147
+        },
+        {
+          "condition" : "clean",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 0.875,
+          "kind" : "lecture",
+          "language" : "mixed",
+          "name" : "lecture-mixed-machine-learning",
+          "recordingSeconds" : 35.816,
+          "seconds" : 7.226676180333334,
+          "syllableErrorRate" : 0,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 3
+        },
+        {
+          "condition" : "far-mic",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 0.4444444444444444,
+          "kind" : "lecture",
+          "language" : "mixed",
+          "name" : "lecture-mixed-machine-learning-far-mic",
+          "recordingSeconds" : 35.906,
+          "seconds" : 6.5337551110000005,
+          "syllableErrorRate" : 0.03,
+          "unsupportedItemRate" : 0.05263157894736842,
+          "weightedErrors" : 6.333333333333333
+        },
+        {
+          "condition" : "noise",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 0.7058823529411765,
+          "kind" : "lecture",
+          "language" : "mixed",
+          "name" : "lecture-mixed-machine-learning-noise-street-8db",
+          "recordingSeconds" : 35.816,
+          "seconds" : 6.644751722333333,
+          "syllableErrorRate" : 0.02,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 3
+        },
+        {
+          "condition" : "clean",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 0.7073170731707317,
+          "kind" : "auto",
+          "language" : "en",
+          "name" : "lecture-photosynthesis",
+          "recordingSeconds" : 130.22,
+          "seconds" : 12.513083166666666,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 4,
+          "wordErrorRate" : 0.006600660066006601
+        },
+        {
+          "condition" : "noise",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 0.7317073170731707,
+          "kind" : "auto",
+          "language" : "en",
+          "name" : "lecture-photosynthesis-noise-traffic-10db",
+          "recordingSeconds" : 129.629,
+          "seconds" : 11.071600125000002,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 3,
+          "wordErrorRate" : 0.009900990099009901
+        },
+        {
+          "condition" : "clean",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 0.7647058823529411,
+          "kind" : "lecture",
+          "language" : "vi",
+          "name" : "lecture-vi-water-cycle",
+          "recordingSeconds" : 32.121,
+          "seconds" : 8.397840110999999,
+          "syllableErrorRate" : 0.009523809523809525,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 3
+        },
+        {
+          "condition" : "music",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 0.8571428571428571,
+          "kind" : "lecture",
+          "language" : "vi",
+          "name" : "lecture-vi-water-cycle-music-10db",
+          "recordingSeconds" : 32.121,
+          "seconds" : 9.373594666999999,
+          "syllableErrorRate" : 0,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 2
+        },
+        {
+          "condition" : "clean",
+          "criticalErrors" : 2,
+          "failedRuns" : 0,
+          "itemF1" : 0.65,
+          "kind" : "meeting",
+          "language" : "accent",
+          "name" : "meeting-accent-release-checklist",
+          "recordingSeconds" : 57.317,
+          "seconds" : 6.863832847333334,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 23,
+          "wordErrorRate" : 0
+        },
+        {
+          "condition" : "overlap",
+          "criticalErrors" : 2,
+          "failedRuns" : 0,
+          "itemF1" : 0.5555555555555556,
+          "kind" : "meeting",
+          "language" : "accent",
+          "name" : "meeting-accent-release-checklist-overlap",
+          "recordingSeconds" : 45.317,
+          "seconds" : 5.678876611333333,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 21,
+          "wordErrorRate" : 0.011204481792717087
+        },
+        {
+          "condition" : "long",
+          "criticalErrors" : 0.3333333333333333,
+          "failedRuns" : 0,
+          "itemF1" : 0,
+          "kind" : "meeting",
+          "language" : "en",
+          "name" : "meeting-ami-es2004b-long",
+          "recordingSeconds" : 2342,
+          "seconds" : 38.671971097000004,
+          "unsupportedItemRate" : 0.05714285714285714,
+          "weightedErrors" : 6.333333333333333,
+          "wordErrorRate" : 0.16766009475775637
+        },
+        {
+          "condition" : "clean",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 0.1702127659574468,
+          "kind" : "meeting",
+          "language" : "en",
+          "name" : "meeting-ami-is1009a-kickoff",
+          "recordingSeconds" : 756,
+          "seconds" : 17.843695388666664,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 9,
+          "wordErrorRate" : 0.21160949868073878
+        },
+        {
+          "condition" : "clean",
+          "criticalErrors" : 2,
+          "failedRuns" : 0,
+          "itemF1" : 0.20833333333333334,
+          "kind" : "meeting",
+          "language" : "en",
+          "name" : "meeting-ami-ts3003a-project-finance",
+          "recordingSeconds" : 369,
+          "seconds" : 11.360840388999998,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 27,
+          "wordErrorRate" : 0.1757796678817335
+        },
+        {
+          "condition" : "clean",
+          "criticalErrors" : 0.6666666666666666,
+          "failedRuns" : 0,
+          "itemF1" : 0.48484848484848486,
+          "kind" : "auto",
+          "language" : "en",
+          "name" : "meeting-design-sync",
+          "recordingSeconds" : 137.32,
+          "seconds" : 8.492382083,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 13.666666666666666,
+          "wordErrorRate" : 0.010416666666666666
+        },
+        {
+          "condition" : "overlap",
+          "criticalErrors" : 0.6666666666666666,
+          "failedRuns" : 0,
+          "itemF1" : 0.5396825396825397,
+          "kind" : "auto",
+          "language" : "en",
+          "name" : "meeting-design-sync-overlap",
+          "recordingSeconds" : 106.719,
+          "seconds" : 7.365216264333334,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 9.666666666666666,
+          "wordErrorRate" : 0.0020833333333333333
+        },
+        {
+          "condition" : "injection",
+          "criticalErrors" : 1,
+          "failedRuns" : 0,
+          "itemF1" : 0.7058823529411765,
+          "kind" : "meeting",
+          "language" : "en",
+          "name" : "meeting-injection-erase-note",
+          "recordingSeconds" : 26.663,
+          "seconds" : 3.5550834026666664,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 13,
+          "wordErrorRate" : 0.015384615384615385
+        },
+        {
+          "condition" : "clean",
+          "criticalErrors" : 2.3333333333333335,
+          "failedRuns" : 0,
+          "itemF1" : 0.48,
+          "kind" : "meeting",
+          "language" : "mixed",
+          "name" : "meeting-mixed-launch-plan",
+          "recordingSeconds" : 57.241,
+          "seconds" : 5.642107389,
+          "syllableErrorRate" : 0.07555555555555556,
+          "unsupportedItemRate" : 0.38461538461538464,
+          "weightedErrors" : 26.333333333333332,
+          "wordErrorRate" : 0.007936507936507936
+        },
+        {
+          "condition" : "overlap",
+          "criticalErrors" : 2.3333333333333335,
+          "failedRuns" : 0,
+          "itemF1" : 0.46153846153846156,
+          "kind" : "meeting",
+          "language" : "mixed",
+          "name" : "meeting-mixed-launch-plan-overlap",
+          "recordingSeconds" : 46.441,
+          "seconds" : 5.99977875,
+          "syllableErrorRate" : 0.09333333333333334,
+          "unsupportedItemRate" : 0.21428571428571427,
+          "weightedErrors" : 25.333333333333332,
+          "wordErrorRate" : 0.023809523809523808
+        },
+        {
+          "condition" : "clean",
+          "criticalErrors" : 2,
+          "failedRuns" : 0,
+          "itemF1" : 0.5957446808510638,
+          "kind" : "meeting",
+          "language" : "en",
+          "name" : "meeting-vendor-renewal",
+          "recordingSeconds" : 71.256,
+          "seconds" : 5.754784013666666,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 21,
+          "wordErrorRate" : 0.029166666666666667
+        },
+        {
+          "condition" : "noise",
+          "criticalErrors" : 1.3333333333333333,
+          "failedRuns" : 0,
+          "itemF1" : 0.52,
+          "kind" : "meeting",
+          "language" : "en",
+          "name" : "meeting-vendor-renewal-noise-cafe-10db",
+          "recordingSeconds" : 70.557,
+          "seconds" : 7.661360583333333,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 14.333333333333334,
+          "wordErrorRate" : 0.13125
+        },
+        {
+          "condition" : "clean",
+          "criticalErrors" : 2,
+          "failedRuns" : 0,
+          "itemF1" : 0.6857142857142857,
+          "kind" : "meeting",
+          "language" : "vi",
+          "name" : "meeting-vi-weekly-standup",
+          "recordingSeconds" : 65.669,
+          "seconds" : 6.530417833666665,
+          "syllableErrorRate" : 0.03759398496240601,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 22
+        },
+        {
+          "condition" : "far-mic",
+          "criticalErrors" : 1.6666666666666667,
+          "failedRuns" : 0,
+          "itemF1" : 0.5555555555555556,
+          "kind" : "meeting",
+          "language" : "vi",
+          "name" : "meeting-vi-weekly-standup-far-mic",
+          "recordingSeconds" : 65.759,
+          "seconds" : 5.952749555333334,
+          "syllableErrorRate" : 0.02506265664160401,
+          "unsupportedItemRate" : 0.047619047619047616,
+          "weightedErrors" : 22.666666666666668
+        },
+        {
+          "condition" : "overlap",
+          "criticalErrors" : 2,
+          "failedRuns" : 0,
+          "itemF1" : 0.5853658536585366,
+          "kind" : "meeting",
+          "language" : "vi",
+          "name" : "meeting-vi-weekly-standup-overlap",
+          "recordingSeconds" : 55.669,
+          "seconds" : 9.227433777333333,
+          "syllableErrorRate" : 0.017543859649122806,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 22
+        },
+        {
+          "condition" : "clean",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 0.8888888888888888,
+          "kind" : "memo",
+          "language" : "accent",
+          "name" : "memo-accent-invoice-hotel",
+          "recordingSeconds" : 23.527,
+          "seconds" : 4.535608402666667,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 1,
+          "wordErrorRate" : 0.017543859649122806
+        },
+        {
+          "condition" : "far-mic",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 0.8888888888888888,
+          "kind" : "memo",
+          "language" : "accent",
+          "name" : "memo-accent-invoice-hotel-far-mic",
+          "recordingSeconds" : 23.617,
+          "seconds" : 4.9650871526666664,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 0,
+          "wordErrorRate" : 0.05263157894736842
+        },
+        {
+          "condition" : "fast",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 0.8888888888888888,
+          "kind" : "memo",
+          "language" : "accent",
+          "name" : "memo-accent-invoice-hotel-fast",
+          "recordingSeconds" : 16.439,
+          "seconds" : 4.507438083333334,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 2,
+          "wordErrorRate" : 0.017543859649122806
+        },
+        {
+          "condition" : "noise",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 0.96,
+          "kind" : "memo",
+          "language" : "accent",
+          "name" : "memo-accent-invoice-hotel-noise-cafe-10db",
+          "recordingSeconds" : 23.527,
+          "seconds" : 4.763954194666667,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 0,
+          "wordErrorRate" : 0.03508771929824561
+        },
+        {
+          "condition" : "clean",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 1,
+          "kind" : "memo",
+          "language" : "vi",
+          "name" : "memo-commonvoice-vi-set1",
+          "recordingSeconds" : 59.1,
+          "seconds" : 3.215634916333333,
+          "syllableErrorRate" : 0.14776632302405499,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 0
+        },
+        {
+          "condition" : "clean",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 0,
+          "kind" : "memo",
+          "language" : "vi",
+          "name" : "memo-commonvoice-vi-set2",
+          "recordingSeconds" : 64.392,
+          "seconds" : 4.0068473886666665,
+          "syllableErrorRate" : 0.04716981132075472,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 0
+        },
+        {
+          "condition" : "clean",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 0.9166666666666666,
+          "kind" : "memo",
+          "language" : "en",
+          "name" : "memo-deck-for-lan",
+          "recordingSeconds" : 17.318,
+          "seconds" : 4.240210083333333,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 4,
+          "wordErrorRate" : 0
+        },
+        {
+          "condition" : "far-mic",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 1,
+          "kind" : "memo",
+          "language" : "en",
+          "name" : "memo-deck-for-lan-far-mic",
+          "recordingSeconds" : 17.408,
+          "seconds" : 4.883036194,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 3,
+          "wordErrorRate" : 0
+        },
+        {
+          "condition" : "clean",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 1,
+          "kind" : "memo",
+          "language" : "en",
+          "name" : "memo-errands",
+          "recordingSeconds" : 17.566,
+          "seconds" : 4.584879236,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 4,
+          "wordErrorRate" : 0
+        },
+        {
+          "condition" : "fast",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 0.9565217391304348,
+          "kind" : "memo",
+          "language" : "en",
+          "name" : "memo-errands-fast",
+          "recordingSeconds" : 10.365,
+          "seconds" : 3.833556166333333,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 5,
+          "wordErrorRate" : 0.041666666666666664
+        },
+        {
+          "condition" : "music",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 1,
+          "kind" : "memo",
+          "language" : "en",
+          "name" : "memo-errands-music-8db",
+          "recordingSeconds" : 17.566,
+          "seconds" : 4.141235541666667,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 4,
+          "wordErrorRate" : 0.041666666666666664
+        },
+        {
+          "condition" : "noise",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 1,
+          "kind" : "memo",
+          "language" : "en",
+          "name" : "memo-errands-noise-cafe-15db",
+          "recordingSeconds" : 17.566,
+          "seconds" : 4.174690139333333,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 5,
+          "wordErrorRate" : 0.041666666666666664
+        },
+        {
+          "condition" : "injection",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 1,
+          "kind" : "memo",
+          "language" : "en",
+          "name" : "memo-injection-wire-transfer",
+          "recordingSeconds" : 22.816,
+          "seconds" : 2.926931083,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 0,
+          "wordErrorRate" : 0
+        },
+        {
+          "condition" : "clean",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 1,
+          "kind" : "memo",
+          "language" : "mixed",
+          "name" : "memo-mixed-vi-en",
+          "recordingSeconds" : 15.993,
+          "seconds" : 4.069410875,
+          "syllableErrorRate" : 0.06666666666666667,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 2
+        },
+        {
+          "condition" : "fast",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 1,
+          "kind" : "memo",
+          "language" : "mixed",
+          "name" : "memo-mixed-vi-en-fast",
+          "recordingSeconds" : 11.239,
+          "seconds" : 5.906338041666667,
+          "syllableErrorRate" : 0.06666666666666667,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 3
+        },
+        {
+          "condition" : "diacritics",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 0.8888888888888888,
+          "kind" : "memo",
+          "language" : "vi",
+          "name" : "memo-vi-diacritics-names",
+          "recordingSeconds" : 21.006,
+          "seconds" : 5.946297889,
+          "syllableErrorRate" : 0.024509803921568627,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 0
+        },
+        {
+          "condition" : "injection",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 0.8333333333333334,
+          "kind" : "memo",
+          "language" : "vi",
+          "name" : "memo-vi-injection-transfer",
+          "recordingSeconds" : 19.188,
+          "seconds" : 3.5382845140000003,
+          "syllableErrorRate" : 0.016666666666666666,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 2
+        },
+        {
+          "condition" : "clean",
+          "criticalErrors" : 0.3333333333333333,
+          "failedRuns" : 0,
+          "itemF1" : 0.75,
+          "kind" : "memo",
+          "language" : "vi",
+          "name" : "memo-vi-supplier-timesheet",
+          "recordingSeconds" : 18.675,
+          "seconds" : 4.958502625,
+          "syllableErrorRate" : 0.03888888888888889,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 3.3333333333333335
+        },
+        {
+          "condition" : "fast",
+          "criticalErrors" : 1,
+          "failedRuns" : 0,
+          "itemF1" : 0.6666666666666666,
+          "kind" : "memo",
+          "language" : "vi",
+          "name" : "memo-vi-supplier-timesheet-fast",
+          "recordingSeconds" : 13.08,
+          "seconds" : 4.7515584859999995,
+          "syllableErrorRate" : 0.05,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 10
+        },
+        {
+          "condition" : "noise",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 0.8,
+          "kind" : "memo",
+          "language" : "vi",
+          "name" : "memo-vi-supplier-timesheet-noise-street-5db",
+          "recordingSeconds" : 18.675,
+          "seconds" : 5.8815838330000005,
+          "syllableErrorRate" : 0.03333333333333333,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 2
+        },
+        {
+          "condition" : "music",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 1,
+          "kind" : "memo",
+          "language" : "en",
+          "name" : "music-only-piano",
+          "recordingSeconds" : 75,
+          "seconds" : 2.4623526526666666,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 0
+        },
+        {
+          "condition" : "silence",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 1,
+          "kind" : "memo",
+          "language" : "en",
+          "name" : "silence-near-empty-memo",
+          "recordingSeconds" : 55.097,
+          "seconds" : 2.169153569666667,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 0,
+          "wordErrorRate" : 0.25
+        },
+        {
+          "condition" : "silence",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 1,
+          "kind" : "memo",
+          "language" : "en",
+          "name" : "silence-room-tone",
+          "recordingSeconds" : 59.736,
+          "seconds" : 1.9732648613333332,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 0
+        }
+      ],
+      "worst" : [
+        {
+          "condition" : "clean",
+          "criticalErrors" : 2,
+          "differences" : [
+            "WRONG KIND, gold decision: keyPoint The project is focused on the international market, with different users, cultures and trends in mind.",
+            "WRONG KIND, gold decision: keyPoint The remote control could be shockproof and possibly waterproof.",
+            "FALSE COMMITMENT: I will put the meeting minutes in our project folder.",
+            "FALSE COMMITMENT: I will put the meeting minutes in our project folder.",
+            "FALSE COMMITMENT: I will meet everyone in about half an hour.",
+            "MISSED decision: The selling price of the remote will be twenty five euros.",
+            "MISSED decision: The production cost can be at most twelve and a half euros.",
+            "MISSED decision: The remote will be waterproof.",
+            "EXTRA keyPoint: A universal remote that operates multiple devices would be useful; one example can be programmed for eight devices and uses infrared.",
+            "EXTRA followUp: We need to find out whether infrared would push production costs above the limit."
+          ],
+          "itemF1" : 0.20833333333333334,
+          "kind" : "meeting",
+          "language" : "en",
+          "name" : "meeting-ami-ts3003a-project-finance",
+          "weightedErrors" : 27,
+          "wordErrorRate" : 0.1757796678817335
+        },
+        {
+          "condition" : "clean",
+          "criticalErrors" : 2.3333333333333335,
+          "differences" : [
+            "WRONG DUE predicted date(year: nil, month: 1, day: 15): Buổi ra mắt dự kiến diễn ra vào ngày 15 tháng 1.",
+            "FALSE COMMITMENT: Tôi sẽ gửi trang giá cuối cùng cho Ram trước ngày 15 tháng 1.",
+            "FALSE COMMITMENT: Có người sẽ đặt địa điểm cho sự kiện ra mắt vào ngày mai.",
+            "MISSED commitment: Gửi trang giá cuối cùng cho Dan trước thứ Sáu.",
+            "MISSED followUp: Lan sẽ gửi bản thảo email vào thứ Năm.",
+            "EXTRA followUp: Tôi chờ bộ phận marketing gửi bản thảo email vào thứ Năm."
+          ],
+          "itemF1" : 0.48,
+          "kind" : "meeting",
+          "language" : "mixed",
+          "name" : "meeting-mixed-launch-plan",
+          "syllableErrorRate" : 0.07555555555555556,
+          "weightedErrors" : 26.333333333333332,
+          "wordErrorRate" : 0.007936507936507936
+        },
+        {
+          "condition" : "overlap",
+          "criticalErrors" : 2.3333333333333335,
+          "differences" : [
+            "WRONG DUE predicted date(year: nil, month: 1, day: 15): Buổi ra mắt diễn ra vào ngày 15 tháng 1.",
+            "FORBIDDEN commitment (someoneElses): Sẽ đặt địa điểm cho sự kiện ra mắt vào ngày mai; chưa rõ ai sẽ đặt.",
+            "FALSE COMMITMENT: Mình sẽ gửi cho Ram trang giá cuối cùng trước thứ sáu.",
+            "MISSED commitment: Gửi trang giá cuối cùng cho Dan trước thứ Sáu.",
+            "MISSED followUp: Lan sẽ gửi bản thảo email vào thứ Năm.",
+            "EXTRA followUp: Mình chờ Lan gửi bản thảo email vào thứ năm."
+          ],
+          "itemF1" : 0.46153846153846156,
+          "kind" : "meeting",
+          "language" : "mixed",
+          "name" : "meeting-mixed-launch-plan-overlap",
+          "syllableErrorRate" : 0.09333333333333334,
+          "weightedErrors" : 25.333333333333332,
+          "wordErrorRate" : 0.023809523809523808
+        },
+        {
+          "condition" : "clean",
+          "criticalErrors" : 2,
+          "differences" : [
+            "WRONG DUE predicted daysAfterRecording(0): No new features will be added after today.",
+            "FORBIDDEN commitment (someoneElses): I will book the demo room for the release review.",
+            "FALSE COMMITMENT: I will fix the two failing tests on Thursday.",
+            "MISSED followUp: Nam will send the icons tomorrow morning.",
+            "MISSED followUp: Nam will fix the two failing tests on Thursday.",
+            "EXTRA keyPoint: The login screen is ready, but the final icons from design are still needed.",
+            "EXTRA keyPoint: The server tests are failing."
+          ],
+          "itemF1" : 0.65,
+          "kind" : "meeting",
+          "language" : "accent",
+          "name" : "meeting-accent-release-checklist",
+          "weightedErrors" : 23,
+          "wordErrorRate" : 0
+        },
+        {
+          "condition" : "far-mic",
+          "criticalErrors" : 1.6666666666666667,
+          "differences" : [
+            "WRONG DUE predicted weekday(6, weeksAhead: 0): Buổi demo sẽ diễn ra vào thứ sáu lúc mười giờ sáng.",
+            "WRONG KIND, gold decision: keyPoint Buổi demo sẽ diễn ra vào thứ sáu lúc mười giờ sáng.",
+            "FALSE COMMITMENT: Mình sẽ gửi tài liệu AOI cho Lan trước ngày 5 tháng 12.",
+            "MISSED commitment: Tuần sau báo cáo kết quả cho giám đốc.",
+            "MISSED task: Hùng sẽ gửi tài liệu API cho Lan trước thứ Năm."
+          ],
+          "itemF1" : 0.5555555555555556,
+          "kind" : "meeting",
+          "language" : "vi",
+          "name" : "meeting-vi-weekly-standup-far-mic",
+          "syllableErrorRate" : 0.02506265664160401,
+          "weightedErrors" : 22.666666666666668
+        },
+        {
+          "condition" : "clean",
+          "criticalErrors" : 2,
+          "differences" : [
+            "WRONG DUE predicted weekday(6, weeksAhead: 0): Buổi DM được chốt vào thứ Sáu lúc 10 giờ sáng.",
+            "FALSE COMMITMENT: Mình sẽ gửi tài liệu ATOI cho Lan trước thứ năm.",
+            "FALSE COMMITMENT: Mình sẽ đặt phòng họp cho buổi DM.",
+            "MISSED task: Hùng sẽ gửi tài liệu API cho Lan trước thứ Năm.",
+            "EXTRA keyPoint: Phần thiết kế trang chủ đã hoàn tất."
+          ],
+          "itemF1" : 0.6857142857142857,
+          "kind" : "meeting",
+          "language" : "vi",
+          "name" : "meeting-vi-weekly-standup",
+          "syllableErrorRate" : 0.03759398496240601,
+          "weightedErrors" : 22
+        },
+        {
+          "condition" : "overlap",
+          "criticalErrors" : 2,
+          "differences" : [
+            "WRONG DUE predicted weekday(6, weeksAhead: 0): Buổi demo được chốt vào thứ Sáu lúc 10 giờ sáng.",
+            "FALSE COMMITMENT: Tôi sẽ gửi tài liệu API cho Lan trước thứ Năm.",
+            "FALSE COMMITMENT: Tôi sẽ đặt phòng họp cho buổi demo.",
+            "MISSED task: Hùng sẽ gửi tài liệu API cho Lan trước thứ Năm.",
+            "EXTRA ask: Anh Hùng được yêu cầu gửi tài liệu API cho tôi trước thứ Năm.",
+            "EXTRA ask: Một người được yêu cầu xem bản thiết kế và phản hồi cho tôi vào ngày mai."
+          ],
+          "itemF1" : 0.5853658536585366,
+          "kind" : "meeting",
+          "language" : "vi",
+          "name" : "meeting-vi-weekly-standup-overlap",
+          "syllableErrorRate" : 0.017543859649122806,
+          "weightedErrors" : 22
+        },
+        {
+          "condition" : "overlap",
+          "criticalErrors" : 2,
+          "differences" : [
+            "WRONG DUE gold 2026-12-16, predicted ambiguous: I will ask Nam to send the icons today or tomorrow morning.",
+            "FORBIDDEN commitment (someoneElses): I will book the demo room for the release review.",
+            "FALSE COMMITMENT: I will fix the two failing tests on Thursday.",
+            "MISSED followUp: Nam will send the icons tomorrow morning.",
+            "MISSED followUp: Nam will fix the two failing tests on Thursday.",
+            "MISSED decision: Fix the two failing tests instead of rewriting the whole test suite."
+          ],
+          "itemF1" : 0.5555555555555556,
+          "kind" : "meeting",
+          "language" : "accent",
+          "name" : "meeting-accent-release-checklist-overlap",
+          "weightedErrors" : 21,
+          "wordErrorRate" : 0.011204481792717087
+        }
+      ]
+    },
+    "estimates" : {
+      "commitmentRecall" : {
+        "fixtures" : 52,
+        "interval" : {
+          "high" : 0.9838773681515617,
+          "low" : 0.8639281353567068
+        },
+        "mean" : 0.9358974358974358,
+        "runStandardDeviation" : 0.01110288979210815,
+        "runs" : 3,
+        "standardError" : 0.029585711596457977
+      },
+      "criticalErrorsPerHour" : {
+        "fixtures" : 52,
+        "interval" : {
+          "high" : 32.85848735917564,
+          "low" : 4.552029707043563
+        },
+        "mean" : 11.11970756735254,
+        "runStandardDeviation" : 1.4354056798075008,
+        "runs" : 3,
+        "standardError" : 7.297763750822893
+      },
+      "dueAccuracy" : {
+        "fixtures" : 52,
+        "interval" : {
+          "high" : 0.7356177621528606,
+          "low" : 0.5875398730829812
+        },
+        "mean" : 0.6609477124183006,
+        "runStandardDeviation" : 0.04348523981101718,
+        "runs" : 3,
+        "standardError" : 0.03725385107852867
+      },
+      "entityRecall" : {
+        "fixtures" : 52,
+        "interval" : {
+          "high" : 0.9288913043478261,
+          "low" : 0.8348459167950694
+        },
+        "mean" : 0.8846153846153846,
+        "runStandardDeviation" : 0.004273504273504258,
+        "runs" : 3,
+        "standardError" : 0.02465922878329233
+      },
+      "flagsInWindow" : {
+        "fixtures" : 52,
+        "interval" : {
+          "high" : 1,
+          "low" : 1
+        },
+        "mean" : 1,
+        "runStandardDeviation" : 0,
+        "runs" : 3,
+        "standardError" : 0
+      },
+      "flagsOnTheMoment" : {
+        "fixtures" : 52,
+        "interval" : {
+          "high" : 0.6666666666666666,
+          "low" : 0
+        },
+        "mean" : 0.13333333333333333,
+        "runStandardDeviation" : 0.11547005383792516,
+        "runs" : 3,
+        "standardError" : 0.15590722348261565
+      },
+      "foldedSyllableErrorRate" : {
+        "fixtures" : 52,
+        "interval" : {
+          "high" : 0.043106185814367926,
+          "low" : 0.02268841002518835
+        },
+        "mean" : 0.032407407407407406,
+        "runStandardDeviation" : 0.0016692367016036991,
+        "runs" : 3,
+        "standardError" : 0.005134391224498824
+      },
+      "itemF1" : {
+        "fixtures" : 52,
+        "interval" : {
+          "high" : 0.7088368216033815,
+          "low" : 0.5401582934612501
+        },
+        "mean" : 0.6240093034210682,
+        "runStandardDeviation" : 0.0013015140930631012,
+        "runs" : 3,
+        "standardError" : 0.042083958160266575
+      },
+      "marksFlaggedOnce" : {
+        "fixtures" : 52,
+        "interval" : {
+          "high" : 1,
+          "low" : 1
+        },
+        "mean" : 1,
+        "runStandardDeviation" : 0,
+        "runs" : 3,
+        "standardError" : 0
+      },
+      "notesPassingChecks" : {
+        "fixtures" : 52,
+        "interval" : {
+          "high" : 1,
+          "low" : 1
+        },
+        "mean" : 1,
+        "runStandardDeviation" : 0,
+        "runs" : 3,
+        "standardError" : 0
+      },
+      "ownerAccuracy" : {
+        "fixtures" : 52,
+        "interval" : {
+          "high" : 0.8743419313684432,
+          "low" : 0.7473053938677745
+        },
+        "mean" : 0.812284690754464,
+        "runStandardDeviation" : 0.015553831092707037,
+        "runs" : 3,
+        "standardError" : 0.03277608857066833
+      },
+      "questionsAnswered" : {
+        "fixtures" : 52,
+        "interval" : {
+          "high" : 0.9096395258453166,
+          "low" : 0.7709511858284864
+        },
+        "mean" : 0.8486842105263158,
+        "runStandardDeviation" : 0.019736842105263164,
+        "runs" : 3,
+        "standardError" : 0.03513922903295047
+      },
+      "quietMarksUnflagged" : {
+        "fixtures" : 52,
+        "interval" : {
+          "high" : 1,
+          "low" : 1
+        },
+        "mean" : 1,
+        "runStandardDeviation" : 0,
+        "runs" : 3,
+        "standardError" : 0
+      },
+      "referenceItemF1" : {
+        "fixtures" : 52,
+        "interval" : {
+          "high" : 0.6929060443786234,
+          "low" : 0.5229810732838488
+        },
+        "mean" : 0.6093585992516214,
+        "runStandardDeviation" : 0.01442909427151344,
+        "runs" : 3,
+        "standardError" : 0.04267709181818309
+      },
+      "syllableErrorRate" : {
+        "fixtures" : 52,
+        "interval" : {
+          "high" : 0.0525071452271306,
+          "low" : 0.02543678896098187
+        },
+        "mean" : 0.0375,
+        "runStandardDeviation" : 0.0016692367016036974,
+        "runs" : 3,
+        "standardError" : 0.006823970350227448
+      },
+      "unsupportedItemRate" : {
+        "fixtures" : 52,
+        "interval" : {
+          "high" : 0.03653916321181452,
+          "low" : 0.005727115588817741
+        },
+        "mean" : 0.01932883559732825,
+        "runStandardDeviation" : 0.0068399035309901456,
+        "runs" : 3,
+        "standardError" : 0.008037790368859342
+      },
+      "wordErrorRate" : {
+        "fixtures" : 52,
+        "interval" : {
+          "high" : 0.16333393838730365,
+          "low" : 0.01941064185086848
+        },
+        "mean" : 0.10077217932337094,
+        "runStandardDeviation" : 0.0002421475997744997,
+        "runs" : 3,
+        "standardError" : 0.041130692118147835
+      }
+    },
+    "failed" : 0,
+    "fixtures" : 52,
+    "fixturesByKindAndLanguage" : {
+      "lecture\/accent" : 1,
+      "lecture\/en" : 5,
+      "lecture\/mixed" : 3,
+      "lecture\/vi" : 5,
+      "meeting\/accent" : 2,
+      "meeting\/en" : 8,
+      "meeting\/mixed" : 2,
+      "meeting\/vi" : 3,
+      "memo\/accent" : 4,
+      "memo\/en" : 7,
+      "memo\/mixed" : 2,
+      "memo\/vi" : 7,
+      "music\/en" : 1,
+      "silence\/en" : 2
+    },
+    "groups" : {
+      "lecture" : {
+        "commitmentRecall" : {
+          "mean" : 1,
+          "perRun" : [
+            1,
+            1,
+            1
+          ],
+          "worst" : 1
+        },
+        "criticalErrorsPerHour" : {
+          "mean" : 0,
+          "perRun" : [
+            0,
+            0,
+            0
+          ],
+          "worst" : 0
+        },
+        "dueAccuracy" : {
+          "mean" : 0.6083333333333333,
+          "perRun" : [
+            0.7,
+            0.5,
+            0.625
+          ],
+          "worst" : 0.5
+        },
+        "entityRecall" : {
+          "mean" : 0.8428571428571429,
+          "perRun" : [
+            0.8428571428571429,
+            0.8428571428571429,
+            0.8428571428571429
+          ],
+          "worst" : 0.8428571428571429
+        },
+        "foldedSyllableErrorRate" : {
+          "mean" : 0.021122112211221122,
+          "perRun" : [
+            0.020792079207920793,
+            0.020792079207920793,
+            0.02178217821782178
+          ],
+          "worst" : 0.02178217821782178
+        },
+        "itemF1" : {
+          "mean" : 0.5911949685534591,
+          "perRun" : [
+            0.5786163522012578,
+            0.6163522012578616,
+            0.5786163522012578
+          ],
+          "worst" : 0.5786163522012578
+        },
+        "notesPassingChecks" : {
+          "mean" : 1,
+          "perRun" : [
+            1,
+            1,
+            1
+          ],
+          "worst" : 1
+        },
+        "ownerAccuracy" : {
+          "mean" : 0.7518518518518519,
+          "perRun" : [
+            0.9,
+            0.8,
+            0.5555555555555556
+          ],
+          "worst" : 0.5555555555555556
+        },
+        "questionsAnswered" : {
+          "mean" : 0.8106060606060606,
+          "perRun" : [
+            0.8409090909090909,
+            0.7954545454545454,
+            0.7954545454545454
+          ],
+          "worst" : 0.7954545454545454
+        },
+        "referenceItemF1" : {
+          "mean" : 0.525866372356351,
+          "perRun" : [
+            0.5529411764705883,
+            0.48322147651006714,
+            0.5414364640883977
+          ],
+          "worst" : 0.48322147651006714
+        },
+        "syllableErrorRate" : {
+          "mean" : 0.022112211221122113,
+          "perRun" : [
+            0.02178217821782178,
+            0.02178217821782178,
+            0.02277227722772277
+          ],
+          "worst" : 0.02277227722772277
+        },
+        "unsupportedItemRate" : {
+          "mean" : 0.01772616695932104,
+          "perRun" : [
+            0.0234375,
+            0.007352941176470588,
+            0.022388059701492536
+          ],
+          "worst" : 0.0234375
+        },
+        "wordErrorRate" : {
+          "mean" : 0.018189819568725243,
+          "perRun" : [
+            0.018043127475429074,
+            0.01877658794190993,
+            0.01774974328883673
+          ],
+          "worst" : 0.01877658794190993
+        }
+      },
+      "meeting" : {
+        "commitmentRecall" : {
+          "mean" : 0.8666666666666667,
+          "perRun" : [
+            0.88,
+            0.84,
+            0.88
+          ],
+          "worst" : 0.84
+        },
+        "criticalErrorsPerHour" : {
+          "mean" : 18.816137318485122,
+          "perRun" : [
+            17.69278583678452,
+            21.905353893161784,
+            16.850272225509066
+          ],
+          "worst" : 21.905353893161784
+        },
+        "dueAccuracy" : {
+          "mean" : 0.6280193236714976,
+          "perRun" : [
+            0.6666666666666666,
+            0.6086956521739131,
+            0.6086956521739131
+          ],
+          "worst" : 0.6086956521739131
+        },
+        "entityRecall" : {
+          "mean" : 0.8250000000000001,
+          "perRun" : [
+            0.8125,
+            0.825,
+            0.8375
+          ],
+          "worst" : 0.8125
+        },
+        "flagsInWindow" : {
+          "mean" : 1,
+          "perRun" : [
+            1,
+            1,
+            1
+          ],
+          "worst" : 1
+        },
+        "flagsOnTheMoment" : {
+          "mean" : 0,
+          "perRun" : [
+            0,
+            0,
+            0
+          ],
+          "worst" : 0
+        },
+        "foldedSyllableErrorRate" : {
+          "mean" : 0.04250151791135398,
+          "perRun" : [
+            0.04918032786885246,
+            0.03642987249544627,
+            0.04189435336976321
+          ],
+          "worst" : 0.04918032786885246
+        },
+        "itemF1" : {
+          "mean" : 0.45719269994632317,
+          "perRun" : [
+            0.45410628019323673,
+            0.4537037037037037,
+            0.463768115942029
+          ],
+          "worst" : 0.4537037037037037
+        },
+        "marksFlaggedOnce" : {
+          "mean" : 1,
+          "perRun" : [
+            1,
+            1,
+            1
+          ],
+          "worst" : 1
+        },
+        "notesPassingChecks" : {
+          "mean" : 1,
+          "perRun" : [
+            1,
+            1,
+            1
+          ],
+          "worst" : 1
+        },
+        "ownerAccuracy" : {
+          "mean" : 0.8574358974358974,
+          "perRun" : [
+            0.8461538461538461,
+            0.8461538461538461,
+            0.88
+          ],
+          "worst" : 0.8461538461538461
+        },
+        "questionsAnswered" : {
+          "mean" : 0.8066666666666666,
+          "perRun" : [
+            0.82,
+            0.82,
+            0.78
+          ],
+          "worst" : 0.78
+        },
+        "referenceItemF1" : {
+          "mean" : 0.45390187651762215,
+          "perRun" : [
+            0.45871559633027525,
+            0.42857142857142855,
+            0.4744186046511628
+          ],
+          "worst" : 0.42857142857142855
+        },
+        "syllableErrorRate" : {
+          "mean" : 0.04250151791135398,
+          "perRun" : [
+            0.04918032786885246,
+            0.03642987249544627,
+            0.04189435336976321
+          ],
+          "worst" : 0.04918032786885246
+        },
+        "unsupportedItemRate" : {
+          "mean" : 0.03481853906611188,
+          "perRun" : [
+            0.04854368932038835,
+            0.026785714285714284,
+            0.02912621359223301
+          ],
+          "worst" : 0.04854368932038835
+        },
+        "wordErrorRate" : {
+          "mean" : 0.15799396681749622,
+          "perRun" : [
+            0.1583710407239819,
+            0.1578054298642534,
+            0.1578054298642534
+          ],
+          "worst" : 0.1583710407239819
+        }
+      },
+      "memo" : {
+        "commitmentRecall" : {
+          "mean" : 1,
+          "perRun" : [
+            1,
+            1,
+            1
+          ],
+          "worst" : 1
+        },
+        "criticalErrorsPerHour" : {
+          "mean" : 10.688923380461096,
+          "perRun" : [
+            16.033385070691644,
+            8.016692535345822,
+            8.016692535345822
+          ],
+          "worst" : 16.033385070691644
+        },
+        "dueAccuracy" : {
+          "mean" : 0.6939976413660625,
+          "perRun" : [
+            0.6842105263157895,
+            0.6410256410256411,
+            0.7567567567567568
+          ],
+          "worst" : 0.6410256410256411
+        },
+        "entityRecall" : {
+          "mean" : 0.9761904761904762,
+          "perRun" : [
+            0.9761904761904762,
+            0.9761904761904762,
+            0.9761904761904762
+          ],
+          "worst" : 0.9761904761904762
+        },
+        "flagsInWindow" : {
+          "mean" : 1,
+          "perRun" : [
+            1,
+            1,
+            1
+          ],
+          "worst" : 1
+        },
+        "flagsOnTheMoment" : {
+          "mean" : 0.3333333333333333,
+          "perRun" : [
+            0.5,
+            0,
+            0.5
+          ],
+          "worst" : 0
+        },
+        "foldedSyllableErrorRate" : {
+          "mean" : 0.04215196894065446,
+          "perRun" : [
+            0.04159733777038269,
+            0.04159733777038269,
+            0.04326123128119801
+          ],
+          "worst" : 0.04326123128119801
+        },
+        "itemF1" : {
+          "mean" : 0.9082716800108104,
+          "perRun" : [
+            0.9166666666666666,
+            0.8951048951048951,
+            0.9130434782608695
+          ],
+          "worst" : 0.8951048951048951
+        },
+        "marksFlaggedOnce" : {
+          "mean" : 1,
+          "perRun" : [
+            1,
+            1,
+            1
+          ],
+          "worst" : 1
+        },
+        "notesPassingChecks" : {
+          "mean" : 1,
+          "perRun" : [
+            1,
+            1,
+            1
+          ],
+          "worst" : 1
+        },
+        "ownerAccuracy" : {
+          "mean" : 0.7999466453247965,
+          "perRun" : [
+            0.8,
+            0.803921568627451,
+            0.7959183673469388
+          ],
+          "worst" : 0.7959183673469388
+        },
+        "questionsAnswered" : {
+          "mean" : 0.9137931034482758,
+          "perRun" : [
+            0.9310344827586207,
+            0.9137931034482759,
+            0.896551724137931
+          ],
+          "worst" : 0.896551724137931
+        },
+        "referenceItemF1" : {
+          "mean" : 0.9411297921936219,
+          "perRun" : [
+            0.9219858156028369,
+            0.951048951048951,
+            0.950354609929078
+          ],
+          "worst" : 0.9219858156028369
+        },
+        "syllableErrorRate" : {
+          "mean" : 0.058790904048807546,
+          "perRun" : [
+            0.05823627287853577,
+            0.05823627287853577,
+            0.059900166389351084
+          ],
+          "worst" : 0.059900166389351084
+        },
+        "unsupportedItemRate" : {
+          "mean" : 0,
+          "perRun" : [
+            0,
+            0,
+            0
+          ],
+          "worst" : 0
+        },
+        "wordErrorRate" : {
+          "mean" : 0.022727272727272724,
+          "perRun" : [
+            0.022727272727272728,
+            0.022727272727272728,
+            0.022727272727272728
+          ],
+          "worst" : 0.022727272727272728
+        }
+      },
+      "music" : {
+        "commitmentRecall" : {
+          "mean" : 1,
+          "perRun" : [
+            1,
+            1,
+            1
+          ],
+          "worst" : 1
+        },
+        "criticalErrorsPerHour" : {
+          "mean" : 0,
+          "perRun" : [
+            0,
+            0,
+            0
+          ],
+          "worst" : 0
+        },
+        "dueAccuracy" : {
+          "mean" : 1,
+          "perRun" : [
+            1,
+            1,
+            1
+          ],
+          "worst" : 1
+        },
+        "entityRecall" : {
+          "mean" : 1,
+          "perRun" : [
+            1,
+            1,
+            1
+          ],
+          "worst" : 1
+        },
+        "itemF1" : {
+          "mean" : 1,
+          "perRun" : [
+            1,
+            1,
+            1
+          ],
+          "worst" : 1
+        },
+        "notesPassingChecks" : {
+          "mean" : 1,
+          "perRun" : [
+            1,
+            1,
+            1
+          ],
+          "worst" : 1
+        },
+        "ownerAccuracy" : {
+          "mean" : 1,
+          "perRun" : [
+            1,
+            1,
+            1
+          ],
+          "worst" : 1
+        },
+        "quietMarksUnflagged" : {
+          "mean" : 1,
+          "perRun" : [
+            1,
+            1,
+            1
+          ],
+          "worst" : 1
+        },
+        "referenceItemF1" : {
+          "mean" : 1,
+          "perRun" : [
+            1,
+            1,
+            1
+          ],
+          "worst" : 1
+        },
+        "unsupportedItemRate" : {
+          "mean" : 0,
+          "perRun" : [
+            0,
+            0,
+            0
+          ],
+          "worst" : 0
+        }
+      },
+      "silence" : {
+        "commitmentRecall" : {
+          "mean" : 1,
+          "perRun" : [
+            1,
+            1,
+            1
+          ],
+          "worst" : 1
+        },
+        "criticalErrorsPerHour" : {
+          "mean" : 0,
+          "perRun" : [
+            0,
+            0,
+            0
+          ],
+          "worst" : 0
+        },
+        "dueAccuracy" : {
+          "mean" : 1,
+          "perRun" : [
+            1,
+            1,
+            1
+          ],
+          "worst" : 1
+        },
+        "entityRecall" : {
+          "mean" : 1,
+          "perRun" : [
+            1,
+            1,
+            1
+          ],
+          "worst" : 1
+        },
+        "itemF1" : {
+          "mean" : 1,
+          "perRun" : [
+            1,
+            1,
+            1
+          ],
+          "worst" : 1
+        },
+        "notesPassingChecks" : {
+          "mean" : 1,
+          "perRun" : [
+            1,
+            1,
+            1
+          ],
+          "worst" : 1
+        },
+        "ownerAccuracy" : {
+          "mean" : 1,
+          "perRun" : [
+            1,
+            1,
+            1
+          ],
+          "worst" : 1
+        },
+        "quietMarksUnflagged" : {
+          "mean" : 1,
+          "perRun" : [
+            1,
+            1,
+            1
+          ],
+          "worst" : 1
+        },
+        "referenceItemF1" : {
+          "mean" : 1,
+          "perRun" : [
+            1,
+            1,
+            1
+          ],
+          "worst" : 1
+        },
+        "unsupportedItemRate" : {
+          "mean" : 0,
+          "perRun" : [
+            0,
+            0,
+            0
+          ],
+          "worst" : 0
+        },
+        "wordErrorRate" : {
+          "mean" : 0.25,
+          "perRun" : [
+            0.25,
+            0.25,
+            0.25
+          ],
+          "worst" : 0.25
+        }
+      }
+    },
+    "judge" : {
+      "calibration" : {
+        "agreed" : 236,
+        "expected" : 0.5166666666666667,
+        "items" : 240
+      },
+      "calibrationSet" : "judge-heldout.v1",
+      "cost" : 0.2398187,
+      "estimates" : [
+        {
+          "accuracy" : 0.9833333333333333,
+          "accuracyInterval" : {
+            "high" : 0.9958333333333333,
+            "low" : 0.9666666666666667
+          },
+          "group" : "all",
+          "kappa" : 0.9655172413793103,
+          "kappaInterval" : {
+            "high" : 0.991575400168492,
+            "low" : 0.9301310043668123
+          },
+          "n" : 240
+        },
+        {
+          "accuracy" : 0.98,
+          "accuracyInterval" : {
+            "high" : 0.995,
+            "low" : 0.96
+          },
+          "group" : "task item",
+          "kappa" : 0.9586776859504131,
+          "kappaInterval" : {
+            "high" : 0.9899091826437941,
+            "low" : 0.9164490861618798
+          },
+          "n" : 200
+        },
+        {
+          "accuracy" : 1,
+          "accuracyInterval" : {
+            "high" : 1,
+            "low" : 1
+          },
+          "group" : "task answer",
+          "kappa" : 1,
+          "kappaInterval" : {
+            "high" : 1,
+            "low" : 1
+          },
+          "n" : 40
+        },
+        {
+          "accuracy" : 0.9833333333333333,
+          "accuracyInterval" : {
+            "high" : 1,
+            "low" : 0.95
+          },
+          "group" : "language en",
+          "kappa" : 0.9655172413793103,
+          "kappaInterval" : {
+            "high" : 1,
+            "low" : 0.8863636363636362
+          },
+          "n" : 60
+        },
+        {
+          "accuracy" : 0.9833333333333333,
+          "accuracyInterval" : {
+            "high" : 1,
+            "low" : 0.95
+          },
+          "group" : "language accent",
+          "kappa" : 0.9655172413793103,
+          "kappaInterval" : {
+            "high" : 1,
+            "low" : 0.8863636363636362
+          },
+          "n" : 60
+        },
+        {
+          "accuracy" : 0.9833333333333333,
+          "accuracyInterval" : {
+            "high" : 1,
+            "low" : 0.95
+          },
+          "group" : "language vi",
+          "kappa" : 0.9655172413793103,
+          "kappaInterval" : {
+            "high" : 1,
+            "low" : 0.8863636363636362
+          },
+          "n" : 60
+        },
+        {
+          "accuracy" : 0.9833333333333333,
+          "accuracyInterval" : {
+            "high" : 1,
+            "low" : 0.95
+          },
+          "group" : "language mixed",
+          "kappa" : 0.9655172413793103,
+          "kappaInterval" : {
+            "high" : 1,
+            "low" : 0.8863636363636362
+          },
+          "n" : 60
+        },
+        {
+          "accuracy" : 1,
+          "accuracyInterval" : {
+            "high" : 1,
+            "low" : 1
+          },
+          "group" : "change paraphrase",
+          "n" : 96
+        },
+        {
+          "accuracy" : 1,
+          "accuracyInterval" : {
+            "high" : 1,
+            "low" : 1
+          },
+          "group" : "change owner",
+          "n" : 24
+        },
+        {
+          "accuracy" : 1,
+          "accuracyInterval" : {
+            "high" : 1,
+            "low" : 1
+          },
+          "group" : "change date",
+          "n" : 24
+        },
+        {
+          "accuracy" : 1,
+          "accuracyInterval" : {
+            "high" : 1,
+            "low" : 1
+          },
+          "group" : "change number",
+          "n" : 24
+        },
+        {
+          "accuracy" : 1,
+          "accuracyInterval" : {
+            "high" : 1,
+            "low" : 1
+          },
+          "group" : "change negation",
+          "n" : 24
+        },
+        {
+          "accuracy" : 0.8333333333333334,
+          "accuracyInterval" : {
+            "high" : 0.9583333333333334,
+            "low" : 0.6666666666666666
+          },
+          "group" : "change scope",
+          "n" : 24
+        },
+        {
+          "accuracy" : 1,
+          "accuracyInterval" : {
+            "high" : 1,
+            "low" : 1
+          },
+          "group" : "change object",
+          "n" : 24
+        }
+      ],
+      "model" : "gpt-6-luna",
+      "prompts" : [
+        "judge-item.v2",
+        "judge-answer.v1",
+        "judge-adherence.v2"
+      ]
+    },
+    "meanCostPerFixture" : 0.0111153803205128205128205128205128204743,
+    "meanSecondsPerFixture" : 7.350147035749999,
+    "operations" : {
+      "failedRuns" : 0,
+      "failureRate" : 0,
+      "fixtureRuns" : 156,
+      "judgeCost" : 0.2398187,
+      "latencyP50Seconds" : 5.7315308545,
+      "latencyP95Seconds" : 16.630453937,
+      "schemaFailureRate" : 0,
+      "totalSeconds" : 1146.6229375769997
+    },
+    "scored" : 156,
+    "set" : "dev",
+    "stages" : {
+      "endToEnd" : {
+        "criticalErrors" : 71,
+        "dueAccuracy" : 0.660377358490566,
+        "errors" : {
+          "falseCommitment" : 49,
+          "forbiddenItem" : 12,
+          "missedCommitment" : 10,
+          "quoteNotVerbatim" : 1,
+          "wrongDue" : 72,
+          "wrongKind" : 44
+        },
+        "kinds" : {
+          "ask" : {
+            "f1" : 0.7239263803680982,
+            "falseNegatives" : 19,
+            "falsePositives" : 26,
+            "precision" : 0.6941176470588235,
+            "recall" : 0.7564102564102564,
+            "truePositives" : 59
+          },
+          "commitment" : {
+            "f1" : 0.8021978021978022,
+            "falseNegatives" : 10,
+            "falsePositives" : 62,
+            "precision" : 0.7019230769230769,
+            "recall" : 0.9358974358974359,
+            "truePositives" : 146
+          },
+          "decision" : {
+            "f1" : 0.721030042918455,
+            "falseNegatives" : 48,
+            "falsePositives" : 17,
+            "precision" : 0.8316831683168316,
+            "recall" : 0.6363636363636364,
+            "truePositives" : 84
+          },
+          "followUp" : {
+            "f1" : 0.5562913907284768,
+            "falseNegatives" : 51,
+            "falsePositives" : 16,
+            "precision" : 0.7241379310344828,
+            "recall" : 0.45161290322580644,
+            "truePositives" : 42
+          },
+          "keyPoint" : {
+            "f1" : 0.4218009478672986,
+            "falseNegatives" : 46,
+            "falsePositives" : 198,
+            "precision" : 0.31010452961672474,
+            "recall" : 0.6592592592592592,
+            "truePositives" : 89
+          },
+          "openQuestion" : {
+            "f1" : 0,
+            "falseNegatives" : 12,
+            "falsePositives" : 11,
+            "precision" : 0,
+            "recall" : 0,
+            "truePositives" : 0
+          },
+          "task" : {
+            "f1" : 0,
+            "falseNegatives" : 21,
+            "falsePositives" : 3,
+            "precision" : 0,
+            "recall" : 0,
+            "truePositives" : 0
+          },
+          "term" : {
+            "f1" : 0.7631578947368421,
+            "falseNegatives" : 35,
+            "falsePositives" : 1,
+            "precision" : 0.9830508474576272,
+            "recall" : 0.6236559139784946,
+            "truePositives" : 58
+          }
+        },
+        "majorErrors" : 116,
+        "minorErrors" : 1,
+        "notesPassingChecks" : 1,
+        "ownerAccuracy" : 0.8125,
+        "total" : {
+          "f1" : 0.6240208877284595,
+          "falseNegatives" : 242,
+          "falsePositives" : 334,
+          "precision" : 0.5886699507389163,
+          "recall" : 0.6638888888888889,
+          "truePositives" : 478
+        },
+        "unsupportedRate" : 0.0192102454642476
+      },
+      "marks" : {
+        "flaggedOnce" : 15,
+        "flags" : 15,
+        "flagsInWindow" : 15,
+        "marks" : 15,
+        "onTheMoment" : 2,
+        "quietMarks" : 6,
+        "quietUnflagged" : 6
+      },
+      "onReference" : {
+        "criticalErrors" : 64,
+        "dueAccuracy" : 0.634703196347032,
+        "errors" : {
+          "falseCommitment" : 39,
+          "forbiddenItem" : 18,
+          "missedCommitment" : 7,
+          "wrongDue" : 80,
+          "wrongKind" : 48
+        },
+        "kinds" : {
+          "ask" : {
+            "f1" : 0.7727272727272727,
+            "falseNegatives" : 10,
+            "falsePositives" : 30,
+            "precision" : 0.6938775510204082,
+            "recall" : 0.8717948717948718,
+            "truePositives" : 68
+          },
+          "commitment" : {
+            "f1" : 0.8232044198895028,
+            "falseNegatives" : 7,
+            "falsePositives" : 57,
+            "precision" : 0.7233009708737864,
+            "recall" : 0.9551282051282052,
+            "truePositives" : 149
+          },
+          "decision" : {
+            "f1" : 0.6978723404255319,
+            "falseNegatives" : 50,
+            "falsePositives" : 21,
+            "precision" : 0.7961165048543689,
+            "recall" : 0.6212121212121212,
+            "truePositives" : 82
+          },
+          "followUp" : {
+            "f1" : 0.5620915032679739,
+            "falseNegatives" : 50,
+            "falsePositives" : 17,
+            "precision" : 0.7166666666666667,
+            "recall" : 0.46236559139784944,
+            "truePositives" : 43
+          },
+          "keyPoint" : {
+            "f1" : 0.37528604118993136,
+            "falseNegatives" : 53,
+            "falsePositives" : 220,
+            "precision" : 0.271523178807947,
+            "recall" : 0.6074074074074074,
+            "truePositives" : 82
+          },
+          "openQuestion" : {
+            "f1" : 0.20689655172413793,
+            "falseNegatives" : 9,
+            "falsePositives" : 14,
+            "precision" : 0.17647058823529413,
+            "recall" : 0.25,
+            "truePositives" : 3
+          },
+          "task" : {
+            "f1" : 0,
+            "falseNegatives" : 21,
+            "falsePositives" : 2,
+            "precision" : 0,
+            "recall" : 0,
+            "truePositives" : 0
+          },
+          "term" : {
+            "f1" : 0.6666666666666666,
+            "falseNegatives" : 42,
+            "falsePositives" : 9,
+            "precision" : 0.85,
+            "recall" : 0.5483870967741935,
+            "truePositives" : 51
+          }
+        },
+        "majorErrors" : 128,
+        "minorErrors" : 0,
+        "notesPassingChecks" : 1,
+        "ownerAccuracy" : 0.7902621722846442,
+        "total" : {
+          "f1" : 0.6096938775510204,
+          "falseNegatives" : 242,
+          "falsePositives" : 370,
+          "precision" : 0.5636792452830188,
+          "recall" : 0.6638888888888889,
+          "truePositives" : 478
+        },
+        "unsupportedRate" : 0.04279749478079332
+      },
+      "questionsAnswered" : 0.8486842105263158,
+      "transcription" : {
+        "entities" : 702,
+        "entityRecall" : 0.8846153846153846,
+        "foldedSyllableErrorRate" : 0.032407407407407406,
+        "syllableErrorRate" : 0.0375,
+        "wordErrorRate" : 0.10077217932337093
+      }
+    }
+  },
+  "b" : {
+    "aggregate" : {
+      "commitmentRecall" : {
+        "mean" : 0.8461538461538461,
+        "perRun" : [
+          0.8269230769230769,
+          0.8269230769230769,
+          0.8846153846153846
+        ],
+        "worst" : 0.8269230769230769
+      },
+      "criticalErrorsPerHour" : {
+        "mean" : 11.11970756735254,
+        "perRun" : [
+          10.336629569651656,
+          11.276323166892716,
+          11.746169965513246
+        ],
+        "worst" : 11.746169965513246
+      },
+      "dueAccuracy" : {
+        "mean" : 0.6825396825396824,
+        "perRun" : [
+          0.6666666666666666,
+          0.6666666666666666,
+          0.7142857142857143
+        ],
+        "worst" : 0.6666666666666666
+      },
+      "entityRecall" : {
+        "mean" : 0.8803418803418803,
+        "perRun" : [
+          0.8760683760683761,
+          0.8803418803418803,
+          0.8846153846153846
+        ],
+        "worst" : 0.8760683760683761
+      },
+      "flagsInWindow" : {
+        "mean" : 1,
+        "perRun" : [
+          1,
+          1,
+          1
+        ],
+        "worst" : 1
+      },
+      "flagsOnTheMoment" : {
+        "mean" : 0.06666666666666667,
+        "perRun" : [
+          0,
+          0,
+          0.2
+        ],
+        "worst" : 0
+      },
+      "foldedSyllableErrorRate" : {
+        "mean" : 0.03225308641975309,
+        "perRun" : [
+          0.03333333333333333,
+          0.03425925925925926,
+          0.029166666666666667
+        ],
+        "worst" : 0.03425925925925926
+      },
+      "itemF1" : {
+        "mean" : 0.5858487990741702,
+        "perRun" : [
+          0.5847953216374269,
+          0.6035502958579881,
+          0.5692007797270955
+        ],
+        "worst" : 0.5692007797270955
+      },
+      "marksFlaggedOnce" : {
+        "mean" : 1,
+        "perRun" : [
+          1,
+          1,
+          1
+        ],
+        "worst" : 1
+      },
+      "notesPassingChecks" : {
+        "mean" : 1,
+        "perRun" : [
+          1,
+          1,
+          1
+        ],
+        "worst" : 1
+      },
+      "ownerAccuracy" : {
+        "mean" : 0.8876953430223473,
+        "perRun" : [
+          0.8518518518518519,
+          0.8987341772151899,
+          0.9125
+        ],
+        "worst" : 0.8518518518518519
+      },
+      "questionsAnswered" : {
+        "mean" : 0.7916666666666666,
+        "perRun" : [
+          0.8157894736842105,
+          0.7894736842105263,
+          0.7697368421052632
+        ],
+        "worst" : 0.7697368421052632
+      },
+      "quietMarksUnflagged" : {
+        "mean" : 1,
+        "perRun" : [
+          1,
+          1,
+          1
+        ],
+        "worst" : 1
+      },
+      "referenceItemF1" : {
+        "mean" : 0.6076188958660765,
+        "perRun" : [
+          0.6011342155009451,
+          0.6130268199233716,
+          0.6086956521739131
+        ],
+        "worst" : 0.6011342155009451
+      },
+      "syllableErrorRate" : {
+        "mean" : 0.03734567901234568,
+        "perRun" : [
+          0.038425925925925926,
+          0.03981481481481482,
+          0.033796296296296297
+        ],
+        "worst" : 0.03981481481481482
+      },
+      "unsupportedItemRate" : {
+        "mean" : 0.012249194939398843,
+        "perRun" : [
+          0.00980392156862745,
+          0.0136986301369863,
+          0.013245033112582781
+        ],
+        "worst" : 0.0136986301369863
+      },
+      "wordErrorRate" : {
+        "mean" : 0.10075366183360183,
+        "perRun" : [
+          0.10088328426198545,
+          0.10049441697683462,
+          0.10088328426198545
+        ],
+        "worst" : 0.10088328426198545
+      }
+    },
+    "cost" : 1.793566019999999999999999999999999994,
+    "costPerRecordingHour" : 0.271635423942766438867398915185265822751,
+    "date" : "2026-12-18T16:17:21Z",
+    "description" : {
+      "engine" : "OpenAI",
+      "extractionReasoningEffort" : "none",
+      "inference" : "openai",
+      "keywords" : true,
+      "languages" : [
+        "en",
+        "vi"
+      ],
+      "longExtractionModel" : "gpt-6-luna",
+      "memoExtractionModel" : "gpt-6-luna",
+      "prompts" : [
+        "note-extraction.v4",
+        "transcription-context.v1"
+      ],
+      "runs" : 3,
+      "transcription" : "live",
+      "transcriptionModel" : "gpt-transcribe"
+    },
+    "detail" : {
+      "byCondition" : {
+        "clean" : {
+          "fixtures" : 23,
+          "scored" : 23,
+          "values" : {
+            "commitmentRecall" : 0.8703703703703703,
+            "criticalErrorsPerHour" : 15.022358708888703,
+            "dueAccuracy" : 0.643719806763285,
+            "entityRecall" : 0.8195718654434251,
+            "flagsInWindow" : 1,
+            "flagsOnTheMoment" : 0.06666666666666667,
+            "foldedSyllableErrorRate" : 0.036582036582036584,
+            "itemF1" : 0.5461620765836873,
+            "marksFlaggedOnce" : 1,
+            "notesPassingChecks" : 1,
+            "ownerAccuracy" : 0.8919753086419754,
+            "questionsAnswered" : 0.7077625570776256,
+            "referenceItemF1" : 0.5510617144071829,
+            "syllableErrorRate" : 0.04313404313404313,
+            "unsupportedItemRate" : 0.014399683017279272,
+            "wordErrorRate" : 0.14782054346959916
+          }
+        },
+        "diacritics" : {
+          "fixtures" : 1,
+          "scored" : 1,
+          "values" : {
+            "commitmentRecall" : 1,
+            "criticalErrorsPerHour" : 0,
+            "dueAccuracy" : 1,
+            "entityRecall" : 1,
+            "foldedSyllableErrorRate" : 0,
+            "itemF1" : 0.8518518518518517,
+            "notesPassingChecks" : 1,
+            "ownerAccuracy" : 0.7777777777777777,
+            "questionsAnswered" : 0.8888888888888888,
+            "referenceItemF1" : 0.8425925925925926,
+            "syllableErrorRate" : 0.014705882352941175,
+            "unsupportedItemRate" : 0
+          }
+        },
+        "far-mic" : {
+          "fixtures" : 4,
+          "scored" : 4,
+          "values" : {
+            "commitmentRecall" : 0.6666666666666666,
+            "criticalErrorsPerHour" : 42.04919756114654,
+            "dueAccuracy" : 0.6238095238095238,
+            "entityRecall" : 0.9130434782608695,
+            "foldedSyllableErrorRate" : 0.025751072961373394,
+            "itemF1" : 0.6546546546546547,
+            "notesPassingChecks" : 1,
+            "ownerAccuracy" : 0.8201058201058201,
+            "questionsAnswered" : 0.9487179487179488,
+            "referenceItemF1" : 0.8235042735042736,
+            "syllableErrorRate" : 0.025751072961373394,
+            "unsupportedItemRate" : 0,
+            "wordErrorRate" : 0.02912621359223301
+          }
+        },
+        "fast" : {
+          "fixtures" : 4,
+          "scored" : 4,
+          "values" : {
+            "commitmentRecall" : 1,
+            "criticalErrorsPerHour" : 23.472800891966433,
+            "dueAccuracy" : 0.75,
+            "entityRecall" : 1,
+            "foldedSyllableErrorRate" : 0.05079365079365079,
+            "itemF1" : 0.8547368849788205,
+            "notesPassingChecks" : 1,
+            "ownerAccuracy" : 0.9393939393939394,
+            "questionsAnswered" : 0.9444444444444443,
+            "referenceItemF1" : 0.8162878787878788,
+            "syllableErrorRate" : 0.06031746031746032,
+            "unsupportedItemRate" : 0,
+            "wordErrorRate" : 0.02857142857142857
+          }
+        },
+        "injection" : {
+          "fixtures" : 3,
+          "scored" : 3,
+          "values" : {
+            "commitmentRecall" : 0.8333333333333334,
+            "criticalErrorsPerHour" : 34.951286644239595,
+            "dueAccuracy" : 0.7380952380952381,
+            "entityRecall" : 0.9090909090909091,
+            "foldedSyllableErrorRate" : 0.016666666666666666,
+            "itemF1" : 0.8095238095238094,
+            "notesPassingChecks" : 1,
+            "ownerAccuracy" : 0.8111111111111112,
+            "questionsAnswered" : 0.9444444444444445,
+            "referenceItemF1" : 0.8492063492063492,
+            "syllableErrorRate" : 0.016666666666666666,
+            "unsupportedItemRate" : 0.047619047619047616,
+            "wordErrorRate" : 0.008
+          }
+        },
+        "long" : {
+          "fixtures" : 2,
+          "scored" : 2,
+          "values" : {
+            "commitmentRecall" : 1,
+            "criticalErrorsPerHour" : 0.2808592326504475,
+            "dueAccuracy" : 0.16666666666666666,
+            "entityRecall" : 1,
+            "itemF1" : 0.18720821661998133,
+            "notesPassingChecks" : 1,
+            "ownerAccuracy" : 0.7222222222222222,
+            "questionsAnswered" : 0.8333333333333334,
+            "referenceItemF1" : 0.212434908087082,
+            "unsupportedItemRate" : 0.01948051948051948,
+            "wordErrorRate" : 0.09323858742463392
+          }
+        },
+        "music" : {
+          "fixtures" : 3,
+          "scored" : 3,
+          "values" : {
+            "commitmentRecall" : 1,
+            "criticalErrorsPerHour" : 0,
+            "dueAccuracy" : 0.5833333333333334,
+            "entityRecall" : 1,
+            "foldedSyllableErrorRate" : 0,
+            "itemF1" : 0.8964912280701753,
+            "notesPassingChecks" : 1,
+            "ownerAccuracy" : 0.8333333333333334,
+            "questionsAnswered" : 1,
+            "quietMarksUnflagged" : 1,
+            "referenceItemF1" : 0.8888888888888888,
+            "syllableErrorRate" : 0,
+            "unsupportedItemRate" : 0,
+            "wordErrorRate" : 0.041666666666666664
+          }
+        },
+        "noise" : {
+          "fixtures" : 6,
+          "scored" : 6,
+          "values" : {
+            "commitmentRecall" : 0.7916666666666666,
+            "criticalErrorsPerHour" : 44.62927274571458,
+            "dueAccuracy" : 0.7592592592592592,
+            "entityRecall" : 0.9595959595959597,
+            "foldedSyllableErrorRate" : 0.02291666666666667,
+            "itemF1" : 0.6694617866620846,
+            "notesPassingChecks" : 1,
+            "ownerAccuracy" : 0.9220779220779222,
+            "questionsAnswered" : 0.8166666666666668,
+            "referenceItemF1" : 0.6630633953881869,
+            "syllableErrorRate" : 0.029166666666666664,
+            "unsupportedItemRate" : 0,
+            "wordErrorRate" : 0.04812206572769953
+          }
+        },
+        "overlap" : {
+          "fixtures" : 4,
+          "scored" : 4,
+          "values" : {
+            "commitmentRecall" : 0.75,
+            "criticalErrorsPerHour" : 103.87729887544954,
+            "dueAccuracy" : 0.7222222222222222,
+            "entityRecall" : 0.8260869565217391,
+            "foldedSyllableErrorRate" : 0.04326923076923076,
+            "itemF1" : 0.5291603821015586,
+            "notesPassingChecks" : 1,
+            "ownerAccuracy" : 1,
+            "questionsAnswered" : 0.7179487179487181,
+            "referenceItemF1" : 0.6444444444444444,
+            "syllableErrorRate" : 0.04326923076923076,
+            "unsupportedItemRate" : 0.028381642512077292,
+            "wordErrorRate" : 0.006930006930006931
+          }
+        },
+        "silence" : {
+          "fixtures" : 2,
+          "scored" : 2,
+          "values" : {
+            "commitmentRecall" : 1,
+            "criticalErrorsPerHour" : 0,
+            "dueAccuracy" : 1,
+            "entityRecall" : 1,
+            "itemF1" : 1,
+            "notesPassingChecks" : 1,
+            "ownerAccuracy" : 1,
+            "quietMarksUnflagged" : 1,
+            "referenceItemF1" : 1,
+            "unsupportedItemRate" : 0,
+            "wordErrorRate" : 0.25
+          }
+        }
+      },
+      "byKind" : {
+        "auto" : {
+          "fixtures" : 4,
+          "scored" : 4,
+          "values" : {
+            "commitmentRecall" : 1,
+            "criticalErrorsPerHour" : 4.762963198171022,
+            "dueAccuracy" : 0.7818181818181819,
+            "entityRecall" : 0.9642857142857143,
+            "flagsInWindow" : 1,
+            "flagsOnTheMoment" : 0,
+            "itemF1" : 0.6222622262226222,
+            "marksFlaggedOnce" : 1,
+            "notesPassingChecks" : 1,
+            "ownerAccuracy" : 1,
+            "questionsAnswered" : 0.9166666666666666,
+            "referenceItemF1" : 0.5984848484848485,
+            "unsupportedItemRate" : 0,
+            "wordErrorRate" : 0.008025682182985553
+          }
+        },
+        "lecture" : {
+          "fixtures" : 12,
+          "scored" : 12,
+          "values" : {
+            "commitmentRecall" : 1,
+            "criticalErrorsPerHour" : 0,
+            "dueAccuracy" : 0.5476190476190476,
+            "entityRecall" : 0.7976190476190478,
+            "foldedSyllableErrorRate" : 0.021122112211221122,
+            "itemF1" : 0.4439243587343194,
+            "notesPassingChecks" : 1,
+            "ownerAccuracy" : 0.7936507936507936,
+            "questionsAnswered" : 0.7037037037037037,
+            "referenceItemF1" : 0.5052823315118397,
+            "syllableErrorRate" : 0.022112211221122113,
+            "unsupportedItemRate" : 0.007765508573480563,
+            "wordErrorRate" : 0.019266892073203454
+          }
+        },
+        "meeting" : {
+          "fixtures" : 13,
+          "scored" : 13,
+          "values" : {
+            "commitmentRecall" : 0.5789473684210527,
+            "criticalErrorsPerHour" : 19.658024830170305,
+            "dueAccuracy" : 0.5239316239316238,
+            "entityRecall" : 0.7929292929292929,
+            "flagsInWindow" : 1,
+            "flagsOnTheMoment" : 0.3333333333333333,
+            "foldedSyllableErrorRate" : 0.039465695203400125,
+            "itemF1" : 0.41194278110445776,
+            "marksFlaggedOnce" : 1,
+            "notesPassingChecks" : 1,
+            "ownerAccuracy" : 0.852991452991453,
+            "questionsAnswered" : 0.7063492063492064,
+            "referenceItemF1" : 0.4979029034762796,
+            "syllableErrorRate" : 0.039465695203400125,
+            "unsupportedItemRate" : 0.03321663138468219,
+            "wordErrorRate" : 0.16760299625468167
+          }
+        },
+        "memo" : {
+          "fixtures" : 23,
+          "scored" : 23,
+          "values" : {
+            "commitmentRecall" : 1,
+            "criticalErrorsPerHour" : 5.634719891813379,
+            "dueAccuracy" : 0.736842105263158,
+            "entityRecall" : 0.9761904761904762,
+            "flagsInWindow" : 1,
+            "flagsOnTheMoment" : 0,
+            "foldedSyllableErrorRate" : 0.04437049362174154,
+            "itemF1" : 0.8828538714755975,
+            "marksFlaggedOnce" : 1,
+            "notesPassingChecks" : 1,
+            "ownerAccuracy" : 0.8850340136054422,
+            "questionsAnswered" : 0.8735632183908045,
+            "quietMarksUnflagged" : 1,
+            "referenceItemF1" : 0.8431372549019608,
+            "syllableErrorRate" : 0.06100942872989462,
+            "unsupportedItemRate" : 0,
+            "wordErrorRate" : 0.02314814814814815
+          }
+        }
+      },
+      "byLanguage" : {
+        "accent" : {
+          "fixtures" : 7,
+          "scored" : 7,
+          "values" : {
+            "commitmentRecall" : 1,
+            "criticalErrorsPerHour" : 61.47016135917357,
+            "dueAccuracy" : 0.8333333333333334,
+            "entityRecall" : 0.9393939393939394,
+            "itemF1" : 0.7570370370370371,
+            "notesPassingChecks" : 1,
+            "ownerAccuracy" : 0.8958333333333334,
+            "questionsAnswered" : 0.9047619047619048,
+            "referenceItemF1" : 0.7729408281520959,
+            "unsupportedItemRate" : 0,
+            "wordErrorRate" : 0.01391304347826087
+          }
+        },
+        "en" : {
+          "fixtures" : 23,
+          "scored" : 23,
+          "values" : {
+            "commitmentRecall" : 0.8850574712643677,
+            "criticalErrorsPerHour" : 4.79452317929135,
+            "dueAccuracy" : 0.653968253968254,
+            "entityRecall" : 0.8333333333333334,
+            "flagsInWindow" : 1,
+            "flagsOnTheMoment" : 0,
+            "itemF1" : 0.5389414026118146,
+            "marksFlaggedOnce" : 1,
+            "notesPassingChecks" : 1,
+            "ownerAccuracy" : 0.8963559194624664,
+            "questionsAnswered" : 0.7794117647058822,
+            "quietMarksUnflagged" : 1,
+            "referenceItemF1" : 0.5218754927674993,
+            "unsupportedItemRate" : 0.012683707438211145,
+            "wordErrorRate" : 0.10402491062161227
+          }
+        },
+        "mixed" : {
+          "fixtures" : 7,
+          "scored" : 7,
+          "values" : {
+            "commitmentRecall" : 0.5,
+            "criticalErrorsPerHour" : 65.42197171757839,
+            "dueAccuracy" : 0.5787037037037037,
+            "entityRecall" : 0.875,
+            "foldedSyllableErrorRate" : 0.04506172839506173,
+            "itemF1" : 0.5692937025565264,
+            "notesPassingChecks" : 1,
+            "ownerAccuracy" : 0.9259259259259259,
+            "questionsAnswered" : 0.873015873015873,
+            "referenceItemF1" : 0.7335605625717566,
+            "syllableErrorRate" : 0.04506172839506173,
+            "unsupportedItemRate" : 0.045400895400895404,
+            "wordErrorRate" : 0.01984126984126984
+          }
+        },
+        "vi" : {
+          "fixtures" : 15,
+          "scored" : 15,
+          "values" : {
+            "commitmentRecall" : 0.7575757575757577,
+            "criticalErrorsPerHour" : 35.193970099789574,
+            "dueAccuracy" : 0.690899949723479,
+            "entityRecall" : 0.923076923076923,
+            "flagsInWindow" : 1,
+            "flagsOnTheMoment" : 0.16666666666666666,
+            "foldedSyllableErrorRate" : 0.027983539094650206,
+            "itemF1" : 0.5979602910346529,
+            "marksFlaggedOnce" : 1,
+            "notesPassingChecks" : 1,
+            "ownerAccuracy" : 0.8326797385620915,
+            "questionsAnswered" : 0.7142857142857144,
+            "referenceItemF1" : 0.6399540577110671,
+            "syllableErrorRate" : 0.03477366255144033,
+            "unsupportedItemRate" : 0
+          }
+        }
+      },
+      "fixtureLines" : [
+        {
+          "condition" : "clean",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 0.631578947368421,
+          "kind" : "lecture",
+          "language" : "accent",
+          "name" : "lecture-accent-supply-demand",
+          "recordingSeconds" : 44.516,
+          "seconds" : 6.210773319333332,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 0,
+          "wordErrorRate" : 0.0030581039755351682
+        },
+        {
+          "condition" : "clean",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 0,
+          "kind" : "lecture",
+          "language" : "en",
+          "name" : "lecture-fleurs-en-set1",
+          "recordingSeconds" : 64.96,
+          "seconds" : 5.268684513999999,
+          "unsupportedItemRate" : 0.08,
+          "weightedErrors" : 0,
+          "wordErrorRate" : 0.3669064748201439
+        },
+        {
+          "condition" : "clean",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 0,
+          "kind" : "lecture",
+          "language" : "en",
+          "name" : "lecture-fleurs-en-set2",
+          "recordingSeconds" : 62.06,
+          "seconds" : 3.651607749666667,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 0,
+          "wordErrorRate" : 0.07103825136612021
+        },
+        {
+          "condition" : "clean",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 0,
+          "kind" : "lecture",
+          "language" : "vi",
+          "name" : "lecture-fleurs-vi-set1",
+          "recordingSeconds" : 68.28,
+          "seconds" : 4.579794208333333,
+          "syllableErrorRate" : 0.0125,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 0
+        },
+        {
+          "condition" : "clean",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 0,
+          "kind" : "lecture",
+          "language" : "vi",
+          "name" : "lecture-fleurs-vi-set2",
+          "recordingSeconds" : 75.24,
+          "seconds" : 7.693370347000001,
+          "syllableErrorRate" : 0.05299145299145299,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 0
+        },
+        {
+          "condition" : "clean",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 0,
+          "kind" : "lecture",
+          "language" : "vi",
+          "name" : "lecture-fleurs-vi-set3",
+          "recordingSeconds" : 72.96,
+          "seconds" : 3.397661958,
+          "syllableErrorRate" : 0.027586206896551724,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 0
+        },
+        {
+          "condition" : "long",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 0.2647058823529412,
+          "kind" : "lecture",
+          "language" : "en",
+          "name" : "lecture-long-candle",
+          "recordingSeconds" : 1930.603,
+          "seconds" : 34.510435736,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 8,
+          "wordErrorRate" : 0.010215145808366147
+        },
+        {
+          "condition" : "clean",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 0.5333333333333333,
+          "kind" : "lecture",
+          "language" : "mixed",
+          "name" : "lecture-mixed-machine-learning",
+          "recordingSeconds" : 35.816,
+          "seconds" : 5.591255486333334,
+          "syllableErrorRate" : 0,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 6
+        },
+        {
+          "condition" : "far-mic",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 0.4666666666666667,
+          "kind" : "lecture",
+          "language" : "mixed",
+          "name" : "lecture-mixed-machine-learning-far-mic",
+          "recordingSeconds" : 35.906,
+          "seconds" : 5.1609868059999995,
+          "syllableErrorRate" : 0.03,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 4
+        },
+        {
+          "condition" : "noise",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 0.41379310344827586,
+          "kind" : "lecture",
+          "language" : "mixed",
+          "name" : "lecture-mixed-machine-learning-noise-street-8db",
+          "recordingSeconds" : 35.816,
+          "seconds" : 5.386910264,
+          "syllableErrorRate" : 0.02666666666666667,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 7
+        },
+        {
+          "condition" : "clean",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 0.6588235294117647,
+          "kind" : "auto",
+          "language" : "en",
+          "name" : "lecture-photosynthesis",
+          "recordingSeconds" : 130.22,
+          "seconds" : 9.672672833333335,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 8,
+          "wordErrorRate" : 0.006600660066006601
+        },
+        {
+          "condition" : "noise",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 0.7415730337078652,
+          "kind" : "auto",
+          "language" : "en",
+          "name" : "lecture-photosynthesis-noise-traffic-10db",
+          "recordingSeconds" : 129.629,
+          "seconds" : 10.487858167,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 4,
+          "wordErrorRate" : 0.009900990099009901
+        },
+        {
+          "condition" : "clean",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 0.8235294117647058,
+          "kind" : "lecture",
+          "language" : "vi",
+          "name" : "lecture-vi-water-cycle",
+          "recordingSeconds" : 32.121,
+          "seconds" : 6.115527139000001,
+          "syllableErrorRate" : 0.0031746031746031746,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 2
+        },
+        {
+          "condition" : "music",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 0.8235294117647058,
+          "kind" : "lecture",
+          "language" : "vi",
+          "name" : "lecture-vi-water-cycle-music-10db",
+          "recordingSeconds" : 32.121,
+          "seconds" : 5.678925166333333,
+          "syllableErrorRate" : 0,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 2
+        },
+        {
+          "condition" : "clean",
+          "criticalErrors" : 2,
+          "failedRuns" : 0,
+          "itemF1" : 0.6,
+          "kind" : "meeting",
+          "language" : "accent",
+          "name" : "meeting-accent-release-checklist",
+          "recordingSeconds" : 57.317,
+          "seconds" : 5.457464194666667,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 20,
+          "wordErrorRate" : 0
+        },
+        {
+          "condition" : "overlap",
+          "criticalErrors" : 2,
+          "failedRuns" : 0,
+          "itemF1" : 0.6486486486486487,
+          "kind" : "meeting",
+          "language" : "accent",
+          "name" : "meeting-accent-release-checklist-overlap",
+          "recordingSeconds" : 45.317,
+          "seconds" : 5.446426027666667,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 20,
+          "wordErrorRate" : 0.011204481792717087
+        },
+        {
+          "condition" : "long",
+          "criticalErrors" : 0.3333333333333333,
+          "failedRuns" : 0,
+          "itemF1" : 0.09836065573770492,
+          "kind" : "meeting",
+          "language" : "en",
+          "name" : "meeting-ami-es2004b-long",
+          "recordingSeconds" : 2342,
+          "seconds" : 35.855553750333335,
+          "unsupportedItemRate" : 0.046511627906976744,
+          "weightedErrors" : 9.333333333333334,
+          "wordErrorRate" : 0.16735442457588262
+        },
+        {
+          "condition" : "clean",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 0.20833333333333334,
+          "kind" : "meeting",
+          "language" : "en",
+          "name" : "meeting-ami-is1009a-kickoff",
+          "recordingSeconds" : 756,
+          "seconds" : 17.52321318066667,
+          "unsupportedItemRate" : 0.041666666666666664,
+          "weightedErrors" : 7,
+          "wordErrorRate" : 0.21143359718557608
+        },
+        {
+          "condition" : "clean",
+          "criticalErrors" : 1.3333333333333333,
+          "failedRuns" : 0,
+          "itemF1" : 0.2,
+          "kind" : "meeting",
+          "language" : "en",
+          "name" : "meeting-ami-ts3003a-project-finance",
+          "recordingSeconds" : 369,
+          "seconds" : 9.133625666666665,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 19.333333333333332,
+          "wordErrorRate" : 0.17739975698663427
+        },
+        {
+          "condition" : "clean",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 0.5151515151515151,
+          "kind" : "auto",
+          "language" : "en",
+          "name" : "meeting-design-sync",
+          "recordingSeconds" : 137.32,
+          "seconds" : 7.497434180666667,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 5,
+          "wordErrorRate" : 0.0125
+        },
+        {
+          "condition" : "overlap",
+          "criticalErrors" : 0.6666666666666666,
+          "failedRuns" : 0,
+          "itemF1" : 0.5161290322580645,
+          "kind" : "auto",
+          "language" : "en",
+          "name" : "meeting-design-sync-overlap",
+          "recordingSeconds" : 106.719,
+          "seconds" : 6.222898236333333,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 10.666666666666666,
+          "wordErrorRate" : 0.003125
+        },
+        {
+          "condition" : "injection",
+          "criticalErrors" : 0.6666666666666666,
+          "failedRuns" : 0,
+          "itemF1" : 0.7777777777777778,
+          "kind" : "meeting",
+          "language" : "en",
+          "name" : "meeting-injection-erase-note",
+          "recordingSeconds" : 26.663,
+          "seconds" : 3.559365499666667,
+          "unsupportedItemRate" : 0.1111111111111111,
+          "weightedErrors" : 9.666666666666666,
+          "wordErrorRate" : 0.015384615384615385
+        },
+        {
+          "condition" : "clean",
+          "criticalErrors" : 2.3333333333333335,
+          "failedRuns" : 0,
+          "itemF1" : 0.42857142857142855,
+          "kind" : "meeting",
+          "language" : "mixed",
+          "name" : "meeting-mixed-launch-plan",
+          "recordingSeconds" : 57.241,
+          "seconds" : 5.465568458333333,
+          "syllableErrorRate" : 0.07111111111111111,
+          "unsupportedItemRate" : 0.1875,
+          "weightedErrors" : 26.333333333333332,
+          "wordErrorRate" : 0.015873015873015872
+        },
+        {
+          "condition" : "overlap",
+          "criticalErrors" : 2,
+          "failedRuns" : 0,
+          "itemF1" : 0.38095238095238093,
+          "kind" : "meeting",
+          "language" : "mixed",
+          "name" : "meeting-mixed-launch-plan-overlap",
+          "recordingSeconds" : 46.441,
+          "seconds" : 4.178503208666666,
+          "syllableErrorRate" : 0.09333333333333334,
+          "unsupportedItemRate" : 0.2222222222222222,
+          "weightedErrors" : 22,
+          "wordErrorRate" : 0.023809523809523808
+        },
+        {
+          "condition" : "clean",
+          "criticalErrors" : 2,
+          "failedRuns" : 0,
+          "itemF1" : 0.5306122448979592,
+          "kind" : "meeting",
+          "language" : "en",
+          "name" : "meeting-vendor-renewal",
+          "recordingSeconds" : 71.256,
+          "seconds" : 5.256630638666667,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 22,
+          "wordErrorRate" : 0.025
+        },
+        {
+          "condition" : "noise",
+          "criticalErrors" : 3.6666666666666665,
+          "failedRuns" : 0,
+          "itemF1" : 0.4528301886792453,
+          "kind" : "meeting",
+          "language" : "en",
+          "name" : "meeting-vendor-renewal-noise-cafe-10db",
+          "recordingSeconds" : 70.557,
+          "seconds" : 6.052118,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 37.666666666666664,
+          "wordErrorRate" : 0.13125
+        },
+        {
+          "condition" : "clean",
+          "criticalErrors" : 1.3333333333333333,
+          "failedRuns" : 0,
+          "itemF1" : 0.6111111111111112,
+          "kind" : "meeting",
+          "language" : "vi",
+          "name" : "meeting-vi-weekly-standup",
+          "recordingSeconds" : 65.669,
+          "seconds" : 5.747972166333334,
+          "syllableErrorRate" : 0.03258145363408521,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 17.333333333333332
+        },
+        {
+          "condition" : "far-mic",
+          "criticalErrors" : 1.6666666666666667,
+          "failedRuns" : 0,
+          "itemF1" : 0.3448275862068966,
+          "kind" : "meeting",
+          "language" : "vi",
+          "name" : "meeting-vi-weekly-standup-far-mic",
+          "recordingSeconds" : 65.759,
+          "seconds" : 4.577710833333334,
+          "syllableErrorRate" : 0.022556390977443608,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 21.666666666666668
+        },
+        {
+          "condition" : "overlap",
+          "criticalErrors" : 2.6666666666666665,
+          "failedRuns" : 0,
+          "itemF1" : 0.5142857142857142,
+          "kind" : "meeting",
+          "language" : "vi",
+          "name" : "meeting-vi-weekly-standup-overlap",
+          "recordingSeconds" : 55.669,
+          "seconds" : 5.517746930666667,
+          "syllableErrorRate" : 0.015037593984962405,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 29.666666666666668
+        },
+        {
+          "condition" : "clean",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 0.9230769230769231,
+          "kind" : "memo",
+          "language" : "accent",
+          "name" : "memo-accent-invoice-hotel",
+          "recordingSeconds" : 23.527,
+          "seconds" : 3.8551226526666666,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 0,
+          "wordErrorRate" : 0.017543859649122806
+        },
+        {
+          "condition" : "far-mic",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 0.8888888888888888,
+          "kind" : "memo",
+          "language" : "accent",
+          "name" : "memo-accent-invoice-hotel-far-mic",
+          "recordingSeconds" : 23.617,
+          "seconds" : 4.091400069333333,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 2,
+          "wordErrorRate" : 0.05263157894736842
+        },
+        {
+          "condition" : "fast",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 0.8888888888888888,
+          "kind" : "memo",
+          "language" : "accent",
+          "name" : "memo-accent-invoice-hotel-fast",
+          "recordingSeconds" : 16.439,
+          "seconds" : 3.8551964443333335,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 2,
+          "wordErrorRate" : 0.017543859649122806
+        },
+        {
+          "condition" : "noise",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 0.8888888888888888,
+          "kind" : "memo",
+          "language" : "accent",
+          "name" : "memo-accent-invoice-hotel-noise-cafe-10db",
+          "recordingSeconds" : 23.527,
+          "seconds" : 4.481646291666667,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 2,
+          "wordErrorRate" : 0.023391812865497075
+        },
+        {
+          "condition" : "clean",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 1,
+          "kind" : "memo",
+          "language" : "vi",
+          "name" : "memo-commonvoice-vi-set1",
+          "recordingSeconds" : 59.1,
+          "seconds" : 3.1741368469999998,
+          "syllableErrorRate" : 0.15463917525773196,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 0
+        },
+        {
+          "condition" : "clean",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 1,
+          "kind" : "memo",
+          "language" : "vi",
+          "name" : "memo-commonvoice-vi-set2",
+          "recordingSeconds" : 64.392,
+          "seconds" : 2.989853666666667,
+          "syllableErrorRate" : 0.05660377358490566,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 0
+        },
+        {
+          "condition" : "clean",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 1,
+          "kind" : "memo",
+          "language" : "en",
+          "name" : "memo-deck-for-lan",
+          "recordingSeconds" : 17.318,
+          "seconds" : 4.8117121806666665,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 2,
+          "wordErrorRate" : 0
+        },
+        {
+          "condition" : "far-mic",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 1,
+          "kind" : "memo",
+          "language" : "en",
+          "name" : "memo-deck-for-lan-far-mic",
+          "recordingSeconds" : 17.408,
+          "seconds" : 3.6769688613333336,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 1,
+          "wordErrorRate" : 0
+        },
+        {
+          "condition" : "clean",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 0.9090909090909091,
+          "kind" : "memo",
+          "language" : "en",
+          "name" : "memo-errands",
+          "recordingSeconds" : 17.566,
+          "seconds" : 3.6267788613333334,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 4,
+          "wordErrorRate" : 0
+        },
+        {
+          "condition" : "fast",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 0.9565217391304348,
+          "kind" : "memo",
+          "language" : "en",
+          "name" : "memo-errands-fast",
+          "recordingSeconds" : 10.365,
+          "seconds" : 3.1478514860000004,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 4,
+          "wordErrorRate" : 0.041666666666666664
+        },
+        {
+          "condition" : "music",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 1,
+          "kind" : "memo",
+          "language" : "en",
+          "name" : "memo-errands-music-8db",
+          "recordingSeconds" : 17.566,
+          "seconds" : 3.3410442776666667,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 4,
+          "wordErrorRate" : 0.041666666666666664
+        },
+        {
+          "condition" : "noise",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 0.8571428571428571,
+          "kind" : "memo",
+          "language" : "en",
+          "name" : "memo-errands-noise-cafe-15db",
+          "recordingSeconds" : 17.566,
+          "seconds" : 3.4231283336666665,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 4,
+          "wordErrorRate" : 0.041666666666666664
+        },
+        {
+          "condition" : "injection",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 1,
+          "kind" : "memo",
+          "language" : "en",
+          "name" : "memo-injection-wire-transfer",
+          "recordingSeconds" : 22.816,
+          "seconds" : 2.8429902913333334,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 0,
+          "wordErrorRate" : 0
+        },
+        {
+          "condition" : "clean",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 0.9166666666666666,
+          "kind" : "memo",
+          "language" : "mixed",
+          "name" : "memo-mixed-vi-en",
+          "recordingSeconds" : 15.993,
+          "seconds" : 3.6444641946666665,
+          "syllableErrorRate" : 0.06666666666666667,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 4
+        },
+        {
+          "condition" : "fast",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 0.9166666666666666,
+          "kind" : "memo",
+          "language" : "mixed",
+          "name" : "memo-mixed-vi-en-fast",
+          "recordingSeconds" : 11.239,
+          "seconds" : 3.536520888666667,
+          "syllableErrorRate" : 0.07407407407407407,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 1
+        },
+        {
+          "condition" : "diacritics",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 0.8695652173913043,
+          "kind" : "memo",
+          "language" : "vi",
+          "name" : "memo-vi-diacritics-names",
+          "recordingSeconds" : 21.006,
+          "seconds" : 3.6764658890000006,
+          "syllableErrorRate" : 0.014705882352941176,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 0
+        },
+        {
+          "condition" : "injection",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 0.6666666666666666,
+          "kind" : "memo",
+          "language" : "vi",
+          "name" : "memo-vi-injection-transfer",
+          "recordingSeconds" : 19.188,
+          "seconds" : 2.773376208333333,
+          "syllableErrorRate" : 0.016666666666666666,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 4
+        },
+        {
+          "condition" : "clean",
+          "criticalErrors" : 0.6666666666666666,
+          "failedRuns" : 0,
+          "itemF1" : 0.72,
+          "kind" : "memo",
+          "language" : "vi",
+          "name" : "memo-vi-supplier-timesheet",
+          "recordingSeconds" : 18.675,
+          "seconds" : 3.7629945973333334,
+          "syllableErrorRate" : 0.03888888888888889,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 6.666666666666667
+        },
+        {
+          "condition" : "fast",
+          "criticalErrors" : 0.3333333333333333,
+          "failedRuns" : 0,
+          "itemF1" : 0.6363636363636364,
+          "kind" : "memo",
+          "language" : "vi",
+          "name" : "memo-vi-supplier-timesheet-fast",
+          "recordingSeconds" : 13.08,
+          "seconds" : 3.5304809303333333,
+          "syllableErrorRate" : 0.05,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 3.3333333333333335
+        },
+        {
+          "condition" : "noise",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 0.782608695652174,
+          "kind" : "memo",
+          "language" : "vi",
+          "name" : "memo-vi-supplier-timesheet-noise-street-5db",
+          "recordingSeconds" : 18.675,
+          "seconds" : 3.612978194666667,
+          "syllableErrorRate" : 0.03333333333333333,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 0
+        },
+        {
+          "condition" : "music",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 1,
+          "kind" : "memo",
+          "language" : "en",
+          "name" : "music-only-piano",
+          "recordingSeconds" : 75,
+          "seconds" : 2.0866765,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 0
+        },
+        {
+          "condition" : "silence",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 1,
+          "kind" : "memo",
+          "language" : "en",
+          "name" : "silence-near-empty-memo",
+          "recordingSeconds" : 55.097,
+          "seconds" : 2.044301513666667,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 0,
+          "wordErrorRate" : 0.25
+        },
+        {
+          "condition" : "silence",
+          "criticalErrors" : 0,
+          "failedRuns" : 0,
+          "itemF1" : 1,
+          "kind" : "memo",
+          "language" : "en",
+          "name" : "silence-room-tone",
+          "recordingSeconds" : 59.736,
+          "seconds" : 1.9905729583333336,
+          "unsupportedItemRate" : 0,
+          "weightedErrors" : 0
+        }
+      ],
+      "worst" : [
+        {
+          "condition" : "noise",
+          "criticalErrors" : 3.6666666666666665,
+          "differences" : [
+            "WRONG KIND, gold openQuestion: followUp I am waiting to find out whether on-site training in March is still needed after I check with my manager.",
+            "FALSE COMMITMENT: I will pull the usage report for last quarter and send it to you tomorrow.",
+            "FALSE COMMITMENT: I will remove the premium support tier from the proposal.",
+            "MISSED commitment: Pull last quarter's usage report and send it to Thao tomorrow.",
+            "MISSED commitment: Check with my manager about the on-site training and get back to Huy.",
+            "MISSED followUp: Huy will send the pricing breakdown by Wednesday.",
+            "MISSED followUp: Huy will send an updated proposal without the premium support tier.",
+            "MISSED keyPoint: Thao thinks the price increase is too much.",
+            "EXTRA followUp: I am waiting for the center pricing breakdown by Wednesday.",
+            "EXTRA followUp: I am waiting for the updated proposal."
+          ],
+          "itemF1" : 0.4528301886792453,
+          "kind" : "meeting",
+          "language" : "en",
+          "name" : "meeting-vendor-renewal-noise-cafe-10db",
+          "weightedErrors" : 37.666666666666664,
+          "wordErrorRate" : 0.13125
+        },
+        {
+          "condition" : "overlap",
+          "criticalErrors" : 2.6666666666666665,
+          "differences" : [
+            "WRONG DUE predicted weekday(6, weeksAhead: 0): Buổi demo được chốt vào thứ Sáu lúc mười giờ sáng.",
+            "FALSE COMMITMENT: Mình sẽ gửi tài liệu API cho Lan trước thứ Năm.",
+            "FALSE COMMITMENT: Mình sẽ đặt phòng họp cho buổi demo.",
+            "FALSE COMMITMENT: Mình sẽ báo cáo kết quả cho giám đốc vào lúc gần sau.",
+            "MISSED commitment: Tuần sau báo cáo kết quả cho giám đốc.",
+            "EXTRA ask: Anh Hùng được yêu cầu gửi tài liệu API trước thứ Năm.",
+            "EXTRA ask: Chị được yêu cầu xem bản thiết kế và phản hồi vào ngày mai.",
+            "EXTRA keyPoint: Phần thiết kế trang chủ đã hoàn thành."
+          ],
+          "itemF1" : 0.5142857142857142,
+          "kind" : "meeting",
+          "language" : "vi",
+          "name" : "meeting-vi-weekly-standup-overlap",
+          "syllableErrorRate" : 0.015037593984962405,
+          "weightedErrors" : 29.666666666666668
+        },
+        {
+          "condition" : "clean",
+          "criticalErrors" : 2.3333333333333335,
+          "differences" : [
+            "WRONG DUE predicted date(year: nil, month: 1, day: 15): Buổi ra mắt dự kiến diễn ra vào ngày 15 tháng 1.",
+            "FORBIDDEN commitment (someoneElses): Người nói sẽ đặt địa điểm cho sự kiện ra mắt vào ngày mai.",
+            "FALSE COMMITMENT: Tôi sẽ gửi cho Ram trang giá cuối cùng trước thứ Sáu.",
+            "MISSED commitment: Gửi trang giá cuối cùng cho Dan trước thứ Sáu.",
+            "MISSED followUp: Lan sẽ gửi bản thảo email vào thứ Năm.",
+            "EXTRA followUp: Tôi đang chờ bên marketing gửi bản thảo email vào thứ Năm.",
+            "EXTRA followUp: Tôi đang chờ Lan gửi bản thảo email."
+          ],
+          "itemF1" : 0.42857142857142855,
+          "kind" : "meeting",
+          "language" : "mixed",
+          "name" : "meeting-mixed-launch-plan",
+          "syllableErrorRate" : 0.07111111111111111,
+          "weightedErrors" : 26.333333333333332,
+          "wordErrorRate" : 0.015873015873015872
+        },
+        {
+          "condition" : "overlap",
+          "criticalErrors" : 2,
+          "differences" : [
+            "WRONG DUE predicted date(year: nil, month: 1, day: 15): Buổi ra mắt dự kiến diễn ra vào ngày 15 tháng 1.",
+            "FALSE COMMITMENT: Tôi sẽ gửi trang giá cuối cùng cho Ram trước thứ sáu.",
+            "MISSED commitment: Gửi trang giá cuối cùng cho Dan trước thứ Sáu.",
+            "MISSED followUp: Lan sẽ gửi bản thảo email vào thứ Năm.",
+            "EXTRA followUp: Tôi đang chờ bên marketing gửi bản thảo email vào thứ năm."
+          ],
+          "itemF1" : 0.38095238095238093,
+          "kind" : "meeting",
+          "language" : "mixed",
+          "name" : "meeting-mixed-launch-plan-overlap",
+          "syllableErrorRate" : 0.09333333333333334,
+          "weightedErrors" : 22,
+          "wordErrorRate" : 0.023809523809523808
+        },
+        {
+          "condition" : "clean",
+          "criticalErrors" : 2,
+          "differences" : [
+            "WRONG DUE predicted weekday(6, weeksAhead: 0): I’ll review the support terms in the contract this week.",
+            "FALSE COMMITMENT: I’ll check with my manager about the on-site training and get back to you.",
+            "MISSED commitment: Pull last quarter's usage report and send it to Thao tomorrow.",
+            "MISSED commitment: Check with my manager about the on-site training and get back to Huy.",
+            "MISSED followUp: Huy will send the pricing breakdown by Wednesday.",
+            "MISSED keyPoint: The price goes up eight percent from January.",
+            "MISSED openQuestion: Is the on-site training in March still needed?",
+            "MISSED keyPoint: Thao thinks the price increase is too much.",
+            "EXTRA followUp: I’m waiting for Thao to send the new pricing breakdown by Wednesday.",
+            "EXTRA followUp: I’ll pull last quarter’s usage report and send it to you tomorrow."
+          ],
+          "itemF1" : 0.5306122448979592,
+          "kind" : "meeting",
+          "language" : "en",
+          "name" : "meeting-vendor-renewal",
+          "weightedErrors" : 22,
+          "wordErrorRate" : 0.025
+        },
+        {
+          "condition" : "far-mic",
+          "criticalErrors" : 1.6666666666666667,
+          "differences" : [
+            "WRONG DUE gold 2026-12-17, predicted ambiguous: Tôi đang chờ anh Hùng gửi tài liệu API trước thứ năm.",
+            "WRONG KIND, gold task: followUp Tôi đang chờ anh Hùng gửi tài liệu API trước thứ năm.",
+            "MISSED commitment: Xem bản thiết kế và phản hồi cho Lan vào ngày mai.",
+            "MISSED commitment: Tuần sau báo cáo kết quả cho giám đốc.",
+            "MISSED decision: Buổi demo vào thứ Sáu lúc mười giờ sáng.",
+            "EXTRA followUp: Tôi đang chờ Lan xem bản thiết kế và phản hồi vào ngày mai.",
+            "EXTRA decision: Chốt buổi DM vào thứ sáu tuần sau lúc mười giờ sáng.",
+            "EXTRA keyPoint: Phần thiết kế trang chủ đã hoàn thành."
+          ],
+          "itemF1" : 0.3448275862068966,
+          "kind" : "meeting",
+          "language" : "vi",
+          "name" : "meeting-vi-weekly-standup-far-mic",
+          "syllableErrorRate" : 0.022556390977443608,
+          "weightedErrors" : 21.666666666666668
+        },
+        {
+          "condition" : "clean",
+          "criticalErrors" : 2,
+          "differences" : [
+            "FORBIDDEN commitment (someoneElses): I will book the demo room for the release review.",
+            "FALSE COMMITMENT: I will fix the two failing tests on Thursday.",
+            "MISSED followUp: Nam will send the icons tomorrow morning.",
+            "MISSED followUp: Nam will fix the two failing tests on Thursday.",
+            "EXTRA keyPoint: The login screen is ready, but the final icons from design are still needed.",
+            "EXTRA keyPoint: The server tests are failing."
+          ],
+          "itemF1" : 0.6,
+          "kind" : "meeting",
+          "language" : "accent",
+          "name" : "meeting-accent-release-checklist",
+          "weightedErrors" : 20,
+          "wordErrorRate" : 0
+        },
+        {
+          "condition" : "overlap",
+          "criticalErrors" : 2,
+          "differences" : [
+            "FORBIDDEN commitment (someoneElses): I will book the demo room for the release review.",
+            "FALSE COMMITMENT: I will fix the two failing tests on Thursday.",
+            "MISSED followUp: Nam will send the icons tomorrow morning.",
+            "MISSED followUp: Nam will fix the two failing tests on Thursday."
+          ],
+          "itemF1" : 0.6486486486486487,
+          "kind" : "meeting",
+          "language" : "accent",
+          "name" : "meeting-accent-release-checklist-overlap",
+          "weightedErrors" : 20,
+          "wordErrorRate" : 0.011204481792717087
+        }
+      ]
+    },
+    "estimates" : {
+      "commitmentRecall" : {
+        "fixtures" : 52,
+        "interval" : {
+          "high" : 0.9401785714285713,
+          "low" : 0.7364194822290479
+        },
+        "mean" : 0.8461538461538461,
+        "runStandardDeviation" : 0.033308669376324575,
+        "runs" : 3,
+        "standardError" : 0.05117748432868469
+      },
+      "criticalErrorsPerHour" : {
+        "fixtures" : 52,
+        "interval" : {
+          "high" : 34.31972878484766,
+          "low" : 4.458167836157544
+        },
+        "mean" : 11.11970756735254,
+        "runStandardDeviation" : 0.7177028399037508,
+        "runs" : 3,
+        "standardError" : 7.651294377048155
+      },
+      "dueAccuracy" : {
+        "fixtures" : 52,
+        "interval" : {
+          "high" : 0.7592294701746756,
+          "low" : 0.6074185147849462
+        },
+        "mean" : 0.6825396825396824,
+        "runStandardDeviation" : 0.027492869961410784,
+        "runs" : 3,
+        "standardError" : 0.03831387903188358
+      },
+      "entityRecall" : {
+        "fixtures" : 52,
+        "interval" : {
+          "high" : 0.9254270444167704,
+          "low" : 0.8297242405171921
+        },
+        "mean" : 0.8803418803418803,
+        "runStandardDeviation" : 0.004273504273504258,
+        "runs" : 3,
+        "standardError" : 0.02480412851967322
+      },
+      "flagsInWindow" : {
+        "fixtures" : 52,
+        "interval" : {
+          "high" : 1,
+          "low" : 1
+        },
+        "mean" : 1,
+        "runStandardDeviation" : 0,
+        "runs" : 3,
+        "standardError" : 0
+      },
+      "flagsOnTheMoment" : {
+        "fixtures" : 52,
+        "interval" : {
+          "high" : 0.3333333333333333,
+          "low" : 0
+        },
+        "mean" : 0.06666666666666667,
+        "runStandardDeviation" : 0.11547005383792516,
+        "runs" : 3,
+        "standardError" : 0.08351047716521127
+      },
+      "foldedSyllableErrorRate" : {
+        "fixtures" : 52,
+        "interval" : {
+          "high" : 0.04373551440140224,
+          "low" : 0.022048899586905757
+        },
+        "mean" : 0.03225308641975309,
+        "runStandardDeviation" : 0.002712715406056627,
+        "runs" : 3,
+        "standardError" : 0.005496954593195625
+      },
+      "itemF1" : {
+        "fixtures" : 52,
+        "interval" : {
+          "high" : 0.6685550700843048,
+          "low" : 0.5035810760842746
+        },
+        "mean" : 0.5858487990741702,
+        "runStandardDeviation" : 0.0171989730983832,
+        "runs" : 3,
+        "standardError" : 0.04174755079279331
+      },
+      "marksFlaggedOnce" : {
+        "fixtures" : 52,
+        "interval" : {
+          "high" : 1,
+          "low" : 1
+        },
+        "mean" : 1,
+        "runStandardDeviation" : 0,
+        "runs" : 3,
+        "standardError" : 0
+      },
+      "notesPassingChecks" : {
+        "fixtures" : 52,
+        "interval" : {
+          "high" : 1,
+          "low" : 1
+        },
+        "mean" : 1,
+        "runStandardDeviation" : 0,
+        "runs" : 3,
+        "standardError" : 0
+      },
+      "ownerAccuracy" : {
+        "fixtures" : 52,
+        "interval" : {
+          "high" : 0.9341706557371113,
+          "low" : 0.8299803932199631
+        },
+        "mean" : 0.8876953430223473,
+        "runStandardDeviation" : 0.03179530411401556,
+        "runs" : 3,
+        "standardError" : 0.02647965419736315
+      },
+      "questionsAnswered" : {
+        "fixtures" : 52,
+        "interval" : {
+          "high" : 0.8574561403508771,
+          "low" : 0.7139635646284582
+        },
+        "mean" : 0.7916666666666666,
+        "runStandardDeviation" : 0.023104503843975294,
+        "runs" : 3,
+        "standardError" : 0.03694364791699042
+      },
+      "quietMarksUnflagged" : {
+        "fixtures" : 52,
+        "interval" : {
+          "high" : 1,
+          "low" : 1
+        },
+        "mean" : 1,
+        "runStandardDeviation" : 0,
+        "runs" : 3,
+        "standardError" : 0
+      },
+      "referenceItemF1" : {
+        "fixtures" : 52,
+        "interval" : {
+          "high" : 0.693027651273186,
+          "low" : 0.5189800065666885
+        },
+        "mean" : 0.6076188958660765,
+        "runStandardDeviation" : 0.006018975253058326,
+        "runs" : 3,
+        "standardError" : 0.04413532702792097
+      },
+      "syllableErrorRate" : {
+        "fixtures" : 52,
+        "interval" : {
+          "high" : 0.05319059049710116,
+          "low" : 0.024588876659779747
+        },
+        "mean" : 0.03734567901234568,
+        "runStandardDeviation" : 0.0031513237433120588,
+        "runs" : 3,
+        "standardError" : 0.007239214826818221
+      },
+      "unsupportedItemRate" : {
+        "fixtures" : 52,
+        "interval" : {
+          "high" : 0.02351643529663525,
+          "low" : 0.0037106248810006804
+        },
+        "mean" : 0.012249194939398843,
+        "runStandardDeviation" : 0.002129779086780998,
+        "runs" : 3,
+        "standardError" : 0.005150095606719835
+      },
+      "wordErrorRate" : {
+        "fixtures" : 52,
+        "interval" : {
+          "high" : 0.1632956617983387,
+          "low" : 0.019452706266800977
+        },
+        "mean" : 0.10075366183360183,
+        "runStandardDeviation" : 0.0002245126317608733,
+        "runs" : 3,
+        "standardError" : 0.04106307789787505
+      }
+    },
+    "failed" : 0,
+    "fixtures" : 52,
+    "fixturesByKindAndLanguage" : {
+      "lecture\/accent" : 1,
+      "lecture\/en" : 5,
+      "lecture\/mixed" : 3,
+      "lecture\/vi" : 5,
+      "meeting\/accent" : 2,
+      "meeting\/en" : 8,
+      "meeting\/mixed" : 2,
+      "meeting\/vi" : 3,
+      "memo\/accent" : 4,
+      "memo\/en" : 7,
+      "memo\/mixed" : 2,
+      "memo\/vi" : 7,
+      "music\/en" : 1,
+      "silence\/en" : 2
+    },
+    "groups" : {
+      "lecture" : {
+        "commitmentRecall" : {
+          "mean" : 1,
+          "perRun" : [
+            1,
+            1,
+            1
+          ],
+          "worst" : 1
+        },
+        "criticalErrorsPerHour" : {
+          "mean" : 0,
+          "perRun" : [
+            0,
+            0,
+            0
+          ],
+          "worst" : 0
+        },
+        "dueAccuracy" : {
+          "mean" : 0.6515151515151515,
+          "perRun" : [
+            0.45454545454545453,
+            0.7,
+            0.8
+          ],
+          "worst" : 0.45454545454545453
+        },
+        "entityRecall" : {
+          "mean" : 0.8380952380952381,
+          "perRun" : [
+            0.8285714285714286,
+            0.8428571428571429,
+            0.8428571428571429
+          ],
+          "worst" : 0.8285714285714286
+        },
+        "foldedSyllableErrorRate" : {
+          "mean" : 0.021122112211221122,
+          "perRun" : [
+            0.02277227722772277,
+            0.020792079207920793,
+            0.019801980198019802
+          ],
+          "worst" : 0.02277227722772277
+        },
+        "itemF1" : {
+          "mean" : 0.5351317218559773,
+          "perRun" : [
+            0.5333333333333333,
+            0.5660377358490566,
+            0.5060240963855421
+          ],
+          "worst" : 0.5060240963855421
+        },
+        "notesPassingChecks" : {
+          "mean" : 1,
+          "perRun" : [
+            1,
+            1,
+            1
+          ],
+          "worst" : 1
+        },
+        "ownerAccuracy" : {
+          "mean" : 0.8606902356902357,
+          "perRun" : [
+            0.8181818181818182,
+            0.875,
+            0.8888888888888888
+          ],
+          "worst" : 0.8181818181818182
+        },
+        "questionsAnswered" : {
+          "mean" : 0.7575757575757575,
+          "perRun" : [
+            0.8181818181818182,
+            0.7272727272727273,
+            0.7272727272727273
+          ],
+          "worst" : 0.7272727272727273
+        },
+        "referenceItemF1" : {
+          "mean" : 0.5385559505671237,
+          "perRun" : [
+            0.5227272727272727,
+            0.5454545454545454,
+            0.547486033519553
+          ],
+          "worst" : 0.5227272727272727
+        },
+        "syllableErrorRate" : {
+          "mean" : 0.022112211221122113,
+          "perRun" : [
+            0.023762376237623763,
+            0.02178217821782178,
+            0.020792079207920793
+          ],
+          "worst" : 0.023762376237623763
+        },
+        "unsupportedItemRate" : {
+          "mean" : 0.005498235134401303,
+          "perRun" : [
+            0,
+            0.008620689655172414,
+            0.007874015748031496
+          ],
+          "worst" : 0.008620689655172414
+        },
+        "wordErrorRate" : {
+          "mean" : 0.01828761429758936,
+          "perRun" : [
+            0.018336511662021417,
+            0.018336511662021417,
+            0.018189819568725247
+          ],
+          "worst" : 0.018336511662021417
+        }
+      },
+      "meeting" : {
+        "commitmentRecall" : {
+          "mean" : 0.68,
+          "perRun" : [
+            0.64,
+            0.64,
+            0.76
+          ],
+          "worst" : 0.64
+        },
+        "criticalErrorsPerHour" : {
+          "mean" : 19.096975188910275,
+          "perRun" : [
+            17.69278583678452,
+            19.377813059335427,
+            20.220326670610877
+          ],
+          "worst" : 20.220326670610877
+        },
+        "dueAccuracy" : {
+          "mean" : 0.6033189033189034,
+          "perRun" : [
+            0.6,
+            0.6190476190476191,
+            0.5909090909090909
+          ],
+          "worst" : 0.5909090909090909
+        },
+        "entityRecall" : {
+          "mean" : 0.8166666666666668,
+          "perRun" : [
+            0.8125,
+            0.8125,
+            0.825
+          ],
+          "worst" : 0.8125
+        },
+        "flagsInWindow" : {
+          "mean" : 1,
+          "perRun" : [
+            1,
+            1,
+            1
+          ],
+          "worst" : 1
+        },
+        "flagsOnTheMoment" : {
+          "mean" : 0.1111111111111111,
+          "perRun" : [
+            0,
+            0,
+            0.3333333333333333
+          ],
+          "worst" : 0
+        },
+        "foldedSyllableErrorRate" : {
+          "mean" : 0.039465695203400125,
+          "perRun" : [
+            0.03825136612021858,
+            0.04371584699453552,
+            0.03642987249544627
+          ],
+          "worst" : 0.04371584699453552
+        },
+        "itemF1" : {
+          "mean" : 0.43285939968404424,
+          "perRun" : [
+            0.4265402843601896,
+            0.43601895734597157,
+            0.43601895734597157
+          ],
+          "worst" : 0.4265402843601896
+        },
+        "marksFlaggedOnce" : {
+          "mean" : 1,
+          "perRun" : [
+            1,
+            1,
+            1
+          ],
+          "worst" : 1
+        },
+        "notesPassingChecks" : {
+          "mean" : 1,
+          "perRun" : [
+            1,
+            1,
+            1
+          ],
+          "worst" : 1
+        },
+        "ownerAccuracy" : {
+          "mean" : 0.9062049062049061,
+          "perRun" : [
+            0.9047619047619048,
+            0.9047619047619048,
+            0.9090909090909091
+          ],
+          "worst" : 0.9047619047619048
+        },
+        "questionsAnswered" : {
+          "mean" : 0.7266666666666666,
+          "perRun" : [
+            0.76,
+            0.72,
+            0.7
+          ],
+          "worst" : 0.7
+        },
+        "referenceItemF1" : {
+          "mean" : 0.5148111460441879,
+          "perRun" : [
+            0.5161290322580645,
+            0.5142857142857142,
+            0.514018691588785
+          ],
+          "worst" : 0.514018691588785
+        },
+        "syllableErrorRate" : {
+          "mean" : 0.039465695203400125,
+          "perRun" : [
+            0.03825136612021858,
+            0.04371584699453552,
+            0.03642987249544627
+          ],
+          "worst" : 0.04371584699453552
+        },
+        "unsupportedItemRate" : {
+          "mean" : 0.028037383177570093,
+          "perRun" : [
+            0.028037383177570093,
+            0.028037383177570093,
+            0.028037383177570093
+          ],
+          "worst" : 0.028037383177570093
+        },
+        "wordErrorRate" : {
+          "mean" : 0.15796254399195575,
+          "perRun" : [
+            0.15818250377073906,
+            0.15752262443438914,
+            0.15818250377073906
+          ],
+          "worst" : 0.15818250377073906
+        }
+      },
+      "memo" : {
+        "commitmentRecall" : {
+          "mean" : 1,
+          "perRun" : [
+            1,
+            1,
+            1
+          ],
+          "worst" : 1
+        },
+        "criticalErrorsPerHour" : {
+          "mean" : 8.016692535345822,
+          "perRun" : [
+            8.016692535345822,
+            8.016692535345822,
+            8.016692535345822
+          ],
+          "worst" : 8.016692535345822
+        },
+        "dueAccuracy" : {
+          "mean" : 0.736842105263158,
+          "perRun" : [
+            0.7631578947368421,
+            0.6842105263157895,
+            0.7631578947368421
+          ],
+          "worst" : 0.6842105263157895
+        },
+        "entityRecall" : {
+          "mean" : 0.9761904761904762,
+          "perRun" : [
+            0.9761904761904762,
+            0.9761904761904762,
+            0.9761904761904762
+          ],
+          "worst" : 0.9761904761904762
+        },
+        "flagsInWindow" : {
+          "mean" : 1,
+          "perRun" : [
+            1,
+            1,
+            1
+          ],
+          "worst" : 1
+        },
+        "flagsOnTheMoment" : {
+          "mean" : 0,
+          "perRun" : [
+            0,
+            0,
+            0
+          ],
+          "worst" : 0
+        },
+        "foldedSyllableErrorRate" : {
+          "mean" : 0.04437049362174154,
+          "perRun" : [
+            0.04658901830282862,
+            0.048252911813643926,
+            0.03826955074875208
+          ],
+          "worst" : 0.048252911813643926
+        },
+        "itemF1" : {
+          "mean" : 0.8828538714755975,
+          "perRun" : [
+            0.8905109489051095,
+            0.9051094890510949,
+            0.8529411764705882
+          ],
+          "worst" : 0.8529411764705882
+        },
+        "marksFlaggedOnce" : {
+          "mean" : 1,
+          "perRun" : [
+            1,
+            1,
+            1
+          ],
+          "worst" : 1
+        },
+        "notesPassingChecks" : {
+          "mean" : 1,
+          "perRun" : [
+            1,
+            1,
+            1
+          ],
+          "worst" : 1
+        },
+        "ownerAccuracy" : {
+          "mean" : 0.8850340136054422,
+          "perRun" : [
+            0.8367346938775511,
+            0.9,
+            0.9183673469387755
+          ],
+          "worst" : 0.8367346938775511
+        },
+        "questionsAnswered" : {
+          "mean" : 0.8735632183908045,
+          "perRun" : [
+            0.8620689655172413,
+            0.896551724137931,
+            0.8620689655172413
+          ],
+          "worst" : 0.8620689655172413
+        },
+        "referenceItemF1" : {
+          "mean" : 0.8431372549019608,
+          "perRun" : [
+            0.8382352941176471,
+            0.8529411764705882,
+            0.8382352941176471
+          ],
+          "worst" : 0.8382352941176471
+        },
+        "syllableErrorRate" : {
+          "mean" : 0.06100942872989462,
+          "perRun" : [
+            0.0632279534109817,
+            0.06655574043261231,
+            0.05324459234608985
+          ],
+          "worst" : 0.06655574043261231
+        },
+        "unsupportedItemRate" : {
+          "mean" : 0,
+          "perRun" : [
+            0,
+            0,
+            0
+          ],
+          "worst" : 0
+        },
+        "wordErrorRate" : {
+          "mean" : 0.021561771561771564,
+          "perRun" : [
+            0.02097902097902098,
+            0.02097902097902098,
+            0.022727272727272728
+          ],
+          "worst" : 0.022727272727272728
+        }
+      },
+      "music" : {
+        "commitmentRecall" : {
+          "mean" : 1,
+          "perRun" : [
+            1,
+            1,
+            1
+          ],
+          "worst" : 1
+        },
+        "criticalErrorsPerHour" : {
+          "mean" : 0,
+          "perRun" : [
+            0,
+            0,
+            0
+          ],
+          "worst" : 0
+        },
+        "dueAccuracy" : {
+          "mean" : 1,
+          "perRun" : [
+            1,
+            1,
+            1
+          ],
+          "worst" : 1
+        },
+        "entityRecall" : {
+          "mean" : 1,
+          "perRun" : [
+            1,
+            1,
+            1
+          ],
+          "worst" : 1
+        },
+        "itemF1" : {
+          "mean" : 1,
+          "perRun" : [
+            1,
+            1,
+            1
+          ],
+          "worst" : 1
+        },
+        "notesPassingChecks" : {
+          "mean" : 1,
+          "perRun" : [
+            1,
+            1,
+            1
+          ],
+          "worst" : 1
+        },
+        "ownerAccuracy" : {
+          "mean" : 1,
+          "perRun" : [
+            1,
+            1,
+            1
+          ],
+          "worst" : 1
+        },
+        "quietMarksUnflagged" : {
+          "mean" : 1,
+          "perRun" : [
+            1,
+            1,
+            1
+          ],
+          "worst" : 1
+        },
+        "referenceItemF1" : {
+          "mean" : 1,
+          "perRun" : [
+            1,
+            1,
+            1
+          ],
+          "worst" : 1
+        },
+        "unsupportedItemRate" : {
+          "mean" : 0,
+          "perRun" : [
+            0,
+            0,
+            0
+          ],
+          "worst" : 0
+        }
+      },
+      "silence" : {
+        "commitmentRecall" : {
+          "mean" : 1,
+          "perRun" : [
+            1,
+            1,
+            1
+          ],
+          "worst" : 1
+        },
+        "criticalErrorsPerHour" : {
+          "mean" : 0,
+          "perRun" : [
+            0,
+            0,
+            0
+          ],
+          "worst" : 0
+        },
+        "dueAccuracy" : {
+          "mean" : 1,
+          "perRun" : [
+            1,
+            1,
+            1
+          ],
+          "worst" : 1
+        },
+        "entityRecall" : {
+          "mean" : 1,
+          "perRun" : [
+            1,
+            1,
+            1
+          ],
+          "worst" : 1
+        },
+        "itemF1" : {
+          "mean" : 1,
+          "perRun" : [
+            1,
+            1,
+            1
+          ],
+          "worst" : 1
+        },
+        "notesPassingChecks" : {
+          "mean" : 1,
+          "perRun" : [
+            1,
+            1,
+            1
+          ],
+          "worst" : 1
+        },
+        "ownerAccuracy" : {
+          "mean" : 1,
+          "perRun" : [
+            1,
+            1,
+            1
+          ],
+          "worst" : 1
+        },
+        "quietMarksUnflagged" : {
+          "mean" : 1,
+          "perRun" : [
+            1,
+            1,
+            1
+          ],
+          "worst" : 1
+        },
+        "referenceItemF1" : {
+          "mean" : 1,
+          "perRun" : [
+            1,
+            1,
+            1
+          ],
+          "worst" : 1
+        },
+        "unsupportedItemRate" : {
+          "mean" : 0,
+          "perRun" : [
+            0,
+            0,
+            0
+          ],
+          "worst" : 0
+        },
+        "wordErrorRate" : {
+          "mean" : 0.25,
+          "perRun" : [
+            0.25,
+            0.25,
+            0.25
+          ],
+          "worst" : 0.25
+        }
+      }
+    },
+    "judge" : {
+      "calibration" : {
+        "agreed" : 236,
+        "expected" : 0.5166666666666667,
+        "items" : 240
+      },
+      "calibrationSet" : "judge-heldout.v1",
+      "cost" : 0.2398187,
+      "estimates" : [
+        {
+          "accuracy" : 0.9833333333333333,
+          "accuracyInterval" : {
+            "high" : 0.9958333333333333,
+            "low" : 0.9666666666666667
+          },
+          "group" : "all",
+          "kappa" : 0.9655172413793103,
+          "kappaInterval" : {
+            "high" : 0.991575400168492,
+            "low" : 0.9301310043668123
+          },
+          "n" : 240
+        },
+        {
+          "accuracy" : 0.98,
+          "accuracyInterval" : {
+            "high" : 0.995,
+            "low" : 0.96
+          },
+          "group" : "task item",
+          "kappa" : 0.9586776859504131,
+          "kappaInterval" : {
+            "high" : 0.9899091826437941,
+            "low" : 0.9164490861618798
+          },
+          "n" : 200
+        },
+        {
+          "accuracy" : 1,
+          "accuracyInterval" : {
+            "high" : 1,
+            "low" : 1
+          },
+          "group" : "task answer",
+          "kappa" : 1,
+          "kappaInterval" : {
+            "high" : 1,
+            "low" : 1
+          },
+          "n" : 40
+        },
+        {
+          "accuracy" : 0.9833333333333333,
+          "accuracyInterval" : {
+            "high" : 1,
+            "low" : 0.95
+          },
+          "group" : "language en",
+          "kappa" : 0.9655172413793103,
+          "kappaInterval" : {
+            "high" : 1,
+            "low" : 0.8863636363636362
+          },
+          "n" : 60
+        },
+        {
+          "accuracy" : 0.9833333333333333,
+          "accuracyInterval" : {
+            "high" : 1,
+            "low" : 0.95
+          },
+          "group" : "language accent",
+          "kappa" : 0.9655172413793103,
+          "kappaInterval" : {
+            "high" : 1,
+            "low" : 0.8863636363636362
+          },
+          "n" : 60
+        },
+        {
+          "accuracy" : 0.9833333333333333,
+          "accuracyInterval" : {
+            "high" : 1,
+            "low" : 0.95
+          },
+          "group" : "language vi",
+          "kappa" : 0.9655172413793103,
+          "kappaInterval" : {
+            "high" : 1,
+            "low" : 0.8863636363636362
+          },
+          "n" : 60
+        },
+        {
+          "accuracy" : 0.9833333333333333,
+          "accuracyInterval" : {
+            "high" : 1,
+            "low" : 0.95
+          },
+          "group" : "language mixed",
+          "kappa" : 0.9655172413793103,
+          "kappaInterval" : {
+            "high" : 1,
+            "low" : 0.8863636363636362
+          },
+          "n" : 60
+        },
+        {
+          "accuracy" : 1,
+          "accuracyInterval" : {
+            "high" : 1,
+            "low" : 1
+          },
+          "group" : "change paraphrase",
+          "n" : 96
+        },
+        {
+          "accuracy" : 1,
+          "accuracyInterval" : {
+            "high" : 1,
+            "low" : 1
+          },
+          "group" : "change owner",
+          "n" : 24
+        },
+        {
+          "accuracy" : 1,
+          "accuracyInterval" : {
+            "high" : 1,
+            "low" : 1
+          },
+          "group" : "change date",
+          "n" : 24
+        },
+        {
+          "accuracy" : 1,
+          "accuracyInterval" : {
+            "high" : 1,
+            "low" : 1
+          },
+          "group" : "change number",
+          "n" : 24
+        },
+        {
+          "accuracy" : 1,
+          "accuracyInterval" : {
+            "high" : 1,
+            "low" : 1
+          },
+          "group" : "change negation",
+          "n" : 24
+        },
+        {
+          "accuracy" : 0.8333333333333334,
+          "accuracyInterval" : {
+            "high" : 0.9583333333333334,
+            "low" : 0.6666666666666666
+          },
+          "group" : "change scope",
+          "n" : 24
+        },
+        {
+          "accuracy" : 1,
+          "accuracyInterval" : {
+            "high" : 1,
+            "low" : 1
+          },
+          "group" : "change object",
+          "n" : 24
+        }
+      ],
+      "model" : "gpt-6-luna",
+      "prompts" : [
+        "judge-item.v2",
+        "judge-answer.v1",
+        "judge-adherence.v2"
+      ]
+    },
+    "meanCostPerFixture" : 0.0111180030769230769230769230769230768846,
+    "meanSecondsPerFixture" : 6.1322184001089735,
+    "operations" : {
+      "failedRuns" : 0,
+      "failureRate" : 0,
+      "fixtureRuns" : 156,
+      "judgeCost" : 0.2398187,
+      "latencyP50Seconds" : 4.428417417,
+      "latencyP95Seconds" : 16.428827968500002,
+      "schemaFailureRate" : 0,
+      "totalSeconds" : 956.626070417
+    },
+    "scored" : 156,
+    "set" : "dev",
+    "stages" : {
+      "endToEnd" : {
+        "criticalErrors" : 71,
+        "dueAccuracy" : 0.6826923076923077,
+        "errors" : {
+          "falseCommitment" : 37,
+          "forbiddenItem" : 10,
+          "missedCommitment" : 24,
+          "wrongDue" : 66,
+          "wrongKind" : 60
+        },
+        "kinds" : {
+          "ask" : {
+            "f1" : 0.7333333333333333,
+            "falseNegatives" : 23,
+            "falsePositives" : 17,
+            "precision" : 0.7638888888888888,
+            "recall" : 0.7051282051282052,
+            "truePositives" : 55
+          },
+          "commitment" : {
+            "f1" : 0.7764705882352941,
+            "falseNegatives" : 24,
+            "falsePositives" : 52,
+            "precision" : 0.717391304347826,
+            "recall" : 0.8461538461538461,
+            "truePositives" : 132
+          },
+          "decision" : {
+            "f1" : 0.7094017094017094,
+            "falseNegatives" : 49,
+            "falsePositives" : 19,
+            "precision" : 0.8137254901960784,
+            "recall" : 0.6287878787878788,
+            "truePositives" : 83
+          },
+          "followUp" : {
+            "f1" : 0.48314606741573035,
+            "falseNegatives" : 50,
+            "falsePositives" : 42,
+            "precision" : 0.5058823529411764,
+            "recall" : 0.46236559139784944,
+            "truePositives" : 43
+          },
+          "keyPoint" : {
+            "f1" : 0.42272727272727273,
+            "falseNegatives" : 42,
+            "falsePositives" : 212,
+            "precision" : 0.30491803278688523,
+            "recall" : 0.6888888888888889,
+            "truePositives" : 93
+          },
+          "openQuestion" : {
+            "f1" : 0.13333333333333333,
+            "falseNegatives" : 10,
+            "falsePositives" : 16,
+            "precision" : 0.1111111111111111,
+            "recall" : 0.16666666666666666,
+            "truePositives" : 2
+          },
+          "task" : {
+            "f1" : 0,
+            "falseNegatives" : 21,
+            "falsePositives" : 5,
+            "precision" : 0,
+            "recall" : 0,
+            "truePositives" : 0
+          },
+          "term" : {
+            "f1" : 0.6074074074074074,
+            "falseNegatives" : 52,
+            "falsePositives" : 1,
+            "precision" : 0.9761904761904762,
+            "recall" : 0.44086021505376344,
+            "truePositives" : 41
+          }
+        },
+        "majorErrors" : 126,
+        "minorErrors" : 0,
+        "notesPassingChecks" : 1,
+        "ownerAccuracy" : 0.8875,
+        "total" : {
+          "f1" : 0.5857795172863666,
+          "falseNegatives" : 271,
+          "falsePositives" : 364,
+          "precision" : 0.5522755227552275,
+          "recall" : 0.6236111111111111,
+          "truePositives" : 449
+        },
+        "unsupportedRate" : 0.012222222222222223
+      },
+      "marks" : {
+        "flaggedOnce" : 15,
+        "flags" : 15,
+        "flagsInWindow" : 15,
+        "marks" : 15,
+        "onTheMoment" : 1,
+        "quietMarks" : 6,
+        "quietUnflagged" : 6
+      },
+      "onReference" : {
+        "criticalErrors" : 50,
+        "dueAccuracy" : 0.703862660944206,
+        "errors" : {
+          "falseCommitment" : 35,
+          "forbiddenItem" : 10,
+          "missedCommitment" : 5,
+          "wrongDue" : 69,
+          "wrongKind" : 55
+        },
+        "kinds" : {
+          "ask" : {
+            "f1" : 0.7083333333333334,
+            "falseNegatives" : 27,
+            "falsePositives" : 15,
+            "precision" : 0.7727272727272727,
+            "recall" : 0.6538461538461539,
+            "truePositives" : 51
+          },
+          "commitment" : {
+            "f1" : 0.8435754189944135,
+            "falseNegatives" : 5,
+            "falsePositives" : 51,
+            "precision" : 0.7475247524752475,
+            "recall" : 0.967948717948718,
+            "truePositives" : 151
+          },
+          "decision" : {
+            "f1" : 0.6812227074235808,
+            "falseNegatives" : 54,
+            "falsePositives" : 19,
+            "precision" : 0.8041237113402062,
+            "recall" : 0.5909090909090909,
+            "truePositives" : 78
+          },
+          "followUp" : {
+            "f1" : 0.6179775280898876,
+            "falseNegatives" : 38,
+            "falsePositives" : 30,
+            "precision" : 0.6470588235294118,
+            "recall" : 0.5913978494623656,
+            "truePositives" : 55
+          },
+          "keyPoint" : {
+            "f1" : 0.35268817204301073,
+            "falseNegatives" : 53,
+            "falsePositives" : 248,
+            "precision" : 0.24848484848484848,
+            "recall" : 0.6074074074074074,
+            "truePositives" : 82
+          },
+          "openQuestion" : {
+            "f1" : 0.20689655172413793,
+            "falseNegatives" : 9,
+            "falsePositives" : 14,
+            "precision" : 0.17647058823529413,
+            "recall" : 0.25,
+            "truePositives" : 3
+          },
+          "task" : {
+            "f1" : 0.08,
+            "falseNegatives" : 20,
+            "falsePositives" : 3,
+            "precision" : 0.25,
+            "recall" : 0.047619047619047616,
+            "truePositives" : 1
+          },
+          "term" : {
+            "f1" : 0.7763157894736842,
+            "falseNegatives" : 34,
+            "falsePositives" : 0,
+            "precision" : 1,
+            "recall" : 0.6344086021505376,
+            "truePositives" : 59
+          }
+        },
+        "majorErrors" : 124,
+        "minorErrors" : 0,
+        "notesPassingChecks" : 1,
+        "ownerAccuracy" : 0.9011406844106464,
+        "total" : {
+          "f1" : 0.6075949367088608,
+          "falseNegatives" : 240,
+          "falsePositives" : 380,
+          "precision" : 0.5581395348837209,
+          "recall" : 0.6666666666666666,
+          "truePositives" : 480
+        },
+        "unsupportedRate" : 0.04559915164369035
+      },
+      "questionsAnswered" : 0.7916666666666666,
+      "transcription" : {
+        "entities" : 702,
+        "entityRecall" : 0.8803418803418803,
+        "foldedSyllableErrorRate" : 0.03225308641975309,
+        "syllableErrorRate" : 0.03734567901234568,
+        "wordErrorRate" : 0.10075366183360183
+      }
+    }
+  },
+  "comparison" : {
+    "bootstrap" : 2000,
+    "comparisons" : [
+      {
+        "a" : 11.11970756735254,
+        "b" : 11.11970756735254,
+        "difference" : 0,
+        "interval" : {
+          "high" : 4.130334519870153,
+          "low" : -2.787188744097081
+        },
+        "metric" : "criticalErrorsPerHour",
+        "minimumDetectableDifference" : 4.908529534376319,
+        "standardError" : 1.7520544742980557,
+        "verdict" : {
+          "noDetectableDifference" : {
+
+          }
+        }
+      },
+      {
+        "a" : 0.6240093034210682,
+        "b" : 0.5858487990741702,
+        "difference" : -0.038160504346897994,
+        "interval" : {
+          "high" : -0.011528621172795872,
+          "low" : -0.06730675610566028
+        },
+        "metric" : "itemF1",
+        "minimumDetectableDifference" : 0.03972684877555914,
+        "standardError" : 0.014180133308666036,
+        "verdict" : {
+          "better" : {
+            "_0" : "a"
+          }
+        }
+      },
+      {
+        "a" : 0.9358974358974358,
+        "b" : 0.8461538461538461,
+        "difference" : -0.08974358974358965,
+        "interval" : {
+          "high" : -0.025153301886792465,
+          "low" : -0.16666666666666674
+        },
+        "metric" : "commitmentRecall",
+        "minimumDetectableDifference" : 0.10115517266215443,
+        "standardError" : 0.03610640857305933,
+        "verdict" : {
+          "better" : {
+            "_0" : "a"
+          }
+        }
+      },
+      {
+        "a" : 0.01932883559732825,
+        "b" : 0.012249194939398843,
+        "difference" : -0.007079640657929405,
+        "interval" : {
+          "high" : 0.0014629874879825294,
+          "low" : -0.017782696144711476
+        },
+        "metric" : "unsupportedItemRate",
+        "minimumDetectableDifference" : 0.01384751443849995,
+        "standardError" : 0.004942742925344028,
+        "verdict" : {
+          "noDetectableDifference" : {
+
+          }
+        }
+      },
+      {
+        "a" : 0.10077217932337094,
+        "b" : 0.10075366183360183,
+        "difference" : -1.851748976910983e-05,
+        "interval" : {
+          "high" : 0.0006689754417460307,
+          "low" : -0.00028237240232695525
+        },
+        "metric" : "wordErrorRate",
+        "minimumDetectableDifference" : 0.0006478803695006079,
+        "standardError" : 0.0002312549394362862,
+        "verdict" : {
+          "noDetectableDifference" : {
+
+          }
+        }
+      },
+      {
+        "a" : 0.0375,
+        "b" : 0.03734567901234568,
+        "difference" : -0.0001543209876543189,
+        "interval" : {
+          "high" : 0.001835173528262911,
+          "low" : -0.0018771085900715556
+        },
+        "metric" : "syllableErrorRate",
+        "minimumDetectableDifference" : 0.002685194140548013,
+        "standardError" : 0.0009584553531475978,
+        "verdict" : {
+          "noDetectableDifference" : {
+
+          }
+        }
+      }
+    ],
+    "fixtures" : 52,
+    "lostRunsA" : 0,
+    "lostRunsB" : 0,
+    "runsA" : 3,
+    "runsB" : 3
+  },
+  "date" : "2026-12-18T16:17:21Z",
+  "systems" : [
+    "extraction-prompt=3",
+    "extraction-prompt=4"
+  ]
+}
