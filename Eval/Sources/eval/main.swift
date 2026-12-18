@@ -35,16 +35,17 @@ import Foundation
 /// split, which lists every pair it got wrong; the held-out split is the
 /// gate's and prints aggregates only (ADR-0009).
 ///
-///     swift run --package-path Eval eval gate templates [--env privates/.env] [--inference openai|opencode-go]
+///     swift run --package-path Eval eval gate templates [--env privates/.env]
 ///       [--transcription live|replay] [--judge-model <id>] [--runs 3] [--check] [--all]
 ///
 /// the check that must pass before the app writes Notes with Templates (ADR-0012, #102): offline,
 /// that no Template reaches extraction; the judge's held-out agreement on template adherence, each
 /// built-in Template's adherence, and the fixed rules under adversarial Templates. `--check` runs
 /// only the offline checks.
-/// What the run spent on OpenCode Go, when it used it.
+/// What the run spent on OpenAI, and what its caches saved.
 func printUsage(of setup: InferenceSetup?) async {
-  for line in await setup?.usageLines() ?? [] { print(line) }
+  guard let setup else { return }
+  for line in await setup.costSummary().lines() { print(line) }
 }
 
 func run() async -> Int32 {
@@ -67,6 +68,7 @@ func run() async -> Int32 {
         return try made.engine(configuration: configuration)
       },
       makeJudge: { try (setup ?? InferenceSetup(options: options)).judge() },
+      spend: { await setup?.costSummary() },
       print: { print($0) },
       fail: { FileHandle.standardError.write(Data("\($0)\n".utf8)) })
     await printUsage(of: setup)
@@ -88,6 +90,7 @@ func compare(_ arguments: [String]) async -> Int32 {
         return try made.engine(configuration: configuration)
       },
       makeJudge: { try (setup ?? InferenceSetup(options: options.shared)).judge() },
+      spend: { await setup?.costSummary() },
       print: { print($0) },
       fail: { FileHandle.standardError.write(Data("\($0)\n".utf8)) })
     await printUsage(of: setup)
@@ -134,6 +137,7 @@ func record(_ arguments: [String]) async -> Int32 {
         return try made.engine(configuration: configuration)
       },
       makeJudge: { try (setup ?? InferenceSetup(options: options)).judge() },
+      spend: { await setup?.costSummary() },
       print: { print($0) },
       fail: { FileHandle.standardError.write(Data("\($0)\n".utf8)) })
     await printUsage(of: setup)
@@ -160,17 +164,10 @@ func baseline(_ arguments: [String]) -> Int32 {
 func calibrate(_ arguments: [String]) async -> Int32 {
   do {
     let command = try CalibrateCommand(arguments)
-    var setup: InferenceSetup?
-    let exit = await command.run(
-      makeJudge: {
-        let made = try InferenceSetup(options: command.options)
-        setup = made
-        return try made.judge()
-      },
+    return await command.run(
+      makeJudge: { try InferenceSetup(options: command.options).judge() },
       print: { print($0) },
       fail: { FileHandle.standardError.write(Data("\($0)\n".utf8)) })
-    await printUsage(of: setup)
-    return exit
   } catch {
     FileHandle.standardError.write(Data("eval calibrate: \(error)\n".utf8))
     return 2

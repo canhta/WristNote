@@ -16,8 +16,6 @@ public struct RunDescription: Codable, Hashable, Sendable {
   public let prompts: [String]
   public let keywords: Bool
   public let runs: Int
-  /// Where the text-model calls went: `openai` or `opencode-go`.
-  public let inference: String
   /// What the Engine extracted from: its own transcription (`live`), the
   /// cassettes' (`replay`), or the reference transcript (`reference`).
   public let transcription: TranscriptionSource
@@ -27,7 +25,7 @@ public struct RunDescription: Codable, Hashable, Sendable {
 
   public init(
     engine: String, configuration: ModelConfiguration, keywords: Bool, runs: Int,
-    template: TemplateID? = nil, inference: String = Inference.openai.rawValue,
+    template: TemplateID? = nil,
     transcription: TranscriptionSource = .live, spokenLanguage: SpokenLanguage? = nil
   ) {
     self.engine = engine
@@ -50,7 +48,6 @@ public struct RunDescription: Codable, Hashable, Sendable {
       + (configuration.transcriptionEngine == .openAI ? [Prompt.transcriptionContext.id] : [])
     self.keywords = keywords
     self.runs = runs
-    self.inference = inference
     self.transcription = transcription
     self.template = template?.rawValue
   }
@@ -117,14 +114,18 @@ public struct RunRecord: Codable, Hashable, Sendable {
   public let meanSecondsPerFixture: Double
   /// `nil` when the run had no judge (`--no-judge`).
   public let judge: JudgeRecord?
+  /// What the run paid OpenAI and what its caches saved; `nil` when no
+  /// OpenAI call was counted.
+  public let spend: CostSummary?
   /// Dev runs only.
   public let detail: DevDetail?
 
   public init(
     date: Date, set: FixtureSet, description: RunDescription, report: EvalReport,
-    judge: JudgeRecord?
+    judge: JudgeRecord?, spend: CostSummary? = nil
   ) {
     self.date = date
+    self.spend = spend
     self.set = set.rawValue
     self.description = description
     self.judge = judge

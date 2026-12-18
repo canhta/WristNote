@@ -66,7 +66,7 @@ public struct RecordCommand: Sendable {
     self.now = now
     description = RunDescription(
       engine: engine, configuration: configuration, keywords: options.keywords, runs: options.runs,
-      template: options.template, inference: options.inferenceName,
+      template: options.template,
       transcription: options.transcription)
   }
 
@@ -77,6 +77,7 @@ public struct RecordCommand: Sendable {
   public func run(
     makeEngine: () throws -> any Engine,
     makeJudge: () throws -> any Judge,
+    spend: () async -> CostSummary? = { nil },
     print: (String) -> Void,
     fail: (String) -> Void
   ) async -> Int32 {
@@ -141,7 +142,7 @@ public struct RecordCommand: Sendable {
       print("Runtime \(EvalCommand.minutes(report.totalSeconds))")
       let record = RunRecord(
         date: now(), set: options.fixtureSet, description: description, report: report,
-        judge: judgeRecord)
+        judge: judgeRecord, spend: await spend())
       if let results = options.results {
         let file = try record.write(under: results)
         print(

@@ -17,14 +17,32 @@ public struct ModelConfiguration: Hashable, Sendable {
     public let dollarsPerMillionInputTokens: Decimal
     public let dollarsPerMillionCachedInputTokens: Decimal
     public let dollarsPerMillionOutputTokens: Decimal
+    /// What a million tokens written to the prompt cache cost: 1.25 times the
+    /// input price on GPT-5.6 and later, the input price (no extra charge) on
+    /// earlier models (developers.openai.com/api/docs/guides/prompt-caching).
+    public let dollarsPerMillionCacheWriteTokens: Decimal
+
+    public init(
+      id: String, dollarsPerMillionInputTokens: Decimal,
+      dollarsPerMillionCachedInputTokens: Decimal, dollarsPerMillionOutputTokens: Decimal,
+      dollarsPerMillionCacheWriteTokens: Decimal? = nil
+    ) {
+      self.id = id
+      self.dollarsPerMillionInputTokens = dollarsPerMillionInputTokens
+      self.dollarsPerMillionCachedInputTokens = dollarsPerMillionCachedInputTokens
+      self.dollarsPerMillionOutputTokens = dollarsPerMillionOutputTokens
+      self.dollarsPerMillionCacheWriteTokens =
+        dollarsPerMillionCacheWriteTokens ?? dollarsPerMillionInputTokens
+    }
 
     /// What `tokens` cost in dollars at this model's prices: uncached input,
-    /// cached input and output, each per million.
+    /// cached input, cache writes and output, each per million.
     public func cost(of tokens: TokenUsage) -> Decimal {
-      let uncachedInput = Decimal(tokens.input - tokens.cachedInput)
+      let uncachedInput = Decimal(tokens.input - tokens.cachedInput - tokens.cacheWrite)
       let perMillion =
         uncachedInput * dollarsPerMillionInputTokens
         + Decimal(tokens.cachedInput) * dollarsPerMillionCachedInputTokens
+        + Decimal(tokens.cacheWrite) * dollarsPerMillionCacheWriteTokens
         + Decimal(tokens.output) * dollarsPerMillionOutputTokens
       return perMillion / 1_000_000
     }
@@ -97,38 +115,28 @@ public struct ModelConfiguration: Hashable, Sendable {
       id: "gpt-6-luna",
       dollarsPerMillionInputTokens: Decimal(sign: .plus, exponent: -1, significand: 1),
       dollarsPerMillionCachedInputTokens: Decimal(sign: .plus, exponent: -2, significand: 1),
-      dollarsPerMillionOutputTokens: Decimal(sign: .plus, exponent: -1, significand: 5)
+      dollarsPerMillionOutputTokens: Decimal(sign: .plus, exponent: -1, significand: 5),
+      dollarsPerMillionCacheWriteTokens: Decimal(sign: .plus, exponent: -3, significand: 125)
     ),
     TextModel(
       id: "gpt-5.6-luna",
       dollarsPerMillionInputTokens: Decimal(sign: .plus, exponent: -1, significand: 2),
       dollarsPerMillionCachedInputTokens: Decimal(sign: .plus, exponent: -2, significand: 2),
-      dollarsPerMillionOutputTokens: Decimal(sign: .plus, exponent: -1, significand: 12)
+      dollarsPerMillionOutputTokens: Decimal(sign: .plus, exponent: -1, significand: 12),
+      dollarsPerMillionCacheWriteTokens: Decimal(sign: .plus, exponent: -2, significand: 25)
     ),
   ]
 
   /// The text model Eval's judge runs on: it decides whether a predicted
   /// Item is the same Item as a gold one, and whether a Note answers a gold
-  /// question (ADR-0009). It is `gpt-6-luna`, the app's own extraction model,
-  /// because OpenCode Go serves it and not a stronger one. That is acceptable
-  /// for a comparison of two systems on the same extraction model, where the
-  /// judge's bias is the same on both sides; absolute scores are labelled as
-  /// possibly optimistic, and a comparison across extraction models needs a
-  /// judge that is none of them. A calibration gate decides whether it is good
-  /// enough. Standard short-context prices (see `extractionCandidates`).
+  /// question (ADR-0009). It is `gpt-6-luna`, the app's own extraction model.
+  /// That is acceptable for a comparison of two systems on the same extraction
+  /// model, where the judge's bias is the same on both sides; absolute scores
+  /// are labelled as possibly optimistic, and a comparison across extraction
+  /// models needs a judge that is none of them (`eval compare` refuses
+  /// otherwise). A calibration gate decides whether it is good enough.
+  /// Standard short-context prices (see `extractionCandidates`).
   public static let judge = extractionCandidates[1]
-
-  /// The judge for a comparison across extraction models (ADR-0009): a model
-  /// that is none of `extractionCandidates`, so neither compared model judges
-  /// itself. OpenCode Go serves it; it passed the held-out calibration gate
-  /// before its first comparison (#83). Price: platform.claude.com, Claude
-  /// Haiku 5.5 overview, prompts up to 100,000 tokens.
-  public static let independentJudge = TextModel(
-    id: "claude-haiku-5-5",
-    dollarsPerMillionInputTokens: Decimal(sign: .plus, exponent: -1, significand: 1),
-    dollarsPerMillionCachedInputTokens: Decimal(sign: .plus, exponent: -2, significand: 1),
-    dollarsPerMillionOutputTokens: Decimal(sign: .plus, exponent: -1, significand: 5)
-  )
 
   /// Apple's on-device foundation model, which the Apple Engine extracts and
   /// answers with. It runs on the Wearer's device: no token is billed

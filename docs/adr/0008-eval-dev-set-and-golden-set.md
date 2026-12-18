@@ -29,8 +29,8 @@ Why: the dev fixtures were what the prompts were tuned against (#8, #13, #14, #3
 - A golden run writes `Eval/Results/golden-<UTC time>.json`. It records models, prompt versions, fixture counts per kind and language mix, scores and cost. It names no fixture and holds no text. Decisions cite it.
 - A golden run fails when the set is empty, or when any gold Note says `"reviewed": false`.
 - A golden run gets its transcript one of two ways:
-  - **Live** (the default): the app's transcription model transcribes the audio on OpenAI. Only this measures transcription, so a decision about transcription (the transcription model, keywords, the language hint) needs a live run and OpenAI credit. OpenCode Go (`--inference opencode-go`) has no transcription model, so it is refused with live transcription.
-  - **Reference** (`--transcription reference`): the Engine extracts from each fixture's reviewed reference transcript and hears no audio. WER, SyER and entity recall are not measured, and the report says so in its header. It is valid for decisions about extraction, a prompt or an extraction model, and it may run on OpenCode Go.
+  - **Live** (the default): the app's transcription model transcribes the audio on OpenAI. Only this measures transcription, so a decision about transcription (the transcription model, keywords, the language hint) needs a live run and OpenAI credit.
+  - **Reference** (`--transcription reference`): the Engine extracts from each fixture's reviewed reference transcript and hears no audio. WER, SyER and entity recall are not measured, and the report says so in its header. It is valid for decisions about extraction, a prompt or an extraction model.
 - Replayed transcription (`--transcription replay`) is refused: it comes from the dev cassettes, and the golden set is never recorded.
 
 ## Who may run golden

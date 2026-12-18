@@ -184,23 +184,21 @@ enum GateFixture {
       try GateOptions.commandLine(["templates", "--check"]).results == GateOptions.defaultResults)
   }
 
-  @Test func theGateTakesTheEndpointTranscriptionAndJudgeOptionsOfEval() throws {
+  @Test func theGateTakesTheTranscriptionAndJudgeOptionsOfEval() throws {
     let options = try GateOptions([
-      "templates", "--inference", "opencode-go", "--transcription", "replay", "--judge-model",
-      "gpt-6-luna", "--cassettes", "/tmp/cassettes",
+      "templates", "--transcription", "replay", "--judge-model", "gpt-6-luna", "--cassettes",
+      "/tmp/cassettes",
     ])
 
-    #expect(options.inference == .opencodeGo)
     #expect(options.transcription == .replay)
     #expect(options.judgeModel == "gpt-6-luna")
     let evaluation = try options.evaluation
-    #expect(evaluation.inference == .opencodeGo)
     #expect(evaluation.transcription == .replay)
     #expect(evaluation.judgeModel == "gpt-6-luna")
     #expect(evaluation.cassettes.path() == "/tmp/cassettes/")
     #expect(try GateOptions(["templates"]).transcription == .live)
     for arguments in [
-      ["templates", "--inference", "other"], ["templates", "--transcription", "maybe"],
+      ["templates", "--transcription", "maybe"],
       ["templates", "--judge-model"],
     ] {
       #expect(throws: GateOptions.Usage.self, "\(arguments)") { try GateOptions(arguments) }
@@ -212,7 +210,7 @@ enum GateFixture {
     let results = TestScratch.path("gate-results")
     let pairs = AdherenceFixture.balancedPairs()
     var options = try GateFixture.options(
-      root, results: results, ["--inference", "opencode-go", "--transcription", "replay"])
+      root, results: results, ["--transcription", "replay"])
     options.judgeModel = "gpt-6-luna"
     struct Luna: Judge {
       let inner: KnownJudge
@@ -235,13 +233,11 @@ enum GateFixture {
     #expect(output.exit == 0, "\(output.errors)")
     #expect(output.text.contains("judge = extraction model; absolute values may be optimistic"))
     #expect(output.text.contains("transcription replayed from the dev cassettes"))
-    #expect(output.text.contains("a plan allowance, not dollars"))
     #expect(output.text.contains("Plan: "))
     let markdown = try String(
       contentsOf: results.appending(path: "gate-templates-20261214T020000Z.md"), encoding: .utf8)
     #expect(markdown.contains("judge gpt-6-luna"))
     #expect(markdown.contains("Note: judge = extraction model"))
-    #expect(markdown.contains("inference opencode-go"))
   }
 
   @Test func aJudgeBelowTheLanguageFloorFailsEvenWithAGoodOverallAgreement() {

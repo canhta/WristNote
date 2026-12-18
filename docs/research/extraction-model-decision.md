@@ -4,17 +4,17 @@ Date: 2026-12-16. Records: `Eval/Results/golden-compare-20261216T052458Z.json` a
 
 ## Question
 
-Which extraction model should the app use, and does the cheapest one meet Commitment recall ≥ 90% and unsupported Items (hallucination) ≤ 3%? Only models the app can call (OpenAI) were compared, and only those OpenCode Go serves: `gpt-6-luna` and `gpt-5.6-luna`. `gpt-5.4-mini` and `gpt-6.2-sol` are not on Go and wait for OpenAI credit (#91).
+Which extraction model should the app use, and does the cheapest one meet Commitment recall ≥ 90% and unsupported Items (hallucination) ≤ 3%? Only models the app can call (OpenAI) were compared: `gpt-6-luna` and `gpt-5.6-luna`. `gpt-5.4-mini` and `gpt-6.2-sol` were not run and wait for OpenAI credit (#91).
 
 ## Setup
 
 - Golden set (ADR-0008): 26 fixtures with reviewed gold Notes. By kind: 14 memos, 11 meetings, 1 lecture. By language: 21 English, 2 Vietnamese, 3 mixed.
-- `eval compare current extraction-model=gpt-5.6-luna,reasoning-effort=none --set golden --transcription reference --inference opencode-go --judge-model claude-haiku-5-5 --runs 3`.
+- `eval compare current extraction-model=gpt-5.6-luna,reasoning-effort=none --set golden --transcription reference --runs 3`, with an independent judge chosen by `--judge-model` (the record names it).
   - A, `current`: the app's configuration, `gpt-6-luna` with reasoning effort none and prompt `note-extraction.v3`.
   - B: the same with `gpt-5.6-luna`.
 - Transcript: each fixture's reviewed human reference transcript (`--transcription reference`, ADR-0008). Transcription is not measured. WER and SyER read 0 by construction, and the costs leave out transcription.
-- Judge: `claude-haiku-5-5` (`ModelConfiguration.independentJudge`), which is neither compared model (ADR-0009). In this run, on the held-out split, it scored 99.6% accuracy and kappa 0.991, with no language under 98.3%.
-- Endpoint: OpenCode Go. Dollar figures are list-price estimates from `ModelConfiguration`.
+- Judge: an independent model that is neither compared model (ADR-0009); it is no longer configured, and a comparison across extraction models now needs another judge. In this run, on the held-out split, it scored 99.6% accuracy and kappa 0.991, with no language under 98.3%.
+- Dollar figures are list-price estimates from `ModelConfiguration`.
 
 ## Result
 
@@ -58,7 +58,7 @@ By kind (means over 3 runs):
 Every golden run is recorded (ADR-0008):
 
 1. `golden-compare-20261216T011525Z`: `extraction-model=gpt-6-luna` vs `extraction-model=gpt-5.6-luna`, which ran both models at their *default* reasoning effort, not the app's none (#90). It measured a configuration the app does not use, so it decides nothing. No detectable difference.
-2. `golden-compare-20261216T014941Z`: the right systems, but OpenCode Go's 5-hour usage limit stopped 26 of B's 78 fixture runs. Not used, because the run was incomplete.
+2. `golden-compare-20261216T014941Z`: the right systems, but a 5-hour usage limit of the inference plan stopped 26 of B's 78 fixture runs. Not used, because the run was incomplete.
 3. `golden-compare-20261216T052458Z`: the right systems, all 156 fixture runs scored and no call failed. This run is the decision.
 
 Every rerun was for a procedural reason (a wrong system, an incomplete run), never for a score. Run 2 favoured A on the same metric (unsupported Items, +4.9% [+1.9%, +9.0%]).

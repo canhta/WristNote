@@ -57,6 +57,7 @@ public enum OpenAIReply {
     model: String = "gpt-6-luna",
     inputTokens: Int = 900,
     cachedTokens: Int = 100,
+    cacheWriteTokens: Int = 0,
     outputTokens: Int = 300,
     commentary: String? = nil
   ) -> StubTransport.Reply {
@@ -86,7 +87,9 @@ public enum OpenAIReply {
       "output": output,
       "usage": [
         "input_tokens": inputTokens,
-        "input_tokens_details": ["cached_tokens": cachedTokens],
+        "input_tokens_details": [
+          "cached_tokens": cachedTokens, "cache_write_tokens": cacheWriteTokens,
+        ],
         "output_tokens": outputTokens,
         "output_tokens_details": ["reasoning_tokens": 0],
         "total_tokens": inputTokens + outputTokens,

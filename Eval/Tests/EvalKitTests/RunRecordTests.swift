@@ -156,6 +156,23 @@ private enum Mixed {
     #expect(text.contains("Judge calibration"))
   }
 
+  @Test func theReportPrintsWhatTheRunPaidOpenAIAndSaysFlexLatencyIsNotTheApps() async {
+    let ledger = CostLedger()
+    await ledger.recordText(
+      model: "gpt-6-luna", tier: "flex",
+      tokens: TokenUsage(input: 1000, cachedInput: 0, cacheWrite: 0, output: 100))
+    let record = RunRecord(
+      date: Mixed.date, set: .dev, description: Mixed.description, report: Mixed.report(),
+      judge: nil, spend: await ledger.summary())
+
+    let text = record.markdown
+
+    #expect(text.contains("## OpenAI spend"))
+    #expect(text.contains("OpenAI cost"))
+    #expect(text.contains("1 of 1 OpenAI text calls ran on Flex"))
+    #expect(!Mixed.record().markdown.contains("## OpenAI spend"))
+  }
+
   @Test func theGoldenMarkdownIsAggregateOnly() {
     let text = Mixed.record(set: .golden).markdown
 

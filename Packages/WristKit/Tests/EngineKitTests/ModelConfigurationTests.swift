@@ -34,6 +34,21 @@ import Testing
         == Decimal(string: "0.0019575"))
   }
 
+  @Test func aCacheWriteIsPricedAtOneAndAQuarterTimesInputOnGPT56AndLaterAndAtInputBefore() {
+    let luna = ModelConfiguration.extractionCandidates[1]
+    #expect(luna.dollarsPerMillionCacheWriteTokens == Decimal(string: "0.125"))
+    #expect(
+      ModelConfiguration.extractionCandidates[2].dollarsPerMillionCacheWriteTokens
+        == Decimal(string: "0.25"))
+    let mini = ModelConfiguration.current.answer
+    #expect(mini.dollarsPerMillionCacheWriteTokens == mini.dollarsPerMillionInputTokens)
+    // 1M input, of which 0.4M cached and 0.2M written: 0.4M x 0.10 + 0.4M x 0.01 + 0.2M x 0.125.
+    #expect(
+      luna.cost(
+        of: TokenUsage(input: 1_000_000, cachedInput: 400_000, cacheWrite: 200_000, output: 0))
+        == Decimal(string: "0.069"))
+  }
+
   @Test func costIsUnknownForAModelTheConfigurationDoesNotPrice() {
     let usage = Usage(
       audioSeconds: 5,
@@ -67,14 +82,6 @@ import Testing
     let judge = ModelConfiguration.judge
     #expect(judge.id == "gpt-6-luna")
     #expect(judge == ModelConfiguration.extractionCandidates[1])
-    #expect(judge.dollarsPerMillionInputTokens == Decimal(string: "0.10"))
-    #expect(judge.dollarsPerMillionCachedInputTokens == Decimal(string: "0.01"))
-    #expect(judge.dollarsPerMillionOutputTokens == Decimal(string: "0.50"))
-  }
-
-  @Test func theIndependentJudgeIsClaudeHaikuAtItsListedPrice() {
-    let judge = ModelConfiguration.independentJudge
-    #expect(judge.id == "claude-haiku-5-5")
     #expect(judge.dollarsPerMillionInputTokens == Decimal(string: "0.10"))
     #expect(judge.dollarsPerMillionCachedInputTokens == Decimal(string: "0.01"))
     #expect(judge.dollarsPerMillionOutputTokens == Decimal(string: "0.50"))

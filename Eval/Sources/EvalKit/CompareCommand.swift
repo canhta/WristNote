@@ -118,14 +118,13 @@ public struct CompareOptions: Sendable {
   /// defaulted to `EvalOptions.defaultResults`.
   public static func commandLine(_ arguments: [String]) throws -> CompareOptions {
     var options = try CompareOptions(arguments)
-    options.shared.inference = try options.shared.resolvedInference()
     options.shared.results = options.shared.results ?? EvalOptions.defaultResults
     return options
   }
 
   public struct Usage: Error, CustomStringConvertible {
     public var description: String {
-      "usage: eval compare <A> <B> [--set dev|golden|templates] [--fixtures <root>] [--results <dir>] [--env <file>] [--runs <n>] [--filter kind=<k>,lang=<l>,cond=<c>] [--sample <n>] [--no-judge] [--inference openai|opencode-go] [--transcription live|replay|reference] [--judge-model <id>], [--spoken-language en|vi], where A and B are `current` or key=value pairs of transcription (openai|apple), extraction (openai|apple), extraction-model, reasoning-effort, template (a built-in Template's ID), keywords (on|off) and language-hint (on|off)"
+      "usage: eval compare <A> <B> [--set dev|golden|templates] [--fixtures <root>] [--results <dir>] [--env <file>] [--runs <n>] [--filter kind=<k>,lang=<l>,cond=<c>] [--sample <n>] [--no-judge] [--transcription live|replay|reference] [--judge-model <id>], [--spoken-language en|vi], where A and B are `current` or key=value pairs of transcription (openai|apple), extraction (openai|apple), extraction-model, reasoning-effort, template (a built-in Template's ID), keywords (on|off) and language-hint (on|off)"
     }
   }
 
@@ -191,6 +190,7 @@ public struct CompareCommand: Sendable {
   public func run(
     makeEngine: (ModelConfiguration) throws -> any Engine,
     makeJudge: () throws -> any Judge,
+    spend: () async -> CostSummary? = { nil },
     print: (String) -> Void,
     fail: (String) -> Void
   ) async -> Int32 {
@@ -253,15 +253,16 @@ public struct CompareCommand: Sendable {
       }
       if shared.fixtureSet.isTunable || judgeRecord != nil {
         let date = now()
+        let spent = await spend()
         let records = (0..<2).map { index in
           RunRecord(
             date: date, set: shared.fixtureSet,
             description: RunDescription(
               engine: sides[index].stages.name, configuration: configurations[index],
               keywords: sides[index].keywords, runs: shared.runs, template: sides[index].template,
-              inference: shared.inferenceName, transcription: shared.transcription,
+              transcription: shared.transcription,
               spokenLanguage: shared.spokenLanguage),
-            report: reports[index], judge: judgeRecord)
+            report: reports[index], judge: judgeRecord, spend: spent)
         }
         let record = ComparisonRecord(
           date: date, systems: [options.a.text, options.b.text], a: records[0], b: records[1],

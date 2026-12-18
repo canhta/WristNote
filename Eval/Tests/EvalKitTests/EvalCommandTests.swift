@@ -44,6 +44,25 @@ import Testing
     #expect(try EvalOptions(["--set", "dev", "--show-items"]).showItems)
   }
 
+  @Test func freshAndStandardAreOffUnlessAskedFor() throws {
+    let plain = try EvalOptions([])
+    #expect(!plain.fresh && !plain.standard)
+    let asked = try EvalOptions(["--fresh", "--standard"])
+    #expect(asked.fresh && asked.standard)
+    let savings = InferenceSetup.Savings(options: asked)
+    #expect(savings.fresh && !savings.flex)
+    #expect(InferenceSetup.Savings(options: plain).flex)
+  }
+
+  @Test func onlyAGoldenRunKeepsNoVerdictOnDisk() throws {
+    #expect(
+      InferenceSetup.Savings(options: try EvalOptions(["--set", "golden"])).verdictDirectory == nil)
+    #expect(InferenceSetup.Savings(options: try EvalOptions([])).verdictDirectory != nil)
+    #expect(
+      InferenceSetup.Savings(options: try EvalOptions(["--set", "templates"])).verdictDirectory
+        != nil)
+  }
+
   @Test func theJudgeIsOnUnlessTurnedOffAndGoldenRefusesToTurnItOff() throws {
     #expect(try EvalOptions([]).judge)
     #expect(try !EvalOptions(["--no-judge"]).judge)

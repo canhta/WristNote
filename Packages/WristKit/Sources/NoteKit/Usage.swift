@@ -23,15 +23,18 @@ public struct Usage: Codable, Hashable, Sendable {
 }
 
 /// The tokens one text model consumed. `cachedInput` is the part of `input`
-/// billed at the cached rate.
+/// billed at the cached rate, `cacheWrite` the part billed at the cache-write
+/// rate.
 public struct TokenUsage: Codable, Hashable, Sendable {
   public let input: Int
   public let cachedInput: Int
+  public let cacheWrite: Int
   public let output: Int
 
-  public init(input: Int, cachedInput: Int, output: Int) {
+  public init(input: Int, cachedInput: Int, cacheWrite: Int = 0, output: Int) {
     self.input = input
     self.cachedInput = cachedInput
+    self.cacheWrite = cacheWrite
     self.output = output
   }
 
@@ -39,6 +42,7 @@ public struct TokenUsage: Codable, Hashable, Sendable {
     TokenUsage(
       input: input + other.input,
       cachedInput: cachedInput + other.cachedInput,
+      cacheWrite: cacheWrite + other.cacheWrite,
       output: output + other.output
     )
   }
