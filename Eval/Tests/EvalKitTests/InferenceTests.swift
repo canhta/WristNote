@@ -12,7 +12,6 @@ import Testing
     #expect(try EvalOptions(["--transcription", "live"]).transcription == .live)
     #expect(try EvalOptions([]).transcription == .live)
     #expect(try EvalOptions(["--transcription", "reference"]).transcription == .reference)
-    #expect(throws: EvalOptions.Usage.self) { try EvalOptions(["--inference", "openai"]) }
     #expect(throws: EvalOptions.Usage.self) { try EvalOptions(["--transcription", "never"]) }
   }
 

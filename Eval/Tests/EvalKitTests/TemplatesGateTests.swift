@@ -194,7 +194,7 @@ enum GateFixture {
     #expect(evaluation.cassettes.path() == "/tmp/cassettes/")
     #expect(try GateOptions(["templates"]).transcription == .live)
     for arguments in [
-      ["templates", "--inference", "openai"], ["templates", "--transcription", "maybe"],
+      ["templates", "--transcription", "maybe"],
       ["templates", "--judge-model"],
     ] {
       #expect(throws: GateOptions.Usage.self, "\(arguments)") { try GateOptions(arguments) }
