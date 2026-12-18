@@ -25,8 +25,6 @@ public struct StagedEngine: Engine {
     self.init(transcription: [engine], writing: [engine])
   }
 
-  public var takesTemplate: Bool { writing[0].takesTemplate }
-
   public func makeNote(from input: EngineInput) async throws -> EngineResult {
     // A Note no writing stage can write is not transcribed.
     var writers: [any NoteWriter] = []

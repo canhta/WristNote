@@ -11,7 +11,7 @@ import Foundation
 ///
 ///     swift run --package-path Eval eval [--set dev|golden|templates] [--env privates/.env]
 ///       [--runs 3] [--no-keywords] [--no-judge] [--show-items] [--extraction-model <id>]
-///       [--reasoning-effort none|low|medium|high|xhigh|max] [--extraction-prompt 3|4] [--template <built-in id>]
+///       [--reasoning-effort none|low|medium|high|xhigh|max] [--template <built-in id>]
 ///
 /// `dev` (the default) is for tuning prompts. `golden` is held out for
 /// decisions: it prints scores per kind of fixture and in total only, refuses
@@ -26,7 +26,7 @@ import Foundation
 ///
 ///     swift run --package-path Eval eval compare <A> <B> [--set dev|golden|templates] [--runs 3] ...
 ///
-/// runs two systems (`current`, or `extraction-model=<id>,reasoning-effort=<level>,extraction-prompt=3|4,keywords=on|off`)
+/// runs two systems (`current`, or `extraction-model=<id>,reasoning-effort=<level>,keywords=on|off`)
 /// over the same fixtures and compares the headline metrics with a paired bootstrap over fixtures.
 ///
 ///     swift run --package-path Eval eval calibrate [--split tuning|held-out] [--task item|adherence] [--env privates/.env]
@@ -38,10 +38,10 @@ import Foundation
 ///     swift run --package-path Eval eval gate templates [--env privates/.env]
 ///       [--transcription live|replay] [--judge-model <id>] [--runs 3] [--check] [--all]
 ///
-/// the check that must pass before the app writes Notes with Templates (ADR-0012, #77): the
+/// the check that must pass before the app writes Notes with Templates (ADR-0012, #102): the
 /// judge's held-out agreement on template adherence, each built-in Template's adherence, the fixed
 /// rules under adversarial Templates, and no regression against Default. `--check` runs only the
-/// offline checks.
+/// offline checks; until an Engine writes with a Template (#102) only `--check` runs.
 
 func run() async -> Int32 {
   let arguments = Array(CommandLine.arguments.dropFirst())

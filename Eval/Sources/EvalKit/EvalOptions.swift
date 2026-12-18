@@ -6,7 +6,7 @@ import NoteKit
 ///
 ///     eval [--set dev|golden|templates] [--transcribe-with openai|apple] [--extract-with openai|apple] [--spoken-language en|vi] [--fixtures <root>] [--results <dir>] [--cassettes <dir>] [--env <file>]
 ///       [--runs <n>] [--filter kind=<k>,lang=<l>,cond=<c>] [--sample <n>] [--no-keywords] [--no-judge] [--transcription live|replay|reference] [--judge-model <id>] [--show-items] [--extraction-model <id>]
-///       [--reasoning-effort none|low|medium|high|xhigh|max] [--extraction-prompt 3|4]
+///       [--reasoning-effort none|low|medium|high|xhigh|max] [--template <built-in id>]
 public struct EvalOptions: Sendable {
   public var fixtureSet = FixtureSet.dev
   /// Where each stage runs (`--transcribe-with`, `--extract-with`), as the
@@ -51,20 +51,10 @@ public struct EvalOptions: Sendable {
   /// A configured candidate to extract with, instead of the app's model.
   public var extractionModel: String?
   public var reasoningEffort: ReasoningEffort?
-  /// The note-extraction prompt to send instead of the app's: the candidate
-  /// that writes Templates (ADR-0012) runs here until its gate passes (#77).
-  public var extractionPrompt: Prompt?
   /// A built-in Template to write every fixture's Note with, instead of
-  /// Default (ADR-0012). It needs a prompt that takes Templates.
+  /// Default (ADR-0012). The command line refuses it until an Engine writes
+  /// with a Template (#102).
   public var template: TemplateID?
-
-  /// The note-extraction prompts a run may choose, by version.
-  public static let extractionPrompts = [Prompt.noteExtraction, .noteExtractionCandidate]
-
-  /// The note-extraction prompt with `version`; nil for any other.
-  static func extractionPrompt(version text: String) -> Prompt? {
-    extractionPrompts.first { "\($0.version)" == text }
-  }
 
   /// The folder of the chosen set under the fixtures root.
   public var fixtures: URL {
@@ -77,7 +67,7 @@ public struct EvalOptions: Sendable {
   /// with Apple extraction.
   public func configuration() throws -> ModelConfiguration {
     if stages.extraction == .apple {
-      guard extractionModel == nil, reasoningEffort == nil, extractionPrompt == nil, template == nil
+      guard extractionModel == nil, reasoningEffort == nil, template == nil
       else { throw AppleExtractionIsFixed() }
     }
     return try openAIConfiguration().staged(
@@ -86,11 +76,7 @@ public struct EvalOptions: Sendable {
 
   private func openAIConfiguration() throws -> ModelConfiguration {
     var current = ModelConfiguration.current
-    if let extractionPrompt { current = current.extracting(with: extractionPrompt) }
     if !languageHint { current = current.transcribing(withLanguages: []) }
-    if let template, template != .default, !current.extractionPrompt.takesTemplate {
-      throw TemplateNeedsPrompt(template: template.rawValue, prompt: current.extractionPrompt.id)
-    }
     guard extractionModel != nil || reasoningEffort != nil else { return current }
     guard let id = extractionModel ?? current.memoExtraction?.id else {
       throw ModelConfiguration.UnknownExtractionModel(modelID: "none")
@@ -107,8 +93,15 @@ public struct EvalOptions: Sendable {
   /// defaulted to `defaultResults`.
   public static func commandLine(_ arguments: [String]) throws -> EvalOptions {
     var options = try EvalOptions(arguments)
+    if options.writesWithTemplates { throw NoEngineWritesTemplates() }
     options.results = options.results ?? defaultResults
     return options
+  }
+
+  /// Whether this run scores Notes written with a Template other than
+  /// Default: the templates set, or `--template`.
+  public var writesWithTemplates: Bool {
+    fixtureSet == .templates || (template.map { $0 != .default } ?? false)
   }
 
   public init(_ arguments: [String], comparing: Bool = false) throws {
@@ -171,11 +164,6 @@ public struct EvalOptions: Sendable {
           throw Usage()
         }
         reasoningEffort = effort
-      case "--extraction-prompt":
-        guard let prompt = arguments.popFirst().flatMap(Self.extractionPrompt(version:)) else {
-          throw Usage()
-        }
-        extractionPrompt = prompt
       case "--template":
         guard let id = arguments.popFirst(),
           Template.builtIn(TemplateID(id), in: .english) != nil
@@ -211,7 +199,7 @@ public struct EvalOptions: Sendable {
   /// nothing of the OpenAI extraction's configuration applies.
   public struct AppleExtractionIsFixed: Error, CustomStringConvertible {
     public var description: String {
-      "Apple extraction runs the on-device model with the Apple prompts: --extraction-model, --reasoning-effort, --extraction-prompt and --template do not apply"
+      "Apple extraction runs the on-device model with the Apple prompts: --extraction-model, --reasoning-effort and --template do not apply"
     }
   }
 
@@ -231,16 +219,16 @@ public struct EvalOptions: Sendable {
 
   public struct Usage: Error, CustomStringConvertible {
     public var description: String {
-      "usage: eval [--set dev|golden|templates] [--transcribe-with openai|apple] [--extract-with openai|apple] [--spoken-language en|vi] [--fixtures <root>] [--results <dir>] [--cassettes <dir>] [--env <file>] [--runs <n>] [--filter kind=<k>,lang=<l>,cond=<c>] [--sample <n>] [--no-keywords] [--no-judge] [--transcription live|replay|reference] [--judge-model <id>] [--show-items] [--extraction-model <id>] [--reasoning-effort <level>] [--extraction-prompt 3|4] [--template <built-in id>]"
+      "usage: eval [--set dev|golden|templates] [--transcribe-with openai|apple] [--extract-with openai|apple] [--spoken-language en|vi] [--fixtures <root>] [--results <dir>] [--cassettes <dir>] [--env <file>] [--runs <n>] [--filter kind=<k>,lang=<l>,cond=<c>] [--sample <n>] [--no-keywords] [--no-judge] [--transcription live|replay|reference] [--judge-model <id>] [--show-items] [--extraction-model <id>] [--reasoning-effort <level>] [--template <built-in id>]"
     }
   }
 
-  /// A Template reaches the model only through a prompt that takes one.
-  public struct TemplateNeedsPrompt: Error, CustomStringConvertible {
-    public let template: String
-    public let prompt: String
+  /// No Engine writes the Note with a Template yet: scoring one would score
+  /// the Default Note under the Template's name (ADR-0012).
+  public struct NoEngineWritesTemplates: Error, CustomStringConvertible {
+    public init() {}
     public var description: String {
-      "Template \"\(template)\" needs a note-extraction prompt that takes Templates, and \(prompt) is sent none: add --extraction-prompt 4"
+      "no Engine writes with a Template yet, see #102: the templates set, --template, template= and `eval gate templates` (but --check) are refused until it lands (ADR-0012)"
     }
   }
 

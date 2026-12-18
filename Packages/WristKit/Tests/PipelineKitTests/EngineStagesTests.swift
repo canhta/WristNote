@@ -12,7 +12,6 @@ import WristKitTestSupport
 /// the error it is given.
 actor FakeStage: Transcriber, NoteWriter {
   nonisolated let name: EngineName
-  nonisolated let takesTemplate = false
   private let transcriptionFailure: EngineError?
   private let writingFailure: EngineError?
   private(set) var transcribed = 0

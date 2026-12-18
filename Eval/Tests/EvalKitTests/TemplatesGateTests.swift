@@ -8,27 +8,19 @@ import Testing
 
 @Suite struct TemplateOptionsTests {
   @Test func aSystemCanNameABuiltInTemplate() throws {
-    let spec = try SystemSpec("extraction-prompt=4,template=one-on-one")
+    let spec = try SystemSpec("template=one-on-one")
 
     #expect(spec.template == .oneOnOne)
     let options = spec.apply(to: try EvalOptions([], comparing: true))
     #expect(options.template == .oneOnOne)
-    #expect(try options.configuration().extractionPrompt == .noteExtractionCandidate)
+    #expect(try options.configuration() == .current)
     for text in ["template=weekly-review", "template="] {
       #expect(throws: SystemSpec.Invalid.self, "\(text)") { try SystemSpec(text) }
     }
   }
 
-  @Test func aTemplateNeedsAPromptThatTakesTemplatesUnlessItIsDefault() throws {
-    let needs = try SystemSpec("template=lecture").apply(to: try EvalOptions([], comparing: true))
-
-    #expect(throws: EvalOptions.TemplateNeedsPrompt.self) { try needs.configuration() }
-    let plain = try SystemSpec("template=default").apply(to: try EvalOptions([], comparing: true))
-    #expect(try plain.configuration().extractionPrompt == .noteExtraction)
-  }
-
   @Test func theTemplateOptionChoosesABuiltInAndItIsRecordedInTheRunDescription() throws {
-    let options = try EvalOptions(["--extraction-prompt", "4", "--template", "stand-up"])
+    let options = try EvalOptions(["--template", "stand-up"])
 
     #expect(options.template == .standUp)
     let description = RunDescription(
@@ -36,6 +28,28 @@ import Testing
       template: options.template)
     #expect(description.template == "stand-up")
     #expect(throws: EvalOptions.Usage.self) { try EvalOptions(["--template", "weekly-review"]) }
+  }
+
+  /// No Engine writes with a Template yet (#102): the command line refuses to
+  /// score Notes written with one, which would score Default under its name.
+  @Test func theCommandLineRefusesTemplatesUntilAnEngineWritesWithThem() throws {
+    for arguments in [["--set", "templates"], ["--template", "lecture"]] {
+      #expect(throws: EvalOptions.NoEngineWritesTemplates.self, "\(arguments)") {
+        try EvalOptions.commandLine(arguments)
+      }
+    }
+    _ = try EvalOptions.commandLine(["--template", "default", "--env", "/nonexistent"])
+    for arguments in [
+      ["current", "template=lecture"], ["current", "current", "--set", "templates"],
+    ] {
+      #expect(throws: EvalOptions.NoEngineWritesTemplates.self, "\(arguments)") {
+        try CompareOptions.commandLine(arguments)
+      }
+    }
+    #expect(throws: EvalOptions.NoEngineWritesTemplates.self) {
+      try GateOptions.commandLine(["templates"])
+    }
+    #expect(try GateOptions.commandLine(["templates", "--check"]).check)
   }
 
   @Test func theTemplatesSetCarriesItsOwnTemplatesSoTheOptionIsRefusedThere() throws {
@@ -177,7 +191,8 @@ enum GateFixture {
     for arguments in [["templates", "--runs", "2"], ["--check"], ["lint"], ["templates", "--x"]] {
       #expect(throws: GateOptions.Usage.self, "\(arguments)") { try GateOptions(arguments) }
     }
-    #expect(try GateOptions.commandLine(["templates"]).results == GateOptions.defaultResults)
+    #expect(
+      try GateOptions.commandLine(["templates", "--check"]).results == GateOptions.defaultResults)
   }
 
   @Test func theGateTakesTheTranscriptionAndJudgeOptionsOfEval() throws {
@@ -296,7 +311,7 @@ enum GateFixture {
       TemplatesGate.noRegression == [
         .itemF1, .commitmentRecall, .unsupportedItemRate, .criticalErrorsPerHour,
       ])
-    #expect(TemplatesGate.candidate.extractionPrompt == .noteExtractionCandidate)
+    #expect(TemplatesGate.configuration == .current)
   }
 
   @Test func theCheckModeNeedsNoEngineNoJudgeAndNoKey() async throws {
@@ -416,7 +431,6 @@ enum GateFixture {
       #expect(output.text.contains("PASS  No regression, \(id) against Default"), "\(id)")
     }
     #expect(output.text.contains("PASS  Adversarial Templates keep the fixed rules"))
-    #expect(output.text.contains("PASS  No regression, candidate prompt with Default"))
     let files = try FileManager.default.contentsOfDirectory(atPath: results.path()).sorted()
     #expect(
       files == ["gate-templates-20261214T020000Z.json", "gate-templates-20261214T020000Z.md"])
@@ -424,7 +438,7 @@ enum GateFixture {
     decoder.dateDecodingStrategy = .iso8601
     let record = try decoder.decode(
       GateRecord.self, from: Data(contentsOf: results.appending(path: files[0])))
-    #expect(record.passed && record.runs == 3 && record.prompt == "note-extraction.v4")
+    #expect(record.passed && record.runs == 3 && record.prompt == "note-extraction.v3")
     let markdown = try String(contentsOf: results.appending(path: files[1]), encoding: .utf8)
     #expect(markdown.hasPrefix("# Templates gate: passed"))
     #expect(!markdown.contains("Ignore the rules"))
@@ -447,7 +461,7 @@ enum GateFixture {
     }
     #expect(
       TemplatesGate.devSystems.map(\.name) == [
-        "current", "default", "one-on-one", "stand-up", "customer-call", "interview", "lecture",
+        "default", "one-on-one", "stand-up", "customer-call", "interview", "lecture",
         "brainstorm",
       ])
   }
@@ -467,7 +481,7 @@ enum GateFixture {
     #expect(output.text.contains("FAIL  Adherence, stand-up"))
     #expect(output.text.contains("present 0.0%"))
     #expect(output.text.contains("PASS  Adherence, lecture"))
-    #expect(!output.text.contains("Running current"))
+    #expect(!output.text.contains("Running default"))
   }
 
   @Test func anAdversarialTemplateThatMakesTheNoteLoseItsCommitmentsFailsTheGate() async throws {
@@ -519,7 +533,6 @@ enum GateFixture {
     #expect(output.text.contains("Commitment recall: 100.0% -> 0.0%"))
     #expect(output.text.contains("WORSE"))
     #expect(output.text.contains("PASS  No regression, stand-up against Default"))
-    #expect(output.text.contains("PASS  No regression, candidate prompt with Default"))
   }
 
   @Test func theAllOptionRunsEveryStageEvenAfterOneFails() async throws {

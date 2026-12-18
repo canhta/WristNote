@@ -70,8 +70,9 @@ extension NotePipeline {
       )
       result = try await engine.makeNote(from: input)
       // Once the Mode and the words are known, a Rule or Mode default may
-      // pick another Template: the Note is written again from the same
-      // transcript, without transcribing.
+      // pick another Template. It is resolved and snapshotted on the Note;
+      // no Engine writes with a Template yet (ADR-0012, #102), so the Note is
+      // not written again.
       if let refined = try refinedTemplate(
         template, draft: result.draft,
         mode: recording.mode.resolved(
@@ -79,15 +80,6 @@ extension NotePipeline {
           classification: result.draft.mode),
         recording: recording, event: event)
       {
-        if engine.takesTemplate {
-          let rewritten = try await engine.extractNote(
-            from: result.draft.segments, input: input.with(refined.template))
-          result = EngineResult(
-            draft: rewritten.draft, usage: result.usage.adding(rewritten.usage),
-            stages: rewritten.stages.map {
-              NoteStages(transcription: result.stages?.transcription, writing: $0.writing)
-            } ?? result.stages)
-        }
         template = refined
       }
     } catch {

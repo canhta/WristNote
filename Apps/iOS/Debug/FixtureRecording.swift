@@ -141,8 +141,6 @@
 
   /// A fake Engine returning a fixed memo draft.
   struct FixtureEngine: Engine {
-    let takesTemplate = true
-
     func answer(_ input: QuestionInput) async throws -> AnswerResult {
       AnswerResult(
         draft: AnswerDraft(
@@ -162,10 +160,7 @@
       return EngineResult(
         draft: NoteDraft(
           title: draft.title, oneLiner: draft.oneLiner, mode: draft.mode, items: draft.items,
-          segments: transcript.isEmpty ? draft.segments : transcript, flags: draft.flags,
-          sections: input.template.sections.map {
-            NoteSection(heading: $0.heading, text: "- \(draft.oneLiner)")
-          }),
+          segments: transcript.isEmpty ? draft.segments : transcript, flags: draft.flags),
         usage: .none)
     }
 

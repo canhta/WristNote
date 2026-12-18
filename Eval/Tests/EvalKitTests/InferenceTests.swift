@@ -41,8 +41,6 @@ import Testing
 
 /// An Engine that only records the transcripts it is asked to extract from.
 actor ExtractionRecorder: Engine {
-  nonisolated let takesTemplate = true
-
   private(set) var transcripts: [[Segment]] = []
   private(set) var madeFromAudio = 0
 
