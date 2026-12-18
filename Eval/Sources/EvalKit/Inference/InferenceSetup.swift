@@ -2,14 +2,12 @@ import EngineKit
 import Foundation
 import NoteKit
 
-/// What a run talks to: the endpoint, its key, and whether transcription is
+/// What a run talks to: the OpenAI key, and whether transcription is
 /// replayed. The commands build their Engine and judge through it, so every
-/// call of a run shares one transport (and one Go session).
+/// call of a run shares one transport.
 public struct InferenceSetup: Sendable {
-  public let inference: Inference
   private let key: String
   private let transport: any HTTPTransport
-  private let goTransport: OpenCodeGoTransport?
   private let replayed: [UUID: ReplayedTranscription.Recording]?
   private let judgeModelID: String?
   /// The one language the Apple Engine transcribes in (`--spoken-language`);
@@ -19,32 +17,21 @@ public struct InferenceSetup: Sendable {
   private let languages: [UUID: SpokenLanguage]
 
   public init(
-    inference: Inference, key: String, transport: any HTTPTransport = URLSessionTransport(),
+    key: String, transport: any HTTPTransport = URLSessionTransport(),
     replayed: [UUID: ReplayedTranscription.Recording]? = nil, judgeModel: String? = nil,
     spokenLanguage: SpokenLanguage? = nil, languages: [UUID: SpokenLanguage] = [:]
   ) {
-    self.inference = inference
     self.spokenLanguage = spokenLanguage
     self.languages = languages
     self.key = key
     self.replayed = replayed
     self.judgeModelID = judgeModel
-    switch inference {
-    case .openai:
-      goTransport = nil
-      self.transport = transport
-    case .opencodeGo:
-      let go = OpenCodeGoTransport(inner: transport)
-      goTransport = go
-      self.transport = go
-    }
+    self.transport = transport
   }
 
-  /// The setup a command line asks for: the endpoint from the flag or the env
-  /// file, its key from the env file, and with `--transcription replay` the
-  /// transcriptions of the dev cassettes.
+  /// The setup a command line asks for: the OpenAI key from the env file, and
+  /// with `--transcription replay` the transcriptions of the dev cassettes.
   public init(options: EvalOptions) throws {
-    let inference = try Inference.resolve(flag: options.inference, envFile: options.envFile)
     let replayed =
       options.transcription == .replay
       ? try ReplayedTranscription.load(
@@ -53,8 +40,7 @@ public struct InferenceSetup: Sendable {
       throw CassetteFolder.NoCassettes(folder: options.cassettes.path())
     }
     self.init(
-      inference: inference,
-      key: try Secrets.value(named: inference.keyName, envFile: options.envFile),
+      key: try Secrets.value(named: "OPENAI_API_KEY", envFile: options.envFile),
       replayed: replayed, judgeModel: options.judgeModel,
       spokenLanguage: options.spokenLanguage,
       languages: try Evaluation.spokenLanguages(in: options.fixtures))
@@ -96,17 +82,6 @@ public struct InferenceSetup: Sendable {
       engine: openAIEngine(), model: try ModelConfiguration.judgeModel(id: judgeModelID),
       reasoningEffort: ModelConfiguration.judgeReasoningEffort)
   }
-
-  /// What the run spent on Go; `nil` when it did not use Go.
-  public func goUsage() async -> GoUsage? { await goTransport?.usage() }
-
-  /// `goUsage` as report lines.
-  public func usageLines() async -> [String] {
-    guard let usage = await goUsage() else { return [] }
-    return [
-      "Go usage            \(usage.calls) calls (\(usage.failedCalls) failed), allowance \(String(format: "%.4f", usage.allowance)), list-price estimate \(EvalCommand.dollars(Decimal(usage.listCost))), tokens in \(usage.inputTokens) out \(usage.outputTokens)"
-    ]
-  }
 }
 
 /// A stage set to Apple cannot run on this Mac.
@@ -126,19 +101,15 @@ extension ModelConfiguration {
   public struct UnknownJudgeModel: Error, CustomStringConvertible {
     public let modelID: String
     public var description: String {
-      "\(modelID) is not a known model for the judge; known: \((candidatesForJudge).map(\.id).joined(separator: ", "))"
+      "\(modelID) is not a known model for the judge; known: \(extractionCandidates.map(\.id).joined(separator: ", "))"
     }
-  }
-
-  private static var candidatesForJudge: [TextModel] {
-    [judge, independentJudge] + extractionCandidates
   }
 
   /// The judge's model: `id` among the configured models, or
   /// `ModelConfiguration.judge` when there is none.
   public static func judgeModel(id: String?) throws -> TextModel {
     guard let id else { return judge }
-    guard let model = candidatesForJudge.first(where: { $0.id == id }) else {
+    guard let model = extractionCandidates.first(where: { $0.id == id }) else {
       throw UnknownJudgeModel(modelID: id)
     }
     return model

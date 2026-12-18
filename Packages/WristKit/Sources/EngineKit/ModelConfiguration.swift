@@ -110,26 +110,14 @@ public struct ModelConfiguration: Hashable, Sendable {
 
   /// The text model Eval's judge runs on: it decides whether a predicted
   /// Item is the same Item as a gold one, and whether a Note answers a gold
-  /// question (ADR-0009). It is `gpt-6-luna`, the app's own extraction model,
-  /// because OpenCode Go serves it and not a stronger one. That is acceptable
-  /// for a comparison of two systems on the same extraction model, where the
-  /// judge's bias is the same on both sides; absolute scores are labelled as
-  /// possibly optimistic, and a comparison across extraction models needs a
-  /// judge that is none of them. A calibration gate decides whether it is good
-  /// enough. Standard short-context prices (see `extractionCandidates`).
+  /// question (ADR-0009). It is `gpt-6-luna`, the app's own extraction model.
+  /// That is acceptable for a comparison of two systems on the same extraction
+  /// model, where the judge's bias is the same on both sides; absolute scores
+  /// are labelled as possibly optimistic, and a comparison across extraction
+  /// models needs a judge that is none of them (`eval compare` refuses
+  /// otherwise). A calibration gate decides whether it is good enough.
+  /// Standard short-context prices (see `extractionCandidates`).
   public static let judge = extractionCandidates[1]
-
-  /// The judge for a comparison across extraction models (ADR-0009): a model
-  /// that is none of `extractionCandidates`, so neither compared model judges
-  /// itself. OpenCode Go serves it; it passed the held-out calibration gate
-  /// before its first comparison (#83). Price: platform.claude.com, Claude
-  /// Haiku 5.5 overview, prompts up to 100,000 tokens.
-  public static let independentJudge = TextModel(
-    id: "claude-haiku-5-5",
-    dollarsPerMillionInputTokens: Decimal(sign: .plus, exponent: -1, significand: 1),
-    dollarsPerMillionCachedInputTokens: Decimal(sign: .plus, exponent: -2, significand: 1),
-    dollarsPerMillionOutputTokens: Decimal(sign: .plus, exponent: -1, significand: 5)
-  )
 
   /// Apple's on-device foundation model, which the Apple Engine extracts and
   /// answers with. It runs on the Wearer's device: no token is billed

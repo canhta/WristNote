@@ -23,7 +23,7 @@ public struct EvalCommand: Sendable {
     self.now = now
     description = RunDescription(
       engine: engine, configuration: configuration, keywords: options.keywords, runs: options.runs,
-      template: options.template, inference: options.inferenceName,
+      template: options.template,
       transcription: options.transcription,
       spokenLanguage: options.stages.transcription == .apple ? options.spokenLanguage : nil)
   }

@@ -1,7 +1,7 @@
 import EngineKit
 import Foundation
 
-/// `eval calibrate [--split tuning|held-out] [--task item|adherence] [--env <file>] [--inference openai|opencode-go] [--judge-model <id>]`:
+/// `eval calibrate [--split tuning|held-out] [--task item|adherence] [--env <file>] [--judge-model <id>]`:
 /// the judge on one calibration split, alone. Tune a judge prompt with the tuning split,
 /// which prints every pair the judge got wrong; check the gate with the
 /// held-out split, which prints aggregates only (ADR-0009). `--task
@@ -35,7 +35,7 @@ public struct CalibrateCommand: Sendable {
         case "adherence": task = .adherence
         default: throw Usage()
         }
-      case "--env", "--inference", "--judge-model":
+      case "--env", "--judge-model":
         guard let value = arguments.popFirst() else { throw Usage() }
         shared += [argument, value]
       default: throw Usage()
@@ -48,7 +48,7 @@ public struct CalibrateCommand: Sendable {
 
   public struct Usage: Error, CustomStringConvertible {
     public var description: String {
-      "usage: eval calibrate [--split tuning|held-out] [--task item|adherence] [--env <file>] [--inference openai|opencode-go] [--judge-model <id>]"
+      "usage: eval calibrate [--split tuning|held-out] [--task item|adherence] [--env <file>] [--judge-model <id>]"
     }
   }
 

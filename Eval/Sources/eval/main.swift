@@ -35,17 +35,13 @@ import Foundation
 /// split, which lists every pair it got wrong; the held-out split is the
 /// gate's and prints aggregates only (ADR-0009).
 ///
-///     swift run --package-path Eval eval gate templates [--env privates/.env] [--inference openai|opencode-go]
+///     swift run --package-path Eval eval gate templates [--env privates/.env]
 ///       [--transcription live|replay] [--judge-model <id>] [--runs 3] [--check] [--all]
 ///
 /// the check that must pass before the app writes Notes with Templates (ADR-0012, #77): the
 /// judge's held-out agreement on template adherence, each built-in Template's adherence, the fixed
 /// rules under adversarial Templates, and no regression against Default. `--check` runs only the
 /// offline checks.
-/// What the run spent on OpenCode Go, when it used it.
-func printUsage(of setup: InferenceSetup?) async {
-  for line in await setup?.usageLines() ?? [] { print(line) }
-}
 
 func run() async -> Int32 {
   let arguments = Array(CommandLine.arguments.dropFirst())
@@ -69,7 +65,6 @@ func run() async -> Int32 {
       makeJudge: { try (setup ?? InferenceSetup(options: options)).judge() },
       print: { print($0) },
       fail: { FileHandle.standardError.write(Data("\($0)\n".utf8)) })
-    await printUsage(of: setup)
     return exit
   } catch {
     FileHandle.standardError.write(Data("eval: \(error)\n".utf8))
@@ -90,7 +85,6 @@ func compare(_ arguments: [String]) async -> Int32 {
       makeJudge: { try (setup ?? InferenceSetup(options: options.shared)).judge() },
       print: { print($0) },
       fail: { FileHandle.standardError.write(Data("\($0)\n".utf8)) })
-    await printUsage(of: setup)
     return exit
   } catch {
     FileHandle.standardError.write(Data("eval compare: \(error)\n".utf8))
@@ -112,7 +106,6 @@ func gate(_ arguments: [String]) async -> Int32 {
       makeJudge: { try (setup ?? InferenceSetup(options: evaluation)).judge() },
       print: { print($0) },
       fail: { FileHandle.standardError.write(Data("\($0)\n".utf8)) })
-    await printUsage(of: setup)
     return exit
   } catch {
     FileHandle.standardError.write(Data("eval gate: \(error)\n".utf8))
@@ -136,7 +129,6 @@ func record(_ arguments: [String]) async -> Int32 {
       makeJudge: { try (setup ?? InferenceSetup(options: options)).judge() },
       print: { print($0) },
       fail: { FileHandle.standardError.write(Data("\($0)\n".utf8)) })
-    await printUsage(of: setup)
     return exit
   } catch {
     FileHandle.standardError.write(Data("eval record: \(error)\n".utf8))
@@ -160,17 +152,10 @@ func baseline(_ arguments: [String]) -> Int32 {
 func calibrate(_ arguments: [String]) async -> Int32 {
   do {
     let command = try CalibrateCommand(arguments)
-    var setup: InferenceSetup?
-    let exit = await command.run(
-      makeJudge: {
-        let made = try InferenceSetup(options: command.options)
-        setup = made
-        return try made.judge()
-      },
+    return await command.run(
+      makeJudge: { try InferenceSetup(options: command.options).judge() },
       print: { print($0) },
       fail: { FileHandle.standardError.write(Data("\($0)\n".utf8)) })
-    await printUsage(of: setup)
-    return exit
   } catch {
     FileHandle.standardError.write(Data("eval calibrate: \(error)\n".utf8))
     return 2
