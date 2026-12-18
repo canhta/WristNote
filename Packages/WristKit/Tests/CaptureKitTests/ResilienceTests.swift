@@ -2,6 +2,7 @@ import AVFAudio
 import CaptureKit
 import Foundation
 import NoteKit
+import TestScratch
 import Testing
 import TransferKit
 import WristKitTestSupport
@@ -17,8 +18,7 @@ struct ResilienceTests {
 
   init() {
     store = ChunkStore(
-      directory: FileManager.default.temporaryDirectory
-        .appending(path: "ResilienceTests-\(UUID().uuidString)")
+      directory: TestScratch.path("ResilienceTests")
     )
     recorder = Recorder(
       source: source, transport: transport, store: store, alerts: alerts, clock: clock)

@@ -20,7 +20,7 @@ final class ChunkReception: Sendable {
   ///   - sessionReady: Called whenever the session can reach a Watch app.
   init(
     modelContainer: ModelContainer,
-    setup: OpenAISetup,
+    selection: EngineSelection,
     reminders: RemindersDestination,
     calendar: CalendarSetup,
     uploads: BackgroundUploadTransport?,
@@ -31,7 +31,7 @@ final class ChunkReception: Sendable {
       modelContainer: modelContainer,
       inbox: inbox,
       audioDirectory: try PhoneStorage.audio(),
-      engine: { try setup.engine() },
+      engine: { try selection.engine() },
       destinations: [reminders],
       retention: { AudioRetention.stored() },
       profile: { Profile.stored() },
@@ -48,7 +48,7 @@ final class ChunkReception: Sendable {
     let answerer = QuestionAnswerer(
       modelContainer: modelContainer,
       audioDirectory: try PhoneStorage.audio(),
-      engine: { try setup.engine() }
+      engine: { try selection.engine() }
     )
     link = PhoneChunkLink(
       inbox: inbox,

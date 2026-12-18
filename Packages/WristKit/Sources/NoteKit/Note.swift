@@ -38,6 +38,10 @@ public final class Note {
   public var processedAt: Date?
   /// What the Engine consumed to make this Note.
   public var usage = Usage.none
+  /// Where each stage of making the Note ran; `nil` until it is made.
+  public var stages: NoteStages?
+  /// Why the last attempt to make the Note failed; `nil` once it is made.
+  public var problem: NoteProblem?
   /// How many times the Engine has failed to make this Note since it was
   /// last queued or retried.
   public var failedAttempts = 0

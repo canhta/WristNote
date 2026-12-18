@@ -30,12 +30,17 @@ public struct Evaluation: Sendable {
   /// is the one it extracts from the reference transcript. Live and replayed
   /// transcription are the Engine's business.
   public let transcription: TranscriptionSource
+  /// Where the run puts the Segment audio it cuts; removed when the run ends,
+  /// whether it finishes or throws.
+  public let scratch: URL
 
   public init(
     fixtures: URL, configuration: ModelConfiguration, keywords: Bool = true, runs: Int = 1,
     filter: FixtureFilter = .all, sample: Int? = nil, builtInTemplate: TemplateID? = nil,
-    transcription: TranscriptionSource = .live
+    transcription: TranscriptionSource = .live,
+    scratch: URL = FileManager.default.temporaryDirectory
   ) {
+    self.scratch = scratch
     self.fixtures = fixtures
     self.configuration = configuration
     self.keywords = keywords
@@ -49,8 +54,10 @@ public struct Evaluation: Sendable {
   public func run(_ engine: any Engine, judge: (any Judge)? = nil) async throws
     -> EvalReport
   {
-    let segmentRoot = FileManager.default.temporaryDirectory
+    let segmentRoot =
+      scratch
       .appending(path: "eval-segments-\(UUID().uuidString)", directoryHint: .isDirectory)
+    defer { try? FileManager.default.removeItem(at: segmentRoot) }
     var reports: [RunReport] = []
     for run in 1...runs {
       var results: [FixtureResult] = []
@@ -61,9 +68,6 @@ public struct Evaluation: Sendable {
           try await self.run(engine, judge: judge, on: folder, segmentFolder: segmentFolder))
       }
       reports.append(RunReport(results: results))
-    }
-    if FileManager.default.fileExists(atPath: segmentRoot.path(percentEncoded: false)) {
-      try FileManager.default.removeItem(at: segmentRoot)
     }
     return EvalReport(runs: reports)
   }

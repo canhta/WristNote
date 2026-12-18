@@ -43,6 +43,7 @@ import html
 import json
 import os
 import re
+import struct
 import subprocess
 import sys
 import tarfile
@@ -91,16 +92,38 @@ def to_wav(source, out):
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", source, "-ac", "1", "-ar", str(RATE), out], check=True)
 
 
+def zero_header_times(path):
+    """afconvert stamps the encode time into the mvhd, tkhd and mdhd boxes; zero them so a rebuild is byte-identical."""
+    with open(path, "r+b") as f:
+        data = bytearray(f.read())
+
+        def walk(start, end):
+            while start + 8 <= end:
+                size, kind = struct.unpack(">I4s", data[start : start + 8])
+                if kind in (b"moov", b"trak", b"mdia"):
+                    walk(start + 8, start + size)
+                elif kind in (b"mvhd", b"tkhd", b"mdhd"):
+                    width = 8 if data[start + 8] == 1 else 4
+                    data[start + 12 : start + 12 + 2 * width] = bytes(2 * width)
+                start += size
+
+        walk(0, len(data))
+        f.seek(0)
+        f.write(data)
+
+
 def encode(wav_path, folder):
     levelled = wav_path + ".levelled.wav"
+    audio = os.path.join(folder, "audio.m4a")
     subprocess.run(
         ["ffmpeg", "-loglevel", "error", "-y", "-i", wav_path, "-af", "loudnorm=I=-23:TP=-2:LRA=11", "-ac", "1", "-ar", str(RATE), levelled],
         check=True,
     )
     subprocess.run(
-        ["afconvert", "-f", "m4af", "-d", "aac@16000", "-c", "1", "-b", "32000", levelled, os.path.join(folder, "audio.m4a")],
+        ["afconvert", "-f", "m4af", "-d", "aac@16000", "-c", "1", "-b", "32000", levelled, audio],
         check=True,
     )
+    zero_header_times(audio)
 
 
 def dump(gold):

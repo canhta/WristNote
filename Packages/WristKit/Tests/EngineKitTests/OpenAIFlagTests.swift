@@ -18,18 +18,17 @@ import WristKitTestSupport
   ) async throws -> (request: URLRequest, draft: NoteDraft) {
     var note = OpenAIReply.memoNote
     note["flags"] = flags
-    let transport = StubTransport([
-      OpenAIReply.transcription("Send Lan the revised deck by Friday."),
-      OpenAIReply.extraction(note),
-    ])
+    let transport = StubTransport(
+      Array(repeating: OpenAIReply.transcription("Send Lan the revised deck by Friday."), count: 3)
+        + [OpenAIReply.extraction(note)])
     let engine = OpenAIEngine(apiKey: "sk-test-not-a-real-key", transport: transport)
+    let audio = try EngineFixture.audioFile()
     let result = try await engine.makeNote(
       from: EngineFixture.input(
-        segments: [
+        segments: (0..<3).map {
           SegmentAudio(
-            id: 0, audio: try EngineFixture.audioFile(), startMilliseconds: 0,
-            durationMilliseconds: 21_000)
-        ], marks: marks))
+            id: $0, audio: audio, startMilliseconds: $0 * 21_000, durationMilliseconds: 21_000)
+        }, marks: marks))
     return (try #require(await transport.requests.last), result.draft)
   }
 
@@ -74,5 +73,49 @@ import WristKitTestSupport
         DraftFlag(markIndex: 0, summary: "Pricing was the open question."),
         DraftFlag(markIndex: 2, summary: "Lan owns the vendor call."),
       ])
+  }
+}
+
+/// A Mark with nothing said around it after transcription gets no flag.
+@Suite struct MarkSpeechTests {
+  static let transcript = [
+    Segment(id: 0, startMilliseconds: 0, durationMilliseconds: 10_000, text: "  \n"),
+    Segment(id: 1, startMilliseconds: 10_000, durationMilliseconds: 10_000, text: "Pricing."),
+  ]
+
+  @Test func aMarkKeepsOnlyTheSegmentsThatHoldSpeech() {
+    let mark = MarkContext(index: 0, milliseconds: 10_000, segmentIDs: [0, 1, 7])
+
+    #expect(
+      mark.speaking(in: Self.transcript)
+        == MarkContext(index: 0, milliseconds: 10_000, segmentIDs: [1]))
+  }
+
+  @Test func aMarkWhoseSegmentsAreBlankOrMissingIsNotGiven() {
+    #expect(
+      MarkContext(index: 0, milliseconds: 5_000, segmentIDs: [0]).speaking(in: Self.transcript)
+        == nil)
+    #expect(
+      MarkContext(index: 0, milliseconds: 5_000, segmentIDs: [7]).speaking(in: Self.transcript)
+        == nil)
+  }
+
+  @Test func theModelIsNotAskedForAMarkWithNoSpeechAfterTranscription() async throws {
+    let transport = StubTransport([
+      OpenAIReply.transcription("   "),
+      OpenAIReply.extraction(OpenAIReply.memoNote),
+    ])
+    let engine = OpenAIEngine(apiKey: "sk-test-not-a-real-key", transport: transport)
+    _ = try await engine.makeNote(
+      from: EngineFixture.input(
+        segments: [
+          SegmentAudio(
+            id: 0, audio: try EngineFixture.audioFile(), startMilliseconds: 0,
+            durationMilliseconds: 21_000)
+        ], marks: [MarkContext(index: 0, milliseconds: 10_000, segmentIDs: [0])]))
+
+    let request = try #require(await transport.requests.last)
+    let input = try #require(request.jsonBody["input"] as? String)
+    #expect(!input.contains("Mark"))
   }
 }

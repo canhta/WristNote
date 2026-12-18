@@ -23,11 +23,16 @@ public enum EngineError: Error, Equatable, Sendable {
   case noExtractionModel
   /// A prompt resource is missing from the app bundle.
   case missingPrompt(String)
+  /// The on-device model or its assets are not ready yet, or it took too
+  /// long; it may be ready later.
+  case modelUnavailable
+  /// The on-device transcriber or model does not handle the language.
+  case unsupportedLanguage
 
   /// Whether another attempt may succeed.
   public var isRetryable: Bool {
     switch self {
-    case .rateLimited, .serviceUnavailable, .network: true
+    case .rateLimited, .serviceUnavailable, .network, .modelUnavailable: true
     default: false
     }
   }

@@ -10,6 +10,7 @@ struct NoteDetailView: View {
   let note: Note
   let player: RecordingPlayer
   @Environment(\.retryNote) private var retryNote
+  @Environment(EngineSetupModel.self) private var engineSetup
   @State private var tab = Tab.note
 
   enum Tab: Hashable {
@@ -63,24 +64,38 @@ struct NoteDetailView: View {
       if note.status == .queued {
         Section {
           if let retryAt = note.retryAt {
-            Text(
-              "No connection to OpenAI. Trying again \(retryAt, format: .relative(presentation: .named))."
-            )
-            .foregroundStyle(.secondary)
-          } else {
-            Text("Waiting for your OpenAI key. Add it to turn this Recording into a Note.")
+            if let problem = note.problem {
+              Text(problem.wearerText())
+            }
+            Text("Trying again \(retryAt, format: .relative(presentation: .named)).")
+              .foregroundStyle(.secondary)
+          } else if let blockText = engineSetup.blockText {
+            Text(blockText)
               .foregroundStyle(.secondary)
           }
         }
       }
       if note.status == .failed {
         Section {
-          Text("This Recording could not be turned into a Note. The audio is still on this iPhone.")
+          Text((note.problem ?? .other).wearerText())
+          Text("The audio is still on this iPhone.")
             .foregroundStyle(.secondary)
+          if !engineSetup.hasOpenAIKey {
+            Text("With your own OpenAI key, OpenAI takes over when this iPhone can't.")
+              .foregroundStyle(.secondary)
+          }
           Button("Retry", systemImage: "arrow.clockwise") {
             let noteID = note.id
             Task { await retryNote(noteID) }
           }
+        }
+      }
+      if note.status == .ready, let stages = note.stages {
+        Section("Made By") {
+          if let transcription = stages.transcription {
+            LabeledContent("Transcription") { Text(transcription.transcriberName) }
+          }
+          LabeledContent("Writing") { Text(stages.writing.writerName) }
         }
       }
     }
@@ -457,5 +472,23 @@ struct FlowLayout: Layout {
     }
     if !current.indices.isEmpty { rows.append(current) }
     return rows
+  }
+}
+
+extension EngineName {
+  /// Who transcribed a Note, in the Wearer's words.
+  fileprivate var transcriberName: LocalizedStringResource {
+    switch self {
+    case .apple: "This iPhone"
+    case .openAI: "OpenAI"
+    }
+  }
+
+  /// Who wrote a Note, in the Wearer's words.
+  fileprivate var writerName: LocalizedStringResource {
+    switch self {
+    case .apple: "Apple Intelligence"
+    case .openAI: "OpenAI"
+    }
   }
 }

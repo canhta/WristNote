@@ -498,6 +498,74 @@
         }
       }
     },
+    "Apple Intelligence": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence"
+          }
+        }
+      }
+    },
+    "Apple Intelligence can't write Notes on this iPhone now. Choose Automatic or OpenAI for writing, or your Recordings wait safely on this iPhone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence can't write Notes on this iPhone now. Choose Automatic or OpenAI for writing, or your Recordings wait safely on this iPhone."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence hiện không viết được ghi chú trên iPhone này. Hãy chọn Tự động hoặc OpenAI cho phần viết, nếu không các bản ghi âm sẽ được giữ an toàn trên iPhone này."
+          }
+        }
+      }
+    },
+    "Apple Intelligence turns your Recordings into Notes on this iPhone, with nothing to set up. With your own OpenAI key, OpenAI takes over when this iPhone can't.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence turns your Recordings into Notes on this iPhone, with nothing to set up. With your own OpenAI key, OpenAI takes over when this iPhone can't."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence chuyển các bản ghi âm của bạn thành ghi chú ngay trên iPhone này, không cần thiết lập gì. Với khóa OpenAI của riêng bạn, OpenAI sẽ làm thay khi iPhone này không làm được."
+          }
+        }
+      }
+    },
+    "Apple Intelligence writes Notes on this iPhone, free and private. OpenAI writes them with your key, billed per Note, and follows your Templates. Automatic uses Apple Intelligence, and OpenAI with your key when it can't.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence writes Notes on this iPhone, free and private. OpenAI writes them with your key, billed per Note, and follows your Templates. Automatic uses Apple Intelligence, and OpenAI with your key when it can't."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence viết ghi chú ngay trên iPhone này, miễn phí và riêng tư. OpenAI viết bằng khóa của bạn, tính phí theo từng ghi chú, và theo mẫu của bạn. Tự động dùng Apple Intelligence, và dùng OpenAI với khóa của bạn khi Apple Intelligence không làm được."
+          }
+        }
+      }
+    },
     "Attendee": {
       "extractionState": "manual",
       "localizations": {
@@ -1263,6 +1331,23 @@
         }
       }
     },
+    "Made By": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Made By"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thực hiện bởi"
+          }
+        }
+      }
+    },
     "Mark": {
       "extractionState": "manual",
       "localizations": {
@@ -1552,23 +1637,6 @@
         }
       }
     },
-    "No connection to OpenAI. Trying again %@.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No connection to OpenAI. Trying again %@."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không kết nối được với OpenAI. Sẽ thử lại %@."
-          }
-        }
-      }
-    },
     "No words heard.": {
       "extractionState": "manual",
       "localizations": {
@@ -1773,6 +1841,23 @@
         }
       }
     },
+    "On This iPhone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On This iPhone"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trên iPhone này"
+          }
+        }
+      }
+    },
     "On a Note Notification": {
       "extractionState": "manual",
       "localizations": {
@@ -1786,6 +1871,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Trên thông báo ghi chú"
+          }
+        }
+      }
+    },
+    "On this iPhone is free and nothing leaves it. OpenAI hears accents and mixed English and Vietnamese better, and is billed to your key. Automatic uses this iPhone, and OpenAI with your key when it can't.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On this iPhone is free and nothing leaves it. OpenAI hears accents and mixed English and Vietnamese better, and is billed to your key. Automatic uses this iPhone, and OpenAI with your key when it can't."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trên iPhone này thì miễn phí và không gì rời khỏi máy. OpenAI nghe các giọng nói khác nhau và tiếng Anh xen tiếng Việt tốt hơn, và tính phí vào khóa của bạn. Tự động dùng iPhone này, và dùng OpenAI với khóa của bạn khi iPhone không làm được."
           }
         }
       }
@@ -1841,19 +1943,19 @@
         }
       }
     },
-    "OpenAI Key": {
+    "OpenAI Key Saved": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "OpenAI Key"
+            "value": "OpenAI Key Saved"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Khóa OpenAI"
+            "value": "Đã lưu khóa OpenAI"
           }
         }
       }
@@ -2436,6 +2538,23 @@
         }
       }
     },
+    "The audio is still on this iPhone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The audio is still on this iPhone."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Âm thanh vẫn còn trên iPhone này."
+          }
+        }
+      }
+    },
     "The audio of this Recording has been deleted.": {
       "extractionState": "manual",
       "localizations": {
@@ -2504,23 +2623,6 @@
         }
       }
     },
-    "This Recording could not be turned into a Note. The audio is still on this iPhone.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "This Recording could not be turned into a Note. The audio is still on this iPhone."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không tạo được ghi chú từ bản ghi âm này. Âm thanh vẫn còn trên iPhone này."
-          }
-        }
-      }
-    },
     "This Series is gone, so the Rule does nothing": {
       "extractionState": "manual",
       "localizations": {
@@ -2534,6 +2636,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Chuỗi này không còn nữa, nên quy tắc không có tác dụng"
+          }
+        }
+      }
+    },
+    "This iPhone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This iPhone"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone này"
+          }
+        }
+      }
+    },
+    "This iPhone can't transcribe on its own. Choose Automatic or OpenAI for transcription, or your Recordings wait safely on this iPhone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This iPhone can't transcribe on its own. Choose Automatic or OpenAI for transcription, or your Recordings wait safely on this iPhone."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone này không tự chép lời được. Hãy chọn Tự động hoặc OpenAI cho phần chép lời, nếu không các bản ghi âm sẽ được giữ an toàn trên iPhone này."
           }
         }
       }
@@ -2623,6 +2759,57 @@
         }
       }
     },
+    "Transcription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transcription"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chép lời"
+          }
+        }
+      }
+    },
+    "Transcription and Writing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transcription and Writing"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chép lời và viết"
+          }
+        }
+      }
+    },
+    "Trying again %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trying again %@."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sẽ thử lại %@."
+          }
+        }
+      }
+    },
     "Unsure": {
       "extractionState": "manual",
       "localizations": {
@@ -2653,6 +2840,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cho đến khi bạn thêm khóa, các bản ghi âm sẽ được giữ an toàn trên iPhone này."
+          }
+        }
+      }
+    },
+    "Until you add your OpenAI key, your Recordings wait safely on this iPhone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Until you add your OpenAI key, your Recordings wait safely on this iPhone."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cho đến khi bạn thêm khóa OpenAI, các bản ghi âm sẽ được giữ an toàn trên iPhone này."
           }
         }
       }
@@ -2721,23 +2925,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Từ vựng"
-          }
-        }
-      }
-    },
-    "Waiting for your OpenAI key. Add it to turn this Recording into a Note.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Waiting for your OpenAI key. Add it to turn this Recording into a Note."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đang chờ khóa OpenAI của bạn. Hãy thêm khóa để biến bản ghi âm này thành ghi chú."
           }
         }
       }
@@ -2895,6 +3082,40 @@
         }
       }
     },
+    "With a key, OpenAI takes over when this iPhone can't, and runs whatever you set to OpenAI in Transcription and Writing.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With a key, OpenAI takes over when this iPhone can't, and runs whatever you set to OpenAI in Transcription and Writing."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khi có khóa, OpenAI sẽ làm thay khi iPhone này không làm được, và làm những phần bạn đặt là OpenAI trong Chép lời và viết."
+          }
+        }
+      }
+    },
+    "With your own OpenAI key, OpenAI takes over when this iPhone can't.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With your own OpenAI key, OpenAI takes over when this iPhone can't."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Với khóa OpenAI của riêng bạn, OpenAI sẽ làm thay khi iPhone này không làm được."
+          }
+        }
+      }
+    },
     "Word": {
       "extractionState": "manual",
       "localizations": {
@@ -2976,6 +3197,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "WristNote không mở được ghi chú."
+          }
+        }
+      }
+    },
+    "Writing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Writing"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viết"
           }
         }
       }

@@ -1,6 +1,7 @@
 import Foundation
 import NoteKit
 import Synchronization
+import TestScratch
 import Testing
 
 @testable import EngineKit
@@ -113,6 +114,23 @@ final class ScriptedServer: URLProtocol {
   }
 }
 
+/// Waits until `condition` holds, polling for at most `timeout`, and records
+/// an issue when it never does. For an effect another task or the session
+/// produces, where a fixed sleep would pass or fail with the machine's load.
+func eventually(
+  timeout: Duration = .seconds(10), sourceLocation: SourceLocation = #_sourceLocation,
+  _ condition: () -> Bool
+) async throws {
+  let deadline = ContinuousClock.now + timeout
+  while !condition() {
+    guard ContinuousClock.now < deadline else {
+      Issue.record("The condition did not hold within \(timeout)", sourceLocation: sourceLocation)
+      return
+    }
+    try await Task.sleep(for: .milliseconds(5))
+  }
+}
+
 /// The background-capable transport sends each request's body from a file,
 /// as a background URLSession requires, and hands back the reply like any
 /// other transport.
@@ -122,8 +140,7 @@ final class ScriptedServer: URLProtocol {
   let noteID = UUID()
 
   init() throws {
-    uploads = FileManager.default.temporaryDirectory
-      .appending(path: "BackgroundUploadTransportTests-\(UUID().uuidString)")
+    uploads = TestScratch.path("BackgroundUploadTransportTests")
     let configuration = URLSessionConfiguration.ephemeral
     configuration.protocolClasses = [ScriptedServer.self]
     transport = try BackgroundUploadTransport(
@@ -162,7 +179,7 @@ final class ScriptedServer: URLProtocol {
     let sending = Task {
       try await transport.send(request(to: host, body: Data("audio".utf8)), for: noteID)
     }
-    try await Task.sleep(for: .milliseconds(50))
+    try await eventually { (try? uploadFiles().isEmpty) == false }
 
     let file = uploads.appending(path: try #require(try uploadFiles().first))
     let protection =

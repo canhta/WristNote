@@ -6,6 +6,7 @@ import SwiftData
 import Synchronization
 import Testing
 import TransferKit
+import WristKitTestSupport
 
 @testable import PipelineKit
 

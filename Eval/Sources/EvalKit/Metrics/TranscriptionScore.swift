@@ -1,3 +1,4 @@
+import EngineKit
 import Foundation
 
 /// How a transcript compares with the reference transcript (ADR-0009):

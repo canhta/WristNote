@@ -4,11 +4,17 @@ import NoteKit
 
 /// The `eval` command line:
 ///
-///     eval [--set dev|golden|templates] [--fixtures <root>] [--results <dir>] [--cassettes <dir>] [--env <file>]
+///     eval [--set dev|golden|templates] [--transcribe-with openai|apple] [--extract-with openai|apple] [--spoken-language en|vi] [--fixtures <root>] [--results <dir>] [--cassettes <dir>] [--env <file>]
 ///       [--runs <n>] [--filter kind=<k>,lang=<l>,cond=<c>] [--sample <n>] [--no-keywords] [--no-judge] [--inference openai|opencode-go] [--transcription live|replay|reference] [--judge-model <id>] [--show-items] [--extraction-model <id>]
 ///       [--reasoning-effort none|low|medium|high|xhigh|max] [--extraction-prompt 3|4]
 public struct EvalOptions: Sendable {
   public var fixtureSet = FixtureSet.dev
+  /// Where each stage runs (`--transcribe-with`, `--extract-with`), as the
+  /// app's setting puts it (ADR-0004).
+  public var stages = EvalStages()
+  /// The one language the Apple Engine transcribes in (`--spoken-language`);
+  /// `nil` transcribes each fixture in its gold Note's expected language.
+  public var spokenLanguage: SpokenLanguage?
   /// The folder holding one folder per set.
   public var fixturesRoot = URL(fileURLWithPath: "Eval/Fixtures", isDirectory: true)
   /// Where a run writes its record and report; `nil` writes none. `--results`
@@ -68,10 +74,20 @@ public struct EvalOptions: Sendable {
     fixturesRoot.appending(path: fixtureSet.rawValue, directoryHint: .isDirectory)
   }
 
-  /// The app's model configuration with the extraction model and reasoning
-  /// effort this run asks for. Throws when the model is not a configured
-  /// candidate.
+  /// The app's model configuration with the stages, extraction model and
+  /// reasoning effort this run asks for. Throws when the model is not a
+  /// configured candidate, or when an OpenAI extraction setting is given
+  /// with Apple extraction.
   public func configuration() throws -> ModelConfiguration {
+    if stages.extraction == .apple {
+      guard extractionModel == nil, reasoningEffort == nil, extractionPrompt == nil, template == nil
+      else { throw AppleExtractionIsFixed() }
+    }
+    return try openAIConfiguration().staged(
+      transcription: stages.transcription, writing: stages.extraction)
+  }
+
+  private func openAIConfiguration() throws -> ModelConfiguration {
     var current = ModelConfiguration.current
     if let extractionPrompt { current = current.extracting(with: extractionPrompt) }
     if !languageHint { current = current.transcribing(withLanguages: []) }
@@ -122,6 +138,21 @@ public struct EvalOptions: Sendable {
           throw Usage()
         }
         fixtureSet = chosen
+      case "--transcribe-with":
+        guard let name = arguments.popFirst(), let chosen = EvalStages.engine(named: name) else {
+          throw Usage()
+        }
+        stages.transcription = chosen
+      case "--extract-with":
+        guard let name = arguments.popFirst(), let chosen = EvalStages.engine(named: name) else {
+          throw Usage()
+        }
+        stages.extraction = chosen
+      case "--spoken-language":
+        guard let name = arguments.popFirst(), let chosen = SpokenLanguage(rawValue: name) else {
+          throw Usage()
+        }
+        spokenLanguage = chosen
       case "--fixtures":
         guard let path = arguments.popFirst() else { throw Usage() }
         fixturesRoot = URL(fileURLWithPath: path, isDirectory: true)
@@ -191,6 +222,7 @@ public struct EvalOptions: Sendable {
     }
     runs = requestedRuns ?? (comparing || fixtureSet == .golden ? Self.decisionRuns : 1)
     if fixtureSet == .templates && template != nil { throw TemplateOnTemplates() }
+    if comparing && stages != EvalStages() { throw StagesInSystems() }
     if fixtureSet == .golden
       && (transcription == .replay || (endpointChosen && transcription == .live))
     {
@@ -199,6 +231,21 @@ public struct EvalOptions: Sendable {
     if fixtureSet == .golden && showItems { throw ShowItemsOnGolden() }
     if fixtureSet == .golden && !judge { throw JudgeOffOnGolden() }
     if fixtureSet == .golden && (filtered || sample != nil) { throw FilterOnGolden() }
+  }
+
+  /// Apple extraction runs the on-device model with the Apple prompts:
+  /// nothing of the OpenAI extraction's configuration applies.
+  public struct AppleExtractionIsFixed: Error, CustomStringConvertible {
+    public var description: String {
+      "Apple extraction runs the on-device model with the Apple prompts: --extraction-model, --reasoning-effort, --extraction-prompt and --template do not apply"
+    }
+  }
+
+  /// `eval compare` names the stages in each system.
+  public struct StagesInSystems: Error, CustomStringConvertible {
+    public var description: String {
+      "eval compare takes no --transcribe-with or --extract-with: name the stages in each system, `transcription=apple,extraction=openai`"
+    }
   }
 
   /// No cassette holds held-out audio, and OpenCode Go cannot transcribe it.
@@ -210,7 +257,7 @@ public struct EvalOptions: Sendable {
 
   public struct Usage: Error, CustomStringConvertible {
     public var description: String {
-      "usage: eval [--set dev|golden|templates] [--fixtures <root>] [--results <dir>] [--cassettes <dir>] [--env <file>] [--runs <n>] [--filter kind=<k>,lang=<l>,cond=<c>] [--sample <n>] [--no-keywords] [--no-judge] [--inference openai|opencode-go] [--transcription live|replay|reference] [--judge-model <id>] [--show-items] [--extraction-model <id>] [--reasoning-effort <level>] [--extraction-prompt 3|4] [--template <built-in id>]"
+      "usage: eval [--set dev|golden|templates] [--transcribe-with openai|apple] [--extract-with openai|apple] [--spoken-language en|vi] [--fixtures <root>] [--results <dir>] [--cassettes <dir>] [--env <file>] [--runs <n>] [--filter kind=<k>,lang=<l>,cond=<c>] [--sample <n>] [--no-keywords] [--no-judge] [--inference openai|opencode-go] [--transcription live|replay|reference] [--judge-model <id>] [--show-items] [--extraction-model <id>] [--reasoning-effort <level>] [--extraction-prompt 3|4] [--template <built-in id>]"
     }
   }
 
@@ -248,6 +295,36 @@ public struct EvalOptions: Sendable {
   public struct ShowItemsOnGolden: Error, CustomStringConvertible {
     public var description: String {
       "--show-items is refused for the golden set: it is held out and never feeds a prompt edit (ADR-0008)"
+    }
+  }
+}
+
+/// Where each stage of a scored system runs (ADR-0004).
+public struct EvalStages: Hashable, Sendable {
+  public var transcription: EngineName
+  public var extraction: EngineName
+
+  public init(transcription: EngineName = .openAI, extraction: EngineName = .openAI) {
+    self.transcription = transcription
+    self.extraction = extraction
+  }
+
+  /// `apple` or `openai`, as the command line writes an Engine.
+  public static func engine(named name: String) -> EngineName? {
+    switch name {
+    case "apple": .apple
+    case "openai": .openAI
+    default: nil
+    }
+  }
+
+  /// The name a report gives the system.
+  public var name: String {
+    switch (transcription, extraction) {
+    case (.openAI, .openAI): "OpenAI"
+    case (.apple, .apple): "Apple"
+    case (.openAI, .apple): "OpenAI transcription, Apple extraction"
+    case (.apple, .openAI): "Apple transcription, OpenAI extraction"
     }
   }
 }

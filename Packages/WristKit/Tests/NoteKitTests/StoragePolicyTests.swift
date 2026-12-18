@@ -1,4 +1,5 @@
 import Foundation
+import TestScratch
 import Testing
 
 @testable import NoteKit
@@ -10,8 +11,7 @@ import Testing
   }
 
   @Test func protectingAFileSetsTheNoteStorageProtectionClass() throws {
-    let directory = FileManager.default.temporaryDirectory.appending(
-      path: "StoragePolicy-\(UUID())")
+    let directory = TestScratch.path("StoragePolicy")
     try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
     let file = directory.appending(path: "audio.m4a")
     try Data("audio".utf8).write(to: file)
@@ -22,7 +22,7 @@ import Testing
   }
 
   @Test func aProtectedDirectoryIsCreatedWithItsParentsProtected() throws {
-    let root = FileManager.default.temporaryDirectory.appending(path: "StoragePolicy-\(UUID())")
+    let root = TestScratch.path("StoragePolicy")
     let directory = root.appending(path: "Audio", directoryHint: .isDirectory)
 
     try StoragePolicy.createProtectedDirectory(at: directory)
@@ -31,7 +31,7 @@ import Testing
   }
 
   @Test func protectingEverythingInAFolderCoversNestedFiles() throws {
-    let root = FileManager.default.temporaryDirectory.appending(path: "StoragePolicy-\(UUID())")
+    let root = TestScratch.path("StoragePolicy")
     let nested = root.appending(path: "a/b", directoryHint: .isDirectory)
     try FileManager.default.createDirectory(at: nested, withIntermediateDirectories: true)
     let file = nested.appending(path: "x.store-wal")
@@ -44,7 +44,7 @@ import Testing
   }
 
   @Test func protectingAMissingFileThrows() {
-    let missing = FileManager.default.temporaryDirectory.appending(path: "gone-\(UUID())")
+    let missing = TestScratch.path("gone")
     #expect(throws: (any Error).self) { try StoragePolicy.protect(missing) }
   }
 

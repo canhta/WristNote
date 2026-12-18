@@ -79,6 +79,7 @@
         calendar: { usesFixtureCalendar ? FixtureCalendar() : nil }
       )
       let chunks = try writeChunks(noteID: UUID())
+      defer { try? FileManager.default.removeItem(at: chunks[0].file.deletingLastPathComponent()) }
       for index in [2, 0, 0, 1] {
         try await pipeline.receive(chunks[index])
       }

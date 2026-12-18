@@ -28,15 +28,26 @@ public struct RunDescription: Codable, Hashable, Sendable {
   public init(
     engine: String, configuration: ModelConfiguration, keywords: Bool, runs: Int,
     template: TemplateID? = nil, inference: String = Inference.openai.rawValue,
-    transcription: TranscriptionSource = .live
+    transcription: TranscriptionSource = .live, spokenLanguage: SpokenLanguage? = nil
   ) {
     self.engine = engine
     transcriptionModel = configuration.transcription.id
     memoExtractionModel = configuration.memoExtraction?.id
     longExtractionModel = configuration.longExtraction?.id
     extractionReasoningEffort = configuration.extractionReasoningEffort?.rawValue
-    languages = configuration.transcriptionLanguages
-    prompts = [configuration.extractionPrompt.id, Prompt.transcriptionContext.id]
+    // Without a named language the Apple Engine transcribes each fixture in
+    // its own.
+    languages =
+      configuration.transcriptionEngine == .apple
+      ? (spokenLanguage.map { [$0] } ?? SpokenLanguage.allCases).map(\.rawValue)
+      : configuration.transcriptionLanguages
+    let writing =
+      configuration.writingEngine == .apple
+      ? [Prompt.appleNoteExtraction.id, Prompt.appleNoteMerge.id]
+      : [configuration.extractionPrompt.id]
+    prompts =
+      writing
+      + (configuration.transcriptionEngine == .openAI ? [Prompt.transcriptionContext.id] : [])
     self.keywords = keywords
     self.runs = runs
     self.inference = inference

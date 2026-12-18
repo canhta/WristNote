@@ -1,6 +1,7 @@
 import EngineKit
 import Foundation
 import NoteKit
+import TestScratch
 import Testing
 
 @testable import EvalKit
@@ -129,7 +130,7 @@ import Testing
   }
 
   private func scratch() -> URL {
-    FileManager.default.temporaryDirectory.appending(path: "eval-results-\(UUID().uuidString)")
+    TestScratch.path("eval-results")
   }
 
   private static let names = (0..<8).map { "memo-\($0)" }
@@ -157,7 +158,7 @@ import Testing
       arguments + ["--fixtures", root.path(), "--results", (results ?? scratch()).path()])
     var transcript = Transcript()
     var configurations: [ModelConfiguration] = []
-    transcript.exit = await CompareCommand(options: options, engine: "Scripted", now: { instant })
+    transcript.exit = await CompareCommand(options: options, now: { instant })
       .run(
         makeEngine: {
           configurations.append($0)

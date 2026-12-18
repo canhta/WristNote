@@ -1,5 +1,6 @@
 import Foundation
 import NoteKit
+import TestScratch
 import Testing
 
 @testable import EvalKit
@@ -119,7 +120,7 @@ import Testing
   }
 
   @Test func aGoldNoteIsLoadedFromGoldJsonInItsFolder() throws {
-    let folder = FileManager.default.temporaryDirectory.appending(path: "gold-\(UUID())")
+    let folder = TestScratch.path("gold")
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     try Data(v2.utf8).write(to: folder.appending(path: "gold.json"))
 

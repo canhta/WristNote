@@ -1,0 +1,20 @@
+import Foundation
+
+/// An Engine that ran a stage of making a Note (ADR-0004).
+public enum EngineName: String, CaseIterable, Codable, Hashable, Sendable {
+  case apple
+  case openAI
+}
+
+/// Where each stage of a Note ran: the Engine that transcribed its Recording
+/// and the one that wrote it.
+public struct NoteStages: Codable, Hashable, Sendable {
+  /// `nil` when the Note was written from a transcript already in hand.
+  public var transcription: EngineName?
+  public var writing: EngineName
+
+  public init(transcription: EngineName?, writing: EngineName) {
+    self.transcription = transcription
+    self.writing = writing
+  }
+}

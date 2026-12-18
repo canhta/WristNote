@@ -15,8 +15,15 @@ public struct Prompt: Hashable, Sendable {
   /// switches to it, and this one replaces `noteExtraction`, only when the
   /// Templates gate passes (#77).
   public static let noteExtractionCandidate = Prompt(name: "note-extraction", version: 4)
-  /// The OpenAI Engine's instructions for answering a question about a Note.
+  /// Every Engine's instructions for answering a question about a Note.
   public static let answer = Prompt(name: "answer", version: 1)
+  /// The Apple Engine's instructions for turning a transcript, or one window
+  /// of it, into a Note: shorter than the OpenAI Engine's, to leave the
+  /// on-device context for the transcript.
+  public static let appleNoteExtraction = Prompt(name: "apple-note-extraction", version: 1)
+  /// The Apple Engine's instructions for the title, one-liner and mode of a
+  /// Note whose transcript was extracted window by window.
+  public static let appleNoteMerge = Prompt(name: "apple-note-merge", version: 1)
   /// The context every OpenAI transcription request starts its prompt with.
   public static let transcriptionContext = Prompt(name: "transcription-context", version: 1)
 

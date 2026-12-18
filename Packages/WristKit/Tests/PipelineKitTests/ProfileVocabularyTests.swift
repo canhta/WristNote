@@ -4,6 +4,7 @@ import NoteKit
 import SwiftData
 import Testing
 import TransferKit
+import WristKitTestSupport
 
 @testable import PipelineKit
 

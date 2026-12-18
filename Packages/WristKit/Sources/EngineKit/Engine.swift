@@ -1,8 +1,9 @@
 import Foundation
 import NoteKit
 
-/// The service that turns a Recording into a Note (ADR-0004). The pipeline
-/// talks only to this protocol; each Engine is one adapter behind it.
+/// What the pipeline talks to (ADR-0004): audio and context in, a Note draft
+/// out, with usage and where each stage ran. The app's one kind of Engine is
+/// `StagedEngine`, a transcription stage and a writing stage chosen apart.
 public protocol Engine: Sendable {
   /// Whether the Note is written with `EngineInput.template`. When false the
   /// Template never reaches the model, so writing the Note again with
@@ -19,6 +20,40 @@ public protocol Engine: Sendable {
 
   /// Answers a question about one Note from its transcript alone.
   func answer(_ input: QuestionInput) async throws -> AnswerResult
+}
+
+/// The transcription stage of an Engine: every Segment's audio in, its text
+/// out, on the Engine's timeline.
+public protocol Transcriber: Sendable {
+  var name: EngineName { get }
+  func transcribe(_ input: EngineInput) async throws -> Transcription
+}
+
+/// The writing stage of an Engine: a transcript in, the Note draft out; and
+/// the answer to a question from a Note's transcript.
+public protocol NoteWriter: Sendable {
+  var name: EngineName { get }
+  /// Whether the Note is written with `EngineInput.template`.
+  var takesTemplate: Bool { get }
+  /// Throws when this stage cannot write the Note of `input` at all, so
+  /// nothing is transcribed for a Note no stage can write.
+  func checkCanWrite(_ input: EngineInput) throws
+  /// The Note from `transcript`. `input.segments` may be empty; the
+  /// transcript's times are the ones the draft's Evidence is on.
+  func extractNote(from transcript: [Segment], input: EngineInput) async throws -> EngineResult
+  func answer(_ input: QuestionInput) async throws -> AnswerResult
+}
+
+/// What a transcription stage returns: every Segment with the text heard in
+/// it, in order, and what hearing it cost.
+public struct Transcription: Hashable, Sendable {
+  public let segments: [Segment]
+  public let usage: Usage
+
+  public init(segments: [Segment], usage: Usage) {
+    self.segments = segments
+    self.usage = usage
+  }
 }
 
 /// What an Engine is given: the Recording's Segments and its context.
@@ -110,6 +145,20 @@ public struct MarkContext: Codable, Hashable, Sendable {
     self.milliseconds = milliseconds
     self.segmentIDs = segmentIDs
   }
+
+  /// The Mark with only the Segments of `transcript` that hold speech, or nil
+  /// when none does: the Segmenter keeps noisy audio whole, so a Segment near
+  /// a Mark can come back from transcription with no words, and a Mark with
+  /// nothing said around it gets no flag.
+  public func speaking(in transcript: [Segment]) -> MarkContext? {
+    let spoken = Set(
+      transcript.filter {
+        !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+      }.map(\.id))
+    let heard = segmentIDs.filter(spoken.contains)
+    return heard.isEmpty
+      ? nil : MarkContext(index: index, milliseconds: milliseconds, segmentIDs: heard)
+  }
 }
 
 /// One Segment's audio as an Engine receives it.
@@ -129,14 +178,17 @@ public struct SegmentAudio: Hashable, Sendable, Identifiable {
   }
 }
 
-/// What an Engine returns: a Note draft and what it cost.
+/// What an Engine returns: a Note draft, what it cost, and where each stage
+/// ran (`nil` from a stage on its own, which `StagedEngine` fills in).
 public struct EngineResult: Hashable, Sendable {
   public let draft: NoteDraft
   public let usage: Usage
+  public let stages: NoteStages?
 
-  public init(draft: NoteDraft, usage: Usage) {
+  public init(draft: NoteDraft, usage: Usage, stages: NoteStages? = nil) {
     self.draft = draft
     self.usage = usage
+    self.stages = stages
   }
 }
 

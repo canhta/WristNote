@@ -1,5 +1,6 @@
 import Foundation
 import NoteKit
+import TestScratch
 import Testing
 import TransferKit
 
@@ -74,12 +75,11 @@ import TransferKit
 
   func store() -> ClipStore {
     ClipStore(
-      directory: FileManager.default.temporaryDirectory
-        .appending(path: "EvidenceClips-\(UUID().uuidString)", directoryHint: .isDirectory))
+      directory: TestScratch.path("EvidenceClips"))
   }
 
   func received(_ text: String = "clip") throws -> URL {
-    let file = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).m4a")
+    let file = TestScratch.path("clip.m4a")
     try Data(text.utf8).write(to: file)
     return file
   }

@@ -54,6 +54,8 @@ struct WristNoteApp: App {
     self.uploads = uploads
     let setup = OpenAISetup(
       keyStore: KeychainKeyStore(), transport: uploads ?? URLSessionTransport())
+    let apple: @Sendable () -> AppleCapabilities = { .current() }
+    let selection = EngineSelection(openAI: setup, apple: apple)
     let reminderStore = EventKitReminderStore()
     let reminderSettings = RemindersSettings()
     let reminders = RemindersDestination(store: reminderStore, settings: reminderSettings)
@@ -75,7 +77,8 @@ struct WristNoteApp: App {
     let reception: ChunkReception?
     do {
       reception = try ChunkReception(
-        modelContainer: store.get(), setup: setup,
+        modelContainer: store.get(),
+        selection: selection,
         reminders: reminders,
         calendar: calendar,
         uploads: uploads,
@@ -102,7 +105,7 @@ struct WristNoteApp: App {
     _rulesSettings = State(initialValue: rulesSettings)
     _templates = State(initialValue: templates)
     _engineSetup = State(
-      initialValue: EngineSetupModel(setup: setup) {
+      initialValue: EngineSetupModel(setup: setup, selection: selection, apple: apple) {
         await reception?.engineBecameReady()
       })
     _remindersSetup = State(
@@ -157,7 +160,11 @@ struct WristNoteApp: App {
     }
     .onChange(of: scenePhase) {
       switch scenePhase {
-      case .active: Task { await reception?.enforceRetention() }
+      case .active:
+        Task {
+          await engineSetup.refresh()
+          await reception?.enforceRetention()
+        }
       case .background: Task { await reception?.scheduleBackgroundRetry() }
       default: break
       }

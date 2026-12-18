@@ -72,7 +72,7 @@ public struct ModelConfiguration: Hashable, Sendable {
   /// What `usage` cost in dollars at these prices, or `nil` when it names a
   /// text model this configuration does not price.
   public func cost(of usage: Usage) -> Decimal? {
-    let textModels = [memoExtraction, longExtraction, answer].compactMap { $0 }
+    let textModels = [memoExtraction, longExtraction, answer, Self.appleOnDevice].compactMap { $0 }
     var dollars =
       Decimal(usage.audioSeconds) / 60 * transcription.dollarsPerAudioMinute
     for (id, tokens) in usage.tokensByModel {
@@ -130,6 +130,45 @@ public struct ModelConfiguration: Hashable, Sendable {
     dollarsPerMillionCachedInputTokens: Decimal(sign: .plus, exponent: -2, significand: 1),
     dollarsPerMillionOutputTokens: Decimal(sign: .plus, exponent: -1, significand: 5)
   )
+
+  /// Apple's on-device foundation model, which the Apple Engine extracts and
+  /// answers with. It runs on the Wearer's device: no token is billed
+  /// (developer.apple.com/documentation/foundationmodels, "Unlimited"
+  /// on-device usage in the Private Cloud Compute article's table).
+  public static let appleOnDevice = TextModel(
+    id: "apple-on-device",
+    dollarsPerMillionInputTokens: 0,
+    dollarsPerMillionCachedInputTokens: 0,
+    dollarsPerMillionOutputTokens: 0
+  )
+
+  /// Apple's on-device transcription, which the Apple Engine hears with:
+  /// free, like the on-device model.
+  public static let appleSpeech = TranscriptionModel(
+    id: "apple-speech-on-device", dollarsPerAudioMinute: 0)
+
+  /// The models of an Engine whose stages run where `transcription` and
+  /// `writing` say (ADR-0004): Apple's on-device models for an Apple stage,
+  /// this configuration's for an OpenAI one. Eval records a run under it.
+  public func staged(transcription: EngineName, writing: EngineName) -> ModelConfiguration {
+    let apple = writing == .apple
+    return ModelConfiguration(
+      transcription: transcription == .apple ? Self.appleSpeech : self.transcription,
+      memoExtraction: apple ? Self.appleOnDevice : memoExtraction,
+      longExtraction: apple ? Self.appleOnDevice : longExtraction,
+      answer: apple ? Self.appleOnDevice : answer,
+      extractionReasoningEffort: apple ? nil : extractionReasoningEffort,
+      extractionPrompt: apple ? .appleNoteExtraction : extractionPrompt,
+      transcriptionLanguages: transcriptionLanguages)
+  }
+
+  /// The Engine that transcribes under this configuration.
+  public var transcriptionEngine: EngineName {
+    transcription == Self.appleSpeech ? .apple : .openAI
+  }
+
+  /// The Engine that writes under this configuration.
+  public var writingEngine: EngineName { answer == Self.appleOnDevice ? .apple : .openAI }
 
   /// `modelID` is not in `extractionCandidates`.
   public struct UnknownExtractionModel: Error, CustomStringConvertible {

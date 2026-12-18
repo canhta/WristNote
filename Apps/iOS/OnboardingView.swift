@@ -100,11 +100,24 @@ struct OnboardingView: View {
   }
 
   @ViewBuilder private var engine: some View {
+    if engineSetup.isReady && !engineSetup.hasOpenAIKey {
+      Text(
+        "Apple Intelligence turns your Recordings into Notes on this iPhone, with nothing to set up. With your own OpenAI key, OpenAI takes over when this iPhone can't."
+      )
+      .foregroundStyle(.secondary)
+      Button("Add Your OpenAI Key", systemImage: "key") { isSettingUpEngine = true }
+        .buttonStyle(.bordered)
+    } else {
+      openAIEngine
+    }
+  }
+
+  @ViewBuilder private var openAIEngine: some View {
     Text(
       "OpenAI turns your Recordings into Notes, with your own key. Until you add one, your Recordings wait safely on this iPhone."
     )
     .foregroundStyle(.secondary)
-    if engineSetup.isReady {
+    if engineSetup.hasOpenAIKey {
       Button("Key Saved", systemImage: "checkmark.circle.fill") { isSettingUpEngine = true }
         .buttonStyle(.bordered)
     } else {

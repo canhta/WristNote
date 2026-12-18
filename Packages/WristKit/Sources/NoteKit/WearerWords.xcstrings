@@ -18,6 +18,23 @@
         }
       }
     },
+    "Apple Intelligence isn't ready yet. It may still be downloading.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence isn't ready yet. It may still be downloading."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence chưa sẵn sàng. Có thể vẫn đang tải về."
+          }
+        }
+      }
+    },
     "Asks": {
       "extractionState": "manual",
       "localizations": {
@@ -171,6 +188,23 @@
         }
       }
     },
+    "No connection to OpenAI.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No connection to OpenAI."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không kết nối được với OpenAI."
+          }
+        }
+      }
+    },
     "Open Questions": {
       "extractionState": "manual",
       "localizations": {
@@ -184,6 +218,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Câu hỏi bỏ ngỏ"
+          }
+        }
+      }
+    },
+    "OpenAI is busy or not responding.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI is busy or not responding."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI đang bận hoặc không phản hồi."
+          }
+        }
+      }
+    },
+    "OpenAI refused your key, or it has no credit left.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI refused your key, or it has no credit left."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI đã từ chối khóa của bạn, hoặc khóa đã hết tín dụng."
           }
         }
       }
@@ -337,6 +405,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "Điều này không có trong ghi chú."
+          }
+        }
+      }
+    },
+    "The model declined to write this Note.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The model declined to write this Note."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mô hình đã từ chối viết ghi chú này."
+          }
+        }
+      }
+    },
+    "This Recording could not be turned into a Note.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This Recording could not be turned into a Note."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không thể chuyển bản ghi âm này thành ghi chú."
+          }
+        }
+      }
+    },
+    "This Recording is too long to be written on this iPhone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This Recording is too long to be written on this iPhone."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bản ghi âm này quá dài để viết thành ghi chú trên iPhone này."
+          }
+        }
+      }
+    },
+    "This iPhone can't turn speech in this language into a Note on its own.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This iPhone can't turn speech in this language into a Note on its own."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone này không tự chuyển lời nói bằng ngôn ngữ này thành ghi chú được."
           }
         }
       }

@@ -24,7 +24,8 @@ public struct EvalCommand: Sendable {
     description = RunDescription(
       engine: engine, configuration: configuration, keywords: options.keywords, runs: options.runs,
       template: options.template, inference: options.inferenceName,
-      transcription: options.transcription)
+      transcription: options.transcription,
+      spokenLanguage: options.stages.transcription == .apple ? options.spokenLanguage : nil)
   }
 
   /// Runs and returns the exit code: 0 when every fixture scored, 1 when
