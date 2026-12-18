@@ -227,71 +227,43 @@ import WristKitTestSupport
 
   // MARK: - Re-writing
 
-  static let rewritten = NoteDraft(
-    title: "Deck review", oneLiner: "Ideas for the deck.", mode: .memo,
-    items: [
-      Fixture.item(.commitment, "I'll send the revised deck today.", segments: [0]),
-      Fixture.item(.decision, "We keep the release date.", owner: .others, segments: [1]),
-    ],
-    segments: [], sections: [NoteSection(heading: "Ideas", text: "- A shorter deck.")])
-
-  @Test @MainActor func reWritingUsesTheStoredTranscriptAndReplacesTheSummary() async throws {
+  /// No Engine writes with a Template yet (#102): choosing one for a ready
+  /// Note keeps its snapshot and costs no Engine call.
+  @Test @MainActor func aReWriteWithATemplateKeepsTheNoteAndCallsNoEngine() async throws {
     let watch = FakeWatch()
     let notion = ScriptedDestination("notion")
-    let engine = engine(rewrites: [.result(EngineResult(draft: Self.rewritten, usage: .none))])
+    let engine = engine()
     let pipeline = pipeline(engine: engine, destinations: [notion], watch: watch)
     let noteID = try await record(through: pipeline)
-    let transcript = try storedNote(noteID).segments
+    let before = try storedNote(noteID)
+    let (title, oneLiner, sections, usage) = (
+      before.title, before.oneLiner, before.sections, before.usage
+    )
+    let items = before.orderedItems.map(\.text)
 
     try await pipeline.rewrite(noteID: noteID, with: .template(.brainstorm))
 
     #expect(await engine.inputs.count == 1, "no second transcription")
-    let extraction = try #require(await engine.extractions.first)
-    #expect(extraction.transcript == transcript)
-    #expect(extraction.input.segments.isEmpty)
-    #expect(extraction.input.template.id == .brainstorm)
+    #expect(await engine.extractions.isEmpty, "no Engine call")
     let note = try storedNote(noteID)
-    #expect(note.title == "Deck review")
-    #expect(note.oneLiner == "Ideas for the deck.")
-    #expect(note.sections == [NoteSection(heading: "Ideas", text: "- A shorter deck.")])
-    #expect(note.segments == transcript)
+    #expect(note.title == title)
+    #expect(note.oneLiner == oneLiner)
+    #expect(note.sections == sections)
+    #expect(note.orderedItems.map(\.text) == items)
+    #expect(note.usage == usage)
     #expect(note.appliedTemplate?.id == .brainstorm)
     #expect(note.appliedTemplate?.source == .note)
-    #expect(watch.notes.map(\.title) == ["Stand-up", "Deck review"])
     #expect(notion.deliveries.count == 1, "a re-write sends nothing to a Destination")
   }
 
-  @Test @MainActor func itemsAlreadySentAreKeptAsTheyAreAndNeverSentAgain() async throws {
-    let reminders = ScriptedDestination("reminders", itemKinds: [.commitment])
-    let engine = engine(rewrites: [.result(EngineResult(draft: Self.rewritten, usage: .none))])
-    let pipeline = pipeline(engine: engine, destinations: [reminders])
-    let noteID = try await record(through: pipeline)
-    let sent = try storedNote(noteID).orderedItems.filter { $0.kind == .commitment }
-    #expect(sent.map(\.deliveredTo) == [[.reminders]])
-    #expect(try storedNote(noteID).orderedItems.first { $0.kind == .keyPoint }?.deliveredTo == [])
-
-    try await pipeline.rewrite(noteID: noteID, with: .template(.brainstorm))
-
-    let items = try storedNote(noteID).orderedItems
-    #expect(items.map(\.text) == ["I will send the deck.", "We keep the release date."])
-    #expect(items.map(\.position) == [0, 1])
-    #expect(items[0].deliveredTo == [.reminders])
-    #expect(reminders.deliveries.count == 1)
-    #expect(reminders.deliveries.first?.items.map(\.text) == ["I will send the deck."])
-    #expect(try container.mainContext.fetch(FetchDescriptor<Item>()).count == 2)
-  }
-
-  @Test @MainActor func aOneOffInstructionGoesThroughTheSameContractAndIsKeptOnTheNote()
-    async throws
-  {
-    let engine = engine(rewrites: [.result(EngineResult(draft: Self.rewritten, usage: .none))])
+  @Test @MainActor func aOneOffInstructionIsKeptOnTheNote() async throws {
+    let engine = engine()
     let pipeline = pipeline(engine: engine)
     let noteID = try await record(through: pipeline)
 
     try await pipeline.rewrite(noteID: noteID, with: .oneOff("  Drop the action items.  "))
 
-    let template = try #require(await engine.extractions.first?.input.template)
-    #expect(template.instructions == "Drop the action items.")
+    #expect(await engine.extractions.isEmpty)
     let applied = try #require(try storedNote(noteID).appliedTemplate)
     #expect(applied.id == nil)
     #expect(applied.source == .oneOff)
@@ -303,82 +275,31 @@ import WristKitTestSupport
 
   // MARK: - Preview
 
-  @Test @MainActor func aPreviewShowsTheTemplateOnTheStoredTranscriptAndChangesNothing()
-    async throws
-  {
+  @Test @MainActor func aPreviewShowsTheNoteAsItIsAndCallsNoEngine() async throws {
     let watch = FakeWatch()
-    let notion = ScriptedDestination("notion")
-    let used = Usage(
-      audioSeconds: 0, tokensByModel: ["model": TokenUsage(input: 7, cachedInput: 0, output: 3)])
-    let engine = engine(rewrites: [.result(EngineResult(draft: Self.rewritten, usage: used))])
-    let pipeline = pipeline(engine: engine, destinations: [notion], watch: watch)
+    let engine = engine()
+    let pipeline = pipeline(engine: engine, watch: watch)
     let noteID = try await record(through: pipeline)
     let before = try storedNote(noteID)
-    let (title, oneLiner, sections) = (before.title, before.oneLiner, before.sections)
-    let items = before.orderedItems.map(\.text)
+    let (title, oneLiner, sections, usage) = (
+      before.title, before.oneLiner, before.sections, before.usage
+    )
     let applied = before.appliedTemplate
-    let usageBefore = before.usage
     let draft = Template(
       name: "Unsaved", instructions: "Focus on ideas.",
       sections: [TemplateSection(heading: "Ideas")])
 
     let preview = try await pipeline.preview(noteID: noteID, template: draft)
 
-    #expect(preview.title == "Deck review")
-    #expect(preview.oneLiner == "Ideas for the deck.")
-    #expect(preview.sections == [NoteSection(heading: "Ideas", text: "- A shorter deck.")])
-    let extraction = try #require(await engine.extractions.first)
-    #expect(extraction.transcript == before.segments)
-    #expect(extraction.input.template.instructions == "Focus on ideas.")
-    #expect(await engine.inputs.count == 1, "no second transcription")
+    #expect(preview == NotePreview(title: title, oneLiner: oneLiner, sections: sections))
+    #expect(await engine.extractions.isEmpty, "no Engine call")
     let note = try storedNote(noteID)
-    #expect(note.title == title)
-    #expect(note.oneLiner == oneLiner)
-    #expect(note.sections == sections)
-    #expect(note.orderedItems.map(\.text) == items)
+    #expect(note.usage == usage, "nothing is spent")
     #expect(note.appliedTemplate == applied)
-    #expect(note.usage == usageBefore.adding(used), "the call is counted")
     #expect(watch.notes.count == 1, "the Watch is not told")
-    #expect(notion.deliveries.count == 1, "no Destination is sent anything")
-  }
-
-  @Test @MainActor func aPreviewOfAOneOffInstructionAndItsFailuresLeaveTheNoteAlone()
-    async throws
-  {
-    let engine = engine(rewrites: [
-      .result(EngineResult(draft: Self.rewritten, usage: .none)), .failure,
-    ])
-    let pipeline = pipeline(engine: engine)
-    let noteID = try await record(through: pipeline)
-    let oneOff = Template(id: .oneOff, name: "", instructions: "Be brief.")
-
-    _ = try await pipeline.preview(noteID: noteID, template: oneOff)
-    await #expect(throws: ScriptedEngine.Failure.self) {
-      try await pipeline.preview(noteID: noteID, template: oneOff)
-    }
     await #expect(throws: RewriteError.noteNotReady) {
-      try await pipeline.preview(noteID: UUID(), template: oneOff)
+      try await pipeline.preview(noteID: UUID(), template: draft)
     }
-    let note = try storedNote(noteID)
-    #expect(note.title == "Stand-up")
-    #expect(note.appliedTemplate?.source == .default)
-  }
-
-  @Test @MainActor func aFailedReWriteLeavesTheNoteAsItWas() async throws {
-    let engine = engine(rewrites: [.failure])
-    let pipeline = pipeline(engine: engine)
-    let noteID = try await record(through: pipeline)
-    let before = try storedNote(noteID)
-    let title = before.title
-    let items = before.orderedItems.map(\.text)
-
-    await #expect(throws: ScriptedEngine.Failure.self) {
-      try await pipeline.rewrite(noteID: noteID, with: .template(.brainstorm))
-    }
-    let after = try storedNote(noteID)
-    #expect(after.title == title)
-    #expect(after.orderedItems.map(\.text) == items)
-    #expect(after.appliedTemplate?.source == .default)
   }
 
   @Test @MainActor func onlyAReadyNoteWithAKnownTemplateIsReWritten() async throws {
@@ -398,8 +319,7 @@ import WristKitTestSupport
       name: "QUOKKALANTERN", instructions: "Focus on TAPIRCOMPASS numbers.",
       sections: [TemplateSection(heading: "WOMBATHARBOR", focus: "MARMOTVIOLET")])
     settings.current = TemplateSettings(custom: [client], modeDefaults: [.meeting: client.id])
-    let engine = engine(rewrites: [.result(EngineResult(draft: Self.rewritten, usage: .none))])
-    let pipeline = pipeline(engine: engine)
+    let pipeline = pipeline(engine: engine())
     let noteID = try await record(through: pipeline)
     try await pipeline.rewrite(noteID: noteID, with: .oneOff("Only SALAMANDERQUILT."))
     _ = try await pipeline.preview(noteID: noteID, template: client)
