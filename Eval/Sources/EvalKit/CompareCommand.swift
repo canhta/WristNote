@@ -10,6 +10,7 @@ public struct SystemSpec: Hashable, Sendable {
   public let extractionModel: String?
   public let reasoningEffort: ReasoningEffort?
   public let keywords: Bool?
+  public let languageHint: Bool?
   public let extractionPrompt: Prompt?
   public let template: TemplateID?
 
@@ -18,6 +19,7 @@ public struct SystemSpec: Hashable, Sendable {
     var extractionModel: String?
     var reasoningEffort: ReasoningEffort?
     var keywords: Bool?
+    var languageHint: Bool?
     var extractionPrompt: Prompt?
     var template: TemplateID?
     if text != "current" {
@@ -32,6 +34,9 @@ public struct SystemSpec: Hashable, Sendable {
         case "keywords":
           guard ["on", "off"].contains(parts[1]) else { throw Invalid(text: text) }
           keywords = parts[1] == "on"
+        case "language-hint":
+          guard ["on", "off"].contains(parts[1]) else { throw Invalid(text: text) }
+          languageHint = parts[1] == "on"
         case "extraction-prompt":
           guard let prompt = EvalOptions.extractionPrompt(version: parts[1]) else {
             throw Invalid(text: text)
@@ -47,7 +52,7 @@ public struct SystemSpec: Hashable, Sendable {
       }
       guard
         extractionModel != nil || reasoningEffort != nil || keywords != nil
-          || extractionPrompt != nil || template != nil
+          || languageHint != nil || extractionPrompt != nil || template != nil
       else {
         throw Invalid(text: text)
       }
@@ -55,6 +60,7 @@ public struct SystemSpec: Hashable, Sendable {
     self.extractionModel = extractionModel
     self.reasoningEffort = reasoningEffort
     self.keywords = keywords
+    self.languageHint = languageHint
     self.extractionPrompt = extractionPrompt
     self.template = template
   }
@@ -62,7 +68,7 @@ public struct SystemSpec: Hashable, Sendable {
   public struct Invalid: Error, CustomStringConvertible {
     public let text: String
     public var description: String {
-      "not a system: \"\(text)\". Write `current` or key=value pairs of extraction-model, reasoning-effort, extraction-prompt (3|4), template (a built-in Template's ID) and keywords (on|off), separated by commas"
+      "not a system: \"\(text)\". Write `current` or key=value pairs of extraction-model, reasoning-effort, extraction-prompt (3|4), template (a built-in Template's ID), keywords (on|off) and language-hint (on|off), separated by commas"
     }
   }
 
@@ -72,6 +78,7 @@ public struct SystemSpec: Hashable, Sendable {
     options.extractionModel = extractionModel ?? options.extractionModel
     options.reasoningEffort = reasoningEffort ?? options.reasoningEffort
     options.keywords = keywords ?? options.keywords
+    options.languageHint = languageHint ?? options.languageHint
     options.extractionPrompt = extractionPrompt ?? options.extractionPrompt
     options.template = template ?? options.template
     return options
@@ -110,7 +117,7 @@ public struct CompareOptions: Sendable {
 
   public struct Usage: Error, CustomStringConvertible {
     public var description: String {
-      "usage: eval compare <A> <B> [--set dev|golden|templates] [--fixtures <root>] [--results <dir>] [--env <file>] [--runs <n>] [--filter kind=<k>,lang=<l>,cond=<c>] [--sample <n>] [--no-judge] [--inference openai|opencode-go] [--transcription live|replay|reference] [--judge-model <id>], where A and B are `current` or key=value pairs of extraction-model, reasoning-effort, extraction-prompt (3|4), template (a built-in Template's ID) and keywords (on|off)"
+      "usage: eval compare <A> <B> [--set dev|golden|templates] [--fixtures <root>] [--results <dir>] [--env <file>] [--runs <n>] [--filter kind=<k>,lang=<l>,cond=<c>] [--sample <n>] [--no-judge] [--inference openai|opencode-go] [--transcription live|replay|reference] [--judge-model <id>], where A and B are `current` or key=value pairs of extraction-model, reasoning-effort, extraction-prompt (3|4), template (a built-in Template's ID), keywords (on|off) and language-hint (on|off)"
     }
   }
 

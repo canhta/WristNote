@@ -48,6 +48,23 @@ import WristKitTestSupport
     #expect(request.bodyText.contains("fake-aac-bytes"))
   }
 
+  @Test func aConfigurationWithoutLanguageHintsSendsNoLanguages() async throws {
+    let transport = StubTransport([
+      OpenAIReply.transcription("Send Lan the revised deck by Friday."),
+      OpenAIReply.extraction(OpenAIReply.memoNote),
+    ])
+    _ = try await OpenAIEngine(
+      apiKey: "sk-test-not-a-real-key",
+      configuration: ModelConfiguration.current.transcribing(withLanguages: []),
+      transport: transport
+    ).makeNote(from: EngineFixture.input(audio: try EngineFixture.audioFile()))
+
+    let request = try #require(await transport.requests.first)
+    #expect(request.formValues("languages[]").isEmpty)
+    #expect(request.formValues("language").isEmpty)
+    #expect(request.formValues("keywords[]") == ["Lan", "Minh"])
+  }
+
   @Test func extractsTheNoteWithTheMemoModelThroughTheResponsesAPIWithAStrictSchema()
     async throws
   {

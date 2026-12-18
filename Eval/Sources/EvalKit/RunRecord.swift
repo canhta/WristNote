@@ -35,7 +35,7 @@ public struct RunDescription: Codable, Hashable, Sendable {
     memoExtractionModel = configuration.memoExtraction?.id
     longExtractionModel = configuration.longExtraction?.id
     extractionReasoningEffort = configuration.extractionReasoningEffort?.rawValue
-    languages = OpenAIEngine.languages
+    languages = configuration.transcriptionLanguages
     prompts = [configuration.extractionPrompt.id, Prompt.transcriptionContext.id]
     self.keywords = keywords
     self.runs = runs
