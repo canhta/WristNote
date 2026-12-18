@@ -99,87 +99,29 @@ extension NotePipeline {
     ).first
   }
 
-  /// Writes a ready Note again from its stored transcript with another
-  /// Template, without transcribing. Its title, one-liner, sections and
-  /// flagged Marks are replaced, and its Items are updated in place: an Item
-  /// that already reached a Destination stays exactly as it is, and a new
-  /// Item that repeats it is dropped. Nothing is sent to a Destination; the
-  /// Watch gets the new Note. The Template chosen this way stays with the
-  /// Note if it is made again. On any failure the Note is unchanged.
+  /// Chooses another Template, or a one-off instruction, for a ready Note.
+  /// The choice is kept on the Note (its `AppliedTemplate`) and stays with
+  /// it if the Note is made again. No Engine writes with a Template yet
+  /// (ADR-0012, #102), so nothing else of the Note changes and no Engine is
+  /// called. On any failure the Note is unchanged.
   public func rewrite(noteID: UUID, with rewrite: TemplateRewrite) async throws {
     guard let note = try note(noteID), note.status == .ready else {
       throw RewriteError.noteNotReady
     }
-    let resolved = try template(for: rewrite)
-    let (result, marks) = try await extract(note, with: resolved.template)
-    let kept = note.orderedItems.filter { !$0.deliveredTo.isEmpty }
-    let drafted = result.draft.validatedItems(
-      mappedThrough: OffsetMap(spans: []), recordedAt: note.recordedAt, timeZone: timeZone()
-    ).filter { content in !kept.contains { $0.repeats(content) } }
-    for item in note.orderedItems where item.deliveredTo.isEmpty {
-      modelContext.delete(item)
-    }
-    note.items =
-      kept.enumerated().map { position, item in
-        item.position = position
-        return item
-      } + drafted.enumerated().map { Item(position: kept.count + $0.offset, content: $0.element) }
-    note.title = result.draft.title
-    note.oneLiner = result.draft.oneLiner
-    note.sections = result.draft.validatedSections
-    note.flaggedMarks = result.draft.validatedFlags(for: marks)
-    note.appliedTemplate = resolved.applied
-    note.usage = note.usage.adding(result.usage)
-    if let written = result.stages?.writing {
-      note.stages = NoteStages(transcription: note.stages?.transcription, writing: written)
-    }
+    note.appliedTemplate = try template(for: rewrite).applied
     try modelContext.save()
-    log.info(
-      "Note \(noteID, privacy: .public) re-written, kept \(kept.count) delivered items")
-    await watch?.send(Delivery(note, audioDirectory: audioDirectory))
+    log.info("Note \(noteID, privacy: .public) given another Template")
   }
 
-  /// What `template` would make of a ready Note, from its stored transcript
-  /// and without transcribing. The Note is left as it is, apart from the
-  /// call's usage, which is added because it spent the Wearer's key. Nothing
-  /// goes to a Destination or the Watch. `template` is taken by value so the
-  /// editor can preview a Template it has not saved.
+  /// What `template` would make of a ready Note's title, one-liner and
+  /// sections. No Engine writes with a Template yet (#102), so it is the
+  /// Note as it is, and nothing is spent. `template` is taken by value so
+  /// the editor can preview a Template it has not saved.
   public func preview(noteID: UUID, template: Template) async throws -> NotePreview {
     guard let note = try note(noteID), note.status == .ready else {
       throw RewriteError.noteNotReady
     }
-    let (result, _) = try await extract(note, with: template.limited())
-    note.usage = note.usage.adding(result.usage)
-    try modelContext.save()
-    log.info("Note \(noteID, privacy: .public) previewed")
-    return NotePreview(
-      title: result.draft.title, oneLiner: result.draft.oneLiner,
-      sections: result.draft.validatedSections)
-  }
-
-  /// Runs extraction on a Note's stored transcript with `template`.
-  private func extract(_ note: Note, with template: Template) async throws -> (
-    EngineResult, [MarkContext]
-  ) {
-    guard let engine = try engine() else { throw RewriteError.noEngine }
-    let wearer = profile()
-    let marks = FlaggedMarks.contexts(
-      marks: note.recording?.markMilliseconds ?? [], segments: note.segments)
-    let input = EngineInput(
-      noteID: note.id,
-      segments: [],
-      durationMilliseconds: note.recording?.durationMilliseconds ?? 0,
-      mode: note.mode,
-      recordedAt: note.recordedAt,
-      timeZone: timeZone(),
-      wearerName: wearer.name,
-      wearerRole: wearer.role,
-      vocabulary: [],
-      marks: marks,
-      eventTitle: note.calendarEvent?.title ?? "",
-      noteLanguage: wearer.noteLanguage,
-      template: template)
-    return (try await engine.extractNote(from: note.segments, input: input), marks)
+    return NotePreview(title: note.title, oneLiner: note.oneLiner, sections: note.sections)
   }
 
   /// The Template a re-write asks for, in the Wearer's language.
@@ -195,15 +137,6 @@ extension NotePipeline {
       guard !template.instructions.isEmpty else { throw RewriteError.emptyInstructions }
       return ResolvedTemplate(template: template, source: .oneOff)
     }
-  }
-}
-
-extension Item {
-  /// Whether `content` is this Item drafted again: the same kind, drawn from
-  /// a Segment this Item also cites.
-  fileprivate func repeats(_ content: ItemContent) -> Bool {
-    content.kind == kind
-      && !Set(content.evidence.segmentIDs).isDisjoint(with: evidence.segmentIDs)
   }
 }
 
