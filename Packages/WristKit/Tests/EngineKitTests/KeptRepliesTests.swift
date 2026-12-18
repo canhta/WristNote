@@ -1,5 +1,6 @@
 import Foundation
 import NoteKit
+import TestScratch
 import Testing
 
 @testable import EngineKit
@@ -11,8 +12,7 @@ import Testing
   let replies: KeptReplies
 
   init() throws {
-    directory = FileManager.default.temporaryDirectory
-      .appending(path: "KeptRepliesTests-\(UUID().uuidString)")
+    directory = TestScratch.path("KeptRepliesTests")
     replies = try KeptReplies(directory: directory)
   }
 

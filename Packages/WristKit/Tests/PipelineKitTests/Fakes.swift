@@ -5,6 +5,7 @@ import Foundation
 import NoteKit
 import SwiftData
 import Synchronization
+import TestScratch
 import TransferKit
 
 @testable import PipelineKit
@@ -114,8 +115,7 @@ enum Fixture {
   }
 
   static func directory() throws -> URL {
-    let url = FileManager.default.temporaryDirectory
-      .appending(path: "PipelineKitTests-\(UUID().uuidString)", directoryHint: .isDirectory)
+    let url = TestScratch.path("PipelineKitTests")
     try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
     return url
   }

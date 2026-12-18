@@ -1,6 +1,7 @@
 import EngineKit
 import Foundation
 import NoteKit
+import TestScratch
 import Testing
 
 @testable import EvalKit
@@ -14,7 +15,7 @@ import Testing
   }
 
   private func scratch() -> URL {
-    FileManager.default.temporaryDirectory.appending(path: "eval-cassettes-\(UUID().uuidString)")
+    TestScratch.path("eval-cassettes")
   }
 
   /// A draft whose Commitment has every kind of spoken due date in its Items.
@@ -327,8 +328,7 @@ import Testing
         "memo-a": EvalFixture.gold(commitment: "Send Lan the deck.", mustMention: ["lan", "deck"]),
         "memo-b": EvalFixture.gold(commitment: "Send Lan the deck.", mustMention: ["lan", "deck"]),
       ], golden: [:])
-    let cassettes = FileManager.default.temporaryDirectory.appending(
-      path: "eval-cassettes-\(UUID().uuidString)")
+    let cassettes = TestScratch.path("eval-cassettes")
     let engine = ScriptedEngine(drafts: [
       "memo-a": EvalFixture.draft(commitment: "Send Lan the deck."),
       "memo-b": EvalFixture.draft(commitment: "Water the plants."),
@@ -348,7 +348,7 @@ import Testing
       golden: [:])
     let options = try EvalOptions([
       "--fixtures", root.path(), "--transcription", "reference", "--cassettes",
-      FileManager.default.temporaryDirectory.appending(path: "c-\(UUID().uuidString)").path(),
+      TestScratch.path("c").path(),
     ])
     var failure = ""
     var engineMade = false

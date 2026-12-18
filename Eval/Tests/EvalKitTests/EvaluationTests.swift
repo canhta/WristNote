@@ -1,6 +1,7 @@
 import EngineKit
 import Foundation
 import NoteKit
+import TestScratch
 import Testing
 
 @testable import EvalKit
@@ -62,7 +63,7 @@ enum EvalFixture {
   /// real AAC audio.m4a.
   static func folder(_ golds: [String: GoldNote], in parent: URL? = nil) throws -> URL {
     let root =
-      parent ?? FileManager.default.temporaryDirectory.appending(path: "eval-\(UUID().uuidString)")
+      parent ?? TestScratch.path("eval")
     try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
     for (name, gold) in golds {
       let folder = root.appending(path: name)
@@ -107,7 +108,7 @@ enum EvalFixture {
 
   /// A fixtures root with a `dev` and a `golden` folder, as the CLI reads it.
   static func root(dev: [String: GoldNote], golden: [String: GoldNote]) throws -> URL {
-    let root = FileManager.default.temporaryDirectory.appending(path: "eval-\(UUID().uuidString)")
+    let root = TestScratch.path("eval")
     _ = try folder(dev, in: root.appending(path: FixtureSet.dev.rawValue))
     _ = try folder(golden, in: root.appending(path: FixtureSet.golden.rawValue))
     return root
@@ -131,6 +132,28 @@ enum EvalFixture {
 }
 
 @Suite struct EvaluationTests {
+  @Test func aRunLeavesNoSegmentAudioBehindWhenItEndsOrFails() async throws {
+    let fixtures = try EvalFixture.folder([
+      "memo-a": EvalFixture.gold(commitment: "Send Lan the deck.", mustMention: ["deck"])
+    ])
+    let engine = ScriptedEngine(drafts: ["memo-a": EvalFixture.draft(commitment: "Send the deck.")])
+    let scratch = try TestScratch.directory("segments")
+    func entries() throws -> [String] {
+      try FileManager.default.contentsOfDirectory(atPath: scratch.path(percentEncoded: false))
+    }
+
+    _ = try await Evaluation(fixtures: fixtures, configuration: .current, scratch: scratch)
+      .run(engine)
+    #expect(try entries().isEmpty)
+
+    try Data("not audio".utf8).write(to: fixtures.appending(path: "memo-a/audio.m4a"))
+    await #expect(throws: (any Error).self) {
+      try await Evaluation(fixtures: fixtures, configuration: .current, scratch: scratch)
+        .run(engine)
+    }
+    #expect(try entries().isEmpty)
+  }
+
   @Test func everyFixtureRunsThroughTheEngineAndIsScoredAndPriced() async throws {
     let fixtures = try EvalFixture.folder([
       "memo-a": EvalFixture.gold(commitment: "Send Lan the deck.", mustMention: ["lan", "deck"]),
@@ -535,14 +558,14 @@ actor SequenceEngine: Engine {
 
 @Suite struct SecretsTests {
   @Test func theKeyIsReadFromTheEnvFile() throws {
-    let file = FileManager.default.temporaryDirectory.appending(path: "env-\(UUID().uuidString)")
+    let file = TestScratch.path("env")
     try "# comment\nOTHER=1\nexport OPENAI_API_KEY=\"sk-from-file\"\n".write(
       to: file, atomically: true, encoding: .utf8)
     #expect(try Secrets.value(named: "OPENAI_API_KEY", envFile: file) == "sk-from-file")
   }
 
   @Test func aMissingKeyIsAnErrorThatNamesTheFileButNoValue() throws {
-    let file = FileManager.default.temporaryDirectory.appending(path: "env-\(UUID().uuidString)")
+    let file = TestScratch.path("env")
     try "OTHER=secret-value\n".write(to: file, atomically: true, encoding: .utf8)
     #expect(throws: Secrets.Missing.self) {
       try Secrets.value(named: "OPENAI_API_KEY", envFile: file)

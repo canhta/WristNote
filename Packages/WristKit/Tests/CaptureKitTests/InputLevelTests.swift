@@ -1,6 +1,7 @@
 import CaptureKit
 import Foundation
 import Synchronization
+import TestScratch
 import Testing
 import WristKitTestSupport
 
@@ -52,8 +53,7 @@ struct RecorderInputLevelTests {
     recorder = Recorder(
       source: source, transport: transport,
       store: ChunkStore(
-        directory: FileManager.default.temporaryDirectory
-          .appending(path: "RecorderInputLevelTests-\(UUID().uuidString)")),
+        directory: TestScratch.path("RecorderInputLevelTests")),
       clock: clock, inputLevel: { levels.append($0) })
   }
 

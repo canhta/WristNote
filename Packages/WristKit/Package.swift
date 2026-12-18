@@ -17,6 +17,7 @@ let package = Package(
     .library(name: "DestinationKit", targets: ["DestinationKit"]),
     .library(name: "PipelineKit", targets: ["PipelineKit"]),
     .library(name: "DesignKit", targets: ["DesignKit"]),
+    .library(name: "TestScratch", targets: ["TestScratch"]),
   ],
   targets: [
     .target(
@@ -39,27 +40,29 @@ let package = Package(
     // that imports SwiftUI; no domain module depends on it.
     .target(
       name: "DesignKit", dependencies: ["NoteKit"], resources: [.process("DesignKit.xcstrings")]),
-    .testTarget(name: "NoteKitTests", dependencies: ["NoteKit"]),
+    .testTarget(name: "NoteKitTests", dependencies: ["NoteKit", "TestScratch"]),
     .testTarget(name: "DesignKitTests", dependencies: ["DesignKit", "NoteKit"]),
+    .target(name: "TestScratch", path: "Tests/TestScratch"),
     .target(
       name: "WristKitTestSupport", dependencies: ["CaptureKit", "EngineKit"],
       path: "Tests/WristKitTestSupport"
     ),
     .testTarget(
       name: "CaptureKitTests",
-      dependencies: ["CaptureKit", "NoteKit", "TransferKit", "WristKitTestSupport"]
+      dependencies: ["CaptureKit", "NoteKit", "TransferKit", "WristKitTestSupport", "TestScratch"]
     ),
     .testTarget(
       name: "TransferKitTests",
-      dependencies: ["TransferKit", "CaptureKit", "NoteKit", "WristKitTestSupport"]
+      dependencies: ["TransferKit", "CaptureKit", "NoteKit", "WristKitTestSupport", "TestScratch"]
     ),
-    .testTarget(name: "EngineKitTests", dependencies: ["EngineKit", "WristKitTestSupport"]),
+    .testTarget(
+      name: "EngineKitTests", dependencies: ["EngineKit", "WristKitTestSupport", "TestScratch"]),
     .testTarget(name: "DestinationKitTests", dependencies: ["DestinationKit", "NoteKit"]),
     .testTarget(
       name: "PipelineKitTests",
       dependencies: [
         "PipelineKit", "NoteKit", "TransferKit", "EngineKit", "DestinationKit",
-        "WristKitTestSupport",
+        "WristKitTestSupport", "TestScratch",
       ]
     ),
   ],
