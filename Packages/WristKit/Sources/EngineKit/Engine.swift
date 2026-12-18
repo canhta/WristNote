@@ -5,11 +5,6 @@ import NoteKit
 /// out, with usage and where each stage ran. The app's one kind of Engine is
 /// `StagedEngine`, a transcription stage and a writing stage chosen apart.
 public protocol Engine: Sendable {
-  /// Whether the Note is written with `EngineInput.template`. When false the
-  /// Template never reaches the model, so writing the Note again with
-  /// another one would cost a call and change nothing.
-  var takesTemplate: Bool { get }
-
   func makeNote(from input: EngineInput) async throws -> EngineResult
 
   /// Writes the Note again from a transcript already in hand, without
@@ -33,8 +28,6 @@ public protocol Transcriber: Sendable {
 /// the answer to a question from a Note's transcript.
 public protocol NoteWriter: Sendable {
   var name: EngineName { get }
-  /// Whether the Note is written with `EngineInput.template`.
-  var takesTemplate: Bool { get }
   /// Throws when this stage cannot write the Note of `input` at all, so
   /// nothing is transcribed for a Note no stage can write.
   func checkCanWrite(_ input: EngineInput) throws
@@ -117,15 +110,6 @@ public struct EngineInput: Hashable, Sendable {
     self.eventTitle = eventTitle
     self.noteLanguage = noteLanguage
     self.template = template
-  }
-
-  /// The same input written with another Template.
-  public func with(_ template: Template) -> EngineInput {
-    EngineInput(
-      noteID: noteID, segments: segments, durationMilliseconds: durationMilliseconds, mode: mode,
-      recordedAt: recordedAt, timeZone: timeZone, wearerName: wearerName, wearerRole: wearerRole,
-      vocabulary: vocabulary, marks: marks, eventTitle: eventTitle, noteLanguage: noteLanguage,
-      template: template)
   }
 }
 

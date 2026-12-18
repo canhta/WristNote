@@ -3,9 +3,10 @@ import Foundation
 import NoteKit
 
 /// `eval gate templates`: the check that must pass before the app writes Notes
-/// with Templates (ADR-0012, #77). It runs the candidate prompt
-/// (`Prompt.noteExtractionCandidate`) and says, check by check, whether
-/// Templates may ship:
+/// with Templates (ADR-0012). It runs the app's configuration and says,
+/// check by check, whether Templates may ship. No Engine writes with a
+/// Template yet, so the command line refuses it but `--check` until #102
+/// lands:
 ///
 /// 1. the judge agrees with the held-out calibration, on Items and answers and
 ///    on template adherence (accuracy at least 0.9, kappa at least 0.8);
@@ -15,8 +16,7 @@ import NoteKit
 ///    (none may);
 /// 4. over the whole dev set, no built-in Template is worse than Default on
 ///    Item F1, Commitment recall, unsupported Items or critical errors per
-///    hour, and the candidate prompt with Default is no worse than the app's
-///    prompt, each by the paired bootstrap of `eval compare`.
+///    hour, by the paired bootstrap of `eval compare`.
 ///
 /// Thresholds are never lowered to pass: a failing gate means fixing the
 /// prompt on dev, or filing the evidence.
@@ -56,10 +56,8 @@ public struct TemplatesGate: Sendable {
     self.heldOut = heldOut
   }
 
-  /// The configuration the gate tests: the app's with the candidate prompt.
-  static var candidate: ModelConfiguration {
-    ModelConfiguration.current.extracting(with: .noteExtractionCandidate)
-  }
+  /// The configuration the gate tests: the app's.
+  static var configuration: ModelConfiguration { .current }
 
   private var templatesFolder: URL {
     options.fixturesRoot.appending(path: FixtureSet.templates.rawValue, directoryHint: .isDirectory)
@@ -106,8 +104,8 @@ public struct TemplatesGate: Sendable {
 
       var spent = Decimal(0)
       let variants = try await Evaluation(
-        fixtures: templatesFolder, configuration: Self.candidate, runs: options.runs
-      ).run(try makeEngine(Self.candidate), judge: judge)
+        fixtures: templatesFolder, configuration: Self.configuration, runs: options.runs
+      ).run(try makeEngine(Self.configuration), judge: judge)
       spent += variants.totalCost ?? 0
       report(Self.variantChecks(variants))
       if checks.contains(where: { !$0.passed }) && !options.all {
@@ -153,7 +151,7 @@ public struct TemplatesGate: Sendable {
         "transcription replayed from the dev cassettes, not re-measured: valid for extraction, prompt and Template decisions, not for transcription-model decisions"
       )
     }
-    if let judge, judge == Self.candidate.memoExtraction?.id {
+    if let judge, judge == Self.configuration.memoExtraction?.id {
       labels.append("judge = extraction model; absolute values may be optimistic")
     }
     return labels
@@ -162,7 +160,7 @@ public struct TemplatesGate: Sendable {
   /// What the run is about to ask of the endpoint, so the allowance can be
   /// watched: Engine extractions and an estimate of their input tokens.
   func plan() throws -> [String] {
-    let promptTokens = (try Self.candidate.extractionPrompt.text().count + 3_000) / 4
+    let promptTokens = (try Self.configuration.extractionPrompt.text().count + 3_000) / 4
     var systems: [(name: String, fixtures: URL, runs: Int)] = [
       ("Template variants", templatesFolder, 1)
     ]
@@ -172,7 +170,7 @@ public struct TemplatesGate: Sendable {
     var tokens = 0
     for system in systems {
       let evaluation = Evaluation(
-        fixtures: system.fixtures, configuration: Self.candidate, runs: 1)
+        fixtures: system.fixtures, configuration: Self.configuration, runs: 1)
       let words = try evaluation.fixtureNames().reduce(0) { sum, name in
         sum
           + (try evaluation.fixture(in: system.fixtures.appending(path: name)).gold.referenceText
@@ -209,7 +207,7 @@ public struct TemplatesGate: Sendable {
     print(outcome)
     if let results = options.results, !options.check {
       let record = GateRecord(
-        date: now(), runs: options.runs, prompt: Self.candidate.extractionPrompt.id,
+        date: now(), runs: options.runs, prompt: Self.configuration.extractionPrompt.id,
         inference: (options.inference ?? .openai).rawValue, judge: judge, labels: labels,
         passed: passed, checks: checks, engineCost: spent, judgeCost: judgeCost)
       if let file = try? record.write(under: results) {
@@ -237,7 +235,7 @@ public struct TemplatesGate: Sendable {
         GateCheck("Held-out adherence split", passed: false, ["\(error)"]))
     }
     let evaluation = Evaluation(
-      fixtures: templatesFolder, configuration: Self.candidate, runs: 1)
+      fixtures: templatesFolder, configuration: Self.configuration, runs: 1)
     let names = try evaluation.fixtureNames()
     let variants = try names.compactMap { name in
       try evaluation.fixture(in: templatesFolder.appending(path: name)).gold.variant
@@ -373,29 +371,22 @@ public struct TemplatesGate: Sendable {
     let template: TemplateID?
   }
 
-  /// The app's own prompt, then the candidate with Default, then the
-  /// candidate with each built-in Template.
+  /// Default, then each built-in Template.
   static var devSystems: [System] {
-    [System(name: "current", configuration: .current, template: nil)]
-      + [System(name: "default", configuration: candidate, template: .default)]
-      + builtInIDs.map { System(name: $0.rawValue, configuration: candidate, template: $0) }
+    [System(name: "default", configuration: configuration, template: .default)]
+      + builtInIDs.map { System(name: $0.rawValue, configuration: configuration, template: $0) }
   }
 
-  /// The candidate prompt with Default against the app's prompt, then every
-  /// built-in against Default: none may be better on the other side beyond
-  /// noise.
+  /// Every built-in against Default: none may be better on the other side
+  /// beyond noise.
   static func regressionChecks(_ dev: [String: EvalReport]) throws -> [GateCheck] {
-    guard let current = dev["current"], let reference = dev["default"] else { return [] }
-    var checks = [
-      try regressionCheck(
-        "No regression, candidate prompt with Default against the app's prompt", from: current,
-        to: reference)
-    ]
+    guard let reference = dev["default"] else { return [] }
+    var checks: [GateCheck] = []
     for id in builtInIDs {
-      guard let candidate = dev[id.rawValue] else { continue }
+      guard let builtIn = dev[id.rawValue] else { continue }
       checks.append(
         try regressionCheck(
-          "No regression, \(id.rawValue) against Default", from: reference, to: candidate))
+          "No regression, \(id.rawValue) against Default", from: reference, to: builtIn))
     }
     let failed = dev.values.reduce(0) { $0 + $1.failures }
     checks.append(
@@ -545,6 +536,7 @@ public struct GateOptions: Sendable {
   /// endpoint resolved from the flag or the env file.
   public static func commandLine(_ arguments: [String]) throws -> GateOptions {
     var options = try GateOptions(arguments)
+    if !options.check { throw EvalOptions.NoEngineWritesTemplates() }
     options.results = options.results ?? defaultResults
     options.inference = try Inference.resolve(flag: options.inference, envFile: options.envFile)
     return options

@@ -570,7 +570,7 @@ import WristKitTestSupport
 
   @Test func theSchemaHoldsEveryWristTextToTheWordLimit() throws {
     let items = try #require(
-      NoteSchema.jsonSchema(withSections: false)["properties"] as? [String: Any])["items"]
+      NoteSchema.jsonSchema["properties"] as? [String: Any])["items"]
     let item = try #require((items as? [String: Any])?["items"] as? [String: Any])
     let wristText = try #require(
       (item["properties"] as? [String: Any])?["wristText"] as? [String: Any])

@@ -20,10 +20,6 @@ public struct AppleEngine: Transcriber, NoteWriter {
   private let model: any AppleLanguageModel
   private let spokenLanguage: SpokenLanguage
 
-  /// The Apple Engine writes the Note without the Template: its prompt has
-  /// no Wearer guidance block (ADR-0012).
-  public var takesTemplate: Bool { false }
-
   public var name: EngineName { .apple }
 
   /// The on-device model writes every route; whether it can run is known

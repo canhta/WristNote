@@ -13,7 +13,6 @@ private struct LanguageStages: Transcriber, NoteWriter {
   let made: @Sendable (SpokenLanguage) -> Void
 
   var name: EngineName { .apple }
-  var takesTemplate: Bool { false }
 
   func transcribe(_ input: EngineInput) async throws -> Transcription {
     made(language)
@@ -106,12 +105,14 @@ private struct LanguageStages: Transcriber, NoteWriter {
 
   @Test func appleExtractionTakesNoOpenAIExtractionSetting() throws {
     #expect(throws: EvalOptions.AppleExtractionIsFixed.self) {
-      try SystemSpec("extraction=apple,extraction-prompt=4").apply(to: EvalOptions([]))
+      try SystemSpec("extraction=apple,extraction-model=gpt-5.4-mini").apply(to: EvalOptions([]))
         .configuration()
     }
     #expect(
-      try SystemSpec("transcription=apple,extraction-prompt=4").apply(to: EvalOptions([]))
-        .configuration().extractionPrompt == .noteExtractionCandidate)
+      try SystemSpec("transcription=apple,extraction-model=gpt-5.4-mini").apply(
+        to: EvalOptions([])
+      )
+      .configuration().extractionPrompt == .noteExtraction)
     #expect(throws: SystemSpec.Invalid.self) { try SystemSpec("transcription=gemini") }
   }
 

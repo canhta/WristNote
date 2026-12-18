@@ -13,7 +13,6 @@ public struct FixtureLanguageAppleEngine: Transcriber, NoteWriter {
   private let make: @Sendable (SpokenLanguage) -> any Transcriber & NoteWriter
 
   public var name: EngineName { .apple }
-  public var takesTemplate: Bool { false }
 
   public init(
     languages: [UUID: SpokenLanguage], fallback: SpokenLanguage,

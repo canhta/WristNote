@@ -57,12 +57,13 @@ import WristKitTestSupport
     ]
   }
 
-  private static func input() throws -> EngineInput {
+  private static func input(template: Template = .default(in: .english)) throws -> EngineInput {
     let audio = try [EngineFixture.audioFile(), EngineFixture.audioFile()]
-    return EngineFixture.input(segments: [
-      SegmentAudio(id: 0, audio: audio[0], startMilliseconds: 0, durationMilliseconds: 8_000),
-      SegmentAudio(id: 1, audio: audio[1], startMilliseconds: 8_000, durationMilliseconds: 6_000),
-    ])
+    return EngineFixture.input(
+      segments: [
+        SegmentAudio(id: 0, audio: audio[0], startMilliseconds: 0, durationMilliseconds: 8_000),
+        SegmentAudio(id: 1, audio: audio[1], startMilliseconds: 8_000, durationMilliseconds: 6_000),
+      ], template: template)
   }
 
   private static func question(_ text: String = "Who books the room?") -> QuestionInput {
@@ -163,16 +164,15 @@ import WristKitTestSupport
   }
 
   @Test(arguments: harnesses)
-  func noTemplateReachesAnEngineThatDoesNotTakeOne(harness: any EngineHarness) async throws {
+  func noEngineWritesTheSectionsOfATemplateYet(harness: any EngineHarness) async throws {
     let engine = try await harness.engine(
       input: try Self.input(), speech: [], replies: [.note(Self.note)])
-    let input = try Self.input()
     let template = try #require(Template.builtIn(.oneOnOne, in: .english))
+    let input = try Self.input(template: template)
 
-    let draft = try await engine.extractNote(from: Self.segments, input: input.with(template))
-      .draft
+    let draft = try await engine.extractNote(from: Self.segments, input: input).draft
 
-    #expect(engine.takesTemplate || draft.sections.isEmpty)
+    #expect(draft.sections.isEmpty)
   }
 }
 
