@@ -56,17 +56,11 @@ import Testing
       ?? []
   }
 
-  /// Waits until `condition` holds, for at most two seconds.
-  func eventually(_ condition: () -> Bool) async throws {
-    for _ in 0..<200 where !condition() {
-      try await Task.sleep(for: .milliseconds(10))
-    }
-  }
-
   /// Sends `request` from a caller that gives up before the reply arrives.
   func abandon(_ request: URLRequest) async throws {
+    let host = try #require(request.url?.host())
     let caller = Task { try await transport.send(request, for: noteID) }
-    try await Task.sleep(for: .milliseconds(50))
+    try await eventually { ScriptedServer.requestCount(host) == 1 }
     caller.cancel()
     await #expect(throws: CancellationError.self) { try await caller.value }
   }
@@ -220,7 +214,7 @@ import Testing
     let otherCaller = Task {
       try await transport.send(request(to: host, audio: "segment 1"), for: other)
     }
-    try await Task.sleep(for: .milliseconds(50))
+    try await eventually { ScriptedServer.requestCount(host) == 2 }
     otherCaller.cancel()
     ScriptedServer.release(host)
     try await eventually { files(in: replies).count == 1 }
