@@ -13,4 +13,6 @@ exclude = [
   '^https://help\.otter\.ai/',
   '^https://support\.read\.ai/',
   '^https://salesdorado\.com/',
+  # Resets the connection from GitHub runners; loads from a browser.
+  '^https://hethongphapluat\.com/',
 ]
