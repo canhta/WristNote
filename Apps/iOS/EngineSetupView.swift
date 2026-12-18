@@ -3,8 +3,8 @@ import EngineKit
 import SwiftUI
 
 /// The OpenAI Engine's setup: what happens to the Wearer's audio, then their
-/// key, which opts into OpenAI even where Apple Intelligence could make the
-/// Notes. Accepting and saving are one action, so no audio
+/// key, which runs the stages set to OpenAI and takes over from Apple under
+/// Automatic (ADR-0004). Accepting and saving are one action, so no audio
 /// leaves the iPhone before the disclosure is accepted.
 struct EngineSetupView: View {
   @Environment(EngineSetupModel.self) private var model
@@ -34,10 +34,6 @@ struct EngineSetupView: View {
           Section {
             Label("Your OpenAI key is saved on this iPhone.", systemImage: "key.fill")
             Button("Remove Key", role: .destructive) { model.removeKey() }
-          } footer: {
-            if model.isAppleIntelligenceAvailable {
-              Text("Remove the key to go back to Apple Intelligence.")
-            }
           }
         } else {
           Section {
@@ -59,11 +55,9 @@ struct EngineSetupView: View {
             .disabled(key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || isSaving)
           } footer: {
             VStack(alignment: .leading, spacing: Spacing.xs) {
-              if model.isAppleIntelligenceAvailable {
-                Text(
-                  "Apple Intelligence makes your Notes on this iPhone now. With a key, OpenAI makes them instead."
-                )
-              }
+              Text(
+                "With a key, OpenAI takes over when this iPhone can't, and runs whatever you set to OpenAI in Transcription and Writing."
+              )
               Text("Create a key at platform.openai.com. You can remove it here at any time.")
             }
           }

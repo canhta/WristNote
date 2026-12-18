@@ -4,11 +4,13 @@ import NoteKit
 
 /// One system in `eval compare`: the app's configuration with some changes,
 /// written `key=value,key=value` (`extraction-model=gpt-6-luna,keywords=off`)
-/// or `current` for the app's configuration as it is. `engine=apple` is the
-/// Apple Engine, which takes no other change but `keywords`.
+/// or `current` for the app's configuration as it is. `transcription=` and
+/// `extraction=` (`apple` or `openai`) say where each stage runs (ADR-0004);
+/// Apple extraction takes no OpenAI extraction setting.
 public struct SystemSpec: Hashable, Sendable {
   public let text: String
-  public let engine: EvalEngine?
+  public let transcription: EngineName?
+  public let extraction: EngineName?
   public let extractionModel: String?
   public let reasoningEffort: ReasoningEffort?
   public let keywords: Bool?
@@ -17,7 +19,8 @@ public struct SystemSpec: Hashable, Sendable {
 
   public init(_ text: String) throws {
     self.text = text
-    var engine: EvalEngine?
+    var transcription: EngineName?
+    var extraction: EngineName?
     var extractionModel: String?
     var reasoningEffort: ReasoningEffort?
     var keywords: Bool?
@@ -28,9 +31,12 @@ public struct SystemSpec: Hashable, Sendable {
         let parts = pair.split(separator: "=", maxSplits: 1).map(String.init)
         guard parts.count == 2 else { throw Invalid(text: text) }
         switch parts[0] {
-        case "engine":
-          guard let chosen = EvalEngine(rawValue: parts[1]) else { throw Invalid(text: text) }
-          engine = chosen
+        case "transcription":
+          guard let chosen = EvalStages.engine(named: parts[1]) else { throw Invalid(text: text) }
+          transcription = chosen
+        case "extraction":
+          guard let chosen = EvalStages.engine(named: parts[1]) else { throw Invalid(text: text) }
+          extraction = chosen
         case "extraction-model": extractionModel = parts[1]
         case "reasoning-effort":
           guard let effort = ReasoningEffort(rawValue: parts[1]) else { throw Invalid(text: text) }
@@ -52,13 +58,15 @@ public struct SystemSpec: Hashable, Sendable {
         }
       }
       guard
-        engine != nil || extractionModel != nil || reasoningEffort != nil || keywords != nil
+        transcription != nil || extraction != nil || extractionModel != nil
+          || reasoningEffort != nil || keywords != nil
           || extractionPrompt != nil || template != nil
       else {
         throw Invalid(text: text)
       }
     }
-    self.engine = engine
+    self.transcription = transcription
+    self.extraction = extraction
     self.extractionModel = extractionModel
     self.reasoningEffort = reasoningEffort
     self.keywords = keywords
@@ -69,14 +77,15 @@ public struct SystemSpec: Hashable, Sendable {
   public struct Invalid: Error, CustomStringConvertible {
     public let text: String
     public var description: String {
-      "not a system: \"\(text)\". Write `current` or key=value pairs of engine (openai|apple), extraction-model, reasoning-effort, extraction-prompt (3|4), template (a built-in Template's ID) and keywords (on|off), separated by commas"
+      "not a system: \"\(text)\". Write `current` or key=value pairs of transcription (openai|apple), extraction (openai|apple), extraction-model, reasoning-effort, extraction-prompt (3|4), template (a built-in Template's ID) and keywords (on|off), separated by commas"
     }
   }
 
   /// `options` with this system's changes applied.
   func apply(to options: EvalOptions) -> EvalOptions {
     var options = options
-    options.engine = engine ?? options.engine
+    options.stages.transcription = transcription ?? options.stages.transcription
+    options.stages.extraction = extraction ?? options.stages.extraction
     options.extractionModel = extractionModel ?? options.extractionModel
     options.reasoningEffort = reasoningEffort ?? options.reasoningEffort
     options.keywords = keywords ?? options.keywords
@@ -118,7 +127,7 @@ public struct CompareOptions: Sendable {
 
   public struct Usage: Error, CustomStringConvertible {
     public var description: String {
-      "usage: eval compare <A> <B> [--set dev|golden|templates] [--fixtures <root>] [--results <dir>] [--env <file>] [--runs <n>] [--filter kind=<k>,lang=<l>,cond=<c>] [--sample <n>] [--no-judge] [--inference openai|opencode-go] [--transcription live|replay|reference|openai] [--judge-model <id>], [--spoken-language en|vi], where A and B are `current` or key=value pairs of engine (openai|apple), extraction-model, reasoning-effort, extraction-prompt (3|4), template (a built-in Template's ID) and keywords (on|off)"
+      "usage: eval compare <A> <B> [--set dev|golden|templates] [--fixtures <root>] [--results <dir>] [--env <file>] [--runs <n>] [--filter kind=<k>,lang=<l>,cond=<c>] [--sample <n>] [--no-judge] [--inference openai|opencode-go] [--transcription live|replay|reference] [--judge-model <id>], [--spoken-language en|vi], where A and B are `current` or key=value pairs of transcription (openai|apple), extraction (openai|apple), extraction-model, reasoning-effort, extraction-prompt (3|4), template (a built-in Template's ID) and keywords (on|off)"
     }
   }
 
@@ -250,7 +259,7 @@ public struct CompareCommand: Sendable {
           RunRecord(
             date: date, set: shared.fixtureSet,
             description: RunDescription(
-              engine: sides[index].engine.name, configuration: configurations[index],
+              engine: sides[index].stages.name, configuration: configurations[index],
               keywords: sides[index].keywords, runs: shared.runs, template: sides[index].template,
               inference: shared.inferenceName, transcription: shared.transcription,
               spokenLanguage: shared.spokenLanguage),

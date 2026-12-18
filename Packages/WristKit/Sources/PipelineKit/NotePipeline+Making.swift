@@ -83,7 +83,10 @@ extension NotePipeline {
           let rewritten = try await engine.extractNote(
             from: result.draft.segments, input: input.with(refined.template))
           result = EngineResult(
-            draft: rewritten.draft, usage: result.usage.adding(rewritten.usage))
+            draft: rewritten.draft, usage: result.usage.adding(rewritten.usage),
+            stages: rewritten.stages.map {
+              NoteStages(transcription: result.stages?.transcription, writing: $0.writing)
+            } ?? result.stages)
         }
         template = refined
       }
@@ -104,6 +107,8 @@ extension NotePipeline {
     note.failedAttempts = 0
     note.processedAt = now()
     note.usage = result.usage
+    note.stages = result.stages
+    note.problem = nil
     note.status = .ready
     try modelContext.save()
     log.info(
@@ -148,6 +153,7 @@ extension NotePipeline {
   /// failure, or the last attempt, fails it. The audio stays either way.
   func engineFailed(_ note: Note, _ error: any Error) throws {
     note.failedAttempts += 1
+    note.problem = (error as? EngineError)?.problem ?? .other
     if let error = error as? EngineError, error.isRetryable,
       let delay = backoff.delay(afterAttempt: note.failedAttempts)
     {
@@ -219,5 +225,21 @@ extension NotePipeline {
     )
     .enumerated().map { Item(position: $0.offset, content: $0.element) }
     note.flaggedMarks = draft.validatedFlags(for: marks)
+  }
+}
+
+extension EngineError {
+  /// The problem the Wearer reads for this error.
+  var problem: NoteProblem {
+    switch self {
+    case .unsupportedLanguage: .languageNotSupported
+    case .incomplete(reason: "context"): .tooLong
+    case .modelUnavailable: .modelNotReady
+    case .refused: .refused
+    case .network: .noConnection
+    case .rateLimited, .serviceUnavailable: .serviceBusy
+    case .invalidKey, .quotaExceeded: .keyProblem
+    case .rejected, .incomplete, .malformedResponse, .noExtractionModel, .missingPrompt: .other
+    }
   }
 }

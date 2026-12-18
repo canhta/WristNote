@@ -59,7 +59,7 @@ func run() async -> Int32 {
     let configuration = try options.configuration()
     var setup: InferenceSetup?
     let exit = await EvalCommand(
-      options: options, engine: options.engine.name, configuration: configuration
+      options: options, engine: options.stages.name, configuration: configuration
     ).run(
       makeEngine: {
         let made = try InferenceSetup(options: options)
@@ -126,7 +126,7 @@ func record(_ arguments: [String]) async -> Int32 {
     let configuration = try options.configuration()
     var setup: InferenceSetup?
     let exit = await RecordCommand(
-      options: options, engine: options.engine.name, configuration: configuration
+      options: options, engine: options.stages.name, configuration: configuration
     ).run(
       makeEngine: {
         let made = try InferenceSetup(options: options)

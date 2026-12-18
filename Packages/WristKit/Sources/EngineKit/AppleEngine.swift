@@ -2,15 +2,15 @@ import Foundation
 import FoundationModels
 import NoteKit
 
-/// The Engine that runs on Apple's models (ADR-0001): every Segment is
-/// transcribed on the device, then Foundation Models writes the Note by
-/// guided generation. A transcript too long for one session is split into
+/// The Engine that runs on Apple's models (ADR-0001), for either stage
+/// (ADR-0004): every Segment is transcribed on the device, and Foundation
+/// Models writes the Note by guided generation. A transcript too long for one session is split into
 /// windows of whole Segments; each window gives its Items and Mark
 /// summaries, and one more request writes the title, one-liner and mode from
 /// the windows' (TN3193: "split the task into smaller steps, run each step
 /// with a new language model session, and then assemble the results").
 /// Nothing leaves the device and nothing is billed.
-public struct AppleEngine: Engine {
+public struct AppleEngine: Transcriber, NoteWriter {
   /// The tokens a request keeps free for what the model generates.
   static let answerReserve = 1_000
   /// The most Segments transcribed at once.
@@ -24,6 +24,12 @@ public struct AppleEngine: Engine {
   /// no Wearer guidance block (ADR-0012).
   public var takesTemplate: Bool { false }
 
+  public var name: EngineName { .apple }
+
+  /// The on-device model writes every route; whether it can run is known
+  /// only when it is asked.
+  public func checkCanWrite(_ input: EngineInput) throws {}
+
   /// - Parameter spokenLanguage: what the Wearer speaks when their Note
   ///   language is automatic; their chosen Note language wins otherwise.
   public init(
@@ -34,11 +40,6 @@ public struct AppleEngine: Engine {
     self.transcriber = transcriber
     self.model = model
     self.spokenLanguage = spokenLanguage
-  }
-
-  public func makeNote(from input: EngineInput) async throws -> EngineResult {
-    let transcript = try await transcribe(input)
-    return try await extractNote(from: transcript, input: input)
   }
 
   public func extractNote(
@@ -106,7 +107,9 @@ public struct AppleEngine: Engine {
 
   // MARK: - Transcription
 
-  private func transcribe(_ input: EngineInput) async throws -> [Segment] {
+  /// Transcribes every Segment on the device, in the Note language when the
+  /// Wearer chose one, else in their spoken language. Nothing is billed.
+  public func transcribe(_ input: EngineInput) async throws -> Transcription {
     let language: SpokenLanguage =
       switch input.noteLanguage {
       case .english: .english
@@ -135,11 +138,13 @@ public struct AppleEngine: Engine {
       }
       return texts
     }
-    return input.segments.map { segment in
-      Segment(
-        id: segment.id, startMilliseconds: segment.startMilliseconds,
-        durationMilliseconds: segment.durationMilliseconds, text: texts[segment.id] ?? "")
-    }
+    return Transcription(
+      segments: input.segments.map { segment in
+        Segment(
+          id: segment.id, startMilliseconds: segment.startMilliseconds,
+          durationMilliseconds: segment.durationMilliseconds, text: texts[segment.id] ?? "")
+      },
+      usage: .none)
   }
 
   // MARK: - Windows

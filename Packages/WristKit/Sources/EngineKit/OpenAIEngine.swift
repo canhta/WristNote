@@ -1,11 +1,11 @@
 import Foundation
 import NoteKit
 
-/// The Engine that uses OpenAI with the Wearer's own key: `gpt-transcribe` for
-/// each Segment, then a text model through the Responses API with
-/// JSON-schema structured output for the Note. Request shapes follow
+/// The Engine that uses OpenAI with the Wearer's own key, for either stage
+/// (ADR-0004): `gpt-transcribe` for each Segment, and a text model through
+/// the Responses API with JSON-schema structured output for the Note. Request shapes follow
 /// docs/research/openai-audio-models.md and the OpenAI API reference.
-public struct OpenAIEngine: Engine {
+public struct OpenAIEngine: Transcriber, NoteWriter {
   /// The language hints sent with every transcription (ISO 639-1).
   public static let languages = ["en", "vi"]
   /// The most Segments transcribed at once.
@@ -18,6 +18,7 @@ public struct OpenAIEngine: Engine {
   private let apiKey: String
   private let configuration: ModelConfiguration
 
+  public var name: EngineName { .openAI }
   public var takesTemplate: Bool { configuration.extractionPrompt.takesTemplate }
   private let transport: any HTTPTransport
   private let retryPolicy: RetryPolicy
@@ -34,27 +35,14 @@ public struct OpenAIEngine: Engine {
     self.retryPolicy = retryPolicy
   }
 
-  public func makeNote(from input: EngineInput) async throws -> EngineResult {
-    guard let extractionModel = extractionModel(for: input) else {
-      throw EngineError.noExtractionModel
-    }
-    let transcription = try await transcribe(
-      input.segments, vocabulary: input.vocabulary, for: input.noteID)
-    let extraction = try await extract(
-      from: transcription.segments, input: input, model: extractionModel)
-    return EngineResult(
-      draft: extraction.draft,
-      usage: Usage(
-        audioSeconds: transcription.audioSeconds,
-        tokensByModel: [extractionModel.id: extraction.tokens]
-      )
-    )
+  /// Throws `noExtractionModel` when the configuration has no model for the
+  /// Recording's route.
+  public func checkCanWrite(_ input: EngineInput) throws {
+    guard extractionModel(for: input) != nil else { throw EngineError.noExtractionModel }
   }
 
-  /// Makes the Note from a transcript already in hand instead of the audio,
-  /// with the same route, prompt and model as `makeNote`. The pipeline
-  /// re-writes a Note with it; Eval runs it on the reference transcript to
-  /// score extraction apart from transcription.
+  /// Writes the Note from a transcript, with the extraction model of the
+  /// Recording's route.
   public func extractNote(
     from transcript: [Segment], input: EngineInput
   ) async throws -> EngineResult {
@@ -67,24 +55,13 @@ public struct OpenAIEngine: Engine {
       usage: Usage(audioSeconds: 0, tokensByModel: [extractionModel.id: extraction.tokens]))
   }
 
-  /// The transcript of a Recording's Segments.
-  public struct Transcription: Hashable, Sendable {
-    /// Every Segment with the text heard in it, in order.
-    public let segments: [Segment]
-    /// The audio billed for, in seconds.
-    public let audioSeconds: Double
-  }
-
-  /// Transcribes every Segment with the configured transcription model, the
-  /// same way `makeNote` does.
-  public func transcribe(
-    _ segments: [SegmentAudio], vocabulary: [String], for noteID: UUID
-  ) async throws -> Transcription {
+  /// Transcribes every Segment with the configured transcription model.
+  public func transcribe(_ input: EngineInput) async throws -> Transcription {
     let transcripts = try await transcribe(
-      segments, context: try Prompt.transcriptionContext.text(), vocabulary: vocabulary,
-      for: noteID)
+      input.segments, context: try Prompt.transcriptionContext.text(),
+      vocabulary: input.vocabulary, for: input.noteID)
     return Transcription(
-      segments: segments.map { segment in
+      segments: input.segments.map { segment in
         Segment(
           id: segment.id,
           startMilliseconds: segment.startMilliseconds,
@@ -92,7 +69,8 @@ public struct OpenAIEngine: Engine {
           text: transcripts[segment.id]?.text ?? ""
         )
       },
-      audioSeconds: transcripts.values.map(\.audioSeconds).reduce(0, +)
+      usage: Usage(
+        audioSeconds: transcripts.values.map(\.audioSeconds).reduce(0, +), tokensByModel: [:])
     )
   }
 

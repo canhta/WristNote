@@ -47,11 +47,6 @@ public enum TranscriptionSource: String, CaseIterable, Codable, Sendable {
   /// is measured, with no audio heard. Valid on golden for extraction, prompt
   /// and model decisions (ADR-0008).
   case reference
-  /// OpenAI's transcription (`gpt-transcribe`, live), whichever Engine writes
-  /// the Note: with `--engine apple`, the Apple Engine's extraction on
-  /// OpenAI's transcript, so a run splits what transcription costs from what
-  /// extraction costs. Dev and templates sets only.
-  case openai
 }
 
 public enum InferenceError: Error, Equatable, CustomStringConvertible, Sendable {

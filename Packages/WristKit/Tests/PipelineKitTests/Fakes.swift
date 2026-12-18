@@ -284,17 +284,3 @@ enum Fixture {
     )
   }
 }
-
-/// A value the test changes while a pipeline reads it, such as the wall clock.
-final class Changeable<Value: Sendable>: Sendable {
-  private let value: Mutex<Value>
-
-  init(_ value: Value) {
-    self.value = Mutex(value)
-  }
-
-  var current: Value {
-    get { value.withLock { $0 } }
-    set { value.withLock { $0 = newValue } }
-  }
-}

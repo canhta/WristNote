@@ -19,8 +19,7 @@ public struct RunDescription: Codable, Hashable, Sendable {
   /// Where the text-model calls went: `openai` or `opencode-go`.
   public let inference: String
   /// What the Engine extracted from: its own transcription (`live`), the
-  /// cassettes' (`replay`), the reference transcript (`reference`), or
-  /// OpenAI's live transcription (`openai`).
+  /// cassettes' (`replay`), or the reference transcript (`reference`).
   public let transcription: TranscriptionSource
   /// The built-in Template every fixture was written with, `nil` for Default
   /// or a set whose fixtures carry their own.
@@ -32,20 +31,23 @@ public struct RunDescription: Codable, Hashable, Sendable {
     transcription: TranscriptionSource = .live, spokenLanguage: SpokenLanguage? = nil
   ) {
     self.engine = engine
-    transcriptionModel =
-      transcription == .openai
-      ? ModelConfiguration.current.transcription.id : configuration.transcription.id
+    transcriptionModel = configuration.transcription.id
     memoExtractionModel = configuration.memoExtraction?.id
     longExtractionModel = configuration.longExtraction?.id
     extractionReasoningEffort = configuration.extractionReasoningEffort?.rawValue
-    if configuration == .apple {
-      // Without a named language each fixture is transcribed in its own.
-      languages = (spokenLanguage.map { [$0] } ?? SpokenLanguage.allCases).map(\.rawValue)
-      prompts = [Prompt.appleNoteExtraction.id, Prompt.appleNoteMerge.id]
-    } else {
-      languages = OpenAIEngine.languages
-      prompts = [configuration.extractionPrompt.id, Prompt.transcriptionContext.id]
-    }
+    // Without a named language the Apple Engine transcribes each fixture in
+    // its own.
+    languages =
+      configuration.transcriptionEngine == .apple
+      ? (spokenLanguage.map { [$0] } ?? SpokenLanguage.allCases).map(\.rawValue)
+      : OpenAIEngine.languages
+    let writing =
+      configuration.writingEngine == .apple
+      ? [Prompt.appleNoteExtraction.id, Prompt.appleNoteMerge.id]
+      : [configuration.extractionPrompt.id]
+    prompts =
+      writing
+      + (configuration.transcriptionEngine == .openAI ? [Prompt.transcriptionContext.id] : [])
     self.keywords = keywords
     self.runs = runs
     self.inference = inference
