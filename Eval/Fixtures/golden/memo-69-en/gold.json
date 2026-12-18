@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["NSA"],
   "transcript": [
     {"language": "en", "text": "It's actually an arbitrary arbitrary regular expression. But if you search your name,"},

@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": [],
   "transcript": [
     {"language": "en", "text": "I mean"},
@@ -42,7 +42,8 @@
   "items": [
     {"kind": "keyPoint", "text": "The speaker thinks they should get mikes that people like.", "mustMention": ["mikes"]},
     {"kind": "keyPoint", "text": "Each box in the back room can only take six, so another box is needed.", "mustMention": ["box", "six"]},
-    {"kind": "commitment", "text": "Go and buy a few more mikes, and send the bill to whoever will pay.", "mustMention": ["mikes|bill"], "owner": "me"}
+    {"kind": "commitment", "text": "Go and buy a few more mikes, and send the bill to whoever will pay.", "mustMention": ["mikes|bill"], "owner": "me"},
+    {"kind": "commitment", "text": "Get another box for the wireless system.", "mustMention": ["box|wireless"], "owner": "me"}
   ],
   "entities": [
     {"kind": "number", "text": "six"}

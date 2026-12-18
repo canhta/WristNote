@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Transcriber", "Jane", "Liz"],
   "transcript": [
     {"language": "en", "text": "Well, I think to some extent with things like"},

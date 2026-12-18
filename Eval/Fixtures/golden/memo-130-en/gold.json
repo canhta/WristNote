@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["JP"],
   "transcript": [
     {"language": "en", "text": "And that's what the other stuff that's what the that's what the diagonal stripes are for"},
@@ -36,13 +36,13 @@
   "items": [
     {"kind": "keyPoint", "text": "They will categorise interactions by how long people look at the clock; time pressure should increase it.", "mustMention": ["clock"]},
     {"kind": "keyPoint", "text": "The eye tracker categorises where the eye is, so any category can be pulled out per phase.", "mustMention": ["eye tracker"]},
-    {"kind": "commitment", "text": "Talk to him about the addendum and bring it back to him.", "mustMention": ["talk to him|bring this one back"], "owner": "me"}
+    {"kind": "commitment", "text": "Talk to him about the addendum and which candidate is the right one.", "mustMention": ["talk to him"], "owner": "me"}
   ],
   "entities": [
     {"kind": "name", "text": "j. p.|JP"}
   ],
   "questions": [
     {"question": "What should time pressure change?", "answer": "People should look at the clock more."},
-    {"question": "What will the speaker bring back to him?", "answer": "The question about the addendum."}
+    {"question": "What has he emailed the speaker?", "answer": "A list of things he wants to discuss at length."}
   ]
 }

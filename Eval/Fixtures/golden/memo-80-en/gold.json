@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Deep Map", "M-three-L"],
   "transcript": [
     {"language": "en", "text": "and it might actually OK ah also"},

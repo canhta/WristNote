@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["speech local"],
   "transcript": [
     {"language": "en", "text": "Right. So I've I've already created a \"U U, doctor speech, data, MR\" directory,"},

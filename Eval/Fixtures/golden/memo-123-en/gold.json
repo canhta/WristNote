@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["xfig", "SVG"],
   "transcript": [
     {"language": "en", "text": "I'll try it"},
@@ -21,7 +21,7 @@
   "items": [
     {"kind": "keyPoint", "text": "Shapes can be drawn in xfig and exported as SVG, which gives a list of x y coordinates.", "mustMention": ["s. v. g.|x. fig"]},
     {"kind": "commitment", "text": "Write a little script that turns those x y coordinates into a part.", "mustMention": ["script"], "owner": "me"},
-    {"kind": "commitment", "text": "Also have a look at the other tool.", "mustMention": ["have a look"], "owner": "me"}
+    {"kind": "commitment", "text": "Also have a look at that, so long as it outputs SVG.", "mustMention": ["have a look"], "owner": "me"}
   ],
   "entities": [],
   "questions": [

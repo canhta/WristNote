@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Fey"],
   "transcript": [
     {"language": "en", "text": "Yeah. Also, Fey will not be here during spring break. So."},

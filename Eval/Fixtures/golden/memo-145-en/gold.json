@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Marianne", "Gisella"],
   "transcript": [
     {"language": "en", "text": "Just checking if actually have everyone but i think we do"},

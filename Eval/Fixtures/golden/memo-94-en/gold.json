@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["IBM"],
   "transcript": [
     {"language": "en", "text": "Yeah. The the pie chart shows actually m- meetings that are,"},

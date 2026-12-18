@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["program manager"],
   "transcript": [
     {"language": "en", "text": "Yeah we need to get on that pretty shortly i think"},

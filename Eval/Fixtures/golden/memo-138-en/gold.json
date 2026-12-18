@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Play-Doh"],
   "transcript": [
     {"language": "en", "text": "Ooh okay we really gotta wrap up so yeah"},

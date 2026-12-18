@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["data manager", "summariser"],
   "transcript": [
     {"language": "en", "text": "No hold on you it wouldn't need three internal time scales"},

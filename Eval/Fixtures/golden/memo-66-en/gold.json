@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Jane"],
   "transcript": [
     {"language": "en", "text": "Right, so, the decision was that Jane did not want the transcribers to be doing any of the paperwork. So I did the all that last week."},

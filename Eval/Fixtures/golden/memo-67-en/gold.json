@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["NSA"],
   "transcript": [
     {"language": "en", "text": "Yeah, so what I have right now is all pairwise, so that's probably not sufficient."},

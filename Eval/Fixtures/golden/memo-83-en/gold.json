@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["harmonicity"],
   "transcript": [
     {"language": "en", "text": "Yeah."},

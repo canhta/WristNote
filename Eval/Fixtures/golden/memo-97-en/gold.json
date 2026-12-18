@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["HTK"],
   "transcript": [
     {"language": "en", "text": "And so I just did a quick experiment, where I changed it so it went to four"},

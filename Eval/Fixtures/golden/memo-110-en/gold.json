@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["program manager"],
   "transcript": [
     {"language": "en", "text": "One thing we will have to do is we want we'd really want a different behaviour if we clicked on a whole meeting than a segment"},

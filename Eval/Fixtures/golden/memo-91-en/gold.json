@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": [],
   "transcript": [
     {"language": "en", "text": "like this o-"},
@@ -34,7 +34,7 @@
     {"kind": "keyPoint", "text": "The check could be run post hoc on a recorded meeting, so a meeting with problems is not transcribed.", "mustMention": ["post hoc"]},
     {"kind": "keyPoint", "text": "The speaker would rather have meetings with all the channels, even if a meeting is skipped.", "mustMention": ["all the channels"]},
     {"kind": "keyPoint", "text": "There is a shortage of transcription power.", "mustMention": ["shortage"]},
-    {"kind": "commitment", "text": "Set up at four fifteen today, since their four o'clock meeting was cancelled.", "mustMention": ["four fifteen"], "owner": "me", "due": "2001-06-21"}
+    {"kind": "commitment", "text": "Set up at four fifteen, since their four o'clock meeting was cancelled.", "mustMention": ["four fifteen"], "owner": "me"}
   ],
   "entities": [
     {"kind": "number", "text": "four o'clock"},

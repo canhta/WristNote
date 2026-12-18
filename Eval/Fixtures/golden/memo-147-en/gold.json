@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Agnes"],
   "transcript": [
     {"language": "en", "text": "So we'll we'll have actually i i'll present this to"},

@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Dave", "Appleton Tower", "Colin"],
   "transcript": [
     {"language": "en", "text": "Shall we meet in an hour or so dave"},

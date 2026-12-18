@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Camtasia", "GDF"],
   "transcript": [
     {"language": "en", "text": "I think that's it"},

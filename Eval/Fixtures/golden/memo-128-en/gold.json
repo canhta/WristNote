@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["GDF", "gest analyser"],
   "transcript": [
     {"language": "en", "text": "Yeah so so they they we're allowed to do whatever without without source code"},

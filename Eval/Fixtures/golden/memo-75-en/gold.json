@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["JavaBayes"],
   "transcript": [
     {"language": "en", "text": "I I also s- would suggest not to d- spend two weeks in in in changing the the JavaBayes code. I I will send you a pointer to a Java applet"},

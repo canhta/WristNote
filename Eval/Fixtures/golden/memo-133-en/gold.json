@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Ballard"],
   "transcript": [
     {"language": "en", "text": "Oh i found haven't fount it physically yet but a reference to a ninety two paper"},
@@ -32,7 +32,7 @@
   ],
   "items": [
     {"kind": "keyPoint", "text": "There is a 1992 paper by Ballard on people replicating a block model, tracking eye and hand movements.", "mustMention": ["ballard"]},
-    {"kind": "commitment", "text": "Try to find out whether the paper is available, or else get it from the national library.", "mustMention": ["find out"], "owner": "me"},
+    {"kind": "commitment", "text": "Try to find out more about the paper; the national library is bound to have it.", "mustMention": ["find out"], "owner": "me"},
     {"kind": "keyPoint", "text": "She is not here next week and is back next Wednesday or Thursday.", "mustMention": ["wednesday|thursday"]}
   ],
   "entities": [

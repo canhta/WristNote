@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Jane"],
   "transcript": [
     {"language": "en", "text": "So I didn't send out agenda items because until five minutes ago we only had one agenda item and now we have two. So."},

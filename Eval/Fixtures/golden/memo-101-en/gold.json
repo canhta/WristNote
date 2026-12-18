@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": [],
   "transcript": [
     {"language": "en", "text": "I'm just quite surprised it all actually worked because i've been working it we've been working on like incomplete versions that haven't worked for a long time"},

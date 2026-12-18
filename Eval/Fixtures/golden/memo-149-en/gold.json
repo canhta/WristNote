@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Carol Snow", "Jerry"],
   "transcript": [
     {"language": "en", "text": "Yeah, yeah, yeah."},
@@ -33,8 +33,7 @@
   ],
   "items": [
     {"kind": "keyPoint", "text": "It was Carol Snow who was confused, not the speaker or Jerry.", "mustMention": ["carol snow"]},
-    {"kind": "commitment", "text": "Still do it, using what the listener wrote up.", "mustMention": ["wrote up"], "owner": "me"},
-    {"kind": "commitment", "text": "Send it to the mailing list.", "mustMention": ["send it"], "owner": "me"}
+    {"kind": "commitment", "text": "Send what the listener wrote up to the mailing list.", "mustMention": ["mailing list|wrote up|send it"], "owner": "me"}
   ],
   "entities": [
     {"kind": "name", "text": "Carol Snow"},
@@ -43,7 +42,7 @@
   ],
   "questions": [
     {"question": "Who was confused?", "answer": "Carol Snow."},
-    {"question": "What will the speaker use?", "answer": "The thing the listener wrote up."},
-    {"question": "What will the speaker send?", "answer": "It, to the mailing list."}
+    {"question": "What will the speaker send?", "answer": "The thing the listener wrote up."},
+    {"question": "Where will it be sent?", "answer": "To a mailing list."}
   ]
 }

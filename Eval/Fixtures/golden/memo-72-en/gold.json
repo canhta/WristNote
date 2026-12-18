@@ -6,7 +6,7 @@
   "language": "en",
   "condition": "clean",
   "expectedLanguage": "en",
-  "reviewed": false,
+  "reviewed": true,
   "vocabulary": ["Brian Kingsbury"],
   "transcript": [
     {"language": "en", "text": "OK, now I also wanted to say in a different a different"},
