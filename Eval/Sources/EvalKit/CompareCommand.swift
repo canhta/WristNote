@@ -121,14 +121,13 @@ public struct CompareOptions: Sendable {
     guard ![.a, .b].contains(where: { options.options(of: $0).writesWithTemplates }) else {
       throw EvalOptions.NoEngineWritesTemplates()
     }
-    options.shared.inference = try options.shared.resolvedInference()
     options.shared.results = options.shared.results ?? EvalOptions.defaultResults
     return options
   }
 
   public struct Usage: Error, CustomStringConvertible {
     public var description: String {
-      "usage: eval compare <A> <B> [--set dev|golden|templates] [--fixtures <root>] [--results <dir>] [--env <file>] [--runs <n>] [--filter kind=<k>,lang=<l>,cond=<c>] [--sample <n>] [--no-judge] [--inference openai|opencode-go] [--transcription live|replay|reference] [--judge-model <id>], [--spoken-language en|vi], where A and B are `current` or key=value pairs of transcription (openai|apple), extraction (openai|apple), extraction-model, reasoning-effort, template (a built-in Template's ID), keywords (on|off) and language-hint (on|off)"
+      "usage: eval compare <A> <B> [--set dev|golden|templates] [--fixtures <root>] [--results <dir>] [--env <file>] [--runs <n>] [--filter kind=<k>,lang=<l>,cond=<c>] [--sample <n>] [--no-judge] [--transcription live|replay|reference] [--judge-model <id>], [--spoken-language en|vi], where A and B are `current` or key=value pairs of transcription (openai|apple), extraction (openai|apple), extraction-model, reasoning-effort, template (a built-in Template's ID), keywords (on|off) and language-hint (on|off)"
     }
   }
 
@@ -264,7 +263,7 @@ public struct CompareCommand: Sendable {
             description: RunDescription(
               engine: sides[index].stages.name, configuration: configurations[index],
               keywords: sides[index].keywords, runs: shared.runs, template: sides[index].template,
-              inference: shared.inferenceName, transcription: shared.transcription,
+              transcription: shared.transcription,
               spokenLanguage: shared.spokenLanguage),
             report: reports[index], judge: judgeRecord, spend: spent)
         }

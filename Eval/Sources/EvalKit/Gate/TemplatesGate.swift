@@ -136,16 +136,10 @@ public struct TemplatesGate: Sendable {
     }
   }
 
-  /// What a reader of the record must know about how it was made: the
-  /// endpoint, replayed transcription, and a judge that is the extraction
-  /// model.
+  /// What a reader of the record must know about how it was made: replayed
+  /// transcription, and a judge that is the extraction model.
   func labels(judge: String?) -> [String] {
     var labels: [String] = []
-    if let inference = options.inference, inference != .openai {
-      labels.append(
-        "inference \(inference.rawValue): a plan allowance, not dollars; every cost is a list-price estimate"
-      )
-    }
     if options.transcription == .replay {
       labels.append(
         "transcription replayed from the dev cassettes, not re-measured: valid for extraction, prompt and Template decisions, not for transcription-model decisions"
@@ -208,7 +202,7 @@ public struct TemplatesGate: Sendable {
     if let results = options.results, !options.check {
       let record = GateRecord(
         date: now(), runs: options.runs, prompt: Self.configuration.extractionPrompt.id,
-        inference: (options.inference ?? .openai).rawValue, judge: judge, labels: labels,
+        judge: judge, labels: labels,
         passed: passed, checks: checks, engineCost: spent, judgeCost: judgeCost)
       if let file = try? record.write(under: results) {
         print("Recorded \(file.lastPathComponent) and its Markdown report in \(results.path())")
@@ -454,12 +448,10 @@ public struct GateRecord: Codable, Hashable, Sendable {
   public let runs: Int
   /// The prompt under test, `name.vversion`.
   public let prompt: String
-  /// `openai` or `opencode-go`.
-  public let inference: String
   /// The judge's model; `nil` when no judge was asked.
   public let judge: String?
-  /// What a reader must know: replayed transcription, a plan allowance, a
-  /// judge that is the extraction model.
+  /// What a reader must know: replayed transcription, a judge that is the
+  /// extraction model.
   public let labels: [String]
   public let passed: Bool
   public let checks: [GateCheck]
@@ -476,7 +468,7 @@ public struct GateRecord: Codable, Hashable, Sendable {
   public var markdown: String {
     var out = [
       "# Templates gate: \(passed ? "passed" : "FAILED")", "",
-      "\(date.formatted(.iso8601)) · prompt \(prompt) · \(runs) runs · inference \(inference) · judge \(judge ?? "none")",
+      "\(date.formatted(.iso8601)) · prompt \(prompt) · \(runs) runs · judge \(judge ?? "none")",
       "",
     ]
     out += labels.map { "- Note: \($0)" }
@@ -510,16 +502,12 @@ public struct GateRecord: Codable, Hashable, Sendable {
 /// The `eval gate templates` command line:
 ///
 ///     eval gate templates [--env <file>] [--fixtures <root>] [--results <dir>]
-///       [--cassettes <dir>] [--inference openai|opencode-go]
-///       [--transcription live|replay] [--judge-model <id>] [--runs <n>] [--check] [--all]
+///       [--cassettes <dir>] [--transcription live|replay] [--judge-model <id>] [--runs <n>] [--check] [--all]
 public struct GateOptions: Sendable {
   public var fixturesRoot = URL(fileURLWithPath: "Eval/Fixtures", isDirectory: true)
   public var results: URL? = nil
   public var envFile = URL(fileURLWithPath: "privates/.env")
   public var cassettes = URL(fileURLWithPath: "Eval/Cassettes", isDirectory: true)
-  /// The endpoint for text-model calls; `nil` takes the env file's choice,
-  /// else OpenAI.
-  public var inference: Inference?
   /// `replay` extracts from the transcriptions the dev cassettes recorded.
   public var transcription = TranscriptionSource.live
   public var judgeModel: String?
@@ -532,24 +520,21 @@ public struct GateOptions: Sendable {
 
   public static let defaultResults = EvalOptions.defaultResults
 
-  /// The options of a command line, with the results folder defaulted and the
-  /// endpoint resolved from the flag or the env file.
+  /// The options of a command line, with the results folder defaulted.
   public static func commandLine(_ arguments: [String]) throws -> GateOptions {
     var options = try GateOptions(arguments)
     if !options.check { throw EvalOptions.NoEngineWritesTemplates() }
     options.results = options.results ?? defaultResults
-    options.inference = try Inference.resolve(flag: options.inference, envFile: options.envFile)
     return options
   }
 
-  /// The options an `InferenceSetup` reads: endpoint, key file, cassettes, judge.
+  /// The options an `InferenceSetup` reads: key file, cassettes, judge.
   public var evaluation: EvalOptions {
     get throws {
       var options = try EvalOptions([])
       options.fixturesRoot = fixturesRoot
       options.envFile = envFile
       options.cassettes = cassettes
-      options.inference = inference
       options.transcription = transcription
       options.judgeModel = judgeModel
       return options
@@ -574,11 +559,6 @@ public struct GateOptions: Sendable {
       case "--cassettes":
         guard let path = arguments.popFirst() else { throw Usage() }
         cassettes = URL(fileURLWithPath: path, isDirectory: true)
-      case "--inference":
-        guard let name = arguments.popFirst(), let chosen = Inference(rawValue: name) else {
-          throw Usage()
-        }
-        inference = chosen
       case "--transcription":
         switch arguments.popFirst() {
         case "replay": transcription = .replay
@@ -602,7 +582,7 @@ public struct GateOptions: Sendable {
 
   public struct Usage: Error, CustomStringConvertible {
     public var description: String {
-      "usage: eval gate templates [--env <file>] [--fixtures <root>] [--results <dir>] [--cassettes <dir>] [--inference openai|opencode-go] [--transcription live|replay] [--judge-model <id>] [--runs <n, at least 3>] [--check] [--all]"
+      "usage: eval gate templates [--env <file>] [--fixtures <root>] [--results <dir>] [--cassettes <dir>] [--transcription live|replay] [--judge-model <id>] [--runs <n, at least 3>] [--check] [--all]"
     }
   }
 }

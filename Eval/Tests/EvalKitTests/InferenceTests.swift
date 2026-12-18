@@ -6,163 +6,23 @@ import Testing
 
 @testable import EvalKit
 
-/// A transport that remembers its requests and replies from a script.
-actor FakeTransport: HTTPTransport {
-  private var replies: [(Int, String)]
-  private(set) var requests: [URLRequest] = []
-
-  init(_ replies: [(Int, String)]) { self.replies = replies }
-
-  func send(_ request: URLRequest, for noteID: UUID) async throws -> (Data, HTTPURLResponse) {
-    requests.append(request)
-    let (status, body) = replies.isEmpty ? (200, "{}") : replies.removeFirst()
-    let url = try #require(request.url)
-    let response = try #require(
-      HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: nil))
-    return (Data(body.utf8), response)
-  }
-}
-
-private func request(_ path: String, body: String = "{}") throws -> URLRequest {
-  var request = URLRequest(url: try #require(URL(string: "https://api.openai.com/v1/\(path)")))
-  request.httpMethod = "POST"
-  request.setValue("Bearer go-key", forHTTPHeaderField: "Authorization")
-  request.httpBody = Data(body.utf8)
-  return request
-}
-
-private let goReply = """
-  {"status": "completed", "usage": {"input_tokens": 44, "output_tokens": 16,
-   "opencode": {"billing_source": "go", "list_cost": 0.0000124, "allowance": 0.0000496,
-   "tokens": {"input": 44, "output": 16, "reasoning": 0}}}}
-  """
-
-@Suite struct OpenCodeGoTransportTests {
-  @Test func aRequestToOpenAIGoesToTheGoEndpointWithTheSessionHeader() async throws {
-    let inner = FakeTransport([(200, goReply)])
-    let transport = OpenCodeGoTransport(inner: inner, session: "eval-run-1")
-
-    _ = try await transport.send(
-      try request("responses", body: #"{"model":"gpt-6-luna"}"#), for: UUID())
-
-    let sent = try #require(await inner.requests.first)
-    #expect(sent.url?.absoluteString == "https://opencode.ai/inference/go/openai/v1/responses")
-    #expect(sent.value(forHTTPHeaderField: "x-opencode-session") == "eval-run-1")
-    #expect(sent.value(forHTTPHeaderField: "Authorization") == "Bearer go-key")
-    #expect(sent.httpBody == Data(#"{"model":"gpt-6-luna"}"#.utf8))
-    #expect(sent.httpMethod == "POST")
-  }
-
-  @Test func transcriptionIsNotOnGoAndIsRefusedBeforeAnythingIsSent() async throws {
-    let inner = FakeTransport([])
-    let transport = OpenCodeGoTransport(inner: inner, session: "s")
-
-    await #expect(throws: InferenceError.transcriptionNotOnGo) {
-      try await transport.send(try request("audio/transcriptions"), for: UUID())
-    }
-    #expect(await inner.requests.isEmpty)
-  }
-
-  @Test func theAllowanceAndListCostOfEveryReplyAreAddedUp() async throws {
-    let transport = OpenCodeGoTransport(
-      inner: FakeTransport([(200, goReply), (200, goReply), (429, "{}")]), session: "s")
-
-    for _ in 0..<3 { _ = try await transport.send(try request("responses"), for: UUID()) }
-
-    let usage = await transport.usage()
-    #expect(usage.calls == 3)
-    #expect(usage.failedCalls == 1)
-    #expect(abs(usage.allowance - 0.0000992) < 1e-12)
-    #expect(abs(usage.listCost - 0.0000248) < 1e-12)
-    #expect(usage.inputTokens == 88)
-    #expect(usage.outputTokens == 32)
-  }
-
-  /// What Go answers, now and then, to a request it serves on another try.
-  private let blocked =
-    #"{"model":"gpt-6-luna","error":{"code":"invalid_response","message":"Request blocked.","param":null,"type":"invalid_request_error"}}"#
-
-  @Test func aRequestGoBlocksForAMomentIsSentAgain() async throws {
-    let invalidPrompt = #"{"error":{"code":"invalid_prompt","message":"Request blocked."}}"#
-    let inner = FakeTransport([(400, blocked), (400, invalidPrompt), (200, goReply)])
-    let transport = OpenCodeGoTransport(inner: inner, session: "s", retryDelay: .zero)
-
-    let (_, response) = try await transport.send(try request("responses"), for: UUID())
-
-    #expect(response.statusCode == 200)
-    #expect(await inner.requests.count == 3)
-    let usage = await transport.usage()
-    #expect(usage.calls == 3)
-    #expect(usage.failedCalls == 2)
-  }
-
-  @Test func aBlockThatOutlastsTheRetriesIsReturnedAndAnyOther400IsNotRetried() async throws {
-    let always = FakeTransport(Array(repeating: (400, blocked), count: 10))
-    let transport = OpenCodeGoTransport(inner: always, session: "s", retryDelay: .zero)
-    let (_, response) = try await transport.send(try request("responses"), for: UUID())
-    #expect(response.statusCode == 400)
-    #expect(await always.requests.count == OpenCodeGoTransport.attempts)
-
-    let other = FakeTransport([(400, #"{"error":{"code":"invalid_value","param":"text"}}"#)])
-    _ = try await OpenCodeGoTransport(inner: other, session: "s", retryDelay: .zero).send(
-      try request("responses"), for: UUID())
-    #expect(await other.requests.count == 1)
-  }
-
-  @Test func aReplyWithoutGoUsageStillPassesThrough() async throws {
-    let transport = OpenCodeGoTransport(
-      inner: FakeTransport([(200, "not json")]), session: "s")
-
-    let (data, response) = try await transport.send(try request("responses"), for: UUID())
-
-    #expect(response.statusCode == 200)
-    #expect(String(decoding: data, as: UTF8.self) == "not json")
-    #expect(await transport.usage().calls == 1)
-  }
-}
-
 @Suite struct InferenceOptionsTests {
-  @Test func theFlagsChooseTheEndpointAndTheTranscription() throws {
-    let options = try EvalOptions(["--inference", "opencode-go", "--transcription", "replay"])
-    #expect(options.inference == .opencodeGo)
-    #expect(options.transcription == .replay)
-    #expect(try EvalOptions([]).inference == nil)
+  @Test func theFlagChoosesTheTranscription() throws {
+    #expect(try EvalOptions(["--transcription", "replay"]).transcription == .replay)
     #expect(try EvalOptions(["--transcription", "live"]).transcription == .live)
     #expect(try EvalOptions([]).transcription == .live)
     #expect(try EvalOptions(["--transcription", "reference"]).transcription == .reference)
-    #expect(throws: EvalOptions.Usage.self) { try EvalOptions(["--inference", "azure"]) }
     #expect(throws: EvalOptions.Usage.self) { try EvalOptions(["--transcription", "never"]) }
   }
 
-  @Test func theGoldenSetRefusesReplayedTranscriptionAndGoWithLiveTranscription() throws {
-    #expect(throws: EvalOptions.InferenceOnGolden.self) {
-      try EvalOptions(["--set", "golden", "--inference", "opencode-go"])
-    }
-    #expect(throws: EvalOptions.InferenceOnGolden.self) {
+  @Test func theGoldenSetRefusesReplayedTranscriptionAndAcceptsTheReferenceTranscript() throws {
+    #expect(throws: EvalOptions.ReplayOnGolden.self) {
       try EvalOptions(["--transcription", "replay", "--set", "golden"])
     }
-    #expect(throws: EvalOptions.InferenceOnGolden.self) {
-      try EvalOptions([
-        "--transcription", "replay", "--set", "golden", "--inference", "opencode-go",
-      ])
-    }
-    #expect(try EvalOptions(["--set", "golden", "--inference", "openai"]).inference == .openai)
-  }
-
-  @Test func theGoldenSetExtractsFromItsReferenceTranscriptOnEitherEndpoint() throws {
-    let go = try EvalOptions([
-      "--set", "golden", "--transcription", "reference", "--inference", "opencode-go",
-    ])
-    #expect(go.transcription == .reference)
-    #expect(go.inference == .opencodeGo)
-    let env = TestScratch.path("env")
-    try "EVAL_INFERENCE=opencode-go\n".write(to: env, atomically: true, encoding: .utf8)
-    let fromEnv = try EvalOptions.commandLine([
-      "--set", "golden", "--transcription", "reference", "--env", env.path(),
-    ])
-    #expect(fromEnv.inference == .opencodeGo)
-    let live = try EvalOptions.commandLine(["--set", "golden", "--env", env.path()])
-    #expect(live.inference == .openai)
+    #expect(try EvalOptions(["--set", "golden"]).transcription == .live)
+    #expect(
+      try EvalOptions(["--set", "golden", "--transcription", "reference"]).transcription
+        == .reference)
   }
 
   @Test func aJudgeModelIsNamedByID() throws {
@@ -170,32 +30,12 @@ private let goReply = """
     #expect(try EvalOptions([]).judgeModel == nil)
   }
 
-  @Test func theIndependentJudgeIsAKnownJudgeModelAndNoExtractionCandidate() throws {
-    let independent = try ModelConfiguration.judgeModel(id: "claude-haiku-5-5")
-    #expect(independent == ModelConfiguration.independentJudge)
-    #expect(!ModelConfiguration.extractionCandidates.map(\.id).contains(independent.id))
+  @Test func aJudgeModelIsOneOfTheConfiguredModels() throws {
+    #expect(try ModelConfiguration.judgeModel(id: nil) == ModelConfiguration.judge)
+    #expect(try ModelConfiguration.judgeModel(id: "gpt-5.6-luna").id == "gpt-5.6-luna")
     #expect(throws: ModelConfiguration.UnknownJudgeModel.self) {
       try ModelConfiguration.judgeModel(id: "gemini-4-argon")
     }
-  }
-
-  @Test func theEnvFileCanChooseTheEndpointAndTheFlagWins() throws {
-    let env = TestScratch.path("env")
-    try "OPENCODE_API_KEY=go-secret\nEVAL_INFERENCE=opencode-go\n".write(
-      to: env, atomically: true, encoding: .utf8)
-
-    #expect(try Inference.resolve(flag: nil, envFile: env) == .opencodeGo)
-    #expect(try Inference.resolve(flag: .openai, envFile: env) == .openai)
-    #expect(try Secrets.value(named: "OPENCODE_API_KEY", envFile: env) == "go-secret")
-    let empty = TestScratch.path("env")
-    try "OPENAI_API_KEY=k\n".write(to: empty, atomically: true, encoding: .utf8)
-    #expect(try Inference.resolve(flag: nil, envFile: empty) == .openai)
-    #expect(throws: Secrets.Missing.self) {
-      try Secrets.value(named: "OPENCODE_API_KEY", envFile: empty)
-    }
-    let wrong = TestScratch.path("env")
-    try "EVAL_INFERENCE=azure\n".write(to: wrong, atomically: true, encoding: .utf8)
-    #expect(throws: Inference.Unknown.self) { try Inference.resolve(flag: nil, envFile: wrong) }
   }
 }
 
@@ -294,33 +134,30 @@ actor ExtractionRecorder: Engine {
 }
 
 @Suite struct InferenceReportTests {
-  private func record(inference: String, transcription: TranscriptionSource) -> RunRecord {
+  private func record(transcription: TranscriptionSource) -> RunRecord {
     RunRecord(
       date: Date(timeIntervalSince1970: 0), set: .dev,
       description: RunDescription(
-        engine: "OpenAI", configuration: .current, keywords: true, runs: 1, inference: inference,
+        engine: "OpenAI", configuration: .current, keywords: true, runs: 1,
         transcription: transcription),
       report: StatFixture.report([[true, false]]), judge: nil)
   }
 
-  @Test func aGoRunWithReplayedTranscriptionSaysSoInItsReport() {
-    let text = record(inference: "opencode-go", transcription: .replay).markdown
+  @Test func aRunWithReplayedTranscriptionSaysSoInItsReport() {
+    let text = record(transcription: .replay).markdown
 
-    #expect(text.contains("Inference: opencode-go"))
     #expect(text.contains("transcription replayed from the cassettes, not re-measured"))
-    #expect(text.contains("list-price estimate"))
   }
 
   @Test func anOrdinaryRunSaysNothingOfTheKind() {
-    let text = record(inference: "openai", transcription: .live).markdown
+    let text = record(transcription: .live).markdown
 
     #expect(!text.contains("replayed"))
     #expect(!text.contains("not measured"))
-    #expect(!text.contains("list-price estimate"))
   }
 
   @Test func aRunOnTheReferenceTranscriptSaysTranscriptionWasNotMeasured() {
-    let text = record(inference: "opencode-go", transcription: .reference).markdown
+    let text = record(transcription: .reference).markdown
 
     #expect(
       text.contains(

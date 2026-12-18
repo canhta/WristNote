@@ -40,11 +40,6 @@ extension RunRecord {
       "languages \(description.languages.isEmpty ? "none" : description.languages.joined(separator: "+"))",
     ].joined(separator: ", ")
     var notes: [String] = []
-    if description.inference != Inference.openai.rawValue {
-      notes.append(
-        "- Inference: \(description.inference) (a plan allowance, not dollars: every cost below is a list-price estimate)"
-      )
-    }
     switch description.transcription {
     case .live: break
     case .replay:

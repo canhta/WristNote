@@ -5,7 +5,7 @@ import NoteKit
 /// The `eval` command line:
 ///
 ///     eval [--set dev|golden|templates] [--transcribe-with openai|apple] [--extract-with openai|apple] [--spoken-language en|vi] [--fixtures <root>] [--results <dir>] [--cassettes <dir>] [--env <file>]
-///       [--runs <n>] [--filter kind=<k>,lang=<l>,cond=<c>] [--sample <n>] [--no-keywords] [--no-judge] [--inference openai|opencode-go] [--transcription live|replay|reference] [--judge-model <id>] [--show-items] [--fresh] [--standard] [--extraction-model <id>]
+///       [--runs <n>] [--filter kind=<k>,lang=<l>,cond=<c>] [--sample <n>] [--no-keywords] [--no-judge] [--transcription live|replay|reference] [--judge-model <id>] [--show-items] [--fresh] [--standard] [--extraction-model <id>]
 ///       [--reasoning-effort none|low|medium|high|xhigh|max] [--template <built-in id>]
 public struct EvalOptions: Sendable {
   public var fixtureSet = FixtureSet.dev
@@ -23,9 +23,6 @@ public struct EvalOptions: Sendable {
   public var results: URL?
   /// Where the `eval` command writes reports unless `--results` says otherwise.
   public static let defaultResults = URL(fileURLWithPath: "Eval/Results", isDirectory: true)
-  /// The endpoint for text-model calls, from `--inference`; `nil` takes the
-  /// env file's `EVAL_INFERENCE`, else OpenAI.
-  public var inference: Inference?
   /// What the Engine extracts from: its own transcription of the audio, the
   /// transcription the cassettes recorded (`--transcription replay`), or the
   /// fixture's reference transcript (`--transcription reference`).
@@ -97,9 +94,6 @@ public struct EvalOptions: Sendable {
   /// The runs a decision takes (ADR-0009): the Engine varies from run to run.
   public static let decisionRuns = 3
 
-  /// The endpoint's name for a report.
-  public var inferenceName: String { (inference ?? .openai).rawValue }
-
   /// Parses the command line. `comparing` is for `eval compare`, which is a
   /// decision whatever the set.
   /// The options of a command line: `init(_:)` with the results folder
@@ -107,7 +101,6 @@ public struct EvalOptions: Sendable {
   public static func commandLine(_ arguments: [String]) throws -> EvalOptions {
     var options = try EvalOptions(arguments)
     if options.writesWithTemplates { throw NoEngineWritesTemplates() }
-    options.inference = try options.resolvedInference()
     options.results = options.results ?? defaultResults
     return options
   }
@@ -118,18 +111,9 @@ public struct EvalOptions: Sendable {
     fixtureSet == .templates || (template.map { $0 != .default } ?? false)
   }
 
-  /// The endpoint from the flag or the env file. A golden run that
-  /// transcribes live does it on OpenAI whatever the env file says: OpenCode
-  /// Go has no transcription model.
-  func resolvedInference() throws -> Inference {
-    fixtureSet == .golden && transcription == .live
-      ? .openai : try Inference.resolve(flag: inference, envFile: envFile)
-  }
-
   public init(_ arguments: [String], comparing: Bool = false) throws {
     var arguments = arguments[...]
     var filtered = false
-    var endpointChosen = false
     var requestedRuns: Int?
     while let argument = arguments.popFirst() {
       switch argument {
@@ -192,12 +176,6 @@ public struct EvalOptions: Sendable {
           Template.builtIn(TemplateID(id), in: .english) != nil
         else { throw Usage() }
         template = TemplateID(id)
-      case "--inference":
-        guard let name = arguments.popFirst(), let chosen = Inference(rawValue: name) else {
-          throw Usage()
-        }
-        inference = chosen
-        endpointChosen = chosen != .openai
       case "--transcription":
         guard let name = arguments.popFirst(), let source = TranscriptionSource(rawValue: name)
         else { throw Usage() }
@@ -222,11 +200,7 @@ public struct EvalOptions: Sendable {
     runs = requestedRuns ?? (comparing || fixtureSet == .golden ? Self.decisionRuns : 1)
     if fixtureSet == .templates && template != nil { throw TemplateOnTemplates() }
     if comparing && stages != EvalStages() { throw StagesInSystems() }
-    if fixtureSet == .golden
-      && (transcription == .replay || (endpointChosen && transcription == .live))
-    {
-      throw InferenceOnGolden()
-    }
+    if fixtureSet == .golden && transcription == .replay { throw ReplayOnGolden() }
     if fixtureSet == .golden && showItems { throw ShowItemsOnGolden() }
     if fixtureSet == .golden && !judge { throw JudgeOffOnGolden() }
     if fixtureSet == .golden && (filtered || sample != nil) { throw FilterOnGolden() }
@@ -247,16 +221,16 @@ public struct EvalOptions: Sendable {
     }
   }
 
-  /// No cassette holds held-out audio, and OpenCode Go cannot transcribe it.
-  public struct InferenceOnGolden: Error, CustomStringConvertible {
+  /// No cassette holds held-out audio.
+  public struct ReplayOnGolden: Error, CustomStringConvertible {
     public var description: String {
-      "--transcription replay is refused for the golden set, which is never recorded, and so is --inference opencode-go with live transcription, which Go cannot do: transcribe live on OpenAI, or extract from the reference transcript with --transcription reference (ADR-0008)"
+      "--transcription replay is refused for the golden set, which is never recorded: transcribe live, or extract from the reference transcript with --transcription reference (ADR-0008)"
     }
   }
 
   public struct Usage: Error, CustomStringConvertible {
     public var description: String {
-      "usage: eval [--set dev|golden|templates] [--transcribe-with openai|apple] [--extract-with openai|apple] [--spoken-language en|vi] [--fixtures <root>] [--results <dir>] [--cassettes <dir>] [--env <file>] [--runs <n>] [--filter kind=<k>,lang=<l>,cond=<c>] [--sample <n>] [--no-keywords] [--no-judge] [--inference openai|opencode-go] [--transcription live|replay|reference] [--judge-model <id>] [--show-items] [--fresh] [--standard] [--extraction-model <id>] [--reasoning-effort <level>] [--template <built-in id>]"
+      "usage: eval [--set dev|golden|templates] [--transcribe-with openai|apple] [--extract-with openai|apple] [--spoken-language en|vi] [--fixtures <root>] [--results <dir>] [--cassettes <dir>] [--env <file>] [--runs <n>] [--filter kind=<k>,lang=<l>,cond=<c>] [--sample <n>] [--no-keywords] [--no-judge] [--transcription live|replay|reference] [--judge-model <id>] [--show-items] [--fresh] [--standard] [--extraction-model <id>] [--reasoning-effort <level>] [--template <built-in id>]"
     }
   }
 
