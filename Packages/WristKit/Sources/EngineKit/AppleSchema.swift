@@ -9,6 +9,13 @@ import NoteKit
 /// same `NoteSchema.Note` and `AnswerSchema.Answer` and becomes a draft the
 /// same way.
 enum AppleSchema {
+  /// The most a window's answer holds. Guided generation stops an array at its
+  /// maximum, so a model that repeats an Item until the context is full ends
+  /// instead; `AppleEngine.answerReserve` is the room these leave.
+  static let maxItems = 10
+  static let maxFlags = 6
+  static let maxSegmentIDs = 4
+
   @Generable
   struct Note {
     @Guide(description: "The language the Note is written in.", .anyOf(["en", "vi"]))
@@ -19,7 +26,9 @@ enum AppleSchema {
     var oneLiner: String
     @Guide(.anyOf(["memo", "meeting", "lecture"]))
     var mode: String
+    @Guide(.maximumCount(AppleSchema.maxItems))
     var items: [Item]
+    @Guide(.maximumCount(AppleSchema.maxFlags))
     var flags: [Flag]
   }
 
@@ -35,7 +44,9 @@ enum AppleSchema {
     var due: Due
     @Guide(.range(0...1))
     var confidence: Double
-    @Guide(description: "The Segments the Item is drawn from, at least one.")
+    @Guide(
+      description: "The Segments the Item is drawn from, at least one.",
+      .maximumCount(AppleSchema.maxSegmentIDs))
     var segmentIDs: [Int]
     @Guide(description: "The first 3 to 8 words of where it was said, copied exactly.")
     var quote: String
@@ -88,6 +99,7 @@ enum AppleSchema {
     var inTranscript: Bool
     @Guide(description: "At most 60 words, in the language of the question.")
     var answer: String
+    @Guide(.maximumCount(AppleSchema.maxSegmentIDs))
     var segmentIDs: [Int]
   }
 

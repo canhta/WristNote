@@ -21,11 +21,11 @@ import WristKitTestSupport
   }
 
   private static func note(
-    title: String = "Deck for Lan", mode: String = "memo", items: [[String: Any]],
-    flags: [[String: Any]] = []
+    title: String = "Deck for Lan", oneLiner: String? = nil, mode: String = "memo",
+    items: [[String: Any]], flags: [[String: Any]] = []
   ) -> [String: Any] {
     [
-      "chosenLanguage": "en", "title": title, "oneLiner": "\(title).", "mode": mode,
+      "chosenLanguage": "en", "title": title, "oneLiner": oneLiner ?? "\(title).", "mode": mode,
       "items": items, "flags": flags,
     ]
   }
@@ -178,6 +178,98 @@ import WristKitTestSupport
     #expect(!requests[0].prompt.contains("Mark 0"))
     #expect(requests[2].prompt.contains("Mark 0 at 4:10: Segments 8, 9"))
     #expect(draft.flags == [DraftFlag(markIndex: 0, summary: "The budget is late.")])
+  }
+
+  @Test func aWindowWhoseAnswerOutgrowsTheContextIsSplitAndAskedAgainInHalves() async throws {
+    let segments = Self.segments(count: 4, words: 80)
+    let input = EngineFixture.input(segments: [], mode: .meeting)
+    let model = ScriptedLanguageModel(
+      [
+        // A model that does not stop generating, until the context is full.
+        ScriptedLanguageModel.content(
+          Self.note(mode: "meeting", items: []), input: 900, output: 3_000),
+        ScriptedLanguageModel.content(
+          Self.note(
+            mode: "meeting",
+            items: [Self.item("Item A", segment: 0, quote: "Segment0")])),
+        ScriptedLanguageModel.content(
+          Self.note(
+            mode: "meeting",
+            items: [Self.item("Item B", segment: 2, quote: "Segment2")])),
+        ScriptedLanguageModel.content(
+          ["chosenLanguage": "en", "title": "Merged", "oneLiner": "Merged.", "mode": "meeting"],
+          input: 300, output: 40),
+      ], contextSize: try Self.noteContext(segments, input: input))
+
+    let result = try await Self.engine(model).extractNote(from: segments, input: input)
+
+    let requests = await model.requests
+    #expect(requests.count == 4)
+    #expect(requests[0].prompt.contains("[3] "))
+    #expect(requests[1].prompt.contains("[1] ") && !requests[1].prompt.contains("[2] "))
+    #expect(requests[2].prompt.contains("[2] ") && !requests[2].prompt.contains("[1] "))
+    #expect(requests[3].instructions == (try Prompt.appleNoteMerge.text()))
+    #expect(result.draft.title == "Merged")
+    #expect(result.draft.items.map(\.text) == ["Item A", "Item B"])
+    #expect(result.draft.segments == segments)
+  }
+
+  @Test func aSegmentWhoseAnswerAloneOutgrowsTheContextFailsTheNote() async throws {
+    let segments = Self.segments(count: 1, words: 80)
+    let model = ScriptedLanguageModel([
+      ScriptedLanguageModel.content(Self.note(items: []), input: 900, output: 5_000)
+    ])
+
+    await #expect(throws: EngineError.incomplete(reason: "context")) {
+      try await Self.engine(model).extractNote(
+        from: segments, input: EngineFixture.input(segments: []))
+    }
+    #expect(await model.requests.count == 1)
+  }
+
+  @Test func aMergeThatOutgrowsTheContextIsDoneInRoundsOfParts() async throws {
+    // One Segment to a window: two of them do not fit, one does.
+    let segments = Self.segments(count: 40, words: 80)
+    let input = EngineFixture.input(segments: [], mode: .meeting)
+    let one = Self.tokens(NoteSchema.userMessage(segments: Array(segments.prefix(1)), input: input))
+    let two = Self.tokens(NoteSchema.userMessage(segments: Array(segments.prefix(2)), input: input))
+    let context =
+      Self.tokens(try Prompt.appleNoteExtraction.text()) + 200 + AppleEngine.answerReserve
+      + (one + two) / 2
+    let longTitle = String(repeating: "t", count: 60)
+    let longOneLiner = String(repeating: "o", count: 140)
+    var replies = (0..<40).map { window in
+      ScriptedLanguageModel.content(
+        Self.note(
+          title: "\(longTitle)\(window)", oneLiner: "\(longOneLiner)\(window)", mode: "meeting",
+          items: []), input: 900, output: 100)
+    }
+    replies += (1...8).map { round in
+      ScriptedLanguageModel.content(
+        [
+          "chosenLanguage": "en", "title": "\(longTitle) \(round)",
+          "oneLiner": "\(longOneLiner) \(round)", "mode": "meeting",
+        ], input: 300, output: 60)
+    }
+    let model = ScriptedLanguageModel(replies, contextSize: context)
+
+    let result = try await Self.engine(model).extractNote(from: segments, input: input)
+
+    let requests = await model.requests
+    let merges = requests.dropFirst(40)
+    #expect(
+      requests.prefix(40).allSatisfy { $0.instructions == (try? Prompt.appleNoteExtraction.text()) }
+    )
+    #expect(merges.count > 1)
+    for request in merges {
+      #expect(request.instructions == (try Prompt.appleNoteMerge.text()))
+      let used = Self.tokens(request.instructions) + Self.tokens(request.prompt) + 200
+      #expect(used + AppleEngine.answerReserve <= context)
+    }
+    // The last request merges what the rounds before it wrote.
+    #expect(merges.last?.prompt.contains("\(longTitle) \(merges.count - 1)") == true)
+    #expect(result.draft.title == "\(longTitle) \(merges.count)")
+    #expect(result.draft.oneLiner == "\(longOneLiner) \(merges.count)")
   }
 
   @Test func aSegmentTooLongForAnyWindowIsRefusedBeforeTheModelIsAsked() async throws {
@@ -368,6 +460,30 @@ import WristKitTestSupport
     #expect(
       result.draft == AnswerDraft(text: "In window two.", isInTranscript: true, segmentIDs: [5]))
     #expect(result.usage.tokensByModel[ModelConfiguration.appleOnDevice.id]?.input == 1_800)
+  }
+
+  @Test func anAnswerWindowThatOutgrowsTheContextIsSplitAndAskedAgainInHalves() async throws {
+    let segments = Self.segments(count: 4, words: 80)
+    let model = ScriptedLanguageModel(
+      [
+        ScriptedLanguageModel.content(
+          ["inTranscript": false, "answer": "x", "segmentIDs": [Int]()], input: 900,
+          output: 3_000),
+        ScriptedLanguageModel.content(
+          ["inTranscript": false, "answer": "Not here.", "segmentIDs": [Int]()]),
+        ScriptedLanguageModel.content(
+          ["inTranscript": true, "answer": "In the second half.", "segmentIDs": [3]]),
+      ], contextSize: try Self.answerContext(Self.question(segments)))
+
+    let result = try await Self.engine(model).answer(Self.question(segments))
+
+    let requests = await model.requests
+    #expect(requests.count == 3)
+    #expect(requests[1].prompt.contains("[1] ") && !requests[1].prompt.contains("[2] "))
+    #expect(requests[2].prompt.contains("[2] ") && !requests[2].prompt.contains("[1] "))
+    #expect(
+      result.draft
+        == AnswerDraft(text: "In the second half.", isInTranscript: true, segmentIDs: [3]))
   }
 
   @Test func noWindowHoldingTheAnswerIsNotInTheTranscript() async throws {
