@@ -188,7 +188,6 @@ struct WatchSettingsView: View {
 /// chosen. The choice stays on the Watch.
 private struct StylePicker: View {
   @AppStorage(WatchStyle.defaultsKey) private var selection = WatchStyle.default
-  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   var body: some View {
     Section {
@@ -196,29 +195,36 @@ private struct StylePicker: View {
         Button {
           selection = style
         } label: {
-          // At accessibility sizes the preview goes above the name, so the
-          // name keeps the row's width.
-          let layout =
-            dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.xs))
-            : AnyLayout(HStackLayout(spacing: Spacing.s))
-          layout {
-            StylePreview()
-              .environment(\.watchStyle, style)
+          // The preview sits beside the name while the name fits on one
+          // line; otherwise it goes above, so the name keeps the row's width
+          // and no word breaks.
+          ViewThatFits(in: .horizontal) {
             HStack(spacing: Spacing.s) {
-              Text(style.name())
-                .frame(maxWidth: .infinity, alignment: .leading)
-              Image(systemName: "checkmark")
-                .foregroundStyle(Palette.accent)
-                .opacity(selection == style ? 1 : 0)
-                .accessibilityHidden(true)
+              StylePreview()
+              name(of: style).lineLimit(1)
+            }
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+              StylePreview()
+              name(of: style)
             }
           }
+          .environment(\.watchStyle, style)
         }
         .accessibilityAddTraits(selection == style ? .isSelected : [])
       }
     } header: {
       Text("Style")
+    }
+  }
+
+  private func name(of style: WatchStyle) -> some View {
+    HStack(spacing: Spacing.s) {
+      Text(style.name())
+        .frame(maxWidth: .infinity, alignment: .leading)
+      Image(systemName: "checkmark")
+        .foregroundStyle(Palette.accent)
+        .opacity(selection == style ? 1 : 0)
+        .accessibilityHidden(true)
     }
   }
 }

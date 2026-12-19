@@ -63,20 +63,36 @@ public struct KindHeader: View {
   }
 
   public var body: some View {
-    HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
-      Image(systemName: systemImage)
-        .foregroundStyle(tint)
-        .frame(width: glyphWidth, alignment: .leading)
-        .accessibilityHidden(true)
-      // `Color.primary`, not `.primary`: a List section header resolves the
-      // hierarchical `.primary` to its own secondary grey.
-      title
-        .foregroundStyle(Color.primary)
+    // The glyph sits beside the heading while the heading fits on one line;
+    // otherwise above it, so a long word (a narrow Watch at a large text
+    // size) keeps the full width and is never broken.
+    ViewThatFits(in: .horizontal) {
+      HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
+        glyph
+        heading.lineLimit(1)
+      }
+      VStack(alignment: .leading, spacing: Spacing.xs) {
+        glyph
+        heading
+      }
     }
     .font(.headline)
     .textCase(nil)
     .accessibilityElement(children: .combine)
     .accessibilityAddTraits(.isHeader)
+  }
+
+  private var glyph: some View {
+    Image(systemName: systemImage)
+      .foregroundStyle(tint)
+      .frame(width: glyphWidth, alignment: .leading)
+      .accessibilityHidden(true)
+  }
+
+  // `Color.primary`, not `.primary`: a List section header resolves the
+  // hierarchical `.primary` to its own secondary grey.
+  private var heading: some View {
+    title.foregroundStyle(Color.primary)
   }
 }
 
