@@ -1,0 +1,32 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "Does it"},
+    {"language": "en", "text": "I have to check that out"},
+    {"language": "en", "text": "It depends which data you use as well because if you use the data where they're all really high"},
+    {"language": "en", "text": "It does prefer ones from the beginning because it just picks the first ones it finds"},
+    {"language": "en", "text": "But i'll check it out anyway"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "I've got time now"},
+    {"language": "en", "text": "Like for the next couple of days i'll do some on it 'cause i was just too busy last week"}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Check out why it prefers the ones from the beginning.", "mustMention": ["check"], "owner": "me"},
+    {"kind": "keyPoint", "text": "It picks the first ones it finds, so results depend on which data you use.", "mustMention": ["first ones"]},
+    {"kind": "commitment", "text": "Do some work on it over the next couple of days.", "mustMention": ["couple of days"], "owner": "me"}
+  ],
+  "entities": [],
+  "questions": [
+    {"question": "What will the speaker check?", "answer": "Why it prefers the ones from the beginning."},
+    {"question": "When will the speaker work on it?", "answer": "Over the next couple of days."},
+    {"question": "Why didn't the speaker work on it before?", "answer": "Too busy last week."}
+  ]
+}

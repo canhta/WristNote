@@ -1,0 +1,39 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "Technological if they don't need to be 'cause that'll keep our manufacturing price way down"},
+    {"language": "en", "text": "That's what i have for options"},
+    {"language": "en", "text": "I'd appreciate anyone's input but that's what i'm seeing for the future of the the look of this thing"},
+    {"language": "en", "text": "I'm not sure"},
+    {"language": "en", "text": "I haven't received any specific"},
+    {"language": "en", "text": "Visuals of this yet"},
+    {"language": "en", "text": "This is what i'm sort of"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "I'm not sure but i'll let you know as soon as i get any pictures"},
+    {"language": "en", "text": "I know if we do have a double curved case it can't have any titanium in it"},
+    {"language": "en", "text": "But the titanium they were quite they're marketing quite hard to us as being used in the space programme so that could be quite interesting"},
+    {"language": "en", "text": "Space age remote"},
+    {"language": "en", "text": "Just all things to keep in mind"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "That's about all i have to do guys"},
+    {"language": "en", "text": "I hope i didn't go through that too quickly"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Avoiding technology where it isn't needed keeps the manufacturing price way down.", "mustMention": ["manufacturing price"]},
+    {"kind": "commitment", "text": "Let the team know as soon as any pictures arrive.", "mustMention": ["pictures"], "owner": "me"},
+    {"kind": "keyPoint", "text": "A double curved case can't contain titanium, though titanium is marketed hard as used in the space programme.", "mustMention": ["titanium"]}
+  ],
+  "entities": [],
+  "questions": [
+    {"question": "What will the speaker share when it arrives?", "answer": "The pictures."},
+    {"question": "What can't a double curved case contain?", "answer": "Titanium."}
+  ]
+}

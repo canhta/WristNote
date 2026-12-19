@@ -1,0 +1,54 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["DICE"],
+  "transcript": [
+    {"language": "en", "text": "Can you send me a link to that paper so that i'll implement that in summarizer"},
+    {"language": "en", "text": "Oh no i've not looked at it"},
+    {"language": "en", "text": "Yeah like last week i just not done anything"},
+    {"language": "en", "text": "But can't see it taking long again"},
+    {"language": "en", "text": "But to be honest i did like nothing really on it last week"},
+    {"language": "en", "text": "So and i've got time today tomorrow and probably friday"},
+    {"language": "en", "text": "So"},
+    {"language": "en", "text": "It's just annoying because i need to do that on a dice machine"},
+    {"language": "en", "text": "So i can't get them to compile under windows"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "And most the dice machines don't have working sound cards"},
+    {"language": "en", "text": "So"},
+    {"language": "en", "text": "No idea"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "I'm not sure how it if it if it can do sound or not"},
+    {"language": "en", "text": "I've no idea"},
+    {"language": "en", "text": "But like what i can do is"},
+    {"language": "en", "text": "I i'm pretty confident that it'll just be writing a script and it will just go"},
+    {"language": "en", "text": "And as long as i can test the script like once and it's working fine i can just make it return dummy stuff so it works on other machines"},
+    {"language": "en", "text": "Yes"},
+    {"language": "en", "text": "So"},
+    {"language": "en", "text": "Oh actually i know what i can do"},
+    {"language": "en", "text": "I can then"},
+    {"language": "en", "text": "I can change the script"},
+    {"language": "en", "text": "So if i'm using my one at home"}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Implement the method from the paper in the summarizer, once the link is sent.", "mustMention": ["summarizer"], "owner": "me"},
+    {"kind": "keyPoint", "text": "The speaker has time today, tomorrow and probably Friday.", "mustMention": ["friday"]},
+    {"kind": "keyPoint", "text": "The sound tools have to be built on a DICE machine, and most DICE machines have no working sound card.", "mustMention": ["sound card"]},
+    {"kind": "keyPoint", "text": "The speaker can make the script return dummy stuff so it works on machines without sound.", "mustMention": ["dummy"]}
+  ],
+  "entities": [
+    {"kind": "name", "text": "DICE"},
+    {"kind": "name", "text": "Windows"},
+    {"kind": "date", "text": "friday"}
+  ],
+  "questions": [
+    {"question": "What will the speaker implement in the summarizer?", "answer": "The method from the paper."},
+    {"question": "Why can't the sound tools run on most DICE machines?", "answer": "They don't have working sound cards."},
+    {"question": "When does the speaker have time?", "answer": "Today, tomorrow and probably Friday."}
+  ]
+}

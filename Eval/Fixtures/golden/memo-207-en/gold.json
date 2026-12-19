@@ -1,0 +1,44 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-06-18T21:21:24Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["FrameNet"],
+  "transcript": [
+    {"language": "en", "text": "I think that's right."},
+    {"language": "en", "text": "Oh, I yeah, I, I think that's"},
+    {"language": "en", "text": "Not k- I th-"},
+    {"language": "en", "text": "I don't think it's completely right. I mean, in fact a sentence- examples you gave in f- did constrain the meaning b- the form did constrain the meaning,"},
+    {"language": "en", "text": "and so, it isn't,"},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "But but bottom line, I agree with you, that that that we're not expecting much out of the, f-"},
+    {"language": "en", "text": "the purely form cues, yeah."},
+    {"language": "en", "text": "And, I mean, you're you're the linguist but, it seems to me that th- these we we you know, we've talked about maybe a half a dozen linguistics theses in the last few minutes or something. Yeah, I mean"},
+    {"language": "en", "text": "I I mean, that that's my feeling that that these are really hard"},
+    {"language": "en", "text": "problems that decide exactly what what's going on."},
+    {"language": "en", "text": "OK."},
+    {"language": "en", "text": "right, right, right."},
+    {"language": "en", "text": "Right."},
+    {"language": "en", "text": "Does that Is that really what they mean in in"},
+    {"language": "en", "text": "FrameNet. I didn't know that."},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "Right, OK."},
+    {"language": "en", "text": "Well, I'll check."}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "The form did constrain the meaning in the examples, but they don't expect much from purely form cues.", "mustMention": ["form cues|constrain"]},
+    {"kind": "keyPoint", "text": "These are really hard problems, about half a dozen linguistics theses.", "mustMention": ["half a dozen"]},
+    {"kind": "commitment", "text": "Check what FrameNet means by it.", "mustMention": ["framenet|check"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "FrameNet"}
+  ],
+  "questions": [
+    {"question": "What will the speaker check?", "answer": "What FrameNet means by it."},
+    {"question": "How hard are the problems?", "answer": "About half a dozen linguistics theses."}
+  ]
+}

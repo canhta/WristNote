@@ -1,0 +1,51 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["JCD", "Marloes"],
+  "transcript": [
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Well when the whole thing was if it was gonna run a trial that'll give you some some screen shots to work with"},
+    {"language": "en", "text": "And then it'll just be a matter of adding new video f mouse movements or whatever"},
+    {"language": "en", "text": "So"},
+    {"language": "en", "text": "Have a look"},
+    {"language": "en", "text": "If you th anything prob any problems with it think there's a wiki page up for that f for that piece of for yeah for that thing"},
+    {"language": "en", "text": "So if if you just put just put whatever recommendations bugs on that page and i'll work through them read 'em as and when i can"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Yeah yeah"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "And like these yeah i mean i've used the software and there's not that hard i mean"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "If"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "So well i can't imagine the building the building the mold is gonna be that hard"},
+    {"language": "en", "text": "I mean i can easily just well however many thousands are on that dutch web site you found"},
+    {"language": "en", "text": "Just you know pick pick some of them redo them in in the ja in the j. c. d. format"},
+    {"language": "en", "text": "That's yeah"},
+    {"language": "en", "text": "It's pretty mechanical"},
+    {"language": "en", "text": "I can easily d easily do that"},
+    {"language": "en", "text": "So but it's a matter of choosing which ones you need to do"},
+    {"language": "en", "text": "Which i guess you have to do"},
+    {"language": "en", "text": "Well yeah"},
+    {"language": "en", "text": "Yeah well you need to you you and marloes need to sort out yeah"}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Work through the recommendations and bugs put on the wiki page.", "mustMention": ["wiki|bugs"], "owner": "me"},
+    {"kind": "commitment", "text": "Redo the chosen designs from the Dutch web site in the JCD format.", "mustMention": ["j. c. d.|dutch"], "owner": "me"},
+    {"kind": "keyPoint", "text": "The listener and Marloes need to choose which ones.", "mustMention": ["marloes"]}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Marloes"}
+  ],
+  "questions": [
+    {"question": "Where should bugs go?", "answer": "On the wiki page."},
+    {"question": "What format will the speaker redo them in?", "answer": "The JCD format."},
+    {"question": "Who chooses which ones?", "answer": "The listener and Marloes."}
+  ]
+}

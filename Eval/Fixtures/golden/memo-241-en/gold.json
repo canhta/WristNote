@@ -1,0 +1,35 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "Yes"},
+    {"language": "en", "text": "This we are talking about one unit okay so when it go into the quantity okay and the cost will come down"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Yep"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "But anyhow still we are under control okay so what i will do is i will try to negotiate with the vendors"},
+    {"language": "en", "text": "Okay to get the production cost less okay"},
+    {"language": "en", "text": "So then we can save some money okay to put into th our marketing or you know the promotions"},
+    {"language": "en", "text": "Whatever okay so that i will look after"},
+    {"language": "en", "text": "I will speak to the management and how to get you know some more cost down"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "The cost is per unit; it will come down with quantity.", "mustMention": ["quantity"]},
+    {"kind": "commitment", "text": "Negotiate with the vendors to lower the production cost.", "mustMention": ["vendors"], "owner": "me"},
+    {"kind": "commitment", "text": "Speak to management about getting the cost down further.", "mustMention": ["management"], "owner": "me"},
+    {"kind": "keyPoint", "text": "Savings could go into marketing and promotions.", "mustMention": ["marketing|promotions"]}
+  ],
+  "entities": [],
+  "questions": [
+    {"question": "Who will the speaker negotiate with?", "answer": "The vendors."},
+    {"question": "Where could savings go?", "answer": "Marketing and promotions."},
+    {"question": "Who else will the speaker speak to?", "answer": "Management."}
+  ]
+}

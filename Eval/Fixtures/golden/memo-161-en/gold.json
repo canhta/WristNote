@@ -1,0 +1,46 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-05-24T17:36:00Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["Pmake"],
+  "transcript": [
+    {"language": "en", "text": "wanna be careful with that because you don't wanna saturate the network."},
+    {"language": "en", "text": "so,"},
+    {"language": "en", "text": "you know, you should you should probably not run more than, say ten"},
+    {"language": "en", "text": "jobs yourself at any one time, just because then it would"},
+    {"language": "en", "text": "keep other people"},
+    {"language": "en", "text": "Well it's not that so much as that, you know, e- with if everybody ran fifty jobs at once then it would just bring everything to a halt and, you know, people's jobs would get delayed, so it's sort of a sharing thing."},
+    {"language": "en", "text": "so you should try to limit it to somet- sometim- some number around ten jobs at a time. So if you had a script for example that had a thousand things it needed to run,"},
+    {"language": "en", "text": "you'd somehow need to put some logic in there if you were gonna use \"run command\", to only have ten of those going at a time."},
+    {"language": "en", "text": "And then, when one of those finished you'd fire off another one."},
+    {"language": "en", "text": "Yeah. Yeah. Yep."},
+    {"language": "en", "text": "Yeah, exactly. Yeah, you have to be a little bit careful."},
+    {"language": "en", "text": "but you can also If you have that level of parallelization and you don't wanna have to worry about writing the logic in in a Perl script to take care of that, you can use Pmake"},
+    {"language": "en", "text": "and and you basically write a Make file that you know your final job depends on these one thousand things, and when you run"},
+    {"language": "en", "text": "Pmake, on your Make file, you can give it the dash capital J"},
+    {"language": "en", "text": "and and then a number, and that number represents how many machines to use at once."},
+    {"language": "en", "text": "And then it'll make sure that it never goes above that."},
+    {"language": "en", "text": "So,"},
+    {"language": "en", "text": "I can get some documentation."}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Don't run more than about ten jobs at a time, so the network isn't saturated.", "mustMention": ["ten|10"]},
+    {"kind": "keyPoint", "text": "With Pmake and a Make file, dash capital J sets how many machines are used at once.", "mustMention": ["dash capital j|pmake"]},
+    {"kind": "commitment", "text": "Get some documentation.", "mustMention": ["documentation"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "number", "text": "ten|10"},
+    {"kind": "number", "text": "fifty|50"},
+    {"kind": "number", "text": "a thousand|1,000|1000"}
+  ],
+  "questions": [
+    {"question": "How many jobs should one person run at once?", "answer": "About ten."},
+    {"question": "Which Pmake option sets the number of machines?", "answer": "Dash capital J."},
+    {"question": "What will the speaker get?", "answer": "Some documentation."}
+  ]
+}

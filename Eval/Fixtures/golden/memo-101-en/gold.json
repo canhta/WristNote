@@ -1,0 +1,35 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "I'm just quite surprised it all actually worked because i've been working it we've been working on like incomplete versions that haven't worked for a long time"},
+    {"language": "en", "text": "And like to see it all come together"},
+    {"language": "en", "text": "Yeah i'll do the first thing i'll do is make a load box for selecting a file"},
+    {"language": "en", "text": "And a script that sets the class path so it can be run with just a script"},
+    {"language": "en", "text": "So p class path is like this long"},
+    {"language": "en", "text": "But we'll have parameter for that"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "And twenty"},
+    {"language": "en", "text": "Yeah we need to add some sanity checking in some of the stuff"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "It all worked after a long time on incomplete versions.", "mustMention": ["worked"]},
+    {"kind": "commitment", "text": "Make a load box for selecting a file.", "mustMention": ["load box"], "owner": "me"},
+    {"kind": "commitment", "text": "Write a script that sets the class path so it can be run from a script.", "mustMention": ["class path"], "owner": "me"},
+    {"kind": "keyPoint", "text": "Some of the code needs sanity checking.", "mustMention": ["sanity checking"]}
+  ],
+  "entities": [
+    {"kind": "number", "text": "twenty"}
+  ],
+  "questions": [
+    {"question": "What will the speaker make first?", "answer": "A load box for selecting a file."},
+    {"question": "What will the script do?", "answer": "Set the class path so it can be run with just a script."}
+  ]
+}

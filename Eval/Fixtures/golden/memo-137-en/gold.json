@@ -1,0 +1,42 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "And we're gonna maybe n try and have to figure out"},
+    {"language": "en", "text": "What the user wants yes"},
+    {"language": "en", "text": "Right"},
+    {"language": "en", "text": "Has anybody got anything they'd like to add at this stage anything they think that might have been missed so far"},
+    {"language": "en", "text": "I i don't see why not almost everybody is probably used to a console by now and all of them incorporate small keypads on them"},
+    {"language": "en", "text": "In fact even the mobile phones these days are beginning to use them as well so it's probably an interface that most people are used to"},
+    {"language": "en", "text": "And that could allow n easy navigation used as a joystick as well"},
+    {"language": "en", "text": "Okay"},
+    {"language": "en", "text": "So small stylish and something that's just a little different"},
+    {"language": "en", "text": "Okay"},
+    {"language": "en", "text": "That's definitely something that we should be able to do quite easily"},
+    {"language": "en", "text": "I would i would have hoped so anyway"},
+    {"language": "en", "text": "Right"},
+    {"language": "en", "text": "I'd say we finish this one up we get started i'll get in"},
+    {"language": "en", "text": "I'll write up what we've kind of quickly done and i'll get that out to everybody"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Okay"},
+    {"language": "en", "text": "As far as i'm aware we leave the microphones here unless we get told otherwise and just take the laptops with us"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Most people are used to a small keypad from consoles and mobile phones, and it could work as a joystick.", "mustMention": ["keypad"]},
+    {"kind": "keyPoint", "text": "The remote should be small, stylish and a little different.", "mustMention": ["stylish"]},
+    {"kind": "commitment", "text": "Write up what they have done and send it out to everybody.", "mustMention": ["write up"], "owner": "me"},
+    {"kind": "keyPoint", "text": "They leave the microphones here and take the laptops.", "mustMention": ["microphones"]}
+  ],
+  "entities": [],
+  "questions": [
+    {"question": "What interface are most people used to?", "answer": "A small keypad."},
+    {"question": "What will the speaker send to everybody?", "answer": "A write-up of what they have done."}
+  ]
+}

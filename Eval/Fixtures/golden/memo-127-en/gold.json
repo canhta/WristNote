@@ -1,0 +1,56 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "Actually yeah that reminds me i wo wo i wo i won't be on thursday i'm gonna be over in my induction day"},
+    {"language": "en", "text": "So so"},
+    {"language": "en", "text": "Fair enough fair enough"},
+    {"language": "en", "text": "I mean i don't it's meant to be that in depth"},
+    {"language": "en", "text": "It's"},
+    {"language": "en", "text": "Yes yes"},
+    {"language": "en", "text": "I mean i d i don't expect to be that in depth"},
+    {"language": "en", "text": "I mean it's fifteen minutes on a variety of different topics"},
+    {"language": "en", "text": "So it's just it's it is"},
+    {"language": "en", "text": "Yes it is"},
+    {"language": "en", "text": "I'm sure most of it i already know"},
+    {"language": "en", "text": "It's like fire safety"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Health safety data protection"},
+    {"language": "en", "text": "Usual sort of stuff you get everywhere"},
+    {"language": "en", "text": "So"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Yeah i mean i can remo"},
+    {"language": "en", "text": "Yeah i can remember when i start being a st when i was sta starting being a student"},
+    {"language": "en", "text": "I mean ha we had the inductions were compulsory because a lot of students were doing te were doing teaching"},
+    {"language": "en", "text": "And you couldn't do the teaching unless you done the induction because you had to know about health and safety and fire safety before you could take a charge of yeah"},
+    {"language": "en", "text": "'cause you were the responsible person in the in the class room"},
+    {"language": "en", "text": "So"},
+    {"language": "en", "text": "So but yeah i'm not sure i'm not sure why the why why i'm doing it now"},
+    {"language": "en", "text": "But okay"},
+    {"language": "en", "text": "So see how it go"},
+    {"language": "en", "text": "I'll i'll give you my report on friday or something"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "The speaker won't be in on Thursday because of an induction day.", "mustMention": ["thursday|induction"]},
+    {"kind": "keyPoint", "text": "The induction is fifteen minutes on each of several topics, such as fire safety and data protection.", "mustMention": ["fire safety"]},
+    {"kind": "commitment", "text": "Give the report on Friday or so.", "mustMention": ["report"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "date", "text": "thursday"},
+    {"kind": "date", "text": "friday"},
+    {"kind": "number", "text": "fifteen minutes"}
+  ],
+  "questions": [
+    {"question": "Why won't the speaker be in on Thursday?", "answer": "An induction day."},
+    {"question": "When will the speaker give the report?", "answer": "Friday or so."}
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-08-09T22:08:01Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["David", "Guenter"],
+  "transcript": [
+    {"language": "en", "text": "we're OK. We've got for the, compressed meetings we've still got about, I think it was four gigs,"},
+    {"language": "en", "text": "on the one disk that we're using."},
+    {"language": "en", "text": "And we've got several"},
+    {"language": "en", "text": "we'v- we've still got, quite a bit of space on the, un-backed-up."},
+    {"language": "en", "text": "So. But I I think it's probably we should start thinking about where to go next, especially on the backed-up disk space."},
+    {"language": "en", "text": "That's the un-backed-up."},
+    {"language": "en", "text": "Yeah. Those are the u-"},
+    {"language": "en", "text": "So, for example, the, Guenter's Wall Street Journal data went onto one of those, some other experiment things that people are doing are on there, and"},
+    {"language": "en", "text": "So."},
+    {"language": "en", "text": "If you put it there people will use it. Yeah."},
+    {"language": "en", "text": "So."},
+    {"language": "en", "text": "Have to change servers, actually."},
+    {"language": "en", "text": "Well, we could we could There are a bunch of disks that we have,"},
+    {"language": "en", "text": "that are s- s- smaller. And they're, like, seventeen. We could go to thirty-five. So we could"},
+    {"language": "en", "text": "get some extra space out of that. But the s- right now the server's full. We couldn't add any more disks. We could change a smaller disk for a larger one."},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "Well, then there's the other issue is that to g- to g-"},
+    {"language": "en", "text": "add more disk now, David says we really need to go to new servers. But"},
+    {"language": "en", "text": "he wants to go to new servers not just for us but for other groups too. So there's this sort of coordination issue, and"},
+    {"language": "en", "text": "I guess I need to talk to him more about"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "About four gigs are left for the compressed meetings, and there is quite a bit of un-backed-up space.", "mustMention": ["four gigs"]},
+    {"kind": "keyPoint", "text": "The server is full: they could swap a smaller disk for a larger one, but more disk needs new servers.", "mustMention": ["server"]},
+    {"kind": "commitment", "text": "Talk to David more about the new servers.", "mustMention": ["talk to him"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Guenter"},
+    {"kind": "name", "text": "David"},
+    {"kind": "amount", "text": "four gigs"},
+    {"kind": "number", "text": "seventeen"},
+    {"kind": "number", "text": "thirty-five"}
+  ],
+  "questions": [
+    {"question": "How much space is left for compressed meetings?", "answer": "About four gigs."},
+    {"question": "Who does the speaker need to talk to?", "answer": "David."},
+    {"question": "What does David say is needed to add more disk?", "answer": "New servers."}
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "schema": 2,
+  "recordedAt": "2000-11-30T23:33:46Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["NSA"],
+  "transcript": [
+    {"language": "en", "text": "Yeah, so what I have right now is all pairwise, so that's probably not sufficient."},
+    {"language": "en", "text": "Yeah, maybe not."},
+    {"language": "en", "text": "Yep."},
+    {"language": "en", "text": "OK."},
+    {"language": "en", "text": "Well, I think that in a lot of the meetings people won't be filling this out anyway."},
+    {"language": "en", "text": "So really what I want to have is a place that if a researcher wants that information, they can add it."},
+    {"language": "en", "text": "Right."},
+    {"language": "en", "text": "Right."},
+    {"language": "en", "text": "So it"},
+    {"language": "en", "text": "We can regenerate a lot of this information."},
+    {"language": "en", "text": "But"},
+    {"language": "en", "text": "Even if we can't,"},
+    {"language": "en", "text": "generate it, I think it's alright to have some of the sections in your"},
+    {"language": "en", "text": "database blank,"},
+    {"language": "en", "text": "that this information was not collected for this meeting."},
+    {"language": "en", "text": "And there's just not gonna be a way around that."},
+    {"language": "en", "text": "That's just gonna happen"},
+    {"language": "en", "text": "like the NSA meeting,"},
+    {"language": "en", "text": "the"},
+    {"language": "en", "text": "networks meeting."},
+    {"language": "en", "text": "I don't think they're gonna want to fill out that information."},
+    {"language": "en", "text": "So."},
+    {"language": "en", "text": "OK, enough on forms."},
+    {"language": "en", "text": "They haven't received them yet,"},
+    {"language": "en", "text": "but I did get a response from them saying"},
+    {"language": "en", "text": "\"Yes we're still alive, we haven't done anything yet.\" basically."},
+    {"language": "en", "text": "And"},
+    {"language": "en", "text": "Yeah. So so, they've"},
+    {"language": "en", "text": "transferred the responsibility to someone else. I can't remember his name"},
+    {"language": "en", "text": "McCoond ?"},
+    {"language": "en", "text": "Something like that, but"},
+    {"language": "en", "text": "And so he sent me email and said he's gonna be starting to work on it, and I haven't received anything else."},
+    {"language": "en", "text": "So."},
+    {"language": "en", "text": "So tomorrow I'll send a email and just ask if he received it, he should be getting it today."},
+    {"language": "en", "text": "Actually he should have gotten it yesterday. But."},
+    {"language": "en", "text": "Give him a day."}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Researchers who want speaker information can add it; some sections will be blank when it was not collected.", "mustMention": ["blank"]},
+    {"kind": "keyPoint", "text": "The responsibility was transferred to someone else, who said he would start working on it.", "mustMention": ["responsibility"]},
+    {"kind": "commitment", "text": "Send an email tomorrow to ask if he received it.", "mustMention": ["email"], "owner": "me", "due": "2000-12-01"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "NSA"}
+  ],
+  "questions": [
+    {"question": "When will the speaker send the email?", "answer": "Tomorrow."},
+    {"question": "What will the email ask?", "answer": "Whether he received it."}
+  ]
+}

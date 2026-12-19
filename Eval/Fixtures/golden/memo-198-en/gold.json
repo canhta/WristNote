@@ -1,0 +1,41 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-01-25T23:15:30Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["Chuck Fillmore", "Lila"],
+  "transcript": [
+    {"language": "en", "text": "I guess I wanted to,"},
+    {"language": "en", "text": "sort of make a pitch for trying to collect more meetings."},
+    {"language": "en", "text": "I- actually I talked to Chuck Fillmore and I think they've"},
+    {"language": "en", "text": "what, vehemently said no before but this time he wasn't vehement and he said"},
+    {"language": "en", "text": "you know, \"well, Liz, come to the meeting tomorrow and try to convince people\". So I'm gonna try. Go to their meeting tomorrow and see"},
+    {"language": "en", "text": "if we can try, to convince them because they have"},
+    {"language": "en", "text": "And they have very interesting meetings from the point of view of"},
+    {"language": "en", "text": "a very different type of of talk than we have here and definitely than the front end meeting, probably."},
+    {"language": "en", "text": "Well, yes and in terms of the"},
+    {"language": "en", "text": "the fact that they're describing abstract things and, just dialogue-wise, right."},
+    {"language": "en", "text": "so I'll try. And then the other thing is,"},
+    {"language": "en", "text": "I don't know if this is at all useful, but I asked Lila if I can"},
+    {"language": "en", "text": "maybe go around and talk to the different"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Chuck Fillmore's group said no before, but this time he invited the speaker to their meeting.", "mustMention": ["fillmore"]},
+    {"kind": "commitment", "text": "Go to their meeting tomorrow and try to convince them to be recorded.", "mustMention": ["tomorrow"], "owner": "me", "due": "2001-01-26"},
+    {"kind": "keyPoint", "text": "Their meetings describe abstract things, a very different kind of talk.", "mustMention": ["abstract"]}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Chuck Fillmore"},
+    {"kind": "name", "text": "Liz"},
+    {"kind": "name", "text": "Lila"}
+  ],
+  "questions": [
+    {"question": "Whose meeting will the speaker go to?", "answer": "Chuck Fillmore's."},
+    {"question": "When?", "answer": "Tomorrow."},
+    {"question": "Why are their meetings interesting?", "answer": "They describe abstract things, a different kind of talk."}
+  ]
+}

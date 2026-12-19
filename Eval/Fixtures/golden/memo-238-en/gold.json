@@ -1,0 +1,40 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "Thinking about internet connections i think it's quite okay for the the for the the printer to be there"},
+    {"language": "en", "text": "Yeah i think it's i it's feasible"},
+    {"language": "en", "text": "We'll we'll check"},
+    {"language": "en", "text": "So the the violet box here is our mailboxes also"},
+    {"language": "en", "text": "Not at the sixth floor"},
+    {"language": "en", "text": "Yeah yeah no not not in the building for the moment"},
+    {"language": "en", "text": "I mean not at this"},
+    {"language": "en", "text": "Okay"},
+    {"language": "en", "text": "Well i think it's a bit off topic already"},
+    {"language": "en", "text": "So let's say that i it's a proposal"},
+    {"language": "en", "text": "We'll try it i'm well i'll try to to express the the constraints and your opinions and well"},
+    {"language": "en", "text": "I think finally everyone can veto something if there is a huge problem but i think with this we we don't run into huge problems"},
+    {"language": "en", "text": "Yeah obviously"},
+    {"language": "en", "text": "So let me save this"},
+    {"language": "en", "text": "And thank you for spending all this time"},
+    {"language": "en", "text": "Hope you're all happy"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "The printer location seems fine for internet connections; they'll check.", "mustMention": ["printer"]},
+    {"kind": "keyPoint", "text": "The mailboxes are not on the sixth floor.", "mustMention": ["mailboxes"]},
+    {"kind": "commitment", "text": "Present the constraints and everyone's opinions along with the proposal.", "mustMention": ["constraints"], "owner": "me"},
+    {"kind": "keyPoint", "text": "Anyone can veto something if there is a huge problem.", "mustMention": ["veto"]}
+  ],
+  "entities": [],
+  "questions": [
+    {"question": "What will the speaker present with the proposal?", "answer": "The constraints and everyone's opinions."},
+    {"question": "Can people object?", "answer": "Yes, anyone can veto if there's a huge problem."}
+  ]
+}

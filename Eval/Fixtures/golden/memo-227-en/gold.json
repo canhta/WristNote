@@ -1,0 +1,41 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["Craig"],
+  "transcript": [
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "So just don't witter away you know weeks on fripperies when we've got the real me meat of this yet to come"},
+    {"language": "en", "text": "We'll find we'll find plenty of really really crucial s things for you to do"},
+    {"language": "en", "text": "So"},
+    {"language": "en", "text": "Okay"},
+    {"language": "en", "text": "So i'll remind myself to look at what's next before the next time we get together"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "So you collect on monday"},
+    {"language": "en", "text": "That means you don't wanna meet right"},
+    {"language": "en", "text": "Oh r right it's actually next week"},
+    {"language": "en", "text": "It's actually the week that you were planning on"},
+    {"language": "en", "text": "Oh okay"},
+    {"language": "en", "text": "Well i don't know"},
+    {"language": "en", "text": "Anyway you'll tell me whether it we cancel this"},
+    {"language": "en", "text": "Or whether i just talk to craig"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Don't spend weeks on fripperies; the real work is still to come.", "mustMention": ["fripperies"]},
+    {"kind": "commitment", "text": "Look at what's next before the next time they meet.", "mustMention": ["what's next"], "owner": "me"},
+    {"kind": "followUp", "text": "The listener will tell the speaker whether to cancel the meeting or whether the speaker just talks to Craig.", "mustMention": ["craig"], "owner": "others"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Craig"},
+    {"kind": "date", "text": "Monday"}
+  ],
+  "questions": [
+    {"question": "What will the speaker look at?", "answer": "What's next, before the next meeting."},
+    {"question": "Who might the speaker talk to instead?", "answer": "Craig."}
+  ]
+}

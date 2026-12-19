@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "Yeah but then then there's the problem with a lot of windows popping up again"},
+    {"language": "en", "text": "And they pop up without you even being quite sure what it is you know what i mean"},
+    {"language": "en", "text": "Yeah maybe"},
+    {"language": "en", "text": "Especially if you have a touch pad"},
+    {"language": "en", "text": "It just goes oh"},
+    {"language": "en", "text": "Well i'll i'll check what it does on on double click at the moment"},
+    {"language": "en", "text": "'cause i think it might do something"},
+    {"language": "en", "text": "But but yeah but i don't i don't i d really don't see anything obvious that that would"},
+    {"language": "en", "text": "I mean if you can think of something that"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Too many windows pop up, especially with a touch pad.", "mustMention": ["windows|touch pad"]},
+    {"kind": "commitment", "text": "Check what double click does at the moment.", "mustMention": ["double click"], "owner": "me"}
+  ],
+  "entities": [],
+  "questions": [
+    {"question": "What will the speaker check?", "answer": "What double click does."},
+    {"question": "What is the problem?", "answer": "Too many windows popping up."}
+  ]
+}

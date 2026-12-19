@@ -1,0 +1,48 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["JP"],
+  "transcript": [
+    {"language": "en", "text": "And that's what the other stuff that's what the that's what the diagonal stripes are for"},
+    {"language": "en", "text": "That's true"},
+    {"language": "en", "text": "But we c we can one of the things we'll be doing is categorising people i take it or interactions by the amount of time people spend looking at the clock"},
+    {"language": "en", "text": "We'd expect that if we put people under time pressure they'll look at the clock a lot more"},
+    {"language": "en", "text": "Sure it's a separate analysis"},
+    {"language": "en", "text": "But you don't wanna throw it away right"},
+    {"language": "en", "text": "So so you can define if all of these things are actually categorised by the eye tracker as to where the eye is alright"},
+    {"language": "en", "text": "You should be able to pull out any interesting category and say alright for this phase it's t. r. one or c."},
+    {"language": "en", "text": "For this phase it's s. q. one or c. okay"},
+    {"language": "en", "text": "You have to actually transcribe the thing or watch the film further on"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Yeah absolutely"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Right"},
+    {"language": "en", "text": "Right"},
+    {"language": "en", "text": "Yeah that's the addendum in the construct should be you know kind of they they change their true identity"},
+    {"language": "en", "text": "But they're i their categories of stuff now i w my kind of assumption was that that this was j. p. land"},
+    {"language": "en", "text": "That that's what he was re what he was really interested in was the kind of coding which would define the building sequence okay"},
+    {"language": "en", "text": "So and"},
+    {"language": "en", "text": "The and maybe he wants to think about that more and say well there were several candidates for the addendum alright"},
+    {"language": "en", "text": "And and it was the negotiation of which candidate was gonna be the right candidate that's actually the interesting stuff"},
+    {"language": "en", "text": "So i should talk to him about this"},
+    {"language": "en", "text": "He's he's actually emailed me with a l with a list of things he wants to discuss at length"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "They will categorise interactions by how long people look at the clock; time pressure should increase it.", "mustMention": ["clock"]},
+    {"kind": "keyPoint", "text": "The eye tracker categorises where the eye is, so any category can be pulled out per phase.", "mustMention": ["eye tracker"]},
+    {"kind": "commitment", "text": "Talk to him about the addendum and which candidate is the right one.", "mustMention": ["talk to him"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "j. p.|JP"}
+  ],
+  "questions": [
+    {"question": "What should time pressure change?", "answer": "People should look at the clock more."},
+    {"question": "What has he emailed the speaker?", "answer": "A list of things he wants to discuss at length."}
+  ]
+}

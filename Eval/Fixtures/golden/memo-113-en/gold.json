@@ -1,0 +1,39 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "And i think for all the corpus it's just from i know from other times"},
+    {"language": "en", "text": "It's nine megami byte to have i mean should be should be similar to have the words"},
+    {"language": "en", "text": "Should be"},
+    {"language": "en", "text": "Na all the words together for all the meetings"},
+    {"language": "en", "text": "That's what i'm guessing that's you know"},
+    {"language": "en", "text": "What i because nine mega byte is what i got for when i said for every utterance this is goes from there to there and"},
+    {"language": "en", "text": "Takes takes seconds"},
+    {"language": "en", "text": "Oh"},
+    {"language": "en", "text": "Yeah i mean i'm it doing it for all of it"},
+    {"language": "en", "text": "Doesn't matter"},
+    {"language": "en", "text": "Yeah i mean i hope it will be the same for the words"},
+    {"language": "en", "text": "It's just what i"},
+    {"language": "en", "text": "I"},
+    {"language": "en", "text": "So so i will probably send just one file of the first meeting to all those who need it so that you can have a look whether that's what you want"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "The utterance timings for the whole corpus came to nine megabytes, and the words should be similar.", "mustMention": ["nine"]},
+    {"kind": "commitment", "text": "Send one file of the first meeting to everyone who needs it, to check it is what they want.", "mustMention": ["one file|first meeting"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "amount", "text": "nine mega byte|nine megami byte"}
+  ],
+  "questions": [
+    {"question": "What will the speaker send?", "answer": "One file of the first meeting."},
+    {"question": "Why?", "answer": "So they can check whether it is what they want."},
+    {"question": "How big were the utterance timings for the corpus?", "answer": "About nine megabytes."}
+  ]
+}

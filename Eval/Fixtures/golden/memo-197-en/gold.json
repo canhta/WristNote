@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "recordedAt": "2000-03-08T23:37:22Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["Morgan"],
+  "transcript": [
+    {"language": "en", "text": "Oh, God. No, let me do it."},
+    {"language": "en", "text": "No, but I'm gonna look at the logs as well."},
+    {"language": "en", "text": "Yeah, there there there was there was a there was a bug. There was a glitch last time we ran."},
+    {"language": "en", "text": "No."},
+    {"language": "en", "text": "No, we don't."},
+    {"language": "en", "text": "But we we ought to st- we ought to standardize. I think, I s- I spoke to"},
+    {"language": "en", "text": "somebody, Morgan, about that."},
+    {"language": "en", "text": "I think I think we should put mar- Well, no, w- we can do that. I know what they they're they're four, three, two, one."},
+    {"language": "en", "text": "In order now."},
+    {"language": "en", "text": "Three,"},
+    {"language": "en", "text": "two, and one. But I think I think we should put them in standard positions. I think we should make little marks on the table top."},
+    {"language": "en", "text": "So that we can put them"},
+    {"language": "en", "text": "I guess that's the point. It'll be a lot easier if we have a if we have them permanently in place or something like that."},
+    {"language": "en", "text": "You do?"},
+    {"language": "en", "text": "Oh, gosh."},
+    {"language": "en", "text": "When's it gonna be installed?"},
+    {"language": "en", "text": "I see."},
+    {"language": "en", "text": "OK. Cool."}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Look at the logs as well.", "mustMention": ["logs"], "owner": "me"},
+    {"kind": "keyPoint", "text": "There was a glitch last time they ran.", "mustMention": ["glitch|bug"]},
+    {"kind": "keyPoint", "text": "The speaker suggests standard positions for the microphones, with marks on the table top.", "mustMention": ["table top|standard positions"]}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Morgan"}
+  ],
+  "questions": [
+    {"question": "What will the speaker look at?", "answer": "The logs."},
+    {"question": "How should the microphones be placed?", "answer": "In standard positions, marked on the table top."}
+  ]
+}

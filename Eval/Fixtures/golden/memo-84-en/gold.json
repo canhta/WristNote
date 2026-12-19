@@ -1,0 +1,46 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-04-05T22:07:31Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["Andreas", "Liz"],
+  "transcript": [
+    {"language": "en", "text": "And, Andreas,"},
+    {"language": "en", "text": "sampled?"},
+    {"language": "en", "text": "I think so. Yeah."},
+    {"language": "en", "text": "so either we should regenerate the original versions, or we should just make a note of it."},
+    {"language": "en", "text": "Yeah, that's the first meeting I cut both versions. Just to check which w- if there is a significant difference."},
+    {"language": "en", "text": "They're all downsampled, yeah."},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "So"},
+    {"language": "en", "text": "Probably by tomorrow I can"},
+    {"language": "en", "text": "I'll send you an email."},
+    {"language": "en", "text": "Right."},
+    {"language": "en", "text": "Yeah, because I mean I- I think Liz decided to go ahead with the downsampled versions cuz we can There was no s- like, r- significant difference."},
+    {"language": "en", "text": "It does take up less disk space, and apparently it did even better than the original than the original versions, which"},
+    {"language": "en", "text": "you know, is just,"},
+    {"language": "en", "text": "probably random."},
+    {"language": "en", "text": "But,"},
+    {"language": "en", "text": "they probably w- want the originals."}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Either the original versions should be regenerated, or they should note that they are downsampled.", "mustMention": ["regenerate|downsampled"]},
+    {"kind": "commitment", "text": "Send an email, probably by tomorrow.", "mustMention": ["email"], "owner": "me", "due": "2001-04-06"},
+    {"kind": "keyPoint", "text": "Liz decided to go ahead with the downsampled versions: no significant difference, and less disk space.", "mustMention": ["downsampled"]}
+  ],
+  "forbidden": [
+    {"kind": "commitment", "text": "Cut both versions of the first meeting.", "mustMention": ["both versions"], "reason": "done"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Andreas"},
+    {"kind": "name", "text": "Liz"}
+  ],
+  "questions": [
+    {"question": "When will the speaker send the email?", "answer": "Probably by tomorrow."},
+    {"question": "Which versions did Liz decide to use?", "answer": "The downsampled versions."}
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-03-29T19:08:12Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["Avendano"],
+  "transcript": [
+    {"language": "en", "text": "OK. And so I've been looking at Avendano's work and"},
+    {"language": "en", "text": "I'll try to write up in my next stat- status report a nice description of"},
+    {"language": "en", "text": "what he's doing, but it's it's an approach to deal with"},
+    {"language": "en", "text": "reverberation or that the aspect of his work that I'm interested in"},
+    {"language": "en", "text": "the idea is that"},
+    {"language": "en", "text": "normally an- analysis frames are"},
+    {"language": "en", "text": "too short to encompass reverberation effects in full. You miss most of the reverberation tail in a ten millisecond window"},
+    {"language": "en", "text": "and so"},
+    {"language": "en", "text": "you you'd like it to be that"},
+    {"language": "en", "text": "the reverberation responses simply convolved"},
+    {"language": "en", "text": "in, but"},
+    {"language": "en", "text": "it's not really with these ten millisecond frames"},
+    {"language": "en", "text": "cuz you j-"},
+    {"language": "en", "text": "But if you take, say, a two millisecond"},
+    {"language": "en", "text": "window"},
+    {"language": "en", "text": "I'm sorry a two second window"},
+    {"language": "en", "text": "then in a room like this, most of the reverberation response"},
+    {"language": "en", "text": "is included in the window"},
+    {"language": "en", "text": "and the then it"},
+    {"language": "en", "text": "then things are l- more linear. It is it is more like the reverberation response is simply c- convolved"},
+    {"language": "en", "text": "and"},
+    {"language": "en", "text": "and you can use channel normalization techniques"},
+    {"language": "en", "text": "like in his thesis he's assuming that the reverberation response is fixed. He just does"},
+    {"language": "en", "text": "mean subtraction, which is like removing the DC component of the modulation spectrum"},
+    {"language": "en", "text": "and"},
+    {"language": "en", "text": "that's supposed to d-"},
+    {"language": "en", "text": "deal deal pretty well with the reverberation"},
+    {"language": "en", "text": "and the neat thing is you can't take these two second frames and feed them to a speech recognizer"},
+    {"language": "en", "text": "so he does this"},
+    {"language": "en", "text": "method training trading the the spectral resolution for time resolution and"},
+    {"language": "en", "text": "come ca- synthesizes a new representation which is with say ten second frames but a lower s-"},
+    {"language": "en", "text": "frequency resolution."},
+    {"language": "en", "text": "So I don't really know the theory. I guess it's these are called \"time frequency representations\" and h- he's making the the time sh- finer grained and the frequency resolution less fine grained."}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Write up a description of Avendano's work in the next status report.", "mustMention": ["status report|Avendano"], "owner": "me"},
+    {"kind": "keyPoint", "text": "Ten millisecond frames miss most of the reverberation tail; a two second window includes most of it.", "mustMention": ["two second"]},
+    {"kind": "keyPoint", "text": "He assumes a fixed reverberation response and uses mean subtraction.", "mustMention": ["mean subtraction"]},
+    {"kind": "keyPoint", "text": "He trades spectral resolution for time resolution to get frames a recognizer can use.", "mustMention": ["resolution"]}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Avendano"},
+    {"kind": "number", "text": "ten millisecond"},
+    {"kind": "number", "text": "two second"}
+  ],
+  "questions": [
+    {"question": "Whose work will the speaker describe?", "answer": "Avendano's."},
+    {"question": "Where will the description go?", "answer": "In the next status report."},
+    {"question": "How long a window includes most of the reverberation?", "answer": "About two seconds."}
+  ]
+}

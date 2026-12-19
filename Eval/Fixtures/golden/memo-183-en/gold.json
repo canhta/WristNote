@@ -1,0 +1,28 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "Yeah are we gonna have time to make it display like a whole archive of meetings"},
+    {"language": "en", "text": "Or is it just gonna be displaying single meetings and you'll hold up different ones"},
+    {"language": "en", "text": "Yeah the see at the moment the dialogue i. d. s just they start at zero for each meeting they don't run continuously"},
+    {"language": "en", "text": "But you w you'd like them to run continuously"},
+    {"language": "en", "text": "Yeah i can change that"},
+    {"language": "en", "text": "Yeah just to change the index files as well"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Dialogue IDs start at zero for each meeting rather than running continuously.", "mustMention": ["zero"]},
+    {"kind": "commitment", "text": "Change the dialogue IDs and the index files so they run continuously.", "mustMention": ["index files|change that"], "owner": "me"}
+  ],
+  "entities": [],
+  "questions": [
+    {"question": "Where do the dialogue IDs start?", "answer": "At zero for each meeting."},
+    {"question": "What else must change?", "answer": "The index files."}
+  ]
+}

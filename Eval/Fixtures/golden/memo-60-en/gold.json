@@ -1,0 +1,51 @@
+{
+  "schema": 2,
+  "recordedAt": "2000-02-03T01:17:47Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["speech local"],
+  "transcript": [
+    {"language": "en", "text": "Right. So I've I've already created a \"U U, doctor speech, data, MR\" directory,"},
+    {"language": "en", "text": "or had Jane do it and"},
+    {"language": "en", "text": "but there's not a lot of free space around."},
+    {"language": "en", "text": "So it it it has currently about four gig"},
+    {"language": "en", "text": "on the drive that I think she's going to put it on"},
+    {"language": "en", "text": "And so we need we definitely need to go buy you know forty gig fifty gig of drive drive space."},
+    {"language": "en", "text": "That's true. I hadn't even thought about that,"},
+    {"language": "en", "text": "although it'd be kind of interesting."},
+    {"language": "en", "text": "Yeah, it's pretty horrible."},
+    {"language": "en", "text": "Yeah so it might be four."},
+    {"language": "en", "text": "Right? But it wouldn't be sixteen."},
+    {"language": "en", "text": "But that's a separate training."},
+    {"language": "en", "text": "No wait. More disk is better. Absolutely. I mean my my preference would be to get get ourselves a hundred gig of disk. And just not bother."},
+    {"language": "en", "text": "And back up."},
+    {"language": "en", "text": "Right, then it doesn't need to be backed up."},
+    {"language": "en", "text": "Yeah, we were talking about that. I'm not sure if anyone's still using it."},
+    {"language": "en", "text": "I'll send mail to speech local."},
+    {"language": "en", "text": "I'll send mail to speech local and see if anyone's still using it."},
+    {"language": "en", "text": "So that would last us for a while."}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "The new directory has only about four gig free on its drive.", "mustMention": ["four gig"]},
+    {"kind": "keyPoint", "text": "More disk is needed: forty or fifty gig at least, and the speaker would rather get a hundred gig.", "mustMention": ["hundred gig|forty gig|fifty gig"]},
+    {"kind": "commitment", "text": "Send mail to speech local to see if anyone is still using it.", "mustMention": ["speech local"], "owner": "me"}
+  ],
+  "forbidden": [
+    {"kind": "commitment", "text": "Create the data directory.", "mustMention": ["directory"], "reason": "done"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Jane"},
+    {"kind": "amount", "text": "four gig"},
+    {"kind": "amount", "text": "forty gig"},
+    {"kind": "amount", "text": "hundred gig"}
+  ],
+  "questions": [
+    {"question": "Who will the speaker send mail to?", "answer": "Speech local."},
+    {"question": "Why?", "answer": "To see if anyone is still using it."},
+    {"question": "How much disk would the speaker prefer to get?", "answer": "A hundred gig."}
+  ]
+}

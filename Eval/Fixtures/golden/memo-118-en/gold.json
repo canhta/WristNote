@@ -1,0 +1,59 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["Java"],
+  "transcript": [
+    {"language": "en", "text": "It's like if it's fast enough on the fly then sure"},
+    {"language": "en", "text": "That's about the only issue i have with on the fly whether it's fast enough"},
+    {"language": "en", "text": "Especially with java and all this other crap"},
+    {"language": "en", "text": "It's just if it's loading the file and doing all the rest and processing the p"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Right"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Whether it runs out of memory"},
+    {"language": "en", "text": "Yeah yeah"},
+    {"language": "en", "text": "Right"},
+    {"language": "en", "text": "Actually yeah that makes sense"},
+    {"language": "en", "text": "Oh like into each separate i know yeah"},
+    {"language": "en", "text": "Yeah act"},
+    {"language": "en", "text": "Okay"},
+    {"language": "en", "text": "I think that does make sense"},
+    {"language": "en", "text": "But maybe at the end maybe just a point form of you know things that we're still working on things that we'll do"},
+    {"language": "en", "text": "Yeah yeah yeah"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Yeah i know what you mean"},
+    {"language": "en", "text": "Yep"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Actually i'll just"},
+    {"language": "en", "text": "Oh that's true"},
+    {"language": "en", "text": "'kay"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Snore"},
+    {"language": "en", "text": "Okay"},
+    {"language": "en", "text": "Or or she'll just take she can take it from now"},
+    {"language": "en", "text": "Doesn't matter"},
+    {"language": "en", "text": "Or do you want to or no"},
+    {"language": "en", "text": "Okay i c i can yeah sure if you wanna send them to me that's fine"},
+    {"language": "en", "text": "Yeah okay actually no no n actually that's a good idea i'll take one quick look over"},
+    {"language": "en", "text": "Try and get it as good as i think that we yeah"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "The only concern with doing it on the fly is speed and memory, with Java loading and processing the file.", "mustMention": ["on the fly"]},
+    {"kind": "keyPoint", "text": "The end could have a point-form list of things still being worked on.", "mustMention": ["point form"]},
+    {"kind": "commitment", "text": "Take one quick look over them once they are sent to the speaker.", "mustMention": ["look over"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Java"}
+  ],
+  "questions": [
+    {"question": "What is the concern about doing it on the fly?", "answer": "Whether it is fast enough and whether it runs out of memory."},
+    {"question": "What will the speaker do once they are sent?", "answer": "Take one quick look over them."}
+  ]
+}

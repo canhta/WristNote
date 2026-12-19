@@ -1,0 +1,45 @@
+{
+  "schema": 2,
+  "recordedAt": "2000-12-07T23:33:35Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "varying in time."},
+    {"language": "en", "text": "And we want to plot that, instead of the whole wave form."},
+    {"language": "en", "text": "That might be faster. Right? So."},
+    {"language": "en", "text": "OK."},
+    {"language": "en", "text": "OK."},
+    {"language": "en", "text": "Well, I'll talk to you about it and we can see but"},
+    {"language": "en", "text": "it's definitely great to have the other one. That's"},
+    {"language": "en", "text": "Right."},
+    {"language": "en", "text": "OK."},
+    {"language": "en", "text": "Oh."},
+    {"language": "en", "text": "So. You mean they could they could do it and it would be fast enough if they do it? Or ?"},
+    {"language": "en", "text": "OK."},
+    {"language": "en", "text": "OK."},
+    {"language": "en", "text": "I actually have to leave. So."},
+    {"language": "en", "text": "I mean I had to leave at three thirty,"},
+    {"language": "en", "text": "so I can"},
+    {"language": "en", "text": "Well, I can wait for the digits but I"},
+    {"language": "en", "text": "can't stay for the discussion I c-"},
+    {"language": "en", "text": "I have to make a call."},
+    {"language": "en", "text": "So."}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "They want to plot it instead of the whole waveform, which might be faster.", "mustMention": ["wave form"]},
+    {"kind": "commitment", "text": "Talk to the listener about it.", "mustMention": ["talk"], "owner": "me"},
+    {"kind": "keyPoint", "text": "The speaker has to leave at three thirty to make a call and can only stay for the digits.", "mustMention": ["three thirty|3:30|3.30|15:30"]}
+  ],
+  "entities": [
+    {"kind": "number", "text": "three thirty|3:30|3.30|15:30"}
+  ],
+  "questions": [
+    {"question": "What might be faster than plotting the whole waveform?", "answer": "Plotting the time-varying quantity instead."},
+    {"question": "When does the speaker have to leave?", "answer": "At three thirty."}
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-07-05T22:17:18Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["SRI", "David"],
+  "transcript": [
+    {"language": "en", "text": "It- it's sort of f- f-"},
+    {"language": "en", "text": "not very nice to use the small training set for another reason, which is that the"},
+    {"language": "en", "text": "you also are losing on"},
+    {"language": "en", "text": "Again,"},
+    {"language": "en", "text": "because you don't use all the data you have for one speaker."},
+    {"language": "en", "text": "So, the normalizations you compute for your training speakers will be,"},
+    {"language": "en", "text": "crummier than they would in the large training set."},
+    {"language": "en", "text": "So,"},
+    {"language": "en", "text": "I have to So, to make it really a matching experiment, I have to find"},
+    {"language": "en", "text": "I have to"},
+    {"language": "en", "text": "use short models that were trained on normalizations that were also only estimated on the short"},
+    {"language": "en", "text": "set."},
+    {"language": "en", "text": "Which is,"},
+    {"language": "en", "text": "I think so. I've I"},
+    {"language": "en", "text": "I have to check. In any case, I could retrain short models within"},
+    {"language": "en", "text": "a few hours actually at if I use"},
+    {"language": "en", "text": "machines at SRI."},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "No. But the thing is, if if we used"},
+    {"language": "en", "text": "if we used the whole training set for normalizations,"},
+    {"language": "en", "text": "then David would have to process much more data,"},
+    {"language": "en", "text": "which That's a that's one bottleneck, for us right, in terms of get-"},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "Right."},
+    {"language": "en", "text": "So, you wanna do the exact same thing, or else you'll have apples and oranges."},
+    {"language": "en", "text": "So."},
+    {"language": "en", "text": "It doesn't make I don't think it makes that much of a difference. It's just this"},
+    {"language": "en", "text": "little detail that"},
+    {"language": "en", "text": "if you can"},
+    {"language": "en", "text": "take care of that, then you should."}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "A small training set gives worse normalizations for the training speakers.", "mustMention": ["normalizations"]},
+    {"kind": "commitment", "text": "Check whether the short models used normalizations estimated only on the short set.", "mustMention": ["check"], "owner": "me"},
+    {"kind": "commitment", "text": "Retrain the short models in a few hours on the SRI machines if needed.", "mustMention": ["retrain"], "owner": "me"},
+    {"kind": "keyPoint", "text": "Using the whole training set for normalizations would give David much more data to process.", "mustMention": ["david"]}
+  ],
+  "entities": [
+    {"kind": "name", "text": "SRI"},
+    {"kind": "name", "text": "David"}
+  ],
+  "questions": [
+    {"question": "What will the speaker check?", "answer": "Whether the short models used normalizations from the short set."},
+    {"question": "Where can the models be retrained?", "answer": "On the SRI machines."},
+    {"question": "Why not use the whole training set?", "answer": "David would have to process much more data."}
+  ]
+}

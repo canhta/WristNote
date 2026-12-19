@@ -1,0 +1,33 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["Montreux"],
+  "transcript": [
+    {"language": "en", "text": "But then the problem i preferred the first one because i think it's important to have the plot of movie"},
+    {"language": "en", "text": "E especially for a movie people don't n never heard about it"},
+    {"language": "en", "text": "But i don't know"},
+    {"language": "en", "text": "Okay"},
+    {"language": "en", "text": "Okay so what do you propose what should i do for these posters"},
+    {"language": "en", "text": "In terms of content"},
+    {"language": "en", "text": "Okay i'll try to do something but first anyway we have to select a movie"},
+    {"language": "en", "text": "So i'll put all the information and you want me to put the at the bottom all the information about the committee and the the montreux club okay"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "The speaker prefers the first poster, because a plot summary matters for unknown movies.", "mustMention": ["plot"]},
+    {"kind": "commitment", "text": "Make the posters once the movie is selected.", "mustMention": ["poster|do something"], "owner": "me"},
+    {"kind": "commitment", "text": "Put the committee and the Montreux club information at the bottom.", "mustMention": ["montreux"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "montreux|Montreux"}
+  ],
+  "questions": [
+    {"question": "What goes at the bottom of the poster?", "answer": "The committee and Montreux club information."},
+    {"question": "What must happen first?", "answer": "Selecting a movie."}
+  ]
+}

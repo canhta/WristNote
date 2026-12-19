@@ -1,0 +1,49 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["Marianne", "Gisella"],
+  "transcript": [
+    {"language": "en", "text": "Just checking if actually have everyone but i think we do"},
+    {"language": "en", "text": "In was it what did i say three weeks"},
+    {"language": "en", "text": "As far as i know yeah"},
+    {"language": "en", "text": "As far as i know basically we pack up one day the movers come take all our stuff put into the red boxes"},
+    {"language": "en", "text": "So when you get there the next day all your stuff is already in your office"},
+    {"language": "en", "text": "And all the i. p. s and everything is set up"},
+    {"language": "en", "text": "They're trying"},
+    {"language": "en", "text": "So we'll see"},
+    {"language": "en", "text": "Make sure you label your boxes properly"},
+    {"language": "en", "text": "Especially the marianne's"},
+    {"language": "en", "text": "Yeah so they won't confuse it get confused with the other marianne's boxes"},
+    {"language": "en", "text": "We can try"},
+    {"language": "en", "text": "I can ask them"},
+    {"language": "en", "text": "But that's not really"},
+    {"language": "en", "text": "Where"},
+    {"language": "en", "text": "Like along gisella's"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Okay so"},
+    {"language": "en", "text": "Along that bottom hallway somewhere"},
+    {"language": "en", "text": "Okay"},
+    {"language": "en", "text": "Anything else i need to ask them"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "On moving day the movers pack everything into red boxes and set it up in the new offices the next day.", "mustMention": ["movers|red boxes"]},
+    {"kind": "keyPoint", "text": "Everyone should label their boxes properly, especially the two Mariannes.", "mustMention": ["label"]},
+    {"kind": "commitment", "text": "Ask them about it.", "mustMention": ["ask them"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Marianne"},
+    {"kind": "name", "text": "Gisella"},
+    {"kind": "number", "text": "three weeks"}
+  ],
+  "questions": [
+    {"question": "What should everyone do with their boxes?", "answer": "Label them properly."},
+    {"question": "Who packs and moves the stuff?", "answer": "The movers."},
+    {"question": "What will the speaker do?", "answer": "Ask them."}
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-06-18T22:18:19Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["EML"],
+  "transcript": [
+    {"language": "en", "text": "Fri- Thursday's my last day here. So"},
+    {"language": "en", "text": "I would suggest as soon as possible. Do you mean by we, the whole ben- gang?"},
+    {"language": "en", "text": "We can do it Th- Thursday again. Yeah."},
+    {"language": "en", "text": "Sure."},
+    {"language": "en", "text": "Thursday at one? I can also maybe then sort of run through the, the talk I have to give at EML which highlights all of our work."}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Thursday is the speaker's last day here.", "mustMention": ["last day"]},
+    {"kind": "decision", "text": "They will meet again on Thursday at one.", "mustMention": ["thursday at one|thursday at 1|thursday at 1:00"]},
+    {"kind": "commitment", "text": "Run through the talk for EML, which highlights all their work, at Thursday's meeting.", "mustMention": ["eml"], "owner": "me", "due": "2001-06-21"}
+  ],
+  "entities": [
+    {"kind": "date", "text": "Thursday"},
+    {"kind": "name", "text": "EML"}
+  ],
+  "questions": [
+    {"question": "When is the speaker's last day?", "answer": "Thursday."},
+    {"question": "When will they meet?", "answer": "Thursday at one."},
+    {"question": "What will the speaker run through?", "answer": "The talk for EML."}
+  ]
+}

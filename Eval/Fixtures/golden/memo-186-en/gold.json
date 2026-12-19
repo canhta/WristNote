@@ -1,0 +1,55 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["Google"],
+  "transcript": [
+    {"language": "en", "text": "Well how about we get it done by then"},
+    {"language": "en", "text": "I mean"},
+    {"language": "en", "text": "Then we can write about it in the in the interim report and s you know and then we've got something to show"},
+    {"language": "en", "text": "Oh and the the search interface"},
+    {"language": "en", "text": "Maybe you should decide pretty pretty early what kind of things you wanna be able to search for"},
+    {"language": "en", "text": "And then if you want you can give that to me and i'll i'll build a u nice you know a few tick boxes and drop down menus"},
+    {"language": "en", "text": "No"},
+    {"language": "en", "text": "Oh that's that's that doesn't exist"},
+    {"language": "en", "text": "Tha that's completely cut and pasted"},
+    {"language": "en", "text": "That does not exist"},
+    {"language": "en", "text": "Nicely done though isn't it"},
+    {"language": "en", "text": "It's actually all these all these things are are nicked from you know all these drop down menus and tick boxes are nicked from google online"},
+    {"language": "en", "text": "A screen shot of google"},
+    {"language": "en", "text": "It's just so much fun"},
+    {"language": "en", "text": "It's gonna be a little difficult more difficult"},
+    {"language": "en", "text": "Yeah i mean i was going to but you know the whole drop down menus and stuff what we wanna search for is not quite agreed on"},
+    {"language": "en", "text": "We never agreed on what we wanna be able to search for"},
+    {"language": "en", "text": "So"},
+    {"language": "en", "text": "Yeah do you wanna you know just get together and think about the different types of search we could possibly do"},
+    {"language": "en", "text": "And then then we could discuss it next meeting which options we really wanna include"},
+    {"language": "en", "text": "That would probably involve researching the query language a bit as well to see what that can do"},
+    {"language": "en", "text": "Know"},
+    {"language": "en", "text": "Know already what"},
+    {"language": "en", "text": "Oh"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Yeah i can do that"},
+    {"language": "en", "text": "Show you what bits the code"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Getting it done in time lets them write about it in the interim report.", "mustMention": ["interim report"]},
+    {"kind": "keyPoint", "text": "The search interface mock-up is cut and pasted from a Google screenshot; it doesn't exist yet.", "mustMention": ["google"]},
+    {"kind": "commitment", "text": "Build the search interface with tick boxes and drop-down menus once the search types are decided.", "mustMention": ["tick boxes|drop down"], "owner": "me"},
+    {"kind": "keyPoint", "text": "They will discuss which search options to include at the next meeting.", "mustMention": ["next meeting"]}
+  ],
+  "entities": [
+    {"kind": "name", "text": "google|Google"}
+  ],
+  "questions": [
+    {"question": "Where did the mock-up come from?", "answer": "A screenshot of Google."},
+    {"question": "What will the speaker build?", "answer": "Tick boxes and drop-down menus for the search."},
+    {"question": "When will they decide the search options?", "answer": "At the next meeting."}
+  ]
+}

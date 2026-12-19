@@ -1,0 +1,46 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["NXT"],
+  "transcript": [
+    {"language": "en", "text": "I have one one m one little question that i reckon we should have a little icon for our browser"},
+    {"language": "en", "text": "Well no the thing is in yeah in the the top left"},
+    {"language": "en", "text": "At the moment they've got an x. which is you know n. x. t. and it's sort of a bit cheeky to use that"},
+    {"language": "en", "text": "So"},
+    {"language": "en", "text": "No we want something original"},
+    {"language": "en", "text": "What do you suggest"},
+    {"language": "en", "text": "We could the only thing i could think of was an m."},
+    {"language": "en", "text": "But"},
+    {"language": "en", "text": "We'd be sued for that i think"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "I mean it's tiny so we can't really put more than one character really or one sort of simple gif"},
+    {"language": "en", "text": "No"},
+    {"language": "en", "text": "Well i can dr"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Well if you find anything then send it to me"},
+    {"language": "en", "text": "Otherwise i'll i'll make up some m."},
+    {"language": "en", "text": "I'm not sure actually"},
+    {"language": "en", "text": "I'm thinking yeah"},
+    {"language": "en", "text": "Yeah yeah yeah i i know yeah i know how to how to put it there"},
+    {"language": "en", "text": "But i'll have to import it somehow"},
+    {"language": "en", "text": "I'm not quite sure"},
+    {"language": "en", "text": "But"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "The browser needs its own icon; using the NXT x would be cheeky.", "mustMention": ["icon"]},
+    {"kind": "keyPoint", "text": "The icon is tiny, so one character or a simple gif.", "mustMention": ["gif|one character"]},
+    {"kind": "commitment", "text": "Make up an M icon if nobody sends something better.", "mustMention": ["make up"], "owner": "me"}
+  ],
+  "entities": [],
+  "questions": [
+    {"question": "What does the browser need?", "answer": "Its own icon."},
+    {"question": "What will the speaker make if nothing better comes?", "answer": "An M icon."}
+  ]
+}

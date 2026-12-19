@@ -1,0 +1,52 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-06-21T21:56:31Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["NSA"],
+  "transcript": [
+    {"language": "en", "text": "It's actually an arbitrary arbitrary regular expression. But if you search your name,"},
+    {"language": "en", "text": "you'll get all of the things you said and any time anyone said your name. So."},
+    {"language": "en", "text": "Correct."},
+    {"language": "en", "text": "It's hard to find."},
+    {"language": "en", "text": "Yep."},
+    {"language": "en", "text": "You really do have to sort of r-"},
+    {"language": "en", "text": "Yeah. That's right."},
+    {"language": "en", "text": "And it demonstrates why it doesn't work, because you really wanna go acro- more than one meeting."},
+    {"language": "en", "text": "And you need a better user interface for displaying the results. So."},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "Yeah, really."},
+    {"language": "en", "text": "That's right. Th- we do have that bi- nice marker is that, n- n-"},
+    {"language": "en", "text": "because we all know we're being recorded, whenever anyone says anything like that, we then have a conversation about bleeping it out. So."},
+    {"language": "en", "text": "Yep."},
+    {"language": "en", "text": "Oh. And also we actually have a few people who have still not filled out speaker forms."},
+    {"language": "en", "text": "Specifically in the NSA ones, and I noticed that when I tried to,"},
+    {"language": "en", "text": "generate"},
+    {"language": "en", "text": "the transcripts for NSA. That there are a few with no speaker forms."},
+    {"language": "en", "text": "And so, I have a"},
+    {"language": "en", "text": "I sent out yet another this morning, which I think makes six total emails that I've sent to these people, and so I think we need to escalate to some other method of trying to contact them."},
+    {"language": "en", "text": "Nope."},
+    {"language": "en", "text": "Well, if I could find phone numbers, that would certainly work. But."},
+    {"language": "en", "text": "Yeah, that's a good idea. I'll ask her if she can con- track some of them down."}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "A few people in the NSA meetings have still not filled out speaker forms.", "mustMention": ["speaker forms"]},
+    {"kind": "keyPoint", "text": "Six emails have gone to them, so another way to contact them is needed.", "mustMention": ["six"]},
+    {"kind": "commitment", "text": "Ask her if she can track some of them down.", "mustMention": ["track"], "owner": "me"}
+  ],
+  "forbidden": [
+    {"kind": "commitment", "text": "Send another email to the people without speaker forms.", "mustMention": ["email"], "reason": "done"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "NSA"},
+    {"kind": "number", "text": "six"}
+  ],
+  "questions": [
+    {"question": "How many emails have been sent?", "answer": "Six."},
+    {"question": "What will the speaker ask her?", "answer": "If she can track some of them down."}
+  ]
+}

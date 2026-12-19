@@ -1,0 +1,8 @@
+{
+  "corpus": "ami",
+  "meeting": "ES2006b",
+  "start": 15,
+  "end": 128,
+  "split": "train",
+  "speaker": "FEE021"
+}

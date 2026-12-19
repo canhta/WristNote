@@ -1,0 +1,45 @@
+{
+  "schema": 2,
+  "recordedAt": "2000-11-09T23:38:16Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "I have one concept a- t- I I want to say,"},
+    {"language": "en", "text": "which is that I think it's nice that you're preserving the time relations,"},
+    {"language": "en", "text": "s- so you're you're not just cutting you're not doing scissor snips. You're you're keeping the,"},
+    {"language": "en", "text": "the time duration of a de deleted deleted part."},
+    {"language": "en", "text": "OK, good, digits."},
+    {"language": "en", "text": "It's great."},
+    {"language": "en", "text": "Good."},
+    {"language": "en", "text": "Thank you. Thank you."},
+    {"language": "en", "text": "Thank you."},
+    {"language": "en", "text": "Yeah. Aw, thanks."},
+    {"language": "en", "text": "No."},
+    {"language": "en", "text": "I have the script now, so, I mean, it can work off the,"},
+    {"language": "en", "text": "other thing ,"},
+    {"language": "en", "text": "but"},
+    {"language": "en", "text": "well, yeah. Because, well, I mean"},
+    {"language": "en", "text": "once his his algorithm is up and running"},
+    {"language": "en", "text": "then we can do it that way."},
+    {"language": "en", "text": "But I I just worked off of my"},
+    {"language": "en", "text": "Thanks."},
+    {"language": "en", "text": "Appreciate that."},
+    {"language": "en", "text": "I think what I what this has, caused me so this discussion"},
+    {"language": "en", "text": "caused me to wanna subdivide these further. I'm gonna take a look at the, backchannels, how much we have"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "It is good that the deleted parts keep their time duration rather than being snipped out.", "mustMention": ["time relations|duration"]},
+    {"kind": "keyPoint", "text": "The speaker has the script now; once someone else's algorithm is running they can do it that way.", "mustMention": ["script"]},
+    {"kind": "commitment", "text": "Take a look at the backchannels and how many there are.", "mustMention": ["backchannels"], "owner": "me"}
+  ],
+  "entities": [],
+  "questions": [
+    {"question": "What will the speaker look at?", "answer": "The backchannels."},
+    {"question": "What is good about the deletions?", "answer": "They keep the time duration of the deleted part."}
+  ]
+}

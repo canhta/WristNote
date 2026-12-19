@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["AMI", "Barbara"],
+  "transcript": [
+    {"language": "en", "text": "So it i like things kinda tidy"},
+    {"language": "en", "text": "Right"},
+    {"language": "en", "text": "So how much work is there left and when do we actually need it by would be useful to discuss"},
+    {"language": "en", "text": "The ami data is is there"},
+    {"language": "en", "text": "There's i mean there's hub set a. is transcribed i think in final form"},
+    {"language": "en", "text": "You we can check the wikis"},
+    {"language": "en", "text": "But you know the data is rolling in"},
+    {"language": "en", "text": "So"},
+    {"language": "en", "text": "And but barbara still says somebody's done this for chunks"},
+    {"language": "en", "text": "I'll have to look up you know so"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "They should discuss how much work is left and when it's needed.", "mustMention": ["work is there left"]},
+    {"kind": "keyPoint", "text": "The AMI data is there; hub set A is, the speaker thinks, transcribed in final form, and the wikis can be checked.", "mustMention": ["wikis"]},
+    {"kind": "commitment", "text": "Look up what Barbara says somebody has done for chunks.", "mustMention": ["look up"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "a. m. i.|AMI"},
+    {"kind": "name", "text": "Barbara"}
+  ],
+  "questions": [
+    {"question": "What will the speaker look up?", "answer": "What Barbara says somebody has done for chunks."},
+    {"question": "Where can they check the data?", "answer": "The wikis."}
+  ]
+}

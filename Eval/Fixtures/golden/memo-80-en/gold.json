@@ -1,0 +1,57 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-04-30T23:24:23Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["Deep Map", "M-three-L"],
+  "transcript": [
+    {"language": "en", "text": "and it might actually OK ah also"},
+    {"language": "en", "text": "because again in- in Deep Map we have faced and implemented those problems once already maybe we can even shuffle some know how from there to"},
+    {"language": "en", "text": "to Markus and Michael."},
+    {"language": "en", "text": "And"},
+    {"language": "en", "text": "mmm"},
+    {"language": "en", "text": "You don't know OK th-"},
+    {"language": "en", "text": "I'll I'll talk to Michael"},
+    {"language": "en", "text": "it's what I do anyway. Who How far is the"},
+    {"language": "en", "text": "the the M-three-L specification"},
+    {"language": "en", "text": "for for the la- natural language input gone on the the I haven't seen anything"},
+    {"language": "en", "text": "for the tourist path domain."},
+    {"language": "en", "text": "And you are probably also involved in that, right?"},
+    {"language": "en", "text": "together with the usual gang, Petra and Jan"},
+    {"language": "en", "text": "OK because"},
+    {"language": "en", "text": "That's"},
+    {"language": "en", "text": "Those are the I think the the true key issues is how does the whatever comes out of the language input pipeline look like and then what the action planner does with it"},
+    {"language": "en", "text": "and how that is specified."},
+    {"language": "en", "text": "I didn't think of the internal working of the"},
+    {"language": "en", "text": "the action planner and the language the function model as sort of relevant."},
+    {"language": "en", "text": "Because what what they take is sort of this this fixed representation of a of an intention."},
+    {"language": "en", "text": "And that can be as detailed or as crude as you want it to be."},
+    {"language": "en", "text": "But the internal workings of"},
+    {"language": "en", "text": "of the whether you know there're dialogue"},
+    {"language": "en", "text": "action planners that work with belief-nets that are action planners that work with you know state automata ."},
+    {"language": "en", "text": "So that shouldn't really matter too much."},
+    {"language": "en", "text": "I mean it does matter because it does have to keep track of you we are on part six of r- a route that consists of eight steps and so forth"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Deep Map has already faced these problems, so know-how could go to Markus and Michael.", "mustMention": ["Deep Map"]},
+    {"kind": "commitment", "text": "Talk to Michael.", "mustMention": ["Michael"], "owner": "me"},
+    {"kind": "keyPoint", "text": "The key issues are what comes out of the language input pipeline and what the action planner does with it.", "mustMention": ["action planner"]},
+    {"kind": "keyPoint", "text": "The internal workings of the action planner matter less, though it must keep track of where you are on a route.", "mustMention": ["route"]}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Markus"},
+    {"kind": "name", "text": "Michael"},
+    {"kind": "name", "text": "Petra"},
+    {"kind": "name", "text": "Jan"},
+    {"kind": "name", "text": "M-three-L"}
+  ],
+  "questions": [
+    {"question": "Who will the speaker talk to?", "answer": "Michael."},
+    {"question": "Where has the speaker faced these problems before?", "answer": "In Deep Map."},
+    {"question": "What are the key issues?", "answer": "What comes out of the language input pipeline and what the action planner does with it."}
+  ]
+}

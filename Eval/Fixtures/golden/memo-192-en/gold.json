@@ -1,0 +1,63 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-02-05T23:17:00Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["SmartKom", "M-three-L"],
+  "transcript": [
+    {"language": "en", "text": "what we can sort of do, if we look closer a- closer at the the data"},
+    {"language": "en", "text": "That was the wrong one."},
+    {"language": "en", "text": "we can look at some factors that may make a difference."},
+    {"language": "en", "text": "First of all,"},
+    {"language": "en", "text": "very important, and that"},
+    {"language": "en", "text": "I've completely forgot that when we talked."},
+    {"language": "en", "text": "This is of course a crucial factor, \"what type of object is it?\""},
+    {"language": "en", "text": "So, some buildings you just don't want to take pictures of."},
+    {"language": "en", "text": "Or very rarely."},
+    {"language": "en", "text": "But you usually want to enter them."},
+    {"language": "en", "text": "Some objects are more picturesque,"},
+    {"language": "en", "text": "and you more f- more highly photographed. Then of course the"},
+    {"language": "en", "text": "the actual phrases may give us some idea of what the person wants."},
+    {"language": "en", "text": "Sometimes I found in the looking at the data,"},
+    {"language": "en", "text": "in a superficial way, I found some s- sort of modifiers that"},
+    {"language": "en", "text": "that m- may also give us a hint,"},
+    {"language": "en", "text": "\"I'm trying to get to\""},
+    {"language": "en", "text": "Nuh? \"I need to get to\"."},
+    {"language": "en", "text": "Sort of hints to the fact that you're not really"},
+    {"language": "en", "text": "sightseeing and and just f- there for pleasure and so forth and so on."},
+    {"language": "en", "text": "And this leads us straight to the context"},
+    {"language": "en", "text": "which also should be considered. That whatever it is you're doing at the moment may also inter-"},
+    {"language": "en", "text": "influence the interpretation of of a phrase. So, this is, really"},
+    {"language": "en", "text": "My suggestion is really simple."},
+    {"language": "en", "text": "We start with,"},
+    {"language": "en", "text": "Now,"},
+    {"language": "en", "text": "Let me, say one more thing. What we do know, is that the parser we use in the SmartKom system will never differentiate between any of these."},
+    {"language": "en", "text": "So, basically all of these things will result in the same"},
+    {"language": "en", "text": "XML M-three-L structure."},
+    {"language": "en", "text": "Sort of action \"go\", and then an object. Yeah? and a source. So it's it's it's way too crude to d-"},
+    {"language": "en", "text": "capture those differences in intentions."},
+    {"language": "en", "text": "So, I thought, \"Mmm! Maybe for a deep understanding task, that's a nice sort of playground or first little thing.\""},
+    {"language": "en", "text": "Where we can start it and n- sort of look \"OK, we need, we gonna get those M-three-L structures. The crude, undifferentiated parse."},
+    {"language": "en", "text": "Interpreted input."},
+    {"language": "en", "text": "We may need additional part of speech, or maybe just some information on the verb, and modifiers, auxiliaries."},
+    {"language": "en", "text": "We'll see. And I will try to to sort of come up with a list of factors that we need to get out of there, and maybe we want to get a g- switch for the context."}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "The type of object matters: some buildings you enter, others you photograph.", "mustMention": ["type of object"]},
+    {"kind": "keyPoint", "text": "Phrases like 'I need to get to' hint the person is not sightseeing.", "mustMention": ["sightseeing"]},
+    {"kind": "keyPoint", "text": "The SmartKom parser gives the same crude M-three-L structure for all of these.", "mustMention": ["smartkom"]},
+    {"kind": "commitment", "text": "Come up with a list of factors they need to get out of the parse, maybe with a switch for the context.", "mustMention": ["list of factors"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "SmartKom"}
+  ],
+  "questions": [
+    {"question": "What does the SmartKom parser fail to do?", "answer": "Differentiate between these intentions."},
+    {"question": "What will the speaker come up with?", "answer": "A list of factors they need."},
+    {"question": "What hints that someone isn't sightseeing?", "answer": "Phrases like 'I need to get to'."}
+  ]
+}

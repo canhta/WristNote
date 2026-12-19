@@ -9,7 +9,7 @@ Real recordings with reviewed gold Notes. They are used only to decide between E
 Nobody records for this set. Every fixture is a window of real speech that its publisher released under CC0, CC BY or the public domain, with a transcript written by people. The sources, their licences and the evidence are in `docs/research/golden-sources.md`; credit and changes are in `../ATTRIBUTION.md`.
 
 - **ICSI Meeting Corpus** (CC BY 4.0): real weekly meetings of research teams at ICSI, Berkeley, 2000 to 2002, with the corpus's time-aligned transcripts. All participants signed a consent form and knew the recordings would be published.
-- **AMI Meeting Corpus** (CC BY 4.0): the non-scenario meetings (`EN20xx`), real meetings of research groups at Edinburgh, with the corpus's human transcripts, from the Hugging Face copy. Only memo-like clips, and none of the meetings dev uses.
+- **AMI Meeting Corpus** (CC BY 4.0), with the corpus's human transcripts, from the Hugging Face copy, memo-like clips only: the non-scenario meetings (`EN20xx`, real meetings of research groups at Edinburgh; `IB40xx`, real meetings at IDIAP) and the design-scenario meetings (`ES`, `IS`, `TS`: role-played teams designing a remote control, unscripted speech), none from a series dev uses (ES2004, IS1009, TS3003).
 - **YODAS2** (CC BY 4.0, from YouTube videos released under CC BY): Vietnamese and mixed Vietnamese–English speech with the captions the channel uploaded.
 
 The audio is not from a Watch microphone. ICSI is close-talking headsets (mixed, or one speaker's own) or one desktop microphone on the table; AMI is one speaker's own headset; YODAS is whatever the channel recorded. Device conditions (wrist, pocket, screen off) come from the device spikes (#7), not from this set.
@@ -48,7 +48,7 @@ It downloads only from hosts that permit it (groups.inf.ed.ac.uk, Hugging Face).
 | Kind | en | accent | vi | mixed |
 |---|---|---|---|---|
 | meeting | 10 (clean 6, far-mic 2, overlap 1, long 1) | 0 | 1 (diacritics) | 0 |
-| memo | 55 (clean) | 0 | 1 (clean) | 2 (clean) |
+| memo | 240 (clean) | 0 | 1 (clean) | 2 (clean) |
 | lecture | 0 | 0 | 0 | 1 (clean) |
 
 Gaps, and why (details in `docs/research/golden-sources.md`): no open source has real Vietnamese-accented English with a human transcript, and none has a real mixed Vietnamese–English meeting. The YODAS Vietnamese captions are mostly machine captions uploaded as "manual"; only a few videos have captions a person wrote.
@@ -59,7 +59,8 @@ The set is sized for Commitment recall, the product's main promise (#93). Only m
 
 - The #20 decision record (`Eval/Results/golden-compare-20261216T052458Z.md`) had 20 Commitments in 10 memos. It resolved a Commitment recall difference of 22.8 points in the paired comparison, and 32.4 points on the line "Two systems on these fixtures differ detectably only by more than" (two independent systems, 95% confidence, 80% power).
 - A minimum detectable difference is 2.80 standard errors, and the bootstrap standard error of a recall pooled over Items falls as 1/√n when fixtures hold similar numbers of Items. So a 10-point paired difference needs about 20 × (22.8 / 10)² ≈ 104 Commitments, and 10 points on the independent line about 20 × (32.4 / 10)² ≈ 210.
-- The set holds 99 Commitments in 54 memos: expected about 10 points paired and about 15 on the independent line. The open sources hold too few first-person commitments for 210 (`docs/research/golden-sources.md`). The next golden run's report is the measure; the estimate assumes recall stays near the 67–80% measured, and a recall nearer 50% widens it.
+- The first growth, to 99 Commitments in 54 memos, measured 18.6 points on the independent line (`Eval/Results/golden-20261218T155956Z.md` and `golden-20261218T141953Z.md`, 3 runs each). Scaled by 1/√n, 10 points needs about (18.6 / 10)² × 99 ≈ 340 Commitments.
+- The set holds 339 Commitments in 243 memos (168 ICSI, 168 AMI, 3 YODAS), every gold Note reviewed by someone who did not write it: expected about 10 points on the independent line. The AMI design-scenario meetings were added in the second round because the real meetings the Hugging Face copy can serve ran out (`docs/research/golden-sources.md`). The next golden run's report is the measure; the estimate assumes recall stays near the 59–63% measured.
 
 ## Adding a fixture
 

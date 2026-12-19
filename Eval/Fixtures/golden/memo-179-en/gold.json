@@ -1,0 +1,58 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["Andre"],
+  "transcript": [
+    {"language": "en", "text": "And all the rooms have windows luckily so there's no fights about who gets a window and who doesn't"},
+    {"language": "en", "text": "There's two views either of the old town or the mountains and the rooms have various sizes"},
+    {"language": "en", "text": "There's two three people rooms five two person rooms which are on the corners of the building"},
+    {"language": "en", "text": "So you actually get windows on two walls and two one person rooms"},
+    {"language": "en", "text": "That's pretty much what the building looks like"},
+    {"language": "en", "text": "And then you have the number of people per room"},
+    {"language": "en", "text": "The courtyard because we're on the sixth floor you can't actually go out to it but it just means that the windows look out onto open space"},
+    {"language": "en", "text": "You can see the bathrooms the elevators are sort of further down the hall"},
+    {"language": "en", "text": "The purple bar at the bottom sort of on the right is the mail boxes"},
+    {"language": "en", "text": "All of the windows open you can get out onto the terrace just like we can in our normal building"},
+    {"language": "en", "text": "And the equipment that we have to put somewhere are like i said the photocopier which is really big"},
+    {"language": "en", "text": "The fax machine which is not so big and the printer which is relatively big"},
+    {"language": "en", "text": "Each office has a white board a bulletin board and a coat rack"},
+    {"language": "en", "text": "No cupboards like we have in the current offices and each person gets their own chair their own corner desk"},
+    {"language": "en", "text": "So like the n the ones that we have now a small filing cabinet with three drawers"},
+    {"language": "en", "text": "And by small i mean they're about that tall and one sort of hanging shelf"},
+    {"language": "en", "text": "So we don't get the bookcases like we have now but just one shelf that's attached to the wall"},
+    {"language": "en", "text": "And the people that we have to place you can see the list there along with their position and the project that they work on"},
+    {"language": "en", "text": "And i guess the question the first question is how we want to organise people"},
+    {"language": "en", "text": "Whether we want to do it by rank or by project or"},
+    {"language": "en", "text": "I don't know put all the p. h. d. students together all the professors together that sort of thing"},
+    {"language": "en", "text": "So the idea is that we come up with a plan"},
+    {"language": "en", "text": "There's another group who's gonna be working on the same plan later this week"},
+    {"language": "en", "text": "And then andre and i have to do presentations for the university administrators on the second"},
+    {"language": "en", "text": "So we have to come up with a plan possibly if we have time a presentation"},
+    {"language": "en", "text": "A quick presentation with arguments for why we think our plan works best"},
+    {"language": "en", "text": "Okay"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "All rooms have windows, onto the old town or the mountains: two three-person rooms, five two-person corner rooms and two one-person rooms.", "mustMention": ["windows"]},
+    {"kind": "keyPoint", "text": "The photocopier, fax and printer need a place; each person gets a corner desk, a small filing cabinet and one hanging shelf.", "mustMention": ["photocopier"]},
+    {"kind": "keyPoint", "text": "They need to decide whether to organise people by rank or by project; another group will work on the same plan this week.", "mustMention": ["rank|project"]},
+    {"kind": "commitment", "text": "Give a presentation with Andre to the university administrators on the second.", "mustMention": ["presentations|administrators"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Andre"},
+    {"kind": "number", "text": "three|3"},
+    {"kind": "number", "text": "five|5"},
+    {"kind": "number", "text": "two|2"},
+    {"kind": "date", "text": "the second|2nd|the 2nd"}
+  ],
+  "questions": [
+    {"question": "How many two-person rooms are there?", "answer": "Five."},
+    {"question": "Who will present to the administrators?", "answer": "The speaker and Andre."},
+    {"question": "When is the presentation?", "answer": "On the second."}
+  ]
+}

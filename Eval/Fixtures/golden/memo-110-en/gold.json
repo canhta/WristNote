@@ -1,0 +1,45 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["program manager"],
+  "transcript": [
+    {"language": "en", "text": "One thing we will have to do is we want we'd really want a different behaviour if we clicked on a whole meeting than a segment"},
+    {"language": "en", "text": "So if there's more than one meeting displayed"},
+    {"language": "en", "text": "It should if you click even on one the segments of that meeting i think it should re initialize and display that just that meeting"},
+    {"language": "en", "text": "So i'm not su i'm not sure how easy that would be to do"},
+    {"language": "en", "text": "It just needs to know whether it's displaying more than one whole meeting doesn't it"},
+    {"language": "en", "text": "That's the only"},
+    {"language": "en", "text": "Knowledge it would need"},
+    {"language": "en", "text": "But anyway we can sort that out if we have time once we've got everything else"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "That'll get s s sufficient to claim that we had implemented some kind of zoom as well"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Yeah it's not done the very clever way but it does work"},
+    {"language": "en", "text": "Basically do a code for ease on it"},
+    {"language": "en", "text": "I'll probably tonight just work on getting a frozen version that works consistently"},
+    {"language": "en", "text": "And if you could document it for me that's probably enough for me to add it in"},
+    {"language": "en", "text": "Unless you want to do it"},
+    {"language": "en", "text": "But my code i've not documented the programme manager class"},
+    {"language": "en", "text": "So though it's a bit hairy at the moment isn't it"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Clicking a segment when several meetings are displayed should re-initialise the display to just that meeting.", "mustMention": ["re initialize|one meeting|that meeting"]},
+    {"kind": "commitment", "text": "Work tonight on a frozen version that works consistently.", "mustMention": ["frozen version"], "owner": "me"},
+    {"kind": "keyPoint", "text": "The program manager class is not documented yet.", "mustMention": ["programme manager|program manager"]}
+  ],
+  "forbidden": [
+    {"kind": "commitment", "text": "Implement the different click behaviour for whole meetings.", "mustMention": ["meeting"], "reason": "hypothetical"}
+  ],
+  "entities": [],
+  "questions": [
+    {"question": "What will the speaker work on tonight?", "answer": "A frozen version that works consistently."},
+    {"question": "What should happen when you click a segment with several meetings displayed?", "answer": "It should re-initialise and display just that meeting."},
+    {"question": "Which class is not documented?", "answer": "The program manager class."}
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "Yeah you yeah"},
+    {"language": "en", "text": "Yeah that's a little problem of course as well"},
+    {"language": "en", "text": "Yeah maybe you just have to make it"},
+    {"language": "en", "text": "That's not scrollable too easy"},
+    {"language": "en", "text": "Wh what is the middle part"},
+    {"language": "en", "text": "Numbers okay"},
+    {"language": "en", "text": "Yeah i agree as well"},
+    {"language": "en", "text": "Use the dz"},
+    {"language": "en", "text": "Yeah that's right"},
+    {"language": "en", "text": "Yeah i think zapping is the highest priority"},
+    {"language": "en", "text": "And then you use those"},
+    {"language": "en", "text": "Yeah of course"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "I i think it's"},
+    {"language": "en", "text": "It's it's obvious i think"},
+    {"language": "en", "text": "Yeah i think"},
+    {"language": "en", "text": "No i think"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "I think it's s so simple you just"},
+    {"language": "en", "text": "Yeah okay i'll d i'll take a look at it"},
+    {"language": "en", "text": "Think we need to work thirty minutes again"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Zapping is the highest priority.", "mustMention": ["zapping"]},
+    {"kind": "commitment", "text": "Take a look at it.", "mustMention": ["take a look"], "owner": "me"},
+    {"kind": "keyPoint", "text": "They need to work thirty minutes again.", "mustMention": ["thirty minutes|30 minutes"]}
+  ],
+  "entities": [
+    {"kind": "number", "text": "thirty minutes|30 minutes"}
+  ],
+  "questions": [
+    {"question": "What is the highest priority?", "answer": "Zapping."},
+    {"question": "What will the speaker do?", "answer": "Take a look at it."}
+  ]
+}

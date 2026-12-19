@@ -1,0 +1,46 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["LCD"],
+  "transcript": [
+    {"language": "en", "text": "Yeah i'll get back on that"},
+    {"language": "en", "text": "Well i got f also an email from"},
+    {"language": "en", "text": "The the technology department"},
+    {"language": "en", "text": "They have done research about it and even more possibilities now with speech"},
+    {"language": "en", "text": "So they recommended using it"},
+    {"language": "en", "text": "Well"},
+    {"language": "en", "text": "I'll check what they exact mean"},
+    {"language": "en", "text": "So"},
+    {"language": "en", "text": "Yeah th that's the only problem"},
+    {"language": "en", "text": "I d they don't say how much it will cost so but if we implement speech recognition"},
+    {"language": "en", "text": "I think it would be better to implement l. c. d. as well"},
+    {"language": "en", "text": "Since you have to configure speech thing"},
+    {"language": "en", "text": "Yeah that's that's something i dunno"},
+    {"language": "en", "text": "Yeah so we gotta de"},
+    {"language": "en", "text": "We have to decide on that"},
+    {"language": "en", "text": "L. d. c. doesn't require"},
+    {"language": "en", "text": "Okay"},
+    {"language": "en", "text": "And speech recognition"},
+    {"language": "en", "text": "Advanced"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "I'll i'll give you my design"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "The technology department emailed: speech offers more possibilities and they recommend it.", "mustMention": ["technology department"]},
+    {"kind": "commitment", "text": "Check what the technology department exactly means.", "mustMention": ["check"], "owner": "me"},
+    {"kind": "keyPoint", "text": "They don't say what it costs; with speech recognition an LCD would be better too.", "mustMention": ["lcd|l. c. d."]},
+    {"kind": "commitment", "text": "Give them the design.", "mustMention": ["design"], "owner": "me"}
+  ],
+  "entities": [],
+  "questions": [
+    {"question": "Who recommended speech?", "answer": "The technology department."},
+    {"question": "What would go well with speech recognition?", "answer": "An LCD."},
+    {"question": "What will the speaker give them?", "answer": "The design."}
+  ]
+}

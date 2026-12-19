@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["xfig", "SVG"],
+  "transcript": [
+    {"language": "en", "text": "I'll try it"},
+    {"language": "en", "text": "Yeah yeah"},
+    {"language": "en", "text": "So so you can you can do it in x. fig export them as s. v. g. and you just get a you just get a list of x. y. coordinates"},
+    {"language": "en", "text": "And then i'll just write in a little script that turns those x. y. coordinates into a part"},
+    {"language": "en", "text": "Well the thing is it's s. v. g."},
+    {"language": "en", "text": "So so long as i've got something that will output s. v. g."},
+    {"language": "en", "text": "Yeah yeah"},
+    {"language": "en", "text": "So i'll als i'll also have a look have a look at that"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Shapes can be drawn in xfig and exported as SVG, which gives a list of x y coordinates.", "mustMention": ["s. v. g.|x. fig"]},
+    {"kind": "commitment", "text": "Write a little script that turns those x y coordinates into a part.", "mustMention": ["script"], "owner": "me"},
+    {"kind": "commitment", "text": "Also have a look at that, so long as it outputs SVG.", "mustMention": ["have a look"], "owner": "me"}
+  ],
+  "entities": [],
+  "questions": [
+    {"question": "What format will the drawings be exported in?", "answer": "SVG."},
+    {"question": "What will the speaker's script do?", "answer": "Turn the x y coordinates into a part."}
+  ]
+}

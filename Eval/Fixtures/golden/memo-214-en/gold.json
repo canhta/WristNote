@@ -1,0 +1,27 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-08-09T22:15:34Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["Robert"],
+  "transcript": [
+    {"language": "en", "text": "Didn't you wanna say something about the hardware set-up?"},
+    {"language": "en", "text": "Nothing this week. Maybe n- end of next week."},
+    {"language": "en", "text": "Yeah. Let me check with Robert again, but I I'm pretty sure that there's nothing this week."}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Nothing new on the hardware set-up this week; maybe the end of next week.", "mustMention": ["end of next week"]},
+    {"kind": "commitment", "text": "Check with Robert again about the hardware.", "mustMention": ["robert"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Robert"}
+  ],
+  "questions": [
+    {"question": "Who will the speaker check with?", "answer": "Robert."},
+    {"question": "When might there be news?", "answer": "Maybe the end of next week."}
+  ]
+}

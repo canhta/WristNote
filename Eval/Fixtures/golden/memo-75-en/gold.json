@@ -1,0 +1,48 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-05-07T23:21:42Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["JavaBayes"],
+  "transcript": [
+    {"language": "en", "text": "I I also s- would suggest not to d- spend two weeks in in in changing the the JavaBayes code. I I will send you a pointer to a Java applet"},
+    {"language": "en", "text": "that does that, it's sort of a fish-eye. You you have a node, and you"},
+    {"language": "en", "text": "click on it, and it shows you all the connections, and then if you click on something else that moves away, that goes into the middle."},
+    {"language": "en", "text": "And maybe there is an easy way of interfacing those two."},
+    {"language": "en", "text": "If that doesn't work,"},
+    {"language": "en", "text": "it's not a problem we we need to solve right now."},
+    {"language": "en", "text": "What I'm what my job is, I will,"},
+    {"language": "en", "text": "give you the input"},
+    {"language": "en", "text": "in terms of of"},
+    {"language": "en", "text": "the internal structure. Maybe node by node, or something like this? Or should I collect it all and"},
+    {"language": "en", "text": "OK."},
+    {"language": "en", "text": "And"},
+    {"language": "en", "text": "you're gonna be around?"},
+    {"language": "en", "text": "t- again, always Tuesdays and Thursdays afternoon-ish?"},
+    {"language": "en", "text": "As usual?"},
+    {"language": "en", "text": "Or will that change?"},
+    {"language": "en", "text": "Yeah. OK."},
+    {"language": "en", "text": "Yeah, that's"},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "OK."},
+    {"language": "en", "text": "No, that's good. That means I have I h- I can spend this week doing it. So."}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "The speaker suggests not spending two weeks changing the JavaBayes code.", "mustMention": ["JavaBayes"]},
+    {"kind": "commitment", "text": "Send a pointer to a fish-eye Java applet for showing the connections of a node.", "mustMention": ["applet"], "owner": "me"},
+    {"kind": "commitment", "text": "Give the input on the internal structure, maybe node by node, this week.", "mustMention": ["internal structure|node"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "JavaBayes"},
+    {"kind": "number", "text": "two weeks"}
+  ],
+  "questions": [
+    {"question": "What will the speaker send a pointer to?", "answer": "A Java applet."},
+    {"question": "What input will the speaker give?", "answer": "The internal structure, node by node."},
+    {"question": "When will the speaker work on it?", "answer": "This week."}
+  ]
+}

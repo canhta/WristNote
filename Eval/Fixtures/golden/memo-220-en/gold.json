@@ -1,0 +1,49 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-07-05T18:30:41Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["SpeechDat-Car", "France Telecom", "VAD", "TI-digits"],
+  "transcript": [
+    {"language": "en", "text": "So what I did is just to simply replace the VAD-based, noise estimate by this estimate,"},
+    {"language": "en", "text": "first on SpeechDat-Car Well, only on SpeechDat-Car actually. And it's, slightly worse, like one percent relative compared to the VAD-based estimates."},
+    {"language": "en", "text": "I think the reason why it's not better, is that the SpeechDat-Car noises are all stationary."},
+    {"language": "en", "text": "So, u-"},
+    {"language": "en", "text": "y- y- there really is no need to have something that's adaptive and well, they are mainly stationary."},
+    {"language": "en", "text": "But, I expect s- maybe some improvement on TI-digits because, nnn, in this case the noises are all sometimes very variable."},
+    {"language": "en", "text": "so I have to test it. Mmm."},
+    {"language": "en", "text": "It's"},
+    {"language": "en", "text": "It's the France-Telecom-based spectra, s- Wiener filtering and VAD. So it's their system but just I replace their noise estimate by this one."},
+    {"language": "en", "text": "In i- I'm not No, no."},
+    {"language": "en", "text": "Yeah, it's our system but with just the Wiener filtering from their system."},
+    {"language": "en", "text": "Right?"},
+    {"language": "en", "text": "Mmm."},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "Actually, th- the best system that we still have is,"},
+    {"language": "en", "text": "our system but with their noise compensation scheme, right?"},
+    {"language": "en", "text": "So I'm trying to improve on this, and by by replacing their noise estimate by, something that might be better."},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "Yeah. But I di-"},
+    {"language": "en", "text": "Not yet, because I did this in parallel, and I was working on one and the other."}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Replacing the VAD-based noise estimate was about one percent relative worse on SpeechDat-Car, whose noises are stationary.", "mustMention": ["one percent|1%|1 percent|one per cent"]},
+    {"kind": "commitment", "text": "Test the new noise estimate on TI-digits, where the noises vary.", "mustMention": ["test it|ti-digits"], "owner": "me"},
+    {"kind": "keyPoint", "text": "The best system they still have is their own system with France Telecom's noise compensation scheme.", "mustMention": ["france-telecom|france telecom"]}
+  ],
+  "entities": [
+    {"kind": "name", "text": "SpeechDat-Car"},
+    {"kind": "name", "text": "TI-digits"},
+    {"kind": "name", "text": "France-Telecom|France Telecom"},
+    {"kind": "number", "text": "one percent|1%|1 percent|one per cent"}
+  ],
+  "questions": [
+    {"question": "How did the new noise estimate do on SpeechDat-Car?", "answer": "About one percent relative worse."},
+    {"question": "Where will it be tested next?", "answer": "On TI-digits."},
+    {"question": "Why wasn't it better?", "answer": "SpeechDat-Car noises are stationary."}
+  ]
+}

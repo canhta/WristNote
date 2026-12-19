@@ -1,0 +1,35 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["Camtasia"],
+  "transcript": [
+    {"language": "en", "text": "So there'll need to be two separate camtasia videos generated"},
+    {"language": "en", "text": "Hopefully we won't"},
+    {"language": "en", "text": "You mean officially"},
+    {"language": "en", "text": "Or"},
+    {"language": "en", "text": "Yeah i hadn't thought about the i was assuming we'd just get one and one licence both of us"},
+    {"language": "en", "text": "Suppose technically we should have two because it'll be two machines"},
+    {"language": "en", "text": "I suspect that it will"},
+    {"language": "en", "text": "It'll be per machine i would think"},
+    {"language": "en", "text": "I i'll have a yeah i'll have a l a look at the actual camtasia licence"},
+    {"language": "en", "text": "The other thing we're we"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Two separate Camtasia videos will be needed.", "mustMention": ["two separate|2 separate"]},
+    {"kind": "keyPoint", "text": "They may technically need two licences, one per machine.", "mustMention": ["two licences|two licenses|per machine|2 licences|2 licenses"]},
+    {"kind": "commitment", "text": "Look at the actual Camtasia licence.", "mustMention": ["look", "licence|license"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "camtasia|Camtasia"}
+  ],
+  "questions": [
+    {"question": "What will the speaker look at?", "answer": "The Camtasia licence."},
+    {"question": "How many licences might they need?", "answer": "Two, one per machine."}
+  ]
+}

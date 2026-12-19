@@ -1,0 +1,42 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "How big is it without"},
+    {"language": "en", "text": "The wav files and stuff"},
+    {"language": "en", "text": "'cause i could just say at going over s. c. p. one night and just leave it going all night if i had to"},
+    {"language": "en", "text": "It's yeah i mean the wave data are obviously not gonna get off there completely"},
+    {"language": "en", "text": "Really"},
+    {"language": "en", "text": "Oh right"},
+    {"language": "en", "text": "I'll see if i can s. c. p. it i suppose"},
+    {"language": "en", "text": "I've got a linux box and a windows box"},
+    {"language": "en", "text": "So"},
+    {"language": "en", "text": "Broad band"},
+    {"language": "en", "text": "Put it on to c. d."},
+    {"language": "en", "text": "I can if i get down i can put to c. d."},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "I'm not sure if there's enough space"},
+    {"language": "en", "text": "Is how much do we get"},
+    {"language": "en", "text": "Really"},
+    {"language": "en", "text": "Okay"},
+    {"language": "en", "text": "Yeah but i can do it from that session can't i"},
+    {"language": "en", "text": "You can compress it from a remote session and s. c. p. it from the same session"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Without the wav files, the data could be copied over SCP overnight.", "mustMention": ["all night|one night"]},
+    {"kind": "commitment", "text": "See if the data can be copied with SCP.", "mustMention": ["s. c. p."], "owner": "me"},
+    {"kind": "keyPoint", "text": "It can be compressed and copied from the same remote session.", "mustMention": ["compress"]}
+  ],
+  "entities": [],
+  "questions": [
+    {"question": "How will the speaker try to copy the data?", "answer": "With SCP."},
+    {"question": "What else could the data be put on?", "answer": "A CD."}
+  ]
+}

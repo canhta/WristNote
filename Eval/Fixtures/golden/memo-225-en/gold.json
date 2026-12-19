@@ -1,0 +1,37 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["JCT", "Ellen"],
+  "transcript": [
+    {"language": "en", "text": "No i have to manage to get at things working on on monday"},
+    {"language": "en", "text": "So that that everything went down like on the tuesday morning"},
+    {"language": "en", "text": "So my m i should get everything working on the yeah on monday"},
+    {"language": "en", "text": "So sure that the j. c. t. is actually working collaborating collaborating between the two machines"},
+    {"language": "en", "text": "I had dinner i wasn't actually at dinner but i d have the eye tracker stuff working 'cause it was just me running roun running round the lab"},
+    {"language": "en", "text": "Still have to once it's re installed have to actually do a proper p yeah of proper pilot and yeah"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "But but it loo it looks like it was doing all the calibration and drift correction things that s ellen was wanting on it"},
+    {"language": "en", "text": "So so that don't think there's anything to add to the software for that part"}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Get everything working on Monday, with JCT collaborating between the two machines.", "mustMention": ["monday"], "owner": "me"},
+    {"kind": "commitment", "text": "Run a proper pilot once it is reinstalled.", "mustMention": ["pilot"], "owner": "me"},
+    {"kind": "keyPoint", "text": "The eye tracker does the calibration and drift correction Ellen wanted.", "mustMention": ["calibration|drift correction"]}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Ellen"},
+    {"kind": "date", "text": "Monday"},
+    {"kind": "date", "text": "Tuesday"}
+  ],
+  "questions": [
+    {"question": "When will the speaker get everything working?", "answer": "On Monday."},
+    {"question": "What will the speaker run after reinstalling?", "answer": "A proper pilot."},
+    {"question": "Whose requirements does the eye tracker meet?", "answer": "Ellen's."}
+  ]
+}

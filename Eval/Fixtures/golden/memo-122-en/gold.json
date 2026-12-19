@@ -1,0 +1,44 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["Appleton Tower"],
+  "transcript": [
+    {"language": "en", "text": "When it gets into the holidays and we're not necessarily around in the holidays and and"},
+    {"language": "en", "text": "Right"},
+    {"language": "en", "text": "Just checking"},
+    {"language": "en", "text": "Or else you can like p yes"},
+    {"language": "en", "text": "And if you can plug microphones into apple appleton tower computers i can do it there as well if you wanted me"},
+    {"language": "en", "text": "We could meet up and have a session"},
+    {"language": "en", "text": "That's a nice way to put it"},
+    {"language": "en", "text": "I'm having sort some s i'm having to sort some tax stuff out before i can even send my stuff in"},
+    {"language": "en", "text": "'cause i need to make sure i'm sending them the right form"},
+    {"language": "en", "text": "But they won't even know what examining board i got my a. levels in"},
+    {"language": "en", "text": "Yeah for human resources"},
+    {"language": "en", "text": "I thought surely you don't need that information"},
+    {"language": "en", "text": "'cause it took me it was about to take me half an hour well it did when i was like just going through the forms and filling in all the details"},
+    {"language": "en", "text": "I thought i'm not going to spend w"},
+    {"language": "en", "text": "A couple of hours getting photo copies of degree certificates to give you for your files if i'm just gonna be here a good th they won't i think it th at one place it said give us copies of degrees"},
+    {"language": "en", "text": "Oh maybe i'm getting mixed up with something else but it wanted a"},
+    {"language": "en", "text": "A. level like examining board which seemed a bit ridiculous"},
+    {"language": "en", "text": "Right"},
+    {"language": "en", "text": "Yeah"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "If microphones plug into the Appleton Tower computers, the speaker could do it there too.", "mustMention": ["appleton"]},
+    {"kind": "commitment", "text": "Sort out the tax forms before sending the paperwork in.", "mustMention": ["tax"], "owner": "me"},
+    {"kind": "keyPoint", "text": "A form asks for the A level examining board, which seems ridiculous to the speaker.", "mustMention": ["examining board"]}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Appleton Tower"}
+  ],
+  "questions": [
+    {"question": "What does the speaker have to sort out first?", "answer": "Tax stuff."},
+    {"question": "What did the forms ask for that seemed ridiculous?", "answer": "The A level examining board."}
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "schema": 2,
+  "recordedAt": "2000-11-02T19:57:08Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["Abbott", "Aurora", "Carmen"],
+  "transcript": [
+    {"language": "en", "text": "Yeah, so, one of the things that I need to I've started looking at"},
+    {"language": "en", "text": "is this the appropriate time to talk about the disk space stuff?"},
+    {"language": "en", "text": "I've started looking at, disk space. Dan David, put a new,"},
+    {"language": "en", "text": "drive onto Abbott,"},
+    {"language": "en", "text": "that's an X disk, which means it's not backed up. So,"},
+    {"language": "en", "text": "I've been going through and copying"},
+    {"language": "en", "text": "data that is, you know, some kind of corpus stuff usually, that that we've got on a CD-ROM or something,"},
+    {"language": "en", "text": "onto that new disk to free up space on other disks."},
+    {"language": "en", "text": "And, so far, I've copied a couple of Carmen's,"},
+    {"language": "en", "text": "databases over there."},
+    {"language": "en", "text": "We haven't deleted them off of the slash-DC disk that they're on right now in Abbott,"},
+    {"language": "en", "text": "but we"},
+    {"language": "en", "text": "I would like to go through"},
+    {"language": "en", "text": "sit down with you about some of these other ones and see if we can move them onto,"},
+    {"language": "en", "text": "this new disk also."},
+    {"language": "en", "text": "There's there's a lot more space there, and it'll free up more space for doing the experiments and things."},
+    {"language": "en", "text": "So, anything that that you don't need backed up, we can put on this new disk."},
+    {"language": "en", "text": "but if it's experiments and you're creating files and things that you're gonna need, you probably wanna have those on a disk that's backed up, just in case something"},
+    {"language": "en", "text": "goes wrong. So."},
+    {"language": "en", "text": "So far I've I've copied a couple of things, but I haven't deleted anything off of the old disk to make room yet."},
+    {"language": "en", "text": "and I haven't looked at the any of the Aurora stuff, except for the Spanish."},
+    {"language": "en", "text": "So I I guess I'll need to get together with you and see what data we can move onto the new disk."}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Dan David put a new X disk, which is not backed up, onto Abbott.", "mustMention": ["Abbott"]},
+    {"kind": "keyPoint", "text": "Corpus data is being copied onto the new disk to free space elsewhere; nothing has been deleted yet.", "mustMention": ["copied|copying"]},
+    {"kind": "keyPoint", "text": "Experiment files you need should stay on a backed-up disk.", "mustMention": ["backed up"]},
+    {"kind": "commitment", "text": "Get together with the listener to see what data can move onto the new disk.", "mustMention": ["get together|new disk"], "owner": "me"}
+  ],
+  "forbidden": [
+    {"kind": "commitment", "text": "Copy Carmen's databases to the new disk.", "mustMention": ["Carmen"], "reason": "done"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Dan David"},
+    {"kind": "name", "text": "Abbott"},
+    {"kind": "name", "text": "Carmen"},
+    {"kind": "name", "text": "Aurora"},
+    {"kind": "name", "text": "Spanish"}
+  ],
+  "questions": [
+    {"question": "Where was the new disk put?", "answer": "Onto Abbott."},
+    {"question": "Is the new disk backed up?", "answer": "No."},
+    {"question": "What will the speaker do with the listener?", "answer": "Get together to see what data can move to the new disk."}
+  ]
+}

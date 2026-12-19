@@ -218,10 +218,10 @@ GitLab states no default video licence in the handbook pages reached (`handbook.
 
 Built 2026-12-16 for #9 and grown for #93. Counts by cell are in `Eval/Fixtures/golden/README.md`, credit and windows in `Eval/Fixtures/ATTRIBUTION.md`.
 
-### ICSI (43 fixtures: 10 meetings, 33 memo-like clips, English)
+### ICSI (133 fixtures: 10 meetings, 123 memo-like clips, English)
 
 - The meetings are "regular weekly meetings of various ICSI working teams" that "would have occurred anyway" [G27]: the closest open match to a real dev-team meeting. Windows were chosen where the transcript holds plans, requests and decisions (scheduling, who does what next), mostly 7 to 11 minutes, one of 30 minutes.
-- Memo-like clips are one participant's stretch of half a minute to two and a half minutes (a status update or plan), from that participant's own headset channel (`SPH/<meeting>/<channel>.sph`, channel from the MRT `Participants` list), silent outside their segments. None comes from a meeting used for a meeting window; a meeting may give several memos when their windows do not overlap.
+- Memo-like clips are one participant's stretch of half a minute to two and a half minutes (a status update or plan), from that participant's own headset channel (`SPH/<meeting>/<channel>.sph`, channel from the MRT `Participants` list), silent outside their segments. No memo window overlaps another fixture's window in the same meeting. The first rounds took no memo from a meeting used for a meeting window; the second round of #93 took some from outside those windows, because the supply of first-person plans was short.
 - Far-mic windows use one Crown PZM desktop microphone (Mic `c2` in the MRT channel list [G27]): `chanE` in Bro007, `chanA` in Btr002, whose `chanE` is a mock-PDA element.
 - Many speakers are non-native (German, Spanish, French, Norwegian, Malayalam first languages, per `icsi1.spk` [G27]). None is Vietnamese, so they are tagged `en`, not `accent`.
 - The SPH channels are shorten-compressed; ffmpeg decodes a whole file but fails when asked to seek into one, so `fetch-real.py` decodes first and cuts after.
@@ -234,12 +234,16 @@ Built 2026-12-16 for #9 and grown for #93. Counts by cell are in `Eval/Fixtures/
   - `y_RjIcIvAHI` (text `00000131`, 17.6 min): Hà Viết Blog, a Vietnamese data analyst in Vancouver on her daily work, in Vietnamese with many English terms, with glosses in brackets. Used: two memo-like clips and a lecture window, none overlapping.
 - These captions were not checked against the audio by listening, and no speech recogniser was run on them: macOS has no Vietnamese `SpeechTranscriber`, and the older recogniser needs a permission prompt that a command-line build cannot answer. Their timing matches the speech, and the reviewer of each gold Note is asked to flag lines that are not what was said.
 
-### AMI non-scenario meetings (22 memo-like clips, English), added for #93
+### AMI meetings (117 memo-like clips, English), added for #93
 
 - #93 grew the set for Commitment recall, which only memo-like clips measure (meetings have no Wearer, so their Items are Follow-ups). ICSI's research meetings hold few first-person commitments: a scan of all 75 MRT transcripts for one speaker's 60–150 s stretch with three or more phrases such as "I'll", "I'm gonna", "I need to" found 76 windows, and reading them left about 22 with real ones.
-- AMI's `EN20xx` meetings are real meetings of Edinburgh research groups (not the role-played design scenario), full of plans like "I'll send that out today or tomorrow" [G30]. Same licence as AMI dev ([E15], [G9]); fetched from Hugging Face. Golden uses none of dev's AMI meetings (ES2004b, IS1009a, TS3003a) and no scenario meeting.
+- AMI's `EN20xx` meetings are real meetings of Edinburgh research groups (not the role-played design scenario), full of plans like "I'll send that out today or tomorrow" [G30]. Same licence as AMI dev ([E15], [G9]); fetched from Hugging Face. Golden uses no meeting from a series dev uses (ES2004, IS1009, TS3003).
 - Windows were found by searching the `edinburghcstr/ami` copy for one participant's stretches with several first-person plans, then read in full; a window keeps only that participant's utterances, as an ICSI memo keeps one headset.
 - AMI publishes no recording dates, so `recordedAt` is approximate (2005-06-01, `Europe/London`) and no Item has a `due` day.
+- Second round of #93 (2026-12-19), from 99 to 341 Commitments for a 10-point MDE. Every remaining ICSI window with first-person plans was read again (single-hit windows included) and 90 more memo-like clips kept; then AMI.
+- The Hugging Face copy serves a meeting's rows only through its `filter` endpoint, whose index is partial: of the AMI meetings, only about 70 return rows (EN2001–EN2009 in part, ES2002–ES2008, ES2011, IB4001–IB4004, IB4010, IB4011, IS1008, TS3004, and the test split); ES2009–ES2016, the IN meetings, IB4005 and most IS and TS meetings return none, so they are not used. The real meetings it serves (`EN`, and `IB`, real IDIAP meetings about an office move and a film club) gave 66 more clips.
+- That was not enough, so the design-scenario meetings (`ES`, `IS`, `TS`) were added: four people role-play a team designing a remote control, but the speech is unscripted, and the project manager's openings and closings hold real-sounding plans ("I'll send you the minutes", "I'll speak to the management") [G30]. 29 clips come from them. A scenario plan is often a meeting routine (minutes, presentations); Items there were kept only when the speaker takes on a task beyond the meeting itself.
+- Hedged plans ("I'll probably", "I'll try") stay Commitments, as the first review accepted; conditional offers ("if you send me one, I can") were left out or put in `forbidden` as hypothetical.
 
 ### Dropped
 

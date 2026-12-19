@@ -1,0 +1,49 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "Which w 'member the beam was that was an important component of finding the right chip"},
+    {"language": "en", "text": "And manufacturing has told us that they've recently developed a a sensor and a speaker that would be integrated into this advanced chip on print"},
+    {"language": "en", "text": "So we we now jumping right to our personal preferences i i'd really think we should"},
+    {"language": "en", "text": "You know use some of some really exotic woods like you know"},
+    {"language": "en", "text": "Well you guys come from tropical countries so you can kinda think of some trees and some nice woods"},
+    {"language": "en", "text": "I think that people will might really want to design their own cases you see"},
+    {"language": "en", "text": "They could do sort of a this three dimensional design on the internet"},
+    {"language": "en", "text": "And then they could submit their orders kinda like you submit a custom car order you know"},
+    {"language": "en", "text": "And you can choose the colour and the size of the wheels and the colours of the leather and things like that"},
+    {"language": "en", "text": "And then i think we should go with the solar cells as well as the microphone and speaker on the advanced chip"},
+    {"language": "en", "text": "So this is the findings of our research and my recommendations for the new remote control w would be to have have it be made out of wood"},
+    {"language": "en", "text": "Do you have any problems with that"},
+    {"language": "en", "text": "I'm not sure how do i oh i know let's see"},
+    {"language": "en", "text": "Let's go back up here"},
+    {"language": "en", "text": "I think it's a multiple chip design and it's maybe printed on to the circuit board"},
+    {"language": "en", "text": "I could find out more about that before the next fi next meeting"},
+    {"language": "en", "text": "I don't know but i'll find out more at our next meeting"},
+    {"language": "en", "text": "Sounds good"},
+    {"language": "en", "text": "Because it gets brittle"},
+    {"language": "en", "text": "Cracks"},
+    {"language": "en", "text": "We want we expect these these remote controls to be around for several hundred years"},
+    {"language": "en", "text": "So"},
+    {"language": "en", "text": "Good ex good expression"},
+    {"language": "en", "text": "I don't know speak for yourself i'm planning to be around for a while"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Manufacturing has developed a sensor and a speaker integrated into the advanced chip on print.", "mustMention": ["advanced chip"]},
+    {"kind": "keyPoint", "text": "The speaker recommends making the remote out of exotic wood, with custom cases designed online.", "mustMention": ["wood"]},
+    {"kind": "keyPoint", "text": "They should also use solar cells with the microphone and speaker on the advanced chip.", "mustMention": ["solar cells"]},
+    {"kind": "commitment", "text": "Find out more about the multiple chip design before the next meeting.", "mustMention": ["find out"], "owner": "me"}
+  ],
+  "entities": [],
+  "questions": [
+    {"question": "What material does the speaker recommend?", "answer": "Exotic wood."},
+    {"question": "What will the speaker find out more about?", "answer": "The multiple chip design."},
+    {"question": "What power source do they want?", "answer": "Solar cells."}
+  ]
+}

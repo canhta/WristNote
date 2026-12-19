@@ -1,0 +1,41 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["Christine"],
+  "transcript": [
+    {"language": "en", "text": "So for anybody need any help for time being on this subjects okay so please come back to me and christine"},
+    {"language": "en", "text": "Maybe i can try to help you to get some the technical the companies to help you for make a design slim"},
+    {"language": "en", "text": "Okay and to add some features like we are talking about the speech recognition and all"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "So not really this one we are talk ab"},
+    {"language": "en", "text": "Yep"},
+    {"language": "en", "text": "Okay that will be great"},
+    {"language": "en", "text": "And i'll send you the the minutes of meet"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Okay what we'll do is now we'll take for lunch break okay then we can discuss furthermore"},
+    {"language": "en", "text": "Okay with our areas and then we will come back again in the in the next meeting"},
+    {"language": "en", "text": "So thanks for coming and i'll send you minutes of meeting and please put your all information in the sharing folder so everybody can share the information"},
+    {"language": "en", "text": "Okay"},
+    {"language": "en", "text": "So let's go for lunch then"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Anyone who needs help on these subjects should come back to the speaker and Christine.", "mustMention": ["christine"]},
+    {"kind": "commitment", "text": "Try to get technical companies to help make the design slim and add features like speech recognition.", "mustMention": ["companies|slim"], "owner": "me"},
+    {"kind": "commitment", "text": "Send everyone the minutes of the meeting.", "mustMention": ["minutes"], "owner": "me"},
+    {"kind": "keyPoint", "text": "Everyone should put their information in the sharing folder.", "mustMention": ["sharing folder"]}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Christine"}
+  ],
+  "questions": [
+    {"question": "Who should people come to for help?", "answer": "The speaker and Christine."},
+    {"question": "What will the speaker send?", "answer": "The minutes of the meeting."},
+    {"question": "Where should everyone put their information?", "answer": "In the sharing folder."}
+  ]
+}

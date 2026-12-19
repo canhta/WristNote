@@ -58,7 +58,7 @@ So:
 - **A free judge to try: Apple Foundation Models on the Mac.** The judge's job (two short Items, one yes/no) fits easily in the on-device 4,096-token window [A1], on-device use is unlimited [A1], and Vietnamese is an Apple Intelligence language [A1]. Apple's writing lost badly to OpenAI on dev (Item F1 29.6% vs 64.9%) [R1], but a same-or-not decision is a different, easier task. Only the held-out gate can say whether it reaches 0.9 / 0.8 with no language under 0.85: **UNVERIFIED**, free to measure.
 - **Short outputs.** The judge writes a one-sentence reason before its verdict, following [P1] and OpenAI's advice to reason before scoring (eval-methodology.md §2). Output costs 5× input [C5], so dropping the reason would save roughly a third of judge spend (**estimate**: ≈ 400 input and ≈ 40 output tokens per call). Format restrictions measurably hurt LLM reasoning, more so the stricter they are [P7]. Not worth it: the gate would have to be re-passed, for about 3% of a live run.
 - **Caching the judge prompt does not work.** Caching needs a prefix of at least 1,024 visible tokens on GPT-5.6 and later [C3]. `judge-item.v2` is 1.3 KB, about 350 tokens.
-- **Caching the verdicts does.** Eval asks the judge again for every pair in every run and on both compare sides; nothing memoises a live verdict. With near-deterministic extraction (Item F1 run SD 1.0% on golden [R1]), many (gold, predicted) pairs repeat word for word across runs. A memo keyed on judge model, prompt version and both texts returns the same verdict the judge would most likely give. The hit rate is **UNVERIFIED**; count it before relying on it.
+- **Caching the verdicts does.** Eval asks the judge again for every pair in every run and on both compare sides; nothing memoises a live verdict. With near-deterministic extraction (Item F1 run SD 1.0% on golden [R1]), many (gold, predicted) pairs repeat word for word across runs. A memo keyed on judge model, prompt version and both texts returns the same verdict the judge would most likely give. Measured after #105 (see "Measured saving" below): 75% of verdicts came from the cache on a repeated dev run.
 
 ## 3. Statistics: the same decision for less
 
@@ -106,3 +106,18 @@ Percentages are of a live golden run (3 runs, $3.22 in [R1]) unless stated; all 
 6. **Prompt-cache hygiene for Luna** (explicit breakpoint after the instructions or explicit-only mode; price cache writes in `cost(of:)`). Saves under 1% of a live run. Effort: small. Mainly fixes the cost estimate.
 7. **Prediction-powered inference or sequential stopping.** Could cut judge calls or fixtures in a compare by a large but unmeasured share. Cost: an ADR-0009 change, and easy to get the statistics wrong. Effort: high. Revisit only if the golden set grows well past 70 fixtures.
 8. **Shorter judge or extraction outputs** (no reason field, tight `max_output_tokens`, shorter prompts). Saves about 3% at most. Cost: risks judge accuracy [P7] and a new gate pass. Not recommended.
+
+## Measured saving (#105, 2026-12-19)
+
+Three dev runs, `--sample 4 --runs 1`, live transcription (35.2 audio minutes, $0.158 at $0.0045/min, the same in every run), one after another. Figures are each report's `OpenAI cost` line; "text" is that minus transcription.
+
+| Run | Flags | Text calls | Verdict hits | Paid | Standard | Text paid |
+|---|---|---|---|---|---|---|
+| A | `--standard --fresh` | 344 | 0 of 336 | $0.184 | $0.184 | $0.026 |
+| B | defaults | 93 (Flex) | 255 of 340 (75.0%) | $0.164 | $0.171 | $0.006 |
+| C | defaults | 91 (Flex) | 257 of 340 (75.6%) | $0.164 | $0.169 | $0.005 |
+
+- Text calls cost 79% less (A to C): the verdict cache removes about three quarters of judge calls, and Flex halves the rest. B already reads A's verdicts: `--fresh` skips reads but still writes.
+- The run total falls only 11% because one run pays transcription once either way; reuse across runs and compare sides is where transcription is saved.
+- Flex made a run slower (0.7 min Standard, 1.9–2.0 min Flex) with no 429 retries. Scores stayed within their intervals.
+

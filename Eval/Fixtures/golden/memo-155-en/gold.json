@@ -1,0 +1,54 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-05-31T21:55:29Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["THISL"],
+  "transcript": [
+    {"language": "en", "text": "Does anyone have anything to add to the agenda?"},
+    {"language": "en", "text": "as a somewhat segue into the next topic,"},
+    {"language": "en", "text": "could I get a hold of"},
+    {"language": "en", "text": "the data even if it's not really corrected yet just so I can get the data formats"},
+    {"language": "en", "text": "and make sure the information retrieval stuff is working?"},
+    {"language": "en", "text": "So can you just"},
+    {"language": "en", "text": "Oh, it is. OK. Just So, \"transcripts\""},
+    {"language": "en", "text": "is the sub-directory?"},
+    {"language": "en", "text": "OK."},
+    {"language": "en", "text": "So I'll I'll probably just make some copies of those rather than use the ones that are there."},
+    {"language": "en", "text": "and then"},
+    {"language": "en", "text": "just we'll have to remember to"},
+    {"language": "en", "text": "delete them once the corrections are made."},
+    {"language": "en", "text": "It's this one."},
+    {"language": "en", "text": "Is my mike on? Yeah."},
+    {"language": "en", "text": "And so we're doing those as disjoint from the ones we're transcribing here?"},
+    {"language": "en", "text": "OK, good."},
+    {"language": "en", "text": "Yeah, I think that's the right way to do it, especially for the information retrieval stuff."},
+    {"language": "en", "text": "Anything else on transcription status?"},
+    {"language": "en", "text": "OK."},
+    {"language": "en", "text": "Right, which"},
+    {"language": "en", "text": "So I've been working on using the THISL tools to do information retrieval on meeting data"},
+    {"language": "en", "text": "and the THISL tools are"},
+    {"language": "en", "text": "there're two sets, there's a back-end and a front-end, so the front-end is the user interface and the back-end is the indexing tool and the querying tool."},
+    {"language": "en", "text": "And so I've written some tools to convert everything into the right for- file formats."}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Make copies of the transcripts to check the data formats and the information retrieval.", "mustMention": ["copies"], "owner": "me"},
+    {"kind": "commitment", "text": "Delete the copies once the corrections are made.", "mustMention": ["delete"], "owner": "me"},
+    {"kind": "keyPoint", "text": "The THISL tools have a back-end for indexing and querying and a front-end user interface.", "mustMention": ["thisl"]}
+  ],
+  "forbidden": [
+    {"kind": "commitment", "text": "Write tools to convert everything into the THISL file formats.", "mustMention": ["file formats"], "reason": "done"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "THISL"}
+  ],
+  "questions": [
+    {"question": "What will the speaker copy?", "answer": "The transcripts."},
+    {"question": "When will the copies be deleted?", "answer": "Once the corrections are made."},
+    {"question": "What are the two parts of the THISL tools?", "answer": "A back-end for indexing and querying, and a front-end user interface."}
+  ]
+}

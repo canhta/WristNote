@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "But if m any of you guys know how we could do the like from the extract words that you did"},
+    {"language": "en", "text": "Like also in in this extract t time stamps on stuff so we can is it"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Okay"},
+    {"language": "en", "text": "Okay"},
+    {"language": "en", "text": "Okay"},
+    {"language": "en", "text": "Okay"},
+    {"language": "en", "text": "Okay"},
+    {"language": "en", "text": "Okay"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "So now i could just put it in some"},
+    {"language": "en", "text": "Tuple or something yeah"},
+    {"language": "en", "text": "What on the"},
+    {"language": "en", "text": "Okay"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "I'll take a look at that"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "The speaker wants time stamps extracted along with the words.", "mustMention": ["time stamps"]},
+    {"kind": "commitment", "text": "Take a look at putting them in a tuple.", "mustMention": ["take a look|tuple"], "owner": "me"}
+  ],
+  "entities": [],
+  "questions": [
+    {"question": "What should be extracted with the words?", "answer": "Time stamps."},
+    {"question": "What will the speaker look at?", "answer": "Putting them in a tuple."}
+  ]
+}

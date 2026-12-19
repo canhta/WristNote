@@ -1,0 +1,39 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-03-01T23:10:25Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["harmonicity"],
+  "transcript": [
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "Using the energy of the of the multiple of the frequency."},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "I don't use."},
+    {"language": "en", "text": "But,"},
+    {"language": "en", "text": "I I know many people use, low-pass filter"},
+    {"language": "en", "text": "to to to get, the pitch."},
+    {"language": "en", "text": "I don't use."},
+    {"language": "en", "text": "To get the pitch, yes."},
+    {"language": "en", "text": "But the harmonic, no."},
+    {"language": "en", "text": "Yeah?"},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "I will prepare for the next week"},
+    {"language": "en", "text": "all my results about the harmonicity and"},
+    {"language": "en", "text": "will will try to come in"},
+    {"language": "en", "text": "and to discuss here,"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Many people use a low-pass filter to get the pitch, but the speaker does not.", "mustMention": ["low-pass"]},
+    {"kind": "commitment", "text": "Prepare all the harmonicity results for next week and discuss them here.", "mustMention": ["harmonicity"], "owner": "me"}
+  ],
+  "entities": [],
+  "questions": [
+    {"question": "What will the speaker prepare for next week?", "answer": "All the results about harmonicity."},
+    {"question": "What do many people use to get the pitch?", "answer": "A low-pass filter."}
+  ]
+}

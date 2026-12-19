@@ -1,0 +1,52 @@
+{
+  "schema": 2,
+  "recordedAt": "2000-11-21T18:14:41Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["Jane", "ICSI", "Berkeley"],
+  "transcript": [
+    {"language": "en", "text": "so, transferring your money from Europe t-"},
+    {"language": "en", "text": "over here, what is the cheapest way or what could you recommend or something."},
+    {"language": "en", "text": "another point"},
+    {"language": "en", "text": "yeah, and then"},
+    {"language": "en", "text": "there's"},
+    {"language": "en", "text": "there's another point like going out in Berkeley or what to do in Berkeley or in"},
+    {"language": "en", "text": "the"},
+    {"language": "en", "text": "neighborhood."},
+    {"language": "en", "text": "No, I know."},
+    {"language": "en", "text": "I know."},
+    {"language": "en", "text": "But there's nothing like this on the"},
+    {"language": "en", "text": "on the"},
+    {"language": "en", "text": "ICSI page as far as I know."},
+    {"language": "en", "text": "Yeah, but it's not in the"},
+    {"language": "en", "text": "This is not on the web."},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "I don't know, maybe I talk with Jane about this. If we can"},
+    {"language": "en", "text": "use this information,"},
+    {"language": "en", "text": "I don't know,"},
+    {"language": "en", "text": "somewhere"},
+    {"language": "en", "text": "on the ICSI home page too."},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "Maybe."},
+    {"language": "en", "text": "Yeah, I talk to Jane about this."}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "The information could cover transferring money from Europe and things to do in Berkeley.", "mustMention": ["berkeley|money"]},
+    {"kind": "keyPoint", "text": "None of this is on the ICSI page yet.", "mustMention": ["icsi"]},
+    {"kind": "commitment", "text": "Talk with Jane about using this information on the ICSI home page.", "mustMention": ["jane"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Jane"},
+    {"kind": "name", "text": "ICSI"},
+    {"kind": "name", "text": "Berkeley"},
+    {"kind": "name", "text": "Europe"}
+  ],
+  "questions": [
+    {"question": "Who will the speaker talk to?", "answer": "Jane."},
+    {"question": "What topics are missing?", "answer": "Transferring money from Europe and going out in Berkeley."}
+  ]
+}

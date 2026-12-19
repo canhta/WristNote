@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-08-09T17:45:42Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["Aurora"],
+  "transcript": [
+    {"language": "en", "text": "It's it's it's it was updated yesterday, right?"},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "I don't think I don't think"},
+    {"language": "en", "text": "Yeah, I- I don't think anybody up there is like"},
+    {"language": "en", "text": "working on it right now."},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "So right now nobody's working on Aurora there."},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "I can actually do it today. I mean, I can just log into"},
+    {"language": "en", "text": "No, I didn't."},
+    {"language": "en", "text": "So I- I'll try it today."}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Nobody there is working on Aurora right now.", "mustMention": ["aurora"]},
+    {"kind": "commitment", "text": "Try it today by logging in.", "mustMention": ["today"], "owner": "me", "due": "2001-08-09"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Aurora"}
+  ],
+  "questions": [
+    {"question": "Who is working on Aurora there?", "answer": "Nobody right now."},
+    {"question": "When will the speaker try it?", "answer": "Today."}
+  ]
+}

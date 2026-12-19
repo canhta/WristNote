@@ -1,0 +1,37 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["David"],
+  "transcript": [
+    {"language": "en", "text": "And then if we can work out a solu a common solution from this one then we go back to to this slide"},
+    {"language": "en", "text": "And if not we'll just well start from scratch"},
+    {"language": "en", "text": "Okay"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Yeah i'll try"},
+    {"language": "en", "text": "I'll bring my walkman and"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "David you had also what's"},
+    {"language": "en", "text": "Ah"},
+    {"language": "en", "text": "Oh let me put the plan sorry"},
+    {"language": "en", "text": "I will display yeah this is the empty one"},
+    {"language": "en", "text": "I don't want to influence you"},
+    {"language": "en", "text": "So so you would put"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "If they agree on a common solution they go back to this slide; otherwise they start from scratch.", "mustMention": ["from scratch"]},
+    {"kind": "commitment", "text": "Bring a walkman.", "mustMention": ["walkman"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "David"}
+  ],
+  "questions": [
+    {"question": "What will the speaker bring?", "answer": "A walkman."},
+    {"question": "What if there is no common solution?", "answer": "They start from scratch."}
+  ]
+}

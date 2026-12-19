@@ -1,0 +1,47 @@
+{
+  "schema": 2,
+  "recordedAt": "2000-11-02T19:54:02Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["Nutmeg", "Mustard"],
+  "transcript": [
+    {"language": "en", "text": "Yeah, I'm not sure what's available on is it you said Nutmeg and what was the other one?"},
+    {"language": "en", "text": "Mustard."},
+    {"language": "en", "text": "OK."},
+    {"language": "en", "text": "Right, right. Well , I'll check on that."},
+    {"language": "en", "text": "What you can do, when you're on that machine, is, just go to the slash-scratch directory, and do a DF minus K, and it'll tell you if there's space available."},
+    {"language": "en", "text": "and if there is then,"},
+    {"language": "en", "text": "Well, there's different there, there's Right."},
+    {"language": "en", "text": "So there's the slash-X-whatever disks, and then there's slash-scratch."},
+    {"language": "en", "text": "And both of those two kinds are not backed up."},
+    {"language": "en", "text": "And if it's called \"slash-scratch\", it means it's probably an internal disk to the machine."},
+    {"language": "en", "text": "And so that's the kind of thing where, like if"},
+    {"language": "en", "text": "OK, if you don't have an NT, but you have a a a Unix workstation,"},
+    {"language": "en", "text": "and they attach an external disk, it'll be called \"slash-X-something\" if it's not backed up and it'll be \"slash-D-something\" if it is backed up."},
+    {"language": "en", "text": "And if it's inside the machine on the desk, it's called \"slash-scratch\"."},
+    {"language": "en", "text": "But the problem is, if you ever get a new machine, they take your machine away. It's easy to unhook the external disks, put them back on the new machine, but then your slash-scratch is gone."},
+    {"language": "en", "text": "So, you don't wanna put anything in slash-scratch that you wanna keep around for a long period of time."},
+    {"language": "en", "text": "But if it's a copy of, say, some data that's on a server,"},
+    {"language": "en", "text": "you can put it on slash-scratch because,"},
+    {"language": "en", "text": "first of all it's not backed up, and second it doesn't matter if that machine disappears and you get a new machine because you just recopy it to slash-scratch."},
+    {"language": "en", "text": "So tha- that's why I was saying you could check slash-scratch on those on on, Mustard and and Nutmeg to see if if there's space that you could use there."}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Check what disk space is available on Nutmeg and Mustard.", "mustMention": ["check"], "owner": "me"},
+    {"kind": "keyPoint", "text": "Slash-scratch and slash-X disks are not backed up; slash-D disks are.", "mustMention": ["backed up"]},
+    {"kind": "keyPoint", "text": "Slash-scratch is lost when a machine is replaced, so keep only copies of server data there.", "mustMention": ["scratch"]}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Nutmeg"},
+    {"kind": "name", "text": "Mustard"}
+  ],
+  "questions": [
+    {"question": "Which machines will the speaker check?", "answer": "Nutmeg and Mustard."},
+    {"question": "Is slash-scratch backed up?", "answer": "No."},
+    {"question": "What should go on slash-scratch?", "answer": "Copies of data that is on a server."}
+  ]
+}

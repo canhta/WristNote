@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "'kay so we'll try to zip through this since we're short on time"},
+    {"language": "en", "text": "Welcome everybody"},
+    {"language": "en", "text": "Hope your sessions went well"},
+    {"language": "en", "text": "So this is our functional design meeting we're going to consider user needs technical effects and the working design of our remote control"},
+    {"language": "en", "text": "I've been taking meetings on the minute minutes on the meetings"},
+    {"language": "en", "text": "And i'll be putting them in the shared documents folder so if there's anything you need to refer to you can find them in there"},
+    {"language": "en", "text": "I i'll get the ones up for next time they're not finished yet"},
+    {"language": "en", "text": "Right"},
+    {"language": "en", "text": "So can we have updates from everyone from what you've worked on just kind of a quick summary of anything interesting that you'd like to share or discuss in this sure"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "This is the functional design meeting: user needs, technical effects and the working design.", "mustMention": ["functional design"]},
+    {"kind": "commitment", "text": "Put the meeting minutes in the shared documents folder, including the unfinished ones, before next time.", "mustMention": ["shared documents|minutes"], "owner": "me"}
+  ],
+  "entities": [],
+  "questions": [
+    {"question": "Where will the minutes go?", "answer": "In the shared documents folder."},
+    {"question": "What does the meeting cover?", "answer": "User needs, technical effects and the working design."}
+  ]
+}

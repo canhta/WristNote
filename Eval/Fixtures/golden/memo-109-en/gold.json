@@ -1,0 +1,52 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["Pernilla"],
+  "transcript": [
+    {"language": "en", "text": "Right so anyone else got anything to say"},
+    {"language": "en", "text": "Do we yeah do we want another meeting at the end of the week with pernilla"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Yeah something like that"},
+    {"language": "en", "text": "I mean i think i'm gonna do quite a bit of work this week so i'll have probably more to talk about"},
+    {"language": "en", "text": "I think yeah"},
+    {"language": "en", "text": "Well"},
+    {"language": "en", "text": "If you like"},
+    {"language": "en", "text": "Well we can disc discuss that on friday if we have one"},
+    {"language": "en", "text": "Friday"},
+    {"language": "en", "text": "What what time"},
+    {"language": "en", "text": "I've got a doctor's appointment at ten to two"},
+    {"language": "en", "text": "What"},
+    {"language": "en", "text": "Li"},
+    {"language": "en", "text": "W how about qui"},
+    {"language": "en", "text": "I can't"},
+    {"language": "en", "text": "What i oh no no that that would only give us like thirty five minutes or something"},
+    {"language": "en", "text": "Well what how about quite late"},
+    {"language": "en", "text": "Like you know five or six"},
+    {"language": "en", "text": "Well three o'clock let's say three o'clock for now"},
+    {"language": "en", "text": "Okay"},
+    {"language": "en", "text": "Right"},
+    {"language": "en", "text": "I'll write i'll write this meeting up and i'll send it to pernilla as well"}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Do quite a bit of work this week, so there is more to talk about.", "mustMention": ["work this week"], "owner": "me"},
+    {"kind": "decision", "text": "They will meet with Pernilla on Friday at three o'clock, for now.", "mustMention": ["three o'clock"]},
+    {"kind": "commitment", "text": "Write this meeting up and send it to Pernilla.", "mustMention": ["write this meeting up|pernilla"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Pernilla"},
+    {"kind": "date", "text": "friday"},
+    {"kind": "number", "text": "ten to two"},
+    {"kind": "number", "text": "three o'clock"}
+  ],
+  "questions": [
+    {"question": "When is the next meeting?", "answer": "Friday at three o'clock, for now."},
+    {"question": "Who will the write-up go to?", "answer": "Pernilla."},
+    {"question": "What will the speaker write up?", "answer": "This meeting."}
+  ]
+}

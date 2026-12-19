@@ -1,0 +1,34 @@
+{
+  "schema": 2,
+  "recordedAt": "2000-11-09T23:33:23Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "The acoustics."},
+    {"language": "en", "text": "I think, blindfolds."},
+    {"language": "en", "text": "Yeah, that's right, we didn't tell them we would be blindfolding."},
+    {"language": "en", "text": "Hasn't been sent yet, but"},
+    {"language": "en", "text": "It's getting ready."},
+    {"language": "en", "text": "I I did a bunch of stuff for supporting of digits."},
+    {"language": "en", "text": "So, OK, I'll send you a sentence that doesn't just say \"a bunch of\"?"},
+    {"language": "en", "text": "Yep."},
+    {"language": "en", "text": "\"Stuff\" is not very technical."},
+    {"language": "en", "text": "I'll try to"},
+    {"language": "en", "text": "phrase it in passive voice."}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "They didn't tell the participants they would be blindfolding.", "mustMention": ["blindfold"]},
+    {"kind": "keyPoint", "text": "It hasn't been sent yet but it is getting ready.", "mustMention": ["getting ready"]},
+    {"kind": "commitment", "text": "Send a sentence describing the work on supporting digits, phrased in passive voice.", "mustMention": ["sentence|passive"], "owner": "me"}
+  ],
+  "entities": [],
+  "questions": [
+    {"question": "What will the speaker send?", "answer": "A sentence about the work supporting digits."},
+    {"question": "How will it be phrased?", "answer": "In passive voice."}
+  ]
+}

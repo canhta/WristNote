@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-02-15T22:54:49Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["Jane"],
+  "transcript": [
+    {"language": "en", "text": "Right, so, the decision was that Jane did not want the transcribers to be doing any of the paperwork. So I did the all that last week."},
+    {"language": "en", "text": "So all the all the forms are now on the computer."},
+    {"language": "en", "text": "And then I have a bunch of scripts that we'll read those and"},
+    {"language": "en", "text": "let the transcribers use different tools. And I just want to talk to Jane about how we transition to using those."},
+    {"language": "en", "text": "I I don't think it'll take too long."},
+    {"language": "en", "text": "So, you know, just a matter of a few days I suspect."},
+    {"language": "en", "text": "Right."},
+    {"language": "en", "text": "I've already done five or six sets."},
+    {"language": "en", "text": "So if he wanted to, you know, just have a few to start with, he could."},
+    {"language": "en", "text": "You know, and I also have a bunch of scripts that will, like, generate Pfiles and run recognition on them also."},
+    {"language": "en", "text": "we don't have a active one but I'll make sure he's on the list."},
+    {"language": "en", "text": "I mean, he's still taking classes, so he may well have conflicts."}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "All the forms are now on the computer, so the transcribers no longer do the paperwork.", "mustMention": ["forms"]},
+    {"kind": "commitment", "text": "Talk to Jane about how to transition to using the new scripts.", "mustMention": ["Jane"], "owner": "me"},
+    {"kind": "keyPoint", "text": "Five or six sets are already done, so he could start with a few.", "mustMention": ["five or six"]},
+    {"kind": "commitment", "text": "Make sure he is on the list.", "mustMention": ["list"], "owner": "me"}
+  ],
+  "forbidden": [
+    {"kind": "commitment", "text": "Put the forms on the computer.", "mustMention": ["forms"], "reason": "done"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Jane"},
+    {"kind": "number", "text": "five or six"}
+  ],
+  "questions": [
+    {"question": "Who will the speaker talk to about the transition?", "answer": "Jane."},
+    {"question": "How long does the speaker expect the transition to take?", "answer": "A few days."},
+    {"question": "How many sets are already done?", "answer": "Five or six."}
+  ]
+}

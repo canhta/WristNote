@@ -1,0 +1,33 @@
+{
+  "schema": 2,
+  "recordedAt": "2000-10-26T22:23:10Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "More than?"},
+    {"language": "en", "text": "How many? not I-"},
+    {"language": "en", "text": "Onl- only I I transcribe only twelve minutes"},
+    {"language": "en", "text": "from the"},
+    {"language": "en", "text": "but I I don't co- I don't count the the overlap."},
+    {"language": "en", "text": "I consider I I The the nnn"},
+    {"language": "en", "text": "The the three hundred is considered only you your transcription."},
+    {"language": "en", "text": "I have to to finish transcribing."}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Only twelve minutes have been transcribed so far, overlaps not counted.", "mustMention": ["twelve minutes|12 minutes"]},
+    {"kind": "commitment", "text": "Finish transcribing.", "mustMention": ["finish transcribing"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "number", "text": "twelve minutes|12 minutes"},
+    {"kind": "number", "text": "three hundred|300"}
+  ],
+  "questions": [
+    {"question": "How much has been transcribed?", "answer": "Twelve minutes."},
+    {"question": "What does the speaker have to do?", "answer": "Finish transcribing."}
+  ]
+}

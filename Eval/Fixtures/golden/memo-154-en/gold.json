@@ -1,0 +1,49 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-03-29T22:35:31Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["Switchboard", "CallHome", "Don"],
+  "transcript": [
+    {"language": "en", "text": "Well, but it's interesting cuz,"},
+    {"language": "en", "text": "But there are fewer I think there are fewer \"uh-huhs\". I mean, just from We were looking at word frequency lists to try to find the cases that we would allow to have the reject words in between in doing the alignment."},
+    {"language": "en", "text": "You know the ones we wouldn't constrain to be next to the other words."},
+    {"language": "en", "text": "And"},
+    {"language": "en", "text": "\"uh-huh\" is not as frequent"},
+    {"language": "en", "text": "as it sort of would be in Switchboard, if you looked at just a word frequency list of one-word"},
+    {"language": "en", "text": "short utterances. And \" yeah \" is way up there, but not \"uh-huh\". And so I was thinking"},
+    {"language": "en", "text": "thi- it's not like you're being encouraged by everybody else to keep talking in the meeting. And that's all, I- I'll stop there, cuz I- I think what you say makes a lot of sense. But it was sort of"},
+    {"language": "en", "text": "Right. There's just probably less backchanneling"},
+    {"language": "en", "text": "in general, even if you consider every other person altogether one person"},
+    {"language": "en", "text": "in the meeting, but we'll find out anyway. We were I guess the other thing we're we're I should say is that we're gonna,"},
+    {"language": "en", "text": "try compare this type of overlap analysis to Switchboard,"},
+    {"language": "en", "text": "where and CallHome, where we have both sides, so that we can try to answer this question of, you know,"},
+    {"language": "en", "text": "is there really more overlap in meetings or is it just because we don't have the other channel in Switchboard and we don't know what people are doing."},
+    {"language": "en", "text": "Try to create a paper out of that."},
+    {"language": "en", "text": "you mean the one due tomorrow?"},
+    {"language": "en", "text": "Yeah. Well, we're still, like, writing the scripts"},
+    {"language": "en", "text": "for doing the research, and we will Yes, we're gonna try."},
+    {"language": "en", "text": "And I was telling Don, do not take this as an example of how people should work."},
+    {"language": "en", "text": "So,"},
+    {"language": "en", "text": "we will try. It'll probably be a little late, but I'm gonna try it."}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Uh-huh is less frequent in the meetings than in Switchboard; there is probably less backchanneling.", "mustMention": ["uh-huh|backchanneling"]},
+    {"kind": "commitment", "text": "Compare the overlap analysis with Switchboard and CallHome and try to make a paper of it.", "mustMention": ["switchboard|callhome"], "owner": "me"},
+    {"kind": "commitment", "text": "Try to get the paper in for the deadline tomorrow, though it will probably be a little late.", "mustMention": ["tomorrow"], "owner": "me", "due": "2001-03-30"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Switchboard"},
+    {"kind": "name", "text": "CallHome"},
+    {"kind": "name", "text": "Don"}
+  ],
+  "questions": [
+    {"question": "What will the overlap analysis be compared with?", "answer": "Switchboard and CallHome."},
+    {"question": "When is the paper due?", "answer": "Tomorrow."},
+    {"question": "What is less frequent in meetings?", "answer": "Uh-huh."}
+  ]
+}

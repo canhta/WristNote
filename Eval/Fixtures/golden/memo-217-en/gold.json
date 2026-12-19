@@ -1,0 +1,49 @@
+{
+  "schema": 2,
+  "recordedAt": "2000-11-14T21:40:05Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["Miguel Sanchez", "Jordi Domingo Pasqual", "UPC", "ICSI", "UMTS"],
+  "transcript": [
+    {"language": "en", "text": "OK. So, welcome to our next meeting. today we will have a talk from Miguel Sanchez concerning his work related to ad-hoc networks."},
+    {"language": "en", "text": "We have here a guest, a former ICSI member of the NSA group, Jordi Domingo Pasqual. He is, assistant professor at UPC."},
+    {"language": "en", "text": "And maybe Jordi, you have a few words concerning your work one or two sentence and because we will have tomorrow a talk from him in more detail concerning what's going on."},
+    {"language": "en", "text": "Yeah, only a short introduction, ve- very short introduction, please."},
+    {"language": "en", "text": "sorry, one interruption."},
+    {"language": "en", "text": "This is not related to hearing, it's only for"},
+    {"language": "en", "text": "fixing it. It's not a earphone."},
+    {"language": "en", "text": "No. So."},
+    {"language": "en", "text": "Yeah, yeah. Like this one. Yeah."},
+    {"language": "en", "text": "It's only a microphone."},
+    {"language": "en", "text": "Yeah? OK."},
+    {"language": "en", "text": "Yeah. OK."},
+    {"language": "en", "text": "OK. Thank you."},
+    {"language": "en", "text": "And after the talk of Miguel, I will give you all a few slides concerning the project proposal. I will"},
+    {"language": "en", "text": "say something about in which direction it will go"},
+    {"language": "en", "text": "and"},
+    {"language": "en", "text": "Maybe it was my fault that I assumed that the pointer of Miguel concerning UMTS services was"},
+    {"language": "en", "text": "deployed to everybody, but it was only sent to me, so in the meantime everybody got, I believe, this pointer from me, and"},
+    {"language": "en", "text": "maybe we It's a homework, in principle, for the next meeting,"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Today Miguel Sanchez talks about ad-hoc networks; Jordi Domingo Pasqual from UPC talks tomorrow.", "mustMention": ["ad-hoc|jordi"]},
+    {"kind": "commitment", "text": "After Miguel's talk, give a few slides on where the project proposal is going.", "mustMention": ["slides|project proposal"], "owner": "me"},
+    {"kind": "keyPoint", "text": "Homework for the next meeting, probably the UMTS services pointer everybody got from the speaker.", "mustMention": ["homework"]}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Miguel Sanchez"},
+    {"kind": "name", "text": "Jordi Domingo Pasqual"},
+    {"kind": "name", "text": "UPC"},
+    {"kind": "name", "text": "ICSI"},
+    {"kind": "name", "text": "UMTS"}
+  ],
+  "questions": [
+    {"question": "Who talks today?", "answer": "Miguel Sanchez, about ad-hoc networks."},
+    {"question": "What will the speaker present after the talk?", "answer": "A few slides on the project proposal."},
+    {"question": "What did everybody get from the speaker?", "answer": "The pointer from Miguel about UMTS services."}
+  ]
+}

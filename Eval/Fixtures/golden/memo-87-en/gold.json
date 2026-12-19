@@ -1,0 +1,56 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-06-14T21:50:35Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["Jane"],
+  "transcript": [
+    {"language": "en", "text": "So I didn't send out agenda items because until five minutes ago we only had one agenda item and now we have two. So."},
+    {"language": "en", "text": "And,"},
+    {"language": "en", "text": "Right."},
+    {"language": "en", "text": "Well"},
+    {"language": "en", "text": "We haven't really started, but I thought"},
+    {"language": "en", "text": "we more we more or less did Meeting Recorder stuff last week, so I thought we could do,"},
+    {"language": "en", "text": "But I figure also if they're short agenda items, we could also do a little bit of each. So."},
+    {"language": "en", "text": "I seem to be having difficulty getting this adjusted. Here we go."},
+    {"language": "en", "text": "So, as most of you should know, I did send out the consent form thingies and,"},
+    {"language": "en", "text": "so far no one has made any"},
+    {"language": "en", "text": "Ach!"},
+    {"language": "en", "text": "any comments on them. So, no on- no one has bleeped out anything."},
+    {"language": "en", "text": "So."},
+    {"language": "en", "text": "I don't expect anyone to. But."},
+    {"language": "en", "text": "No."},
+    {"language": "en", "text": "We had spoken w- about this before and we had decided that they have they only needed to sign once."},
+    {"language": "en", "text": "And the agreement that they already signed simply said that we would give them an opportunity."},
+    {"language": "en", "text": "So as long as we do that, we're covered."},
+    {"language": "en", "text": "July fifteenth."},
+    {"language": "en", "text": "Yep."},
+    {"language": "en", "text": "Jane told me July fifteenth. So, that's what I set it."},
+    {"language": "en", "text": "Oh. I I didn't understand that there was"},
+    {"language": "en", "text": "something specific. You y- you had"},
+    {"language": "en", "text": "I had heard July fifteenth, so that's what I put. So."},
+    {"language": "en", "text": "Yeah. As I said, we"},
+    {"language": "en", "text": "I just got one date and that's the one I used. So. But I can send a follow-up. I mean, it's almost all us."},
+    {"language": "en", "text": "I mean the people who are in the meeti- this meeting was,"},
+    {"language": "en", "text": "these the meetings that in are in set one."}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "No agenda went out because until just before the meeting there was only one item.", "mustMention": ["agenda"]},
+    {"kind": "keyPoint", "text": "The consent forms went out and so far no one has asked to bleep anything.", "mustMention": ["bleep"]},
+    {"kind": "keyPoint", "text": "Participants only needed to sign once; they were promised a chance to review.", "mustMention": ["sign once"]},
+    {"kind": "commitment", "text": "Send a follow-up about the date.", "mustMention": ["follow-up"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Jane"},
+    {"kind": "date", "text": "July fifteenth"}
+  ],
+  "questions": [
+    {"question": "What date was set for the consent forms?", "answer": "July fifteenth."},
+    {"question": "Who gave the speaker that date?", "answer": "Jane."},
+    {"question": "What will the speaker send?", "answer": "A follow-up."}
+  ]
+}

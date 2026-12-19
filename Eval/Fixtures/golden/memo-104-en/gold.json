@@ -1,0 +1,54 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["Dave"],
+  "transcript": [
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "So anyway so that's something we should probably do in one way or another because it seems just that the overwhelming majority of dice machines don't have sound card"},
+    {"language": "en", "text": "No nothing c much to talk about this"},
+    {"language": "en", "text": "So apart from like a search box and the similarity thing f once that kicks off"},
+    {"language": "en", "text": "W which is gonna be horrible but this is more or less in the end"},
+    {"language": "en", "text": "Like this is very similar to what our product will look like in the end"},
+    {"language": "en", "text": "Seeing that realistically with the given time frame we're not gonna do amazing new things from now on"},
+    {"language": "en", "text": "So i mean we'll hopefully be able t"},
+    {"language": "en", "text": "List of agreements"},
+    {"language": "en", "text": "Okay yeah"},
+    {"language": "en", "text": "Okay"},
+    {"language": "en", "text": "Yeah i think it would be good dave's right"},
+    {"language": "en", "text": "It could be good in the display to annotate them in the display if we can"},
+    {"language": "en", "text": "Yeah we could just make"},
+    {"language": "en", "text": "Not just yet"},
+    {"language": "en", "text": "But that should that's actually that's probably the only i can say i can do this week because that should be i mean i'll do it in an inefficient way"},
+    {"language": "en", "text": "I'll effectively sort of go through all the segments and check if they're clicked on"},
+    {"language": "en", "text": "But i think dave what we should do is that th the time click of the clock i think that's changeable"},
+    {"language": "en", "text": "And i think we should probably increase that"},
+    {"language": "en", "text": "Because at the moment it's zero point one seconds and that's just there is actually there are some background noise when it's working and i think that is because it's like doing so much every time"},
+    {"language": "en", "text": "Yeah it's probably because you d i'm not sure if you have the version where the display yet"},
+    {"language": "en", "text": "Where the display is actually updating up here when it's moving on"},
+    {"language": "en", "text": "So i mean yes it is because my display is programmed inefficiently"},
+    {"language": "en", "text": "But i think with the t given time constraints it's probably easier instead of making a very efficient display code to just make the time make the clock whatever"},
+    {"language": "en", "text": "Zero point five seconds or something"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Most DICE machines have no sound card, so they should deal with that one way or another.", "mustMention": ["sound card"]},
+    {"kind": "keyPoint", "text": "Apart from a search box and the similarity feature, this is close to what the product will look like.", "mustMention": ["search box"]},
+    {"kind": "commitment", "text": "Annotate the agreements in the display this week, by going through the segments and checking if they are clicked.", "mustMention": ["segments|display"], "owner": "me"},
+    {"kind": "keyPoint", "text": "The clock tick should go from zero point one to about zero point five seconds, since the display code is inefficient.", "mustMention": ["zero point five|zero point one"]}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Dave"},
+    {"kind": "number", "text": "zero point one seconds"},
+    {"kind": "number", "text": "zero point five seconds"}
+  ],
+  "questions": [
+    {"question": "What will the speaker do this week?", "answer": "Annotate the agreements in the display."},
+    {"question": "What should the clock tick be changed to?", "answer": "About zero point five seconds."},
+    {"question": "What is the clock tick now?", "answer": "Zero point one seconds."}
+  ]
+}

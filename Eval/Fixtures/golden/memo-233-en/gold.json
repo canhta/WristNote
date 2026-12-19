@@ -1,0 +1,25 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "You know actually our our new project requirements"},
+    {"language": "en", "text": "I'm not sure if they meant o onl use only for television as in not for d. v. d. or just not internet type things"},
+    {"language": "en", "text": "So i'll i'll check that and update you on the next but we'll hold off on that 'cause"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "It's unclear whether the new requirement means TV only, not DVD, or just no internet.", "mustMention": ["television|tv"]},
+    {"kind": "commitment", "text": "Check what the requirement means and update the team at the next meeting.", "mustMention": ["check|update"], "owner": "me"}
+  ],
+  "entities": [],
+  "questions": [
+    {"question": "What is unclear?", "answer": "Whether the requirement means TV only or just no internet."},
+    {"question": "What will the speaker do?", "answer": "Check and update the team next time."}
+  ]
+}

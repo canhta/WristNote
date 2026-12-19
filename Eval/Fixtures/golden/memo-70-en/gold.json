@@ -1,0 +1,45 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-08-09T21:55:25Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "H- how would you imagine doing a test set on this corpus? A test set, training set division?"},
+    {"language": "en", "text": "I mean, it- it's really weird. Right? Because it's it would be hard to get speaker disjoint sets."},
+    {"language": "en", "text": "Do y- do we just give up on that?"},
+    {"language": "en", "text": "Well, but then you have the supervised versus unsupervised question."},
+    {"language": "en", "text": "Right."},
+    {"language": "en", "text": "So."},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "Right."},
+    {"language": "en", "text": "And then s- s- similarly with subject matter. That, you know, if you're training your language model on"},
+    {"language": "en", "text": "this meeting only and testing on this meeting only, you're gonna do a lot better than if you start crossing them."},
+    {"language": "en", "text": "Are the same."},
+    {"language": "en", "text": "Sure."},
+    {"language": "en", "text": "Just from word choice? Yeah."},
+    {"language": "en", "text": "Most certainly. So it's just,"},
+    {"language": "en", "text": "if we're gonna do that we should give some thought to how we wanna divide it up."},
+    {"language": "en", "text": "Yeah. And similarly with digits. We now have a lot of digits but most of them aren't transcribed."},
+    {"language": "en", "text": "So if we wanted to do a forced alignment on them, we could start collecting ourselves up a fairly large digit corpus."},
+    {"language": "en", "text": "And so, same issue. You know we just need to get"},
+    {"language": "en", "text": "someone who's interested in that to start looking at it."},
+    {"language": "en", "text": "So who's working on digits currently?"},
+    {"language": "en", "text": "OK, maybe I'll talk to him and see if he's interested."},
+    {"language": "en", "text": "Yeah, certainly. He wants to pass the prelims."}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Speaker-disjoint test and training sets would be hard to get from this corpus.", "mustMention": ["speaker"]},
+    {"kind": "keyPoint", "text": "Most of the digits are not transcribed; a forced alignment could build a large digit corpus.", "mustMention": ["digit"]},
+    {"kind": "commitment", "text": "Talk to him and see if he is interested in the digits.", "mustMention": ["interested"], "owner": "me"}
+  ],
+  "entities": [],
+  "questions": [
+    {"question": "What would forced alignment give them?", "answer": "A fairly large digit corpus."},
+    {"question": "What will the speaker ask him?", "answer": "Whether he is interested."}
+  ]
+}

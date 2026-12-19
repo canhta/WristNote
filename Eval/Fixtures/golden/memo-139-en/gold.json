@@ -1,0 +1,35 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "It was under a different name"},
+    {"language": "en", "text": "I will show you in shared documents"},
+    {"language": "en", "text": "Working components"},
+    {"language": "en", "text": "Oh you didn't get that"},
+    {"language": "en", "text": "I will send new"},
+    {"language": "en", "text": "I'll put it in shared documents again"},
+    {"language": "en", "text": "Project documents sorry i put it in the shared documents"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Right that's great"},
+    {"language": "en", "text": "But i cou can't open that because it w asks for some username or password"},
+    {"language": "en", "text": "I'll show you"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "The working components document was saved under a different name.", "mustMention": ["different name"]},
+    {"kind": "commitment", "text": "Put the document in the shared documents again.", "mustMention": ["shared documents"], "owner": "me"},
+    {"kind": "keyPoint", "text": "It can't be opened because it asks for a username or password.", "mustMention": ["password"]}
+  ],
+  "entities": [],
+  "questions": [
+    {"question": "Where will the speaker put the document again?", "answer": "In the shared documents."},
+    {"question": "Why can't it be opened?", "answer": "It asks for a username or password."}
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "Okay then let me explain very briefly the the rationale for for this"},
+    {"language": "en", "text": "So it's the same schema that you know"},
+    {"language": "en", "text": "In red you have the oh excuse me that's quite annoying excuse me"},
+    {"language": "en", "text": "Hello"},
+    {"language": "en", "text": "Oh yeah can i can i call you a bit later in about half an hour"},
+    {"language": "en", "text": "I'm just in the middle of a meeting and i'm talking"},
+    {"language": "en", "text": "Oh okay thank you"},
+    {"language": "en", "text": "Bye bye"},
+    {"language": "en", "text": "Sorry for this"},
+    {"language": "en", "text": "Fortunately we were just the four of us"},
+    {"language": "en", "text": "Okay so let me get back to into the proposal after the brief interruption"},
+    {"language": "en", "text": "So the names are in red"},
+    {"language": "en", "text": "Now well one of the reasons at least for me for doing this was to more or less group people with within projects"},
+    {"language": "en", "text": "Because i i think that sometimes they ju they just discuss together and it's easier if they are in the same office"}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Call the caller back in about half an hour.", "mustMention": ["half an hour|30 minutes|half hour"], "owner": "me"},
+    {"kind": "keyPoint", "text": "The plan groups people by project because they discuss together.", "mustMention": ["projects"]}
+  ],
+  "entities": [
+    {"kind": "number", "text": "half an hour|30 minutes|half hour"}
+  ],
+  "questions": [
+    {"question": "When will the speaker call back?", "answer": "In about half an hour."},
+    {"question": "How are people grouped?", "answer": "By project."}
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-03-22T18:42:54Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["HTK"],
+  "transcript": [
+    {"language": "en", "text": "And so I just did a quick experiment, where I changed it so it went to four"},
+    {"language": "en", "text": "and"},
+    {"language": "en", "text": "it"},
+    {"language": "en", "text": "it it didn't have a r- any significant effect at the medium mismatch and high mismatch cases and it had it was just barely significant for the well-matched better."},
+    {"language": "en", "text": "so I'm r- gonna run that again but"},
+    {"language": "en", "text": "with many more mixtures per state."},
+    {"language": "en", "text": "And I think also just seeing what we saw"},
+    {"language": "en", "text": "in terms of the expected duration of the silence model? when we did this tweaking of the self-loop?"},
+    {"language": "en", "text": "The silence model expected duration was really different. And so in the case where it had a better score, the silence model expected duration was much longer. So it was like it was a better match. I think you know if we"},
+    {"language": "en", "text": "make a better silence model I think that will help a lot too for a lot of these cases so"},
+    {"language": "en", "text": "but one one thing I I wanted to check out before I increased the number of mixtures per state was"},
+    {"language": "en", "text": "in their default training script they do an initial set of three re-estimations"},
+    {"language": "en", "text": "and then they built the silence model and then they do seven iterations then the add mixtures and they do another seven then they add mixtures"},
+    {"language": "en", "text": "then they do a final set of seven and they quit."},
+    {"language": "en", "text": "Seven seems like a lot to me and it also makes the experiments go take a really long time I mean to do one turn-around of the well matched case takes like a day."},
+    {"language": "en", "text": "And so you know in trying to run these experiments I notice, you know, it's difficult to find machines, you know, compute the run on. And so one of the things I did was I compiled HTK for the Linux"},
+    {"language": "en", "text": "machines cuz we have this one from IBM that's got like five processors in it?"},
+    {"language": "en", "text": "and so now I'm you can run stuff on that and that really helps a lot because now we've got"},
+    {"language": "en", "text": "you know, extra machines that we can use for compute. And if I'm do- running an experiment right now where I'm changing the number of iterations? from seven to three? just to see how it affects the baseline system."},
+    {"language": "en", "text": "And so if we can get away with just doing three, we can do many more experiments more quickly."},
+    {"language": "en", "text": "And if it's not a a huge difference from running with seven iterations,"},
+    {"language": "en", "text": "you know, we should be able to get a lot more experiments done."},
+    {"language": "en", "text": "And so. I'll let you know what what happens with that. But if we can you know, run all of these back-ends f- with many fewer iterations and on Linux boxes we should be able to get a lot more experimenting done."}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Going to four had no significant effect on medium and high mismatch, and was barely significant for well-matched.", "mustMention": ["mismatch"]},
+    {"kind": "commitment", "text": "Run that again with many more mixtures per state.", "mustMention": ["mixtures"], "owner": "me"},
+    {"kind": "keyPoint", "text": "A better silence model should help a lot.", "mustMention": ["silence model"]},
+    {"kind": "keyPoint", "text": "HTK is now compiled for the Linux machines, including the five-processor one from IBM.", "mustMention": ["Linux"]},
+    {"kind": "commitment", "text": "Let them know how changing the iterations from seven to three affects the baseline.", "mustMention": ["let you know|iterations"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "HTK"},
+    {"kind": "name", "text": "IBM"},
+    {"kind": "name", "text": "Linux"},
+    {"kind": "number", "text": "seven"},
+    {"kind": "number", "text": "three"},
+    {"kind": "number", "text": "four"},
+    {"kind": "number", "text": "five"}
+  ],
+  "questions": [
+    {"question": "What will the speaker run again?", "answer": "The experiment with many more mixtures per state."},
+    {"question": "What is the iteration experiment changing?", "answer": "The iterations from seven to three."},
+    {"question": "Why does it matter?", "answer": "One turn-around of the well-matched case takes a day; fewer iterations allow more experiments."}
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-06-21T23:39:21Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["Wahlster"],
+  "transcript": [
+    {"language": "en", "text": "So I did note- i- i- it looks like the, metaphor didn't get in yet."},
+    {"language": "en", "text": "Well, s- reference is one thing, the question is is there any place Oh, did you put in something about,"},
+    {"language": "en", "text": "the individual,"},
+    {"language": "en", "text": "we'd talked about putting in something"},
+    {"language": "en", "text": "about people had,"},
+    {"language": "en", "text": "Oh yeah, OK."},
+    {"language": "en", "text": "Good. I see where you have it."},
+    {"language": "en", "text": "So the top of the second of pa- page two you have a sentence."},
+    {"language": "en", "text": "But,"},
+    {"language": "en", "text": "what I meant is,"},
+    {"language": "en", "text": "I think even before you give this,"},
+    {"language": "en", "text": "to Wahlster,"},
+    {"language": "en", "text": "you should,"},
+    {"language": "en", "text": "unless you put it in the text, and I don't think it's there yet, about we talked about is the, scalability that you get by,"},
+    {"language": "en", "text": "combining the constructions with the general construal mechanism. Is that in there?"},
+    {"language": "en", "text": "OK, so where where is it, cuz I'll have to take a look."},
+    {"language": "en", "text": "OK."},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "No, it it"},
+    {"language": "en", "text": "it s- says it but it doesn't say it doesn't it d- it d- yeah, it doesn't give the punch line."},
+    {"language": "en", "text": "Cuz let me tell the gang what I think the punch line is, because it's actually important,"},
+    {"language": "en", "text": "which is, that,"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "The metaphor didn't get into the paper yet.", "mustMention": ["metaphor"]},
+    {"kind": "keyPoint", "text": "Before giving it to Wahlster, the paper should state the scalability from combining constructions with general construal.", "mustMention": ["scalability|wahlster"]},
+    {"kind": "commitment", "text": "Take a look at where it is in the text.", "mustMention": ["take a look"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Wahlster"}
+  ],
+  "questions": [
+    {"question": "What didn't get in yet?", "answer": "The metaphor."},
+    {"question": "Who will the paper go to?", "answer": "Wahlster."},
+    {"question": "What punch line is missing?", "answer": "The scalability from combining constructions with general construal."}
+  ]
+}

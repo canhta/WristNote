@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "Yeah i appreciate this idea because then this this will help us in our advertisement also and we can relate with fruits and vegetables the people's choices"},
+    {"language": "en", "text": "That what our data shows that so this w this w"},
+    {"language": "en", "text": "The fashion trend shows that fruits and vegetables like people now"},
+    {"language": "en", "text": "Spongy"},
+    {"language": "en", "text": "Yeah then only we can relate it with something"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "Exactly"},
+    {"language": "en", "text": "Or we can do something we can design two three shapes and we can have a public survey let the public choose what they want"},
+    {"language": "en", "text": "Yeah sure"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Linking the design to fruits and vegetables would help the advertising, since the fashion trend favours them.", "mustMention": ["fruits"]},
+    {"kind": "keyPoint", "text": "Suggestion: design two or three shapes and let the public choose in a survey.", "mustMention": ["survey"]}
+  ],
+  "entities": [],
+  "questions": [
+    {"question": "What does the fashion trend favour?", "answer": "Fruits and vegetables."},
+    {"question": "What does the speaker suggest for choosing the shape?", "answer": "Design two or three shapes and have a public survey."}
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "So that's just changing two lines of code"},
+    {"language": "en", "text": "And it would give you that"},
+    {"language": "en", "text": "So"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "So far i extracted the dura durations"},
+    {"language": "en", "text": "But it's from the words file"},
+    {"language": "en", "text": "So i could just contatenate concatenate the words instead of the durations and it should i mean"},
+    {"language": "en", "text": "Should be very"},
+    {"language": "en", "text": "Straight forward"},
+    {"language": "en", "text": "I can try to do it and send it to you"},
+    {"language": "en", "text": "Pe and you have a look at it will it make sense for what you want"},
+    {"language": "en", "text": "Yeah p i mean it i just let it run over all the files"},
+    {"language": "en", "text": "So"},
+    {"language": "en", "text": "Yes"},
+    {"language": "en", "text": "I just ordered"},
+    {"language": "en", "text": "I ordered according to the starting times of the utterances"},
+    {"language": "en", "text": "What do you mean by diffe"},
+    {"language": "en", "text": "Yeah i mean t i i have one what i give you would be one file for each meeting"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "So far the durations were extracted from the words file; concatenating the words instead is straightforward.", "mustMention": ["durations"]},
+    {"kind": "commitment", "text": "Try concatenating the words and send the result to the listener to check.", "mustMention": ["send"], "owner": "me"},
+    {"kind": "keyPoint", "text": "The output is one file per meeting, ordered by utterance start times.", "mustMention": ["one file for each meeting|starting times"]}
+  ],
+  "entities": [],
+  "questions": [
+    {"question": "What will the speaker send?", "answer": "The concatenated words."},
+    {"question": "How is the output ordered?", "answer": "By the starting times of the utterances."},
+    {"question": "How many files are there?", "answer": "One per meeting."}
+  ]
+}

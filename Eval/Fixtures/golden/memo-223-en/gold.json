@@ -1,0 +1,32 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "Oh i just noticed the the random yeahs like with having the hyphen before they're s"},
+    {"language": "en", "text": "If you scroll up a little way"},
+    {"language": "en", "text": "Yeah that ha the second one from the top"},
+    {"language": "en", "text": "Thinking i'm gonna have to go back and find my places where i've had someone pausing and then saying yeah yeah and then this that i've not had i need to go back and find p put hyphens in"},
+    {"language": "en", "text": "Hyphens or commas"},
+    {"language": "en", "text": "Yeah"},
+    {"language": "en", "text": "No s alright"},
+    {"language": "en", "text": "No i've i've th i've sort it out"},
+    {"language": "en", "text": "Alright okay"},
+    {"language": "en", "text": "So we don't have to worry about commas"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Random yeahs should have a hyphen before them.", "mustMention": ["hyphen"]},
+    {"kind": "commitment", "text": "Go back and find the places where someone paused then said yeah, and add hyphens.", "mustMention": ["go back"], "owner": "me"}
+  ],
+  "entities": [],
+  "questions": [
+    {"question": "What will the speaker go back and add?", "answer": "Hyphens before the yeahs after a pause."},
+    {"question": "Do they need to worry about commas?", "answer": "No."}
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-07-05T22:00:30Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "So when you used"},
+    {"language": "en", "text": "original the original models, and you just process"},
+    {"language": "en", "text": "the test set in this way, d- do you get any"},
+    {"language": "en", "text": "do you get decent performance or not?"},
+    {"language": "en", "text": "Mmm."},
+    {"language": "en", "text": "Right."},
+    {"language": "en", "text": "Right."},
+    {"language": "en", "text": "OK."},
+    {"language": "en", "text": "OK. Well, I'll I can get started on the"},
+    {"language": "en", "text": "well, the first"},
+    {"language": "en", "text": "the one that already has a"},
+    {"language": "en", "text": "cross there. We need to re-do that with small models."},
+    {"language": "en", "text": "Right."},
+    {"language": "en", "text": "And then, have to ask,"},
+    {"language": "en", "text": "I guess, Don"},
+    {"language": "en", "text": "to, cut the,"},
+    {"language": "en", "text": "cut the segments for the sh-"},
+    {"language": "en", "text": "for the tis- distant mike."},
+    {"language": "en", "text": "that's"},
+    {"language": "en", "text": "So we would be using the same channel"},
+    {"language": "en", "text": "for each fo- for everything?"},
+    {"language": "en", "text": "OK."},
+    {"language": "en", "text": "So."},
+    {"language": "en", "text": "No, no. We would use the same segmentations, but he needs to extract"},
+    {"language": "en", "text": "extract the wavef- form segments from a different channel."},
+    {"language": "en", "text": "Right."},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "If assuming that"},
+    {"language": "en", "text": "the performance"},
+    {"language": "en", "text": "turns out to be comparable with"},
+    {"language": "en", "text": "with the old experiments"},
+    {"language": "en", "text": "and the old segmentations."},
+    {"language": "en", "text": "Now there's the issue of"},
+    {"language": "en", "text": "Oh, OK. So there's the issue of speaker normalization. So,"},
+    {"language": "en", "text": "with the distant microphone you wouldn't know which speaker"}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Get started on redoing the crossed-out experiment with small models.", "mustMention": ["small models"], "owner": "me"},
+    {"kind": "commitment", "text": "Ask Don to cut the segments for the distant mike from a different channel.", "mustMention": ["distant mike|segments"], "owner": "me"},
+    {"kind": "keyPoint", "text": "With the distant microphone, speaker normalization is an issue because the speaker is unknown.", "mustMention": ["speaker normalization"]}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Don"}
+  ],
+  "questions": [
+    {"question": "What will the speaker redo?", "answer": "The crossed-out experiment, with small models."},
+    {"question": "What needs to be cut?", "answer": "The segments for the distant mike."},
+    {"question": "What issue does the distant mike raise?", "answer": "Speaker normalization."}
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "schema": 2,
+  "recordedAt": "2000-11-07T22:21:27Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["Miguel", "Daimler-Chrysler", "Ulm"],
+  "transcript": [
+    {"language": "en", "text": "maybe a few comments. First of all,"},
+    {"language": "en", "text": "Do you mind Mi- Miguel, to write the name of the project on the whiteboard?"},
+    {"language": "en", "text": "So that everybody"},
+    {"language": "en", "text": "I I will send also the pointer"},
+    {"language": "en", "text": "which Miguel sent to me, to everybody so that everybody can"},
+    {"language": "en", "text": "take a look to this"},
+    {"language": "en", "text": "project."},
+    {"language": "en", "text": "And I don't know what avail- information is available because"},
+    {"language": "en", "text": "I didn't find the time currently to check it out."},
+    {"language": "en", "text": "But first of"},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "sorry?"},
+    {"language": "en", "text": "do"},
+    {"language": "en", "text": "Ah!"},
+    {"language": "en", "text": "Ah! OK, I see."},
+    {"language": "en", "text": "Yeah? OK."},
+    {"language": "en", "text": "Then the second thing is that Daimler-Chrysler research here"},
+    {"language": "en", "text": "in Palo Alto as well as in Germany, Ulm,"}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Send everybody the pointer Miguel sent, so they can take a look.", "mustMention": ["pointer"], "owner": "me"},
+    {"kind": "keyPoint", "text": "The speaker hasn't had time to check what information is available there.", "mustMention": ["check it out|check"]},
+    {"kind": "keyPoint", "text": "Daimler-Chrysler research is in Palo Alto and in Ulm, Germany.", "mustMention": ["daimler-chrysler|ulm"]}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Miguel"},
+    {"kind": "name", "text": "Daimler-Chrysler"},
+    {"kind": "name", "text": "Palo Alto"},
+    {"kind": "name", "text": "Ulm"}
+  ],
+  "questions": [
+    {"question": "What will the speaker send everybody?", "answer": "The pointer Miguel sent."},
+    {"question": "Where is Daimler-Chrysler research?", "answer": "Palo Alto and Ulm."}
+  ]
+}

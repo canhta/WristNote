@@ -1,0 +1,32 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "Okay"},
+    {"language": "en", "text": "Couldn't we couldn't we write one programme that calculates all the f for all our different contributions to the importance measure the a absolute dialogue act numbers for the meeting"},
+    {"language": "en", "text": "Because at the moment we all produce the numbers for each meeting separately"},
+    {"language": "en", "text": "Yeah but we should all use the same programme i think"},
+    {"language": "en", "text": "Would prevent us from having too much mistakes in it"},
+    {"language": "en", "text": "Or at least the mistakes would be consistent"},
+    {"language": "en", "text": "No it's not really difficult"},
+    {"language": "en", "text": "It's just"},
+    {"language": "en", "text": "Yeah i mean i can do it"},
+    {"language": "en", "text": "I can read in the different importance measures and then re re calculate the numbers"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Everyone produces the importance numbers for each meeting separately, so they should all use one program.", "mustMention": ["same programme|one programme"]},
+    {"kind": "commitment", "text": "Write the program that reads in the different importance measures and recalculates the numbers.", "mustMention": ["importance measures"], "owner": "me"}
+  ],
+  "entities": [],
+  "questions": [
+    {"question": "What will the speaker write?", "answer": "A program that reads in the importance measures and recalculates the numbers."},
+    {"question": "Why use one program?", "answer": "To avoid mistakes, or at least keep them consistent."}
+  ]
+}

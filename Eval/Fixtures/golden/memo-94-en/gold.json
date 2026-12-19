@@ -1,0 +1,62 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-08-09T22:11:46Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["IBM"],
+  "transcript": [
+    {"language": "en", "text": "Yeah. The the pie chart shows actually m- meetings that are,"},
+    {"language": "en", "text": "it combines the categories of, you know, \"currently in -\""},
+    {"language": "en", "text": "Oh! Well, I've got it right there, I think."},
+    {"language": "en", "text": "Yeah. There's there's just a few,"},
+    {"language": "en", "text": "Yeah, except I I'm tethered."},
+    {"language": "en", "text": "OK."},
+    {"language": "en", "text": "It combines categories. So when we say \"transcribed\", we mean either in the process of being transcribed, either here or at IBM,"},
+    {"language": "en", "text": "or completed transcription,"},
+    {"language": "en", "text": "and it also includes, checked. So it includes a lot of categories together. So."},
+    {"language": "en", "text": "And that I think that that status thing is kinda old actually right now."},
+    {"language": "en", "text": "That one that you have?"},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "The"},
+    {"language": "en", "text": "the date on this one is July twenty-sixth, so, I have to update it. Yeah."},
+    {"language": "en", "text": "So we have total number of meetings is seventy-eight meetings and,"},
+    {"language": "en", "text": "the total meeting time is seventy-five hours."},
+    {"language": "en", "text": "And,"},
+    {"language": "en", "text": "So,"},
+    {"language": "en", "text": "the ones that are finished being transcribed, as opposed to in the process of being transcribed we've got twenty-six hours that are"},
+    {"language": "en", "text": "finished being transcribed."},
+    {"language": "en", "text": "So there's, several processes to the transcription. There's,"},
+    {"language": "en", "text": "I- it ranges from being assigned to a transcriber,"},
+    {"language": "en", "text": "to them finishing transcription, to then being checked, you know, with a double-check."},
+    {"language": "en", "text": "And so, when we say the total transcribed, that's the one that's gone through being checked, I believe."},
+    {"language": "en", "text": "I think that's what the I have here."},
+    {"language": "en", "text": "But not yet approved. And then there's, the final one is approved for release. That's after the meeting participants have gone through it."},
+    {"language": "en", "text": "Yeah, if you know."},
+    {"language": "en", "text": "Yeah, currently that's zero, released approve-"},
+    {"language": "en", "text": "OK."},
+    {"language": "en", "text": "OK. So we have five that are potentially releasable then ."},
+    {"language": "en", "text": "Yeah. That's approval in progress. Yeah."}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Update the status chart, which is dated July twenty-sixth.", "mustMention": ["update"], "owner": "me"},
+    {"kind": "keyPoint", "text": "There are seventy-eight meetings, seventy-five hours in total, with twenty-six hours finished being transcribed.", "mustMention": ["seventy-eight|seventy-five|twenty-six"]},
+    {"kind": "keyPoint", "text": "None are approved for release yet; five are potentially releasable.", "mustMention": ["releasable|release"]}
+  ],
+  "entities": [
+    {"kind": "date", "text": "July twenty-sixth"},
+    {"kind": "number", "text": "seventy-eight"},
+    {"kind": "number", "text": "seventy-five hours"},
+    {"kind": "number", "text": "twenty-six hours"},
+    {"kind": "number", "text": "five"},
+    {"kind": "name", "text": "IBM"}
+  ],
+  "questions": [
+    {"question": "How many meetings are there?", "answer": "Seventy-eight."},
+    {"question": "How many hours are finished being transcribed?", "answer": "Twenty-six."},
+    {"question": "What will the speaker update?", "answer": "The status chart."}
+  ]
+}

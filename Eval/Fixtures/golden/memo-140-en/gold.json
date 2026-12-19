@@ -1,0 +1,43 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "Okay"},
+    {"language": "en", "text": "We'll sta i'll use the powerpoint i guess"},
+    {"language": "en", "text": "How was that was that fun"},
+    {"language": "en", "text": "Okay"},
+    {"language": "en", "text": "Oh i've forgotten to mail you the minutes but i will do"},
+    {"language": "en", "text": "Upsidaisy"},
+    {"language": "en", "text": "We yeah"},
+    {"language": "en", "text": "Alright okay yeah"},
+    {"language": "en", "text": "He's gonna get his pen"},
+    {"language": "en", "text": "Will you guys first with your prototype"},
+    {"language": "en", "text": "Before we get to the good news"},
+    {"language": "en", "text": "We have budget problems"},
+    {"language": "en", "text": "I'm afraid you're all sacked"},
+    {"language": "en", "text": "Oops"},
+    {"language": "en", "text": "I don't even have this on"},
+    {"language": "en", "text": "Okay have you got a presentation to make"},
+    {"language": "en", "text": "No"},
+    {"language": "en", "text": "Okay so it's just your your show"}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Mail the minutes, which the speaker forgot to do.", "mustMention": ["minutes"], "owner": "me"},
+    {"kind": "keyPoint", "text": "They have budget problems.", "mustMention": ["budget"]}
+  ],
+  "forbidden": [
+    {"text": "Everyone is sacked.", "mustMention": ["sacked"], "reason": "quoted"}
+  ],
+  "entities": [],
+  "questions": [
+    {"question": "What did the speaker forget to do?", "answer": "Mail the minutes."},
+    {"question": "What problem do they have?", "answer": "Budget problems."}
+  ]
+}

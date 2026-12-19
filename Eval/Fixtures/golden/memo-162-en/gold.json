@@ -1,0 +1,53 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-06-21T17:35:45Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["SRI", "HTK", "Macrophone", "Andreas", "Barry"],
+  "transcript": [
+    {"language": "en", "text": "Oh. OK, sure. So, last week I finally got results from the SRI system about this mean subtraction approach."},
+    {"language": "en", "text": "And, we we got an improvement, in word error rate, training on the TI-digits data set and testing on Meeting Recorder digits of,"},
+    {"language": "en", "text": "six percent to four point five percent, on the n-"},
+    {"language": "en", "text": "on the far-mike data using PZM F, but, the near-mike performance worsened, from one point two percent to two point four percent."},
+    {"language": "en", "text": "And,"},
+    {"language": "en", "text": "wh- why would that be,"},
+    {"language": "en", "text": "considering that we actually got an improvement in near-mike performance using HTK? And so,"},
+    {"language": "en", "text": "with some input from, Andreas, I have a theory in two parts."},
+    {"language": "en", "text": "first of all HTK sorry, SR- the SRI system is doing channel adaptation, and so HTK wasn't. so this,"},
+    {"language": "en", "text": "This mean subtraction approach will do a kind of channel normalization and so that might have given the HTK use of it a boost that wouldn't have been applied in the SRI case."},
+    {"language": "en", "text": "And also, the Andreas pointed out the SRI system is using more parameters. It's got finer-grained acoustic models."},
+    {"language": "en", "text": "So those finer-grained acoustic models could be more sensitive to the artifacts in the re-synthesized audio."},
+    {"language": "en", "text": "And me and Barry were listening to the re-synthesized audio and sometimes it seems like you get of a bit of an echo of speech"},
+    {"language": "en", "text": "in the background. And so that seems like it could be difficult for training, cuz you could have different phones lined up with a different foreground phone,"},
+    {"language": "en", "text": "depending on the timing of the echo. So,"},
+    {"language": "en", "text": "I'm gonna try training on a larger data set, and then, the system will have seen more examples o- of these artifacts and hopefully will be more robust to them."},
+    {"language": "en", "text": "So I'm planning to use the Macrophone"},
+    {"language": "en", "text": "set of, read speech, and,"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "With the SRI system, mean subtraction improved far-mike word error rate from six to four point five percent.", "mustMention": ["four point five|4.5"]},
+    {"kind": "keyPoint", "text": "Near-mike performance worsened from one point two to two point four percent.", "mustMention": ["two point four|2.4"]},
+    {"kind": "keyPoint", "text": "The likely reasons: SRI already does channel adaptation, and its finer-grained models are sensitive to echo artifacts.", "mustMention": ["channel adaptation|echo"]},
+    {"kind": "commitment", "text": "Train on a larger data set, the Macrophone read speech.", "mustMention": ["macrophone|larger data set"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "SRI"},
+    {"kind": "name", "text": "HTK"},
+    {"kind": "name", "text": "Andreas"},
+    {"kind": "name", "text": "Barry"},
+    {"kind": "name", "text": "Macrophone"},
+    {"kind": "number", "text": "six percent|6%|6 percent"},
+    {"kind": "number", "text": "four point five percent|4.5%|4.5 percent"},
+    {"kind": "number", "text": "one point two percent|1.2%|1.2 percent"},
+    {"kind": "number", "text": "two point four percent|2.4%|2.4 percent"}
+  ],
+  "questions": [
+    {"question": "How much did far-mike word error rate improve?", "answer": "From six to four point five percent."},
+    {"question": "What happened to near-mike performance?", "answer": "It worsened from one point two to two point four percent."},
+    {"question": "What data will the speaker train on next?", "answer": "The Macrophone read speech."}
+  ]
+}

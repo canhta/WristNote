@@ -1,0 +1,52 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "We want large buttons for the essential things"},
+    {"language": "en", "text": "Large accessible buttons for the essentials"},
+    {"language": "en", "text": "We want a possibility to to get"},
+    {"language": "en", "text": "A possibility to get the extra functions"},
+    {"language": "en", "text": "Yeah hidden way"},
+    {"language": "en", "text": "And we also want it to be fashionable which i'm not sure if that's a function so much as a yeah"},
+    {"language": "en", "text": "Okay do it"},
+    {"language": "en", "text": "Any other essential functions that we need"},
+    {"language": "en", "text": "Battery"},
+    {"language": "en", "text": "Do we need a long life battery"},
+    {"language": "en", "text": "But we might as well"},
+    {"language": "en", "text": "Yeah i would imagine"},
+    {"language": "en", "text": "Just 'cause it is an electronic device the"},
+    {"language": "en", "text": "Charging"},
+    {"language": "en", "text": "We have to think about space in living rooms too like 'cause they're i mean would you put it on top of the t. v."},
+    {"language": "en", "text": "I don't know just think okay that's that's a good idea we'll keep it"},
+    {"language": "en", "text": "Think it's"},
+    {"language": "en", "text": "And maybe fun"},
+    {"language": "en", "text": "Okay"},
+    {"language": "en", "text": "'kay we're gonna conclude now has everyone said their functions and 'kay"},
+    {"language": "en", "text": "After the meeting we're gonna each complete a sks a questionnaire and a summaries summary"},
+    {"language": "en", "text": "I don't know what summarisation"},
+    {"language": "en", "text": "And then we'll have our lunch break"},
+    {"language": "en", "text": "After that we have thirty minutes of individual work"},
+    {"language": "en", "text": "I'll make sure to put up the minutes and the project documentation and including these powerpoint slides"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "The essentials are large accessible buttons, with the extra functions hidden away, and it should be fashionable.", "mustMention": ["large"]},
+    {"kind": "keyPoint", "text": "They also want to think about a long life battery or charging, and space in living rooms.", "mustMention": ["battery|charging"]},
+    {"kind": "keyPoint", "text": "After the meeting everyone completes a questionnaire and a summary, then lunch, then thirty minutes of individual work.", "mustMention": ["questionnaire"]},
+    {"kind": "commitment", "text": "Put up the minutes and the project documentation, including the PowerPoint slides.", "mustMention": ["minutes"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "number", "text": "thirty minutes"}
+  ],
+  "questions": [
+    {"question": "What will the speaker put up?", "answer": "The minutes and the project documentation, including the slides."},
+    {"question": "How should the buttons be?", "answer": "Large and accessible for the essentials."},
+    {"question": "How long is the individual work?", "answer": "Thirty minutes."}
+  ]
+}

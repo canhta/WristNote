@@ -1,0 +1,59 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-03-01T18:31:07Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["LDA", "IIR"],
+  "transcript": [
+    {"language": "en", "text": "well, we've"},
+    {"language": "en", "text": "a little bit worked on trying to see,"},
+    {"language": "en", "text": "what were the bugs and the problem with the latencies. So,"},
+    {"language": "en", "text": "We took first we took the LDA filters and,"},
+    {"language": "en", "text": "we designed new filters,"},
+    {"language": "en", "text": "using recursive filters actually."},
+    {"language": "en", "text": "I'm sorry?"},
+    {"language": "en", "text": "us. Yeah."},
+    {"language": "en", "text": "So we took the filters"},
+    {"language": "en", "text": "the FIR filters"},
+    {"language": "en", "text": "and we"},
+    {"language": "en", "text": "designed, IIR filters that have the same frequency response."},
+    {"language": "en", "text": "Well,"},
+    {"language": "en", "text": "similar, but that have shorter delays."},
+    {"language": "en", "text": "So they had two filters, one for the low frequency bands and another for the high frequency bands."},
+    {"language": "en", "text": "And so we redesigned two filters. And the low frequency band has"},
+    {"language": "en", "text": "sixty-four milliseconds of delay, and the high frequency band filter has something like eleven milliseconds compared to the two hundred milliseconds of the"},
+    {"language": "en", "text": "IIR filters."},
+    {"language": "en", "text": "But it's not yet test. So we have the filters but we still have to implement a routine that does recursive filtering and"},
+    {"language": "en", "text": "No."},
+    {"language": "en", "text": "No."},
+    {"language": "en", "text": "Yeah, yeah."},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "I yeah, I don't know if th- that's what they were trying to"},
+    {"language": "en", "text": "They were trying to do something different like"},
+    {"language": "en", "text": "taking, well, using filter that takes only a past and"},
+    {"language": "en", "text": "this is just a little bit different. But I will- I will send him an email and tell him exactly what we are doing, so."}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "They replaced the LDA FIR filters with IIR filters of similar frequency response and shorter delays.", "mustMention": ["IIR"]},
+    {"kind": "keyPoint", "text": "The low band filter has sixty-four milliseconds of delay and the high band about eleven, against two hundred before.", "mustMention": ["sixty-four|eleven"]},
+    {"kind": "commitment", "text": "Implement a routine that does recursive filtering, since the new filters are not tested yet.", "mustMention": ["routine|recursive"], "owner": "me"},
+    {"kind": "commitment", "text": "Send him an email telling him exactly what they are doing.", "mustMention": ["email"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "LDA"},
+    {"kind": "name", "text": "IIR"},
+    {"kind": "name", "text": "FIR"},
+    {"kind": "number", "text": "sixty-four milliseconds"},
+    {"kind": "number", "text": "eleven milliseconds"},
+    {"kind": "number", "text": "two hundred milliseconds"}
+  ],
+  "questions": [
+    {"question": "What kind of filters did they design?", "answer": "IIR filters."},
+    {"question": "What is the delay of the low frequency band filter?", "answer": "Sixty-four milliseconds."},
+    {"question": "What will the speaker send him?", "answer": "An email telling him exactly what they are doing."}
+  ]
+}

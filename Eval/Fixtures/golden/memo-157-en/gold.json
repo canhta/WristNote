@@ -1,0 +1,39 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-05-03T17:43:01Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["France Telecom"],
+  "transcript": [
+    {"language": "en", "text": "But the first thing that I don't understand is that they"},
+    {"language": "en", "text": "are using R-"},
+    {"language": "en", "text": "the log energy that this quite I don't know why they have some"},
+    {"language": "en", "text": "constant in the expression of the lower energy. I don't know what that means."},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "This"},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "Then maybe I can understand."},
+    {"language": "en", "text": "Because maybe they're the threshold that they are using on the basis of this value I don't know exactly, because well th- I thought maybe they have a meaning. But I don't know what is the meaning of take exactly this value."},
+    {"language": "en", "text": "Yeah, the e-"},
+    {"language": "en", "text": "The effect I don't"},
+    {"language": "en", "text": "I can understand the effect of this, no? because it's to"},
+    {"language": "en", "text": "to do something like that."},
+    {"language": "en", "text": "No?"},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "Well. I I will look to try if I move this parameter in their code what happens, maybe everything is"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "Their code uses the log energy with a constant in the expression, and the speaker doesn't know what it means.", "mustMention": ["log energy|constant"]},
+    {"kind": "keyPoint", "text": "The constant may be a threshold, but why that exact value is unknown.", "mustMention": ["threshold"]},
+    {"kind": "commitment", "text": "Try moving this parameter in their code to see what happens.", "mustMention": ["parameter"], "owner": "me"}
+  ],
+  "entities": [],
+  "questions": [
+    {"question": "What is unclear in their code?", "answer": "Why there is a constant in the log energy expression."},
+    {"question": "What will the speaker try?", "answer": "Moving the parameter in their code to see what happens."}
+  ]
+}

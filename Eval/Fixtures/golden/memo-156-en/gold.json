@@ -1,0 +1,54 @@
+{
+  "schema": 2,
+  "recordedAt": "2002-04-11T22:30:24Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["Tigerfish"],
+  "transcript": [
+    {"language": "en", "text": "That's right."},
+    {"language": "en", "text": "It's it's funny how distracting it is, you know? It's like there's no content."},
+    {"language": "en", "text": "Did y- did you finish your last batch? OK."},
+    {"language": "en", "text": "You're right in the middle of it, yeah. I'm on the edge."},
+    {"language": "en", "text": "OK, well, I wanna thank you very much, and look f- and so we'll meet next week at the same time, u- unless I mean, I g- I need to check on the schedule but I think,"},
+    {"language": "en", "text": "The same same time or within an hour ra- of it."},
+    {"language": "en", "text": "Good."},
+    {"language": "en", "text": "Great. Thanks very much."},
+    {"language": "en", "text": "Signing off."},
+    {"language": "en", "text": "And then you turn off the"},
+    {"language": "en", "text": "Yeah, well, I think so. Yeah, I mean, if you want to. Yeah, so Tigerfish does a first pass, I mean it"},
+    {"language": "en", "text": "I don't want people to I mean, so"},
+    {"language": "en", "text": "I think it's terrific."},
+    {"language": "en", "text": "Yeah, well OK,"},
+    {"language": "en", "text": "That's right, you get the participant"},
+    {"language": "en", "text": "With correction. That's right."},
+    {"language": "en", "text": "You're gonna go through the whole procedure. You get to see the the web interface and you listen to things, and Yeah."},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "Yes."},
+    {"language": "en", "text": "Yeah, and you know this is I I put this I sort of went I had two versions of this and I blended them together so it's not as"},
+    {"language": "en", "text": "It's not as tight as I might have liked it but I just wanted to throw out as many ideas as I as I could."},
+    {"language": "en", "text": "OK, that's fine."},
+    {"language": "en", "text": "Yeah. If you happen to think of some particular s- startling changes that you came across. I've run across I'm gonna I think maybe I'll bring in some examples that I've run across that were surprising."},
+    {"language": "en", "text": "The Tigerfish people, cuz they don't have as much experience,"},
+    {"language": "en", "text": "sometimes come up with some really surprising things."},
+    {"language": "en", "text": "There was one that was nowhere close to what it really was because the word involved \"granularity\". Well, you know. I don't know how often"},
+    {"language": "en", "text": "They were putting it in terms that had to do with finance. You know, I don't know how long they run into how often they run into \" granularity \"."}
+  ],
+  "items": [
+    {"kind": "commitment", "text": "Check the schedule for meeting next week at the same time.", "mustMention": ["schedule"], "owner": "me"},
+    {"kind": "keyPoint", "text": "Tigerfish does a first pass, and participants then correct it through the web interface.", "mustMention": ["tigerfish"]},
+    {"kind": "commitment", "text": "Bring in some examples of surprising transcription errors.", "mustMention": ["examples"], "owner": "me"},
+    {"kind": "keyPoint", "text": "One transcription was far off because it involved the word granularity.", "mustMention": ["granularity"]}
+  ],
+  "entities": [
+    {"kind": "name", "text": "Tigerfish"}
+  ],
+  "questions": [
+    {"question": "What will the speaker check?", "answer": "The schedule for next week's meeting."},
+    {"question": "What will the speaker bring in?", "answer": "Examples of surprising transcription errors."},
+    {"question": "Which word caused a strange transcription?", "answer": "Granularity."}
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "schema": 2,
+  "recordedAt": "2001-06-21T22:36:44Z",
+  "timeZone": "America/Los_Angeles",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": [],
+  "transcript": [
+    {"language": "en", "text": "like this o-"},
+    {"language": "en", "text": "But then how are y- how are you detecting during a meeting?"},
+    {"language": "en", "text": "But is it better than nothing?"},
+    {"language": "en", "text": "Cuz it would really be"},
+    {"language": "en", "text": "Right."},
+    {"language": "en", "text": "But you could"},
+    {"language": "en", "text": "So, you could run that post hoc on a already recorded meeting,"},
+    {"language": "en", "text": "in the sense that, you know, not everyone as you just said, you won't be there. And then if we find any problems, have the transcribers listen and I really think it's"},
+    {"language": "en", "text": "better not to transcribe a meeting that's gonna have problems once you've spent all this effort."},
+    {"language": "en", "text": "Yeah. Yeah."},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "I'd mu- We're I'd much rather have,"},
+    {"language": "en", "text": "you know, meetings that have all the channels, even if we had to skip a meeting or something, just for all these other purposes. So."},
+    {"language": "en", "text": "Yeah. Right. But may- just"},
+    {"language": "en", "text": "Right. There but there's a shortage of trans- transcription power."},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "You know what? They can- their four o'clock cancelled, and they're starting at four twenty, and I'll set up at four fifteen."},
+    {"language": "en", "text": "Yeah."},
+    {"language": "en", "text": "Yeah. So you'll have si-"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "The check could be run post hoc on a recorded meeting, so a meeting with problems is not transcribed.", "mustMention": ["post hoc"]},
+    {"kind": "keyPoint", "text": "The speaker would rather have meetings with all the channels, even if a meeting is skipped.", "mustMention": ["all the channels"]},
+    {"kind": "keyPoint", "text": "There is a shortage of transcription power.", "mustMention": ["shortage"]},
+    {"kind": "commitment", "text": "Set up at four fifteen, since their four o'clock meeting was cancelled.", "mustMention": ["four fifteen"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "number", "text": "four o'clock"},
+    {"kind": "number", "text": "four twenty"},
+    {"kind": "number", "text": "four fifteen"}
+  ],
+  "questions": [
+    {"question": "When will the speaker set up?", "answer": "At four fifteen."},
+    {"question": "When are they starting?", "answer": "At four twenty."},
+    {"question": "What is in short supply?", "answer": "Transcription power."}
+  ]
+}

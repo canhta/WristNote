@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "recordedAt": "2005-06-01T09:00:00Z",
+  "timeZone": "Europe/London",
+  "mode": "memo",
+  "language": "en",
+  "condition": "clean",
+  "expectedLanguage": "en",
+  "reviewed": true,
+  "vocabulary": ["iPod"],
+  "transcript": [
+    {"language": "en", "text": "Yeah 'cause otherwise your fingers can't move around"},
+    {"language": "en", "text": "But i like i"},
+    {"language": "en", "text": "I love the idea of the wheel like the ipod"},
+    {"language": "en", "text": "'cause th"},
+    {"language": "en", "text": "It's like five 'cause there's one in the middle"},
+    {"language": "en", "text": "I think why it would be good for us is 'cause like you could have the same wheel sort of effect for like channel flipping and then the other one could be like for volume"},
+    {"language": "en", "text": "Like just the idea of like those so few buttons for main things but then how you could go back to the menu and like"},
+    {"language": "en", "text": "I dunno if we would want it on the screen there or on the actual t. v."},
+    {"language": "en", "text": "I kind of am wanting to say on the t. v. 'cause if you're changing the brightness don't you wanna see it happening kind of"},
+    {"language": "en", "text": "And then you could still have that available"},
+    {"language": "en", "text": "If i get any more information of fruits and vegetables i'll let you know"}
+  ],
+  "items": [
+    {"kind": "keyPoint", "text": "The speaker loves the idea of an iPod-like wheel, one for channel flipping and one for volume.", "mustMention": ["wheel"]},
+    {"kind": "keyPoint", "text": "Settings like brightness should show on the TV so you see them happen.", "mustMention": ["brightness"]},
+    {"kind": "commitment", "text": "Let them know if more information on fruits and vegetables comes in.", "mustMention": ["fruits"], "owner": "me"}
+  ],
+  "entities": [
+    {"kind": "name", "text": "ipod|iPod"}
+  ],
+  "questions": [
+    {"question": "What idea does the speaker love?", "answer": "A wheel like the iPod's."},
+    {"question": "What will the speaker pass on?", "answer": "Any more information on fruits and vegetables."}
+  ]
+}
