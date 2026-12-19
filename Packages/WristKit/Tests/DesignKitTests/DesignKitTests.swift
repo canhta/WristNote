@@ -196,3 +196,82 @@ import Testing
     #expect(Set(kinds.map(\.systemImage)).count == kinds.count)
   }
 }
+
+@Suite struct WatchStyleTests {
+  @Test func stateWashIsTheDefault() {
+    #expect(WatchStyle.default == .stateWash)
+    #expect(WatchStyle(rawValue: "stateWash") == .stateWash)
+  }
+
+  @Test func theStateWashColoursEachStateAndKeepsRecordingBlack() {
+    let style = WatchStyle.stateWash
+    #expect(style.wash(for: .home) == Palette.Wash.ink)
+    #expect(style.wash(for: .undo) == Palette.Wash.ink)
+    #expect(style.wash(for: .paused) == Palette.Wash.greyInk)
+    #expect(style.wash(for: .failed) == Palette.Wash.attention)
+    #expect(style.wash(for: .page(.commitment)) == Palette.Wash.ink)
+    #expect(style.wash(for: .page(.ask)) == Palette.Wash.ask)
+    #expect(style.wash(for: .recording) == nil)
+    #expect(style.wash(for: .neutral) == nil)
+  }
+
+  @Test func onlyTheStateWashColoursBackgrounds() {
+    let scenes: [WatchScene] = [.home, .recording, .paused, .undo, .failed, .page(.decision)]
+    for style in [WatchStyle.instrument, .bigNumbers] {
+      for scene in scenes { #expect(style.wash(for: scene) == nil) }
+    }
+  }
+
+  @Test func whiteTextReadsOnEveryWash() {
+    for wash in Palette.Wash.all {
+      #expect(wash.contrast(with: .white) >= 4.5)
+    }
+  }
+
+  @Test func theWearersSettingsWin() {
+    func presentation(contrast: Bool = false, transparency: Bool = false, alwaysOn: Bool = false)
+      -> WashPresentation
+    {
+      WashPresentation(
+        style: .stateWash, scene: .home, increasedContrast: contrast,
+        reduceTransparency: transparency, luminanceReduced: alwaysOn)
+    }
+    #expect(presentation() == .gradient(Palette.Wash.ink))
+    #expect(presentation(contrast: true) == .black)
+    #expect(presentation(transparency: true) == .flat(Palette.Wash.ink))
+    #expect(
+      presentation(alwaysOn: true)
+        == .dimmed(Palette.Wash.ink, opacity: WashPresentation.alwaysOnOpacity))
+  }
+
+  @Test func stylesDifferInRingAndType() {
+    #expect(WatchStyle.instrument.ring.lineWidth < WatchStyle.stateWash.ring.lineWidth)
+    #expect(WatchStyle.bigNumbers.ring.lineWidth > WatchStyle.stateWash.ring.lineWidth)
+    #expect(WatchStyle.bigNumbers.ring.diameter < WatchStyle.stateWash.ring.diameter)
+    #expect(WatchStyle.bigNumbers.type.elapsed == .largeTitle)
+    #expect(WatchStyle.bigNumbers.controlSize == .large)
+    #expect(WatchStyle.bigNumbers.toolbarOverhang > 0)
+    #expect(WatchStyle.stateWash.toolbarOverhang == 0)
+    #expect(WatchStyle.instrument.type == WatchStyle.stateWash.type)
+  }
+
+  @Test func theControlFillsTheRingButForAHairline() {
+    #expect(WatchStyle.stateWash.ring.controlDiameter(inRing: 100) == 64)
+    #expect(WatchStyle.bigNumbers.ring.controlDiameter(inRing: 80) == 42)
+    #expect(WatchStyle.stateWash.ring.controlDiameter(inRing: 10) == 0)
+  }
+
+  @Test func aStyledRingSwellsFromItsOwnStroke() {
+    #expect(VoiceRing.lineWidth(level: 0, presentation: .live, base: 7) == 7)
+    #expect(VoiceRing.lineWidth(level: 1, presentation: .live, base: 2) == 2 + VoiceRing.swell)
+  }
+
+  @Test func styleNamesAreInEnglishAndVietnamese() {
+    let english = Locale(identifier: "en")
+    let vietnamese = Locale(identifier: "vi")
+    #expect(WatchStyle.stateWash.name(in: english) == "State wash")
+    for style in WatchStyle.allCases {
+      #expect(style.name(in: vietnamese) != style.name(in: english))
+    }
+  }
+}

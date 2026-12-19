@@ -45,11 +45,29 @@ Lock Screen and Dynamic Island for a Recording: state glyph (red mic only while 
 
 ### Watch
 
-- **Home**: record control filling the ink ring at the top; one state line under it for the latest Recording (sending, sent, the Note's state, its title when ready, failed and safe), or before the first Note where Notes appear; Recent Notes as full-width rows, the first peeking. Settings gear in the corner, gone from Start until the Recording has reached the iPhone.
-- **Recording**: live dot, elapsed time and Mark count on top; large red Stop inside the level ring; Mark and Pause in the system bottom toolbar.
-- **Paused / Interrupted**: the Recording's frame: state and time on one line; Resume in the ink ring; Stop leading in the bottom toolbar.
-- **After Stop**: "Stopped" on top, the 3-second Undo ring, the seconds left where the state line then appears.
-- **Note**: vertical pages: summary (meta, title, one-liner), one page per kind in the iPhone order, Flagged, Actions. Full-size Evidence buttons.
+**Spacing comes from the system.** Lists, scroll views, `scenePadding`, toolbar placements (`topBarLeading`, `bottomBar`) and `containerBackground` give every inset; views add no padding of their own around content or toolbar items. Lists are system lists (Home, Settings), so rows get the system's platters and insets, and content scrolling under the top bar gets the soft scroll edge.
+
+**One skeleton, three styles.** Every style has the same controls in the same places and the same VoiceOver order:
+
+- **Home** (a system list): record control in the ring at the top; one state line under it for the latest Recording (sending, sent, the Note's state, its title when ready, failed and safe), or before the first Note where Notes appear; a Recent section of list rows (title `headline` 2 lines, then when, or the state glyph and word). Settings gear `topBarLeading`, gone from Start until the Recording has reached the iPhone.
+- **Recording** (nothing scrolls): live dot, elapsed time and Mark count on top; red Stop inside the level ring, sized to the space left between the bars; Mark leading and Pause trailing in the bottom toolbar.
+- **Paused / Interrupted**: the same frame: state and time on one line; **Resume** in the ink ring as an ink fill with `play.fill` and the word Resume, so it never looks like Record (an ink mic on glass); Stop leading in the bottom toolbar.
+- **After Stop**: "Stopped" on top, the 3-second Undo ring around Undo, the seconds left under it.
+- **Note**: vertical pages, so a typical Note reads in two or three: summary (meta, title, one-liner); what the Wearer acts on, every kind under its header on one page, Commitments first; Flagged Marks with the reference kinds; Actions. Text starts on the scene padding. Items are rounded-rectangle buttons; full-size Evidence buttons.
+- **Failed Note**: glyph, word, when, "The Recording is safe on your iPhone.", Retry full width.
+- **Sheets** (consent, Settings) sit on an opaque black background, so nothing glows or blurs through. Settings: Style (each with a small live preview, like choosing a watch face), then the meeting start sound.
+
+**Style tokens** (`WatchStyle` in DesignKit, picked in Settings → Style, kept on the Watch, State wash by default):
+
+| Token | State wash | Instrument | Big numbers |
+| --- | --- | --- | --- |
+| `colorUse` | backgrounds | controls only | controls only |
+| `background(scene)` | gradient per state: Home, Undo and Sending ink; Paused grey-ink; Failed orange; Note pages the kind they lead with; Recording, sheets and Actions black | black | black |
+| `ringStyle` | 100 pt, 4 pt stroke | 100 pt, 2 pt stroke | 80 pt, 5 pt stroke, freeing height for the time |
+| `controlFill` | system glass, regular toolbar buttons; the Record glyph white on the ink wash | glass, ink glyph | glass, `controlSize(.large)` toolbar buttons; the Recording frame keeps `toolbarOverhang` (10 pt) above them, since the safe area is laid out for regular ones |
+| `typeScale` | elapsed `title2`, state `headline`, Note title `title3`, row `headline`, reading `body` | same as State wash | one step up: `largeTitle`, `title3`, `title2`, `title3`, `title3` |
+
+Washes (`Palette.Wash`) take white text at 4.5:1 at their brightest. The Wearer's settings win in every style: Increase Contrast turns washes off (black), Reduce Transparency draws them flat, Always On dims them to 30% and keeps the resting ring, Reduce Motion follows `MotionPolicy`, Bold Text and Dynamic Type apply to every text style. Colour always comes with a glyph and a word. No glass style: the system already puts glass on toolbars and buttons.
 
 ## Colour
 

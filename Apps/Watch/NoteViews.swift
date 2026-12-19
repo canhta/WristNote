@@ -2,18 +2,16 @@ import DesignKit
 import NoteKit
 import SwiftUI
 
-/// The three most recent Notes, under the Record button.
-struct RecentNotesView: View {
+/// The three most recent Notes, under the Record button: system list rows,
+/// the title and when it was recorded or where it stands.
+struct RecentNotesSection: View {
   @Environment(WatchNotes.self) private var notes
+  @Environment(\.watchStyle) private var style
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   var body: some View {
-    if !notes.recent.isEmpty {
-      VStack(alignment: .leading, spacing: Spacing.s) {
-        Text("Recent")
-          .font(.footnote)
-          .foregroundStyle(.secondary)
-          // On the leading line of the rows' text, inside their buttons.
-          .padding(.leading, Spacing.xs + Spacing.xxs)
+    if !notes.recent.isEmpty || notes.problem != nil {
+      Section {
         ForEach(notes.recent) { note in
           NavigationLink(value: note) {
             VStack(alignment: .leading, spacing: Spacing.xxs) {
@@ -22,8 +20,9 @@ struct RecentNotesView: View {
                   for: note.status == .ready ? note.title : "", mode: note.mode,
                   recordedAt: note.recordedAt)
               )
-              .font(.headline)
-              .lineLimit(2)
+              .font(.system(style.type.rowTitle).weight(.semibold))
+              // Two lines in a row; whole at accessibility sizes (DESIGN.md).
+              .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
               .multilineTextAlignment(.leading)
               if let status = StatusIndicator(status: note.status) {
                 StatusLabel(status)
@@ -34,15 +33,17 @@ struct RecentNotesView: View {
                   .foregroundStyle(.secondary)
               }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .hiddenInAlwaysOn()
           }
         }
+        if let problem = notes.problem {
+          ProblemLabel(problem)
+            .font(.footnote)
+            .listRowBackground(Color.clear)
+        }
+      } header: {
+        Text("Recent")
       }
-      .hiddenInAlwaysOn()
-    }
-    if let problem = notes.problem {
-      ProblemLabel(problem)
-        .font(.footnote)
     }
   }
 }
@@ -60,8 +61,10 @@ struct NoteStatusView: View {
       VStack(spacing: Spacing.s) {
         content
       }
+      .scenePadding(.horizontal)
     }
     .navigationTitle("Note")
+    .watchBackdrop(note.status == .failed ? .failed : .neutral)
   }
 
   @ViewBuilder private var content: some View {
@@ -81,53 +84,61 @@ struct NoteStatusView: View {
         .font(.footnote)
         .multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true)
-      Button("Retry", systemImage: "arrow.clockwise") {
+      Button {
         notes.retry(note)
         dismiss()
+      } label: {
+        Label("Retry", systemImage: "arrow.clockwise")
+          .frame(maxWidth: .infinity)
       }
       .buttonStyle(.glass)
     }
   }
 }
 
-/// One Note as vertical pages the Crown turns, in the iPhone's order: the
-/// summary (meta line, title, one-liner), then one page per kind the Wearer
-/// acts on, Commitments first, then the Flagged Marks, then the rest, then
-/// actions. Pages with nothing on them are left out.
+/// One Note as vertical pages the Crown turns, in the iPhone's order, so a
+/// typical Note reads in two or three: the summary (meta line, title,
+/// one-liner); what the Wearer acts on, every kind on one page under its
+/// header, Commitments first; the Flagged Marks with the rest (Key points,
+/// Terms, questions); then actions. Pages with nothing on them are left out.
+/// In State wash each page is washed in the colour of the kind it leads with.
 struct NoteDetailView: View {
   let note: WatchNote
   @Environment(EvidencePlayer.self) private var player
   @Environment(DoubleTapPreferences.self) private var preferences
 
-  private struct Page: Identifiable {
+  /// Items of one kind, each with its position in the Note.
+  private struct Group: Identifiable {
     let kind: ItemKind
-    /// Each Item with its position in the Note.
     let items: [(index: Int, item: ItemContent)]
     var id: ItemKind { kind }
   }
 
-  private func pages(of kinds: [ItemKind]) -> [Page] {
+  private func groups(of kinds: [ItemKind]) -> [Group] {
     kinds.compactMap { kind in
       let items = note.items.enumerated()
         .filter { $0.element.kind == kind }
         .map { (index: $0.offset, item: $0.element) }
-      return items.isEmpty ? nil : Page(kind: kind, items: items)
+      return items.isEmpty ? nil : Group(kind: kind, items: items)
     }
   }
 
   var body: some View {
+    let actionable = groups(of: ItemKind.actionable)
+    let reference = groups(of: ItemKind.reference)
     TabView {
       SummaryPage(note: note)
-      ForEach(pages(of: ItemKind.actionable)) { page in
-        kindPage(page)
+        .watchPageBackdrop(.page(nil))
+      if !actionable.isEmpty {
+        page(actionable, flagged: false)
+          .watchPageBackdrop(.page(actionable.first?.kind))
       }
-      if !note.flaggedMarks.isEmpty {
-        FlaggedPage(note: note)
-      }
-      ForEach(pages(of: ItemKind.reference)) { page in
-        kindPage(page)
+      if !note.flaggedMarks.isEmpty || !reference.isEmpty {
+        page(reference, flagged: true)
+          .watchPageBackdrop(.page(note.flaggedMarks.isEmpty ? reference.first?.kind : nil))
       }
       ActionsPage(note: note)
+        .watchPageBackdrop(.neutral)
     }
     .tabViewStyle(.verticalPage)
     .hiddenInAlwaysOn()
@@ -138,16 +149,37 @@ struct NoteDetailView: View {
     .onDisappear { player.stop() }
   }
 
-  private func kindPage(_ page: Page) -> some View {
-    ScrollView {
-      VStack(alignment: .leading, spacing: Spacing.m) {
-        KindHeader(
-          Text(page.kind.heading()), systemImage: page.kind.systemImage, tint: page.kind.tint)
-        ForEach(page.items, id: \.index) { entry in
-          WristItemView(item: entry.item, noteID: note.noteID, index: entry.index)
+  private func page(_ groups: [Group], flagged: Bool) -> some View {
+    NotePage {
+      if flagged && !note.flaggedMarks.isEmpty {
+        FlaggedSection(note: note)
+      }
+      ForEach(groups) { group in
+        VStack(alignment: .leading, spacing: Spacing.s) {
+          KindHeader(
+            Text(group.kind.heading()), systemImage: group.kind.systemImage,
+            tint: group.kind.tint)
+          ForEach(group.items, id: \.index) { entry in
+            WristItemView(item: entry.item, noteID: note.noteID, index: entry.index)
+          }
         }
       }
+    }
+  }
+}
+
+/// One page of a Note: a scroll view whose text starts on the screen's
+/// leading margin (scene padding), groups `xl` apart.
+private struct NotePage<Content: View>: View {
+  @ViewBuilder let content: Content
+
+  var body: some View {
+    ScrollView {
+      VStack(alignment: .leading, spacing: Spacing.xl) {
+        content
+      }
       .frame(maxWidth: .infinity, alignment: .leading)
+      .scenePadding(.horizontal)
     }
   }
 }
@@ -160,6 +192,7 @@ private struct WristItemView: View {
   let index: Int
   @Environment(WatchNotes.self) private var notes
   @Environment(\.motionPolicy) private var motion
+  @Environment(\.watchStyle) private var style
   @State private var isExpanded = false
 
   var body: some View {
@@ -169,6 +202,7 @@ private struct WristItemView: View {
       } label: {
         VStack(alignment: .leading, spacing: Spacing.xxs) {
           Text(isExpanded || item.wristText.isEmpty ? item.text : item.wristText)
+            .font(.system(style.type.reading))
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
           if isExpanded, let due = item.due {
@@ -179,6 +213,8 @@ private struct WristItemView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
       }
+      // A rounded rectangle, like a list row: a capsule squeezes two lines.
+      .buttonBorderShape(.roundedRectangle)
       .accessibilityHint(
         isExpanded ? Text("Shows the short text") : Text("Shows the full sentence"))
       if isExpanded, let clip = notes.evidenceClip(noteID: noteID, item: index) {
@@ -190,36 +226,35 @@ private struct WristItemView: View {
 
 /// The Wearer's flagged Marks: what was said around each, with a control that
 /// replays its Evidence while the iPhone still has the audio.
-private struct FlaggedPage: View {
+private struct FlaggedSection: View {
   let note: WatchNote
   @Environment(WatchNotes.self) private var notes
+  @Environment(\.watchStyle) private var style
 
   var body: some View {
-    ScrollView {
-      VStack(alignment: .leading, spacing: Spacing.s) {
-        KindHeader(Text("Flagged"), systemImage: "flag.fill", tint: .secondary)
-        ForEach(Array(note.flaggedMarks.enumerated()), id: \.offset) { position, flag in
-          VStack(alignment: .leading, spacing: Spacing.xs) {
-            Text(flag.summary)
-              .fixedSize(horizontal: false, vertical: true)
-            if let clip = notes.evidenceClip(
-              noteID: note.noteID,
-              item: FlaggedMark.evidenceIndex(at: position, itemCount: note.items.count))
-            {
-              EvidencePlayControl(clip: clip, startMilliseconds: flag.markMilliseconds)
-            } else {
-              Text(
-                Duration.milliseconds(flag.markMilliseconds)
-                  .formatted(.time(pattern: .minuteSecond))
-              )
-              .font(Typography.liveNumerals(.footnote))
-              .foregroundStyle(.secondary)
-            }
+    VStack(alignment: .leading, spacing: Spacing.s) {
+      KindHeader(Text("Flagged"), systemImage: "flag.fill", tint: .secondary)
+      ForEach(Array(note.flaggedMarks.enumerated()), id: \.offset) { position, flag in
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+          Text(flag.summary)
+            .font(.system(style.type.reading))
+            .fixedSize(horizontal: false, vertical: true)
+          if let clip = notes.evidenceClip(
+            noteID: note.noteID,
+            item: FlaggedMark.evidenceIndex(at: position, itemCount: note.items.count))
+          {
+            EvidencePlayControl(clip: clip, startMilliseconds: flag.markMilliseconds)
+          } else {
+            Text(
+              Duration.milliseconds(flag.markMilliseconds)
+                .formatted(.time(pattern: .minuteSecond))
+            )
+            .font(Typography.liveNumerals(.footnote))
+            .foregroundStyle(.secondary)
           }
-          .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
       }
-      .frame(maxWidth: .infinity, alignment: .leading)
     }
   }
 }
@@ -246,6 +281,7 @@ private struct EvidencePlayControl: View {
 /// glance.
 private struct SummaryPage: View {
   let note: WatchNote
+  @Environment(\.watchStyle) private var style
   @ScaledMetric(relativeTo: .footnote) private var glyphWidth: CGFloat = 18
 
   /// The Mode and when it was recorded. Partial is a line of its own, so a
@@ -258,7 +294,7 @@ private struct SummaryPage: View {
   }
 
   var body: some View {
-    ScrollView {
+    NotePage {
       VStack(alignment: .leading, spacing: Spacing.s) {
         Label {
           Text(facts)
@@ -276,15 +312,15 @@ private struct SummaryPage: View {
             .foregroundStyle(.secondary)
         }
         Text(note.status.title(for: note.title, mode: note.mode, recordedAt: note.recordedAt))
-          .font(.title3.bold())
+          .font(.system(style.type.title).bold())
           .fixedSize(horizontal: false, vertical: true)
           .accessibilityAddTraits(.isHeader)
         if !note.oneLiner.isEmpty {
           Text(note.oneLiner)
+            .font(.system(style.type.reading))
             .fixedSize(horizontal: false, vertical: true)
         }
       }
-      .frame(maxWidth: .infinity, alignment: .leading)
     }
   }
 }
@@ -296,9 +332,9 @@ private struct ActionsPage: View {
   @State private var isConfirming = false
 
   var body: some View {
-    // A scroll view like the other pages, so the heading starts below the
-    // navigation title instead of under it.
-    ScrollView {
+    // Not a List: Ask pushes its answer with `navigationDestination`, which
+    // must not sit in a lazy container.
+    NotePage {
       VStack(alignment: .leading, spacing: Spacing.s) {
         Text("Actions")
           .font(.headline)
@@ -311,7 +347,6 @@ private struct ActionsPage: View {
           isConfirming = true
         }
       }
-      .frame(maxWidth: .infinity, alignment: .leading)
     }
     .confirmationDialog("Delete this Note?", isPresented: $isConfirming) {
       Button("Delete", role: .destructive) {

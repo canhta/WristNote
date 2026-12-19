@@ -25,7 +25,7 @@ public enum LevelPresentation: Equatable, Sendable {
 /// level while recording, drains during Undo and fills while sending.
 public struct VoiceRing: View {
   /// Stroke width at silence, and how much a full-scale voice adds to it.
-  public static let baseLineWidth: CGFloat = 4
+  nonisolated public static let baseLineWidth: CGFloat = 4
   public static let swell: CGFloat = 8
   /// The ring around `applewatch` in an empty state (DESIGN.md, Empty states).
   public static let emptyStateDiameter: CGFloat = 72
@@ -34,10 +34,13 @@ public struct VoiceRing: View {
   /// The small ring (or spinner) beside "Sending to iPhone" on the Watch.
   public static let syncStatusDiameter: CGFloat = 20
 
-  /// The stroke width for an input level from 0 (silence) to 1.
-  public static func lineWidth(level: Double, presentation: LevelPresentation) -> CGFloat {
-    guard presentation == .live else { return baseLineWidth }
-    return baseLineWidth + swell * CGFloat(min(max(level, 0), 1))
+  /// The stroke width for an input level from 0 (silence) to 1, over a
+  /// stroke of `base` at silence.
+  public static func lineWidth(
+    level: Double, presentation: LevelPresentation, base: CGFloat = baseLineWidth
+  ) -> CGFloat {
+    guard presentation == .live else { return base }
+    return base + swell * CGFloat(min(max(level, 0), 1))
   }
 
   /// The level rounded down to quarters, for a display that moves in steps.
@@ -56,19 +59,23 @@ public struct VoiceRing: View {
   let content: Content
   let tint: AnyShapeStyle
   let presentation: LevelPresentation
+  let baseWidth: CGFloat
 
+  /// `lineWidth` is the stroke at silence: a Watch style's ring (`WatchStyle.ring`).
   public init(
-    _ content: Content, tint: some ShapeStyle, presentation: LevelPresentation = .live
+    _ content: Content, tint: some ShapeStyle, presentation: LevelPresentation = .live,
+    lineWidth: CGFloat = baseLineWidth
   ) {
     self.content = content
     self.tint = AnyShapeStyle(tint)
     self.presentation = presentation
+    self.baseWidth = lineWidth
   }
 
   public var body: some View {
     switch content {
     case .level(let level):
-      let width = Self.lineWidth(level: level, presentation: presentation)
+      let width = Self.lineWidth(level: level, presentation: presentation, base: baseWidth)
       Circle()
         // Full strength even at rest: the ring is the identity, and Always On
         // dims the whole screen already.
@@ -77,11 +84,11 @@ public struct VoiceRing: View {
     case .progress(let fraction):
       ZStack {
         Circle()
-          .strokeBorder(tint.opacity(0.25), lineWidth: Self.baseLineWidth)
+          .strokeBorder(tint.opacity(0.25), lineWidth: baseWidth)
         Circle()
-          .inset(by: Self.baseLineWidth / 2)
+          .inset(by: baseWidth / 2)
           .trim(from: 0, to: min(max(fraction, 0), 1))
-          .stroke(tint, style: StrokeStyle(lineWidth: Self.baseLineWidth, lineCap: .round))
+          .stroke(tint, style: StrokeStyle(lineWidth: baseWidth, lineCap: .round))
           .rotationEffect(.degrees(-90))
       }
       .accessibilityHidden(true)

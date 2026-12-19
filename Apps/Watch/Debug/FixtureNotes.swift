@@ -7,9 +7,14 @@
   /// `xcrun simctl launch <device> com.canhta.wristnote.watchkitapp -seedFixtureNotes`.
   enum FixtureNotes {
     static let launchArgument = "-seedFixtureNotes"
-    /// With the seed argument, also opens the newest Note for a screenshot.
-    static var opensFirstNote: Bool {
-      ProcessInfo.processInfo.arguments.contains("-openFirstNote")
+    /// With the seed argument, also opens a Note for a screenshot:
+    /// `-openFirstNote` the newest, `-openNoteAt <n>` the nth in Recent.
+    static var openedNoteIndex: Int? {
+      let arguments = ProcessInfo.processInfo.arguments
+      if let flag = arguments.firstIndex(of: "-openNoteAt"), arguments.indices.contains(flag + 1) {
+        return Int(arguments[flag + 1])
+      }
+      return arguments.contains("-openFirstNote") ? 0 : nil
     }
 
     /// Starts the home screen scrolled down to the Recent Notes.
@@ -20,6 +25,9 @@
     @MainActor static func seedIfAsked(into notes: WatchNotes) {
       guard ProcessInfo.processInfo.arguments.contains(launchArgument) else { return }
       for summary in summaries { notes.received(summary) }
+      if ProcessInfo.processInfo.arguments.contains("-edgeFixtureNotes") {
+        notes.received(edgeNote)
+      }
       if ProcessInfo.processInfo.arguments.contains("-seedFailedNote") {
         notes.received(
           WatchNote(
@@ -39,6 +47,50 @@
 
     private static func pick(_ english: String, _ vietnamese: String) -> String {
       FixtureLanguage.pick(english, vietnamese)
+    }
+
+    /// `-edgeFixtureNotes`: the newest Note has the longest title the
+    /// screens must hold and eight Items across kinds.
+    static var edgeNote: WatchNote {
+      WatchNote(
+        noteID: UUID(), recordedAt: .now.addingTimeInterval(-30),
+        title: pick(
+          "Quarterly review with the sales team and partners about next year's budget",
+          "Buổi tổng kết quý bốn với phòng kinh doanh và các đối tác về ngân sách năm sau"),
+        oneLiner: pick(
+          "Eight things came out of it, two of them yours.",
+          "Có tám việc được nêu ra, hai việc là của bạn."),
+        mode: .meeting, isPartial: false,
+        items: [
+          item(
+            .commitment, pick("Send the budget draft to Minh.", "Gửi bản nháp ngân sách cho Minh."),
+            pick("Budget draft to Minh", "Nháp ngân sách cho Minh"), at: 5_000),
+          item(
+            .commitment,
+            pick("Book the venue for the offsite.", "Đặt địa điểm cho buổi họp ngoài."),
+            pick("Book the offsite venue", "Đặt địa điểm họp ngoài"), at: 9_000),
+          item(
+            .task, pick("Update the pipeline sheet.", "Cập nhật bảng theo dõi khách hàng."),
+            pick("Update the pipeline sheet", "Cập nhật bảng khách hàng"), at: 14_000),
+          item(
+            .ask, pick("Lan asked for last year's figures.", "Lan xin số liệu năm ngoái."),
+            pick("Last year's figures for Lan", "Số liệu năm ngoái cho Lan"),
+            owner: .named("Lan"), at: 20_000),
+          item(
+            .followUp, pick("Waiting on legal to approve.", "Đang chờ pháp chế duyệt."),
+            pick("Legal approves", "Pháp chế duyệt"), owner: .others, at: 26_000),
+          item(
+            .decision, pick("Hiring freezes until March.", "Tạm dừng tuyển dụng đến tháng Ba."),
+            pick("Hiring freeze to March", "Dừng tuyển đến tháng Ba"), owner: .others,
+            at: 31_000),
+          item(
+            .keyPoint, pick("Sales grew twelve percent.", "Doanh số tăng mười hai phần trăm."),
+            pick("Sales up 12%", "Doanh số tăng 12%"), owner: .others, at: 40_000),
+          item(
+            .openQuestion,
+            pick("Who owns the partner channel?", "Ai phụ trách kênh đối tác?"),
+            pick("Who owns partners?", "Ai phụ trách đối tác?"), owner: .others, at: 52_000),
+        ])
     }
 
     static var summaries: [WatchNote] {

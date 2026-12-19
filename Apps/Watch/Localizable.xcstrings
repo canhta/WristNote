@@ -972,6 +972,23 @@
         }
       }
     },
+    "Style": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Style"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kiểu giao diện"
+          }
+        }
+      }
+    },
     "Tap Resume to carry on.": {
       "extractionState": "manual",
       "localizations": {

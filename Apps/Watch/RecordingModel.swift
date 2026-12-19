@@ -315,6 +315,16 @@ final class RecordingModel {
     RecordingHaptic.mark.play()
   }
 
+  #if DEBUG
+    /// Moves the open Recording's start back, for a screenshot of a long
+    /// elapsed time (`-performIntent backdate-hour`).
+    func backdate(by interval: TimeInterval) {
+      if case .recording(let startedAt) = screen {
+        screen = .recording(startedAt: startedAt.addingTimeInterval(-interval))
+      }
+    }
+  #endif
+
   func pause() async {
     guard let recorder, case .recording(let startedAt) = screen else { return }
     await recorder.pause()

@@ -12,6 +12,7 @@ struct WristNoteWatchApp: App {
   @State private var templates = WatchTemplates()
   @State private var path: [WatchNote] = []
   @State private var isShowingSettings = false
+  @AppStorage(WatchStyle.defaultsKey) private var style = WatchStyle.default
   private let notificationResponder: NotificationResponder
 
   init() {
@@ -73,13 +74,12 @@ struct WristNoteWatchApp: App {
   var body: some Scene {
     WindowGroup {
       NavigationStack(path: $path) {
-        ScrollView {
-          VStack(spacing: Spacing.m) {
-            RecordView()
-            // The record screen is the button and the ring, nothing else.
-            if !recording.screen.isRecordingOpen {
-              RecentNotesView()
-            }
+        Group {
+          // The record screen is the ring and its controls, nothing else.
+          if recording.screen == .ready {
+            HomeView()
+          } else {
+            SessionView()
           }
         }
         .toolbar {
@@ -95,14 +95,18 @@ struct WristNoteWatchApp: App {
         .sheet(isPresented: $isShowingSettings) {
           WatchSettingsView()
         }
+        .sheet(
+          isPresented: Binding(
+            get: { recording.explainsEtiquette },
+            set: { if !$0 { recording.acknowledgeEtiquette() } })
+        ) {
+          EtiquetteSheet { recording.acknowledgeEtiquette() }
+        }
         .scrollInputBehavior(
           preferences.settings.recording.scrollsHome(during: recording.screen.activity)
             ? .enabled : .disabled,
           for: .handGestureShortcut
         )
-        #if DEBUG
-          .defaultScrollAnchor(FixtureNotes.scrollsToRecent ? .bottom : .top)
-        #endif
         .navigationDestination(for: WatchNote.self) { note in
           if note.status == .ready {
             NoteDetailView(note: note)
@@ -117,6 +121,7 @@ struct WristNoteWatchApp: App {
       .environment(evidencePlayer)
       .environment(preferences)
       .environment(templates)
+      .environment(\.watchStyle, style)
       .onChange(of: notes.openRequest, initial: true) { openRequestedNote() }
       .onChange(of: notes.recent) { openRequestedNote() }
       .onOpenURL { url in
@@ -124,7 +129,9 @@ struct WristNoteWatchApp: App {
       }
       #if DEBUG
         .task {
-          if FixtureNotes.opensFirstNote, let note = notes.recent.first { path = [note] }
+          if let index = FixtureNotes.openedNoteIndex, notes.recent.indices.contains(index) {
+            path = [notes.recent[index]]
+          }
         }
       #endif
     }

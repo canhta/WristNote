@@ -3,11 +3,12 @@
   import NoteKit
 
   /// The simulator cannot tap a Control, so launching with
-  /// `-performIntent start-memo|start-meeting|start-lecture|toggle-on|toggle-off|open-link|pause`
+  /// `-performIntent start-memo|start-meeting|start-lecture|toggle-on|toggle-off|open-link|pause|backdate-hour`
   /// (several, comma-separated, run three seconds apart) runs those Controls'
   /// intents inside the app, as the system does (`open-link` sends the
   /// complication's lecture link; `pause` presses Pause, which no Control
-  /// does, for a screenshot of the paused screen):
+  /// does, for a screenshot of the paused screen; `backdate-hour` moves the
+  /// Recording's start an hour back, for the longest elapsed time):
   ///
   ///     xcrun simctl launch <device> com.canhta.wristnote.watchkitapp \
   ///       -performIntent toggle-on,toggle-off
@@ -29,6 +30,7 @@
             intent.value = name == "toggle-on"
             _ = try? await intent.perform()
           case "pause": await recording.pause()
+          case "backdate-hour": recording.backdate(by: 3_600)
           case "open-link":
             let link = StartRequest(mode: .lecture).url
             if let command = RecordingCommand(url: link) { RecordingCommands.submit(command) }
