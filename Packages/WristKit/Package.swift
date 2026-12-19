@@ -61,7 +61,7 @@ let package = Package(
     .testTarget(
       name: "PipelineKitTests",
       dependencies: [
-        "PipelineKit", "NoteKit", "TransferKit", "EngineKit", "DestinationKit",
+        "PipelineKit", "NoteKit", "CaptureKit", "TransferKit", "EngineKit", "DestinationKit",
         "WristKitTestSupport", "TestScratch",
       ]
     ),

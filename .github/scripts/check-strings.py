@@ -26,9 +26,10 @@ MODULES = "Packages/WristKit/Sources"
 
 # The folders whose catalogs each app target reads.
 TARGETS = {
-    "WristNote": ["Apps/iOS"],
+    "WristNote": ["Apps/iOS", "Apps/PhoneShared"],
     "WristNote Watch App": ["Apps/Watch", "Apps/Shared"],
     "WristNote Widgets": ["Apps/Widgets", "Apps/Shared"],
+    "WristNote Live Activity": ["Apps/LiveActivity", "Apps/PhoneShared"],
 }
 
 # Tables whose keys the code builds at run time (`dynamicKeysResolve` and the

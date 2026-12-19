@@ -51,6 +51,10 @@
     static var opensFirstNote: Bool {
       ProcessInfo.processInfo.arguments.contains("-openFirstNote")
     }
+    /// Opens the Note scrolled to its end, for a screenshot of its Details.
+    static var scrollsToEnd: Bool {
+      ProcessInfo.processInfo.arguments.contains("-scrollToEnd")
+    }
     /// Makes the fixture Recording happen during a recurring "Design sync".
     static var usesFixtureCalendar: Bool {
       ProcessInfo.processInfo.arguments.contains("-fixtureCalendar")

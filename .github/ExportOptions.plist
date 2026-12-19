@@ -20,6 +20,8 @@
 		<string>WristNote Watch App AppStore</string>
 		<key>com.canhta.wristnote.watchkitapp.widgets</key>
 		<string>WristNote Widgets AppStore</string>
+		<key>com.canhta.wristnote.liveactivity</key>
+		<string>WristNote Live Activity AppStore</string>
 	</dict>
 	<key>uploadSymbols</key>
 	<true/>

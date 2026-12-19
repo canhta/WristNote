@@ -155,28 +155,35 @@ import Testing
 
   @Test func onlyARecordingUsesTheMicrophoneRed() {
     for status in NoteStatus.allCases {
-      let pill = StatusPill(status: status, locale: english)
-      #expect((pill?.tone == .live) == (status == .recording))
+      let indicator = StatusIndicator(status: status, locale: english)
+      #expect((indicator?.tone == .live) == (status == .recording))
     }
   }
 
-  @Test func aReadyNoteHasNoPill() {
-    #expect(StatusPill(status: .ready) == nil)
+  @Test func aReadyNoteHasNoStatusIndicator() {
+    #expect(StatusIndicator(status: .ready) == nil)
   }
 
   @Test func aFailedNoteAsksForAttentionWithAGlyphAndAWord() throws {
-    let pill = try #require(StatusPill(status: .failed, locale: english))
-    #expect(pill.tone == .attention)
-    #expect(pill.systemImage == "exclamationmark.triangle.fill")
-    #expect(pill.title == NoteStatus.failed.wearerLabel(in: english))
+    let status = try #require(StatusIndicator(status: .failed, locale: english))
+    #expect(status.tone == .attention)
+    #expect(status.systemImage == "exclamationmark.triangle.fill")
+    #expect(status.title == NoteStatus.failed.wearerLabel(in: english))
   }
 
   @Test func waitingStatusesWaitQuietly() throws {
     for status in [NoteStatus.syncing, .queued, .processing] {
-      let pill = try #require(StatusPill(status: status, locale: english))
-      #expect(pill.tone == .waiting)
-      #expect(pill.title == status.wearerLabel(in: english))
+      let indicator = try #require(StatusIndicator(status: status, locale: english))
+      #expect(indicator.tone == .waiting)
+      #expect(indicator.title == status.wearerLabel(in: english))
     }
+  }
+
+  @Test func aNoteShowsWhatTheWearerOwesFirstAndEveryKindOnce() {
+    #expect(ItemKind.actionable.first == .commitment)
+    let order = ItemKind.actionable + ItemKind.reference
+    #expect(order.count == ItemKind.allCases.count)
+    #expect(Set(order) == Set(ItemKind.allCases))
   }
 
   @Test func everyModeHasAGlyph() {

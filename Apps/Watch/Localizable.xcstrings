@@ -326,23 +326,6 @@
         }
       }
     },
-    "Decisions & Key Points": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Decisions & Key Points"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quyết định và ý chính"
-          }
-        }
-      }
-    },
     "Delete": {
       "extractionState": "manual",
       "localizations": {
@@ -615,19 +598,19 @@
         }
       }
     },
-    "Partial: the Recording was cut short.": {
+    "Partial": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Partial: the Recording was cut short."
+            "value": "Partial"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chưa đầy đủ: bản ghi âm bị cắt ngắn."
+            "value": "Chưa đầy đủ"
           }
         }
       }
@@ -989,23 +972,6 @@
         }
       }
     },
-    "Summary": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Summary"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tóm tắt"
-          }
-        }
-      }
-    },
     "Tap Resume to carry on.": {
       "extractionState": "manual",
       "localizations": {
@@ -1070,23 +1036,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hãy báo cho mọi người biết bạn đang ghi âm"
-          }
-        }
-      }
-    },
-    "Terms & Review": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Terms & Review"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thuật ngữ và ôn tập"
           }
         }
       }
@@ -1206,6 +1155,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hoàn tác sau %@"
+          }
+        }
+      }
+    },
+    "Your Notes appear below after you stop.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your Notes appear below after you stop."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ghi chú sẽ hiện bên dưới sau khi bạn dừng."
           }
         }
       }

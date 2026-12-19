@@ -3,7 +3,7 @@ import NoteKit
 import SwiftData
 import SwiftUI
 
-/// The Notes day by day, or by Series, with search, Mode chips and the next
+/// The Notes day by day, or by Series, with search, a filter menu and the next
 /// calendar event on top.
 struct NoteListView: View {
   @Query(sort: \Note.recordedAt, order: .reverse) private var notes: [Note]
@@ -31,6 +31,9 @@ struct NoteListView: View {
   @Environment(EngineSetupModel.self) private var engineSetup
   @Environment(CalendarSetupModel.self) private var calendarSetup
   @Environment(NextEventModel.self) private var nextEvent
+  @Environment(PhoneRecordingModel.self) private var recording
+  @Environment(AudioImportModel.self) private var imports
+  @State private var isImporting = false
   #if DEBUG
     @Environment(\.modelContext) private var modelContext
   #endif
@@ -71,6 +74,8 @@ struct NoteListView: View {
         || ProcessInfo.processInfo.arguments.contains("-openNote")
         || ProcessInfo.processInfo.arguments.contains("-fixtureNextEvent")
         || ProcessInfo.processInfo.arguments.contains(SpokenRecording.launchArgument)
+        || ProcessInfo.processInfo.arguments.contains("-recordOnPhone")
+        || ProcessInfo.processInfo.arguments.contains("-importFile")
       {
         return
       }
@@ -92,29 +97,33 @@ struct NoteListView: View {
   private var search: NoteSearch { NoteSearch(text: searchText, mode: filter.mode) }
 
   var body: some View {
-    let results = search.results(from: notes)
+    let results = search.results(from: notes).filter { $0.status == .ready }
+    // Where each Recording is comes first (DESIGN.md, Priorities): a Note in
+    // progress sits on top, never in a day group, until it is ready.
+    let inProgress = search.isEmpty ? notes.filter { $0.status != .ready } : []
     NavigationStack(path: $path) {
       List {
-        if !notes.isEmpty {
+        // A Recording that waits for the Engine is explained where it waits:
+        // in In Progress, with the action that unblocks it. With nothing
+        // waiting, one compact prompt says the same.
+        let waitsForEngine = inProgress.contains { $0.status == .queued }
+        if !inProgress.isEmpty {
           Section {
-            NoteFilterBar(selection: $filter)
-              .listRowInsets(EdgeInsets())
-              .listRowBackground(Color.clear)
+            ForEach(inProgress) { note in
+              NoteRow(note: note, player: player, zoom: zoom)
+            }
+            if waitsForEngine { engineAction }
+          } header: {
+            Text("In Progress")
+          } footer: {
+            if waitsForEngine { engineExplanation }
           }
         }
-        if engineSetup.block == .openAIKeyNeeded {
+        if !waitsForEngine && engineSetup.block != nil {
           Section {
-            Button("Add Your OpenAI Key", systemImage: "key") { isSettingUpEngine = true }
+            engineAction
           } footer: {
-            Text("Until you add one, your Recordings wait safely on this iPhone.")
-          }
-        } else if let blockText = engineSetup.blockText {
-          Section {
-            Button("Transcription and Writing", systemImage: "waveform") {
-              isShowingEngineSettings = true
-            }
-          } footer: {
-            Text(blockText)
+            engineExplanation
           }
         }
         if let event = nextEvent.event, search.isEmpty {
@@ -131,13 +140,14 @@ struct NoteListView: View {
         }
         // In the list, not over it, so it never covers the rows above it.
         Section {
-          emptyState(results: results)
+          emptyState(results: results, inProgress: inProgress)
             // A row would otherwise cut the title to one line at large sizes.
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity)
         }
         .listRowBackground(Color.clear)
       }
+      .animation(motion.animation(.reveal), value: inProgress.map(\.id))
       .searchableOnceThereAreNotes(
         !notes.isEmpty, text: $searchText, prompt: "Search Notes and Transcripts"
       )
@@ -147,8 +157,6 @@ struct NoteListView: View {
           searchText = ""
         }
       }
-      .scrollContentBackground(.hidden)
-      .background { NotesBackground() }
       // The last row scrolls clear of the floating search field.
       .contentMargins(.bottom, Spacing.xxl * 2, for: .scrollContent)
       .navigationDestination(for: Note.self) { note in
@@ -185,7 +193,11 @@ struct NoteListView: View {
         CalendarSettingsView()
       }
       .onOpenURL { url in
-        if let noteID = NoteLink.noteID(in: url), let note = notes.first(where: { $0.id == noteID })
+        // An audio file shared into WristNote, from Voice Memos or Files.
+        if url.isFileURL {
+          imports.importShared(url)
+        } else if let noteID = NoteLink.noteID(in: url),
+          let note = notes.first(where: { $0.id == noteID })
         {
           path = [note]
         }
@@ -215,6 +227,16 @@ struct NoteListView: View {
         // One Settings menu instead of a button per screen (HIG, designing
         // for iOS: limit onscreen controls).
         ToolbarItem(placement: .topBarTrailing) {
+          Button("Import Audio File", systemImage: "square.and.arrow.down") {
+            isImporting = true
+          }
+        }
+        if !notes.isEmpty {
+          ToolbarItem(placement: .topBarTrailing) {
+            NoteFilterMenu(selection: $filter)
+          }
+        }
+        ToolbarItem(placement: .topBarTrailing) {
           Menu("Settings", systemImage: "gearshape") {
             Button("Transcription and Writing", systemImage: "waveform") {
               isShowingEngineSettings = true
@@ -228,8 +250,44 @@ struct NoteListView: View {
           }
         }
       }
+      .toolbar {
+        // Record leads the bottom bar, the search field trails it.
+        ToolbarItem(placement: .bottomBar) {
+          RecordMenu()
+        }
+        ToolbarSpacer(.flexible, placement: .bottomBar)
+        if !notes.isEmpty {
+          DefaultToolbarItem(kind: .search, placement: .bottomBar)
+        }
+      }
+      .fileImporter(
+        isPresented: $isImporting, allowedContentTypes: AudioImportModel.contentTypes,
+        allowsMultipleSelection: false
+      ) { result in
+        switch result {
+        case .success(let urls): urls.forEach(imports.importPicked)
+        case .failure: imports.pickerFailed()
+        }
+      }
+      .alert(
+        "Can't Import This File",
+        isPresented: Binding(
+          get: { imports.problem != nil }, set: { if !$0 { imports.dismissProblem() } })
+      ) {
+        // No actions: the system's own OK, in the interface language.
+      } message: {
+        if let problem = imports.problem { Text(problem) }
+      }
+      .fullScreenCover(
+        isPresented: Binding(get: { recording.screen.isRecordingOpen }, set: { _ in })
+      ) {
+        PhoneRecordView()
+      }
       .safeAreaInset(edge: .bottom) {
-        if let problem = player.problem {
+        if let name = imports.importing {
+          ImportProgressLine(name: name, fraction: imports.fraction) { imports.cancel() }
+            .padding(.horizontal, Spacing.l)
+        } else if let problem = recording.problem ?? player.problem {
           ProblemLabel(problem)
             .font(.footnote)
             .padding(Spacing.l)
@@ -238,6 +296,7 @@ struct NoteListView: View {
         }
       }
       .navigationTitle("Notes")
+      .navigationSubtitle(filter == .all ? Text(verbatim: "") : Text(filter.title))
       #if DEBUG
         .toolbar { FixtureRecordingButton() }
       #endif
@@ -258,8 +317,33 @@ struct NoteListView: View {
         if arguments.contains("-openOnboarding") { isOnboarding = true }
         if arguments.contains("-openTemplates") { isShowingTemplates = true }
         if arguments.contains("-openTemplateEditor") { isShowingTemplateEditor = true }
+        // `-importFile <path>` imports a file as if shared into WristNote.
+        if let path = arguments.firstIndex(of: "-importFile").flatMap({
+          arguments.indices.contains($0 + 1) ? arguments[$0 + 1] : nil
+        }) {
+          imports.importShared(URL(filePath: path))
+        }
+        // `-recordOnPhone <mode>` (with `-silentMicrophone`) records on this
+        // iPhone at launch; `-thenPause` or `-thenStop` two seconds later.
+        if let mode = arguments.firstIndex(of: "-recordOnPhone").flatMap({
+          arguments.indices.contains($0 + 1) ? Mode(rawValue: arguments[$0 + 1]) : nil
+        }) {
+          await recording.start(mode: mode)
+          try? await Task.sleep(for: .seconds(2))
+          if arguments.contains("-thenPause") { await recording.pause() }
+          if arguments.contains("-thenStop") { await recording.stop() }
+        }
         if arguments.contains(FixtureTimeline.launchArgument) {
           FixtureTimeline.seed(in: modelContext)
+        }
+        // With `-seedStatusNotes`, opens the failed Note, for a screenshot of
+        // its status block.
+        if arguments.contains("-openFailedNote"),
+          let note = try? modelContext.fetch(FetchDescriptor<Note>()).first(where: {
+            $0.status == .failed
+          })
+        {
+          path = [note]
         }
         if let title = arguments.firstIndex(of: "-openNote").flatMap({
           arguments.indices.contains($0 + 1) ? arguments[$0 + 1] : nil
@@ -302,10 +386,31 @@ extension View {
 }
 
 extension NoteListView {
+  /// What unblocks the Engine: the OpenAI key, or the Transcription and
+  /// Writing settings.
+  @ViewBuilder fileprivate var engineAction: some View {
+    if engineSetup.block == .openAIKeyNeeded {
+      Button("Add Your OpenAI Key", systemImage: "key") { isSettingUpEngine = true }
+    } else {
+      Button("Transcription and Writing", systemImage: "waveform") {
+        isShowingEngineSettings = true
+      }
+    }
+  }
+
+  /// Why the Recordings wait, under the action.
+  @ViewBuilder fileprivate var engineExplanation: some View {
+    if engineSetup.block == .openAIKeyNeeded {
+      Text("Until you add one, your Recordings wait safely on this iPhone.")
+    } else if let blockText = engineSetup.blockText {
+      Text(blockText)
+    }
+  }
+
   /// What the list says when it shows no Notes: how to make the first one,
   /// that a filter or search found none, or how Series come about.
-  @ViewBuilder fileprivate func emptyState(results: [Note]) -> some View {
-    if notes.isEmpty && engineSetup.isReady {
+  @ViewBuilder fileprivate func emptyState(results: [Note], inProgress: [Note]) -> some View {
+    if notes.isEmpty {
       ContentUnavailableView {
         Label {
           Text("No Notes Yet")
@@ -318,9 +423,9 @@ extension NoteListView {
           }
         }
       } description: {
-        Text("Tap Record on your Apple Watch. The Note appears here soon after you stop.")
+        Text("Tap Record here or on your Apple Watch. The Note appears here soon after you stop.")
       }
-    } else if !notes.isEmpty && results.isEmpty {
+    } else if results.isEmpty && inProgress.isEmpty {
       if search.isEmpty {
         ContentUnavailableView {
           Label {
@@ -375,32 +480,5 @@ extension NoteListView {
     if calendar.isDateInToday(day) { return String(localized: "Today") }
     if calendar.isDateInYesterday(day) { return String(localized: "Yesterday") }
     return day.formatted(.dateTime.weekday(.wide).month().day())
-  }
-}
-
-/// The Notes list's sense of place: a soft ink wash at the top that fades
-/// into the grouped background. Flat under Reduce Transparency and Increase
-/// Contrast, which ask for less blending, not more.
-private struct NotesBackground: View {
-  @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
-  @Environment(\.colorSchemeContrast) private var contrast
-  @Environment(\.colorScheme) private var scheme
-  @Environment(\.self) private var environment
-
-  var body: some View {
-    ZStack(alignment: .top) {
-      Palette.groupedBackground
-      if !reduceTransparency && contrast == .standard {
-        LinearGradient(
-          colors: [
-            Palette.accent.resolve(in: environment).opacity(scheme == .dark ? 0.22 : 0.14),
-            .clear,
-          ],
-          startPoint: .top, endPoint: .bottom
-        )
-        .frame(height: 320)
-      }
-    }
-    .ignoresSafeArea()
   }
 }

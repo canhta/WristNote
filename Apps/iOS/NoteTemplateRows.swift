@@ -3,11 +3,11 @@ import NoteKit
 import PipelineKit
 import SwiftUI
 
-/// The Template a Note was written with, and ways to write it again: with
-/// another Template, with an instruction for this Note alone, or, when the
-/// Template has changed since, with its new text. Every re-write asks first
-/// and says what changes.
-struct NoteTemplateSection: View {
+/// The Template a Note was written with, and ways to write it again, as rows
+/// of the Note's Details: with another Template, with an instruction for this
+/// Note alone, or, when the Template has changed since, with its new text.
+/// Every re-write asks first and says what changes.
+struct NoteTemplateRows: View {
   let note: Note
   @Environment(TemplatesModel.self) private var templates
   @Environment(\.templateActions) private var actions
@@ -31,73 +31,12 @@ struct NoteTemplateSection: View {
   }
 
   var body: some View {
-    Section {
-      Label {
-        VStack(alignment: .leading, spacing: Spacing.xxs) {
-          Text(template: "Written with")
-            .font(.footnote)
-            .foregroundStyle(.secondary)
-          Text(appliedName)
-        }
-      } icon: {
-        Image(systemName: "doc.text")
-      }
-      .accessibilityElement(children: .combine)
-      if let applied, let id = applied.id, templates.isOutdated(applied) {
-        Button {
-          pending = Pending(rewrite: .template(id), name: templates.name(of: id))
-        } label: {
-          Label {
-            Text(template: "Template changed. Write this Note again")
-          } icon: {
-            Image(systemName: "arrow.triangle.2.circlepath")
-          }
-        }
-        .disabled(isWriting)
-      }
-      Menu {
-        ForEach(templates.all) { template in
-          Button {
-            pending = Pending(rewrite: .template(template.id), name: template.name)
-          } label: {
-            if applied?.id == template.id {
-              Label(template.name, systemImage: "checkmark")
-            } else {
-              Text(template.name)
-            }
-          }
-        }
-        Divider()
-        Button {
-          isGivingInstruction = true
-        } label: {
-          Label {
-            Text(template: "Instruction for This Note…")
-          } icon: {
-            Image(systemName: "text.bubble")
-          }
-        }
-      } label: {
-        Label {
-          Text(template: "Write Again With…")
-        } icon: {
-          Image(systemName: "arrow.clockwise")
-        }
-      }
-      .disabled(isWriting)
-      if isWriting {
-        HStack(spacing: Spacing.s) {
-          ProgressView()
-          Text(template: "Writing the Note again…")
-        }
-        .foregroundStyle(.secondary)
-        .accessibilityElement(children: .combine)
-      }
-      if let failure {
-        ProblemLabel(failure.templateProblem)
-          .font(.subheadline)
-      }
+    LabeledContent {
+      Text(appliedName)
+    } label: {
+      Text(template: "Written with")
     }
+    // The dialog and the sheet hang on one row, so each is presented once.
     .confirmationDialog(
       Text(template: "Write this Note again with \(pending?.name ?? "")?"),
       isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } }),
@@ -119,6 +58,52 @@ struct NoteTemplateSection: View {
       InstructionSheet { instruction in
         write(.oneOff(instruction))
       }
+    }
+    if let applied, let id = applied.id, templates.isOutdated(applied) {
+      Button {
+        pending = Pending(rewrite: .template(id), name: templates.name(of: id))
+      } label: {
+        Text(template: "Template changed. Write this Note again")
+      }
+      .disabled(isWriting)
+    }
+    Menu {
+      ForEach(templates.all) { template in
+        Button {
+          pending = Pending(rewrite: .template(template.id), name: template.name)
+        } label: {
+          if applied?.id == template.id {
+            Label(template.name, systemImage: "checkmark")
+          } else {
+            Text(template.name)
+          }
+        }
+      }
+      Divider()
+      Button {
+        isGivingInstruction = true
+      } label: {
+        Label {
+          Text(template: "Instruction for This Note…")
+        } icon: {
+          Image(systemName: "text.bubble")
+        }
+      }
+    } label: {
+      Text(template: "Write Again With…")
+    }
+    .disabled(isWriting)
+    if isWriting {
+      HStack(spacing: Spacing.s) {
+        ProgressView()
+        Text(template: "Writing the Note again…")
+      }
+      .foregroundStyle(.secondary)
+      .accessibilityElement(children: .combine)
+    }
+    if let failure {
+      ProblemLabel(failure.templateProblem)
+        .font(.subheadline)
     }
   }
 

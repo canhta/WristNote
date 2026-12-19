@@ -56,4 +56,18 @@ import Testing
     #expect(names.name(for: .meeting, at: start) == "1:1", "no Rule or choice names this event")
     #expect(names.nextEvent?.templateName == "1:1")
   }
+
+  @Test func theWatchNamesNoTemplateWhereTheDefaultApplies() {
+    let settings = TemplateSettings(modeDefaults: [.meeting: .oneOnOne])
+
+    let names = settings.watchNames(rules: [], nextEvent: (event, nil), in: .english)
+
+    #expect(names.name(for: .memo, at: .distantPast) == nil)
+    #expect(names.name(for: .lecture, at: .distantPast) == nil)
+    #expect(names.name(for: .meeting, at: .distantPast) == "1:1")
+
+    let plain = TemplateSettings().watchNames(rules: [], nextEvent: (event, nil), in: .english)
+    #expect(plain.nextEvent?.templateName == nil)
+    #expect(plain.name(for: .meeting, at: start) == nil)
+  }
 }

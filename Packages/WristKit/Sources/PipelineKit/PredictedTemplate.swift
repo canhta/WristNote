@@ -22,29 +22,29 @@ extension TemplateSettings {
   }
 
   /// What the Watch shows under the Mode: the Template each Mode is written
-  /// with, and the one predicted for `nextEvent`.
+  /// with, and the one predicted for `nextEvent`. Default is left unnamed: a
+  /// name under the ring is worth showing only when it is not the usual Note.
   public func watchNames(
     rules: [Rule], nextEvent: (event: CalendarEvent, series: Series?)?,
     in language: TemplateLanguage
   ) -> WatchTemplateNames {
-    let modes: [(Mode, String)] = [Mode.memo, .meeting, .lecture].map { mode in
-      (
-        mode,
-        resolve(
-          TemplateContext(
-            subject: RuleSubject(seriesID: nil, mode: mode, event: nil, texts: [])),
-          rules: rules, in: language
-        ).template.name
-      )
+    let modes: [(Mode, String)] = [Mode.memo, .meeting, .lecture].compactMap { mode in
+      let template = resolve(
+        TemplateContext(
+          subject: RuleSubject(seriesID: nil, mode: mode, event: nil, texts: [])),
+        rules: rules, in: language
+      ).template
+      return template.id == .default ? nil : (mode, template.name)
     }
     return WatchTemplateNames(
       modes: Dictionary(uniqueKeysWithValues: modes),
       nextEvent: nextEvent.map { next in
-        WatchTemplateNames.Event(
+        let template = predictedTemplate(
+          for: next.event, series: next.series, rules: rules, in: language
+        ).template
+        return WatchTemplateNames.Event(
           start: next.event.start, end: next.event.end,
-          templateName: predictedTemplate(
-            for: next.event, series: next.series, rules: rules, in: language
-          ).template.name)
+          templateName: template.id == .default ? nil : template.name)
       })
   }
 }

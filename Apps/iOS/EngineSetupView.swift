@@ -14,6 +14,19 @@ struct EngineSetupView: View {
 
   private let disclosure = OpenAIDisclosure.current()
 
+  /// Accepts the disclosure and saves the key in one action.
+  private func save() {
+    Task {
+      isSaving = true
+      await model.accept(key: key)
+      isSaving = false
+      if model.hasOpenAIKey {
+        key = ""
+        dismiss()
+      }
+    }
+  }
+
   var body: some View {
     NavigationStack {
       Form {
@@ -41,18 +54,6 @@ struct EngineSetupView: View {
               .textContentType(.password)
               .autocorrectionDisabled()
               .textInputAutocapitalization(.never)
-            Button("Agree and Save Key") {
-              Task {
-                isSaving = true
-                await model.accept(key: key)
-                isSaving = false
-                if model.hasOpenAIKey {
-                  key = ""
-                  dismiss()
-                }
-              }
-            }
-            .disabled(key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || isSaving)
           } footer: {
             VStack(alignment: .leading, spacing: Spacing.xs) {
               Text(
@@ -66,11 +67,16 @@ struct EngineSetupView: View {
           Section { ProblemLabel(problem) }
         }
       }
-      .navigationTitle("OpenAI")
-      .navigationBarTitleDisplayMode(.inline)
+      .sheetTitle(Text("OpenAI"))
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
-          Button("Close") { dismiss() }
+          Button(role: .close) { dismiss() }
+        }
+        if !model.hasOpenAIKey {
+          ToolbarItem(placement: .confirmationAction) {
+            Button("Agree and Save Key", systemImage: "checkmark", role: .confirm, action: save)
+              .disabled(key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || isSaving)
+          }
         }
       }
     }

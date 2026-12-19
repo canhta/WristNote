@@ -137,7 +137,9 @@ public actor NotePipeline: ModelActor {
       return
     }
     guard let progress = try inbox.progress(noteID: noteID) else { return }
-    let note = try note(noteID) ?? insertNote(noteID, recordedAt: progress.startedAt)
+    let note =
+      try note(noteID)
+      ?? insertNote(noteID, recordedAt: progress.startedAt, source: progress.source)
     try reopenIfMoreArrived(note, progress)
     guard note.status == .syncing else { return }
     if progress.isComplete {
@@ -227,8 +229,9 @@ public actor NotePipeline: ModelActor {
     try modelContext.fetch(FetchDescriptor<Note>(predicate: #Predicate { $0.id == noteID })).first
   }
 
-  func insertNote(_ noteID: UUID, recordedAt: Date) throws -> Note {
+  func insertNote(_ noteID: UUID, recordedAt: Date, source: RecordingSource) throws -> Note {
     let note = Note(id: noteID, recordedAt: recordedAt)
+    note.source = source
     note.lastChunkAt = now()
     modelContext.insert(note)
     try modelContext.save()

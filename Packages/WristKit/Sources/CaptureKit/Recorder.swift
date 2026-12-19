@@ -85,6 +85,8 @@ public actor Recorder {
   }
 
   private let source: any AudioSource
+  /// Where this Recorder's Recordings are made, carried on every Chunk.
+  private let recordedOn: RecordingSource
   private let transport: any ChunkTransport
   private let store: ChunkStore
   private let alerts: (any RecordingAlerts)?
@@ -106,6 +108,7 @@ public actor Recorder {
 
   public init<C: Clock<Duration>>(
     source: any AudioSource,
+    recordedOn: RecordingSource = .watch,
     transport: any ChunkTransport,
     store: ChunkStore,
     alerts: (any RecordingAlerts)? = nil,
@@ -119,6 +122,7 @@ public actor Recorder {
     inputLevel: (@Sendable (Double) -> Void)? = nil
   ) {
     self.source = source
+    self.recordedOn = recordedOn
     self.transport = transport
     self.store = store
     self.alerts = alerts
@@ -141,7 +145,8 @@ public actor Recorder {
   /// Starts a new Recording and returns the ID of the Note it becomes. A
   /// Recording in a Mode that gives notice plays the start sound first, when
   /// the Wearer has not turned it off; the Recording carries whether it did.
-  public func start(mode: Mode = .auto) async throws -> UUID {
+  /// `startedAt` overrides the clock, for an imported file made earlier.
+  public func start(mode: Mode = .auto, startedAt: Date? = nil) async throws -> UUID {
     guard phase == .idle, !isStarting else { throw RecorderError.alreadyRecording }
     isStarting = true
     defer { isStarting = false }
@@ -150,7 +155,8 @@ public actor Recorder {
     var new = Session(
       journal: RecordingJournal(
         recording: RecordingStart(
-          noteID: noteID, mode: mode, noticeGiven: noticeGiven, startedAt: now())))
+          noteID: noteID, mode: mode, noticeGiven: noticeGiven, startedAt: startedAt ?? now(),
+          source: recordedOn)))
     new.chunk = try openChunk(in: new)
     session = new
     phase = .recording(noteID: noteID)
@@ -208,6 +214,35 @@ public actor Recorder {
     case .idle, .stopping:
       return
     }
+  }
+
+  /// Ends the Recording at once, with no Undo window: for an imported file,
+  /// which has nothing to take back.
+  public func finish() async {
+    guard phase != .idle else { return }
+    await finish(isPartial: false, alert: nil)
+  }
+
+  /// Ends the Recording keeping nothing on this device: for an import the
+  /// Wearer cancelled. Chunks already handed to the transport are the
+  /// receiver's to drop. No final Chunk is sent, so the receiver never makes
+  /// a Note of it.
+  public func discard() async {
+    guard let current = session else { return }
+    undoTimer?.cancel()
+    undoTimer = nil
+    interruptionTimer?.cancel()
+    interruptionTimer = nil
+    interruptionDeadline = nil
+    session = nil
+    phase = .idle
+    current.chunk?.writer.close()
+    do {
+      try store.discard(noteID: current.noteID)
+    } catch {
+      logger.error("Discarded Recording \(current.noteID, privacy: .public) left files: \(error)")
+    }
+    await source.stop()
   }
 
   /// Resumes the stopped Recording if the Undo window is still open.

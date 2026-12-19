@@ -70,8 +70,9 @@ public struct VoiceRing: View {
     case .level(let level):
       let width = Self.lineWidth(level: level, presentation: presentation)
       Circle()
+        // Full strength even at rest: the ring is the identity, and Always On
+        // dims the whole screen already.
         .strokeBorder(tint, lineWidth: width)
-        .opacity(presentation == .resting ? 0.5 : 1)
         .accessibilityHidden(true)
     case .progress(let fraction):
       ZStack {

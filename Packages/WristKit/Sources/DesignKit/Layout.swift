@@ -12,10 +12,8 @@ public enum Spacing {
   public static let xxl: CGFloat = 32
 }
 
-/// Corner radii. Buttons and pills are capsules and need none.
+/// Corner radii. Buttons are capsules and need none.
 public enum Radius {
-  /// Mode tiles and Item glyph wells.
-  public static let tile: CGFloat = 8
   /// The few cards: the next event, onboarding panels.
   public static let card: CGFloat = 16
 

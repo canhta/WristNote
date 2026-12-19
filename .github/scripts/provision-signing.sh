@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Creates the distribution certificate and the three App Store profiles through the App Store
+# Creates the distribution certificate and the four App Store profiles through the App Store
 # Connect API and stores everything release.yml needs as GitHub encrypted secrets (ADR-0011).
 # Run it from the repo root on the developer's Mac when the certificate or a profile expires
 # (a year) or a bundle ID changes. Values go from files to `gh secret set` on stdin and are
@@ -9,9 +9,9 @@ set -euo pipefail
 
 ENV_FILE=${1:-privates/.env}
 REPO=canhta/WristNote
-BUNDLE_IDS=("com.canhta.wristnote" "com.canhta.wristnote.watchkitapp" "com.canhta.wristnote.watchkitapp.widgets")
-PROFILE_NAMES=("WristNote AppStore" "WristNote Watch App AppStore" "WristNote Widgets AppStore")
-PROFILE_SECRETS=(PROFILE_IOS PROFILE_WATCH PROFILE_WIDGETS)
+BUNDLE_IDS=("com.canhta.wristnote" "com.canhta.wristnote.watchkitapp" "com.canhta.wristnote.watchkitapp.widgets" "com.canhta.wristnote.liveactivity")
+PROFILE_NAMES=("WristNote AppStore" "WristNote Watch App AppStore" "WristNote Widgets AppStore" "WristNote Live Activity AppStore")
+PROFILE_SECRETS=(PROFILE_IOS PROFILE_WATCH PROFILE_WIDGETS PROFILE_LIVE_ACTIVITY)
 
 # shellcheck source=/dev/null
 . "$ENV_FILE"
@@ -82,7 +82,7 @@ P12_PASSWORD="$P12_PASSWORD" /usr/bin/openssl pkcs12 -export -inkey "$WORK/key.p
   -name "Apple Distribution" -passout env:P12_PASSWORD -out "$WORK/certificate.p12"
 echo "created certificate $CERT_ID"
 
-for i in 0 1 2; do
+for i in 0 1 2 3; do
   echo "Profile ${PROFILE_NAMES[$i]}"
   BUNDLE_RESOURCE=$(asc GET "/v1/bundleIds?filter%5Bidentifier%5D=${BUNDLE_IDS[$i]}&limit=200" |
     json '[b["id"] for b in d["data"] if b["attributes"]["identifier"] == "'"${BUNDLE_IDS[$i]}"'"][0]')

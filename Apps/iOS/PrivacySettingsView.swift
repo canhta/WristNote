@@ -1,3 +1,4 @@
+import DesignKit
 import EngineKit
 import NoteKit
 import SwiftData
@@ -9,6 +10,7 @@ struct PrivacySettingsView: View {
   @Environment(\.dismiss) private var dismiss
   @Query(filter: #Predicate<Note> { $0.processedAt != nil }) private var processed: [Note]
   @Query private var questions: [QuestionUsage]
+  @AppStorage(RecordingNotice.startSoundKey) private var playsStartSound = true
 
   var body: some View {
     @Bindable var settings = settings
@@ -27,13 +29,17 @@ struct PrivacySettingsView: View {
             "Notes and transcripts stay. Audio is deleted from this iPhone when the time is up. A Recording that couldn't be turned into a Note is always kept."
           )
         }
+        Section {
+          Toggle("Meeting start sound", isOn: $playsStartSound)
+        } footer: {
+          Text("A meeting recorded on this iPhone plays a short sound when it starts.")
+        }
         usageSection
       }
-      .navigationTitle("Privacy")
-      .navigationBarTitleDisplayMode(.inline)
+      .sheetTitle(Text("Privacy"))
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
-          Button("Close") { dismiss() }
+          Button(role: .close) { dismiss() }
         }
       }
     }

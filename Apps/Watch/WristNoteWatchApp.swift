@@ -51,8 +51,15 @@ struct WristNoteWatchApp: App {
       FixtureNotes.seedIfAsked(into: notes)
       FixtureTemplateName.installIfAsked(into: templates)
       FixtureQuestion.installIfAsked(into: questions)
-      FixtureIntents.performIfAsked()
+      FixtureIntents.performIfAsked(recording: recording)
     #endif
+  }
+
+  /// Settings are offered only at rest: not while a Recording is open, in
+  /// its Undo window, or still on its way to the iPhone.
+  private var showsSettings: Bool {
+    guard case .ready = recording.screen else { return false }
+    return recording.sync?.isComplete ?? true
   }
 
   /// Shows the Note the Wearer opened from a notification, once it is here.
@@ -77,8 +84,9 @@ struct WristNoteWatchApp: App {
         }
         .toolbar {
           // The main screen is the record control and its ring; settings
-          // wait in a corner, and not at all while a Recording is open.
-          if !recording.screen.isRecordingOpen {
+          // wait in a corner, and not at all from Start until the Recording
+          // has reached the iPhone.
+          if showsSettings {
             ToolbarItem(placement: .topBarLeading) {
               Button("Settings", systemImage: "gearshape") { isShowingSettings = true }
             }

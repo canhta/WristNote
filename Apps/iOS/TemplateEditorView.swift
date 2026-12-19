@@ -141,24 +141,25 @@ struct TemplateEditorView: View {
             dismiss()
           })
       }
-      .navigationTitle(Text(template: isNew ? "New Template" : "Edit Template"))
-      .navigationBarTitleDisplayMode(.inline)
+      .sheetTitle(Text(template: isNew ? "New Template" : "Edit Template"))
       .environment(\.editMode, $editMode)
       .interactiveDismissDisabled(hasChanges)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
-          Button {
+          Button(role: .close) {
             if hasChanges { isConfirmingDiscard = true } else { dismiss() }
-          } label: {
-            Text(template: "Cancel")
           }
         }
         ToolbarItem(placement: .confirmationAction) {
-          Button {
+          Button(role: .confirm) {
             templates.save(draft)
             dismiss()
           } label: {
-            Text(template: "Save")
+            Label {
+              Text(template: "Save")
+            } icon: {
+              Image(systemName: "checkmark")
+            }
           }
           .disabled(!isSaveable)
         }

@@ -58,11 +58,10 @@ struct RulesSettingsView: View {
           }
         }
       }
-      .navigationTitle("Rules")
-      .navigationBarTitleDisplayMode(.inline)
+      .sheetTitle(Text("Rules"))
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
-          Button("Close") { dismiss() }
+          Button(role: .close) { dismiss() }
         }
         ToolbarItem(placement: .primaryAction) {
           if model.rules.count > 1 { EditButton() }
@@ -185,6 +184,19 @@ private struct RuleEditorView: View {
     }
   }
 
+  /// Adds the Rule, or saves the one being edited, and closes.
+  private func save() {
+    guard let condition, let action else { return }
+    if var rule = editing {
+      rule.condition = condition
+      rule.action = action
+      model.update(rule)
+    } else {
+      model.add(Rule(when: condition, then: action))
+    }
+    dismiss()
+  }
+
   /// What the Rule does, once it is complete.
   private var action: RuleAction? {
     picksTemplate ? templateID.map(RuleAction.useTemplate) : destination.map(RuleAction.send)
@@ -243,24 +255,16 @@ private struct RuleEditorView: View {
           }
         }
       }
-      .navigationTitle(editing == nil ? Text("New Rule") : Text("Edit Rule"))
-      .navigationBarTitleDisplayMode(.inline)
+      .sheetTitle(editing == nil ? Text("New Rule") : Text("Edit Rule"))
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
-          Button("Cancel") { dismiss() }
+          Button(role: .close) { dismiss() }
         }
         ToolbarItem(placement: .confirmationAction) {
-          Button(editing == nil ? LocalizedStringKey("Add") : LocalizedStringKey("Save")) {
-            guard let condition, let action else { return }
-            if var rule = editing {
-              rule.condition = condition
-              rule.action = action
-              model.update(rule)
-            } else {
-              model.add(Rule(when: condition, then: action))
-            }
-            dismiss()
-          }
+          Button(
+            editing == nil ? LocalizedStringKey("Add") : LocalizedStringKey("Save"),
+            systemImage: "checkmark", role: .confirm, action: save
+          )
           .disabled(condition == nil || action == nil)
         }
       }

@@ -54,11 +54,10 @@ struct EngineSettingsView: View {
           Section { ProblemLabel(blockText) }
         }
       }
-      .navigationTitle("Transcription and Writing")
-      .navigationBarTitleDisplayMode(.inline)
+      .sheetTitle(Text("Transcription and Writing"))
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
-          Button("Close") { dismiss() }
+          Button(role: .close) { dismiss() }
         }
       }
       .sheet(isPresented: $isSettingUpKey) { EngineSetupView() }

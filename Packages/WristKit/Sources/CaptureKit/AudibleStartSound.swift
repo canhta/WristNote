@@ -1,10 +1,10 @@
-#if os(watchOS)
+#if os(watchOS) || os(iOS)
   import AVFoundation
   import NoteKit
   import os
 
-  /// Plays the `StartChime` on the Watch speaker, or the Wearer's headphones,
-  /// and returns when it has finished. The audio session is released before
+  /// Plays the `StartChime` on the Watch or iPhone speaker, or the Wearer's
+  /// headphones, and returns when it has finished. The audio session is released before
   /// the microphone takes it, so the chime is not in the Recording.
   public struct AudibleStartSound: StartSound {
     public enum StartSoundError: Error {
@@ -19,7 +19,12 @@
     public func play() async throws {
       let session = AVAudioSession.sharedInstance()
       try session.setCategory(.playback)
-      guard try await session.activate(options: []) else { throw StartSoundError.noOutput }
+      #if os(watchOS)
+        // The Watch routes audio only once a session is activated this way.
+        guard try await session.activate(options: []) else { throw StartSoundError.noOutput }
+      #else
+        try session.setActive(true)
+      #endif
       defer {
         do {
           try session.setActive(false, options: .notifyOthersOnDeactivation)

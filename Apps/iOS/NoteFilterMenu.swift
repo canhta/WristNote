@@ -1,4 +1,3 @@
-import DesignKit
 import NoteKit
 import SwiftUI
 
@@ -43,37 +42,27 @@ enum NoteFilter: Hashable, CaseIterable {
   }
 }
 
-/// The filter chips under the navigation title. The selected chip is inked:
-/// ink text on an ink tint, bold, so it reads in every appearance.
-struct NoteFilterBar: View {
+/// The filter, a toolbar menu beside Settings: finding is the Wearer's last
+/// priority, so it stays out of the list, and a system menu fits every
+/// language and text size. Its glyph fills while a filter is on, and the
+/// navigation subtitle names it.
+struct NoteFilterMenu: View {
   @Binding var selection: NoteFilter
 
   var body: some View {
-    ScrollView(.horizontal, showsIndicators: false) {
-      HStack(spacing: Spacing.s) {
+    Menu {
+      Picker("Show", selection: $selection) {
         ForEach(NoteFilter.allCases, id: \.self) { filter in
-          chip(filter)
+          Text(filter.title).tag(filter)
         }
       }
-      .padding(.horizontal)
+      .pickerStyle(.inline)
+    } label: {
+      Label(
+        "Filter",
+        systemImage: selection == .all
+          ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill")
     }
-  }
-
-  private func chip(_ filter: NoteFilter) -> some View {
-    let isSelected = selection == filter
-    return Button(filter.title) { selection = filter }
-      .font(.subheadline.weight(isSelected ? .semibold : .regular))
-      .padding(.horizontal, Spacing.m)
-      .padding(.vertical, Spacing.s - 1)
-      .foregroundStyle(isSelected ? AnyShapeStyle(Palette.accent) : AnyShapeStyle(.primary))
-      .background(
-        isSelected ? AnyShapeStyle(Palette.selectedFill) : AnyShapeStyle(.fill.secondary),
-        in: .capsule
-      )
-      // The capsule stays small; the tap area is the HIG's 44 pt.
-      .frame(minHeight: 44)
-      .contentShape(.rect)
-      .buttonStyle(.plain)
-      .accessibilityAddTraits(isSelected ? .isSelected : [])
+    .accessibilityValue(Text(selection.title))
   }
 }

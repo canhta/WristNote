@@ -3,7 +3,10 @@ import NoteKit
 import PipelineKit
 import SwiftUI
 
-/// The next calendar event with a shortcut to record it from the wrist.
+/// The next calendar event with a shortcut to record it from the wrist:
+/// when it starts, its title and hours, then one row with Record on Watch,
+/// the card's one ink control, and the Template as a compact neutral menu that
+/// says inside why that Template was chosen.
 struct NextEventCard: View {
   let event: CalendarEvent
   let promptSent: Bool
@@ -11,51 +14,66 @@ struct NextEventCard: View {
   @Environment(TemplatesModel.self) private var templates
 
   var body: some View {
-    VStack(alignment: .leading, spacing: Spacing.m) {
+    VStack(alignment: .leading, spacing: Spacing.xs) {
       Label {
         starts
       } icon: {
         Image(systemName: "calendar")
       }
-      .font(.subheadline.weight(.medium))
-      .foregroundStyle(Palette.accent)
+      .labelStyle(.tight)
+      .font(.footnote.weight(.medium))
+      .foregroundStyle(.secondary)
       Text(eventTitle(event.title))
-        .font(.title3.bold())
+        .font(.headline)
       hours
         .font(.subheadline)
         .foregroundStyle(.secondary)
-      templateMenu
-      Button {
-        record()
-      } label: {
-        // Icon and title drawn explicitly: as a Label in a prominent button the
-        // glyph took the ink tint and vanished into the ink fill, leaving a gap
-        // before the title. White on the ink fill; once sent the button is
-        // disabled on a pale grey, where white would wash out, so secondary.
-        HStack(spacing: Spacing.s) {
-          Image(systemName: "applewatch")
-          if promptSent {
-            Text("Sent to Your Watch")
-          } else {
-            Text("Record on Watch")
-          }
-        }
-        .foregroundStyle(promptSent ? AnyShapeStyle(.secondary) : AnyShapeStyle(.white))
+      // Side by side, or one under the other where they do not fit.
+      ViewThatFits(in: .horizontal) {
+        HStack(spacing: Spacing.s) { controls }
+        VStack(alignment: .leading, spacing: Spacing.s) { controls }
       }
-      .buttonStyle(.glassProminent)
-      .tint(Palette.accentFill)
-      .disabled(promptSent)
+      .padding(.top, Spacing.s)
     }
     .frame(maxWidth: .infinity, alignment: .leading)
-    .padding(.vertical, Spacing.xs)
+    .padding(.vertical, Spacing.xxs)
+  }
+
+  @ViewBuilder private var controls: some View {
+    recordButton
+    templateMenu
+  }
+
+  private var recordButton: some View {
+    Button {
+      record()
+    } label: {
+      // Icon and title drawn explicitly: as a Label in a prominent button the
+      // glyph took the ink tint and vanished into the ink fill, leaving a gap
+      // before the title. White on the ink fill; once sent the button is
+      // disabled on a pale grey, where white would wash out, so secondary.
+      HStack(spacing: Spacing.s) {
+        Image(systemName: "applewatch")
+        if promptSent {
+          Text("Sent to Your Watch")
+        } else {
+          Text("Record on Watch")
+        }
+      }
+      .fixedSize()
+      .foregroundStyle(promptSent ? AnyShapeStyle(.secondary) : AnyShapeStyle(.white))
+    }
+    .buttonStyle(.glassProminent)
+    .tint(Palette.accentFill)
+    .disabled(promptSent)
   }
 
   /// The Template this event's Note will be written with, and a way to pick
-  /// another for this event alone.
+  /// another for this event alone; the menu says why this one was chosen.
   private var templateMenu: some View {
     let predicted = templates.predicted(for: event)
-    return VStack(alignment: .leading, spacing: Spacing.xs) {
-      Menu {
+    return Menu {
+      Section {
         Picker(
           selection: Binding(
             get: { predicted.template.id },
@@ -65,19 +83,24 @@ struct NextEventCard: View {
         } label: {
           Text(template: "Template")
         }
-      } label: {
-        HStack(spacing: Spacing.s) {
-          Image(systemName: "doc.text")
-          Text(template: "Template: \(predicted.template.name)")
-          Image(systemName: "chevron.up.chevron.down")
-            .font(.caption)
-        }
+        .pickerStyle(.inline)
+      } header: {
+        predicted.source.explanation
       }
-      .buttonStyle(.glass)
-      predicted.source.explanation
-        .font(.footnote)
-        .foregroundStyle(.secondary)
+    } label: {
+      HStack(spacing: Spacing.xs) {
+        Image(systemName: "doc.text")
+        Text(predicted.template.name)
+          .lineLimit(1)
+        Image(systemName: "chevron.up.chevron.down")
+          .font(.caption)
+      }
+      .foregroundStyle(.primary)
     }
+    .buttonStyle(.glass)
+    // Neutral: ink on this card is Record on Watch alone.
+    .tint(.primary)
+    .accessibilityLabel(Text(template: "Template: \(predicted.template.name)"))
   }
 
   private var starts: Text {

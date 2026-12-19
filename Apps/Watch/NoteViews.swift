@@ -12,6 +12,8 @@ struct RecentNotesView: View {
         Text("Recent")
           .font(.footnote)
           .foregroundStyle(.secondary)
+          // On the leading line of the rows' text, inside their buttons.
+          .padding(.leading, Spacing.xs + Spacing.xxs)
         ForEach(notes.recent) { note in
           NavigationLink(value: note) {
             VStack(alignment: .leading, spacing: Spacing.xxs) {
@@ -23,8 +25,9 @@ struct RecentNotesView: View {
               .font(.headline)
               .lineLimit(2)
               .multilineTextAlignment(.leading)
-              if let pill = StatusPill(status: note.status) {
-                StatusPillLabel(pill)
+              if let status = StatusIndicator(status: note.status) {
+                StatusLabel(status)
+                  .font(.footnote.weight(.semibold))
               } else {
                 Text(note.recordedAt, format: .relative(presentation: .named))
                   .font(.footnote)
@@ -62,10 +65,10 @@ struct NoteStatusView: View {
   }
 
   @ViewBuilder private var content: some View {
-    if let pill = StatusPill(status: note.status) {
-      Image(systemName: pill.systemImage)
+    if let status = StatusIndicator(status: note.status) {
+      Image(systemName: status.systemImage)
         .font(.title2)
-        .foregroundStyle(pill.tone.style)
+        .foregroundStyle(status.tone.style)
         .accessibilityHidden(true)
     }
     Text(note.status.wearerLabel())
@@ -87,58 +90,43 @@ struct NoteStatusView: View {
   }
 }
 
-/// One Note as vertical pages: the Wearer's flagged Marks, Commitments, Asks,
-/// Follow-ups, decisions and key points, a lecture's terms and review
-/// questions, the summary, then actions. Pages with nothing on them are left
-/// out.
+/// One Note as vertical pages the Crown turns, in the iPhone's order: the
+/// summary (meta line, title, one-liner), then one page per kind the Wearer
+/// acts on, Commitments first, then the Flagged Marks, then the rest, then
+/// actions. Pages with nothing on them are left out.
 struct NoteDetailView: View {
   let note: WatchNote
   @Environment(EvidencePlayer.self) private var player
   @Environment(DoubleTapPreferences.self) private var preferences
 
   private struct Page: Identifiable {
-    let id: String
-    let heading: String
-    /// The page's first kind, which gives its glyph and colour.
     let kind: ItemKind
     /// Each Item with its position in the Note.
     let items: [(index: Int, item: ItemContent)]
+    var id: ItemKind { kind }
   }
 
-  private var pages: [Page] {
-    let groups: [(String, [ItemKind])] = [
-      (ItemKind.commitment.heading(), [.commitment]),
-      (ItemKind.ask.heading(), [.ask]),
-      (ItemKind.followUp.heading(), [.followUp]),
-      (String(localized: "Decisions & Key Points"), [.decision, .keyPoint]),
-      (String(localized: "Terms & Review"), [.term, .reviewQuestion]),
-    ]
-    return groups.compactMap { heading, kinds in
+  private func pages(of kinds: [ItemKind]) -> [Page] {
+    kinds.compactMap { kind in
       let items = note.items.enumerated()
-        .filter { kinds.contains($0.element.kind) }
+        .filter { $0.element.kind == kind }
         .map { (index: $0.offset, item: $0.element) }
-      return items.isEmpty
-        ? nil : Page(id: kinds[0].rawValue, heading: heading, kind: kinds[0], items: items)
+      return items.isEmpty ? nil : Page(kind: kind, items: items)
     }
   }
 
   var body: some View {
     TabView {
+      SummaryPage(note: note)
+      ForEach(pages(of: ItemKind.actionable)) { page in
+        kindPage(page)
+      }
       if !note.flaggedMarks.isEmpty {
         FlaggedPage(note: note)
       }
-      ForEach(pages) { page in
-        ScrollView {
-          VStack(alignment: .leading, spacing: Spacing.s) {
-            KindHeader(Text(page.heading), systemImage: page.kind.systemImage, tint: page.kind.tint)
-            ForEach(page.items, id: \.index) { entry in
-              WristItemView(item: entry.item, noteID: note.noteID, index: entry.index)
-            }
-          }
-          .frame(maxWidth: .infinity, alignment: .leading)
-        }
+      ForEach(pages(of: ItemKind.reference)) { page in
+        kindPage(page)
       }
-      SummaryPage(note: note)
       ActionsPage(note: note)
     }
     .tabViewStyle(.verticalPage)
@@ -147,8 +135,20 @@ struct NoteDetailView: View {
       preferences.settings.noteDetail == .nextPage ? .enabled : .disabled,
       for: .handGestureShortcut
     )
-    .navigationTitle(note.title.isEmpty ? String(localized: "Note") : note.title)
     .onDisappear { player.stop() }
+  }
+
+  private func kindPage(_ page: Page) -> some View {
+    ScrollView {
+      VStack(alignment: .leading, spacing: Spacing.m) {
+        KindHeader(
+          Text(page.kind.heading()), systemImage: page.kind.systemImage, tint: page.kind.tint)
+        ForEach(page.items, id: \.index) { entry in
+          WristItemView(item: entry.item, noteID: note.noteID, index: entry.index)
+        }
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
+    }
   }
 }
 
@@ -197,7 +197,7 @@ private struct FlaggedPage: View {
   var body: some View {
     ScrollView {
       VStack(alignment: .leading, spacing: Spacing.s) {
-        KindHeader(Text("Flagged"), systemImage: "flag.fill", tint: Palette.accent)
+        KindHeader(Text("Flagged"), systemImage: "flag.fill", tint: .secondary)
         ForEach(Array(note.flaggedMarks.enumerated()), id: \.offset) { position, flag in
           VStack(alignment: .leading, spacing: Spacing.xs) {
             Text(flag.summary)
@@ -242,29 +242,46 @@ private struct EvidencePlayControl: View {
   }
 }
 
+/// The first page: the meta line, the title and the one-liner, readable at a
+/// glance.
 private struct SummaryPage: View {
   let note: WatchNote
+  @ScaledMetric(relativeTo: .footnote) private var glyphWidth: CGFloat = 18
+
+  /// The Mode and when it was recorded. Partial is a line of its own, so a
+  /// wrapped line never starts with a separator on the narrow screen.
+  private var facts: String {
+    var parts: [String] = []
+    if let mode = note.mode.wearerName() { parts.append(mode) }
+    parts.append(note.recordedAt.formatted(.dateTime.weekday().hour().minute()))
+    return parts.joined(separator: " · ")
+  }
 
   var body: some View {
     ScrollView {
       VStack(alignment: .leading, spacing: Spacing.s) {
-        Label(
-          note.mode.wearerName() ?? String(localized: "Summary"), systemImage: note.mode.systemImage
-        )
-        .font(.footnote.weight(.semibold))
-        .foregroundStyle(Palette.accent)
+        Label {
+          Text(facts)
+            .fixedSize(horizontal: false, vertical: true)
+        } icon: {
+          Image(systemName: note.mode.systemImage)
+        }
+        .labelStyle(TightLabelStyle(glyphWidth: glyphWidth))
+        .font(.footnote)
+        .foregroundStyle(.secondary)
+        if note.isPartial {
+          Label("Partial", systemImage: "scissors")
+            .labelStyle(TightLabelStyle(glyphWidth: glyphWidth))
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+        }
         Text(note.status.title(for: note.title, mode: note.mode, recordedAt: note.recordedAt))
           .font(.title3.bold())
+          .fixedSize(horizontal: false, vertical: true)
           .accessibilityAddTraits(.isHeader)
         if !note.oneLiner.isEmpty {
           Text(note.oneLiner)
-        }
-        Text(note.recordedAt, format: .dateTime.weekday().hour().minute())
-          .font(.footnote)
-          .foregroundStyle(.secondary)
-        if note.isPartial {
-          Label("Partial: the Recording was cut short.", systemImage: "scissors")
-            .font(.footnote)
+            .fixedSize(horizontal: false, vertical: true)
         }
       }
       .frame(maxWidth: .infinity, alignment: .leading)

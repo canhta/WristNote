@@ -14,16 +14,19 @@ public struct WatchTemplateNames: Codable, Hashable, Sendable {
   public struct Event: Codable, Hashable, Sendable {
     public var start: Date
     public var end: Date
-    public var templateName: String
+    /// Nil when the event is written with Default, which the Watch does not
+    /// name.
+    public var templateName: String?
 
-    public init(start: Date, end: Date, templateName: String) {
+    public init(start: Date, end: Date, templateName: String? = nil) {
       self.start = start
       self.end = end
       self.templateName = templateName
     }
   }
 
-  /// The Template each chosen Mode is written with, by the Mode's raw value.
+  /// The Template each Mode is written with, by the Mode's raw value; a Mode
+  /// written with Default has no entry.
   public var modes: [String: String]
   public var nextEvent: Event?
 

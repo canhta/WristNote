@@ -77,14 +77,6 @@ public enum Palette {
   public static let accentFill = AdaptiveColor(
     light: 0x4F3FD8, dark: 0x5B4BE6, lightIncreased: 0x3A2BB8, darkIncreased: 0x4A3BD0)
 
-  /// The ink fill behind a selected filter chip.
-  public static var selectedFill: some ShapeStyle { accent.opacity(0.18) }
-
-  #if os(iOS)
-    /// The solid grouped surface content sits on (DESIGN.md, Glass).
-    public static let groupedBackground = Color(.systemGroupedBackground)
-  #endif
-
   /// The microphone is on. Nothing else is ever this colour.
   public static let live = Color.red
 

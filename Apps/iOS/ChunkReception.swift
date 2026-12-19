@@ -13,7 +13,7 @@ import os
 final class ChunkReception: Sendable {
   fileprivate let pipeline: NotePipeline
   private let link: PhoneChunkLink
-  private let queuedRetry: QueuedNoteRetry
+  fileprivate let queuedRetry: QueuedNoteRetry
   private static let logger = Logger(category: "ChunkReception")
 
   /// - Parameters:
@@ -230,11 +230,20 @@ extension ChunkReception {
   }
 }
 
-#if DEBUG
-  extension ChunkReception {
-    /// Receives a Chunk made on this iPhone as if it came from the Watch.
-    func receive(_ chunk: Chunk) async throws {
-      try await pipeline.receive(chunk)
+extension ChunkReception {
+  /// Deletes a Note, such as the one an import the Wearer cancelled had begun.
+  func delete(noteID: UUID) async {
+    do {
+      try await pipeline.delete(noteID: noteID)
+    } catch {
+      Self.logger.error("Deleting note \(noteID, privacy: .public) failed: \(error)")
     }
   }
-#endif
+
+  /// Receives a Chunk recorded on this iPhone, or cut from an imported file,
+  /// the way a Watch Chunk is received. Returns once it is stored.
+  func receive(_ chunk: Chunk) async throws {
+    try await pipeline.receive(chunk)
+    await queuedRetry.schedule()
+  }
+}
