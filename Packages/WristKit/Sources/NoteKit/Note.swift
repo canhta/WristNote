@@ -52,6 +52,9 @@ public final class Note {
   /// network, so it is tried again as soon as the network returns rather
   /// than when `retryAt` comes.
   public var waitsForNetwork = false
+  /// Whether the Wearer was notified that this Note waits or failed, so it
+  /// is said once, not on every attempt; cleared when the Note is ready.
+  public var notifiedWaiting = false
   /// The calendar event the Recording overlapped; nil when it overlapped none
   /// or the Wearer does not share a calendar.
   public var calendarEvent: CalendarContext?

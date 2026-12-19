@@ -7,10 +7,14 @@ import os
 /// Delivering a ready Note: to the Watch, to the Destinations that are on,
 /// to the ones the Wearer's Rules name, and on the Wearer's request.
 extension NotePipeline {
-  /// Sends a Note that just became ready to the Watch, to every Destination
-  /// that is on, and to every Destination a matching Rule names.
+  /// Sends a Note that just became ready to the Watch, notifies the Wearer,
+  /// and sends it to every Destination that is on and every Destination a
+  /// matching Rule names. A to-do Destination that fails says so once.
   func deliverReadyNote(_ note: Note) async throws {
-    await watch?.send(Delivery(note, audioDirectory: audioDirectory))
+    let ready = Delivery(note, audioDirectory: audioDirectory)
+    await watch?.send(ready)
+    await notifier?.post(
+      .ready(ready, showsNoteText: showsNoteText(), now: now(), calendar: wearerCalendar))
     // A Note made again keeps the deliveries that already succeeded, and is
     // not sent to those Destinations twice.
     var records = note.deliveries.filter(\.succeeded)
@@ -29,6 +33,20 @@ extension NotePipeline {
     }
     note.deliveries = records
     try modelContext.save()
+    let toDosFailed = records.contains { record in
+      !record.succeeded && destinations.contains { $0.id == record.destination && $0.takesToDos }
+    }
+    if toDosFailed {
+      await notifyDeliveryFailed(note)
+    }
+  }
+
+  /// Tells the Wearer, who is not in the app to see it, that a Note's to-dos
+  /// did not reach a Destination; a later success removes it.
+  func notifyDeliveryFailed(_ note: Note) async {
+    await notifier?.post(
+      .deliveryFailed(
+        Delivery(note), showsNoteText: showsNoteText(), now: now(), calendar: wearerCalendar))
   }
 
   /// The Destinations the Wearer's Rules send this Note to, each once, in the
@@ -49,8 +67,11 @@ extension NotePipeline {
   /// is set. A Destination that takes to-dos gets the Note's to-dos it does
   /// not have yet; a failed delivery is tried again and its record replaced.
   /// The Watch always hears how it went, even when this throws: it waits on
-  /// the answer.
-  public func deliver(noteID: UUID, to destinationID: DestinationID) async throws {
+  /// the answer. Asked from a notification, where the Wearer sees no screen,
+  /// a failure is notified instead.
+  public func deliver(
+    noteID: UUID, to destinationID: DestinationID, notifyingFailure: Bool = false
+  ) async throws {
     let outcome: DeliveryOutcome
     do {
       outcome = try await deliverOnRequest(noteID: noteID, to: destinationID, chosen: nil)
@@ -59,6 +80,9 @@ extension NotePipeline {
       throw error
     }
     watch?.report(DeliveryResult(noteID: noteID, destination: destinationID, outcome: outcome))
+    if notifyingFailure, outcome == .failed, let note = try note(noteID) {
+      await notifyDeliveryFailed(note)
+    }
   }
 
   /// Delivers the to-dos the Wearer chose on the iPhone Note, each as they
@@ -115,6 +139,9 @@ extension NotePipeline {
     note.deliveries =
       note.deliveries.filter { $0.destination != record.destination } + [record]
     try modelContext.save()
+    if record.succeeded {
+      await notifier?.remove([NoteNotificationContent.deliveryFailedIdentifier(note.id)])
+    }
     return record.succeeded ? .delivered : .failed
   }
 

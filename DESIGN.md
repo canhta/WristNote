@@ -70,6 +70,16 @@ Tokens in `Motion.swift` and `Haptic.swift`; `MotionPolicy` maps Reduce Motion t
 
 One circle tells the Recording's story: ink at rest around Record → red, swelling with the level, around Stop → draining over Undo → filling as Chunks reach the iPhone → closing into a checkmark → the dotted ring glyph beside "Processing". The app icon (`Apps/Icon/AppIcon.icon`) is the same ring around a speech mark.
 
+## Notifications
+
+Built by `NoteNotificationContent` (DestinationKit), posted by the iPhone and mirrored to the Watch; every one is active, never Time Sensitive (docs/research/apple-hig.md).
+
+- **Note ready**: title = the Note's title; subtitle = Mode at time ("Memo at 3:49 PM", the day too when not today); body leads with the open Commitments ("2 Commitments: Send Lan the deck by Thu, Book the room"), else the one-liner. Tapping opens the Note, so there is no Open button; the deliver button (Add to Reminders) comes first, so Double Tap presses it.
+- **Waiting or not written**: once per Note, never repeated, removed when the Note is ready. Says why and "Your Recording is safe on your iPhone."; offers Retry, or Add Key when the key is missing or refused.
+- **Couldn't Add to Reminders**: only when no screen showed it (automatic delivery, or the notification's button), with Try Again. A success is not announced; the Note's Items show "In Reminders".
+- **Show Note Text in Notifications** (Privacy settings, on by default): off, the title is generic too ("Note Ready"), since the Watch's short look shows it. Every category sets a hidden-previews placeholder.
+- Errors met inside the app show in context, not as notifications.
+
 ## Components
 
 - **Status**: glyph and word in its `Tone`, no fill.

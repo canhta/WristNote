@@ -2011,6 +2011,23 @@
         }
       }
     },
+    "Notifications": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thông báo"
+          }
+        }
+      }
+    },
     "Off": {
       "extractionState": "manual",
       "localizations": {
@@ -2092,23 +2109,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Trên iPhone này thì miễn phí, không gì rời khỏi máy, và máy nghe theo ngôn ngữ nói bạn chọn. OpenAI nghe các giọng nói khác nhau và tiếng Anh xen tiếng Việt tốt hơn, và tính phí vào khóa của bạn. Tự động dùng OpenAI khi có khóa của bạn, và dùng iPhone này khi không có khóa."
-          }
-        }
-      }
-    },
-    "Open Note": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open Note"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mở ghi chú"
           }
         }
       }
@@ -2653,6 +2653,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hiển thị"
+          }
+        }
+      }
+    },
+    "Show Note Text in Notifications": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show Note Text in Notifications"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiện nội dung ghi chú trong thông báo"
           }
         }
       }
@@ -3299,6 +3316,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Khi tên sự kiện có chứa “%@”"
+          }
+        }
+      }
+    },
+    "When this is off, notifications and the Watch say only that a Note is ready, waiting or not added, without its title or what was said.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When this is off, notifications and the Watch say only that a Note is ready, waiting or not added, without its title or what was said."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khi tắt, thông báo và Watch chỉ cho biết một ghi chú đã sẵn sàng, đang chờ hoặc chưa được thêm, không kèm tiêu đề hay những gì đã nói."
           }
         }
       }

@@ -4,7 +4,8 @@ import NoteKit
 import SwiftData
 import SwiftUI
 
-/// How long audio is kept, and what the OpenAI key has spent this month.
+/// How long audio is kept, what notifications show, and what the OpenAI key
+/// has spent this month.
 struct PrivacySettingsView: View {
   @Environment(PrivacySettings.self) private var settings
   @Environment(\.dismiss) private var dismiss
@@ -26,6 +27,15 @@ struct PrivacySettingsView: View {
         } footer: {
           Text(
             "Notes and transcripts stay. Audio is deleted from this iPhone when the time is up. A Recording that couldn't be turned into a Note is always kept."
+          )
+        }
+        Section {
+          Toggle("Show Note Text in Notifications", isOn: $settings.showsNoteTextInNotifications)
+        } header: {
+          Text("Notifications")
+        } footer: {
+          Text(
+            "When this is off, notifications and the Watch say only that a Note is ready, waiting or not added, without its title or what was said."
           )
         }
         usageSection

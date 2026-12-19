@@ -1,6 +1,228 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%@ WristNote tries again on its own. Your Recording is safe on your iPhone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ WristNote tries again on its own. Your Recording is safe on your iPhone."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ WristNote sẽ tự thử lại. Bản ghi âm vẫn an toàn trên iPhone của bạn."
+          }
+        }
+      }
+    },
+    "%@ Your Recording is safe on your iPhone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Your Recording is safe on your iPhone."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Bản ghi âm vẫn an toàn trên iPhone của bạn."
+          }
+        }
+      }
+    },
+    "%@ at %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ at %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ lúc %@"
+          }
+        }
+      }
+    },
+    "%@ by %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ by %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ (hạn %@)"
+          }
+        }
+      }
+    },
+    "%@ on %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ on %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ vào %@"
+          }
+        }
+      }
+    },
+    "%lld Commitments: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Commitment: %@"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Commitments: %@"
+                }
+              }
+            }
+          }
+        },
+        "vi": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld cam kết: %@"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "A Note is ready.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Note is ready."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Một ghi chú đã sẵn sàng."
+          }
+        }
+      }
+    },
+    "A Note is waiting.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Note is waiting."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Một ghi chú đang chờ."
+          }
+        }
+      }
+    },
+    "A Note's to-dos weren't added.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Note's to-dos weren't added."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Việc cần làm của một ghi chú chưa được thêm."
+          }
+        }
+      }
+    },
+    "Add Key": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add Key"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thêm khóa"
+          }
+        }
+      }
+    },
+    "Add your OpenAI key to write this Note. Your Recording is safe on your iPhone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add your OpenAI key to write this Note. Your Recording is safe on your iPhone."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hãy thêm khóa OpenAI để viết ghi chú này. Bản ghi âm vẫn an toàn trên iPhone của bạn."
+          }
+        }
+      }
+    },
+    "Couldn't Add to Reminders": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't Add to Reminders"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không thêm được vào Lời nhắc"
+          }
+        }
+      }
+    },
     "Flagged": {
       "extractionState": "manual",
       "localizations": {
@@ -52,19 +274,53 @@
         }
       }
     },
-    "Open Note": {
+    "Note Not Written": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open Note"
+            "value": "Note Not Written"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mở ghi chú"
+            "value": "Chưa viết được ghi chú"
+          }
+        }
+      }
+    },
+    "Note Ready": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Note Ready"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ghi chú đã sẵn sàng"
+          }
+        }
+      }
+    },
+    "Note Waiting": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Note Waiting"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ghi chú đang chờ"
           }
         }
       }
@@ -103,6 +359,74 @@
         }
       }
     },
+    "Retry": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retry"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thử lại"
+          }
+        }
+      }
+    },
+    "The to-dos from a Note aren't in Reminders yet.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The to-dos from a Note aren't in Reminders yet."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Việc cần làm từ một ghi chú chưa có trong Lời nhắc."
+          }
+        }
+      }
+    },
+    "The to-dos from “%@” aren't in Reminders yet.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The to-dos from “%@” aren't in Reminders yet."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Việc cần làm từ “%@” chưa có trong Lời nhắc."
+          }
+        }
+      }
+    },
+    "Try Again": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try Again"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thử lại"
+          }
+        }
+      }
+    },
     "Untitled Note": {
       "extractionState": "manual",
       "localizations": {
@@ -116,6 +440,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ghi chú chưa có tiêu đề"
+          }
+        }
+      }
+    },
+    "Your Note has %lld Commitments.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Your Note has %lld Commitment."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Your Note has %lld Commitments."
+                }
+              }
+            }
+          }
+        },
+        "vi": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Ghi chú của bạn có %lld cam kết."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Your Note is ready.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your Note is ready."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ghi chú của bạn đã sẵn sàng."
           }
         }
       }

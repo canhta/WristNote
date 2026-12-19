@@ -3,14 +3,13 @@
   import Foundation
   import NoteKit
   import TransferKit
-  import UserNotifications
   import WatchConnectivity
   import os
 
   /// `WatchDelivery` over the default WCSession: a ready Note travels to the
   /// Watch by `transferUserInfo`, each Item's and flagged Mark's Evidence clip by
-  /// `transferFile` (the Watch holds no Recording audio), and a local notification on the
-  /// iPhone mirrors to the Watch when the iPhone is locked. Statuses go by
+  /// `transferFile` (the Watch holds no Recording audio); the Note's
+  /// notification is the `NoteNotifier`'s. Statuses go by
   /// `transferUserInfo` alone, and a newer one cancels the older statuses of
   /// the same Note still waiting for the Watch.
   public struct SessionWatchDelivery: WatchDelivery {
@@ -22,7 +21,6 @@
     public func send(_ note: Delivery) async {
       guard send(WatchNote(note)) else { return }
       sendEvidenceClips(of: note, over: WCSession.default)
-      await notify(note)
     }
 
     public func report(_ status: WatchNote) {
@@ -77,24 +75,5 @@
     /// deletes each one then.
     static let outgoingClips = FileManager.default.temporaryDirectory
       .appending(path: "EvidenceClips", directoryHint: .isDirectory)
-
-    private func notify(_ note: Delivery) async {
-      let content = UNMutableNotificationContent()
-      content.title =
-        note.title.isEmpty
-        ? localized("Note ready", table: "Notifications", in: .current) : note.title
-      content.body = note.oneLiner
-      content.sound = .default
-      content.threadIdentifier = "notes"
-      content.categoryIdentifier = NoteReadyNotification.categoryIdentifier
-      content.userInfo = ["noteID": note.noteID.uuidString]
-      let request = UNNotificationRequest(
-        identifier: note.noteID.uuidString, content: content, trigger: nil)
-      do {
-        try await UNUserNotificationCenter.current().add(request)
-      } catch {
-        logger.error("Note \(note.noteID, privacy: .public) notification failed: \(error)")
-      }
-    }
   }
 #endif

@@ -1,11 +1,9 @@
-import DestinationKit
 import Foundation
 import UserNotifications
 
 /// Takes the Wearer's tap on the notification that offers a Recording, and the
-/// tap, or Double Tap, on the notification that says a Note is ready. The
-/// system runs the Open action on the Watch, so it lands here.
-/// Add to Reminders runs on the iPhone and never reaches this Watch.
+/// tap on a Note's notification, which opens the Note. Its buttons, such as
+/// Add to Reminders and Retry, run on the iPhone and never reach this Watch.
 final class NotificationResponder: NSObject, UNUserNotificationCenterDelegate {
   private let notes: WatchNotes
 
@@ -27,9 +25,7 @@ final class NotificationResponder: NSObject, UNUserNotificationCenterDelegate {
       RecordingCommands.submit(command)
       return
     }
-    guard
-      action == UNNotificationDefaultActionIdentifier
-        || action == NoteReadyNotification.openActionIdentifier,
+    guard action == UNNotificationDefaultActionIdentifier,
       let text = response.notification.request.content.userInfo["noteID"] as? String,
       let noteID = UUID(uuidString: text)
     else { return }

@@ -8,11 +8,11 @@ import Testing
     .ready, .recording, .undoing, .paused, .interrupted,
   ]
 
-  @Test func theStandardChoicesMarkOpenAndTurnThePage() {
+  @Test func theStandardChoicesMarkAddToRemindersAndTurnThePage() {
     let standard = DoubleTapSettings.standard
 
     #expect(standard.recording == .mark)
-    #expect(standard.noteReady == .openNote)
+    #expect(standard.noteReady == .deliver(.reminders))
     #expect(standard.noteDetail == .nextPage)
   }
 
@@ -24,7 +24,7 @@ import Testing
   @Test func everyChoiceSurvivesInTheDefaults() throws {
     let defaults = try #require(UserDefaults(suiteName: "DoubleTapTests-\(UUID())"))
     for recording in RecordingDoubleTap.allCases {
-      for noteReady in [NoteReadyDoubleTap.openNote, .deliver(.reminders), .off] {
+      for noteReady in [NoteReadyDoubleTap.deliver(.reminders), .off] {
         for noteDetail in NoteDoubleTap.allCases {
           let settings = DoubleTapSettings(
             recording: recording, noteReady: noteReady, noteDetail: noteDetail)

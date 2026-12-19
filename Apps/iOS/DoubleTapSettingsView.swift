@@ -61,7 +61,6 @@ extension RecordingDoubleTap {
 extension NoteReadyDoubleTap {
   @MainActor fileprivate var title: String {
     switch self {
-    case .openNote: String(localized: "Open Note")
     case .deliver(let destination):
       DoubleTapSettingsModel.deliverButtons.first { $0.destination == destination }?.title
         ?? destination.rawValue

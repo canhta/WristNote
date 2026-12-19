@@ -9,6 +9,7 @@
   import SwiftData
   import SwiftUI
   import TransferKit
+  import UserNotifications
   import os
 
   /// Debug toolbar action: runs a fixture Recording through the pipeline with a
@@ -63,6 +64,15 @@
     static var ticksAToDo: Bool {
       ProcessInfo.processInfo.arguments.contains("-tickToDo")
     }
+    /// Posts the Note's notification this many seconds later, so it arrives
+    /// with the app in the background: `-notifyIn 8`.
+    static var notificationDelay: TimeInterval? {
+      let arguments = ProcessInfo.processInfo.arguments
+      guard let index = arguments.firstIndex(of: "-notifyIn"), index + 1 < arguments.count else {
+        return nil
+      }
+      return TimeInterval(arguments[index + 1])
+    }
     /// Makes the fixture Recording happen during a recurring "Design sync".
     static var usesFixtureCalendar: Bool {
       ProcessInfo.processInfo.arguments.contains("-fixtureCalendar")
@@ -74,6 +84,32 @@
     static let chunkMilliseconds = 30_000
     /// The Wearer's Mark, while saying when Lan's deck is due.
     static let markMilliseconds = 6_000
+
+    /// Posts the pipeline's notifications after `notificationDelay`.
+    struct DelayedNotifier: NoteNotifier {
+      let seconds: TimeInterval
+
+      static func ifAsked() async throws -> DelayedNotifier? {
+        guard let seconds = notificationDelay else { return nil }
+        _ = try await UNUserNotificationCenter.current().requestAuthorization(options: [
+          .alert, .sound,
+        ])
+        return DelayedNotifier(seconds: seconds)
+      }
+
+      func post(_ notification: NoteNotificationContent) async {
+        let posted = notification.request
+        try? await UNUserNotificationCenter.current().add(
+          UNNotificationRequest(
+            identifier: posted.identifier, content: posted.content,
+            trigger: UNTimeIntervalNotificationTrigger(timeInterval: seconds, repeats: false)))
+      }
+
+      func remove(_ identifiers: [String]) async {
+        UNUserNotificationCenter.current().removePendingNotificationRequests(
+          withIdentifiers: identifiers)
+      }
+    }
 
     /// Writes tone Chunks for a new Recording and delivers them out of order,
     /// with a duplicate, as WatchConnectivity might.
@@ -88,7 +124,9 @@
         ],
         retention: { AudioRetention.stored() },
         rules: { Rule.stored() },
-        calendar: { usesFixtureCalendar ? FixtureCalendar() : nil }
+        calendar: { usesFixtureCalendar ? FixtureCalendar() : nil },
+        notifier: try await DelayedNotifier.ifAsked(),
+        showsNoteText: { NotificationSettings().showsNoteText }
       )
       let noteID = UUID()
       let chunks = try writeChunks(noteID: noteID)

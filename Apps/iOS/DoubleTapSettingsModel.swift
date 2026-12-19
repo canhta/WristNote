@@ -7,7 +7,7 @@ import UserNotifications
 
 /// The Wearer's Double Tap choices. Each change is kept here, sent to the
 /// Watch, and, for the notification choice, applied to the buttons under the
-/// "Note ready" notification.
+/// notification that says a Note is ready.
 @MainActor @Observable
 final class DoubleTapSettingsModel {
   var settings: DoubleTapSettings {
@@ -21,15 +21,15 @@ final class DoubleTapSettingsModel {
 
   @ObservationIgnored private let outbox: WatchOutbox
 
-  /// The Destinations the "Note ready" notification offers a button for.
+  /// The Destinations a Note's notification offers a button for.
   static let deliverButtons = [
-    NoteReadyNotification.DeliverButton(
+    NoteNotification.DeliverButton(
       destination: .reminders, title: String(localized: "Add to Reminders"))
   ]
 
   /// What the Wearer can choose for Double Tap on that notification.
   static let noteReadyChoices: [NoteReadyDoubleTap] =
-    [.openNote] + deliverButtons.map { .deliver($0.destination) } + [.off]
+    deliverButtons.map { .deliver($0.destination) } + [.off]
 
   init(outbox: WatchOutbox) {
     self.outbox = outbox
@@ -44,8 +44,7 @@ final class DoubleTapSettingsModel {
   }
 
   private func registerNotificationButtons() {
-    UNUserNotificationCenter.current().setNotificationCategories([
-      NoteReadyNotification.category(for: settings.noteReady, offering: Self.deliverButtons)
-    ])
+    UNUserNotificationCenter.current().setNotificationCategories(
+      NoteNotification.categories(for: settings.noteReady, offering: Self.deliverButtons))
   }
 }

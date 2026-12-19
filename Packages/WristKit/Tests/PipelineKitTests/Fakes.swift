@@ -308,3 +308,26 @@ enum Fixture {
     )
   }
 }
+
+/// Stands in for the notification center: what is shown, in the order
+/// posted, with a repost replacing the one of the same identifier.
+final class FakeNotifier: NoteNotifier {
+  private let state = Mutex<(posted: [NoteNotificationContent], shown: [String])>(([], []))
+
+  /// Every notification posted, repeats included.
+  var posted: [NoteNotificationContent] { state.withLock { $0.posted } }
+  /// The identifiers shown now.
+  var shown: [String] { state.withLock { $0.shown } }
+
+  func post(_ notification: NoteNotificationContent) async {
+    state.withLock {
+      $0.posted.append(notification)
+      $0.shown.removeAll { $0 == notification.identifier }
+      $0.shown.append(notification.identifier)
+    }
+  }
+
+  func remove(_ identifiers: [String]) async {
+    state.withLock { $0.shown.removeAll { identifiers.contains($0) } }
+  }
+}
