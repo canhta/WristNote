@@ -211,26 +211,28 @@ import WristKitTestSupport
     #expect(result.usage.audioSeconds == 0)
   }
 
+  /// The Note language says what a Note is written in, never what was said
+  /// (ADR-0010): speech is heard in the Wearer's spoken language.
   @Test(arguments: [
-    (NoteLanguage.automatic, SpokenLanguage.vietnamese, SpokenLanguage.vietnamese),
-    (.automatic, .english, .english),
-    (.vietnamese, .english, .vietnamese),
-    (.english, .vietnamese, .english),
+    (NoteLanguage.automatic, SpokenLanguage.vietnamese),
+    (.automatic, .english),
+    (.english, .vietnamese),
+    (.vietnamese, .english),
   ])
-  func transcribesInTheNoteLanguageTheWearerChoseOrElseTheirOwn(
-    noteLanguage: NoteLanguage, wearers: SpokenLanguage, expected: SpokenLanguage
+  func transcribesInTheWearersSpokenLanguageWhateverTheNoteLanguage(
+    noteLanguage: NoteLanguage, spoken: SpokenLanguage
   ) async throws {
     let audio = try EngineFixture.audioFile()
     let transcriber = ScriptedTranscriber(speech: [audio: "Xin chào."])
     let model = ScriptedLanguageModel([ScriptedLanguageModel.content(Self.note(items: []))])
 
-    _ = try await Self.engine(model, transcriber: transcriber, spokenLanguage: wearers).makeNote(
+    _ = try await Self.engine(model, transcriber: transcriber, spokenLanguage: spoken).makeNote(
       from: EngineFixture.input(
         segments: [
           SegmentAudio(id: 0, audio: audio, startMilliseconds: 0, durationMilliseconds: 4_000)
         ], noteLanguage: noteLanguage))
 
-    #expect(await transcriber.calls.map(\.language) == [expected])
+    #expect(await transcriber.calls.map(\.language) == [spoken])
   }
 
   @Test(arguments: [

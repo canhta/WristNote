@@ -4,8 +4,8 @@ import os
 
 /// An Engine made of a transcription plan and a writing plan (ADR-0004).
 /// Each plan lists the stages to try in order: a stage runs only when the
-/// one before it failed for this Recording, so with Automatic the Apple stage
-/// runs first and OpenAI takes over when it cannot. The last stage's error is
+/// one before it failed for this Recording, so with Automatic writing the
+/// Apple stage runs first and OpenAI takes over when it cannot. The last stage's error is
 /// the pipeline's, which keeps the Recording and tries again.
 public struct StagedEngine: Engine {
   public let transcription: [any Transcriber]

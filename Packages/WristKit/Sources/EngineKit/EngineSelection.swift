@@ -33,8 +33,9 @@ public enum AppleIntelligence: Hashable, Sendable {
 
 /// Where the Wearer wants one stage of making a Note to run (ADR-0004).
 public enum StageSetting: String, CaseIterable, Codable, Hashable, Sendable {
-  /// Apple when it can run the stage on this iPhone, else OpenAI with a key;
-  /// a failed Apple stage runs again on OpenAI.
+  /// For transcription, OpenAI with a key and on this iPhone without one;
+  /// for writing, Apple when it can run on this iPhone, else OpenAI with a
+  /// key, and a failed Apple stage runs again on OpenAI.
   case automatic
   /// On this iPhone only, never sent to OpenAI.
   case apple
@@ -42,14 +43,23 @@ public enum StageSetting: String, CaseIterable, Codable, Hashable, Sendable {
   case openAI
 }
 
-/// The Wearer's choice for each stage. Automatic for both until they choose.
+/// The Wearer's choice for each stage, and the language on-device
+/// transcription hears. Automatic for both stages until they choose, and the
+/// first of English and Vietnamese in their preferred languages.
 public struct EngineSettings: Codable, Hashable, Sendable {
   public var transcription: StageSetting
   public var writing: StageSetting
+  /// What Apple's transcriber listens for: it takes one locale, and the
+  /// interface language says nothing about what the Wearer speaks (#107).
+  public var spokenLanguage: SpokenLanguage
 
-  public init(transcription: StageSetting = .automatic, writing: StageSetting = .automatic) {
+  public init(
+    transcription: StageSetting = .automatic, writing: StageSetting = .automatic,
+    spokenLanguage: SpokenLanguage = .preferred()
+  ) {
     self.transcription = transcription
     self.writing = writing
+    self.spokenLanguage = spokenLanguage
   }
 
   public static let defaultsKey = "engineSettings"
@@ -121,14 +131,16 @@ public struct EngineSelection: Sendable {
   private let openAI: OpenAISetup
   private let settings: @Sendable () -> EngineSettings
   private let apple: @Sendable () -> AppleCapabilities
-  private let appleEngine: @Sendable () -> any Transcriber & NoteWriter
+  private let appleEngine: @Sendable (SpokenLanguage) -> any Transcriber & NoteWriter
   private let openAIEngine: @Sendable (OpenAISetup) throws -> (any Transcriber & NoteWriter)?
 
   public init(
     openAI: OpenAISetup,
     settings: @escaping @Sendable () -> EngineSettings = { .stored() },
     apple: @escaping @Sendable () -> AppleCapabilities = { .current() },
-    appleEngine: @escaping @Sendable () -> any Transcriber & NoteWriter = { AppleEngine() },
+    appleEngine: @escaping @Sendable (SpokenLanguage) -> any Transcriber & NoteWriter = {
+      AppleEngine(spokenLanguage: $0)
+    },
     openAIEngine: @escaping @Sendable (OpenAISetup) throws -> (any Transcriber & NoteWriter)? = {
       try $0.engine()
     }
@@ -141,7 +153,10 @@ public struct EngineSelection: Sendable {
   }
 
   public func plans() throws -> Plans {
-    let settings = settings()
+    try plans(settings())
+  }
+
+  private func plans(_ settings: EngineSettings) throws -> Plans {
     let device = apple()
     let hasKey = try openAI.isReady()
     let writingBlock: Block? =
@@ -149,33 +164,45 @@ public struct EngineSelection: Sendable {
       case .available: nil
       case .unavailable(let reason): .appleIntelligenceUnavailable(reason)
       }
+    let transcriptionBlock: Block? =
+      device.transcription ? nil : .onDeviceTranscriptionUnavailable
     return Plans(
       transcription: Self.plan(
-        settings.transcription,
-        appleBlock: device.transcription
-          ? nil : .onDeviceTranscriptionUnavailable, hasKey: hasKey),
-      writing: Self.plan(settings.writing, appleBlock: writingBlock, hasKey: hasKey))
+        settings.transcription, appleBlock: transcriptionBlock, hasKey: hasKey,
+        automatic: hasKey ? [.openAI] : (transcriptionBlock == nil ? [.apple] : [])),
+      writing: Self.plan(
+        settings.writing, appleBlock: writingBlock, hasKey: hasKey,
+        automatic: (writingBlock == nil ? [.apple] : []) + (hasKey ? [.openAI] : [])))
   }
 
-  private static func plan(_ setting: StageSetting, appleBlock: Block?, hasKey: Bool) -> Plan {
+  /// One stage's plan. Automatic transcribes on OpenAI whenever there is a
+  /// key: on-device transcription that hears the wrong language "succeeds"
+  /// with nonsense and never falls back, and Eval measured it worse on dev
+  /// (#21/#98, `Eval/Results/apple-engine-dev-20261219.md`): Vietnamese SyER
+  /// 32.6% vs 4.3%, English WER 15.2% vs 3.9%, Item F1 8.8 points lower.
+  private static func plan(
+    _ setting: StageSetting, appleBlock: Block?, hasKey: Bool, automatic: [EngineName]
+  ) -> Plan {
     switch setting {
     case .apple:
-      return appleBlock.map(Plan.blocked) ?? .runs([.apple])
+      appleBlock.map(Plan.blocked) ?? .runs([.apple])
     case .openAI:
-      return hasKey ? .runs([.openAI]) : .blocked(.openAIKeyNeeded)
+      hasKey ? .runs([.openAI]) : .blocked(.openAIKeyNeeded)
     case .automatic:
-      let names = (appleBlock == nil ? [EngineName.apple] : []) + (hasKey ? [.openAI] : [])
-      return names.isEmpty ? .blocked(.openAIKeyNeeded) : .runs(names)
+      automatic.isEmpty ? .blocked(.openAIKeyNeeded) : .runs(automatic)
     }
   }
 
   /// The Engine the plans make, or nil while a stage is blocked.
   public func engine() throws -> StagedEngine? {
-    let plans = try plans()
+    let settings = settings()
+    let plans = try plans(settings)
     guard case .runs(let transcription) = plans.transcription,
       case .runs(let writing) = plans.writing
     else { return nil }
-    let apple = transcription.contains(.apple) || writing.contains(.apple) ? appleEngine() : nil
+    let apple =
+      transcription.contains(.apple) || writing.contains(.apple)
+      ? appleEngine(settings.spokenLanguage) : nil
     let openAI =
       transcription.contains(.openAI) || writing.contains(.openAI)
       ? try openAIEngine(openAI) : nil

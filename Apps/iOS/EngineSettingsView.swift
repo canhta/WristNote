@@ -21,9 +21,15 @@ struct EngineSettingsView: View {
             Text("On This iPhone").tag(StageSetting.apple)
             Text("OpenAI").tag(StageSetting.openAI)
           }
+          if hearsOnDevice {
+            Picker("Spoken Language", selection: $model.settings.spokenLanguage) {
+              Text("English").tag(SpokenLanguage.english)
+              Text("Tiếng Việt").tag(SpokenLanguage.vietnamese)
+            }
+          }
         } footer: {
           Text(
-            "On this iPhone is free and nothing leaves it. OpenAI hears accents and mixed English and Vietnamese better, and is billed to your key. Automatic uses this iPhone, and OpenAI with your key when it can't."
+            "On this iPhone is free, nothing leaves it, and it hears the spoken language you choose. OpenAI hears accents and mixed English and Vietnamese better, and is billed to your key. Automatic uses OpenAI with your key, and this iPhone without one."
           )
         }
         Section {
@@ -56,6 +62,17 @@ struct EngineSettingsView: View {
         }
       }
       .sheet(isPresented: $isSettingUpKey) { EngineSetupView() }
+    }
+  }
+
+  /// Whether this iPhone transcribes under the setting (ADR-0004): On This
+  /// iPhone, or Automatic without a key. Its transcriber hears one language,
+  /// the Wearer's choice next to it, never the interface's (#107).
+  private var hearsOnDevice: Bool {
+    switch model.settings.transcription {
+    case .apple: true
+    case .automatic: !model.hasOpenAIKey
+    case .openAI: false
     }
   }
 

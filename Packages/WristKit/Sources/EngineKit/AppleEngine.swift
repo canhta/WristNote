@@ -31,12 +31,12 @@ public struct AppleEngine: Transcriber, NoteWriter {
   /// the model.
   public func writeSections(_ input: SectionsInput) async throws -> SectionsResult { .none }
 
-  /// - Parameter spokenLanguage: what the Wearer speaks when their Note
-  ///   language is automatic; their chosen Note language wins otherwise.
+  /// - Parameter spokenLanguage: what the Wearer speaks, from their
+  ///   Transcription settings (`EngineSettings.spokenLanguage`).
   public init(
     transcriber: any AppleTranscriber = SpeechAnalyzerTranscriber(),
     model: any AppleLanguageModel = OnDeviceLanguageModel(),
-    spokenLanguage: SpokenLanguage = .preferred()
+    spokenLanguage: SpokenLanguage
   ) {
     self.transcriber = transcriber
     self.model = model
@@ -108,15 +108,11 @@ public struct AppleEngine: Transcriber, NoteWriter {
 
   // MARK: - Transcription
 
-  /// Transcribes every Segment on the device, in the Note language when the
-  /// Wearer chose one, else in their spoken language. Nothing is billed.
+  /// Transcribes every Segment on the device in the Wearer's spoken
+  /// language: the Note language says what a Note is written in, never what
+  /// was said (ADR-0010). Nothing is billed.
   public func transcribe(_ input: EngineInput) async throws -> Transcription {
-    let language: SpokenLanguage =
-      switch input.noteLanguage {
-      case .english: .english
-      case .vietnamese: .vietnamese
-      case .automatic: spokenLanguage
-      }
+    let language = spokenLanguage
     let vocabulary = TranscriptionKeywords.sanitised(input.vocabulary)
     let texts = try await withThrowingTaskGroup(of: [(Int, String)].self) { group in
       for run in OpenAIEngine.runs(of: input.segments, count: Self.maxConcurrentTranscriptions) {

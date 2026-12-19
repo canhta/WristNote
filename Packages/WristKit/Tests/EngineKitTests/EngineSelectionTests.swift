@@ -14,20 +14,25 @@ import WristKitTestSupport
   private static func selection(
     transcription: StageSetting = .automatic, writing: StageSetting = .automatic,
     onDeviceTranscription: Bool = true, appleIntelligence: AppleIntelligence = .available,
-    openAIKey: Bool = false
+    openAIKey: Bool = false, spokenLanguage: SpokenLanguage = .english,
+    heard: Changeable<[SpokenLanguage]> = Changeable([])
   ) throws -> EngineSelection {
     let setup = OpenAISetup(keyStore: InMemoryKeyStore())
     if openAIKey { try setup.accept(OpenAIDisclosure.current(), key: "sk-test-not-a-real-key") }
     return EngineSelection(
       openAI: setup,
-      settings: { EngineSettings(transcription: transcription, writing: writing) },
+      settings: {
+        EngineSettings(
+          transcription: transcription, writing: writing, spokenLanguage: spokenLanguage)
+      },
       apple: {
         AppleCapabilities(transcription: onDeviceTranscription, writing: appleIntelligence)
       },
-      appleEngine: {
-        AppleEngine(
+      appleEngine: { language in
+        heard.current.append(language)
+        return AppleEngine(
           transcriber: ScriptedTranscriber(speech: [:]), model: ScriptedLanguageModel([]),
-          spokenLanguage: .english)
+          spokenLanguage: language)
       })
   }
 
@@ -41,10 +46,14 @@ import WristKitTestSupport
     #expect(try Self.names(selection.engine()) == [[.apple], [.apple]])
   }
 
-  @Test func automaticWithAKeyFallsBackToOpenAIForEachStage() throws {
+  /// #107: Apple's transcriber heard Vietnamese as English nonsense, and a
+  /// stage that "succeeds" never falls back. With a key, Automatic
+  /// transcribes on OpenAI (#21/#98: Item keyword score 64.9% vs 29.6%,
+  /// Vietnamese SyER 4.3% vs 32.6%) and still writes on Apple first.
+  @Test func automaticWithAKeyTranscribesWithOpenAIAndWritesOnAppleFirst() throws {
     let selection = try Self.selection(openAIKey: true)
 
-    #expect(try Self.names(selection.engine()) == [[.apple, .openAI], [.apple, .openAI]])
+    #expect(try Self.names(selection.engine()) == [[.openAI], [.apple, .openAI]])
   }
 
   @Test(arguments: reasons)
@@ -54,7 +63,7 @@ import WristKitTestSupport
     let withKey = try Self.selection(appleIntelligence: .unavailable(reason), openAIKey: true)
     let withoutKey = try Self.selection(appleIntelligence: .unavailable(reason))
 
-    #expect(try Self.names(withKey.engine()) == [[.apple, .openAI], [.openAI]])
+    #expect(try Self.names(withKey.engine()) == [[.openAI], [.openAI]])
     #expect(try withoutKey.engine() == nil)
     #expect(try withoutKey.plans().writing == .blocked(.openAIKeyNeeded))
     #expect(try withoutKey.plans().transcription == .runs([.apple]))
@@ -111,12 +120,25 @@ import WristKitTestSupport
     #expect(try selection.plans().block == .openAIKeyNeeded)
   }
 
+  @Test func onDeviceTranscriptionHearsTheSpokenLanguageTheWearerChose() throws {
+    let heard = Changeable<[SpokenLanguage]>([])
+    let selection = try Self.selection(
+      transcription: .apple, openAIKey: true, spokenLanguage: .vietnamese, heard: heard)
+
+    #expect(try Self.names(selection.engine()) == [[.apple], [.apple, .openAI]])
+    #expect(heard.current == [.vietnamese])
+  }
+
   @Test func theSettingIsStoredAndAutomaticUntilChosen() throws {
     let defaults = try #require(UserDefaults(suiteName: UUID().uuidString))
     #expect(EngineSettings.stored(in: defaults) == EngineSettings())
-    try EngineSettings(transcription: .openAI, writing: .apple).store(in: defaults)
-    #expect(
-      EngineSettings.stored(in: defaults) == EngineSettings(transcription: .openAI, writing: .apple)
-    )
+    let chosen = EngineSettings(
+      transcription: .openAI, writing: .apple, spokenLanguage: .vietnamese)
+    try chosen.store(in: defaults)
+    #expect(EngineSettings.stored(in: defaults) == chosen)
+  }
+
+  @Test func theSpokenLanguageDefaultsFromThePreferredLanguagesUntilChosen() {
+    #expect(EngineSettings().spokenLanguage == SpokenLanguage.preferred())
   }
 }
