@@ -394,7 +394,7 @@ private struct ActionsPage: View {
         dismiss()
       }
     } message: {
-      Text("Also deletes it and its Recording on iPhone.")
+      Text("Deletes it on iPhone too, with its Recording.")
     }
   }
 }

@@ -139,7 +139,7 @@ extension QuestionFailure {
     case .noEngine:
       LocalizedStringResource("Add your OpenAI key on iPhone.")
     case .offline:
-      LocalizedStringResource("iPhone is offline.")
+      LocalizedStringResource("Couldn't reach OpenAI.")
     case .failed: LocalizedStringResource("No answer.")
     }
   }

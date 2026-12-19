@@ -462,13 +462,13 @@
         }
       }
     },
-    "Also deletes it and its Recording on iPhone.": {
+    "Deletes it on iPhone too, with its Recording.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Also deletes it and its Recording on iPhone."
+            "value": "Deletes it on iPhone too, with its Recording."
           }
         },
         "vi": {
@@ -1210,19 +1210,19 @@
         }
       }
     },
-    "iPhone is offline.": {
+    "Couldn't reach OpenAI.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "iPhone is offline."
+            "value": "Couldn't reach OpenAI."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "iPhone đang ngoại tuyến."
+            "value": "Không kết nối được OpenAI."
           }
         }
       }
