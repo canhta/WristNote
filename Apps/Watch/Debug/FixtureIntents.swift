@@ -3,15 +3,16 @@
   import NoteKit
 
   /// The simulator cannot tap a Control, so launching with
-  /// `-performIntent start-memo|start-meeting|start-lecture|toggle-on|toggle-off|open-link`
+  /// `-performIntent start-memo|start-meeting|start-lecture|toggle-on|toggle-off|open-link|pause`
   /// (several, comma-separated, run three seconds apart) runs those Controls'
   /// intents inside the app, as the system does (`open-link` sends the
-  /// complication's lecture link):
+  /// complication's lecture link; `pause` presses Pause, which no Control
+  /// does, for a screenshot of the paused screen):
   ///
   ///     xcrun simctl launch <device> com.canhta.wristnote.watchkitapp \
   ///       -performIntent toggle-on,toggle-off
   enum FixtureIntents {
-    static func performIfAsked() {
+    @MainActor static func performIfAsked(recording: RecordingModel) {
       let arguments = ProcessInfo.processInfo.arguments
       guard let flag = arguments.firstIndex(of: "-performIntent"),
         arguments.indices.contains(flag + 1)
@@ -27,6 +28,7 @@
             let intent = ToggleRecordingIntent()
             intent.value = name == "toggle-on"
             _ = try? await intent.perform()
+          case "pause": await recording.pause()
           case "open-link":
             let link = StartRequest(mode: .lecture).url
             if let command = RecordingCommand(url: link) { RecordingCommands.submit(command) }

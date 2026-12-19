@@ -92,14 +92,17 @@ struct NoteListView: View {
   private var search: NoteSearch { NoteSearch(text: searchText, mode: filter.mode) }
 
   var body: some View {
-    let results = search.results(from: notes)
+    let results = search.results(from: notes).filter { $0.status == .ready }
+    // Where each Recording is comes first (DESIGN.md, Priorities): a Note in
+    // progress sits on top, never in a day group, until it is ready.
+    let inProgress = search.isEmpty ? notes.filter { $0.status != .ready } : []
     NavigationStack(path: $path) {
       List {
-        if !notes.isEmpty {
-          Section {
-            NoteFilterBar(selection: $filter)
-              .listRowInsets(EdgeInsets())
-              .listRowBackground(Color.clear)
+        if !inProgress.isEmpty {
+          Section("In Progress") {
+            ForEach(inProgress) { note in
+              NoteRow(note: note, player: player, zoom: zoom)
+            }
           }
         }
         if engineSetup.block == .openAIKeyNeeded {
@@ -124,6 +127,14 @@ struct NoteListView: View {
             }
           }
         }
+        if !notes.isEmpty {
+          Section {
+            NoteFilterBar(selection: $filter)
+              .listRowInsets(EdgeInsets())
+              .listRowBackground(Color.clear)
+          }
+          .listSectionSpacing(Spacing.s)
+        }
         if filter == .series {
           seriesGroups(of: results)
         } else {
@@ -131,13 +142,14 @@ struct NoteListView: View {
         }
         // In the list, not over it, so it never covers the rows above it.
         Section {
-          emptyState(results: results)
+          emptyState(results: results, inProgress: inProgress)
             // A row would otherwise cut the title to one line at large sizes.
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity)
         }
         .listRowBackground(Color.clear)
       }
+      .animation(motion.animation(.reveal), value: inProgress.map(\.id))
       .searchableOnceThereAreNotes(
         !notes.isEmpty, text: $searchText, prompt: "Search Notes and Transcripts"
       )
@@ -147,8 +159,6 @@ struct NoteListView: View {
           searchText = ""
         }
       }
-      .scrollContentBackground(.hidden)
-      .background { NotesBackground() }
       // The last row scrolls clear of the floating search field.
       .contentMargins(.bottom, Spacing.xxl * 2, for: .scrollContent)
       .navigationDestination(for: Note.self) { note in
@@ -261,6 +271,15 @@ struct NoteListView: View {
         if arguments.contains(FixtureTimeline.launchArgument) {
           FixtureTimeline.seed(in: modelContext)
         }
+        // With `-seedStatusNotes`, opens the failed Note, for a screenshot of
+        // its status block.
+        if arguments.contains("-openFailedNote"),
+          let note = try? modelContext.fetch(FetchDescriptor<Note>()).first(where: {
+            $0.status == .failed
+          })
+        {
+          path = [note]
+        }
         if let title = arguments.firstIndex(of: "-openNote").flatMap({
           arguments.indices.contains($0 + 1) ? arguments[$0 + 1] : nil
         }),
@@ -304,8 +323,8 @@ extension View {
 extension NoteListView {
   /// What the list says when it shows no Notes: how to make the first one,
   /// that a filter or search found none, or how Series come about.
-  @ViewBuilder fileprivate func emptyState(results: [Note]) -> some View {
-    if notes.isEmpty && engineSetup.isReady {
+  @ViewBuilder fileprivate func emptyState(results: [Note], inProgress: [Note]) -> some View {
+    if notes.isEmpty {
       ContentUnavailableView {
         Label {
           Text("No Notes Yet")
@@ -320,7 +339,7 @@ extension NoteListView {
       } description: {
         Text("Tap Record on your Apple Watch. The Note appears here soon after you stop.")
       }
-    } else if !notes.isEmpty && results.isEmpty {
+    } else if results.isEmpty && inProgress.isEmpty {
       if search.isEmpty {
         ContentUnavailableView {
           Label {
@@ -375,32 +394,5 @@ extension NoteListView {
     if calendar.isDateInToday(day) { return String(localized: "Today") }
     if calendar.isDateInYesterday(day) { return String(localized: "Yesterday") }
     return day.formatted(.dateTime.weekday(.wide).month().day())
-  }
-}
-
-/// The Notes list's sense of place: a soft ink wash at the top that fades
-/// into the grouped background. Flat under Reduce Transparency and Increase
-/// Contrast, which ask for less blending, not more.
-private struct NotesBackground: View {
-  @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
-  @Environment(\.colorSchemeContrast) private var contrast
-  @Environment(\.colorScheme) private var scheme
-  @Environment(\.self) private var environment
-
-  var body: some View {
-    ZStack(alignment: .top) {
-      Palette.groupedBackground
-      if !reduceTransparency && contrast == .standard {
-        LinearGradient(
-          colors: [
-            Palette.accent.resolve(in: environment).opacity(scheme == .dark ? 0.22 : 0.14),
-            .clear,
-          ],
-          startPoint: .top, endPoint: .bottom
-        )
-        .frame(height: 320)
-      }
-    }
-    .ignoresSafeArea()
   }
 }

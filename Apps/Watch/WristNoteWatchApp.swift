@@ -51,7 +51,7 @@ struct WristNoteWatchApp: App {
       FixtureNotes.seedIfAsked(into: notes)
       FixtureTemplateName.installIfAsked(into: templates)
       FixtureQuestion.installIfAsked(into: questions)
-      FixtureIntents.performIfAsked()
+      FixtureIntents.performIfAsked(recording: recording)
     #endif
   }
 

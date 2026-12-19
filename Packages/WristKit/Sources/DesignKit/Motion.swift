@@ -4,7 +4,7 @@ import SwiftUI
 public enum Motion {
   /// A screen's state changes: ready → recording → stopped.
   public static let state = Animation.snappy(duration: 0.3)
-  /// A Mark lands, a pill changes.
+  /// A Mark lands, a state changes.
   public static let feedback = Animation.bouncy(duration: 0.35, extraBounce: 0.1)
   /// The voice ring following the input level, about ten updates a second.
   public static let level = Animation.linear(duration: 0.1)

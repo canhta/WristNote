@@ -35,6 +35,18 @@ An individual professional or student with an iPhone and an Apple Watch on iOS 2
 3. Lecture: key points, terms and review questions.
 4. Question: dictate a question on the Watch ("What did they want from me by Friday?") and get an Answer drawn from that Note.
 
+## What Wearers do most
+
+The primary Wearer is a professional in in-person or standing meetings; students come second. Positioning: **one tap, nothing lost**. There is no usage data yet, so this order comes from the scenarios above and from competitors' App Store complaints ([competitors](research/competitors.md) §3–5); TestFlight observation replaces it. [DESIGN.md](../DESIGN.md) orders every screen by it.
+
+1. **Record** on the Watch. Lost or stuck recordings are the top complaint across Watch note apps.
+2. **Know where the Recording is**: recording → sending → making the Note → ready, or failed and safe with Retry.
+3. **Read what came out**: Commitments, then Asks, Follow-ups, Decisions.
+4. **Get it out**: Reminders, Share with formatting kept.
+5. **Check it**: Evidence playback, transcript, correct a word.
+6. **Read on the wrist**: title, one-liner and Commitments; full-size targets.
+7. **Find and set up**: search, filters, Series, Templates, settings.
+
 ## Platform constraints
 
 Checked and cited in [docs/research/](research/).

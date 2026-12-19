@@ -923,23 +923,6 @@
         }
       }
     },
-    "Delivered To": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Delivered To"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đã gửi đến"
-          }
-        }
-      }
-    },
     "Destination": {
       "extractionState": "manual",
       "localizations": {
@@ -953,6 +936,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nơi nhận"
+          }
+        }
+      }
+    },
+    "Details": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Details"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chi tiết"
           }
         }
       }
@@ -1212,6 +1212,23 @@
         }
       }
     },
+    "In Progress": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Progress"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa xong"
+          }
+        }
+      }
+    },
     "In a Note": {
       "extractionState": "manual",
       "localizations": {
@@ -1327,23 +1344,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Danh sách"
-          }
-        }
-      }
-    },
-    "Made By": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Made By"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thực hiện bởi"
           }
         }
       }
@@ -2368,23 +2368,6 @@
         }
       }
     },
-    "Series: %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Series: %@"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chuỗi: %@"
-          }
-        }
-      }
-    },
     "Settings": {
       "extractionState": "manual",
       "localizations": {
@@ -2449,23 +2432,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ngôn ngữ nói"
-          }
-        }
-      }
-    },
-    "Start sound": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Start sound"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Âm bắt đầu"
           }
         }
       }
@@ -3299,6 +3265,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Khóa OpenAI của bạn đã được lưu trên iPhone này."
+          }
+        }
+      }
+    },
+    "Your Watch is still recording.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your Watch is still recording."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Watch của bạn vẫn đang ghi âm."
+          }
+        }
+      }
+    },
+    "Your Watch is still sending the Recording.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your Watch is still sending the Recording."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Watch của bạn vẫn đang gửi bản ghi âm."
           }
         }
       }

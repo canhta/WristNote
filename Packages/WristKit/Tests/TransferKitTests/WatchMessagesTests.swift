@@ -174,7 +174,7 @@ import TransferKit
 
   static let start = Date(timeIntervalSince1970: 1_800_000_000)
   static let names = WatchTemplateNames(
-    modes: [.memo: "Default", .meeting: "1:1", .lecture: "Lecture / Class"],
+    modes: [.meeting: "1:1", .lecture: "Lecture / Class"],
     nextEvent: .init(
       start: start, end: start.addingTimeInterval(1_800), templateName: "Stand-up"))
 
@@ -205,9 +205,15 @@ import TransferKit
     #expect(
       names.name(for: .lecture, at: Self.start.addingTimeInterval(3_600)) == "Lecture / Class")
     #expect(
-      names.name(for: .auto, at: Self.start.addingTimeInterval(3_600)) == "Default",
-      "an auto Recording is a memo until the Note is written")
+      names.name(for: .auto, at: Self.start.addingTimeInterval(3_600)) == nil,
+      "an auto Recording is a memo until the Note is written, and memos use Default")
     #expect(WatchTemplateNames(modes: [:]).name(for: .meeting, at: during) == nil)
+    let plainEvent = WatchTemplateNames(
+      modes: [.meeting: "1:1"],
+      nextEvent: .init(start: Self.start, end: Self.start.addingTimeInterval(1_800)))
+    #expect(
+      plainEvent.name(for: .meeting, at: during) == nil,
+      "an event written with Default shows no name, not the Mode's")
   }
 
   @Test func aContextNobodyRecognisesOrAMalformedOneIsIgnored() {

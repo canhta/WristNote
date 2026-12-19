@@ -43,10 +43,13 @@ enum NoteFilter: Hashable, CaseIterable {
   }
 }
 
-/// The filter chips under the navigation title. The selected chip is inked:
-/// ink text on an ink tint, bold, so it reads in every appearance.
+/// The filter chips above the day groups. The selected chip is neutral and
+/// prominent: the primary label, semibold, on the strongest system fill, since
+/// ink belongs to the primary action, Commitments and the ring. At
+/// accessibility sizes the chips become rounded rectangles.
 struct NoteFilterBar: View {
   @Binding var selection: NoteFilter
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   var body: some View {
     ScrollView(.horizontal, showsIndicators: false) {
@@ -55,7 +58,9 @@ struct NoteFilterBar: View {
           chip(filter)
         }
       }
-      .padding(.horizontal)
+      // The list's own row inset, so the first chip starts on the same
+      // leading line as the rows and headers under it.
+      .padding(.horizontal, Spacing.l + Spacing.xs)
     }
   }
 
@@ -65,10 +70,10 @@ struct NoteFilterBar: View {
       .font(.subheadline.weight(isSelected ? .semibold : .regular))
       .padding(.horizontal, Spacing.m)
       .padding(.vertical, Spacing.s - 1)
-      .foregroundStyle(isSelected ? AnyShapeStyle(Palette.accent) : AnyShapeStyle(.primary))
+      .foregroundStyle(.primary)
       .background(
-        isSelected ? AnyShapeStyle(Palette.selectedFill) : AnyShapeStyle(.fill.secondary),
-        in: .capsule
+        isSelected ? AnyShapeStyle(.fill) : AnyShapeStyle(.fill.quaternary),
+        in: ChipShape.for(dynamicTypeSize)
       )
       // The capsule stays small; the tap area is the HIG's 44 pt.
       .frame(minHeight: 44)

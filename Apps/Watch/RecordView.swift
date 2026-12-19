@@ -20,16 +20,17 @@ struct RecordView: View {
   @Environment(WatchTemplates.self) private var templates
   @Environment(\.motionPolicy) private var motion
 
-  private var isInUndoWindow: Bool {
-    if case .stopped = model.screen { true } else { false }
-  }
-
   var body: some View {
     let doubleTap = preferences.settings.recording.control(during: model.screen.activity)
     VStack(spacing: Spacing.xs) {
       switch model.screen {
       case .ready:
         ReadyView { Task { await model.start() } }
+        // Right under the ring, where the latest Recording is: the Wearer
+        // never wonders whether it was saved.
+        if let sync = model.sync {
+          LatestRecordingLine(progress: sync)
+        }
       case .recording(let startedAt):
         RecordingView(
           startedAt: startedAt, mode: model.mode,
@@ -51,11 +52,6 @@ struct RecordView: View {
           detail: LocalizedStringKey("Tap Resume to carry on."), elapsed: elapsed,
           doubleTap: doubleTap,
           resume: { Task { await model.resume() } }, stop: { Task { await model.stop() } })
-      }
-      // Chunks keep going to the iPhone during the Undo window, but the screen
-      // says one thing at a time: Undo first, then where the Recording is.
-      if let sync = model.sync, !isInUndoWindow {
-        SyncStatusView(progress: sync)
       }
       if let notice = model.notice {
         Text(notice)
@@ -124,43 +120,82 @@ struct StartSoundToggle: View {
   }
 }
 
-/// The voice ring filling as the latest Recording's Chunks reach the iPhone,
-/// then closing into a checkmark: "Sent to iPhone".
-private struct SyncStatusView: View {
+/// Where the latest Recording is, on one line under the ring: the voice ring
+/// filling as its Chunks reach the iPhone, "Sent to iPhone", then the Note's
+/// own state as the iPhone reports it, and its title once it is ready, which
+/// opens it. A failed Note says its Recording is safe.
+private struct LatestRecordingLine: View {
   let progress: SyncProgress
+  @Environment(WatchNotes.self) private var notes
   @Environment(\.motionPolicy) private var motion
 
+  private var note: WatchNote? { notes.recent.first { $0.noteID == progress.noteID } }
+
   var body: some View {
-    HStack(spacing: Spacing.s) {
-      if progress.isComplete {
-        Image(systemName: "checkmark.circle.fill")
-          .foregroundStyle(Palette.accent)
-          .transition(.symbolEffect(.drawOn))
-        Text("Sent to iPhone")
+    Group {
+      if let note {
+        noteLine(note)
+      } else if progress.isComplete {
+        HStack(spacing: Spacing.xs) {
+          Image(systemName: "checkmark.circle.fill")
+            .foregroundStyle(Palette.accent)
+            .transition(.symbolEffect(.drawOn))
+          Text("Sent to iPhone")
+        }
       } else {
-        Group {
+        HStack(spacing: Spacing.s) {
           // Until the iPhone has acknowledged a Chunk there is no progress to
           // show, and an empty ring reads as nothing happening.
-          if progress.deliveredChunks == 0 {
-            ProgressView()
-              .tint(Palette.accent)
-          } else {
-            VoiceRing(
-              .progress(Double(progress.deliveredChunks) / Double(max(progress.sentChunks, 1))),
-              tint: Palette.accent
-            )
+          Group {
+            if progress.deliveredChunks == 0 {
+              ProgressView()
+                .tint(Palette.accent)
+            } else {
+              VoiceRing(
+                .progress(Double(progress.deliveredChunks) / Double(max(progress.sentChunks, 1))),
+                tint: Palette.accent
+              )
+            }
           }
+          .frame(width: VoiceRing.syncStatusDiameter, height: VoiceRing.syncStatusDiameter)
+          Text("Sending to iPhone")
         }
-        .frame(width: VoiceRing.syncStatusDiameter, height: VoiceRing.syncStatusDiameter)
-        Text("Sending to iPhone")
       }
     }
-    .multilineTextAlignment(.leading)
-    .fixedSize(horizontal: false, vertical: true)
+    .labelStyle(.tight)
     .font(.footnote)
     .foregroundStyle(.secondary)
+    .multilineTextAlignment(.leading)
+    .fixedSize(horizontal: false, vertical: true)
     .animation(motion.animation(.state), value: progress.isComplete)
+    .animation(motion.animation(.state), value: note?.status)
     .accessibilityElement(children: .combine)
+  }
+
+  @ViewBuilder private func noteLine(_ note: WatchNote) -> some View {
+    if let status = StatusIndicator(status: note.status) {
+      VStack(spacing: Spacing.xxs) {
+        StatusLabel(status)
+          .fontWeight(.semibold)
+        if note.status == .failed {
+          Text("The Recording is safe on your iPhone.")
+            .multilineTextAlignment(.center)
+        }
+      }
+    } else {
+      NavigationLink(value: note) {
+        Label {
+          Text(note.status.title(for: note.title, mode: note.mode, recordedAt: note.recordedAt))
+            .foregroundStyle(.primary)
+            .lineLimit(2)
+        } icon: {
+          Image(systemName: "checkmark.circle.fill")
+            .foregroundStyle(Palette.accent)
+        }
+      }
+      .buttonStyle(.plain)
+      .hiddenInAlwaysOn()
+    }
   }
 }
 
