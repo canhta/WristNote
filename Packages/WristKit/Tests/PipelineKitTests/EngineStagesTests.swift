@@ -70,10 +70,15 @@ actor FakeStage: Transcriber, NoteWriter {
   /// `openAI` on an iPhone that can or cannot run Apple's stages.
   func pipeline(
     settings: EngineSettings = EngineSettings(), apple: FakeStage, openAI: FakeStage,
-    key: OpenAISetup, device: Changeable<AppleCapabilities> = Changeable(.everything)
+    key: OpenAISetup, device: Changeable<AppleCapabilities> = Changeable(.everything),
+    heard: Changeable<[SpokenLanguage]> = Changeable([])
   ) -> NotePipeline {
     let selection = EngineSelection(
-      openAI: key, settings: { settings }, apple: { device.current }, appleEngine: { apple },
+      openAI: key, settings: { settings }, apple: { device.current },
+      appleEngine: { language in
+        heard.current.append(language)
+        return apple
+      },
       openAIEngine: { try $0.isReady() ? openAI : nil })
     return NotePipeline(
       modelContainer: container,
@@ -102,10 +107,10 @@ actor FakeStage: Transcriber, NoteWriter {
       ).first)
   }
 
-  @Test @MainActor func automaticMakesTheNoteOnTheIPhoneAndSaysSo() async throws {
+  @Test @MainActor func automaticWithoutAKeyMakesTheNoteOnTheIPhoneAndSaysSo() async throws {
     let apple = FakeStage(.apple)
     let openAI = FakeStage(.openAI)
-    let pipeline = pipeline(apple: apple, openAI: openAI, key: try Self.key(saved: true))
+    let pipeline = pipeline(apple: apple, openAI: openAI, key: try Self.key(saved: false))
 
     let note = try note(try await record(pipeline))
 
@@ -117,23 +122,43 @@ actor FakeStage: Transcriber, NoteWriter {
     #expect(await openAI.written == 0)
   }
 
-  static let fallbackReasons: [EngineError] = [
-    .unsupportedLanguage, .modelUnavailable, .incomplete(reason: "context"), .refused,
-    .malformedResponse,
-  ]
-
-  @Test(arguments: fallbackReasons)
-  @MainActor func aFailedAppleTranscriptionRunsAgainOnOpenAI(_ reason: EngineError) async throws {
-    let apple = FakeStage(.apple, transcriptionFailure: reason)
+  /// #107: a Vietnamese Recording on an English-interface iPhone came back
+  /// as English nonsense from Apple's transcriber. With a key, Automatic
+  /// sends the audio to OpenAI, whatever the interface or spoken language.
+  @Test @MainActor func automaticWithAKeyTranscribesWithOpenAIOnAnEnglishInterface() async throws {
+    let apple = FakeStage(.apple)
+    let openAI = FakeStage(.openAI)
     let pipeline = pipeline(
-      apple: apple, openAI: FakeStage(.openAI), key: try Self.key(saved: true))
+      settings: EngineSettings(spokenLanguage: .english), apple: apple, openAI: openAI,
+      key: try Self.key(saved: true))
 
     let note = try note(try await record(pipeline))
 
     #expect(note.status == .ready)
     #expect(note.stages == NoteStages(transcription: .openAI, writing: .apple))
     #expect(note.usage.audioSeconds == 1)
+    #expect(await apple.transcribed == 0)
+    #expect(await openAI.transcribed == 1)
   }
+
+  @Test @MainActor func onDeviceTranscriptionHearsTheSpokenLanguageTheWearerChose() async throws {
+    let heard = Changeable<[SpokenLanguage]>([])
+    let apple = FakeStage(.apple)
+    let pipeline = pipeline(
+      settings: EngineSettings(transcription: .apple, spokenLanguage: .vietnamese),
+      apple: apple, openAI: FakeStage(.openAI), key: try Self.key(saved: true), heard: heard)
+
+    let note = try note(try await record(pipeline))
+
+    #expect(note.stages == NoteStages(transcription: .apple, writing: .apple))
+    #expect(await apple.transcribed == 1)
+    #expect(heard.current == [.vietnamese])
+  }
+
+  static let fallbackReasons: [EngineError] = [
+    .unsupportedLanguage, .modelUnavailable, .incomplete(reason: "context"), .refused,
+    .malformedResponse,
+  ]
 
   @Test(arguments: fallbackReasons)
   @MainActor func aFailedAppleWritingRunsAgainOnOpenAI(_ reason: EngineError) async throws {
@@ -145,7 +170,7 @@ actor FakeStage: Transcriber, NoteWriter {
 
     #expect(note.status == .ready)
     #expect(note.title == "Written by openAI")
-    #expect(note.stages == NoteStages(transcription: .apple, writing: .openAI))
+    #expect(note.stages == NoteStages(transcription: .openAI, writing: .openAI))
   }
 
   @Test @MainActor func whereAppleIntelligenceCannotRunOpenAIWritesFromTheStart() async throws {
@@ -157,7 +182,7 @@ actor FakeStage: Transcriber, NoteWriter {
 
     let note = try note(try await record(pipeline))
 
-    #expect(note.stages == NoteStages(transcription: .apple, writing: .openAI))
+    #expect(note.stages == NoteStages(transcription: .openAI, writing: .openAI))
     #expect(await apple.written == 0)
   }
 
@@ -197,7 +222,7 @@ actor FakeStage: Transcriber, NoteWriter {
 
     let note = try note(noteID)
     #expect(note.status == .ready)
-    #expect(note.stages == NoteStages(transcription: .apple, writing: .openAI))
+    #expect(note.stages == NoteStages(transcription: .openAI, writing: .openAI))
   }
 
   @Test @MainActor func appleNeverFallsBackEvenWithAKey() async throws {

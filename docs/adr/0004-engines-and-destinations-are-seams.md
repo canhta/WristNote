@@ -13,8 +13,9 @@ Each **Engine** is one adapter that offers either stage or both. The pipeline ta
 
 The setting, per stage, is **Automatic** (the default), **Apple** (called On-device for transcription) or **OpenAI**:
 
-- **Automatic** plans Apple first when Apple can run the stage on this iPhone, then OpenAI when the **Wearer** has saved a key. When the Apple stage fails for a **Recording** (the model is not ready, the language is not supported, the transcript is too long without Private Cloud Compute, or any error the Apple stage throws), that stage runs again on OpenAI. Saving a key is the consent to send data to OpenAI (ADR-0001), so a fallback needs no further question.
-- **Apple** never falls back: the **Wearer** chose to keep that stage on the iPhone.
+- **Automatic transcription** runs on OpenAI when the **Wearer** has saved a key, and on the iPhone only without one. Apple's transcriber hears one language per **Recording**, and a **Recording** heard in the wrong language comes back as fluent nonsense that "succeeds", so nothing falls back from it (#107: Vietnamese heard as English on an English-interface iPhone). Eval measured on-device transcription worse on dev (#21/#98, `Eval/Results/apple-engine-dev-20261219.md`, 42 fixtures, keyword score): Vietnamese SyER 32.6% against 4.3% for `gpt-transcribe`, English WER 15.2% against 3.9%, Item F1 8.8 points lower from transcription alone (interval [−13.6, −4.4]).
+- **Automatic writing** plans Apple first when Apple Intelligence can run on this iPhone, then OpenAI when the **Wearer** has saved a key. When the Apple stage fails for a **Recording** (the model is not ready, the transcript is too long without Private Cloud Compute, or any error the Apple stage throws), writing runs again on OpenAI. Saving a key is the consent to send data to OpenAI (ADR-0001), so a fallback needs no further question.
+- **Apple** never falls back: the **Wearer** chose to keep that stage on the iPhone. On-device transcription hears the **Wearer**'s **spoken language**, English or Vietnamese, chosen next to it in Transcription settings and defaulting to the first of the two in the iPhone's preferred languages. Neither the interface language nor the **Note language** decides it: the interface says nothing about what is spoken, and the **Note language** changes what a **Note** is written in, never what was said (ADR-0010).
 - **OpenAI** needs the key; the app asks for it once when the **Wearer** picks it.
 - A stage with nothing to run on (Apple cannot run it and there is no key) has no plan: the pipeline keeps the **Recording** queued with the problem in the **Wearer**'s words, and makes the **Note** once a stage can run. A failure of the last stage in a plan is the pipeline's to keep and retry, as before. A **Recording** is never lost to a missing stage.
 
@@ -32,5 +33,5 @@ A new **Engine** or **Destination** is one new adapter, with no change to captur
 ## Consequences
 
 - Eval runs every combination the setting allows as a system (`transcription=apple|openai,extraction=apple|openai`), so the setting is backed by numbers on dev.
-- Engine selection moves from "a saved key means OpenAI" to the setting: with Automatic, a key is a fallback, not a switch.
+- Engine selection moves from "a saved key means OpenAI" to the setting: with Automatic, a key moves transcription to OpenAI and is a fallback for writing.
 - Sources for the competitor check: https://superwhisper.com/docs/get-started/choose-your-model, https://apps.apple.com/app/id6749819451 (release notes 2.5 and 2.6), https://firebase.google.com/docs/ai-logic/hybrid/ios/configuration-options, https://developer.apple.com/documentation/foundationmodels/detecting-available-apple-foundation-models

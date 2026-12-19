@@ -90,6 +90,10 @@ _Avoid_: Account, user settings, persona
 The language a **Note** is written in: the **Profile** setting Automatic (the language the **Wearer** mostly spoke in that **Recording**), English or Vietnamese. It never changes what was said: Evidence quotes stay verbatim.
 _Avoid_: Output language, locale (that is the app's interface language)
 
+**Spoken language**:
+The language on-device transcription hears a **Recording** in, English or Vietnamese, chosen in Transcription settings next to On This iPhone and defaulting to the first of the two in the iPhone's preferred languages. Neither the interface language nor the **Note language** sets it (ADR-0004). OpenAI transcription hears both.
+_Avoid_: Recognition locale, input language
+
 **Learned term**:
 A word the **Wearer** corrected in a transcript, remembered so later **Recordings** are transcribed with it.
 _Avoid_: Correction (that is the act), dictionary entry, custom word
@@ -132,6 +136,7 @@ What the **Wearer** reads, one word per concept on every surface (iPhone, Watch,
 | Term / Review Question | Thuật ngữ / Câu hỏi ôn tập | Lecture. |
 | Evidence | dẫn chứng | The button that replays it: "Nghe lại đoạn này". |
 | Transcript | Bản chép lời | |
+| Spoken Language | Ngôn ngữ nói | Transcription settings; what this iPhone hears. |
 | Question / Answer | Câu hỏi / Câu trả lời | |
 | Profile | Hồ sơ | |
 | Vocabulary | Từ vựng | |
