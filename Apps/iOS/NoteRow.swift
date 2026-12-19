@@ -1,5 +1,6 @@
 import DesignKit
 import NoteKit
+import PipelineKit
 import SwiftUI
 
 /// One Note in a list (DESIGN.md, Layout). A ready Note leads with its meta
@@ -12,7 +13,7 @@ struct NoteRow: View {
   let player: RecordingPlayer
   /// Where a Note zooms open from; nil where the Note list's zoom does not reach.
   var zoom: Namespace.ID?
-  @Environment(\.retryNote) private var retryNote
+  @Environment(\.noteCommands) private var commands
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   private var isPlaying: Bool { player.playingNoteID == note.id }
@@ -84,7 +85,7 @@ struct NoteRow: View {
 
   private func retry() {
     let noteID = note.id
-    Task { await retryNote(noteID) }
+    Task { await commands.retry(noteID: noteID) }
   }
 
   /// Meta line, title, one-liner, then the counts the Wearer acts on.

@@ -8,14 +8,33 @@
   import PipelineKit
   import SwiftData
   import SwiftUI
+  import Synchronization
   import TransferKit
   import UserNotifications
   import os
 
-  /// Debug toolbar action: runs a fixture Recording through the pipeline with a
-  /// fake Engine, so the Note list can be checked without a Watch.
+  /// What debug launches swap in the app's one pipeline: the Engine, the
+  /// calendar and the notifier. Nil keeps the app's own.
+  enum FixtureSwaps {
+    static func engine() -> (any Engine)? {
+      if RefusingEngine.isAsked { return RefusingEngine() }
+      return FixtureRecording.usesFixtureEngine.withLock { $0 } ? FixtureEngine() : nil
+    }
+
+    static func calendar() -> (any CalendarSource)? {
+      FixtureRecording.usesFixtureCalendar ? FixtureCalendar() : nil
+    }
+
+    static func notifier() -> (any NoteNotifier)? {
+      FixtureRecording.notificationDelay.map(FixtureRecording.DelayedNotifier.init)
+    }
+  }
+
+  /// Debug toolbar action: runs a fixture Recording through the app's
+  /// pipeline with a fake Engine, so the Note list can be checked without a
+  /// Watch.
   struct FixtureRecordingButton: View {
-    @Environment(\.modelContext) private var modelContext
+    @Environment(\.noteCommands) private var commands
     @State private var isRunning = false
     @State private var failed = false
 
@@ -30,7 +49,7 @@
     private func run() async {
       isRunning = true
       do {
-        try await FixtureRecording.run(in: modelContext.container)
+        try await FixtureRecording.run(with: commands)
       } catch {
         failed = true
       }
@@ -43,6 +62,10 @@
     /// simulator checks without a tap:
     /// `xcrun simctl launch <device> com.canhta.wristnote -runFixtureRecording`.
     static let launchArgument = "-runFixtureRecording"
+    /// Whether the app's pipeline makes Notes with `FixtureEngine`: from
+    /// launch with the argument, or from the first fixture Recording on.
+    static let usesFixtureEngine = Mutex(
+      ProcessInfo.processInfo.arguments.contains(launchArgument))
     /// With the fixture argument, also opens the newest Note for a screenshot.
     /// Opens the first Note on its Transcript tab.
     static var showsTranscript: Bool {
@@ -89,15 +112,10 @@
     struct DelayedNotifier: NoteNotifier {
       let seconds: TimeInterval
 
-      static func ifAsked() async throws -> DelayedNotifier? {
-        guard let seconds = notificationDelay else { return nil }
-        _ = try await UNUserNotificationCenter.current().requestAuthorization(options: [
+      func post(_ notification: NoteNotificationContent) async {
+        _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [
           .alert, .sound,
         ])
-        return DelayedNotifier(seconds: seconds)
-      }
-
-      func post(_ notification: NoteNotificationContent) async {
         let posted = notification.request
         try? await UNUserNotificationCenter.current().add(
           UNNotificationRequest(
@@ -111,31 +129,19 @@
       }
     }
 
-    /// Writes tone Chunks for a new Recording and delivers them out of order,
-    /// with a duplicate, as WatchConnectivity might.
-    static func run(in container: ModelContainer) async throws {
-      let pipeline = NotePipeline(
-        modelContainer: container,
-        inbox: ChunkInbox(directory: try PhoneStorage.chunks()),
-        audioDirectory: try PhoneStorage.audio(),
-        engine: { FixtureEngine() },
-        destinations: [
-          RemindersDestination(store: EventKitReminderStore(), settings: RemindersSettings())
-        ],
-        retention: { AudioRetention.stored() },
-        rules: { Rule.stored() },
-        calendar: { usesFixtureCalendar ? FixtureCalendar() : nil },
-        notifier: try await DelayedNotifier.ifAsked(),
-        showsNoteText: { NotificationSettings().showsNoteText }
-      )
+    /// Writes tone Chunks for a new Recording and delivers them to the app's
+    /// pipeline out of order, with a duplicate, as WatchConnectivity might.
+    /// From here on the pipeline makes Notes with `FixtureEngine`.
+    static func run(with commands: NoteCommands) async throws {
+      usesFixtureEngine.withLock { $0 = true }
       let noteID = UUID()
       let chunks = try writeChunks(noteID: noteID)
       defer { try? FileManager.default.removeItem(at: chunks[0].file.deletingLastPathComponent()) }
       for index in [2, 0, 0, 1] {
-        try await pipeline.receive(chunks[index])
+        try await commands.receive(chunks[index])
       }
       if ticksAToDo {
-        try await pipeline.markDone(true, item: 1, ofNote: noteID)
+        await commands.markDone(true, item: 1, ofNote: noteID)
       }
     }
 

@@ -1,5 +1,6 @@
 import DesignKit
 import NoteKit
+import PipelineKit
 import SwiftUI
 
 /// Writes a Template of the Wearer's own, or edits one: a name, what it is
@@ -10,7 +11,7 @@ struct TemplateEditorView: View {
   let template: Template
   let isNew: Bool
   @Environment(TemplatesModel.self) private var templates
-  @Environment(\.templateActions) private var actions
+  @Environment(\.noteCommands) private var commands
   @Environment(\.dismiss) private var dismiss
   @State private var name: String
   @State private var summary: String
@@ -155,7 +156,7 @@ struct TemplateEditorView: View {
           template: draft, isReady: isSaveable,
           useForNote: { noteID in
             templates.save(draft)
-            try await actions.rewrite(noteID, .template(draft.id))
+            try await commands.rewrite(noteID: noteID, with: .template(draft.id))
             dismiss()
           },
           makeDefault: { mode in

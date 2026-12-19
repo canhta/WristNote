@@ -18,7 +18,7 @@ struct TemplatePreviewSection: View {
   /// Saves the Template if needed, then makes it the default for the Mode.
   let makeDefault: (Mode) -> Void
 
-  @Environment(\.templateActions) private var actions
+  @Environment(\.noteCommands) private var commands
   @Query(sort: \Note.recordedAt, order: .reverse) private var notes: [Note]
   @State private var noteID: UUID?
   @State private var phase = Phase.idle
@@ -123,7 +123,7 @@ struct TemplatePreviewSection: View {
     phase = .working
     Task {
       do {
-        let result = try await actions.preview(noteID, template)
+        let result = try await commands.preview(noteID: noteID, template: template)
         phase = .showing(result, noteID: noteID, mode: mode)
       } catch {
         phase = .failed(error)

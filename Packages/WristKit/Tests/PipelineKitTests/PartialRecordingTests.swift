@@ -178,7 +178,7 @@ import WristKitTestSupport
     try await pipeline(ScriptedEngine(draft: Fixture.draft())).resumeStoredRecordings()
     #expect(try storedNote(noteID)?.status == .syncing)
 
-    // The next launch, as ChunkReception.start does it.
+    // The next launch, as PipelineScheduler does it.
     minutesLater(21)
     let relaunched = pipeline(ScriptedEngine(draft: Fixture.draft()))
     try await relaunched.resumeStoredRecordings()

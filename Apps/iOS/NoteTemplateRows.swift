@@ -10,7 +10,7 @@ import SwiftUI
 struct NoteTemplateRows: View {
   let note: Note
   @Environment(TemplatesModel.self) private var templates
-  @Environment(\.templateActions) private var actions
+  @Environment(\.noteCommands) private var commands
   @State private var pending: Pending?
   @State private var isWriting = false
   @State private var isGivingInstruction = false
@@ -113,7 +113,7 @@ struct NoteTemplateRows: View {
     failure = nil
     Task {
       do {
-        try await actions.rewrite(noteID, rewrite)
+        try await commands.rewrite(noteID: noteID, with: rewrite)
       } catch {
         failure = error
       }

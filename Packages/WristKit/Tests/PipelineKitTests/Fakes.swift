@@ -331,3 +331,30 @@ final class FakeNotifier: NoteNotifier {
     state.withLock { $0.shown.removeAll { identifiers.contains($0) } }
   }
 }
+
+/// Stands in for the network: the test reports each path change and waits
+/// for the scheduler to act on it.
+final class FakeNetworkPath: NetworkPath {
+  private let changed = Mutex<(@Sendable (Bool) async -> Void)?>(nil)
+
+  func start(_ changed: @escaping @Sendable (Bool) async -> Void) {
+    self.changed.withLock { $0 = changed }
+  }
+
+  func report(isSatisfied: Bool) async {
+    let changed = self.changed.withLock { $0 }
+    await changed?(isSatisfied)
+  }
+}
+
+/// Stands in for the system's background runs: remembers every request,
+/// nil for a withdrawn one.
+final class FakeBackgroundRuns: BackgroundRuns {
+  private let state = Mutex<[Date?]>([])
+
+  var requests: [Date?] { state.withLock { $0 } }
+
+  func request(at date: Date?) async {
+    state.withLock { $0.append(date) }
+  }
+}

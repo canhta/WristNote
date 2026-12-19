@@ -10,19 +10,13 @@ struct DestinationChoice: Identifiable, Hashable {
 }
 
 /// The Wearer's Rules as the settings screen edits them. Every change is
-/// saved at once; the pipeline reads the stored Rules for the next Note.
+/// saved at once; the pipeline reads the stored Rules for the next Note, and
+/// the Watch's Template names follow them.
 @MainActor @Observable
 final class RulesSettingsModel {
   private(set) var rules: [Rule] {
-    didSet {
-      Rule.store(rules)
-      changed()
-    }
+    didSet { Rule.store(rules) }
   }
-
-  /// Called after the Rules change, so the Watch can be told the Template
-  /// names the Rules pick.
-  @ObservationIgnored var changed: () -> Void = {}
 
   let destinations: [DestinationChoice]
 

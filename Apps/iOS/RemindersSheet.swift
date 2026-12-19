@@ -9,7 +9,7 @@ import SwiftUI
 /// and adds them with the toolbar's confirmation action.
 struct RemindersSheet: View {
   let note: Note
-  @Environment(\.toDoActions) private var actions
+  @Environment(\.noteCommands) private var commands
   @Environment(RemindersSetupModel.self) private var reminders
   @Environment(\.dismiss) private var dismiss
   @State private var drafts: [Draft]
@@ -112,8 +112,8 @@ struct RemindersSheet: View {
       problem = reminders.problem
       return
     }
-    let outcome = await actions.addToReminders(
-      note.id, drafts.filter(\.isChosen).map(\.edit))
+    let outcome = await commands.addToReminders(
+      drafts.filter(\.isChosen).map(\.edit), ofNote: note.id)
     if outcome == .failed {
       problem = LocalizedStringResource("Couldn't add to Reminders.")
     } else {

@@ -1,5 +1,6 @@
 import DesignKit
 import NoteKit
+import PipelineKit
 import SwiftUI
 
 /// The Templates the Wearer can write Notes with: the built-ins, which can be
@@ -106,7 +107,7 @@ struct TemplateDetailView: View {
   let template: Template
   let duplicated: (Template) -> Void
   @Environment(TemplatesModel.self) private var templates
-  @Environment(\.templateActions) private var actions
+  @Environment(\.noteCommands) private var commands
   @Environment(\.dismiss) private var dismiss
 
   var body: some View {
@@ -147,7 +148,7 @@ struct TemplateDetailView: View {
         TemplatePreviewSection(
           template: template,
           useForNote: { noteID in
-            try await actions.rewrite(noteID, .template(template.id))
+            try await commands.rewrite(noteID: noteID, with: .template(template.id))
             dismiss()
           },
           makeDefault: { mode in

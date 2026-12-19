@@ -1,5 +1,6 @@
 import DesignKit
 import NoteKit
+import PipelineKit
 import SwiftData
 import SwiftUI
 
@@ -36,6 +37,7 @@ struct NoteListView: View {
   @State private var isImporting = false
   #if DEBUG
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.noteCommands) private var commands
   #endif
 
   #if DEBUG
@@ -358,7 +360,7 @@ struct NoteListView: View {
           return
         }
         do {
-          try await FixtureRecording.run(in: modelContext.container)
+          try await FixtureRecording.run(with: commands)
           if FixtureRecording.opensFirstNote, let note = notes.first { path = [note] }
           if ProcessInfo.processInfo.arguments.contains(RemindersReadback.launchArgument) {
             await RemindersReadback.printAll()

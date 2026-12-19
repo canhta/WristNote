@@ -11,13 +11,16 @@ final class NextEventModel {
 
   @ObservationIgnored private let calendar: CalendarSetup
   @ObservationIgnored private let outbox: WatchOutbox
-  /// Called when the next event is looked up again, so the Watch can be told
-  /// its Template.
-  @ObservationIgnored var refreshed: () -> Void = {}
+  /// Told each time the next event is looked up, so the Watch can name its
+  /// Template.
+  @ObservationIgnored private let templateNames: WatchTemplateNamesPublisher?
 
-  init(calendar: CalendarSetup, outbox: WatchOutbox) {
+  init(
+    calendar: CalendarSetup, outbox: WatchOutbox, templateNames: WatchTemplateNamesPublisher?
+  ) {
     self.calendar = calendar
     self.outbox = outbox
+    self.templateNames = templateNames
   }
 
   /// Looks the next event up again. Nothing shows while calendar context is
@@ -26,7 +29,7 @@ final class NextEventModel {
     let next = await calendar.nextEvent()
     if next != event { promptSent = false }
     event = next
-    refreshed()
+    await templateNames?.nextEventChanged(next)
   }
 
   /// Asks the Watch to offer a meeting Recording named after the event.

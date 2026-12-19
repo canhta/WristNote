@@ -1,0 +1,152 @@
+#if os(iOS)
+  import DestinationKit
+  import EngineKit
+  import Foundation
+  import NoteKit
+  import SwiftData
+  import TransferKit
+  import UserNotifications
+  import os
+
+  /// The iPhone pipeline as the app runs it, assembled once: the Note
+  /// pipeline and the question answerer on one Engine, Chunks and requests
+  /// from the Watch, the Watch's Template names, the Note's notifications,
+  /// and the scheduler that decides when the work runs. Debug fixtures build
+  /// it too, swapping only the Engine and the calendar.
+  ///
+  /// Kept alive by the app, because WCSession and the notification center
+  /// hold their delegates weakly.
+  public final class PhonePipeline: Sendable {
+    /// What the app's screens ask of the pipeline about Notes.
+    public let commands: NoteCommands
+    /// Told the next calendar event, for the Template the Watch names.
+    public let templateNames: WatchTemplateNamesPublisher
+    private let scheduler: PipelineScheduler
+    private let link: PhoneChunkLink
+    private let responses: NotificationResponses
+    private static let logger = Logger(category: "PhonePipeline")
+
+    /// - Parameters:
+    ///   - engine: The Engine Notes and Answers are made with; nil while the
+    ///     Wearer has set none up.
+    ///   - calendar: The calendar events are read from; nil while calendar
+    ///     context is off.
+    ///   - noteDataRemoved: Removes what the Engine keeps for a Note outside
+    ///     the pipeline, when the Note or its audio goes.
+    ///   - openNote: Opens a Note's link, for a tap on its notification.
+    ///   - watchReachable: Called whenever the session can reach a Watch app.
+    @MainActor public init(
+      modelContainer: ModelContainer,
+      chunkDirectory: URL,
+      audioDirectory: URL,
+      engine: @escaping @Sendable () throws -> (any Engine)?,
+      destinations: [any Destination],
+      calendar: @escaping @Sendable () -> (any CalendarSource)?,
+      notifier: any NoteNotifier = UserNotificationNotifier(),
+      noteDataRemoved: @escaping @Sendable (UUID) throws -> Void,
+      openNote: @escaping @MainActor @Sendable (URL) -> Void,
+      watchReachable: @escaping @Sendable () -> Void
+    ) {
+      let inbox = ChunkInbox(directory: chunkDirectory)
+      let pipeline = NotePipeline(
+        modelContainer: modelContainer,
+        inbox: inbox,
+        audioDirectory: audioDirectory,
+        engine: engine,
+        destinations: destinations,
+        retention: { AudioRetention.stored() },
+        profile: { Profile.stored() },
+        rules: { Rule.stored() },
+        templates: { TemplateSettings.stored() },
+        calendar: calendar,
+        audioRemoved: { PhoneChunkLink.sendEvidenceExpiry(noteID: $0) },
+        watch: SessionWatchDelivery(),
+        notifier: notifier,
+        showsNoteText: { NotificationSettings().showsNoteText },
+        noteDataRemoved: noteDataRemoved
+      )
+      let scheduler = PipelineScheduler(
+        pipeline: pipeline, network: NetworkPathMonitor(),
+        backgroundRuns: BackgroundProcessingRuns())
+      let commands = NoteCommands(pipeline: pipeline, scheduler: scheduler)
+      let answerer = QuestionAnswerer(
+        modelContainer: modelContainer, audioDirectory: audioDirectory, engine: engine)
+      let templateNames = WatchTemplateNamesPublisher(
+        modelContainer: modelContainer,
+        send: { WatchContextOutbox(channel: SessionApplicationContextChannel()).send($0) })
+      self.commands = commands
+      self.scheduler = scheduler
+      self.templateNames = templateNames
+      link = PhoneChunkLink(
+        inbox: inbox,
+        received: { chunk in Task { try? await commands.receive(chunk) } },
+        deletionRequested: { noteID in Task { await commands.delete(noteID: noteID) } },
+        retryRequested: { noteID in Task { await commands.retry(noteID: noteID) } },
+        deliveryRequested: { request in
+          Task {
+            await commands.deliver(
+              noteID: request.noteID, to: request.destination, notifyingFailure: false)
+          }
+        },
+        questionAsked: { question in
+          Task {
+            let result = await answerer.answer(question)
+            await WatchAnswers().send(result.reply, clips: result.clipFiles)
+          }
+        },
+        sessionReady: {
+          watchReachable()
+          Task { await templateNames.resend() }
+        }
+      )
+      responses = NotificationResponses(commands: commands, openNote: openNote)
+      UNUserNotificationCenter.current().delegate = responses
+    }
+
+    /// Acts on what happened to the app. A launch also starts taking Chunks
+    /// from the Watch and keeping its Template names current.
+    public func handle(_ event: PipelineEvent) async {
+      if case .launched = event {
+        link.activate()
+        await templateNames.start()
+      }
+      await scheduler.handle(event)
+    }
+  }
+
+  /// Takes what the Wearer does with a Note's notification, on the iPhone or
+  /// on the Watch for a button that runs here: a tap or Add Key opens the
+  /// Note, where its problem shows in context; a deliver button, such as Add
+  /// to Reminders or Try Again, delivers it; Retry makes the Note again.
+  private final class NotificationResponses: NSObject, UNUserNotificationCenterDelegate,
+    Sendable
+  {
+    private let commands: NoteCommands
+    private let openNote: @MainActor @Sendable (URL) -> Void
+
+    init(commands: NoteCommands, openNote: @escaping @MainActor @Sendable (URL) -> Void) {
+      self.commands = commands
+      self.openNote = openNote
+    }
+
+    func userNotificationCenter(
+      _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse
+    ) async {
+      guard let text = response.notification.request.content.userInfo["noteID"] as? String,
+        let noteID = UUID(uuidString: text)
+      else { return }
+      let action = response.actionIdentifier
+      if let destination = NoteNotification.destination(ofAction: action) {
+        await commands.deliver(noteID: noteID, to: destination, notifyingFailure: true)
+      } else if action == NoteNotification.retryActionIdentifier {
+        await commands.retry(noteID: noteID)
+      } else if action == UNNotificationDefaultActionIdentifier
+        || action == NoteNotification.addKeyActionIdentifier
+      {
+        // The note list opens a Note link; the app is in the foreground now.
+        guard let link = NoteLink.url(for: noteID) else { return }
+        await openNote(link)
+      }
+    }
+  }
+#endif

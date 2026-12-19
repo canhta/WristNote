@@ -37,10 +37,10 @@ public enum RewriteError: Error, Hashable, Sendable {
 /// Choosing the Template a Note is written with, and re-writing a Note with
 /// another one from its stored transcript (ADR-0012).
 extension NotePipeline {
-  /// The language built-in Templates are read in: the Wearer's Note language
-  /// when they chose one, else the app's.
-  func templateLanguage() -> TemplateLanguage {
-    profile().noteLanguage.templateLanguage(interface: interfaceLanguage())
+  /// The Wearer's Templates as they stand now.
+  func wearerTemplates() -> WearerTemplates {
+    WearerTemplates(
+      settings: templates(), rules: rules(), profile: profile(), interface: interfaceLanguage())
   }
 
   /// The Template a Recording is first written with, from what is known
@@ -80,23 +80,16 @@ extension NotePipeline {
   private func resolvedTemplate(
     event: CalendarEvent?, mode: Mode?, texts: [String]
   ) throws -> ResolvedTemplate {
-    let settings = templates()
-    let series = try existingSeries(of: event)
+    let wearer = wearerTemplates()
+    let settings = wearer.settings
+    let series = try Series.existing(of: event, in: modelContext)
     return settings.resolve(
       TemplateContext(
         chosen: event.flatMap { settings.choice(forEventTitled: $0.title, startingAt: $0.start) },
         seriesDefault: series?.defaultTemplate,
         subject: RuleSubject(seriesID: series?.id, mode: mode, event: event?.context, texts: texts)
       ),
-      rules: rules(), in: templateLanguage())
-  }
-
-  /// The Series of a recurring event if it already has one; nothing is made.
-  func existingSeries(of event: CalendarEvent?) throws -> Series? {
-    guard let eventID = event?.seriesID else { return nil }
-    return try modelContext.fetch(
-      FetchDescriptor<Series>(predicate: #Predicate { $0.eventID == eventID })
-    ).first
+      rules: wearer.rules, in: wearer.language)
   }
 
   /// Chooses another Template, or a one-off instruction, for a ready Note.
@@ -128,7 +121,8 @@ extension NotePipeline {
   private func template(for rewrite: TemplateRewrite) throws -> ResolvedTemplate {
     switch rewrite {
     case .template(let id):
-      guard let template = templates().template(id, in: templateLanguage()) else {
+      let wearer = wearerTemplates()
+      guard let template = wearer.settings.template(id, in: wearer.language) else {
         throw RewriteError.templateNotFound
       }
       return ResolvedTemplate(template: template.limited(), source: .note)

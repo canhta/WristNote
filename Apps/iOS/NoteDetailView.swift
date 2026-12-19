@@ -1,6 +1,7 @@
 import DesignKit
 import DestinationKit
 import NoteKit
+import PipelineKit
 import SwiftUI
 
 /// One Note, read like a document (DESIGN.md, Layout): a meta line or two,
@@ -10,7 +11,7 @@ import SwiftUI
 struct NoteDetailView: View {
   let note: Note
   let player: RecordingPlayer
-  @Environment(\.retryNote) private var retryNote
+  @Environment(\.noteCommands) private var commands
   @Environment(EngineSetupModel.self) private var engineSetup
   @Environment(\.motionPolicy) private var motion
   @ScaledMetric(relativeTo: .footnote) private var metaGlyphWidth: CGFloat = 20
@@ -234,7 +235,7 @@ struct NoteDetailView: View {
       if note.status == .failed {
         Button {
           let noteID = note.id
-          Task { await retryNote(noteID) }
+          Task { await commands.retry(noteID: noteID) }
         } label: {
           // Drawn in white: as a Label in a prominent button the glyph takes
           // the ink tint and vanishes into the ink fill.
@@ -380,7 +381,7 @@ private struct ItemRow: View {
   let replay: EvidenceReplay?
   let note: Note
   let player: RecordingPlayer
-  @Environment(\.toDoActions) private var actions
+  @Environment(\.noteCommands) private var commands
   @ScaledMetric(relativeTo: .body) private var tickWidth: CGFloat = 24
   @State private var showsAllDetails = false
 
@@ -421,7 +422,7 @@ private struct ItemRow: View {
       let noteID = note.id
       let position = item.position
       let isDone = !item.isDone
-      Task { await actions.markDone(noteID, position, isDone) }
+      Task { await commands.markDone(isDone, item: position, ofNote: noteID) }
     } label: {
       Image(systemName: item.isDone ? "checkmark.circle.fill" : "circle")
         .font(.title3)
@@ -556,7 +557,7 @@ private struct TranscriptRow: View {
   let note: Note
   let player: RecordingPlayer
   let canReplay: Bool
-  @Environment(\.correctWord) private var correctWord
+  @Environment(\.noteCommands) private var commands
   @State private var isCorrecting = false
 
   var body: some View {
@@ -605,7 +606,7 @@ private struct TranscriptRow: View {
         let noteID = note.id
         let segmentID = segment.id
         Task {
-          await correctWord(noteID: noteID, segmentID: segmentID, heard: heard, meant: meant)
+          await commands.correct(noteID: noteID, segmentID: segmentID, heard: heard, meant: meant)
         }
       }
     }

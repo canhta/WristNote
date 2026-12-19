@@ -6,33 +6,28 @@ import SwiftData
 import TransferKit
 
 /// The Wearer's Templates as the screens edit them. Every change is saved at
-/// once, and the Watch is told the names it shows. The pipeline reads the
-/// stored settings for the next Note (ADR-0012).
+/// once; the pipeline reads the stored settings for the next Note, and the
+/// Watch's names follow them (ADR-0012).
 @MainActor @Observable
 final class TemplatesModel {
   private(set) var settings: TemplateSettings {
-    didSet {
-      settings.store()
-      publish()
-    }
+    didSet { settings.store() }
   }
 
   @ObservationIgnored private let container: ModelContainer?
-  @ObservationIgnored private let nextEvent: NextEventModel
-  @ObservationIgnored private let outbox: WatchContextOutbox
 
-  init(container: ModelContainer?, nextEvent: NextEventModel, outbox: WatchContextOutbox) {
+  init(container: ModelContainer?) {
     self.container = container
-    self.nextEvent = nextEvent
-    self.outbox = outbox
     settings = TemplateSettings.stored()
   }
 
-  /// The language Templates are read in, the way the pipeline reads them: the
-  /// Wearer's Note language, else the app's.
-  var language: TemplateLanguage {
-    Profile.stored().noteLanguage.templateLanguage(interface: TemplateLanguage(locale: .current))
+  /// The Templates as the pipeline reads them, with the settings being edited.
+  private var wearer: WearerTemplates {
+    WearerTemplates(settings: settings, rules: Rule.stored(), profile: Profile.stored())
   }
+
+  /// The language Templates are read in, the way the pipeline reads them.
+  var language: TemplateLanguage { wearer.language }
 
   var builtIns: [Template] { Template.builtIns(in: language) }
   var custom: [Template] { settings.custom }
@@ -70,8 +65,7 @@ final class TemplatesModel {
 
   /// The Template the next Recording of `event` would be written with, and why.
   func predicted(for event: CalendarEvent) -> ResolvedTemplate {
-    settings.predictedTemplate(
-      for: event, series: series(of: event), rules: Rule.stored(), in: language)
+    wearer.predicted(for: event, in: container?.mainContext)
   }
 
   /// Picks the Template for one upcoming event.
@@ -82,19 +76,5 @@ final class TemplatesModel {
   /// Whether the Template a Note was written with has changed since.
   func isOutdated(_ applied: AppliedTemplate) -> Bool {
     settings.isOutdated(applied, in: language)
-  }
-
-  /// Tells the Watch which Template names to show, from the Mode defaults,
-  /// the Rules and the next event. Called after any of them changes.
-  func publish() {
-    let next = nextEvent.event.map { (event: $0, series: series(of: $0)) }
-    outbox.send(settings.watchNames(rules: Rule.stored(), nextEvent: next, in: language))
-  }
-
-  private func series(of event: CalendarEvent) -> Series? {
-    guard let eventID = event.seriesID else { return nil }
-    return try? container?.mainContext.fetch(
-      FetchDescriptor<Series>(predicate: #Predicate { $0.eventID == eventID })
-    ).first
   }
 }

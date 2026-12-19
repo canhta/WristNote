@@ -12,9 +12,9 @@ import os
 @main
 struct WristNoteApp: App {
   private let store: Result<ModelContainer, any Error>
-  private let reception: ChunkReception?
+  private let pipeline: PhonePipeline?
   private let uploads: BackgroundUploadTransport?
-  private let notificationActions: NoteNotificationActions
+  private let commands: NoteCommands
   @State private var onboarding = OnboardingModel()
   @State private var engineSetup: EngineSetupModel
   @State private var remindersSetup: RemindersSetupModel
@@ -71,57 +71,38 @@ struct WristNoteApp: App {
     #endif
     let outbox = WatchOutbox(channel: SessionUserInfoChannel())
     let doubleTap = DoubleTapSettingsModel(outbox: outbox)
-    let nextEvent = NextEventModel(calendar: calendar, outbox: outbox)
-    let templates = TemplatesModel(
-      container: try? store.get(), nextEvent: nextEvent,
-      outbox: WatchContextOutbox(channel: SessionApplicationContextChannel()))
-    nextEvent.refreshed = { templates.publish() }
-    let reception: ChunkReception?
+    let pipeline: PhonePipeline?
     do {
-      reception = try ChunkReception(
-        modelContainer: store.get(),
-        selection: selection,
-        reminders: reminders,
-        calendar: calendar,
-        uploads: uploads,
-        sessionReady: {
-          Task { @MainActor in
-            doubleTap.sendToWatch()
-            templates.publish()
-          }
-        })
-      reception?.start()
+      pipeline = try Self.pipeline(
+        store: store.get(), selection: selection, reminders: reminders, calendar: calendar,
+        uploads: uploads, watchReachable: { Task { @MainActor in doubleTap.sendToWatch() } })
     } catch {
-      reception = nil
-      Logger(category: "app").error(
-        "Chunks from the Watch can't be received: \(error)")
+      pipeline = nil
+      Logger(category: "app").error("Chunks from the Watch can't be received: \(error)")
     }
-    self.reception = reception
+    self.pipeline = pipeline
+    let commands = pipeline?.commands ?? .unavailable
+    self.commands = commands
+    if let pipeline { Task { await pipeline.handle(.launched) } }
     #if DEBUG
-      if let reception {
-        SpokenRecording.runIfAsked { try await reception.receive($0) }
-      }
+      SpokenRecording.runIfAsked { try await commands.receive($0) }
     #endif
-    notificationActions = NoteNotificationActions(reception: reception)
-    let receive: @Sendable (Chunk) async throws -> Void = { [reception] chunk in
-      guard let reception else { throw PhoneRecordingError.noPipeline }
-      try await reception.receive(chunk)
-    }
-    _recording = State(initialValue: PhoneRecordingModel(receive: receive))
+    let nextEvent = NextEventModel(
+      calendar: calendar, outbox: outbox, templateNames: pipeline?.templateNames)
+    _recording = State(
+      initialValue: PhoneRecordingModel(receive: { try await commands.receive($0) }))
     _imports = State(
       initialValue: AudioImportModel(
-        receive: receive, delete: { [reception] in await reception?.delete(noteID: $0) }))
+        receive: { try await commands.receive($0) }, delete: { await commands.delete(noteID: $0) }))
     _doubleTap = State(initialValue: doubleTap)
     #if DEBUG
       FixtureTimeline.seedOrphanRule()
     #endif
-    let rulesSettings = RulesSettingsModel(destinations: [reminders])
-    rulesSettings.changed = { templates.publish() }
-    _rulesSettings = State(initialValue: rulesSettings)
-    _templates = State(initialValue: templates)
+    _rulesSettings = State(initialValue: RulesSettingsModel(destinations: [reminders]))
+    _templates = State(initialValue: TemplatesModel(container: try? store.get()))
     _engineSetup = State(
       initialValue: EngineSetupModel(setup: setup, selection: selection, apple: apple) {
-        await reception?.engineBecameReady()
+        await pipeline?.handle(.engineBecameReady)
       })
     _remindersSetup = State(
       initialValue: RemindersSetupModel(
@@ -130,8 +111,41 @@ struct WristNoteApp: App {
     _nextEvent = State(initialValue: nextEvent)
     _privacy = State(
       initialValue: PrivacySettings {
-        await reception?.enforceRetention()
+        await pipeline?.handle(.retentionChanged)
       })
+  }
+
+  /// The app's one pipeline. Debug launches swap only its Engine, calendar
+  /// and notifier (`FixtureSwaps`).
+  @MainActor private static func pipeline(
+    store: ModelContainer, selection: EngineSelection, reminders: RemindersDestination,
+    calendar: CalendarSetup, uploads: BackgroundUploadTransport?,
+    watchReachable: @escaping @Sendable () -> Void
+  ) throws -> PhonePipeline {
+    #if DEBUG
+      let engine: @Sendable () throws -> (any Engine)? = {
+        try FixtureSwaps.engine() ?? selection.engine()
+      }
+      let calendarSource: @Sendable () -> (any CalendarSource)? = {
+        FixtureSwaps.calendar() ?? calendar.activeSource
+      }
+      let notifier: any NoteNotifier = FixtureSwaps.notifier() ?? UserNotificationNotifier()
+    #else
+      let engine: @Sendable () throws -> (any Engine)? = { try selection.engine() }
+      let calendarSource: @Sendable () -> (any CalendarSource)? = { calendar.activeSource }
+      let notifier: any NoteNotifier = UserNotificationNotifier()
+    #endif
+    return PhonePipeline(
+      modelContainer: store,
+      chunkDirectory: try PhoneStorage.chunks(),
+      audioDirectory: try PhoneStorage.audio(),
+      engine: engine,
+      destinations: [reminders],
+      calendar: calendarSource,
+      notifier: notifier,
+      noteDataRemoved: { try uploads?.remove(noteID: $0) },
+      openNote: { UIApplication.shared.open($0) },
+      watchReachable: watchReachable)
   }
 
   var body: some Scene {
@@ -150,18 +164,10 @@ struct WristNoteApp: App {
           .environment(profile)
           .environment(rulesSettings)
           .environment(templates)
-          .environment(\.templateActions, reception?.templateActions ?? TemplateActions.unavailable)
           .environment(doubleTap)
           .environment(recording)
           .environment(imports)
-          .environment(\.retryNote, RetryNote { noteID in await reception?.retry(noteID: noteID) })
-          .environment(\.toDoActions, reception?.toDoActions ?? ToDoActions.unavailable)
-          .environment(
-            \.correctWord,
-            CorrectWord { noteID, segmentID, heard, meant in
-              await reception?.correctWord(
-                noteID: noteID, segmentID: segmentID, heard: heard, meant: meant)
-            })
+          .environment(\.noteCommands, commands)
       case .failure:
         ContentUnavailableView(
           "Notes Unavailable",
@@ -170,8 +176,8 @@ struct WristNoteApp: App {
         )
       }
     }
-    .backgroundTask(.processingTask(QueuedNoteRetry.taskIdentifier)) { [reception] in
-      await reception?.retryQueuedNotesInBackground()
+    .backgroundTask(.processingTask(BackgroundProcessingRuns.taskIdentifier)) { [pipeline] in
+      await pipeline?.handle(.backgroundRunFired)
     }
     .backgroundTask(.urlSession(BackgroundUploadTransport.sessionIdentifier)) { [uploads] in
       await uploads?.eventsDelivered()
@@ -181,17 +187,11 @@ struct WristNoteApp: App {
       case .active:
         Task {
           await engineSetup.refresh()
-          await reception?.enforceRetention()
+          await pipeline?.handle(.becameActive)
         }
-      case .background: Task { await reception?.scheduleBackgroundRetry() }
+      case .background: Task { await pipeline?.handle(.wentToBackground) }
       default: break
       }
     }
   }
-}
-
-/// The pipeline could not be set up, so the Chunks of an iPhone Recording or
-/// an imported file stay with the Recorder for the next launch.
-enum PhoneRecordingError: Error {
-  case noPipeline
 }

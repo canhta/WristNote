@@ -48,6 +48,5 @@ struct SeriesNotesView: View {
   private func choose(_ id: TemplateID?) {
     series.defaultTemplate = id
     try? modelContext.save()
-    templates.publish()
   }
 }
