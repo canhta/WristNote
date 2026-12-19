@@ -28,3 +28,5 @@ thei = "thei"
 trak = "trak"
 # ND is the CC "no derivatives" licence element.
 nd = "nd"
+# UDID, a device identifier (xcrun simctl, devicectl).
+udid = "udid"
