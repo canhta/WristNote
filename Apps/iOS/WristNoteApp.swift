@@ -25,6 +25,7 @@ struct WristNoteApp: App {
   @State private var rulesSettings: RulesSettingsModel
   @State private var doubleTap: DoubleTapSettingsModel
   @State private var templates: TemplatesModel
+  @State private var recording: PhoneRecordingModel
   @Environment(\.scenePhase) private var scenePhase
 
   init() {
@@ -101,6 +102,11 @@ struct WristNoteApp: App {
       }
     #endif
     notificationActions = NoteNotificationActions(reception: reception)
+    _recording = State(
+      initialValue: PhoneRecordingModel { [reception] chunk in
+        guard let reception else { throw PhoneRecordingError.noPipeline }
+        try await reception.receive(chunk)
+      })
     _doubleTap = State(initialValue: doubleTap)
     #if DEBUG
       FixtureTimeline.seedOrphanRule()
@@ -142,6 +148,7 @@ struct WristNoteApp: App {
           .environment(templates)
           .environment(\.templateActions, reception?.templateActions ?? TemplateActions.unavailable)
           .environment(doubleTap)
+          .environment(recording)
           .environment(\.retryNote, RetryNote { noteID in await reception?.retry(noteID: noteID) })
           .environment(
             \.correctWord,
@@ -175,4 +182,10 @@ struct WristNoteApp: App {
       }
     }
   }
+}
+
+/// The pipeline could not be set up, so an iPhone Recording's Chunks stay
+/// with the Recorder for the next launch.
+enum PhoneRecordingError: Error {
+  case noPipeline
 }

@@ -20,7 +20,7 @@ Every screen is ordered by `docs/PRD.md` "What Wearers do most": trust (where th
 
 ### iPhone Notes
 
-1. Large title "Notes"; toolbar Filter menu (once there are Notes; the subtitle names a filter that is on) and Settings menu.
+1. Large title "Notes"; toolbar Filter menu (once there are Notes; the subtitle names a filter that is on) and Settings menu. Bottom bar: Record leading (ink glass, records in Auto; touch and hold for Memo, Meeting or Lecture), search trailing.
 2. **In progress** section while any Note is not ready, newest first: state glyph and word in its tone, then Mode and time; Retry trails a failed row. While Notes wait for the Engine, its action (Add Your OpenAI Key) is the section's last row and why is its footer; with none waiting, one compact prompt.
 3. Next calendar event card (Calendar on, no search): when, title, hours, then one row with Record on Watch (ink) and a compact neutral Template menu that says inside why it was chosen.
 4. Day groups, newest first. Row: meta line, title (`headline`, 2 lines), one-liner (`subheadline` secondary, 2 lines), then non-zero counts: Commitments in ink, Flagged Marks secondary. Play is a swipe and context-menu action.
@@ -34,6 +34,14 @@ Every screen is ordered by `docs/PRD.md` "What Wearers do most": trust (where th
 4. Note | Transcript segmented control.
 5. Items: Commitments, Tasks, Asks, Follow-ups, Decisions → Template sections → Flagged Marks → Key points, Terms, Review questions, Open questions. Item line: text (`body`), meta line (owner, due, Unsure), Evidence trailing.
 6. **Details** group last: Written with, Made by, Delivered to, Series, Start sound.
+
+### iPhone Recording
+
+The Watch's Recording on a full-screen cover, same order and colours: elapsed time with the red dot, Mode and Mark count under it; red Stop inside the red level ring; Mark and Pause as glass capsules at the bottom. Paused or interrupted: time and state on top, Resume in the ink ring, Stop below. After Stop: the Undo ring drains for 3 seconds. Nothing loops: the dot is steady. The first non-memo Recording shows "Tell people you're recording" as a medium sheet.
+
+### Live Activity
+
+Lock Screen and Dynamic Island for a Recording: state glyph (red mic only while recording), state word, Mode, and a running timer (recorded time when paused). An iPhone Recording adds Pause or Resume (ink) and Stop (red) as bordered buttons; a Watch Recording only shows when its audio last arrived, since the Watch keeps control. Compact: glyph and timer; minimal: glyph.
 
 ### Watch
 

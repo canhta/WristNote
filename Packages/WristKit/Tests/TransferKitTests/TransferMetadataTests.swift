@@ -8,7 +8,8 @@ import TransferKit
     let metadata = ChunkMetadata(
       recording: RecordingStart(
         noteID: UUID(), mode: .lecture, noticeGiven: true,
-        startedAt: Date(timeIntervalSince1970: 1_800_000_123.456)), sequence: 7,
+        startedAt: Date(timeIntervalSince1970: 1_800_000_123.456), source: .imported),
+      sequence: 7,
       startMilliseconds: 210_000, durationMilliseconds: 12_345, isFinal: true,
       marks: [1_500, 98_765], isPartial: true)
 

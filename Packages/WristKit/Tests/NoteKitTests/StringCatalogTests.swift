@@ -25,6 +25,8 @@ import Testing
     Unit(folder: "Apps/Watch"),
     Unit(folder: "Apps/Widgets"),
     Unit(folder: "Apps/Shared"),
+    Unit(folder: "Apps/PhoneShared"),
+    Unit(folder: "Apps/LiveActivity"),
     Unit(folder: "Packages/WristKit/Sources/NoteKit", dynamic: ["BuiltInTemplates"]),
     Unit(folder: "Packages/WristKit/Sources/DestinationKit"),
     Unit(folder: "Packages/WristKit/Sources/EngineKit", dynamic: ["Disclosure"]),

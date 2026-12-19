@@ -1,8 +1,9 @@
 import Foundation
 import NoteKit
 
-/// Where the iPhone keeps the Note store, received Chunks, reassembled
-/// Recording audio, Engine uploads and kept Engine replies. Every folder is
+/// Where the iPhone keeps the Note store, received Chunks, Recordings made on
+/// the iPhone, reassembled Recording audio, Engine uploads and kept Engine
+/// replies. Every folder is
 /// created file-protected (`StoragePolicy`).
 enum PhoneStorage {
   static func applicationSupport() throws -> URL {
@@ -16,6 +17,12 @@ enum PhoneStorage {
 
   static func chunks() throws -> URL {
     try protectedFolder("Chunks")
+  }
+
+  /// Recordings made on this iPhone, as Chunks the Recorder keeps until the
+  /// pipeline has them.
+  static func recordings() throws -> URL {
+    try protectedFolder("Recordings")
   }
 
   static func audio() throws -> URL {

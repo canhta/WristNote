@@ -31,6 +31,7 @@ targets:
     platform: iOS
     sources:
       - Apps/iOS
+      - Apps/PhoneShared
       - path: Apps/Icon/AppIcon.icon
         buildPhase: resources
     settings:
@@ -50,15 +51,18 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSRemindersFullAccessUsageDescription: WristNote adds the things you promised in a Note to your Reminders list, with a link back to the Note.
         NSCalendarsFullAccessUsageDescription: WristNote adds the title and attendees of the calendar event you recorded during to its Note, and groups Notes from the same repeating event into a Series.
-        UIBackgroundModes: [processing]
+        NSMicrophoneUsageDescription: WristNote records what you say on this iPhone so it can turn it into a Note.
+        NSSupportsLiveActivities: true
+        UIBackgroundModes: [audio, processing]
         BGTaskSchedulerPermittedIdentifiers: [com.canhta.wristnote.retryQueuedNotes]
         CFBundleURLTypes:
           - CFBundleURLName: com.canhta.wristnote.note
             CFBundleURLSchemes: [wristnote]
     dependencies:
       - target: WristNote Watch App
+      - target: WristNote Live Activity
       - package: WristKit
-        products: [NoteKit, TransferKit, EngineKit, DestinationKit, PipelineKit, DesignKit]
+        products: [NoteKit, CaptureKit, TransferKit, EngineKit, DestinationKit, PipelineKit, DesignKit]
 
   WristNote UITests:
     type: bundle.ui-testing
@@ -139,6 +143,28 @@ targets:
       path: Apps/Widgets/WristNoteWidgets.entitlements
       properties:
         com.apple.security.application-groups: [group.com.canhta.wristnote]
+    dependencies:
+      - package: WristKit
+        products: [NoteKit, DesignKit]
+
+  WristNote Live Activity:
+    type: app-extension
+    platform: iOS
+    sources: [Apps/LiveActivity, Apps/PhoneShared]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.canhta.wristnote.liveactivity
+        PRODUCT_NAME: WristNoteLiveActivity
+        TARGETED_DEVICE_FAMILY: "1"
+    info:
+      path: Apps/LiveActivity/Info.plist
+      properties:
+        CFBundleDisplayName: WristNote
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        ITSAppUsesNonExemptEncryption: false
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
     dependencies:
       - package: WristKit
         products: [NoteKit, DesignKit]

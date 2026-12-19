@@ -20,6 +20,8 @@ public final class Note {
   /// played before capture began.
   public var noticeGiven = false
   public var modeName = Mode.auto.rawValue
+  /// Where the Recording was made: the Watch, the iPhone or an imported file.
+  public var sourceName = RecordingSource.watch.rawValue
   public var title = ""
   public var oneLiner = ""
   /// The sections the Note's Template asked the summary for, in its order;
@@ -82,13 +84,19 @@ public final class Note {
     set { modeName = newValue.rawValue }
   }
 
+  public var source: RecordingSource {
+    get { RecordingSource(rawValue: sourceName) ?? .watch }
+    set { sourceName = newValue.rawValue }
+  }
+
   /// The Note's Items in the order the Engine drafted them.
   public var orderedItems: [Item] {
     (items ?? []).sorted { $0.position < $1.position }
   }
 }
 
-/// One continuous capture session on the Watch, as the iPhone knows it.
+/// One continuous capture session, on the Watch or the iPhone, or one
+/// imported audio file, as the iPhone keeps it.
 @Model
 public final class Recording {
   public var modeName = Mode.auto.rawValue

@@ -71,6 +71,7 @@ jobs:
           PROFILE_IOS: ${{ secrets.PROFILE_IOS }}
           PROFILE_WATCH: ${{ secrets.PROFILE_WATCH }}
           PROFILE_WIDGETS: ${{ secrets.PROFILE_WIDGETS }}
+          PROFILE_LIVE_ACTIVITY: ${{ secrets.PROFILE_LIVE_ACTIVITY }}
         run: |
           keychain_password=$(uuidgen)
           echo "::add-mask::$keychain_password"
@@ -83,7 +84,7 @@ jobs:
           security list-keychains -d user -s "$KEYCHAIN" login.keychain-db
           rm "$RUNNER_TEMP/certificate.p12"
           mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
-          for profile in "$PROFILE_IOS" "$PROFILE_WATCH" "$PROFILE_WIDGETS"; do
+          for profile in "$PROFILE_IOS" "$PROFILE_WATCH" "$PROFILE_WIDGETS" "$PROFILE_LIVE_ACTIVITY"; do
             printf '%s' "$profile" | base64 --decode >"$RUNNER_TEMP/profile.mobileprovision"
             uuid=$(security cms -D -i "$RUNNER_TEMP/profile.mobileprovision" | plutil -extract UUID raw -)
             mv "$RUNNER_TEMP/profile.mobileprovision" "$HOME/Library/MobileDevice/Provisioning Profiles/$uuid.mobileprovision"
