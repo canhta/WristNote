@@ -49,7 +49,7 @@ struct TemplatePreviewSection: View {
   var body: some View {
     Section {
       if candidates.isEmpty {
-        Text(template: "Record a Note first, then try this Template on it here.")
+        Text(template: "Record a Note to preview this Template.")
           .foregroundStyle(.secondary)
       } else {
         Picker(
@@ -110,7 +110,7 @@ struct TemplatePreviewSection: View {
     } footer: {
       Text(
         template:
-          "A preview writes one of your Notes again from its transcript, without changing it. It uses your OpenAI key."
+          "A preview rewrites a Note without changing it, using your OpenAI key."
       )
     }
     .onChange(of: template) { phase = .idle }

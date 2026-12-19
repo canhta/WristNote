@@ -9,7 +9,6 @@ import TransferKit
 /// platters and scroll edge come from watchOS.
 struct HomeView: View {
   @Environment(RecordingModel.self) private var model
-  @Environment(WatchNotes.self) private var notes
 
   var body: some View {
     List {
@@ -19,17 +18,9 @@ struct HomeView: View {
         }
         .listRowBackground(Color.clear)
         // Right under the ring, where the latest Recording is: the Wearer
-        // never wonders whether it was saved. Before the first Note, the
-        // same line says where Notes will be.
+        // never wonders whether it was saved.
         if let sync = model.sync {
           LatestRecordingLine(progress: sync)
-            .listRowBackground(Color.clear)
-        } else if notes.recent.isEmpty {
-          Text("Your Notes appear below after you stop.")
-            .font(.footnote)
-            .foregroundStyle(.secondary)
-            .multilineTextAlignment(.center)
-            .frame(maxWidth: .infinity)
             .listRowBackground(Color.clear)
         }
         RecordingMessages()
@@ -92,13 +83,11 @@ struct SessionView: View {
         StoppedView(undoUntil: undoUntil) { Task { await model.undo() } }
       case .paused(let elapsed):
         BreakView(
-          title: LocalizedStringKey("Paused"), detail: nil, elapsed: elapsed, doubleTap: doubleTap,
+          title: LocalizedStringKey("Paused"), elapsed: elapsed, doubleTap: doubleTap,
           resume: { Task { await model.resume() } }, stop: { Task { await model.stop() } })
       case .interrupted(let elapsed):
         BreakView(
-          title: LocalizedStringKey("Interrupted"),
-          detail: LocalizedStringKey("Tap Resume to carry on."), elapsed: elapsed,
-          doubleTap: doubleTap,
+          title: LocalizedStringKey("Interrupted"), elapsed: elapsed, doubleTap: doubleTap,
           resume: { Task { await model.resume() } }, stop: { Task { await model.stop() } })
       }
     }
@@ -151,7 +140,7 @@ struct EtiquetteSheet: View {
             .multilineTextAlignment(.center)
             .accessibilityAddTraits(.isHeader)
           Text(
-            "It's up to you to tell the people you record, and in some places the law requires their consent. Meetings play a short sound when they start."
+            "Telling them is up to you. Some places require their consent. Meetings play a start sound."
           )
           .font(.footnote)
           Button("Got it", action: acknowledge)
@@ -310,7 +299,7 @@ private struct LatestRecordingLine: View {
         StatusLabel(status)
           .fontWeight(.semibold)
         if note.status == .failed {
-          Text("The Recording is safe on your iPhone.")
+          Text("Recording saved on iPhone.")
         }
       }
     } else {
@@ -618,7 +607,6 @@ private struct RecordingView: View {
 /// and word: it carries on this Recording, where Record starts a new one.
 private struct BreakView: View {
   let title: LocalizedStringKey
-  let detail: LocalizedStringKey?
   let elapsed: TimeInterval
   let doubleTap: RecordingControl?
   let resume: () -> Void
@@ -644,13 +632,6 @@ private struct BreakView: View {
           systemImage: "play.fill", label: LocalizedStringKey("Resume"),
           word: LocalizedStringKey("Resume"), fill: .prominent(AnyShapeStyle(Palette.accentFill)),
           doubleTap: doubleTap == .resume, action: resume)
-      }
-      if let detail {
-        Text(detail)
-          .font(.footnote)
-          .foregroundStyle(.secondary)
-          .multilineTextAlignment(.center)
-          .fixedSize(horizontal: false, vertical: true)
       }
     }
     // Stop where Mark was while recording, on the leading side, away from

@@ -128,7 +128,7 @@ private struct RewriteConsequences: View {
   var body: some View {
     Text(
       template:
-        "The title, summary and sections are replaced, and Items you haven't sent anywhere are written again from the same transcript. Items already sent to Reminders or another app stay as they are and are not sent again. The audio is not transcribed again. This uses your OpenAI key."
+        "The title, summary, sections and unsent Items are rewritten from the transcript. Items already sent stay and aren't sent again. Uses your OpenAI key."
     )
   }
 }
@@ -147,7 +147,7 @@ private struct InstructionSheet: View {
       Form {
         Section {
           TextField(text: $instruction, axis: .vertical) {
-            Text(template: "For example: keep it to three lines, and focus on the budget.")
+            Text(template: "For example: three lines, focus on the budget.")
           }
           .lineLimit(4...12)
           .onChange(of: instruction) {
@@ -158,7 +158,7 @@ private struct InstructionSheet: View {
         } footer: {
           Text(
             template:
-              "\(instruction.count) of \(Template.instructionLimit) characters. It applies to this Note only and is not saved as a Template. Items are always written the usual way."
+              "\(instruction.count) of \(Template.instructionLimit) characters. For this Note only. Items are written as usual."
           )
         }
         Section {

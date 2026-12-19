@@ -114,7 +114,7 @@ final class AudioImportModel {
 
   private func run(_ url: URL, isOurCopy: Bool) async {
     guard let store, let transport else {
-      problem = LocalizedStringResource("Can't prepare storage for recordings.")
+      problem = LocalizedStringResource("Can't save Recordings.")
       return
     }
     importing = url.lastPathComponent
@@ -138,10 +138,10 @@ final class AudioImportModel {
       await delete(noteID)
       Self.logger.notice("Import of note \(noteID, privacy: .public) cancelled")
     } catch AudioFileImport.ImportError.empty {
-      problem = LocalizedStringResource("This file has no audio in it.")
+      problem = LocalizedStringResource("This file has no audio.")
     } catch AudioFileImport.ImportError.unreadable {
       problem = LocalizedStringResource(
-        "WristNote can't read this file. Try an audio file such as m4a, mp3 or wav.")
+        "Try an m4a, mp3 or wav file.")
     } catch {
       Self.logger.error("Import failed: \(error)")
       problem = LocalizedStringResource("That file couldn't be opened.")

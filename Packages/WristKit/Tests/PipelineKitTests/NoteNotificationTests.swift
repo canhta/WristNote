@@ -95,7 +95,7 @@ import WristKitTestSupport
     let posted = notifier.posted
     #expect(posted.map(\.identifier) == [NoteNotificationContent.waitingIdentifier(noteID)])
     #expect(posted.first?.categoryIdentifier == NoteNotification.waitingCategory)
-    #expect(posted.first?.body.contains("WristNote tries again on its own.") == true)
+    #expect(posted.first?.body.contains("WristNote will retry.") == true)
     #expect(posted.first?.request.content.interruptionLevel == .active)
 
     try await pipeline.retry(noteID: noteID)

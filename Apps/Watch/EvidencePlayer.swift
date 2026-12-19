@@ -27,7 +27,7 @@ final class EvidencePlayer: NSObject, AVAudioPlayerDelegate {
       let session = AVAudioSession.sharedInstance()
       try session.setCategory(.playback)
       guard try await session.activate(options: []) else {
-        problem = LocalizedStringResource("No speaker or headphones to play on.")
+        problem = LocalizedStringResource("No speaker or headphones.")
         return
       }
       let player = try AVAudioPlayer(contentsOf: clip)
@@ -38,7 +38,7 @@ final class EvidencePlayer: NSObject, AVAudioPlayerDelegate {
       problem = nil
     } catch {
       logger.error("Evidence clip did not play: \(error)")
-      problem = LocalizedStringResource("This Evidence can't be played.")
+      problem = LocalizedStringResource("Can't play this Evidence.")
     }
   }
 

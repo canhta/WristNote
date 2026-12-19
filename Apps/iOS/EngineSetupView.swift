@@ -45,7 +45,7 @@ struct EngineSetupView: View {
         }
         if model.hasOpenAIKey {
           Section {
-            Label("Your OpenAI key is saved on this iPhone.", systemImage: "key.fill")
+            Label("Your key is saved on this iPhone.", systemImage: "key.fill")
             Button("Remove Key", role: .destructive) { model.removeKey() }
           }
         } else {
@@ -57,9 +57,9 @@ struct EngineSetupView: View {
           } footer: {
             VStack(alignment: .leading, spacing: Spacing.xs) {
               Text(
-                "With a key, OpenAI transcribes your Recordings, writes Notes when this iPhone can't, and runs whatever you set to OpenAI in Transcription and Writing."
+                "OpenAI transcribes your Recordings, and writes Notes when this iPhone can't."
               )
-              Text("Create a key at platform.openai.com. You can remove it here at any time.")
+              Text("Create a key at platform.openai.com.")
             }
           }
         }

@@ -80,7 +80,7 @@ struct NoteStatusView: View {
       .font(.footnote)
       .foregroundStyle(.secondary)
     if note.status == .failed {
-      Text("The Recording is safe on your iPhone.")
+      Text("Recording saved on iPhone.")
         .font(.footnote)
         .multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true)
@@ -256,7 +256,7 @@ private struct WristItemView: View {
       // A rounded rectangle, like a list row: a capsule squeezes two lines.
       .buttonBorderShape(.roundedRectangle)
       .accessibilityHint(
-        isExpanded ? Text("Shows the short text") : Text("Shows the full sentence"))
+        isExpanded ? Text("Shows less") : Text("Shows more"))
       if isExpanded, let clip = notes.evidenceClip(noteID: noteID, item: index) {
         EvidencePlayControl(clip: clip, startMilliseconds: item.evidence.timestampMilliseconds)
       }
@@ -394,7 +394,7 @@ private struct ActionsPage: View {
         dismiss()
       }
     } message: {
-      Text("It is also deleted on your iPhone, with its Recording.")
+      Text("Also deletes it and its Recording on iPhone.")
     }
   }
 }
@@ -406,18 +406,18 @@ private struct RemindersAction: View {
   var body: some View {
     switch notes.deliveryState(noteID: noteID, destination: .reminders) {
     case .asked:
-      Label("Your iPhone adds them", systemImage: "iphone")
+      Label("Adding on iPhone…", systemImage: "iphone")
         .font(.footnote)
     case .added:
       Label("Added to Reminders", systemImage: "checkmark.circle.fill")
         .font(.footnote)
     case .nothingToAdd:
-      Label("Nothing to add to Reminders", systemImage: "checklist")
+      Label("Nothing to add", systemImage: "checklist")
         .font(.footnote)
     case .failed:
       VStack(alignment: .leading, spacing: Spacing.xs) {
         ProblemLabel(
-          LocalizedStringResource("Couldn't add to Reminders. Check WristNote on your iPhone.")
+          LocalizedStringResource("Couldn't add. Check iPhone.")
         )
         .font(.footnote)
         addButton(LocalizedStringKey("Try Again"))

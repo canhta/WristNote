@@ -197,7 +197,7 @@ public struct NoteNotificationContent: Hashable, Sendable {
     case .needsKey:
       title = words("Note Waiting", locale)
       body = words(
-        "Add your OpenAI key to write this Note. Your Recording is safe on your iPhone.", locale)
+        "Add your OpenAI key to write this Note. Your Recording is safe.", locale)
       category = NoteNotification.needsKeyCategory
     case .problem(let problem, let retries):
       let why = problem.wearerText(in: locale)
@@ -205,8 +205,8 @@ public struct NoteNotificationContent: Hashable, Sendable {
       body =
         retries
         ? words(
-          "\(why) WristNote tries again on its own. Your Recording is safe on your iPhone.", locale)
-        : words("\(why) Your Recording is safe on your iPhone.", locale)
+          "\(why) WristNote will retry. Your Recording is safe.", locale)
+        : words("\(why) Your Recording is safe.", locale)
       category =
         problem == .keyProblem
         ? NoteNotification.needsKeyCategory : NoteNotification.waitingCategory

@@ -80,7 +80,7 @@ struct TemplateEditorView: View {
           VStack(alignment: .leading, spacing: Spacing.xs) {
             Text(
               template:
-                "\(instructions.count) of \(Template.instructionLimit) characters. Say what to focus on and how long the summary should be. Items, such as Commitments and Asks, are always written the usual way."
+                "\(instructions.count) of \(Template.instructionLimit) characters. Say what to focus on and how long the summary is. Items are written as usual."
             )
           }
         }
@@ -128,7 +128,7 @@ struct TemplateEditorView: View {
         } footer: {
           Text(
             template:
-              "Optional. Up to \(Template.sectionLimit) headings the summary should have, in order."
+              "Optional. Up to \(Template.sectionLimit) headings, in order."
           )
         }
         Section {
@@ -148,7 +148,7 @@ struct TemplateEditorView: View {
         } footer: {
           Text(
             template:
-              "Which Items Add to Reminders chooses for a Note written with this Template, and which go there automatically. The Items themselves never change."
+              "Which Items Add to Reminders picks for Notes written with this Template, and which go automatically."
           )
         }
         TemplatePreviewSection(

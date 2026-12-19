@@ -72,7 +72,7 @@ final class EngineSetupModel {
       return
     } catch {
       logger.error("Saving the key failed: \(error)")
-      problem = LocalizedStringResource("The key couldn't be saved in the Keychain.")
+      problem = LocalizedStringResource("Couldn't save the key.")
       return
     }
     problem = nil
@@ -86,7 +86,7 @@ final class EngineSetupModel {
       read()
     } catch {
       logger.error("Removing the key failed: \(error)")
-      problem = LocalizedStringResource("The key couldn't be removed from the Keychain.")
+      problem = LocalizedStringResource("Couldn't remove the key.")
     }
   }
 
@@ -95,14 +95,14 @@ final class EngineSetupModel {
     switch block {
     case .openAIKeyNeeded:
       LocalizedStringResource(
-        "Until you add your OpenAI key, your Recordings wait safely on this iPhone.")
+        "Until you add your OpenAI key, Recordings wait safely on this iPhone.")
     case .appleIntelligenceUnavailable:
       LocalizedStringResource(
-        "Apple Intelligence can't write Notes on this iPhone now. Choose Automatic or OpenAI for writing, or your Recordings wait safely on this iPhone."
+        "Apple Intelligence can't write Notes now. Recordings wait safely until you set Writing to Automatic or OpenAI."
       )
     case .onDeviceTranscriptionUnavailable:
       LocalizedStringResource(
-        "This iPhone can't transcribe on its own. Choose Automatic or OpenAI for transcription, or your Recordings wait safely on this iPhone."
+        "This iPhone can't transcribe on its own. Recordings wait safely until you set Transcription to Automatic or OpenAI."
       )
     case nil: nil
     }

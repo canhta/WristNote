@@ -17,7 +17,7 @@ struct DoubleTapSettingsView: View {
           }
         } footer: {
           Text(
-            "Works while WristNote is on the Watch's screen. Stop always shows Undo for 3 seconds, and only stops a Recording that is still capturing."
+            "Works while WristNote is on the Watch's screen. Stop always leaves 3 seconds to undo."
           )
         }
         Section {
@@ -33,7 +33,7 @@ struct DoubleTapSettingsView: View {
           }
         } footer: {
           Text(
-            "Double Tap needs an Apple Watch Series 9, Ultra 2 or SE 3, or newer. Everything also works by touch."
+            "Needs Apple Watch Series 9, Ultra 2, SE 3 or later."
           )
         }
       }

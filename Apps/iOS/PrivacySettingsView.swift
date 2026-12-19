@@ -27,13 +27,13 @@ struct PrivacySettingsView: View {
           Text("Audio")
         } footer: {
           Text(
-            "Notes and transcripts stay. Audio is deleted from this iPhone when the time is up. A Recording that couldn't be turned into a Note is always kept."
+            "Only audio is deleted. A Recording that didn't become a Note is always kept."
           )
         }
         Section {
           Toggle("Meeting start sound", isOn: $playsStartSound)
         } footer: {
-          Text("A meeting recorded on this iPhone plays a short sound when it starts.")
+          Text("For meetings recorded on this iPhone.")
         }
         Section {
           Toggle("Show Note Text in Notifications", isOn: $settings.showsNoteTextInNotifications)
@@ -41,7 +41,7 @@ struct PrivacySettingsView: View {
           Text("Notifications")
         } footer: {
           Text(
-            "When this is off, notifications and the Watch say only that a Note is ready, waiting or not added, without its title or what was said."
+            "When off, notifications and the Watch hide a Note's title and what was said."
           )
         }
         usageSection
@@ -81,7 +81,7 @@ struct PrivacySettingsView: View {
       Text("OpenAI This Month")
     } footer: {
       Text(
-        "Counted from your Notes and Questions on this iPhone. Your OpenAI account has the exact bill."
+        "Counted on this iPhone. Your OpenAI account has the exact bill."
       )
     }
   }

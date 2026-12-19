@@ -105,19 +105,19 @@
         }
       }
     },
-    "Add your OpenAI key in WristNote on your iPhone to ask questions.": {
+    "Add your OpenAI key on iPhone.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Add your OpenAI key in WristNote on your iPhone to ask questions."
+            "value": "Add your OpenAI key on iPhone."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hãy thêm khóa OpenAI trong WristNote trên iPhone để đặt câu hỏi."
+            "value": "Thêm khóa OpenAI trên iPhone."
           }
         }
       }
@@ -139,19 +139,19 @@
         }
       }
     },
-    "Allow microphone access in Settings to record.": {
+    "Allow the microphone in Settings.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Allow microphone access in Settings to record."
+            "value": "Allow the microphone in Settings."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hãy cho phép dùng micro trong Cài đặt để ghi âm."
+            "value": "Cho phép dùng micro trong Cài đặt."
           }
         }
       }
@@ -173,30 +173,30 @@
         }
       }
     },
-    "Ask a question about this Note.": {
+    "Ask about this Note.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ask a question about this Note."
+            "value": "Ask about this Note."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đặt câu hỏi về ghi chú này."
+            "value": "Hỏi về ghi chú này."
           }
         }
       }
     },
-    "Asking your iPhone…": {
+    "Asking iPhone…": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Asking your iPhone…"
+            "value": "Asking iPhone…"
           }
         },
         "vi": {
@@ -207,13 +207,13 @@
         }
       }
     },
-    "Can't open your Notes.": {
+    "Can't open Notes.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Can't open your Notes."
+            "value": "Can't open Notes."
           }
         },
         "vi": {
@@ -224,30 +224,30 @@
         }
       }
     },
-    "Can't prepare storage for recordings.": {
+    "Can't save Recordings.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Can't prepare storage for recordings."
+            "value": "Can't save Recordings."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Không chuẩn bị được bộ nhớ để ghi âm."
+            "value": "Không lưu được bản ghi âm."
           }
         }
       }
     },
-    "Can't read your Notes.": {
+    "Can't read Notes.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Can't read your Notes."
+            "value": "Can't read Notes."
           }
         },
         "vi": {
@@ -258,19 +258,19 @@
         }
       }
     },
-    "Can't resume yet. Try again when the call ends.": {
+    "Can't resume during a call.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Can't resume yet. Try again when the call ends."
+            "value": "Can't resume during a call."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chưa tiếp tục được. Hãy thử lại khi cuộc gọi kết thúc."
+            "value": "Chưa tiếp tục được khi đang gọi."
           }
         }
       }
@@ -292,36 +292,36 @@
         }
       }
     },
-    "Couldn't add to Reminders. Check WristNote on your iPhone.": {
+    "Couldn't add. Check iPhone.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couldn't add to Reminders. Check WristNote on your iPhone."
+            "value": "Couldn't add. Check iPhone."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Không thêm được vào Lời nhắc. Hãy kiểm tra WristNote trên iPhone."
+            "value": "Không thêm được. Kiểm tra iPhone."
           }
         }
       }
     },
-    "Couldn't get an answer. Try again.": {
+    "No answer.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couldn't get an answer. Try again."
+            "value": "No answer."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Không nhận được câu trả lời. Hãy thử lại."
+            "value": "Không có câu trả lời."
           }
         }
       }
@@ -462,70 +462,70 @@
         }
       }
     },
-    "It is also deleted on your iPhone, with its Recording.": {
+    "Also deletes it and its Recording on iPhone.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "It is also deleted on your iPhone, with its Recording."
+            "value": "Also deletes it and its Recording on iPhone."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ghi chú cũng bị xóa trên iPhone, cùng bản ghi âm của nó."
+            "value": "Cũng xóa trên iPhone, kèm bản ghi âm."
           }
         }
       }
     },
-    "It was interrupted, so the Note is partial.": {
+    "Interrupted too long. The Note is partial.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "It was interrupted, so the Note is partial."
+            "value": "Interrupted too long. The Note is partial."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bản ghi âm bị gián đoạn nên ghi chú chưa đầy đủ."
+            "value": "Gián đoạn quá lâu. Ghi chú chưa đầy đủ."
           }
         }
       }
     },
-    "It's up to you to tell the people you record, and in some places the law requires their consent. Meetings play a short sound when they start.": {
+    "Telling them is up to you. Some places require their consent. Meetings play a start sound.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "It's up to you to tell the people you record, and in some places the law requires their consent. Meetings play a short sound when they start."
+            "value": "Telling them is up to you. Some places require their consent. Meetings play a start sound."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bạn có trách nhiệm báo cho những người bạn ghi âm, và ở một số nơi luật yêu cầu họ đồng ý. Cuộc họp sẽ phát một âm ngắn khi bắt đầu."
+            "value": "Bạn có trách nhiệm báo cho họ. Một số nơi luật yêu cầu họ đồng ý. Cuộc họp phát âm báo khi bắt đầu."
           }
         }
       }
     },
-    "Keep your iPhone nearby. The answer arrives when it can.": {
+    "Keep your iPhone nearby.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Keep your iPhone nearby. The answer arrives when it can."
+            "value": "Keep your iPhone nearby."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hãy để iPhone ở gần. Câu trả lời sẽ đến ngay khi có thể."
+            "value": "Để iPhone ở gần."
           }
         }
       }
@@ -564,19 +564,19 @@
         }
       }
     },
-    "No speaker or headphones to play on.": {
+    "No speaker or headphones.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No speaker or headphones to play on."
+            "value": "No speaker or headphones."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Không có loa hoặc tai nghe để phát."
+            "value": "Không có loa hoặc tai nghe."
           }
         }
       }
@@ -615,19 +615,19 @@
         }
       }
     },
-    "Nothing to add to Reminders": {
+    "Nothing to add": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing to add to Reminders"
+            "value": "Nothing to add"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Không có gì để thêm vào Lời nhắc"
+            "value": "Không có gì để thêm"
           }
         }
       }
@@ -751,19 +751,19 @@
         }
       }
     },
-    "Recording couldn't start.": {
+    "Couldn't start recording.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recording couldn't start."
+            "value": "Couldn't start recording."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Không bắt đầu ghi âm được."
+            "value": "Không ghi âm được."
           }
         }
       }
@@ -836,36 +836,36 @@
         }
       }
     },
-    "Saved. The battery is critically low.": {
+    "Saved. Battery low.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Saved. The battery is critically low."
+            "value": "Saved. Battery low."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đã lưu. Pin sắp hết."
+            "value": "Đã lưu. Pin yếu."
           }
         }
       }
     },
-    "Saved. The interruption ran out, so the Note is partial.": {
+    "Saved as a partial Note.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Saved. The interruption ran out, so the Note is partial."
+            "value": "Saved as a partial Note."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đã lưu. Gián đoạn quá lâu nên ghi chú chưa đầy đủ."
+            "value": "Đã lưu thành ghi chú chưa đầy đủ."
           }
         }
       }
@@ -921,36 +921,36 @@
         }
       }
     },
-    "Shows the full sentence": {
+    "Shows more": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Shows the full sentence"
+            "value": "Shows more"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hiện cả câu"
+            "value": "Hiện thêm"
           }
         }
       }
     },
-    "Shows the short text": {
+    "Shows less": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Shows the short text"
+            "value": "Shows less"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hiện bản rút gọn"
+            "value": "Hiện ít hơn"
           }
         }
       }
@@ -984,7 +984,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hãy dừng ghi âm để nghe lại."
+            "value": "Dừng ghi âm để nghe lại."
           }
         }
       }
@@ -1023,53 +1023,36 @@
         }
       }
     },
-    "Tap Resume to carry on.": {
+    "Tap to resume within 15 minutes.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tap Resume to carry on."
+            "value": "Tap to resume within 15 minutes."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nhấn Tiếp tục để ghi tiếp."
+            "value": "Nhấn để tiếp tục trong vòng 15 phút."
           }
         }
       }
     },
-    "Tap to resume. It ends as a partial Note in 15 minutes.": {
+    "Tap to record.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tap to resume. It ends as a partial Note in 15 minutes."
+            "value": "Tap to record."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nhấn để tiếp tục. Sau 15 phút, bản ghi âm sẽ kết thúc thành ghi chú chưa đầy đủ."
-          }
-        }
-      }
-    },
-    "Tap to start recording.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tap to start recording."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nhấn để bắt đầu ghi âm."
+            "value": "Nhấn để ghi âm."
           }
         }
       }
@@ -1086,18 +1069,18 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hãy báo cho mọi người biết bạn đang ghi âm"
+            "value": "Báo cho mọi người biết bạn đang ghi âm"
           }
         }
       }
     },
-    "The Note couldn't be deleted.": {
+    "Couldn't delete the Note.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The Note couldn't be deleted."
+            "value": "Couldn't delete the Note."
           }
         },
         "vi": {
@@ -1108,47 +1091,47 @@
         }
       }
     },
-    "The Recording is safe on your iPhone.": {
+    "Recording saved on iPhone.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The Recording is safe on your iPhone."
+            "value": "Recording saved on iPhone."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bản ghi âm vẫn an toàn trên iPhone."
+            "value": "Đã lưu bản ghi âm trên iPhone."
           }
         }
       }
     },
-    "The battery is critically low, so it stopped.": {
+    "Stopped: battery low.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The battery is critically low, so it stopped."
+            "value": "Stopped: battery low."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pin sắp hết nên bản ghi âm đã dừng."
+            "value": "Đã dừng: pin yếu."
           }
         }
       }
     },
-    "This Evidence can't be played.": {
+    "Can't play this Evidence.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This Evidence can't be played."
+            "value": "Can't play this Evidence."
           }
         },
         "vi": {
@@ -1210,70 +1193,53 @@
         }
       }
     },
-    "Your Notes appear below after you stop.": {
+    "Adding on iPhone…": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your Notes appear below after you stop."
+            "value": "Adding on iPhone…"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ghi chú sẽ hiện bên dưới sau khi bạn dừng."
+            "value": "Đang thêm trên iPhone…"
           }
         }
       }
     },
-    "Your iPhone adds them": {
+    "iPhone is offline.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your iPhone adds them"
+            "value": "iPhone is offline."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "iPhone sẽ thêm chúng"
+            "value": "iPhone đang ngoại tuyến."
           }
         }
       }
     },
-    "Your iPhone couldn't reach OpenAI. Try again when it's online.": {
+    "This Note isn't ready yet.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your iPhone couldn't reach OpenAI. Try again when it's online."
+            "value": "This Note isn't ready yet."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "iPhone không kết nối được với OpenAI. Hãy thử lại khi có mạng."
-          }
-        }
-      }
-    },
-    "Your iPhone doesn't have this Note ready yet.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your iPhone doesn't have this Note ready yet."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iPhone chưa có ghi chú này sẵn sàng."
+            "value": "Ghi chú này chưa sẵn sàng."
           }
         }
       }

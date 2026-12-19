@@ -57,7 +57,7 @@ struct RemindersSheet: View {
         }
         if drafts.isEmpty {
           Section {
-            Text("Everything here is in Reminders already.")
+            Text("Everything is in Reminders.")
               .foregroundStyle(.secondary)
           }
         }

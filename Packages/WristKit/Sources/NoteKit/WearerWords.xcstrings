@@ -18,19 +18,19 @@
         }
       }
     },
-    "Apple Intelligence isn't ready yet. It may still be downloading.": {
+    "Apple Intelligence isn't ready yet.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apple Intelligence isn't ready yet. It may still be downloading."
+            "value": "Apple Intelligence isn't ready yet."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apple Intelligence chưa sẵn sàng. Có thể vẫn đang tải về."
+            "value": "Apple Intelligence chưa sẵn sàng."
           }
         }
       }
@@ -290,19 +290,19 @@
         }
       }
     },
-    "OpenAI refused your key, or it has no credit left.": {
+    "OpenAI refused your key, or it's out of credit.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "OpenAI refused your key, or it has no credit left."
+            "value": "OpenAI refused your key, or it's out of credit."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "OpenAI đã từ chối khóa của bạn, hoặc khóa đã hết tín dụng."
+            "value": "OpenAI từ chối khóa, hoặc khóa đã hết tín dụng."
           }
         }
       }
@@ -472,58 +472,58 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mô hình đã từ chối viết ghi chú này."
+            "value": "Mô hình từ chối viết ghi chú này."
           }
         }
       }
     },
-    "This Recording could not be turned into a Note.": {
+    "Couldn't write this Note.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This Recording could not be turned into a Note."
+            "value": "Couldn't write this Note."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Không thể chuyển bản ghi âm này thành ghi chú."
+            "value": "Không viết được ghi chú này."
           }
         }
       }
     },
-    "This Recording is too long to be written on this iPhone.": {
+    "Too long to write on this iPhone.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This Recording is too long to be written on this iPhone."
+            "value": "Too long to write on this iPhone."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bản ghi âm này quá dài để viết thành ghi chú trên iPhone này."
+            "value": "Quá dài để viết trên iPhone này."
           }
         }
       }
     },
-    "This iPhone can't turn speech in this language into a Note on its own.": {
+    "This iPhone can't transcribe this language.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This iPhone can't turn speech in this language into a Note on its own."
+            "value": "This iPhone can't transcribe this language."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "iPhone này không tự chuyển lời nói bằng ngôn ngữ này thành ghi chú được."
+            "value": "iPhone này không chép lời được ngôn ngữ này."
           }
         }
       }

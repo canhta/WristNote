@@ -34,7 +34,7 @@ extension XCTestCase {
   /// stays.
   func ensureKey() {
     let app = launch(["-openEngineSetup"])
-    let saved = app.staticTexts["Your OpenAI key is saved on this iPhone."]
+    let saved = app.staticTexts["Your key is saved on this iPhone."]
     let field = app.secureTextFields["OpenAI API key"]
     XCTAssertTrue(waitForEither(saved, field), "The OpenAI screen did not open.")
     guard !saved.exists else { return }

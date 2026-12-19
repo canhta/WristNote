@@ -32,7 +32,7 @@ struct SeriesNotesView: View {
       } footer: {
         Text(
           template:
-            "Each Note of this Series is written with this Template. It applies to Notes you record from now on; Notes already written don't change. With none, your Rules and your default for the Mode apply."
+            "Used for new Notes in this Series. With None, your Rules and Mode defaults apply."
         )
       }
       Section {

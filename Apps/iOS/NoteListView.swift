@@ -401,7 +401,7 @@ extension NoteListView {
   /// Why the Recordings wait, under the action.
   @ViewBuilder fileprivate var engineExplanation: some View {
     if engineSetup.block == .openAIKeyNeeded {
-      Text("Until you add one, your Recordings wait safely on this iPhone.")
+      Text("Until then, Recordings wait safely on this iPhone.")
     } else if let blockText = engineSetup.blockText {
       Text(blockText)
     }
@@ -423,7 +423,7 @@ extension NoteListView {
           }
         }
       } description: {
-        Text("Tap Record here or on your Apple Watch. The Note appears here soon after you stop.")
+        Text("Tap Record here or on your Apple Watch.")
       }
     } else if results.isEmpty && inProgress.isEmpty {
       if search.isEmpty {
@@ -442,7 +442,7 @@ extension NoteListView {
     } else if filter == .series && NoteTimeline.series(of: results).isEmpty {
       ContentUnavailableView(
         "No Series Yet", systemImage: "rectangle.stack",
-        description: Text("Notes recorded during the same repeating calendar event group here."))
+        description: Text("Notes from a repeating calendar event group here."))
     }
   }
 

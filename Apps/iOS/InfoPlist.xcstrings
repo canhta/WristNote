@@ -7,13 +7,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "WristNote adds the title and attendees of the calendar event you recorded during to its Note, and groups Notes from the same repeating event into a Series."
+            "value": "WristNote adds an event's title and attendees to Notes recorded during it, and groups a repeating event's Notes into a Series."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "WristNote thêm tên và người tham dự của sự kiện trên Lịch mà bạn ghi âm trong lúc đó vào ghi chú, và gom các ghi chú từ cùng một sự kiện lặp lại thành một Chuỗi."
+            "value": "WristNote thêm tên và người tham dự của sự kiện vào ghi chú ghi trong lúc đó, và gom ghi chú của sự kiện lặp lại thành Chuỗi."
           }
         }
       }
@@ -24,13 +24,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "WristNote adds the things you promised or need to do in a Note to your Reminders list, with a link back to the Note."
+            "value": "WristNote adds your Notes' to-dos to Reminders, with a link back to the Note."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "WristNote thêm những việc bạn đã hứa hoặc cần làm trong ghi chú vào Lời nhắc của bạn, kèm liên kết quay lại ghi chú."
+            "value": "WristNote thêm việc cần làm từ ghi chú vào Lời nhắc, kèm liên kết về ghi chú."
           }
         }
       }
@@ -41,13 +41,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "WristNote records what you say on this iPhone so it can turn it into a Note."
+            "value": "WristNote records what you say to write your Notes."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "WristNote ghi lại những gì bạn nói trên iPhone này để biến chúng thành ghi chú."
+            "value": "WristNote ghi âm lời bạn nói để viết ghi chú."
           }
         }
       }

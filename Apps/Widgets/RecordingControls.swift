@@ -63,7 +63,7 @@ struct ToggleRecordingControl: ControlWidget {
       .tint(Palette.live)
     }
     .displayName(LocalizedStringResource("Record"))
-    .description(LocalizedStringResource("Start a memo, or stop the Recording."))
+    .description(LocalizedStringResource("Start a memo or stop recording."))
   }
 
   struct Provider: ControlValueProvider {

@@ -174,7 +174,7 @@ import UserNotifications
     #expect(content.title == "Note Waiting")
     #expect(
       content.body
-        == "Add your OpenAI key to write this Note. Your Recording is safe on your iPhone.")
+        == "Add your OpenAI key to write this Note. Your Recording is safe.")
     #expect(content.categoryIdentifier == NoteNotification.needsKeyCategory)
     #expect(waiting(.problem(.keyProblem, retries: false)).categoryIdentifier == "noteNeedsKey")
   }
@@ -184,7 +184,7 @@ import UserNotifications
     #expect(retries.title == "Note Waiting")
     #expect(
       retries.body
-        == "No connection to OpenAI. WristNote tries again on its own. Your Recording is safe on your iPhone."
+        == "No connection to OpenAI. WristNote will retry. Your Recording is safe."
     )
     let failed = waiting(.problem(.refused, retries: false))
     #expect(failed.title == "Note Not Written")

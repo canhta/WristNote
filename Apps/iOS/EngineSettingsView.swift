@@ -29,7 +29,7 @@ struct EngineSettingsView: View {
           }
         } footer: {
           Text(
-            "On this iPhone is free, nothing leaves it, and it hears the spoken language you choose. OpenAI hears accents and mixed English and Vietnamese better, and is billed to your key. Automatic uses OpenAI with your key, and this iPhone without one."
+            "This iPhone is free and private, and hears the Spoken Language you choose. OpenAI hears accents and mixed English and Vietnamese better, billed to your key. Automatic uses OpenAI when you have a key."
           )
         }
         Section {
@@ -40,7 +40,7 @@ struct EngineSettingsView: View {
           }
         } footer: {
           Text(
-            "Apple Intelligence writes Notes on this iPhone, free and private. OpenAI writes them with your key, billed per Note, and follows your Templates. Automatic uses Apple Intelligence, and OpenAI with your key when it can't."
+            "Apple Intelligence is free and stays on this iPhone. OpenAI bills your key and follows your Templates. Automatic uses OpenAI only when Apple Intelligence can't."
           )
         }
         Section {

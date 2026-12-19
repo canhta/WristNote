@@ -35,7 +35,7 @@ final class CalendarSetupModel {
       isOn = false
     }
     if !isOn {
-      problem = LocalizedStringResource("Allow WristNote full access to Calendars in Settings.")
+      problem = LocalizedStringResource("Allow full access to Calendars in Settings.")
     }
   }
 }

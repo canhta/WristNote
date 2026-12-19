@@ -127,7 +127,7 @@ extension TemplateSource {
     case .series: Text(template: "The default of this event's Series.")
     case .rule: Text(template: "Picked by one of your Rules.")
     case .mode: Text(template: "Your default for Meetings.")
-    case .default: Text(template: "The usual Note. Pick another for this event if you like.")
+    case .default: Text(template: "The usual Note.")
     }
   }
 }

@@ -166,7 +166,7 @@ struct WristNoteApp: App {
         ContentUnavailableView(
           "Notes Unavailable",
           systemImage: "exclamationmark.triangle",
-          description: Text("WristNote could not open its Note store.")
+          description: Text("Can't open your Notes.")
         )
       }
     }
