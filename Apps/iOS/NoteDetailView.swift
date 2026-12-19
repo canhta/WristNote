@@ -224,7 +224,7 @@ struct NoteDetailView: View {
           Text((note.problem ?? .other).wearerText())
           Text("The audio is still on this iPhone.")
           if !engineSetup.hasOpenAIKey {
-            Text("With your own OpenAI key, OpenAI takes over when this iPhone can't.")
+            Text("With your OpenAI key, OpenAI takes over when this iPhone can't.")
           }
         case .ready:
           EmptyView()
@@ -310,7 +310,7 @@ struct NoteDetailView: View {
       }
     } footer: {
       if !canReplay {
-        Text("The audio of this Recording has been deleted.")
+        Text("The audio was deleted.")
       }
     }
   }
@@ -464,7 +464,7 @@ private struct ItemRow: View {
     }
     .buttonStyle(.plain)
     .accessibilityHint(
-      showsAllDetails ? Text("Shows fewer details") : Text("Shows all the details"))
+      showsAllDetails ? Text("Shows less") : Text("Shows more"))
   }
 }
 

@@ -18,70 +18,70 @@
         }
       }
     },
-    "%lld of %lld characters. It applies to this Note only and is not saved as a Template. Items are always written the usual way.": {
+    "%lld of %lld characters. For this Note only. Items are written as usual.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld of %lld characters. It applies to this Note only and is not saved as a Template. Items are always written the usual way."
+            "value": "%lld of %lld characters. For this Note only. Items are written as usual."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld/%lld ký tự. Chỉ áp dụng cho ghi chú này và không được lưu thành mẫu. Các mục luôn được viết theo cách thường lệ."
+            "value": "%lld/%lld ký tự. Chỉ cho ghi chú này. Các mục vẫn viết như thường lệ."
           }
         }
       }
     },
-    "%lld of %lld characters. Say what to focus on and how long the summary should be. Items, such as Commitments and Asks, are always written the usual way.": {
+    "%lld of %lld characters. Say what to focus on and how long the summary is. Items are written as usual.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld of %lld characters. Say what to focus on and how long the summary should be. Items, such as Commitments and Asks, are always written the usual way."
+            "value": "%lld of %lld characters. Say what to focus on and how long the summary is. Items are written as usual."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld/%lld ký tự. Hãy nói cần tập trung vào điều gì và phần tóm tắt dài bao nhiêu. Các mục, như Cam kết và Yêu cầu, luôn được viết theo cách thường lệ."
+            "value": "%lld/%lld ký tự. Nêu điều cần tập trung và độ dài tóm tắt. Các mục vẫn viết như thường lệ."
           }
         }
       }
     },
-    "A Template shapes how a Note is written: its sections and what it focuses on. These are used for Notes you record from now on, unless a Series, a Rule or your choice for one Note says otherwise.": {
+    "A Template sets a Note's sections and focus. These apply to new Notes unless a Series, a Rule or your choice for one Note says otherwise.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A Template shapes how a Note is written: its sections and what it focuses on. These are used for Notes you record from now on, unless a Series, a Rule or your choice for one Note says otherwise."
+            "value": "A Template sets a Note's sections and focus. These apply to new Notes unless a Series, a Rule or your choice for one Note says otherwise."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mẫu quyết định cách viết một ghi chú: các phần và điều cần chú ý. Các mẫu này được dùng cho những ghi chú bạn ghi từ bây giờ, trừ khi một Chuỗi, một Quy tắc hoặc lựa chọn của bạn cho một ghi chú nói khác."
+            "value": "Mẫu quyết định các phần và trọng tâm của ghi chú. Các mẫu này áp dụng cho ghi chú mới, trừ khi Chuỗi, Quy tắc hoặc lựa chọn của bạn cho một ghi chú nói khác."
           }
         }
       }
     },
-    "A preview writes one of your Notes again from its transcript, without changing it. It uses your OpenAI key.": {
+    "A preview rewrites a Note without changing it, using your OpenAI key.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A preview writes one of your Notes again from its transcript, without changing it. It uses your OpenAI key."
+            "value": "A preview rewrites a Note without changing it, using your OpenAI key."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bản xem trước viết lại một ghi chú của bạn từ bản ghi lời nói mà không thay đổi ghi chú đó. Thao tác này dùng khóa OpenAI của bạn."
+            "value": "Bản xem trước viết lại một ghi chú mà không thay đổi nó, bằng khóa OpenAI của bạn."
           }
         }
       }
@@ -120,19 +120,19 @@
         }
       }
     },
-    "Add your OpenAI key to try this. Nothing was changed.": {
+    "Add your OpenAI key to try this.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Add your OpenAI key to try this. Nothing was changed."
+            "value": "Add your OpenAI key to try this."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hãy thêm khóa OpenAI để thử. Chưa có gì bị thay đổi."
+            "value": "Thêm khóa OpenAI để thử."
           }
         }
       }
@@ -290,19 +290,19 @@
         }
       }
     },
-    "Each Note of this Series is written with this Template. It applies to Notes you record from now on; Notes already written don't change. With none, your Rules and your default for the Mode apply.": {
+    "Used for new Notes in this Series. With None, your Rules and Mode defaults apply.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Each Note of this Series is written with this Template. It applies to Notes you record from now on; Notes already written don't change. With none, your Rules and your default for the Mode apply."
+            "value": "Used for new Notes in this Series. With None, your Rules and Mode defaults apply."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mỗi ghi chú của Chuỗi này được viết bằng mẫu này. Mẫu áp dụng cho ghi chú bạn ghi từ bây giờ; ghi chú đã viết không thay đổi. Nếu không chọn, Quy tắc và mẫu mặc định theo loại ghi chú sẽ được dùng."
+            "value": "Dùng cho ghi chú mới trong Chuỗi này. Nếu chọn Không có, Quy tắc và mẫu mặc định theo chế độ được dùng."
           }
         }
       }
@@ -324,19 +324,19 @@
         }
       }
     },
-    "For example: keep it to three lines, and focus on the budget.": {
+    "For example: three lines, focus on the budget.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "For example: keep it to three lines, and focus on the budget."
+            "value": "For example: three lines, focus on the budget."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ví dụ: viết trong ba dòng và tập trung vào ngân sách."
+            "value": "Ví dụ: ba dòng, tập trung vào ngân sách."
           }
         }
       }
@@ -596,19 +596,19 @@
         }
       }
     },
-    "Notes already written keep what they were written with, even if you change or delete a Template.": {
+    "Changing or deleting a Template doesn't change Notes already written.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Notes already written keep what they were written with, even if you change or delete a Template."
+            "value": "Changing or deleting a Template doesn't change Notes already written."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ghi chú đã viết giữ nguyên cách đã được viết, dù bạn có đổi hay xóa mẫu."
+            "value": "Đổi hay xóa mẫu không ảnh hưởng ghi chú đã viết."
           }
         }
       }
@@ -630,19 +630,19 @@
         }
       }
     },
-    "Optional. Up to %lld headings the summary should have, in order.": {
+    "Optional. Up to %lld headings, in order.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Optional. Up to %lld headings the summary should have, in order."
+            "value": "Optional. Up to %lld headings, in order."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Không bắt buộc. Tối đa %lld tiêu đề cho phần tóm tắt, theo thứ tự."
+            "value": "Không bắt buộc. Tối đa %lld tiêu đề, theo thứ tự."
           }
         }
       }
@@ -681,19 +681,19 @@
         }
       }
     },
-    "Record a Note first, then try this Template on it here.": {
+    "Record a Note to preview this Template.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Record a Note first, then try this Template on it here."
+            "value": "Record a Note to preview this Template."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hãy ghi một ghi chú trước, rồi thử mẫu này trên đó tại đây."
+            "value": "Ghi một ghi chú để xem trước mẫu này."
           }
         }
       }
@@ -851,19 +851,19 @@
         }
       }
     },
-    "That didn't work. Check your connection and try again. Nothing was changed.": {
+    "Couldn't connect. Nothing was changed.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "That didn't work. Check your connection and try again. Nothing was changed."
+            "value": "Couldn't connect. Nothing was changed."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Không thành công. Hãy kiểm tra kết nối rồi thử lại. Chưa có gì bị thay đổi."
+            "value": "Không kết nối được. Không có gì thay đổi."
           }
         }
       }
@@ -885,36 +885,36 @@
         }
       }
     },
-    "The title, summary and sections are replaced, and Items you haven't sent anywhere are written again from the same transcript. Items already sent to Reminders or another app stay as they are and are not sent again. The audio is not transcribed again. This uses your OpenAI key.": {
+    "The title, summary, sections and unsent Items are rewritten from the transcript. Items already sent stay and aren't sent again. Uses your OpenAI key.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The title, summary and sections are replaced, and Items you haven't sent anywhere are written again from the same transcript. Items already sent to Reminders or another app stay as they are and are not sent again. The audio is not transcribed again. This uses your OpenAI key."
+            "value": "The title, summary, sections and unsent Items are rewritten from the transcript. Items already sent stay and aren't sent again. Uses your OpenAI key."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tiêu đề, phần tóm tắt và các phần sẽ được thay thế, và những mục bạn chưa gửi đi đâu sẽ được viết lại từ cùng bản ghi lời nói. Những mục đã gửi tới Lời nhắc hoặc ứng dụng khác vẫn giữ nguyên và sẽ không được gửi lại. Âm thanh không được chuyển thành văn bản lần nữa. Thao tác này dùng khóa OpenAI của bạn."
+            "value": "Tiêu đề, tóm tắt, các phần và những mục chưa gửi được viết lại từ bản chép lời. Mục đã gửi giữ nguyên và không gửi lại. Dùng khóa OpenAI của bạn."
           }
         }
       }
     },
-    "The usual Note. Pick another for this event if you like.": {
+    "The usual Note.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The usual Note. Pick another for this event if you like."
+            "value": "The usual Note."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ghi chú theo cách thường lệ. Bạn có thể chọn mẫu khác cho sự kiện này."
+            "value": "Ghi chú theo cách thường lệ."
           }
         }
       }
@@ -948,7 +948,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ghi chú này chưa sẵn sàng. Chưa có gì bị thay đổi."
+            "value": "Ghi chú này chưa sẵn sàng. Không có gì thay đổi."
           }
         }
       }
@@ -970,53 +970,53 @@
         }
       }
     },
-    "This Template can't be used as it is. Nothing was changed.": {
+    "This Template can't be used. Nothing was changed.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This Template can't be used as it is. Nothing was changed."
+            "value": "This Template can't be used. Nothing was changed."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chưa dùng được mẫu này như hiện tại. Chưa có gì bị thay đổi."
+            "value": "Không dùng được mẫu này. Không có gì thay đổi."
           }
         }
       }
     },
-    "This Template is gone, so the Rule does nothing": {
+    "Template deleted. This Rule does nothing.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This Template is gone, so the Rule does nothing"
+            "value": "Template deleted. This Rule does nothing."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mẫu này không còn nữa, nên Quy tắc không có tác dụng"
+            "value": "Mẫu đã bị xóa. Quy tắc này không có tác dụng."
           }
         }
       }
     },
-    "To change a built-in Template, make a copy and edit the copy.": {
+    "To change a built-in Template, edit a copy.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "To change a built-in Template, make a copy and edit the copy."
+            "value": "To change a built-in Template, edit a copy."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Để thay đổi một mẫu có sẵn, hãy tạo bản sao rồi sửa bản sao."
+            "value": "Để đổi mẫu có sẵn, sửa một bản sao."
           }
         }
       }
@@ -1089,36 +1089,36 @@
         }
       }
     },
-    "When more than one Rule picks a Template, the first of them in this list that matches wins. A Rule applies to Notes you record from now on.": {
+    "If several Rules pick a Template, the first match in this list wins. Rules apply to new Notes.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "When more than one Rule picks a Template, the first of them in this list that matches wins. A Rule applies to Notes you record from now on."
+            "value": "If several Rules pick a Template, the first match in this list wins. Rules apply to new Notes."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Khi có nhiều Quy tắc cùng chọn mẫu, Quy tắc khớp đầu tiên trong danh sách này sẽ được dùng. Quy tắc chỉ áp dụng cho ghi chú bạn ghi từ bây giờ."
+            "value": "Nếu nhiều Quy tắc cùng chọn mẫu, Quy tắc khớp đầu tiên trong danh sách được dùng. Quy tắc áp dụng cho ghi chú mới."
           }
         }
       }
     },
-    "Which Items Add to Reminders chooses for a Note written with this Template, and which go there automatically. The Items themselves never change.": {
+    "Which Items Add to Reminders picks for Notes written with this Template, and which go automatically.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Which Items Add to Reminders chooses for a Note written with this Template, and which go there automatically. The Items themselves never change."
+            "value": "Which Items Add to Reminders picks for Notes written with this Template, and which go automatically."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Những mục mà “Thêm vào Lời nhắc” chọn cho ghi chú viết bằng mẫu này, và những mục được tự động thêm vào đó. Bản thân các mục không bao giờ thay đổi."
+            "value": "Những mục mà “Thêm vào Lời nhắc” chọn cho ghi chú viết bằng mẫu này, và mục nào được thêm tự động."
           }
         }
       }
@@ -1174,19 +1174,19 @@
         }
       }
     },
-    "Write an instruction first. Nothing was changed.": {
+    "Write an instruction first.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Write an instruction first. Nothing was changed."
+            "value": "Write an instruction first."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hãy viết hướng dẫn trước. Chưa có gì bị thay đổi."
+            "value": "Viết hướng dẫn trước."
           }
         }
       }
@@ -1288,7 +1288,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Được viết bằng mẫu"
+            "value": "Viết bằng mẫu"
           }
         }
       }

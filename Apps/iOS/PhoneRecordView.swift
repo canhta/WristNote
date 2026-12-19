@@ -28,12 +28,11 @@ struct PhoneRecordView: View {
         StoppedFace(undoUntil: undoUntil) { Task { await model.undo() } }
       case .paused(let elapsed):
         BreakFace(
-          title: LocalizedStringKey("Paused"), detail: nil, elapsed: elapsed,
+          title: LocalizedStringKey("Paused"), elapsed: elapsed,
           resume: { Task { await model.resume() } }, stop: { Task { await model.stop() } })
       case .interrupted(let elapsed):
         BreakFace(
-          title: LocalizedStringKey("Interrupted"),
-          detail: LocalizedStringKey("Tap Resume to carry on."), elapsed: elapsed,
+          title: LocalizedStringKey("Interrupted"), elapsed: elapsed,
           resume: { Task { await model.resume() } }, stop: { Task { await model.stop() } })
       }
       if let problem = model.problem {
@@ -159,7 +158,6 @@ private struct RecordingFace: View {
 /// The microphone is off, so the ring is ink again, at rest around Resume.
 private struct BreakFace: View {
   let title: LocalizedStringKey
-  let detail: LocalizedStringKey?
   let elapsed: TimeInterval
   let resume: () -> Void
   let stop: () -> Void
@@ -186,12 +184,6 @@ private struct BreakFace: View {
       .buttonStyle(.glass)
       .buttonBorderShape(.circle)
       .accessibilityLabel("Resume")
-    }
-    if let detail {
-      Text(detail)
-        .font(.footnote)
-        .foregroundStyle(.secondary)
-        .multilineTextAlignment(.center)
     }
     Spacer(minLength: 0)
     Button("Stop", systemImage: "stop.fill", action: stop)
@@ -276,7 +268,7 @@ private struct EtiquetteSheet: View {
         .font(.title2.bold())
         .accessibilityAddTraits(.isHeader)
       Text(
-        "It's up to you to tell the people you record, and in some places the law requires their consent. Meetings play a short sound when they start."
+        "Telling them is up to you. Some places require their consent. Meetings play a start sound."
       )
       Spacer(minLength: 0)
     }

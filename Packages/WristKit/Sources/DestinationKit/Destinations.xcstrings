@@ -1,36 +1,36 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "%@ WristNote tries again on its own. Your Recording is safe on your iPhone.": {
+    "%@ WristNote will retry. Your Recording is safe.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ WristNote tries again on its own. Your Recording is safe on your iPhone."
+            "value": "%@ WristNote will retry. Your Recording is safe."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ WristNote sẽ tự thử lại. Bản ghi âm vẫn an toàn trên iPhone của bạn."
+            "value": "%@ WristNote tự thử lại sau. Bản ghi âm vẫn an toàn."
           }
         }
       }
     },
-    "%@ Your Recording is safe on your iPhone.": {
+    "%@ Your Recording is safe.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ Your Recording is safe on your iPhone."
+            "value": "%@ Your Recording is safe."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ Bản ghi âm vẫn an toàn trên iPhone của bạn."
+            "value": "%@ Bản ghi âm vẫn an toàn."
           }
         }
       }
@@ -189,19 +189,19 @@
         }
       }
     },
-    "Add your OpenAI key to write this Note. Your Recording is safe on your iPhone.": {
+    "Add your OpenAI key to write this Note. Your Recording is safe.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Add your OpenAI key to write this Note. Your Recording is safe on your iPhone."
+            "value": "Add your OpenAI key to write this Note. Your Recording is safe."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hãy thêm khóa OpenAI để viết ghi chú này. Bản ghi âm vẫn an toàn trên iPhone của bạn."
+            "value": "Thêm khóa OpenAI để viết ghi chú này. Bản ghi âm vẫn an toàn."
           }
         }
       }
@@ -471,7 +471,7 @@
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Ghi chú của bạn có %lld cam kết."
+                  "value": "Ghi chú có %lld cam kết."
                 }
               }
             }
@@ -491,7 +491,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ghi chú của bạn đã sẵn sàng."
+            "value": "Ghi chú đã sẵn sàng."
           }
         }
       }

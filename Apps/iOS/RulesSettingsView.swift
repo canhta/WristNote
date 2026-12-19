@@ -30,12 +30,12 @@ struct RulesSettingsView: View {
                   .font(.subheadline)
                   .foregroundStyle(.secondary)
                 if let id = rule.template, templates.template(id) == nil {
-                  ProblemLabel(Text(template: "This Template is gone, so the Rule does nothing"))
+                  ProblemLabel(Text(template: "Template deleted. This Rule does nothing."))
                     .font(.subheadline)
                 }
                 if isOrphaned(rule) {
                   ProblemLabel(
-                    LocalizedStringResource("This Series is gone, so the Rule does nothing")
+                    LocalizedStringResource("Series deleted. This Rule does nothing.")
                   )
                   .font(.subheadline)
                 }
@@ -49,11 +49,11 @@ struct RulesSettingsView: View {
         } footer: {
           VStack(alignment: .leading, spacing: Spacing.s) {
             Text(
-              "A Rule sends matching Notes even when that app's own switch, such as Add to Reminders Automatically, is off."
+              "A Rule sends matching Notes even when that app's own switch is off."
             )
             Text(
               template:
-                "When more than one Rule picks a Template, the first of them in this list that matches wins. A Rule applies to Notes you record from now on."
+                "If several Rules pick a Template, the first match in this list wins. Rules apply to new Notes."
             )
           }
         }

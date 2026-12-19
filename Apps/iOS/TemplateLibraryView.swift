@@ -23,7 +23,7 @@ struct TemplateLibraryView: View {
       } header: {
         Text(template: "Built-in")
       } footer: {
-        Text(template: "To change a built-in Template, make a copy and edit the copy.")
+        Text(template: "To change a built-in Template, edit a copy.")
       }
       Section {
         ForEach(templates.custom) { template in
@@ -53,7 +53,7 @@ struct TemplateLibraryView: View {
       } footer: {
         Text(
           template:
-            "Notes already written keep what they were written with, even if you change or delete a Template."
+            "Changing or deleting a Template doesn't change Notes already written."
         )
       }
     }

@@ -142,7 +142,7 @@ final class RecordingModel {
     } catch {
       link = nil
       recorder = nil
-      problem = LocalizedStringResource("Can't prepare storage for recordings.")
+      problem = LocalizedStringResource("Can't save Recordings.")
     }
     RecordingState.setRecording(false)
     openWatch = Task { [weak self] in
@@ -233,7 +233,7 @@ final class RecordingModel {
   func start(mode: Mode = .auto) async {
     guard let recorder, screen == .ready else { return }
     guard await AVAudioApplication.requestRecordPermission() else {
-      problem = LocalizedStringResource("Allow microphone access in Settings to record.")
+      problem = LocalizedStringResource("Allow the microphone in Settings.")
       return
     }
     do {
@@ -250,7 +250,7 @@ final class RecordingModel {
       RecordingHaptic.start.play()
       askForNotifications()
     } catch {
-      problem = LocalizedStringResource("Recording couldn't start.")
+      problem = LocalizedStringResource("Couldn't start recording.")
     }
   }
 
@@ -349,7 +349,7 @@ final class RecordingModel {
         RecordingHaptic.start.play()
       }
     } catch {
-      problem = LocalizedStringResource("Can't resume yet. Try again when the call ends.")
+      problem = LocalizedStringResource("Can't resume during a call.")
     }
   }
 
@@ -370,10 +370,10 @@ final class RecordingModel {
         screen = .recording(startedAt: Date.now.addingTimeInterval(-elapsed))
       }
     case .endedPartial:
-      notice = LocalizedStringResource("Saved. The interruption ran out, so the Note is partial.")
+      notice = LocalizedStringResource("Saved as a partial Note.")
       showReady()
     case .endedOnLowBattery:
-      notice = LocalizedStringResource("Saved. The battery is critically low.")
+      notice = LocalizedStringResource("Saved. Battery low.")
       showReady()
     }
   }

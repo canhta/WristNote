@@ -46,7 +46,7 @@ final class WatchNotes {
       store = try WatchNoteStore.applicationSupport()
     } catch {
       store = nil
-      problem = LocalizedStringResource("Can't open your Notes.")
+      problem = LocalizedStringResource("Can't open Notes.")
       logger.error("Note store unavailable: \(error)")
     }
     do {
@@ -130,7 +130,7 @@ final class WatchNotes {
       try store?.delete(noteID: noteID)
     } catch {
       logger.error("Note \(noteID, privacy: .public) not deleted: \(error)")
-      problem = LocalizedStringResource("The Note couldn't be deleted.")
+      problem = LocalizedStringResource("Couldn't delete the Note.")
       return
     }
     do {
@@ -148,7 +148,7 @@ final class WatchNotes {
       recent = try store?.recent(Self.recentCount) ?? []
     } catch {
       logger.error("Notes unreadable: \(error)")
-      problem = LocalizedStringResource("Can't read your Notes.")
+      problem = LocalizedStringResource("Can't read Notes.")
     }
   }
 }

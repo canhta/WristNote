@@ -14,7 +14,7 @@ enum RecordPromptNotification {
   static func post(_ prompt: RecordPrompt) {
     let content = UNMutableNotificationContent()
     content.title = prompt.eventTitle.isEmpty ? String(localized: "Record") : prompt.eventTitle
-    content.body = String(localized: "Tap to start recording.")
+    content.body = String(localized: "Tap to record.")
     content.sound = .default
     content.userInfo = [modeKey: prompt.mode.rawValue]
     let request = UNNotificationRequest(identifier: identifier, content: content, trigger: nil)

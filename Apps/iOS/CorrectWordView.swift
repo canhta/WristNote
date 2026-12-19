@@ -31,7 +31,7 @@ struct CorrectWordView: View {
             .autocorrectionDisabled()
         } footer: {
           Text(
-            "Every match in this part of the transcript changes, and WristNote listens for the right word from now on."
+            "Every match in this part changes, and WristNote listens for the right word from now on."
           )
         }
       }

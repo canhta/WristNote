@@ -98,7 +98,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bắt đầu một bản ghi âm"
+            "value": "Bắt đầu ghi âm"
           }
         }
       }
@@ -115,24 +115,24 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bắt đầu một bản ghi âm."
+            "value": "Bắt đầu ghi âm."
           }
         }
       }
     },
-    "Start a memo, or stop the Recording.": {
+    "Start a memo or stop recording.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Start a memo, or stop the Recording."
+            "value": "Start a memo or stop recording."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bắt đầu ghi nhanh, hoặc dừng bản ghi âm."
+            "value": "Bắt đầu ghi nhanh hoặc dừng ghi âm."
           }
         }
       }
@@ -149,7 +149,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bắt đầu ghi âm một bài giảng."
+            "value": "Bắt đầu ghi âm bài giảng."
           }
         }
       }
@@ -166,7 +166,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bắt đầu ghi âm một cuộc họp."
+            "value": "Bắt đầu ghi âm cuộc họp."
           }
         }
       }
@@ -183,7 +183,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bắt đầu ghi nhanh bằng giọng nói."
+            "value": "Bắt đầu ghi nhanh."
           }
         }
       }

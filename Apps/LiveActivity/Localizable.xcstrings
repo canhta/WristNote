@@ -120,19 +120,19 @@
         }
       }
     },
-    "The Recording is safe on your iPhone.": {
+    "Recording saved on iPhone.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The Recording is safe on your iPhone."
+            "value": "Recording saved on iPhone."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bản ghi âm vẫn an toàn trên iPhone."
+            "value": "Đã lưu bản ghi âm trên iPhone."
           }
         }
       }
@@ -149,24 +149,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Âm thanh mới nhất đến %@ trước"
-          }
-        }
-      }
-    },
-    "Open WristNote to read it.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open WristNote to read it."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mở WristNote để đọc."
+            "value": "Nhận âm thanh %@ trước"
           }
         }
       }

@@ -45,7 +45,7 @@ final class RemindersSetupModel {
     if isOn {
       await load()
     } else {
-      problem = LocalizedStringResource("Allow WristNote full access to Reminders in Settings.")
+      problem = LocalizedStringResource("Allow full access to Reminders in Settings.")
     }
   }
 
@@ -61,7 +61,7 @@ final class RemindersSetupModel {
       granted = false
     }
     if !granted {
-      problem = LocalizedStringResource("Allow WristNote full access to Reminders in Settings.")
+      problem = LocalizedStringResource("Allow full access to Reminders in Settings.")
     }
     return granted
   }

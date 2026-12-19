@@ -49,12 +49,12 @@ Lock Screen and Dynamic Island for a Recording: state glyph (red mic only while 
 
 **One skeleton, three styles.** Every style has the same controls in the same places and the same VoiceOver order:
 
-- **Home** (a system list): record control in the ring at the top; one state line under it for the latest Recording (sending, sent, the Note's state, its title when ready, failed and safe), or before the first Note where Notes appear; a Recent section of list rows (title `headline` 2 lines, then when, or the state glyph and word). Settings gear `topBarLeading`, gone from Start until the Recording has reached the iPhone.
+- **Home** (a system list): record control in the ring at the top; one state line under it for the latest Recording (sending, sent, the Note's state, its title when ready, failed and safe); before the first Note, nothing under the ring, like Voice Memos; a Recent section of list rows (title `headline` 2 lines, then when, or the state glyph and word). Settings gear `topBarLeading`, gone from Start until the Recording has reached the iPhone.
 - **Recording** (nothing scrolls): live dot, elapsed time and Mark count on top; red Stop inside the level ring, sized to the space left between the bars; Mark leading and Pause trailing in the bottom toolbar.
 - **Paused / Interrupted**: the same frame: state and time on one line; **Resume** in the ink ring as an ink fill with `play.fill` and the word Resume, so it never looks like Record (an ink mic on glass); Stop leading in the bottom toolbar.
 - **After Stop**: "Stopped" on top, the 3-second Undo ring around Undo, the seconds left under it.
 - **Note**: vertical pages, so a typical Note reads in two or three: summary (meta, title, one-liner); what the Wearer acts on, every kind under its header on one page, Commitments first; Flagged Marks with the reference kinds; Actions. Text starts on the scene padding and ends a scene margin clear of the page indicator (8 pt at the trailing edge, which SwiftUI does not inset for). Items are rounded-rectangle buttons; a to-do shows its tick (read-only; ticked on the iPhone); full-size Evidence buttons.
-- **Failed Note**: glyph, word, when, "The Recording is safe on your iPhone.", Retry full width.
+- **Failed Note**: glyph, word, when, "Recording saved on iPhone.", Retry full width.
 - **Sheets** (consent, Settings) sit on an opaque black background, so nothing glows or blurs through. Settings: Style (each row leads with a small live preview, like choosing a watch face, the name wrapping beside it and a checkmark on the chosen one), then the meeting start sound.
 
 **Style tokens** (`WatchStyle` in DesignKit, picked in Settings → Style, kept on the Watch, State wash by default):
@@ -101,7 +101,7 @@ One circle tells the Recording's story: ink at rest around Record → red, swell
 Built by `NoteNotificationContent` (DestinationKit), posted by the iPhone and mirrored to the Watch; every one is active, never Time Sensitive (docs/research/apple-hig.md).
 
 - **Note ready**: title = the Note's title; subtitle = Mode at time ("Memo at 3:49 PM", the day too when not today); body leads with the open Commitments ("2 Commitments: Send Lan the deck by Thu, Book the room"), else the one-liner. Tapping opens the Note, so there is no Open button; the deliver button (Add to Reminders) comes first, so Double Tap presses it.
-- **Waiting or not written**: once per Note, never repeated, removed when the Note is ready. Says why and "Your Recording is safe on your iPhone."; offers Retry, or Add Key when the key is missing or refused.
+- **Waiting or not written**: once per Note, never repeated, removed when the Note is ready. Says why and "Your Recording is safe."; offers Retry, or Add Key when the key is missing or refused.
 - **Couldn't Add to Reminders**: only when no screen showed it (automatic delivery, or the notification's button), with Try Again. A success is not announced; the Note's Items show "In Reminders".
 - **Show Note Text in Notifications** (Privacy settings, on by default): off, the title is generic too ("Note Ready"), since the Watch's short look shows it. Every category sets a hidden-previews placeholder.
 - Errors met inside the app show in context, not as notifications.

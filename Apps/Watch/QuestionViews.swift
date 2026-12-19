@@ -31,7 +31,7 @@ struct AnswerView: View {
       VStack(alignment: .leading, spacing: Spacing.s) {
         switch questions.state {
         case .idle:
-          Text("Ask a question about this Note.")
+          Text("Ask about this Note.")
         case .waiting(let question):
           Question(text: question)
           WaitingView()
@@ -76,7 +76,7 @@ private struct Question: View {
   }
 }
 
-/// "Asking your iPhone…", and a hint if the answer takes long.
+/// "Asking iPhone…", and a hint if the answer takes long.
 private struct WaitingView: View {
   @State private var isSlow = false
 
@@ -85,10 +85,10 @@ private struct WaitingView: View {
       HStack(spacing: Spacing.s) {
         ProgressView()
           .tint(Palette.accent)
-        Text("Asking your iPhone…")
+        Text("Asking iPhone…")
       }
       if isSlow {
-        Text("Keep your iPhone nearby. The answer arrives when it can.")
+        Text("Keep your iPhone nearby.")
           .font(.footnote)
           .foregroundStyle(.secondary)
       }
@@ -135,12 +135,12 @@ extension QuestionFailure {
   /// What the Wearer reads on the wrist when a question got no answer.
   var wristText: LocalizedStringResource {
     switch self {
-    case .noteNotReady: LocalizedStringResource("Your iPhone doesn't have this Note ready yet.")
+    case .noteNotReady: LocalizedStringResource("This Note isn't ready yet.")
     case .noEngine:
-      LocalizedStringResource("Add your OpenAI key in WristNote on your iPhone to ask questions.")
+      LocalizedStringResource("Add your OpenAI key on iPhone.")
     case .offline:
-      LocalizedStringResource("Your iPhone couldn't reach OpenAI. Try again when it's online.")
-    case .failed: LocalizedStringResource("Couldn't get an answer. Try again.")
+      LocalizedStringResource("Couldn't reach OpenAI.")
+    case .failed: LocalizedStringResource("No answer.")
     }
   }
 }

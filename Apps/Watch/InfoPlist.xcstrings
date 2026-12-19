@@ -7,13 +7,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "WristNote records what you say so your iPhone can turn it into a Note."
+            "value": "WristNote records what you say to write your Notes."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "WristNote ghi lại những gì bạn nói để iPhone của bạn biến chúng thành ghi chú."
+            "value": "WristNote ghi âm lời bạn nói để viết ghi chú."
           }
         }
       }

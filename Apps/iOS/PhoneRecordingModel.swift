@@ -89,7 +89,7 @@ final class PhoneRecordingModel {
       }
     } catch {
       recorder = nil
-      problem = LocalizedStringResource("Can't prepare storage for recordings.")
+      problem = LocalizedStringResource("Can't save Recordings.")
       return
     }
     watches = [
@@ -133,7 +133,7 @@ final class PhoneRecordingModel {
     guard let recorder, screen == .ready else { return }
     await preparation?.value
     guard await Self.microphoneAllowed() else {
-      problem = LocalizedStringResource("Allow microphone access in Settings to record.")
+      problem = LocalizedStringResource("Allow the microphone in Settings.")
       return
     }
     do {
@@ -148,7 +148,7 @@ final class PhoneRecordingModel {
       activity.start(mode: mode, glance: glance)
       askForNotifications()
     } catch {
-      problem = LocalizedStringResource("Recording couldn't start.")
+      problem = LocalizedStringResource("Couldn't start recording.")
     }
   }
 
@@ -249,7 +249,7 @@ final class PhoneRecordingModel {
         activity.update(glance)
       }
     } catch {
-      problem = LocalizedStringResource("Can't resume yet. Try again when the call ends.")
+      problem = LocalizedStringResource("Can't resume during a call.")
     }
   }
 
@@ -272,7 +272,7 @@ final class PhoneRecordingModel {
         activity.update(glance)
       }
     case .endedPartial:
-      notice = LocalizedStringResource("Saved. The interruption ran out, so the Note is partial.")
+      notice = LocalizedStringResource("Saved as a partial Note.")
       showReady()
     case .endedOnLowBattery:
       showReady()
@@ -311,7 +311,7 @@ struct PhoneRecordingAlerts: RecordingAlerts {
     case .interrupted(let noteID):
       post(
         id: noteID, title: String(localized: "Recording interrupted"),
-        body: String(localized: "Tap to resume. It ends as a partial Note in 15 minutes."))
+        body: String(localized: "Tap to resume within 15 minutes."))
     case .resumed(let noteID):
       UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [
         noteID.uuidString
@@ -319,7 +319,7 @@ struct PhoneRecordingAlerts: RecordingAlerts {
     case .endedPartial(let noteID):
       post(
         id: noteID, title: String(localized: "Recording saved"),
-        body: String(localized: "It was interrupted, so the Note is partial."))
+        body: String(localized: "Interrupted too long. The Note is partial."))
     case .endedOnLowBattery:
       break
     }

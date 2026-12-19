@@ -119,9 +119,9 @@ struct OnboardingView: View {
   }
 
   @ViewBuilder private var permissions: some View {
-    Text("While you record, the ring on your Watch moves with your voice.")
+    Text("The ring on your Watch moves with your voice.")
     Text(
-      "A Note is announced by a notification, which also reaches your Watch. Continue asks to send you notifications. The Watch asks for the microphone the first time you record."
+      "A notification tells you when a Note is ready, on iPhone and Watch. The Watch asks for the microphone when you first record."
     )
     .foregroundStyle(.secondary)
   }
@@ -129,7 +129,7 @@ struct OnboardingView: View {
   @ViewBuilder private var engine: some View {
     if engineSetup.isReady && !engineSetup.hasOpenAIKey {
       Text(
-        "Apple Intelligence turns your Recordings into Notes on this iPhone, with nothing to set up. With your own OpenAI key, OpenAI transcribes your Recordings, and writes Notes when this iPhone can't."
+        "Apple Intelligence writes your Notes on this iPhone. With your OpenAI key, OpenAI transcribes, and writes when this iPhone can't."
       )
       .foregroundStyle(.secondary)
       // Optional here, so neutral: ink is the bottom action's.
@@ -143,7 +143,7 @@ struct OnboardingView: View {
 
   @ViewBuilder private var openAIEngine: some View {
     Text(
-      "OpenAI turns your Recordings into Notes, with your own key. Until you add one, your Recordings wait safely on this iPhone."
+      "OpenAI writes your Notes with your own key. Until you add it, Recordings wait safely on this iPhone."
     )
     .foregroundStyle(.secondary)
     if engineSetup.hasOpenAIKey {
@@ -154,7 +154,7 @@ struct OnboardingView: View {
   }
 
   @ViewBuilder private var calendarAndReminders: some View {
-    Text("Both are optional. Everything else works the same without them.")
+    Text("Both are optional.")
       .foregroundStyle(.secondary)
     VStack(spacing: 0) {
       OnboardingChoice(

@@ -49,9 +49,9 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-        NSRemindersFullAccessUsageDescription: WristNote adds the things you promised or need to do in a Note to your Reminders list, with a link back to the Note.
-        NSCalendarsFullAccessUsageDescription: WristNote adds the title and attendees of the calendar event you recorded during to its Note, and groups Notes from the same repeating event into a Series.
-        NSMicrophoneUsageDescription: WristNote records what you say on this iPhone so it can turn it into a Note.
+        NSRemindersFullAccessUsageDescription: WristNote adds your Notes' to-dos to Reminders, with a link back to the Note.
+        NSCalendarsFullAccessUsageDescription: WristNote adds an event's title and attendees to Notes recorded during it, and groups a repeating event's Notes into a Series.
+        NSMicrophoneUsageDescription: WristNote records what you say to write your Notes.
         NSSupportsLiveActivities: true
         UIBackgroundModes: [audio, processing]
         BGTaskSchedulerPermittedIdentifiers: [com.canhta.wristnote.retryQueuedNotes]
@@ -106,7 +106,7 @@ targets:
         WKApplication: true
         WKCompanionAppBundleIdentifier: com.canhta.wristnote
         UIBackgroundModes: [audio]
-        NSMicrophoneUsageDescription: WristNote records what you say so your iPhone can turn it into a Note.
+        NSMicrophoneUsageDescription: WristNote records what you say to write your Notes.
     entitlements:
       path: Apps/Watch/WristNote.entitlements
       properties:

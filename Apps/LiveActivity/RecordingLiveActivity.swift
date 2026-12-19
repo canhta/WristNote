@@ -141,7 +141,7 @@ private struct PhaseTitle: View {
     case .processing: Text("Processing")
     case .waiting: Text("Waiting to process")
     case .ready: Text("Note ready")
-    case .failed: Text("The Recording is safe on your iPhone.")
+    case .failed: Text("Recording saved on iPhone.")
     }
   }
 }
@@ -178,8 +178,6 @@ private struct WatchArrival: View {
   var body: some View {
     if let lastAudioAt = glance.lastAudioAt, !glance.isOver {
       Text("Audio received \(Text(lastAudioAt, style: .relative)) ago")
-    } else if glance.isOver {
-      Text("Open WristNote to read it.")
     }
   }
 }

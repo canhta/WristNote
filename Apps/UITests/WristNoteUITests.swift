@@ -21,7 +21,7 @@ final class WristNoteUITests: XCTestCase {
 
     let app = launch(["-openEngineSetup"])
     XCTAssertTrue(
-      app.staticTexts["Your OpenAI key is saved on this iPhone."].waitForExistence(timeout: 10))
+      app.staticTexts["Your key is saved on this iPhone."].waitForExistence(timeout: 10))
   }
 
   func testRecordsANote() {

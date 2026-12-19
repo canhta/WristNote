@@ -20,7 +20,7 @@ struct RemindersSettingsView: View {
             ))
         } footer: {
           Text(
-            "Commitments and Tasks, or the kinds a Note's Template chooses, are added once each, with their due date and time and a link back to the Note. You allow access to Reminders once."
+            "Commitments and Tasks, or the kinds a Note's Template chooses, are added once, with their due date and a link to the Note."
           )
         }
         if model.isOn {

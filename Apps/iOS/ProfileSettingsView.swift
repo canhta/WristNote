@@ -24,7 +24,7 @@ struct ProfileSettingsView: View {
         } header: {
           Text("About You")
         } footer: {
-          Text("Notes are written from your point of view. Your name helps tell what you promised.")
+          Text("Your name helps tell what you promised.")
         }
         Section {
           Picker("Note Language", selection: $settings.profile.noteLanguage) {
@@ -32,7 +32,7 @@ struct ProfileSettingsView: View {
           }
         } footer: {
           Text(
-            "Automatic writes each Note in the language you mostly spoke in that Recording. Choose a language to always get Notes in it."
+            "Automatic writes each Note in the language you spoke most."
           )
         }
         Section {
@@ -61,7 +61,7 @@ struct ProfileSettingsView: View {
         } footer: {
           Text(
             template:
-              "A Template shapes how a Note is written: its sections and what it focuses on. These are used for Notes you record from now on, unless a Series, a Rule or your choice for one Note says otherwise."
+              "A Template sets a Note's sections and focus. These apply to new Notes unless a Series, a Rule or your choice for one Note says otherwise."
           )
         }
         Section {
@@ -74,7 +74,7 @@ struct ProfileSettingsView: View {
           Text("Vocabulary")
         } footer: {
           Text(
-            "Names, products and jargon to listen for. Up to 50 terms go with each Recording: your name, the people in the meeting, this list, then what you corrected."
+            "Names, products and jargon to listen for. Up to 50 terms go with each Recording."
           )
         }
         if !learned.isEmpty {
@@ -86,7 +86,7 @@ struct ProfileSettingsView: View {
           } header: {
             Text("Learned From Corrections")
           } footer: {
-            Text("Correct a word in a Note's transcript and it is added here.")
+            Text("Words you correct in a transcript appear here.")
           }
         }
       }
