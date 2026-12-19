@@ -4,7 +4,7 @@ Read before changing any screen. The Wearer and their priorities: `docs/PRD.md` 
 
 ## Character
 
-One tap, nothing lost. The Watch is an instrument that always says where the Recording is; the iPhone is a reader that shows what the Wearer owes. Native first: Apple's controls, type and glass. The Note's words carry the screen; chrome stays quiet. Identity is three things only: **ink** (the accent), **mic red**, and the **voice ring**.
+One tap, nothing lost. The Watch is an instrument that always says where the Recording is; the iPhone is a reader that shows what the Wearer owes. Native first: Apple's controls, type and glass. The Note's words carry the screen; chrome stays quiet. Identity is three things only: **lime** (the accent: electric lime on black surfaces), **mic red**, and the **voice ring**.
 
 ## Priority order
 
@@ -20,10 +20,10 @@ Every screen is ordered by `docs/PRD.md` "What Wearers do most": trust (where th
 
 ### iPhone Notes
 
-1. Large title "Notes"; toolbar Import Audio File (opens Files), Filter menu (once there are Notes; the subtitle names a filter that is on) and Settings menu. Bottom bar: Record leading (ink glass, records in Auto; touch and hold for Memo, Meeting or Lecture), search trailing. An import shows a glass line above the bar: one leading column (a spinner, or for a file over a minute the voice ring filling as it is read) centred on "Importing" over the file name (one line, truncated in the middle so the extension shows), and Cancel, which removes everything the import made; at accessibility sizes Cancel goes under the text. A file that can't be read gets an alert and no Note. Files shared into WristNote (Voice Memos, Files) import the same way.
+1. Large title "Notes"; toolbar Import Audio File (opens Files), Filter menu (once there are Notes; the subtitle names a filter that is on) and Settings menu. Bottom bar: Record leading (lime glass, black glyph and title, records in Auto; touch and hold for Memo, Meeting or Lecture), search trailing. An import shows a glass line above the bar: one leading column (a spinner, or for a file over a minute the voice ring filling as it is read) centred on "Importing" over the file name (one line, truncated in the middle so the extension shows), and Cancel, which removes everything the import made; at accessibility sizes Cancel goes under the text. A file that can't be read gets an alert and no Note. Files shared into WristNote (Voice Memos, Files) import the same way.
 2. **In progress** section while any Note is not ready, newest first: state glyph and word in its tone, then Mode and time; Retry trails a failed row. While Notes wait for the Engine, its action (Add Your OpenAI Key) is the section's last row and why is its footer; with none waiting, one compact prompt.
-3. Next calendar event card (Calendar on, no search): when, title, hours, then one row with Record on Watch (ink) and a compact neutral Template menu that says inside why it was chosen.
-4. Day groups, newest first. Row: meta line, title (`headline`, 2 lines), one-liner (`subheadline` secondary, 2 lines), then non-zero counts: Commitments in ink, Flagged Marks secondary. Play is a swipe and context-menu action.
+3. Next calendar event card (Calendar on, no search): when, title, hours, then one row with Record on Watch (lime fill, black text) and a compact neutral Template menu that says inside why it was chosen.
+4. Day groups, newest first. Row: meta line, title (`headline`, 2 lines), one-liner (`subheadline` secondary, 2 lines), then non-zero counts: Commitments in lime, Flagged Marks secondary. Play is a swipe and context-menu action.
 5. System search at the bottom.
 
 ### iPhone Note
@@ -32,16 +32,16 @@ Every screen is ordered by `docs/PRD.md` "What Wearers do most": trust (where th
 2. Header: meta line; event and attendees line when present; title (`title.bold`); one-liner (`body`).
 3. Not ready: a status block (state glyph and word, where the audio is, Retry when failed) in place of the Items.
 4. Note | Transcript segmented control.
-5. Items: Commitments, Tasks, Asks, Follow-ups, Decisions → Template sections → Flagged Marks → Key points, Terms, Review questions, Open questions. Each kind's Items share one inset-grouped section, rows split by hairlines that start at the text, as in Reminders. Item line: text (`body`), one meta line (`footnote` secondary: owner · due · Unsure · In Reminders, truncating at its end; the person glyph in front only when the line fits), Evidence trailing. A to-do (Commitment, Task, Ask): the system tick in the leading glyph column (empty circle, filled in the kind's colour when done; done text secondary), title (`body`) after Reminders' priority marks in ink ("!", "!!", "!!!" for low, medium, high; VoiceOver says the priority in words), details (`subheadline` secondary, 2 lines, a tap shows all), then the meta line with the due day and time short ("Wed, 23 Dec at 15:00").
+5. Items: Commitments, Tasks, Asks, Follow-ups, Decisions → Template sections → Flagged Marks → Key points, Terms, Review questions, Open questions. Each kind's Items share one inset-grouped section, rows split by hairlines that start at the text, as in Reminders. Item line: text (`body`), one meta line (`footnote` secondary: owner · due · Unsure · In Reminders, truncating at its end; the person glyph in front only when the line fits), Evidence trailing. A to-do (Commitment, Task, Ask): the system tick in the leading glyph column (empty circle, filled in the kind's colour when done; done text secondary), title (`body`) after Reminders' priority marks in lime ("!", "!!", "!!!" for low, medium, high; VoiceOver says the priority in words), details (`subheadline` secondary, 2 lines, a tap shows all), then the meta line with the due day and time short ("Wed, 23 Dec at 15:00").
 6. **Details** group last: Written with, Made by, Delivered to, Series, Start sound.
 
 ### iPhone Recording
 
-The Watch's Recording on a full-screen cover, same order and colours: elapsed time with the red dot, Mode and Mark count under it; red Stop inside the red level ring; Mark and Pause as glass capsules at the bottom. Paused or interrupted: time and state on top, Resume in the ink ring, Stop below. After Stop: the Undo ring drains for 3 seconds. Nothing loops: the dot is steady. The first non-memo Recording shows "Tell people you're recording" as a medium sheet.
+The Watch's Recording on a full-screen cover, same order and colours: elapsed time with the red dot, Mode and Mark count under it; red Stop inside the red level ring; Mark and Pause as glass capsules at the bottom. Paused or interrupted: time and state on top, Resume in the lime ring, Stop below. After Stop: the Undo ring drains for 3 seconds. Nothing loops: the dot is steady. The first non-memo Recording shows "Tell people you're recording" as a medium sheet.
 
 ### Live Activity
 
-Lock Screen and Dynamic Island for a Recording: state glyph (red mic only while recording), state word, Mode, and the elapsed time as a system timer text (held when paused), so it is not updated each second. An iPhone Recording adds Pause or Resume (ink) and Stop (red) as bordered buttons; a Watch Recording only shows when its audio last arrived, since the Watch keeps control. Compact: glyph and timer; minimal: the timer, the glyph when there is no time. It ends at Stop, dismissed at once (Undo starts it again), and never starts when the Wearer turned Live Activities off; recording is the same either way.
+Lock Screen and Dynamic Island for a Recording: state glyph (red mic only while recording), state word, Mode, and the elapsed time as a system timer text (held when paused), so it is not updated each second. An iPhone Recording adds Pause or Resume (lime) and Stop (red) as bordered buttons; a Watch Recording only shows when its audio last arrived, since the Watch keeps control. Compact: glyph and timer; minimal: the timer, the glyph when there is no time. It ends at Stop, dismissed at once (Undo starts it again), and never starts when the Wearer turned Live Activities off; recording is the same either way.
 
 ### Watch
 
@@ -51,7 +51,7 @@ Lock Screen and Dynamic Island for a Recording: state glyph (red mic only while 
 
 - **Home** (a system list): record control in the ring at the top; one state line under it for the latest Recording (sending, sent, the Note's state, its title when ready, failed and safe); before the first Note, nothing under the ring, like Voice Memos; a Recent section of list rows (title `headline` 2 lines, then when, or the state glyph and word). Settings gear `topBarLeading`, gone from Start until the Recording has reached the iPhone.
 - **Recording** (nothing scrolls): live dot, elapsed time and Mark count on top; red Stop inside the level ring, sized to the space left between the bars; Mark leading and Pause trailing in the bottom toolbar.
-- **Paused / Interrupted**: the same frame: state and time on one line; **Resume** in the ink ring as an ink fill with `play.fill` and the word Resume, so it never looks like Record (an ink mic on glass); Stop leading in the bottom toolbar.
+- **Paused / Interrupted**: the same frame: state and time on one line; **Resume** in the lime ring as a lime fill with a black `play.fill` and the word Resume, so it never looks like Record (a lime mic on glass); Stop leading in the bottom toolbar.
 - **After Stop**: "Stopped" on top, the 3-second Undo ring around Undo, the seconds left under it.
 - **Note**: vertical pages, so a typical Note reads in two or three: summary (meta, title, one-liner); what the Wearer acts on, every kind under its header on one page, Commitments first; Flagged Marks with the reference kinds; Actions. Text starts on the scene padding and ends a scene margin clear of the page indicator (8 pt at the trailing edge, which SwiftUI does not inset for). Items are rounded-rectangle buttons; a to-do shows its tick (read-only; ticked on the iPhone); full-size Evidence buttons.
 - **Failed Note**: glyph, word, when, "Recording saved on iPhone.", Retry full width.
@@ -62,22 +62,22 @@ Lock Screen and Dynamic Island for a Recording: state glyph (red mic only while 
 | Token | State wash | Instrument | Big numbers |
 | --- | --- | --- | --- |
 | `colorUse` | backgrounds | controls only | controls only |
-| `background(scene)` | gradient per state: Home, Undo and Sending ink; Paused grey-ink; Failed orange; Note pages the kind they lead with; Recording, sheets and Actions black | black | black |
+| `background(scene)` | gradient per state, near black tinted toward the state (top `0x1C2400` lime-black for Home, Undo and Sending; neutral grey for Paused; orange-black for Failed; Note pages the dark of the kind they lead with) fading to black; Recording, sheets and Actions black | black | black |
 | `ringStyle` | 100 pt, 4 pt stroke | 100 pt, 2 pt stroke | 80 pt, 5 pt stroke, freeing height for the time |
-| `controlFill` | system glass, regular toolbar buttons; the Record glyph white on the ink wash | glass, ink glyph | glass, `controlSize(.large)` toolbar buttons; the Recording frame keeps `toolbarOverhang` (10 pt) above them, since the safe area is laid out for regular ones |
+| `controlFill` | system glass, regular toolbar buttons; the Record glyph lime: the wash is near black, so the ring and Record carry the colour | glass, lime glyph | glass, `controlSize(.large)` toolbar buttons; the Recording frame keeps `toolbarOverhang` (10 pt) above them, since the safe area is laid out for regular ones |
 | `typeScale` | elapsed `title2`, state `headline`, Note title `title3`, row `headline`, reading `body` | same as State wash | one step up: `largeTitle`, `title3`, `title2`, `title3`, `title3` |
 
-Washes (`Palette.Wash`) take white text at 4.5:1 at their brightest. The Wearer's settings win in every style: Increase Contrast turns washes off (black), Reduce Transparency draws them flat, Always On dims them to 30% and keeps the resting ring, Reduce Motion follows `MotionPolicy`, Bold Text and Dynamic Type apply to every text style. Colour always comes with a glyph and a word. No glass style: the system already puts glass on toolbars and buttons.
+Washes (`Palette.Wash`) take white text at 4.5:1 at their brightest and leave the lime ring 7:1 or more. The Wearer's settings win in every style: Increase Contrast turns washes off (black), Reduce Transparency draws them flat, Always On dims them to 30% and keeps the resting ring, Reduce Motion follows `MotionPolicy`, Bold Text and Dynamic Type apply to every text style. Colour always comes with a glyph and a word. No glass style: the system already puts glass on toolbars and buttons.
 
 ## Colour
 
 Tokens in `Palette.swift`, each with light, dark and increased-contrast values. Surfaces are the system grouped backgrounds.
 
-- **Ink** (`accent`, `accentFill` under white text): the primary action, Commitments, the ring. At most these three per screen.
+- **Lime** (`accent` for text, glyphs, rings and tint; `accentFill` under `onAccent` black text): the primary action, Commitments, the ring. At most these three per screen. Electric lime (`0xD4FF3A`) on dark surfaces; lime cannot be read on white, so light appearances take a deep olive of its hue (`0x4A6B00`, 6.2:1 on white) for text and glyphs, while the fill stays lime (`0xC4F02A`) under black. White never sits on lime. A swipe action, which the system draws with a white glyph, takes no lime: it stays the system grey.
 - **Mic red** (`live`): the microphone is on, and only that: Stop, the recording ring, the dot.
 - **Attention** (orange): something needs the Wearer, with `exclamationmark.triangle`. Delete uses the system destructive role.
 - **Waiting**: secondary label. The words are the Glossary's status words (Syncing, Waiting to process, Processing), each with its own circle glyph (`arrow.up.circle`, `clock`, the dotted ring).
-- **Kind colours** (`ask`, `followUp`, `decision`): the kind's glyph only.
+- **Kind colours** (`ask` teal, `followUp` amber, `decision` blue): the kind's glyph only. None is green, which would read as lime; each keeps 30° of hue from the accent.
 - Every state is a glyph and a word.
 
 ## Type
@@ -94,7 +94,7 @@ Tokens in `Motion.swift` and `Haptic.swift`; `MotionPolicy` maps Reduce Motion t
 
 ## The voice ring
 
-One circle tells the Recording's story: ink at rest around Record → red, swelling with the level, around Stop → draining over Undo → filling as Chunks reach the iPhone → closing into a checkmark → the dotted ring glyph beside "Processing". The app icon (`Apps/Icon/AppIcon.icon`) is the same ring around a speech mark.
+One circle tells the Recording's story: lime at rest around Record → red, swelling with the level, around Stop → draining over Undo → filling as Chunks reach the iPhone → closing into a checkmark → the dotted ring glyph beside "Processing". The app icon (`Apps/Icon/AppIcon.icon`) is the same ring around a speech mark, lime on black.
 
 ## Notifications
 
@@ -109,9 +109,9 @@ Built by `NoteNotificationContent` (DestinationKit), posted by the iPhone and mi
 ## Components
 
 - **Status**: glyph and word in its `Tone`, no fill.
-- **Evidence** (`EvidenceButton`): play glyph and the time in live numerals; secondary text with a 44 pt tap area on the iPhone, a full-size button on the Watch. Never ink.
+- **Evidence** (`EvidenceButton`): play glyph and the time in live numerals; secondary text with a 44 pt tap area on the iPhone, a full-size button on the Watch. Never lime.
 - **Errors** (`ProblemLabel`): attention orange with the warning glyph.
-- **Empty state**: `ContentUnavailableView`, the ink ring around `applewatch`, one sentence naming the next step.
+- **Empty state**: `ContentUnavailableView`, the lime ring around `applewatch`, one sentence naming the next step.
 - **Sheets**: system sheet, large (bold, left-aligned) title, the system close button; a scrolling form confirms with the toolbar's confirmation action, a page that does not scroll as a form (onboarding) has one prominent capsule in a bottom `safeAreaBar`; settings apply as they change.
 - **Add to Reminders**: a scrolling form sheet, so it confirms with the toolbar's confirmation action ("Add n"). The to-dos not yet in Reminders by kind, each a tick (the Template's kinds chosen) and a row opening its editor (title, details, due date and time, priority); those already in Reminders listed secondary below.
-- **Templates**: system lists and forms; "write this Note again" is an ink offer; on the Watch, the Template name is one `caption2` line under the ring, shown only when it is not Default.
+- **Templates**: system lists and forms; "write this Note again" is a lime offer; on the Watch, the Template name is one `caption2` line under the ring, shown only when it is not Default.

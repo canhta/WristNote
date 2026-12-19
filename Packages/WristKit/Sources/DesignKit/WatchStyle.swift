@@ -71,10 +71,10 @@ public enum WatchStyle: String, CaseIterable, Identifiable, Sendable {
   public func wash(for scene: WatchScene, increasedContrast: Bool = false) -> RGB? {
     guard colorUse == .backgrounds, !increasedContrast else { return nil }
     return switch scene {
-    case .home, .undo: Palette.Wash.ink
-    case .paused: Palette.Wash.greyInk
+    case .home, .undo: Palette.Wash.lime
+    case .paused: Palette.Wash.grey
     case .failed: Palette.Wash.attention
-    case .page(let kind): kind.map(Palette.Wash.kind) ?? Palette.Wash.ink
+    case .page(let kind): kind.map(Palette.Wash.kind) ?? Palette.Wash.lime
     // The microphone is on: the screen stays black, red only on the ring
     // (HIG: no full-screen colour on a view that stays on screen).
     case .recording, .neutral: nil
@@ -165,23 +165,25 @@ extension EnvironmentValues {
 }
 
 extension Palette {
-  /// The colours a State wash puts behind a screen. Each takes white text at
-  /// 4.5:1 or better at its brightest, the top of the gradient.
+  /// The colours a State wash puts behind a screen: near-black, each tinted
+  /// toward its state, so the lime ring and Record control carry the colour.
+  /// Each takes white text at 4.5:1 or better at its brightest, the top of
+  /// the gradient.
   public enum Wash {
-    public static let ink = RGB(hex: 0x4A3BD0)
-    public static let greyInk = RGB(hex: 0x3B3852)
-    public static let attention = RGB(hex: 0xB33A0B)
-    public static let ask = RGB(hex: 0x0E6B78)
-    public static let followUp = RGB(hex: 0x7A5000)
-    public static let decision = RGB(hex: 0x2A7230)
-    public static let reference = RGB(hex: 0x3A3A40)
+    public static let lime = RGB(hex: 0x1C2400)
+    public static let grey = RGB(hex: 0x303030)
+    public static let attention = RGB(hex: 0x4D1A05)
+    public static let ask = RGB(hex: 0x06363D)
+    public static let followUp = RGB(hex: 0x3D2A00)
+    public static let decision = RGB(hex: 0x0D2246)
+    public static let reference = RGB(hex: 0x2A2A2E)
 
-    public static let all = [ink, greyInk, attention, ask, followUp, decision, reference]
+    public static let all = [lime, grey, attention, ask, followUp, decision, reference]
 
     /// A Note page's wash, from the kind of Items it leads with.
     public static func kind(_ kind: ItemKind) -> RGB {
       switch kind {
-      case .commitment, .task: ink
+      case .commitment, .task: lime
       case .ask: ask
       case .followUp: followUp
       case .decision: decision

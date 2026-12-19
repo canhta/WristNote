@@ -10,13 +10,14 @@ struct RecordMenu: View {
   @Environment(RecordingSession.self) private var recording
 
   var body: some View {
-    // A button, not a Menu: only a button takes the toolbar's prominent ink
-    // glass and its title. The Modes are its context menu.
+    // A button, not a Menu: only a button takes the toolbar's prominent lime
+    // glass and its title, black on the lime. The Modes are its context menu.
     Button {
       record(.auto)
     } label: {
       Label("Record", systemImage: "mic.fill")
         .labelStyle(.titleAndIcon)
+        .foregroundStyle(Palette.onAccent)
     }
     .buttonStyle(.glassProminent)
     .tint(Palette.accentFill)

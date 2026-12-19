@@ -92,7 +92,7 @@ public struct KindHeader: View {
 
 /// Plays a moment of the Recording: a play glyph and the time it starts. On
 /// the iPhone it is quiet secondary text with no fill and the HIG's 44 pt tap
-/// area, so it never competes with Commitments' ink; on the Watch it is a
+/// area, so it never competes with Commitments' lime; on the Watch it is a
 /// full-size button, since small targets on the wrist draw complaints
 /// (DESIGN.md, Components).
 public struct EvidenceButton: View {

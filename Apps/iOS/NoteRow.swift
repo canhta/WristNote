@@ -54,13 +54,11 @@ struct NoteRow: View {
     .swipeActions(edge: .leading) {
       if canPlay {
         playButton
-          .tint(Palette.accentFill)
       }
     }
     .swipeActions(edge: .trailing) {
       if note.status == .failed {
         Button("Retry", systemImage: "arrow.clockwise", action: retry)
-          .tint(Palette.accentFill)
       }
     }
     .contextMenu {
@@ -124,7 +122,7 @@ struct NoteRow: View {
     }
   }
 
-  /// The Commitments in ink and the Flagged Marks in grey, each only when
+  /// The Commitments in lime and the Flagged Marks in grey, each only when
   /// there are some; stacked at accessibility sizes.
   @ViewBuilder private var counts: some View {
     if commitments > 0 || marks > 0 {

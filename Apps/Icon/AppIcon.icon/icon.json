@@ -2,13 +2,13 @@
   "fill-specializations": [
     {
       "value": {
-        "automatic-gradient": "extended-srgb:0.30980,0.24706,0.84706,1.00000"
+        "solid": "extended-srgb:0.04314,0.05098,0.02745,1.00000"
       }
     },
     {
       "appearance": "dark",
       "value": {
-        "solid": "extended-srgb:0.09020,0.07451,0.22745,1.00000"
+        "solid": "extended-srgb:0.00000,0.00000,0.00000,1.00000"
       }
     }
   ],

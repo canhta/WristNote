@@ -168,6 +168,10 @@ struct WristNoteWatchApp: App {
           if let index = FixtureNotes.openedNoteIndex, notes.recent.indices.contains(index) {
             path = [notes.recent[index]]
           }
+          // `-openSettings` opens Settings, for a screenshot of the styles.
+          if ProcessInfo.processInfo.arguments.contains("-openSettings") {
+            isShowingSettings = true
+          }
         }
       #endif
     }

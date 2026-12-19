@@ -20,11 +20,11 @@ import Testing
     }
   }
 
-  @Test func theInkAccentIsTheDesignedValueInEachAppearance() {
-    #expect(Palette.accent.value(scheme: .light, contrast: .standard) == RGB(hex: 0x4F3FD8))
-    #expect(Palette.accent.value(scheme: .dark, contrast: .standard) == RGB(hex: 0x9B90FF))
-    #expect(Palette.accent.value(scheme: .light, contrast: .increased) == RGB(hex: 0x3A2BB8))
-    #expect(Palette.accent.value(scheme: .dark, contrast: .increased) == RGB(hex: 0xB9B1FF))
+  @Test func theLimeAccentIsTheDesignedValueInEachAppearance() {
+    #expect(Palette.accent.value(scheme: .light, contrast: .standard) == RGB(hex: 0x4A6B00))
+    #expect(Palette.accent.value(scheme: .dark, contrast: .standard) == RGB(hex: 0xD4FF3A))
+    #expect(Palette.accent.value(scheme: .light, contrast: .increased) == RGB(hex: 0x3A5400))
+    #expect(Palette.accent.value(scheme: .dark, contrast: .increased) == RGB(hex: 0xE6FF85))
   }
 
   @Test func increasedContrastMovesAwayFromTheBackground() {
@@ -49,12 +49,53 @@ import Testing
       #expect(colour.value(scheme: .dark, contrast: .standard).contrast(with: .black) >= 4.5)
     }
   }
-  @Test func whiteTextReadsOnTheInkFillInEveryAppearance() {
-    for scheme in [ColorScheme.light, .dark] {
-      for contrast in [ColorSchemeContrast.standard, .increased] {
+
+  @Test func theAccentReadsOnEveryGroupedSurface() {
+    // Light: white and systemGroupedBackground; dark: black and
+    // secondarySystemGroupedBackground. Increased contrast asks 7:1.
+    for (scheme, surfaces) in [
+      (ColorScheme.light, [RGB.white, RGB(hex: 0xF2F2F7)]),
+      (.dark, [RGB.black, RGB(hex: 0x1C1C1E)]),
+    ] {
+      for surface in surfaces {
         #expect(
-          Palette.accentFill.value(scheme: scheme, contrast: contrast).contrast(with: .white) >= 4.5
-        )
+          Palette.accent.value(scheme: scheme, contrast: .standard).contrast(with: surface) >= 4.5)
+        #expect(
+          Palette.accent.value(scheme: scheme, contrast: .increased).contrast(with: surface) >= 7)
+      }
+    }
+  }
+
+  @Test func blackTextReadsOnTheLimeFillInEveryAppearance() {
+    for scheme in [ColorScheme.light, .dark] {
+      #expect(
+        Palette.accentFill.value(scheme: scheme, contrast: .standard).contrast(with: .black) >= 4.5)
+      #expect(
+        Palette.accentFill.value(scheme: scheme, contrast: .increased).contrast(with: .black) >= 7)
+    }
+  }
+
+  @Test func noKindColourIsTheAccentsHue() {
+    // Lime marks Commitments; every other kind keeps 30 degrees of hue away.
+    func hue(_ colour: RGB) -> Double {
+      let maximum = max(colour.red, colour.green, colour.blue)
+      let minimum = min(colour.red, colour.green, colour.blue)
+      let delta = maximum - minimum
+      guard delta > 0 else { return 0 }
+      let degrees: Double =
+        switch maximum {
+        case colour.red:
+          60 * ((colour.green - colour.blue) / delta).truncatingRemainder(dividingBy: 6)
+        case colour.green: 60 * ((colour.blue - colour.red) / delta + 2)
+        default: 60 * ((colour.red - colour.green) / delta + 4)
+        }
+      return degrees < 0 ? degrees + 360 : degrees
+    }
+    for scheme in [ColorScheme.light, .dark] {
+      let lime = hue(Palette.accent.value(scheme: scheme, contrast: .standard))
+      for kind in [Palette.ask, Palette.followUp, Palette.decision] {
+        let distance = abs(hue(kind.value(scheme: scheme, contrast: .standard)) - lime)
+        #expect(min(distance, 360 - distance) >= 30)
       }
     }
   }
@@ -205,11 +246,11 @@ import Testing
 
   @Test func theStateWashColoursEachStateAndKeepsRecordingBlack() {
     let style = WatchStyle.stateWash
-    #expect(style.wash(for: .home) == Palette.Wash.ink)
-    #expect(style.wash(for: .undo) == Palette.Wash.ink)
-    #expect(style.wash(for: .paused) == Palette.Wash.greyInk)
+    #expect(style.wash(for: .home) == Palette.Wash.lime)
+    #expect(style.wash(for: .undo) == Palette.Wash.lime)
+    #expect(style.wash(for: .paused) == Palette.Wash.grey)
     #expect(style.wash(for: .failed) == Palette.Wash.attention)
-    #expect(style.wash(for: .page(.commitment)) == Palette.Wash.ink)
+    #expect(style.wash(for: .page(.commitment)) == Palette.Wash.lime)
     #expect(style.wash(for: .page(.ask)) == Palette.Wash.ask)
     #expect(style.wash(for: .recording) == nil)
     #expect(style.wash(for: .neutral) == nil)
@@ -228,6 +269,12 @@ import Testing
     }
   }
 
+  @Test func theLimeRingStandsOutOnItsWash() {
+    // The wash stays near black so the ring and Record glyph carry the lime.
+    let lime = Palette.accent.value(scheme: .dark, contrast: .standard)
+    #expect(lime.contrast(with: Palette.Wash.lime) >= 7)
+  }
+
   @Test func theWearersSettingsWin() {
     func presentation(contrast: Bool = false, transparency: Bool = false, alwaysOn: Bool = false)
       -> WashPresentation
@@ -236,12 +283,12 @@ import Testing
         style: .stateWash, scene: .home, increasedContrast: contrast,
         reduceTransparency: transparency, luminanceReduced: alwaysOn)
     }
-    #expect(presentation() == .gradient(Palette.Wash.ink))
+    #expect(presentation() == .gradient(Palette.Wash.lime))
     #expect(presentation(contrast: true) == .black)
-    #expect(presentation(transparency: true) == .flat(Palette.Wash.ink))
+    #expect(presentation(transparency: true) == .flat(Palette.Wash.lime))
     #expect(
       presentation(alwaysOn: true)
-        == .dimmed(Palette.Wash.ink, opacity: WashPresentation.alwaysOnOpacity))
+        == .dimmed(Palette.Wash.lime, opacity: WashPresentation.alwaysOnOpacity))
   }
 
   @Test func stylesDifferInRingAndType() {

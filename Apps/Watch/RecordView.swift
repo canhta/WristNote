@@ -5,7 +5,7 @@ import SwiftUI
 import TransferKit
 
 /// The Watch's main screen at rest, told by the voice ring (DESIGN.md): the
-/// record control in an ink ring, the line that says where the latest
+/// record control in a lime ring, the line that says where the latest
 /// Recording is, then the Recent Notes. A system list, so its insets, row
 /// platters and scroll edge come from watchOS.
 struct HomeView: View {
@@ -145,9 +145,11 @@ struct EtiquetteSheet: View {
             "Telling them is up to you. Some places require their consent. Meetings play a start sound."
           )
           .font(.footnote)
-          Button("Got it", action: acknowledge)
-            .buttonStyle(.glassProminent)
-            .tint(Palette.accentFill)
+          Button(action: acknowledge) {
+            Text("Got it").foregroundStyle(Palette.onAccent)
+          }
+          .buttonStyle(.glassProminent)
+          .tint(Palette.accentFill)
         }
         .scenePadding(.horizontal)
       }
@@ -419,20 +421,16 @@ private struct RingButton: View {
   }
 }
 
-/// Record: a microphone on neutral glass, the place the Wearer's voice will
-/// go; ink where the style keeps colour for controls, white on a State wash,
-/// which is ink already. Red appears only once the microphone is on.
+/// Record: a lime microphone on neutral glass, the place the Wearer's voice
+/// will go, in every style (a State wash is near black, so the lime carries
+/// the colour). Red appears only once the microphone is on.
 private struct MicButton: View {
   let action: () -> Void
-  @Environment(\.watchStyle) private var style
-  @Environment(\.colorSchemeContrast) private var contrast
 
   var body: some View {
-    let washed = style.wash(for: .home, increasedContrast: contrast == .increased) != nil
     RingButton(
       systemImage: "mic.fill", label: LocalizedStringKey("Record"),
-      glyph: washed ? AnyShapeStyle(.primary) : AnyShapeStyle(Palette.accent), fill: .glass,
-      action: action)
+      glyph: AnyShapeStyle(Palette.accent), fill: .glass, action: action)
   }
 }
 
@@ -605,7 +603,7 @@ private struct RecordingView: View {
 /// A Recording that is waiting: paused by the Wearer, or interrupted by a call.
 /// The same frame as recording: the state and time on top, the ring in the
 /// middle, Stop in the bottom toolbar. The microphone is off, so the ring is
-/// ink again, at rest around Resume, which is an ink fill with its own glyph
+/// lime again, at rest around Resume, which is a lime fill with a black glyph
 /// and word: it carries on this Recording, where Record starts a new one.
 private struct BreakView: View {
   let title: LocalizedStringKey
@@ -632,7 +630,8 @@ private struct BreakView: View {
       RingControl(tint: Palette.accent) {
         RingButton(
           systemImage: "play.fill", label: LocalizedStringKey("Resume"),
-          word: LocalizedStringKey("Resume"), fill: .prominent(AnyShapeStyle(Palette.accentFill)),
+          word: LocalizedStringKey("Resume"), glyph: AnyShapeStyle(Palette.onAccent),
+          fill: .prominent(AnyShapeStyle(Palette.accentFill)),
           doubleTap: doubleTap == .resume, action: resume)
       }
     }

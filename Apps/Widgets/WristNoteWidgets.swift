@@ -52,8 +52,8 @@ struct RecordProvider: TimelineProvider {
   }
 }
 
-/// The record control on the watch face: the voice ring at rest around an
-/// ink microphone, as on the Watch's home screen (DESIGN.md). Ink, not red:
+/// The record control on the watch face: the voice ring at rest around a
+/// lime microphone, as on the Watch's home screen (DESIGN.md). Lime, not red:
 /// the microphone is off until the tap.
 struct RecordComplicationView: View {
   @Environment(\.widgetFamily) private var family

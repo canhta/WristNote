@@ -52,6 +52,7 @@ struct OnboardingView: View {
         } label: {
           Text(needsKey ? LocalizedStringKey("Add Your OpenAI Key") : advanceTitle)
             .frame(maxWidth: .infinity)
+            .foregroundStyle(Palette.onAccent)
         }
         .buttonStyle(.glassProminent)
         .tint(Palette.accentFill)
@@ -132,7 +133,7 @@ struct OnboardingView: View {
         "Apple Intelligence writes your Notes on this iPhone. With your OpenAI key, OpenAI transcribes, and writes when this iPhone can't."
       )
       .foregroundStyle(.secondary)
-      // Optional here, so neutral: ink is the bottom action's.
+      // Optional here, so neutral: lime is the bottom action's.
       Button("Add Your OpenAI Key", systemImage: "key") { isSettingUpEngine = true }
         .buttonStyle(.bordered)
         .tint(.primary)
@@ -169,7 +170,7 @@ struct OnboardingView: View {
   }
 }
 
-/// The onboarding illustration: the voice ring, in ink, filling a step at a time
+/// The onboarding illustration: the voice ring, in lime, filling a step at a time
 /// around the step's glyph.
 private struct OnboardingRing: View {
   let progress: Double

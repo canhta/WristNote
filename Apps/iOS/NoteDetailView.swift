@@ -237,13 +237,13 @@ struct NoteDetailView: View {
           let noteID = note.id
           Task { await commands.retry(noteID: noteID) }
         } label: {
-          // Drawn in white: as a Label in a prominent button the glyph takes
-          // the ink tint and vanishes into the ink fill.
+          // Drawn in black: as a Label in a prominent button the glyph takes
+          // the tint and vanishes into the lime fill.
           HStack(spacing: Spacing.s) {
             Image(systemName: "arrow.clockwise")
             Text("Retry")
           }
-          .foregroundStyle(.white)
+          .foregroundStyle(Palette.onAccent)
         }
         .buttonStyle(.glassProminent)
         .tint(Palette.accentFill)
@@ -436,7 +436,7 @@ private struct ItemRow: View {
     .accessibilityHint(item.isDone ? Text("Marks it as not done") : Text("Marks it as done"))
   }
 
-  /// The title, after Reminders' priority marks in ink: "!", "!!" or "!!!"
+  /// The title, after Reminders' priority marks in lime: "!", "!!" or "!!!"
   /// for low, medium or high. VoiceOver says the priority in words.
   private var title: some View {
     let words = item.kind.isToDo ? item.content.toDoTitle : item.text

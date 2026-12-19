@@ -7,7 +7,7 @@ import SwiftUI
 /// iPhone Recording): the elapsed time on top; Stop in the red voice ring,
 /// which swells with the microphone's level; Mark and Pause under it. After
 /// Stop the ring drains over the 3-second Undo; paused or interrupted, it is
-/// ink again around Resume, with Stop below. Red only while the microphone is on.
+/// lime again around Resume, with Stop below. Red only while the microphone is on.
 struct PhoneRecordView: View {
   @Environment(RecordingSession.self) private var model
   @Environment(\.motionPolicy) private var motion
@@ -156,7 +156,7 @@ private struct RecordingFace: View {
 }
 
 /// A Recording that waits: paused by the Wearer, or interrupted by a call.
-/// The microphone is off, so the ring is ink again, at rest around Resume.
+/// The microphone is off, so the ring is lime again, at rest around Resume.
 private struct BreakFace: View {
   let title: LocalizedStringKey
   let elapsed: TimeInterval
@@ -279,6 +279,7 @@ private struct EtiquetteSheet: View {
       Button(action: acknowledge) {
         Text("Got it")
           .frame(maxWidth: .infinity)
+          .foregroundStyle(Palette.onAccent)
       }
       .buttonStyle(.glassProminent)
       .controlSize(.large)

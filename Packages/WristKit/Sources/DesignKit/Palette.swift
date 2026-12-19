@@ -66,16 +66,19 @@ public struct AdaptiveColor: ShapeStyle, Hashable, Sendable {
 /// WristNote's colours (DESIGN.md, Colour). Red is not here: the microphone's
 /// red is the system red, `Palette.live`, and means only "the microphone is on".
 public enum Palette {
-  /// Ink: WristNote's identity. Tint, the voice ring at rest, Commitments,
-  /// the primary action.
+  /// Lime: WristNote's identity. Tint, the voice ring at rest, Commitments,
+  /// the primary action's glyphs. Electric lime on black; lime cannot be read
+  /// on white, so light appearances take a deep olive of the same hue.
   public static let accent = AdaptiveColor(
-    light: 0x4F3FD8, dark: 0x9B90FF, lightIncreased: 0x3A2BB8, darkIncreased: 0xB9B1FF)
+    light: 0x4A6B00, dark: 0xD4FF3A, lightIncreased: 0x3A5400, darkIncreased: 0xE6FF85)
 
-  /// Ink as a fill under white text: filled (prominent) buttons. Deeper than
-  /// `accent` in dark, where the light ink that reads as text on black would
-  /// leave white text on it unreadable.
+  /// Lime as a fill: filled (prominent) buttons, Resume. Always under
+  /// `onAccent` (black) text, never white, in every appearance.
   public static let accentFill = AdaptiveColor(
-    light: 0x4F3FD8, dark: 0x5B4BE6, lightIncreased: 0x3A2BB8, darkIncreased: 0x4A3BD0)
+    light: 0xC4F02A, dark: 0xD4FF3A, lightIncreased: 0x9FCC00, darkIncreased: 0xE6FF85)
+
+  /// Text and glyphs on `accentFill`.
+  public static let onAccent = Color.black
 
   /// The microphone is on. Nothing else is ever this colour.
   public static let live = Color.red
@@ -93,7 +96,7 @@ public enum Palette {
   public static let followUp = AdaptiveColor(
     light: 0x8A5A00, dark: 0xF2C14E, lightIncreased: 0x6B4500, darkIncreased: 0xFFD98A)
 
-  /// Decisions.
+  /// Decisions. Blue, not green: green would read as the lime accent.
   public static let decision = AdaptiveColor(
-    light: 0x2E7D32, dark: 0x7BD88F, lightIncreased: 0x1B5E20, darkIncreased: 0xA8EDB6)
+    light: 0x1D5FC4, dark: 0x7FAEFF, lightIncreased: 0x154A9E, darkIncreased: 0xB0CDFF)
 }

@@ -5,7 +5,7 @@ import SwiftUI
 
 /// The next calendar event with a shortcut to record it from the wrist:
 /// when it starts, its title and hours, then one row with Record on Watch,
-/// the card's one ink control, and the Template as a compact neutral menu that
+/// the card's one lime control, and the Template as a compact neutral menu that
 /// says inside why that Template was chosen.
 struct NextEventCard: View {
   let event: CalendarEvent
@@ -49,9 +49,9 @@ struct NextEventCard: View {
       record()
     } label: {
       // Icon and title drawn explicitly: as a Label in a prominent button the
-      // glyph took the ink tint and vanished into the ink fill, leaving a gap
-      // before the title. White on the ink fill; once sent the button is
-      // disabled on a pale grey, where white would wash out, so secondary.
+      // glyph took the tint and vanished into the lime fill, leaving a gap
+      // before the title. Black on the lime fill; once sent the button is
+      // disabled on a pale grey, so secondary.
       HStack(spacing: Spacing.s) {
         Image(systemName: "applewatch")
         if promptSent {
@@ -61,7 +61,7 @@ struct NextEventCard: View {
         }
       }
       .fixedSize()
-      .foregroundStyle(promptSent ? AnyShapeStyle(.secondary) : AnyShapeStyle(.white))
+      .foregroundStyle(promptSent ? AnyShapeStyle(.secondary) : AnyShapeStyle(Palette.onAccent))
     }
     .buttonStyle(.glassProminent)
     .tint(Palette.accentFill)
@@ -98,7 +98,7 @@ struct NextEventCard: View {
       .foregroundStyle(.primary)
     }
     .buttonStyle(.glass)
-    // Neutral: ink on this card is Record on Watch alone.
+    // Neutral: lime on this card is Record on Watch alone.
     .tint(.primary)
     .accessibilityLabel(Text(template: "Template: \(predicted.template.name)"))
   }
