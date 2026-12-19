@@ -169,6 +169,7 @@ struct NoteDetailView: View {
           .units(allowed: [.hours, .minutes, .seconds], width: .narrow, maximumUnitCount: 2)))
     }
     if note.isPartial { parts.append(String(localized: "Partial")) }
+    if note.source == .imported { parts.append(String(localized: "Imported")) }
     return parts.joined(separator: " · ")
   }
 
@@ -190,7 +191,11 @@ struct NoteDetailView: View {
         case .recording:
           Text("Your Watch is still recording.")
         case .syncing:
-          Text("Your Watch is still sending the Recording.")
+          switch note.source {
+          case .watch: Text("Your Watch is still sending the Recording.")
+          case .iPhone: Text("This iPhone is still recording.")
+          case .imported: Text("The file is still being imported.")
+          }
         case .queued:
           if let retryAt = note.retryAt {
             if let problem = note.problem {

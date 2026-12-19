@@ -55,6 +55,12 @@ targets:
         NSSupportsLiveActivities: true
         UIBackgroundModes: [audio, processing]
         BGTaskSchedulerPermittedIdentifiers: [com.canhta.wristnote.retryQueuedNotes]
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Audio
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [public.audio]
+        LSSupportsOpeningDocumentsInPlace: false
         CFBundleURLTypes:
           - CFBundleURLName: com.canhta.wristnote.note
             CFBundleURLSchemes: [wristnote]

@@ -6,6 +6,8 @@ import SwiftUI
 /// on this iPhone in Auto, as Record on the Watch does; holding it offers
 /// a Mode, and importing an audio file.
 struct RecordMenu: View {
+  /// Opens the Files picker for an audio file.
+  let importFile: () -> Void
   @Environment(PhoneRecordingModel.self) private var recording
 
   var body: some View {
@@ -27,6 +29,7 @@ struct RecordMenu: View {
           }
         }
       }
+      Button("Import Audio File", systemImage: "square.and.arrow.down", action: importFile)
     }
     .accessibilityIdentifier("Record")
   }

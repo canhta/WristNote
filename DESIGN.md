@@ -14,13 +14,13 @@ Every screen is ordered by `docs/PRD.md` "What Wearers do most": trust (where th
 
 - **One leading edge.** Text, glyphs and headers start on one line. A leading glyph sits in a fixed-width column.
 - **Group by space.** `xs`–`s` inside a group, `xl` between groups; a header sits `s` above its rows. A list section is the only container.
-- **One meta line.** Facts (Mode, time, duration, Series, Partial) form one `footnote` secondary line joined by ` · `, wrapping as a sentence. Glyph-and-word pairs use `TightLabelStyle`.
+- **One meta line.** Facts (Mode, time, duration, Series, Partial, Imported) form one `footnote` secondary line joined by ` · `, wrapping as a sentence. Glyph-and-word pairs use `TightLabelStyle`.
 - **One trailing control per row.** Everything else goes in swipe actions and the context menu.
 - **Accessibility sizes** stack what sat side by side and never truncate a title.
 
 ### iPhone Notes
 
-1. Large title "Notes"; toolbar Filter menu (once there are Notes; the subtitle names a filter that is on) and Settings menu. Bottom bar: Record leading (ink glass, records in Auto; touch and hold for Memo, Meeting or Lecture), search trailing.
+1. Large title "Notes"; toolbar Filter menu (once there are Notes; the subtitle names a filter that is on) and Settings menu. Bottom bar: Record leading (ink glass, records in Auto; touch and hold for Memo, Meeting, Lecture or Import Audio File), search trailing. An import shows "Importing <name>…" with a spinner in a glass line above the bar; a file that can't be read gets an alert and no Note. Files shared into WristNote (Voice Memos, Files) import the same way.
 2. **In progress** section while any Note is not ready, newest first: state glyph and word in its tone, then Mode and time; Retry trails a failed row. While Notes wait for the Engine, its action (Add Your OpenAI Key) is the section's last row and why is its footer; with none waiting, one compact prompt.
 3. Next calendar event card (Calendar on, no search): when, title, hours, then one row with Record on Watch (ink) and a compact neutral Template menu that says inside why it was chosen.
 4. Day groups, newest first. Row: meta line, title (`headline`, 2 lines), one-liner (`subheadline` secondary, 2 lines), then non-zero counts: Commitments in ink, Flagged Marks secondary. Play is a swipe and context-menu action.

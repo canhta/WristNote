@@ -163,6 +163,7 @@ struct NoteRow: View {
     }
     if let series = note.series, !series.title.isEmpty { parts.append(eventTitle(series.title)) }
     if note.isPartial { parts.append(String(localized: "Partial")) }
+    if note.source == .imported { parts.append(String(localized: "Imported")) }
     return parts.joined(separator: " · ")
   }
 }

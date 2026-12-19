@@ -32,6 +32,8 @@ struct NoteListView: View {
   @Environment(CalendarSetupModel.self) private var calendarSetup
   @Environment(NextEventModel.self) private var nextEvent
   @Environment(PhoneRecordingModel.self) private var recording
+  @Environment(AudioImportModel.self) private var imports
+  @State private var isImporting = false
   #if DEBUG
     @Environment(\.modelContext) private var modelContext
   #endif
@@ -73,6 +75,7 @@ struct NoteListView: View {
         || ProcessInfo.processInfo.arguments.contains("-fixtureNextEvent")
         || ProcessInfo.processInfo.arguments.contains(SpokenRecording.launchArgument)
         || ProcessInfo.processInfo.arguments.contains("-recordOnPhone")
+        || ProcessInfo.processInfo.arguments.contains("-importFile")
       {
         return
       }
@@ -190,7 +193,11 @@ struct NoteListView: View {
         CalendarSettingsView()
       }
       .onOpenURL { url in
-        if let noteID = NoteLink.noteID(in: url), let note = notes.first(where: { $0.id == noteID })
+        // An audio file shared into WristNote, from Voice Memos or Files.
+        if url.isFileURL {
+          imports.importShared(url)
+        } else if let noteID = NoteLink.noteID(in: url),
+          let note = notes.first(where: { $0.id == noteID })
         {
           path = [note]
         }
@@ -241,12 +248,30 @@ struct NoteListView: View {
       .toolbar {
         // Record leads the bottom bar, the search field trails it.
         ToolbarItem(placement: .bottomBar) {
-          RecordMenu()
+          RecordMenu { isImporting = true }
         }
         ToolbarSpacer(.flexible, placement: .bottomBar)
         if !notes.isEmpty {
           DefaultToolbarItem(kind: .search, placement: .bottomBar)
         }
+      }
+      .fileImporter(
+        isPresented: $isImporting, allowedContentTypes: AudioImportModel.contentTypes,
+        allowsMultipleSelection: false
+      ) { result in
+        switch result {
+        case .success(let urls): urls.forEach(imports.importPicked)
+        case .failure: imports.pickerFailed()
+        }
+      }
+      .alert(
+        "Can't Import This File",
+        isPresented: Binding(
+          get: { imports.problem != nil }, set: { if !$0 { imports.dismissProblem() } })
+      ) {
+        // No actions: the system's own OK, in the interface language.
+      } message: {
+        if let problem = imports.problem { Text(problem) }
       }
       .fullScreenCover(
         isPresented: Binding(get: { recording.screen.isRecordingOpen }, set: { _ in })
@@ -254,7 +279,19 @@ struct NoteListView: View {
         PhoneRecordView()
       }
       .safeAreaInset(edge: .bottom) {
-        if let problem = recording.problem ?? player.problem {
+        if let name = imports.importing {
+          Label {
+            Text("Importing \(name)…")
+          } icon: {
+            ProgressView()
+          }
+          .labelStyle(.tight)
+          .font(.footnote)
+          .foregroundStyle(.secondary)
+          .padding(Spacing.l)
+          .glassEffect(.regular, in: .rect(cornerRadius: Radius.card))
+          .padding(.horizontal, Spacing.l)
+        } else if let problem = recording.problem ?? player.problem {
           ProblemLabel(problem)
             .font(.footnote)
             .padding(Spacing.l)
@@ -284,6 +321,12 @@ struct NoteListView: View {
         if arguments.contains("-openOnboarding") { isOnboarding = true }
         if arguments.contains("-openTemplates") { isShowingTemplates = true }
         if arguments.contains("-openTemplateEditor") { isShowingTemplateEditor = true }
+        // `-importFile <path>` imports a file as if shared into WristNote.
+        if let path = arguments.firstIndex(of: "-importFile").flatMap({
+          arguments.indices.contains($0 + 1) ? arguments[$0 + 1] : nil
+        }) {
+          imports.importShared(URL(filePath: path))
+        }
         // `-recordOnPhone <mode>` (with `-silentMicrophone`) records on this
         // iPhone at launch; `-thenPause` or `-thenStop` two seconds later.
         if let mode = arguments.firstIndex(of: "-recordOnPhone").flatMap({

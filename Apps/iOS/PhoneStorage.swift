@@ -25,6 +25,12 @@ enum PhoneStorage {
     try protectedFolder("Recordings")
   }
 
+  /// Imported audio files, as Chunks the Recorder keeps until the pipeline
+  /// has them.
+  static func imports() throws -> URL {
+    try protectedFolder("Imports")
+  }
+
   static func audio() throws -> URL {
     try protectedFolder("Audio")
   }
