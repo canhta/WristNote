@@ -1,0 +1,424 @@
+import Foundation
+import NoteKit
+import Observation
+import TransferKit
+import os
+
+#if os(iOS) || os(watchOS)
+  import AVFAudio
+#endif
+
+/// The record screen of either device, the same on both: one tap to start,
+/// Stop then a 3-second Undo, Pause, Mark, and Resume after an interruption;
+/// a Recording ended by itself (an interruption too long, a critically low
+/// battery) leaves a notice. It builds and drives the `Recorder`, recovers
+/// what a killed app left before the first start, follows what the Recorder
+/// does by itself, and tells the app what happened through
+/// `RecordingFeedback`, where the Watch plays haptics and the iPhone keeps
+/// its Live Activity.
+@MainActor @Observable
+public final class RecordingSession {
+  public enum Screen: Equatable, Sendable {
+    case ready
+    /// `startedAt` is moved forward by every pause, so a live timer shows recorded time only.
+    case recording(startedAt: Date)
+    case stopped(startedAt: Date, undoUntil: Date)
+    case paused(elapsed: TimeInterval)
+    case interrupted(elapsed: TimeInterval)
+
+    /// What Double Tap sees on this screen.
+    public var activity: RecordingActivity {
+      switch self {
+      case .ready: .ready
+      case .recording: .recording
+      case .stopped: .undoing
+      case .paused: .paused
+      case .interrupted: .interrupted
+      }
+    }
+
+    /// A Recording is open: recording, paused or interrupted, not in its Undo window.
+    public var isRecordingOpen: Bool { activity.isRecordingOpen }
+  }
+
+  /// Something the Wearer did that took effect.
+  public enum Action: Equatable, Sendable {
+    case started(noteID: UUID)
+    case stopped
+    case undone
+    case marked
+    case paused
+    case resumed
+  }
+
+  public static let undoSeconds: TimeInterval = 3
+  public static let undoWindow: Duration = .seconds(undoSeconds)
+  /// How often a battery is looked at while a Recording is open.
+  public static let batteryCheckInterval: Duration = .seconds(30)
+
+  public private(set) var screen: Screen = .ready {
+    didSet {
+      guard screen != oldValue else { return }
+      feedback?.screenChanged(from: oldValue, to: screen, mode: mode)
+    }
+  }
+  /// The Mode of the Recording that is open or was last started.
+  public private(set) var mode: Mode = .auto
+  public private(set) var problem: LocalizedStringResource?
+  /// Something the Wearer should know about the Recording that just ended.
+  public private(set) var notice: LocalizedStringResource?
+  public private(set) var markCount = 0
+  /// The Wearer is owed the one-time explanation of their responsibility to
+  /// say they are recording.
+  public private(set) var explainsEtiquette = false
+  /// How loud the microphone hears the Wearer, 0 to 1, while recording; 0
+  /// otherwise. The voice ring draws it.
+  public private(set) var inputLevel: Double = 0
+
+  private let recorder: Recorder?
+  private let feedback: (any RecordingFeedback)?
+  private let battery: (any BatteryGauge)?
+  private let microphoneAllowed: @Sendable () async -> Bool
+  private let now: @Sendable () -> Date
+  /// Starts a timer on the session's clock: the function returned waits
+  /// until the given time has passed since the timer started.
+  private let timer: @Sendable () -> @Sendable (Duration) async throws -> Void
+  private var notificationsAsked = false
+  private var preparation: Task<Void, Never>?
+  private var undoTimer: Task<Void, Never>?
+  private var batteryWatch: Task<Void, Never>?
+  private var watches: [Task<Void, Never>] = []
+  private static let logger = Logger(category: "RecordingSession")
+
+  /// - Parameters:
+  ///   - store: Where the Recording's Chunks are kept until acknowledged;
+  ///     nil when it could not be opened, so nothing can be recorded.
+  ///   - alerts: How the app tells the Wearer what the Recorder did by
+  ///     itself (a haptic, a notification); the session follows it too.
+  ///   - battery: Looked at while a Recording is open; when it is
+  ///     critical, the Recording ends with what was captured.
+  ///   - microphoneAllowed: Asks for the microphone; false stops the start.
+  public init<C: Clock<Duration>>(
+    source: any AudioSource,
+    recordedOn: RecordingSource,
+    transport: any ChunkTransport,
+    store: ChunkStore?,
+    alerts: (any RecordingAlerts)? = nil,
+    startSound: (any StartSound)? = nil,
+    battery: (any BatteryGauge)? = nil,
+    feedback: (any RecordingFeedback)? = nil,
+    microphoneAllowed: @escaping @Sendable () async -> Bool,
+    clock: C = ContinuousClock(),
+    now: @escaping @Sendable () -> Date = { .now },
+    interruptionTimeout: Duration = .seconds(15 * 60)
+  ) {
+    self.feedback = feedback
+    self.battery = battery
+    self.microphoneAllowed = microphoneAllowed
+    self.now = now
+    timer = {
+      let start = clock.now
+      return { offset in try await clock.sleep(until: start.advanced(by: offset), tolerance: nil) }
+    }
+    guard let store else {
+      recorder = nil
+      problem = LocalizedStringResource(
+        "Can't save Recordings.", table: "Recording", bundle: .atURL(Bundle.module.bundleURL))
+      return
+    }
+    let (raisedAlerts, raise) = AsyncStream.makeStream(of: RecordingAlert.self)
+    let (levels, reportLevel) = AsyncStream.makeStream(
+      of: Double.self, bufferingPolicy: .bufferingNewest(1))
+    let recorder = Recorder(
+      source: source,
+      recordedOn: recordedOn,
+      transport: transport,
+      store: store,
+      alerts: FollowedAlerts(app: alerts) { raise.yield($0) },
+      startSound: startSound,
+      playsStartSound: { RecordingNotice.playsStartSound() },
+      clock: clock,
+      undoWindow: Self.undoWindow,
+      interruptionTimeout: interruptionTimeout,
+      now: now,
+      inputLevel: { reportLevel.yield($0) }
+    )
+    self.recorder = recorder
+    preparation = Task {
+      do {
+        try await recorder.recoverStoredRecordings()
+      } catch {
+        Self.logger.error("Stored Recordings were not recovered: \(error)")
+      }
+    }
+    watches = [
+      Task { [weak self] in
+        for await level in levels { self?.inputLevel = level }
+      },
+      Task { [weak self] in
+        for await alert in raisedAlerts { self?.follow(alert) }
+      },
+    ]
+    #if os(iOS) || os(watchOS)
+      watches.append(
+        Task { [weak self] in
+          // A call or Siri deactivates the session (the 27 releases replace
+          // the interruption notification with these).
+          let deactivations = NotificationCenter.default.notifications(
+            named: AVAudioSession.didBecomeInactiveNotification)
+          for await notification in deactivations {
+            let context = notification.userInfo?[AVAudioSession.deactivationContextKey]
+            guard (context as? AVAudioSession.DeactivationContext)?.source == .system else {
+              continue
+            }
+            await self?.interrupt()
+          }
+        })
+    #endif
+  }
+
+  isolated deinit {
+    for watch in watches { watch.cancel() }
+    undoTimer?.cancel()
+    batteryWatch?.cancel()
+  }
+
+  /// Returns once the Recordings a killed app left are recovered and handed
+  /// to the transport. Activate the transport's session after this.
+  public func prepared() async {
+    await preparation?.value
+  }
+
+  public func start(mode: Mode = .auto) async {
+    guard let recorder, screen == .ready else { return }
+    await prepared()
+    guard await microphoneAllowed() else {
+      problem = LocalizedStringResource(
+        "Allow the microphone in Settings.", table: "Recording",
+        bundle: .atURL(Bundle.module.bundleURL))
+      return
+    }
+    do {
+      let noteID = try await recorder.start(mode: mode)
+      self.mode = mode
+      problem = nil
+      notice = nil
+      markCount = 0
+      explainsEtiquette = RecordingNotice.explainsEtiquette(before: mode)
+      screen = .recording(startedAt: now())
+      watchBattery()
+      feedback?.acted(.started(noteID: noteID))
+      askForNotifications()
+    } catch {
+      problem = LocalizedStringResource(
+        "Couldn't start recording.", table: "Recording", bundle: .atURL(Bundle.module.bundleURL))
+    }
+  }
+
+  /// Asks once, after the first Recording starts: the alerts that need
+  /// notifications are about a running Recording (HIG, privacy: ask in
+  /// context, not at launch).
+  private func askForNotifications() {
+    guard !notificationsAsked, let feedback else { return }
+    notificationsAsked = true
+    Task { await feedback.askForNotifications() }
+  }
+
+  /// The Wearer has seen the explanation, however they dismissed it: it is
+  /// not shown again.
+  public func acknowledgeEtiquette() {
+    explainsEtiquette = false
+    RecordingNotice.acknowledgeEtiquette()
+  }
+
+  /// Stops the Recording. While recording, Undo is offered for
+  /// `undoWindow`; a paused or interrupted Recording has no audio to take
+  /// back, so it ends at once.
+  public func stop() async {
+    guard let recorder else { return }
+    switch screen {
+    case .recording(let startedAt):
+      await recorder.stop()
+      let undoUntil = now().addingTimeInterval(Self.undoSeconds)
+      let stopped = Screen.stopped(startedAt: startedAt, undoUntil: undoUntil)
+      screen = stopped
+      feedback?.acted(.stopped)
+      let wait = timer()
+      undoTimer = Task { [weak self] in
+        do {
+          try await wait(Self.undoWindow)
+        } catch {
+          return
+        }
+        guard let self, self.screen == stopped else { return }
+        self.showReady()
+      }
+    case .paused, .interrupted:
+      await recorder.stop()
+      feedback?.acted(.stopped)
+      showReady()
+    case .ready, .stopped:
+      return
+    }
+  }
+
+  /// Carries on in the same Recording while the Undo window is open, keeping
+  /// the audio captured since the stop.
+  public func undo() async {
+    guard let recorder, case .stopped(let startedAt, _) = screen else { return }
+    undoTimer?.cancel()
+    undoTimer = nil
+    if await recorder.undo() {
+      screen = .recording(startedAt: startedAt)
+      feedback?.acted(.undone)
+    } else {
+      showReady()
+    }
+  }
+
+  public func mark() async {
+    guard let recorder, case .recording = screen, await recorder.mark() != nil else { return }
+    markCount += 1
+    feedback?.acted(.marked)
+  }
+
+  public func pause() async {
+    guard let recorder, case .recording(let startedAt) = screen else { return }
+    await recorder.pause()
+    screen = .paused(elapsed: now().timeIntervalSince(startedAt))
+    feedback?.acted(.paused)
+  }
+
+  /// Continues the Recording after a pause or an interruption. A call that
+  /// still holds the microphone makes this fail; the Recording stays
+  /// interrupted and the Wearer can try again.
+  public func resume() async {
+    guard let recorder else { return }
+    let elapsed: TimeInterval
+    switch screen {
+    case .paused(let seconds), .interrupted(let seconds): elapsed = seconds
+    default: return
+    }
+    do {
+      if try await recorder.resume() {
+        problem = nil
+        screen = .recording(startedAt: now().addingTimeInterval(-elapsed))
+        feedback?.acted(.resumed)
+      }
+    } catch {
+      problem = LocalizedStringResource(
+        "Can't resume during a call.", table: "Recording", bundle: .atURL(Bundle.module.bundleURL))
+    }
+  }
+
+  /// The system took the microphone, for a call or Siri. The Recording waits
+  /// for the Wearer to resume it.
+  public func interrupt() async {
+    await recorder?.interrupt()
+  }
+
+  #if DEBUG
+    /// Moves the open Recording's start back, for a screenshot of a long
+    /// elapsed time.
+    public func backdate(by interval: TimeInterval) {
+      if case .recording(let startedAt) = screen {
+        screen = .recording(startedAt: startedAt.addingTimeInterval(-interval))
+      }
+    }
+  #endif
+
+  /// Brings the screen in line with what the Recorder did by itself.
+  private func follow(_ alert: RecordingAlert) {
+    switch alert {
+    case .interrupted:
+      switch screen {
+      case .recording(let startedAt):
+        screen = .interrupted(elapsed: now().timeIntervalSince(startedAt))
+      case .paused(let elapsed):
+        screen = .interrupted(elapsed: elapsed)
+      default:
+        break
+      }
+    case .resumed:
+      if case .interrupted(let elapsed) = screen {
+        screen = .recording(startedAt: now().addingTimeInterval(-elapsed))
+      }
+    case .endedPartial:
+      notice = LocalizedStringResource(
+        "Saved as a partial Note.", table: "Recording", bundle: .atURL(Bundle.module.bundleURL))
+      showReady()
+    case .endedOnLowBattery:
+      notice = LocalizedStringResource(
+        "Saved. Battery low.", table: "Recording", bundle: .atURL(Bundle.module.bundleURL))
+      showReady()
+    }
+  }
+
+  private func showReady() {
+    undoTimer?.cancel()
+    undoTimer = nil
+    batteryWatch?.cancel()
+    batteryWatch = nil
+    screen = .ready
+  }
+
+  /// Looks at the battery every `batteryCheckInterval` from the start, while
+  /// the Recording is open or in its Undo window.
+  private func watchBattery() {
+    batteryWatch?.cancel()
+    batteryWatch = nil
+    guard let battery else { return }
+    let wait = timer()
+    batteryWatch = Task { [weak self] in
+      var checks = 1
+      while !Task.isCancelled {
+        do {
+          // Each check's moment is fixed from the start, so a late wake-up
+          // never pushes the next one back.
+          try await wait(Self.batteryCheckInterval * checks)
+        } catch {
+          return
+        }
+        checks += 1
+        guard battery.isCritical else { continue }
+        await self?.recorder?.criticalBatteryReached()
+        return
+      }
+    }
+  }
+}
+
+/// What the app does when a Recording changes: the Watch plays haptics and
+/// shows the Control's state; the iPhone keeps the Live Activity.
+@MainActor public protocol RecordingFeedback: AnyObject {
+  /// Something the Wearer did took effect.
+  func acted(_ action: RecordingSession.Action)
+  /// The record screen changed, by the Wearer or by what the Recorder did by
+  /// itself. `mode` is the Recording's.
+  func screenChanged(
+    from old: RecordingSession.Screen, to new: RecordingSession.Screen, mode: Mode)
+  /// Asked once, after the first Recording starts.
+  func askForNotifications() async
+}
+
+/// A battery that can say it is too low to keep recording.
+@MainActor public protocol BatteryGauge {
+  /// Critically low and not charging.
+  var isCritical: Bool { get }
+}
+
+/// Hands each alert of the Recorder to the app, then to the session.
+private struct FollowedAlerts: RecordingAlerts {
+  let app: (any RecordingAlerts)?
+  let follow: @Sendable (RecordingAlert) -> Void
+
+  init(app: (any RecordingAlerts)?, follow: @escaping @Sendable (RecordingAlert) -> Void) {
+    self.app = app
+    self.follow = follow
+  }
+
+  func raise(_ alert: RecordingAlert) {
+    app?.raise(alert)
+    follow(alert)
+  }
+}

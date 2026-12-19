@@ -139,23 +139,6 @@
         }
       }
     },
-    "Allow the microphone in Settings.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Allow the microphone in Settings."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cho phép dùng micro trong Cài đặt."
-          }
-        }
-      }
-    },
     "Ask": {
       "extractionState": "manual",
       "localizations": {
@@ -203,74 +186,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Đang hỏi iPhone…"
-          }
-        }
-      }
-    },
-    "Can't open Notes.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Can't open Notes."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không mở được ghi chú."
-          }
-        }
-      }
-    },
-    "Can't save Recordings.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Can't save Recordings."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không lưu được bản ghi âm."
-          }
-        }
-      }
-    },
-    "Can't read Notes.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Can't read Notes."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không đọc được ghi chú."
-          }
-        }
-      }
-    },
-    "Can't resume during a call.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Can't resume during a call."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chưa tiếp tục được khi đang gọi."
           }
         }
       }
@@ -751,23 +666,6 @@
         }
       }
     },
-    "Couldn't start recording.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Couldn't start recording."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không ghi âm được."
-          }
-        }
-      }
-    },
     "Recording interrupted": {
       "extractionState": "manual",
       "localizations": {
@@ -832,40 +730,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Thử lại"
-          }
-        }
-      }
-    },
-    "Saved. Battery low.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Saved. Battery low."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đã lưu. Pin yếu."
-          }
-        }
-      }
-    },
-    "Saved as a partial Note.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Saved as a partial Note."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đã lưu thành ghi chú chưa đầy đủ."
           }
         }
       }
@@ -1070,23 +934,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Báo cho mọi người biết bạn đang ghi âm"
-          }
-        }
-      }
-    },
-    "Couldn't delete the Note.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Couldn't delete the Note."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không xóa được ghi chú."
           }
         }
       }

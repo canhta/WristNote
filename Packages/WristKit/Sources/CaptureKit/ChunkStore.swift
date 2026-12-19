@@ -190,3 +190,5 @@ public struct ChunkStore: Sendable {
     folder(for: noteID).appending(path: Self.journalName, directoryHint: .notDirectory)
   }
 }
+
+extension ChunkStore: ChunkFiles {}

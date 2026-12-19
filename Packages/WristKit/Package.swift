@@ -23,8 +23,11 @@ let package = Package(
     .target(
       name: "NoteKit",
       resources: [.process("WearerWords.xcstrings"), .process("BuiltInTemplates.xcstrings")]),
-    .target(name: "CaptureKit", dependencies: ["NoteKit", "TransferKit"]),
-    .target(name: "TransferKit", dependencies: ["NoteKit"]),
+    .target(
+      name: "CaptureKit", dependencies: ["NoteKit", "TransferKit"],
+      resources: [.process("Recording.xcstrings")]),
+    .target(
+      name: "TransferKit", dependencies: ["NoteKit"], resources: [.process("WatchNotes.xcstrings")]),
     .target(
       name: "EngineKit", dependencies: ["NoteKit"],
       resources: [.copy("Prompts"), .process("Disclosure.xcstrings")]),

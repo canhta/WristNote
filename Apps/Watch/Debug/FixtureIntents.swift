@@ -1,4 +1,5 @@
 #if DEBUG
+  import CaptureKit
   import Foundation
   import NoteKit
 
@@ -13,7 +14,7 @@
   ///     xcrun simctl launch <device> com.canhta.wristnote.watchkitapp \
   ///       -performIntent toggle-on,toggle-off
   enum FixtureIntents {
-    @MainActor static func performIfAsked(recording: RecordingModel) {
+    @MainActor static func performIfAsked(recording: RecordingSession) {
       let arguments = ProcessInfo.processInfo.arguments
       guard let flag = arguments.firstIndex(of: "-performIntent"),
         arguments.indices.contains(flag + 1)

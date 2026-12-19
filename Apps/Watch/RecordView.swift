@@ -1,3 +1,4 @@
+import CaptureKit
 import DesignKit
 import NoteKit
 import SwiftUI
@@ -8,7 +9,8 @@ import TransferKit
 /// Recording is, then the Recent Notes. A system list, so its insets, row
 /// platters and scroll edge come from watchOS.
 struct HomeView: View {
-  @Environment(RecordingModel.self) private var model
+  @Environment(RecordingSession.self) private var model
+  @Environment(RecordingSync.self) private var sync
 
   var body: some View {
     List {
@@ -19,7 +21,7 @@ struct HomeView: View {
         .listRowBackground(Color.clear)
         // Right under the ring, where the latest Recording is: the Wearer
         // never wonders whether it was saved.
-        if let sync = model.sync {
+        if let sync = sync.latest {
           LatestRecordingLine(progress: sync)
             .listRowBackground(Color.clear)
         }
@@ -45,7 +47,7 @@ struct HomeView: View {
 /// setting names for what the screen is showing. While a Recording is open and
 /// no control is named, Double Tap does nothing.
 struct SessionView: View {
-  @Environment(RecordingModel.self) private var model
+  @Environment(RecordingSession.self) private var model
   @Environment(DoubleTapPreferences.self) private var preferences
   @Environment(WatchTemplates.self) private var templates
   @Environment(\.motionPolicy) private var motion
@@ -106,7 +108,7 @@ struct SessionView: View {
 /// What the Recorder has to say about the Recording that just ended, and a
 /// problem with it.
 private struct RecordingMessages: View {
-  @Environment(RecordingModel.self) private var model
+  @Environment(RecordingSession.self) private var model
 
   var body: some View {
     if let notice = model.notice {
@@ -653,7 +655,7 @@ private struct StoppedView: View {
   @Environment(\.motionPolicy) private var motion
   @Environment(\.watchStyle) private var style
 
-  private var drain: UndoDrain { UndoDrain(until: undoUntil, window: RecordingModel.undoSeconds) }
+  private var drain: UndoDrain { UndoDrain(until: undoUntil, window: RecordingSession.undoSeconds) }
 
   var body: some View {
     if motion.reduceMotion {
@@ -702,18 +704,20 @@ private struct StoppedView: View {
 }
 
 #Preview {
+  let requests = UserInfoOutbox(session: DefaultUserInfoSession(), key: "previewRequests")
+  let sender = ChunkSender(session: SessionFileTransfer()) { _ in }
   NavigationStack {
     HomeView()
   }
   .environment(
-    RecordingModel(
-      noteArrived: { _ in }, settingsArrived: { _ in }, promptArrived: { _ in },
-      deliveryArrived: { _ in }, templateNamesArrived: { _ in },
-      evidence: ClipStore(
-        directory: FileManager.default.temporaryDirectory.appending(path: "Evidence")),
-      evidenceChanged: { _ in }, questions: QuestionModel())
+    RecordingSession(
+      source: MicrophoneSource(), recordedOn: .watch, transport: sender,
+      store: ChunkStore(
+        directory: FileManager.default.temporaryDirectory.appending(path: "PreviewChunks")),
+      microphoneAllowed: { false })
   )
+  .environment(RecordingSync(sender: sender))
   .environment(DoubleTapPreferences())
   .environment(WatchTemplates())
-  .environment(WatchNotes())
+  .environment(WatchNotes(requests: requests))
 }

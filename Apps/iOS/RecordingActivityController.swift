@@ -10,14 +10,7 @@ import os
   /// The running Live Activity's ID. The Activity itself is looked up where
   /// it is used, since it cannot cross into a task.
   private var current: String?
-  private let source: RecordingSource
   private static let logger = Logger(category: "RecordingActivity")
-
-  init(source: RecordingSource = .iPhone) {
-    self.source = source
-  }
-
-  var isRunning: Bool { current != nil }
 
   /// Starts the Recording's Live Activity, ending any left from before.
   func start(mode: Mode, glance: RecordingGlance) {
@@ -26,7 +19,7 @@ import os
     do {
       current =
         try Activity.request(
-          attributes: RecordingActivityAttributes(source: source, mode: mode),
+          attributes: RecordingActivityAttributes(mode: mode),
           content: ActivityContent(state: glance, staleDate: nil)
         ).id
     } catch {
@@ -41,15 +34,11 @@ import os
     }
   }
 
-  /// Ends the Live Activity: at once, or showing `glance` for a while.
-  func end(_ glance: RecordingGlance? = nil, lingering: Duration = .zero) {
+  /// Ends the Live Activity at once.
+  func end() {
     guard let current else { return }
     self.current = nil
-    let content = glance.map { ActivityContent(state: $0, staleDate: nil) }
-    let policy: ActivityUIDismissalPolicy =
-      lingering == .zero
-      ? .immediate : .after(.now.addingTimeInterval(TimeInterval(lingering.components.seconds)))
-    Task.detached { await Self.activity(current)?.end(content, dismissalPolicy: policy) }
+    Task.detached { await Self.activity(current)?.end(nil, dismissalPolicy: .immediate) }
   }
 
   private nonisolated static func activity(_ id: String) -> Activity<RecordingActivityAttributes>? {

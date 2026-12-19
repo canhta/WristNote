@@ -1,6 +1,7 @@
 #if DEBUG
   import Foundation
   import NoteKit
+  import TransferKit
 
   /// The simulator cannot run `transferUserInfo`, so launching with
   /// `-seedFixtureNotes` stores Notes as if the iPhone had sent them:

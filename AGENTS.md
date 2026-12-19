@@ -13,8 +13,8 @@ Apps/Shared              recording intents shared by the Watch app and the Widge
 Apps/Icon                AppIcon.icon (Icon Composer)
 Packages/WristKit        all logic, one module per seam:
   NoteKit                domain: Note, Recording, Item, Series, Rule, Template, Profile
-  CaptureKit             Watch recording, Chunk rotation
-  TransferKit            Watch→iPhone Chunk transfer and reassembly
+  CaptureKit             the record screen's session (Watch and iPhone), Recorder, Chunk rotation
+  TransferKit            Watch→iPhone Chunk transfer and reassembly, the Watch's link and its Notes
   EngineKit              Engine and its stages, OpenAIEngine, AppleEngine, EngineSelection
   DestinationKit         Destination protocol + Reminders, Share, Shortcuts
   PipelineKit            iPhone pipeline: Chunks → Engine → stored Note → Destinations
@@ -50,7 +50,7 @@ You need Xcode 27 and XcodeGen (`brew install xcodegen`).
 
 ## Strings
 
-English is the development language and Vietnamese is complete (#51, ADR-0010). Every Wearer-facing string is in a String Catalog, one table per feature next to its code: `Localizable` per app target (`Apps/iOS`, `Apps/Watch`, `Apps/Widgets`), `Templates` (iOS, Watch), `Intents` (`Apps/Shared`, in both the Watch app and the Widgets), `InfoPlist` (permission strings; the English stays in `project.yml`), and one table per WristKit module that speaks to the Wearer (`WearerWords` and `BuiltInTemplates` in NoteKit, `Destinations`, `Disclosure`, `Notifications`, `DesignKit`). The English is the key, except the long built-in Template and disclosure texts, which have symbolic keys. A new string: write the English where it is used, add the key with `en` and `vi` to its table, use the Glossary's words (GLOSSARY.md, "Wearer-facing words").
+English is the development language and Vietnamese is complete (#51, ADR-0010). Every Wearer-facing string is in a String Catalog, one table per feature next to its code: `Localizable` per app target (`Apps/iOS`, `Apps/Watch`, `Apps/Widgets`), `Templates` (iOS, Watch), `Intents` (`Apps/Shared`, in both the Watch app and the Widgets), `InfoPlist` (permission strings; the English stays in `project.yml`), and one table per WristKit module that speaks to the Wearer (`WearerWords` and `BuiltInTemplates` in NoteKit, `Recording` in CaptureKit, `WatchNotes` in TransferKit, `Destinations`, `Disclosure`, `Notifications`, `DesignKit`). The English is the key, except the long built-in Template and disclosure texts, which have symbolic keys. A new string: write the English where it is used, add the key with `en` and `vi` to its table, use the Glossary's words (GLOSSARY.md, "Wearer-facing words").
 
 - SwiftUI literals (`Text("…")`, `Button("…")`, `.navigationTitle("…")`) read `Localizable`. A `String` that is not a literal is shown verbatim, so build what the Wearer reads with `String(localized:)`, `LocalizedStringKey`, `LocalizedStringResource` (models keep a `LocalizedStringResource` for a problem) or `Text(...)`; never `cond ? "a" : "b"` into a `Text`, a `Label` title or `.accessibilityLabel`. No sentence is joined from pieces: one key with `\(interpolations)`, a plural variation where a count appears.
 - A module text in a language other than the interface's (a Note in the Note language, Templates, the disclosure) is read with an explicit `Locale`; WristKit functions take `in locale: Locale = .current` so tests pin English and Vietnamese.

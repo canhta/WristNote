@@ -1,3 +1,4 @@
+import CaptureKit
 import DesignKit
 import NoteKit
 import SwiftUI
@@ -8,7 +9,7 @@ import SwiftUI
 /// Stop the ring drains over the 3-second Undo; paused or interrupted, it is
 /// ink again around Resume, with Stop below. Red only while the microphone is on.
 struct PhoneRecordView: View {
-  @Environment(PhoneRecordingModel.self) private var model
+  @Environment(RecordingSession.self) private var model
   @Environment(\.motionPolicy) private var motion
 
   var body: some View {
@@ -200,7 +201,7 @@ private struct StoppedFace: View {
   @Environment(\.motionPolicy) private var motion
 
   private var drain: UndoDrain {
-    UndoDrain(until: undoUntil, window: PhoneRecordingModel.undoSeconds)
+    UndoDrain(until: undoUntil, window: RecordingSession.undoSeconds)
   }
 
   var body: some View {

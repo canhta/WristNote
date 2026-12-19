@@ -1,3 +1,4 @@
+import CaptureKit
 import DesignKit
 import Foundation
 import NoteKit
@@ -105,7 +106,7 @@ private struct EvidenceList: View {
   let evidence: [EvidenceSegment]
   @Environment(QuestionModel.self) private var questions
   @Environment(EvidencePlayer.self) private var player
-  @Environment(RecordingModel.self) private var recording
+  @Environment(RecordingSession.self) private var recording
 
   var body: some View {
     VStack(alignment: .leading, spacing: Spacing.xs) {

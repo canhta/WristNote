@@ -1,3 +1,4 @@
+import CaptureKit
 import DesignKit
 import NoteKit
 import SwiftUI
@@ -6,7 +7,7 @@ import SwiftUI
 /// on this iPhone in Auto, as Record on the Watch does; holding it offers
 /// a Mode.
 struct RecordMenu: View {
-  @Environment(PhoneRecordingModel.self) private var recording
+  @Environment(RecordingSession.self) private var recording
 
   var body: some View {
     // A button, not a Menu: only a button takes the toolbar's prominent ink

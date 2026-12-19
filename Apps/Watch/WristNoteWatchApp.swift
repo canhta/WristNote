@@ -1,11 +1,16 @@
+import AVFAudio
+import CaptureKit
 import DesignKit
 import NoteKit
 import SwiftUI
+import TransferKit
+import os
 
 @main
 struct WristNoteWatchApp: App {
   @State private var notes: WatchNotes
-  @State private var recording: RecordingModel
+  @State private var recording: RecordingSession
+  @State private var sync: RecordingSync
   @State private var questions: QuestionModel
   @State private var evidencePlayer = EvidencePlayer()
   @State private var preferences: DoubleTapPreferences
@@ -14,37 +19,67 @@ struct WristNoteWatchApp: App {
   @State private var isShowingSettings = false
   @AppStorage(WatchStyle.defaultsKey) private var style = WatchStyle.default
   private let notificationResponder: NotificationResponder
+  /// The one link to the iPhone. It exists whether or not Recordings can be
+  /// saved, so Notes, settings and answers arrive either way.
+  private let link: WatchChunkLink
 
   init() {
-    let notes = WatchNotes()
+    let requests = UserInfoOutbox(session: DefaultUserInfoSession(), key: "pendingWatchRequests")
+    let notes = WatchNotes(requests: requests)
     let preferences = DoubleTapPreferences()
     let questions = QuestionModel()
     let templates = WatchTemplates()
-    let recording = RecordingModel(
-      noteArrived: { note in Task { @MainActor in notes.received(note) } },
+    let chunks: ChunkStore?
+    do {
+      chunks = try ChunkStore.applicationSupport()
+    } catch {
+      chunks = nil
+      Logger(category: "WristNoteWatchApp").error("Chunk store unavailable: \(error)")
+    }
+    let link = WatchChunkLink(
+      files: SessionFileTransfer(),
+      chunks: chunks,
+      requests: requests,
+      notes: notes,
+      answerClips: questions.clips,
       settingsArrived: { settings in Task { @MainActor in preferences.apply(settings) } },
       promptArrived: { prompt in RecordPromptNotification.post(prompt) },
-      deliveryArrived: { result in Task { @MainActor in notes.deliveryArrived(result) } },
       templateNamesArrived: { names in Task { @MainActor in templates.apply(names) } },
-      evidence: notes.evidence,
-      evidenceChanged: { _ in Task { @MainActor in notes.evidenceChanged() } },
-      questions: questions
+      replyArrived: { reply in Task { @MainActor in questions.replyArrived(reply) } },
+      answerClipArrived: { clip in Task { @MainActor in questions.clipArrived(clip) } }
     )
+    let sync = RecordingSync(sender: link.sender)
+    let alerts = WatchRecordingAlerts()
+    let recording = RecordingSession(
+      source: WatchRecordingFeedback.source,
+      recordedOn: .watch,
+      transport: link.sender,
+      store: chunks,
+      alerts: alerts,
+      startSound: WatchRecordingFeedback.startSound,
+      battery: WatchBattery(),
+      feedback: WatchRecordingFeedback(alerts: alerts, sync: sync),
+      microphoneAllowed: { await AVAudioApplication.requestRecordPermission() }
+    )
+    Task {
+      // Recovered Chunks are handed over before the session can send them.
+      await recording.prepared()
+      link.activate()
+    }
+    Task { [weak recording] in
+      for await command in RecordingCommands.stream {
+        switch command {
+        case .start(let mode): await recording?.start(mode: mode)
+        case .stop: await recording?.stop()
+        }
+      }
+    }
+    questions.sendQuestion = { link.sendQuestion($0) }
     notificationResponder = NotificationResponder(notes: notes)
-    notes.requestDeletion = { [weak recording] noteID in
-      recording?.requestDeletion(noteID: noteID)
-    }
-    notes.requestRetry = { [weak recording] noteID in
-      recording?.requestRetry(noteID: noteID)
-    }
-    notes.requestDelivery = { [weak recording] request in
-      recording?.requestDelivery(noteID: request.noteID, destination: request.destination)
-    }
-    questions.sendQuestion = { [weak recording] question in
-      recording?.sendQuestion(question) ?? false
-    }
+    self.link = link
     _notes = State(initialValue: notes)
     _recording = State(initialValue: recording)
+    _sync = State(initialValue: sync)
     _questions = State(initialValue: questions)
     _preferences = State(initialValue: preferences)
     _templates = State(initialValue: templates)
@@ -60,7 +95,7 @@ struct WristNoteWatchApp: App {
   /// its Undo window, or still on its way to the iPhone.
   private var showsSettings: Bool {
     guard case .ready = recording.screen else { return false }
-    return recording.sync?.isComplete ?? true
+    return sync.latest?.isComplete ?? true
   }
 
   /// Shows the Note the Wearer opened from a notification, once it is here.
@@ -117,6 +152,7 @@ struct WristNoteWatchApp: App {
       }
       .environment(notes)
       .environment(recording)
+      .environment(sync)
       .environment(questions)
       .environment(evidencePlayer)
       .environment(preferences)

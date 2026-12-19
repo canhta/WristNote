@@ -1,89 +1,167 @@
-#if os(watchOS)
-  import Foundation
-  import NoteKit
-  import WatchConnectivity
-  import os
+import Foundation
+import NoteKit
+import os
 
-  /// Carries the Watch's Chunks over WCSession file transfer and takes the
-  /// iPhone's receipts from its user-info queue. Owns the `ChunkSender`,
-  /// which the Recorder uses as its transport. Notes, their statuses and the
-  /// Wearer's Double Tap settings arrive on the same user-info queue, and
-  /// deletions, retries, delivery requests and questions about a Note go back
-  /// on it. The answer to a question comes back the same way, its Evidence
-  /// clips as files.
-  public final class WatchChunkLink: NSObject, WCSessionDelegate, Sendable {
-    public let sender: ChunkSender
-    private let fileLocation: @Sendable (ChunkKey) -> URL
-    private let inbox: WatchInbox
-    private let evidence: ClipStore
-    private let evidenceChanged: @Sendable (UUID) -> Void
-    private let answerClips: ClipStore
-    private let answerClipArrived: @Sendable (AnswerClipMetadata) -> Void
-    /// The Wearer's requests about a Note, kept until the session can send.
-    private let requests = UserInfoOutbox(
-      session: DefaultUserInfoSession(), key: "pendingWatchRequests")
-    private let logger = Logger(category: "WatchChunkLink")
+/// Where the Watch keeps a Recording's Chunks until the iPhone acknowledges
+/// them.
+public protocol ChunkFiles: Sendable {
+  /// Where a Chunk's audio lives on the Watch, so a retry after relaunch
+  /// resends the Watch's own copy.
+  func fileURL(for key: ChunkKey) -> URL
+  /// Removes a Chunk the iPhone has stored.
+  func acknowledge(_ key: ChunkKey) throws
+}
 
-    /// - Parameters:
-    ///   - fileLocation: Where a Chunk's audio lives on the Watch, so a retry
-    ///     after relaunch resends the Watch's own copy.
-    ///   - acknowledge: Removes a Chunk the iPhone has stored.
-    ///   - noteArrived: Called with each Note, or Note status, the iPhone
-    ///     sends.
-    ///   - settingsArrived: Called with the Wearer's Double Tap settings.
-    ///   - promptArrived: Called when the iPhone offers a Recording.
-    ///   - deliveryArrived: Called with whether a delivery the Wearer asked
-    ///     for reached its Destination.
-    ///   - templateNamesArrived: Called with the latest Template names the
-    ///     iPhone sent, also on launch, from the last context it left.
-    ///   - replyArrived: Called with each answer the iPhone sends.
-    ///   - evidence: Where the Evidence clips the iPhone sends are kept.
-    ///   - evidenceChanged: Called with a Note whose clips arrived or expired.
-    ///   - answerClips: Where the clips of an answer's Evidence are kept.
-    ///   - answerClipArrived: Called once a clip is in `answerClips`.
-    public init(
-      fileLocation: @escaping @Sendable (ChunkKey) -> URL,
-      acknowledge: @escaping @Sendable (ChunkKey) throws -> Void,
-      noteArrived: @escaping @Sendable (WatchNote) -> Void,
-      settingsArrived: @escaping @Sendable (DoubleTapSettings) -> Void,
-      promptArrived: @escaping @Sendable (RecordPrompt) -> Void,
-      deliveryArrived: @escaping @Sendable (DeliveryResult) -> Void,
-      templateNamesArrived: @escaping @Sendable (WatchTemplateNames) -> Void,
-      replyArrived: @escaping @Sendable (QuestionReply) -> Void,
-      evidence: ClipStore,
-      evidenceChanged: @escaping @Sendable (UUID) -> Void,
-      answerClips: ClipStore,
-      answerClipArrived: @escaping @Sendable (AnswerClipMetadata) -> Void
-    ) {
-      let sender = ChunkSender(session: SessionFileTransfer(), acknowledge: acknowledge)
-      self.sender = sender
-      self.fileLocation = fileLocation
-      self.evidence = evidence
-      self.evidenceChanged = evidenceChanged
-      self.answerClips = answerClips
-      self.answerClipArrived = answerClipArrived
-      let logger = logger
-      inbox = WatchInbox(
-        receiptsArrived: { sender.receiptsArrived($0) },
-        noteArrived: noteArrived,
-        settingsArrived: settingsArrived,
-        replyArrived: replyArrived,
-        evidenceExpired: { noteID in
-          do {
-            try evidence.expire(folder: noteID)
-            logger.info("Evidence of note \(noteID, privacy: .public) expired")
-          } catch {
-            logger.error("Evidence of note \(noteID, privacy: .public) not deleted: \(error)")
-          }
-          evidenceChanged(noteID)
-        },
-        promptArrived: promptArrived,
-        deliveryArrived: deliveryArrived,
-        templateNamesArrived: templateNamesArrived
-      )
-      super.init()
+/// The Watch's one link to the iPhone, owned by the app root. Carries the
+/// Watch's Chunks by file transfer and takes the iPhone's receipts from its
+/// user-info queue; owns the `ChunkSender`, which the Recorder uses as its
+/// transport. Notes, their statuses, delivery results and Evidence clips go
+/// to `WatchNotes`; the Wearer's Double Tap settings, record prompts,
+/// Template names and answers to questions go to the closures given. A link
+/// without Chunk storage still carries everything else.
+///
+/// On watchOS it is the WCSession's delegate; elsewhere, tests drive the
+/// same entry points.
+public final class WatchChunkLink: NSObject, Sendable {
+  public let sender: ChunkSender
+  private let chunks: (any ChunkFiles)?
+  private let requests: UserInfoOutbox
+  private let inbox: WatchInbox
+  private let notes: WatchNotes
+  private let answerClips: ClipStore
+  private let answerClipArrived: @Sendable (AnswerClipMetadata) -> Void
+  private let logger = Logger(category: "WatchChunkLink")
+
+  /// - Parameters:
+  ///   - files: The session that transfers Chunk files.
+  ///   - chunks: The Watch's Chunk storage; nil when it could not be opened.
+  ///   - requests: The Wearer's requests and questions to the iPhone.
+  ///   - notes: Receives Notes, delivery results and Evidence clips.
+  ///   - answerClips: Where the clips of an answer's Evidence are kept.
+  public init(
+    files: any FileTransferSession,
+    chunks: (any ChunkFiles)?,
+    requests: UserInfoOutbox,
+    notes: WatchNotes,
+    answerClips: ClipStore,
+    settingsArrived: @escaping @Sendable (DoubleTapSettings) -> Void,
+    promptArrived: @escaping @Sendable (RecordPrompt) -> Void,
+    templateNamesArrived: @escaping @Sendable (WatchTemplateNames) -> Void,
+    replyArrived: @escaping @Sendable (QuestionReply) -> Void,
+    answerClipArrived: @escaping @Sendable (AnswerClipMetadata) -> Void
+  ) {
+    let sender = ChunkSender(session: files) { try chunks?.acknowledge($0) }
+    self.sender = sender
+    self.chunks = chunks
+    self.requests = requests
+    self.notes = notes
+    self.answerClips = answerClips
+    self.answerClipArrived = answerClipArrived
+    let evidence = notes.evidence
+    let logger = logger
+    inbox = WatchInbox(
+      receiptsArrived: { sender.receiptsArrived($0) },
+      noteArrived: { note in Task { @MainActor in notes.received(note) } },
+      settingsArrived: settingsArrived,
+      replyArrived: replyArrived,
+      evidenceExpired: { noteID in
+        do {
+          try evidence.expire(folder: noteID)
+          logger.info("Evidence of note \(noteID, privacy: .public) expired")
+        } catch {
+          logger.error("Evidence of note \(noteID, privacy: .public) not deleted: \(error)")
+        }
+        Task { @MainActor in notes.evidenceChanged() }
+      },
+      promptArrived: promptArrived,
+      deliveryArrived: { result in Task { @MainActor in notes.deliveryArrived(result) } },
+      templateNamesArrived: templateNamesArrived
+    )
+    super.init()
+  }
+
+  /// The session is activated: requests that waited go, the latest
+  /// application context is read, and Chunks waiting for the session are
+  /// sent. `outstanding` are the metadata of transfers the session still
+  /// holds from before the app relaunched.
+  public func sessionActivated(
+    applicationContext: [String: Any], outstanding: [[String: Any]?]
+  ) {
+    requests.sessionActivated()
+    inbox.receive(applicationContext: applicationContext)
+    sender.sessionActivated(outstanding: outstanding.compactMap(chunk(in:)))
+  }
+
+  /// A Chunk's file transfer ended.
+  public func transferFinished(metadata: [String: Any]?, error: (any Error)?) {
+    guard let chunk = chunk(in: metadata) else {
+      logger.error("A finished transfer carried no Chunk metadata")
+      return
     }
+    sender.transferFinished(chunk, error: error)
+  }
 
+  public func receive(userInfo: [String: Any]) {
+    inbox.receive(userInfo)
+  }
+
+  public func receive(applicationContext: [String: Any]) {
+    inbox.receive(applicationContext: applicationContext)
+  }
+
+  /// A clip from the iPhone: of an Item's Evidence, or of an answer's. It
+  /// is moved into its store before this returns, because the system
+  /// deletes the file afterwards.
+  public func receive(file: URL, metadata: [String: Any]?) {
+    if let clip = AnswerClipMetadata(transferMetadata: metadata) {
+      do {
+        try answerClips.save(moving: file, as: clip)
+        answerClipArrived(clip)
+      } catch {
+        logger.error("Clip for answer \(clip.questionID, privacy: .public) not stored: \(error)")
+      }
+      return
+    }
+    guard let key = EvidenceClipKey(transferMetadata: metadata) else {
+      logger.error("A received file was not an Evidence clip")
+      return
+    }
+    do {
+      try notes.evidence.save(moving: file, as: key)
+      Task { @MainActor [notes] in notes.evidenceChanged() }
+    } catch {
+      logger.error(
+        "Evidence clip \(key.item) of note \(key.noteID, privacy: .public) not kept: \(error)")
+    }
+  }
+
+  /// Sends a question about a Note to the iPhone. It waits in the user-info
+  /// queue until the iPhone is in range. False when the session is not active.
+  public func sendQuestion(_ question: Question) -> Bool {
+    guard requests.sendIfActivated(question.userInfo) else {
+      logger.error("Question \(question.questionID, privacy: .public) not sent: session inactive")
+      return false
+    }
+    return true
+  }
+
+  /// The iPhone is reachable again.
+  public func counterpartBecameReachable() {
+    sender.counterpartBecameReachable()
+  }
+
+  private func chunk(in metadata: [String: Any]?) -> Chunk? {
+    guard let metadata, let chunks,
+      let chunk = try? ChunkMetadata(transferMetadata: metadata)
+    else { return nil }
+    return Chunk(metadata: chunk, file: chunks.fileURL(for: chunk.key))
+  }
+}
+
+#if os(watchOS)
+  import WatchConnectivity
+
+  extension WatchChunkLink: WCSessionDelegate {
     public func activate() {
       guard WCSession.isSupported() else { return }
       WCSession.default.delegate = self
@@ -96,106 +174,45 @@
       error: (any Error)?
     ) {
       guard activationState == .activated else {
-        logger.error("Session not activated: \(String(describing: error))")
+        Logger(category: "WatchChunkLink").error(
+          "Session not activated: \(String(describing: error))")
         return
       }
-      requests.sessionActivated()
-      inbox.receive(applicationContext: session.receivedApplicationContext)
-      sender.sessionActivated(
-        outstanding: session.outstandingFileTransfers.compactMap { chunk(in: $0.file) })
+      sessionActivated(
+        applicationContext: session.receivedApplicationContext,
+        outstanding: session.outstandingFileTransfers.map(\.file.metadata))
     }
 
     public func session(
       _ session: WCSession, didFinish fileTransfer: WCSessionFileTransfer, error: (any Error)?
     ) {
-      guard let chunk = chunk(in: fileTransfer.file) else {
-        logger.error("A finished transfer carried no Chunk metadata")
-        return
-      }
-      sender.transferFinished(chunk, error: error)
+      transferFinished(metadata: fileTransfer.file.metadata, error: error)
     }
 
     public func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any] = [:]) {
-      inbox.receive(userInfo)
+      receive(userInfo: userInfo)
     }
 
     public func session(
       _ session: WCSession, didReceiveApplicationContext applicationContext: [String: Any]
     ) {
-      inbox.receive(applicationContext: applicationContext)
+      receive(applicationContext: applicationContext)
     }
 
-    /// Asks the iPhone to deliver a Note to a Destination. The request waits
-    /// for the session to activate, then in the user-info queue until the
-    /// iPhone is in range.
-    public func requestDelivery(_ request: DeliveryRequest) {
-      requests.send(request.userInfo)
-    }
-
-    /// A clip from the iPhone: of an Item's Evidence, or of an answer's. It
-    /// is moved into its store before this returns, because the system
-    /// deletes the file afterwards.
     public func session(_ session: WCSession, didReceive file: WCSessionFile) {
-      if let clip = AnswerClipMetadata(transferMetadata: file.metadata) {
-        do {
-          try answerClips.save(moving: file.fileURL, as: clip)
-          answerClipArrived(clip)
-        } catch {
-          logger.error("Clip for answer \(clip.questionID, privacy: .public) not stored: \(error)")
-        }
-        return
-      }
-      guard let key = EvidenceClipKey(transferMetadata: file.metadata) else {
-        logger.error("A received file was not an Evidence clip")
-        return
-      }
-      do {
-        try evidence.save(moving: file.fileURL, as: key)
-        evidenceChanged(key.noteID)
-      } catch {
-        logger.error(
-          "Evidence clip \(key.item) of note \(key.noteID, privacy: .public) not kept: \(error)")
-      }
-    }
-
-    /// Sends a question about a Note to the iPhone. It waits in the user-info
-    /// queue until the iPhone is in range. False when the session is not active.
-    public func sendQuestion(_ question: Question) -> Bool {
-      guard WCSession.default.activationState == .activated else {
-        logger.error("Question \(question.questionID, privacy: .public) not sent: session inactive")
-        return false
-      }
-      WCSession.default.transferUserInfo(question.userInfo)
-      return true
-    }
-
-    /// Asks the iPhone to delete a Note the Wearer deleted on the Watch. The
-    /// request waits for the session to activate, then in the user-info
-    /// queue until the iPhone is in range.
-    public func requestDeletion(noteID: UUID) {
-      requests.send(WatchNote.deletionUserInfo(noteID: noteID))
-    }
-
-    /// Asks the iPhone to retry a failed Note. The request waits for the
-    /// session to activate, then in the user-info queue until the iPhone is
-    /// in range.
-    public func requestRetry(noteID: UUID) {
-      requests.send(WatchNote.retryUserInfo(noteID: noteID))
+      receive(file: file.fileURL, metadata: file.metadata)
     }
 
     public func sessionReachabilityDidChange(_ session: WCSession) {
-      if session.isReachable { sender.counterpartBecameReachable() }
-    }
-
-    private func chunk(in file: WCSessionFile) -> Chunk? {
-      guard let metadata = try? ChunkMetadata(transferMetadata: file.metadata) else { return nil }
-      return Chunk(metadata: metadata, file: fileLocation(metadata.key))
+      if session.isReachable { counterpartBecameReachable() }
     }
   }
 
   /// `FileTransferSession` over the default WCSession.
-  private struct SessionFileTransfer: FileTransferSession {
-    func transferFile(_ chunk: Chunk) {
+  public struct SessionFileTransfer: FileTransferSession {
+    public init() {}
+
+    public func transferFile(_ chunk: Chunk) {
       WCSession.default.transferFile(chunk.file, metadata: chunk.metadata.transferMetadata)
     }
   }

@@ -1,3 +1,4 @@
+import CaptureKit
 import DesignKit
 import DestinationKit
 import EngineKit
@@ -25,7 +26,7 @@ struct WristNoteApp: App {
   @State private var rulesSettings: RulesSettingsModel
   @State private var doubleTap: DoubleTapSettingsModel
   @State private var templates: TemplatesModel
-  @State private var recording: PhoneRecordingModel
+  @State private var recording: RecordingSession
   @State private var imports: AudioImportModel
   @Environment(\.scenePhase) private var scenePhase
 
@@ -90,7 +91,7 @@ struct WristNoteApp: App {
     let nextEvent = NextEventModel(
       calendar: calendar, outbox: outbox, templateNames: pipeline?.templateNames)
     _recording = State(
-      initialValue: PhoneRecordingModel(receive: { try await commands.receive($0) }))
+      initialValue: PhoneRecording.session(receive: { try await commands.receive($0) }))
     _imports = State(
       initialValue: AudioImportModel(
         receive: { try await commands.receive($0) }, delete: { await commands.delete(noteID: $0) }))

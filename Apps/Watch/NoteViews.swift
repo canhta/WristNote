@@ -1,6 +1,8 @@
+import CaptureKit
 import DesignKit
 import NoteKit
 import SwiftUI
+import TransferKit
 
 /// The three most recent Notes, under the Record button: system list rows,
 /// the title and when it was recorded or where it stands.
@@ -304,7 +306,7 @@ private struct EvidencePlayControl: View {
   let clip: URL
   let startMilliseconds: Int
   @Environment(EvidencePlayer.self) private var player
-  @Environment(RecordingModel.self) private var recording
+  @Environment(RecordingSession.self) private var recording
 
   var body: some View {
     EvidenceButton(startMilliseconds: startMilliseconds, isPlaying: player.playing == clip) {

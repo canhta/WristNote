@@ -28,6 +28,8 @@ import Testing
     Unit(folder: "Apps/PhoneShared"),
     Unit(folder: "Apps/LiveActivity"),
     Unit(folder: "Packages/WristKit/Sources/NoteKit", dynamic: ["BuiltInTemplates"]),
+    Unit(folder: "Packages/WristKit/Sources/CaptureKit"),
+    Unit(folder: "Packages/WristKit/Sources/TransferKit"),
     Unit(folder: "Packages/WristKit/Sources/DestinationKit"),
     Unit(folder: "Packages/WristKit/Sources/EngineKit", dynamic: ["Disclosure"]),
     Unit(folder: "Packages/WristKit/Sources/PipelineKit"),

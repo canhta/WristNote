@@ -1,3 +1,4 @@
+import CaptureKit
 import DesignKit
 import NoteKit
 import PipelineKit
@@ -32,7 +33,7 @@ struct NoteListView: View {
   @Environment(EngineSetupModel.self) private var engineSetup
   @Environment(CalendarSetupModel.self) private var calendarSetup
   @Environment(NextEventModel.self) private var nextEvent
-  @Environment(PhoneRecordingModel.self) private var recording
+  @Environment(RecordingSession.self) private var recording
   @Environment(AudioImportModel.self) private var imports
   @State private var isImporting = false
   #if DEBUG
@@ -280,8 +281,10 @@ struct NoteListView: View {
       } message: {
         if let problem = imports.problem { Text(problem) }
       }
+      // The record screen stays up through the Undo window too, not only
+      // while the Recording is open.
       .fullScreenCover(
-        isPresented: Binding(get: { recording.screen.isRecordingOpen }, set: { _ in })
+        isPresented: Binding(get: { recording.screen != .ready }, set: { _ in })
       ) {
         PhoneRecordView()
       }

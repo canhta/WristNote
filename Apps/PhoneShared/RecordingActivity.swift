@@ -3,16 +3,12 @@ import AppIntents
 import Foundation
 import NoteKit
 
-/// The iPhone's Live Activity for one Recording: one being recorded on this
-/// iPhone, which the Wearer can pause and stop from the Lock Screen and the
-/// Dynamic Island, or one being recorded on the Watch, which it only shows
-/// (the Watch keeps control, PRD C4). Compiled into the app and the Live
-/// Activity extension.
+/// The iPhone's Live Activity for one Recording on this iPhone, which the
+/// Wearer can pause and stop from the Lock Screen and the Dynamic Island.
+/// Compiled into the app and the Live Activity extension.
 struct RecordingActivityAttributes: ActivityAttributes {
   typealias ContentState = RecordingGlance
 
-  /// The iPhone or the Watch.
-  let source: RecordingSource
   let mode: Mode
 }
 
@@ -25,11 +21,11 @@ enum PhoneRecordingCommand: Equatable, Sendable {
 
 /// The one way the Live Activity's intents reach the iPhone's Recording. The
 /// system runs a `LiveActivityIntent` in the app's process; commands wait in
-/// the stream until `PhoneRecordingModel` reads them.
+/// the stream until the app's `RecordingSession` reads them.
 enum PhoneRecordingCommands {
   private static let channel = AsyncStream.makeStream(of: PhoneRecordingCommand.self)
 
-  /// Read by one consumer: the app's `PhoneRecordingModel`.
+  /// Read by one consumer: the app's `RecordingSession`.
   static var stream: AsyncStream<PhoneRecordingCommand> { channel.stream }
 
   static func submit(_ command: PhoneRecordingCommand) {

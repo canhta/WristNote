@@ -14,9 +14,7 @@ struct WristNoteLiveActivities: WidgetBundle {
 
 /// A Recording on the Lock Screen and in the Dynamic Island (DESIGN.md, Live
 /// Activity): where it is and how long it has run. Red only while the
-/// microphone is on. A Recording on this iPhone offers Pause or Resume and
-/// Stop; a Watch Recording only shows that its audio is arriving, because
-/// the Watch keeps control (PRD C4).
+/// microphone is on, with Pause or Resume, and Stop.
 struct RecordingLiveActivity: Widget {
   var body: some WidgetConfiguration {
     ActivityConfiguration(for: RecordingActivityAttributes.self) { context in
@@ -37,18 +35,12 @@ struct RecordingLiveActivity: Widget {
             .frame(maxWidth: 96, alignment: .trailing)
         }
         DynamicIslandExpandedRegion(.center) {
-          PhaseTitle(attributes: context.attributes, glance: glance)
+          PhaseTitle(glance: glance)
             .font(.headline)
             .lineLimit(1)
         }
         DynamicIslandExpandedRegion(.bottom) {
-          if context.attributes.source == .iPhone {
-            Controls(glance: glance)
-          } else {
-            WatchArrival(glance: glance)
-              .font(.footnote)
-              .foregroundStyle(.secondary)
-          }
+          Controls(glance: glance)
         }
       } compactLeading: {
         PhaseGlyph(glance: glance)
@@ -80,13 +72,9 @@ private struct LockScreenView: View {
       HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
         PhaseGlyph(glance: glance)
         VStack(alignment: .leading, spacing: Spacing.xxs) {
-          PhaseTitle(attributes: attributes, glance: glance)
+          PhaseTitle(glance: glance)
             .font(.headline)
-          if attributes.source == .watch {
-            WatchArrival(glance: glance)
-              .font(.footnote)
-              .foregroundStyle(.secondary)
-          } else if let name = attributes.mode.wearerName() {
+          if let name = attributes.mode.wearerName() {
             Text(name)
               .font(.footnote)
               .foregroundStyle(.secondary)
@@ -97,9 +85,7 @@ private struct LockScreenView: View {
           .font(Typography.liveNumerals(.title))
           .frame(maxWidth: 120, alignment: .trailing)
       }
-      if attributes.source == .iPhone {
-        Controls(glance: glance)
-      }
+      Controls(glance: glance)
     }
   }
 }
@@ -118,30 +104,19 @@ private struct PhaseGlyph: View {
       Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Palette.attention)
     case .processing:
       Image(systemName: "circle.dotted").foregroundStyle(.secondary)
-    case .waiting:
-      Image(systemName: "clock").foregroundStyle(.secondary)
-    case .ready:
-      Image(systemName: "checkmark.circle.fill").foregroundStyle(Palette.accent)
-    case .failed:
-      Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Palette.attention)
     }
   }
 }
 
 private struct PhaseTitle: View {
-  let attributes: RecordingActivityAttributes
   let glance: RecordingGlance
 
   var body: some View {
     switch glance.phase {
-    case .recording:
-      attributes.source == .watch ? Text("Recording on Apple Watch") : Text("Recording")
+    case .recording: Text("Recording")
     case .paused: Text("Paused")
     case .interrupted: Text("Interrupted")
     case .processing: Text("Processing")
-    case .waiting: Text("Waiting to process")
-    case .ready: Text("Note ready")
-    case .failed: Text("Recording saved on iPhone.")
     }
   }
 }
@@ -167,17 +142,6 @@ private struct TimeText: View {
       )
       .monospacedDigit()
       .foregroundStyle(.secondary)
-    }
-  }
-}
-
-/// That a Watch Recording's audio is reaching the iPhone, and how recently.
-private struct WatchArrival: View {
-  let glance: RecordingGlance
-
-  var body: some View {
-    if let lastAudioAt = glance.lastAudioAt, !glance.isOver {
-      Text("Audio received \(Text(lastAudioAt, style: .relative)) ago")
     }
   }
 }
@@ -211,7 +175,7 @@ private struct Controls: View {
             .frame(maxWidth: .infinity)
         }
         .tint(.secondary)
-      case .processing, .waiting, .ready, .failed:
+      case .processing:
         EmptyView()
       }
     }

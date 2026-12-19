@@ -6,14 +6,9 @@ import os
 
 /// Tells the Wearer what happened to a Recording they may not be looking at:
 /// a haptic, and a local notification where they must act or should know.
-/// `onChange` lets the screen follow what the Recorder did by itself.
+/// The `RecordingSession` follows the same alerts on screen.
 struct WatchRecordingAlerts: RecordingAlerts {
-  let onChange: @Sendable (RecordingAlert) -> Void
   private let logger = Logger(category: "RecordingAlerts")
-
-  init(onChange: @escaping @Sendable (RecordingAlert) -> Void) {
-    self.onChange = onChange
-  }
 
   func raise(_ alert: RecordingAlert) {
     switch alert {
@@ -37,7 +32,6 @@ struct WatchRecordingAlerts: RecordingAlerts {
         id: noteID, title: String(localized: "Recording saved"),
         body: String(localized: "Stopped: battery low."))
     }
-    onChange(alert)
   }
 
   func requestAuthorization() async {

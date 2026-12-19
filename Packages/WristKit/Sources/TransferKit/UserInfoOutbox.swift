@@ -40,6 +40,17 @@ public final class UserInfoOutbox: Sendable {
     }
   }
 
+  /// Sends at once when the session is activated; otherwise keeps nothing
+  /// and returns false, for a message that is worth nothing later, such as
+  /// a question the Wearer is waiting on.
+  public func sendIfActivated(_ userInfo: [String: Any]) -> Bool {
+    lock.withLock { _ in
+      guard session.isActivated else { return false }
+      session.transferUserInfo(userInfo)
+      return true
+    }
+  }
+
   /// Sends everything that waited. Call it when activation completes.
   public func sessionActivated() {
     lock.withLock { _ in
