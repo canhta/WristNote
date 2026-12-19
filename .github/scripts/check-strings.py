@@ -10,8 +10,8 @@ reads them from a DerivedData folder and fails on:
 
 Usage: check-strings.py <DerivedData folder>
 
-The build must have compiled the iPhone app, which builds the Watch app and the
-Widgets with it. Local: build with `-derivedDataPath`, then run this on that folder.
+The iPhone app's build compiles the Watch app and the Widgets with it, so it checks
+everything; a Watch-only build skips the unused check for WristKit catalogs. Local: build with `-derivedDataPath`, then run this on that folder.
 """
 
 import collections
@@ -120,9 +120,16 @@ def main(derived_data):
                         (source, line, f"missing: '{key}' is asked for but {', '.join(scope)} holds it in no catalog ({where})")
                     )
 
+    # WristKit code behind `#if !os(watchOS)` compiles only into the iPhone app, so a build
+    # without it (the Watch job) cannot tell whether a module key is unused.
+    iphone_built = tuple(TARGETS["WristNote"]) in asked
+    if not iphone_built:
+        print("note: the iPhone app is not in this build; unused keys of WristKit catalogs are not checked")
     for path in sorted(read):
         table = os.path.basename(path)[: -len(".xcstrings")]
         if table in DYNAMIC:
+            continue
+        if not iphone_built and rel(path).startswith(MODULES):
             continue
         for key, original in sorted(catalogs_in([os.path.dirname(rel(path))])[table][1].items()):
             if (path, key) not in used:
