@@ -31,7 +31,12 @@ final class ChunkReception: Sendable {
       modelContainer: modelContainer,
       inbox: inbox,
       audioDirectory: try PhoneStorage.audio(),
-      engine: { try selection.engine() },
+      engine: {
+        #if DEBUG
+          if RefusingEngine.isAsked { return RefusingEngine() }
+        #endif
+        return try selection.engine()
+      },
       destinations: [reminders],
       retention: { AudioRetention.stored() },
       profile: { Profile.stored() },
@@ -224,3 +229,12 @@ extension ChunkReception {
     await queuedRetry.runInBackground()
   }
 }
+
+#if DEBUG
+  extension ChunkReception {
+    /// Receives a Chunk made on this iPhone as if it came from the Watch.
+    func receive(_ chunk: Chunk) async throws {
+      try await pipeline.receive(chunk)
+    }
+  }
+#endif

@@ -39,6 +39,8 @@ struct NoteRow: View {
         }
         .padding(.vertical, Spacing.xs)
       }
+      // The UI tests find a Note by its ID and read its status here.
+      .accessibilityIdentifier("\(note.id.uuidString) \(note.status.rawValue)")
       .matchedTransitionSourceIfPresent(id: note.id, in: zoom)
       if note.status == .failed {
         Button {
@@ -48,6 +50,7 @@ struct NoteRow: View {
           IconButtonLabel(
             title: LocalizedStringKey("Retry"), systemImage: "arrow.clockwise.circle.fill")
         }
+        .accessibilityIdentifier("Retry \(note.id.uuidString)")
         .font(.title2)
         .foregroundStyle(Palette.attention)
         .buttonStyle(.borderless)

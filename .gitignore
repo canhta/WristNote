@@ -17,3 +17,6 @@ DerivedData/
 # Eval dev run reports
 Eval/Results/dev/
 .lycheecache
+
+# UI test runs (.github/scripts/ui-tests.sh)
+/build/

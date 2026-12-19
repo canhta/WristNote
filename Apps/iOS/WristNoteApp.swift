@@ -95,6 +95,11 @@ struct WristNoteApp: App {
         "Chunks from the Watch can't be received: \(error)")
     }
     self.reception = reception
+    #if DEBUG
+      if let reception {
+        SpokenRecording.runIfAsked { try await reception.receive($0) }
+      }
+    #endif
     notificationActions = NoteNotificationActions(reception: reception)
     _doubleTap = State(initialValue: doubleTap)
     #if DEBUG

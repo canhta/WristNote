@@ -60,6 +60,19 @@ targets:
       - package: WristKit
         products: [NoteKit, TransferKit, EngineKit, DestinationKit, PipelineKit, DesignKit]
 
+  WristNote UITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Apps/UITests]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.canhta.wristnote.uitests
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_EMIT_LOC_STRINGS: NO
+        GENERATE_INFOPLIST_FILE: YES
+    dependencies:
+      - target: WristNote
+
   WristNote Watch App:
     type: application
     platform: watchOS
@@ -93,6 +106,18 @@ targets:
       - package: WristKit
         products: [NoteKit, CaptureKit, TransferKit, DestinationKit, DesignKit]
 
+  WristNote Watch UITests:
+    type: bundle.ui-testing
+    platform: watchOS
+    sources: [Apps/WatchUITests]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.canhta.wristnote.watchkitapp.uitests
+        SWIFT_EMIT_LOC_STRINGS: NO
+        GENERATE_INFOPLIST_FILE: YES
+    dependencies:
+      - target: WristNote Watch App
+
   WristNote Widgets:
     type: app-extension
     platform: watchOS
@@ -125,6 +150,9 @@ schemes:
         WristNote: all
     run:
       config: Debug
+    test:
+      config: Debug
+      targets: [WristNote UITests]
     archive:
       config: Release
   WristNote Watch App:
@@ -133,5 +161,8 @@ schemes:
         WristNote Watch App: all
     run:
       config: Debug
+    test:
+      config: Debug
+      targets: [WristNote Watch UITests]
     archive:
       config: Release

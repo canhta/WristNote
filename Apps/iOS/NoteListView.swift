@@ -70,6 +70,7 @@ struct NoteListView: View {
         || ProcessInfo.processInfo.arguments.contains("-openTemplateEditor")
         || ProcessInfo.processInfo.arguments.contains("-openNote")
         || ProcessInfo.processInfo.arguments.contains("-fixtureNextEvent")
+        || ProcessInfo.processInfo.arguments.contains(SpokenRecording.launchArgument)
       {
         return
       }
