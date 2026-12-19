@@ -1,6 +1,7 @@
 #if os(iOS)
   import EventKit
   import Foundation
+  import NoteKit
 
   /// `ReminderStore` over EventKit. EventKit cannot save reminders on the
   /// Watch, so only the iPhone creates them.
@@ -38,6 +39,14 @@
           reminder.calendar = list
           reminder.title = draft.title
           reminder.dueDateComponents = draft.due
+          // On iOS a due date needs a start date, or saving fails with
+          // EKErrorNoStartDate (EKReminder.h).
+          reminder.startDateComponents = draft.due
+          reminder.priority = draft.priority?.eventKitPriority ?? 0
+          // A said time alerts then; a day alone is all-day.
+          if let alarm = draft.alarm {
+            reminder.addAlarm(EKAlarm(absoluteDate: alarm))
+          }
           reminder.url = draft.link
           reminder.notes = draft.notes
           try store.save(reminder, commit: false)
@@ -46,6 +55,17 @@
       } catch {
         store.reset()
         throw error
+      }
+    }
+  }
+
+  extension ItemPriority {
+    /// `EKReminder.priority`: 1 is high, 5 medium, 9 low (0 is none).
+    fileprivate var eventKitPriority: Int {
+      switch self {
+      case .high: 1
+      case .medium: 5
+      case .low: 9
       }
     }
   }

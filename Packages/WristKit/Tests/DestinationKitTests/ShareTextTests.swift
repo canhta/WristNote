@@ -45,15 +45,43 @@ import Testing
         Recorded Mon, Dec 14, 2026 at 8:00 AM
 
         Commitments
-        • Send Lan the deck. (due Fri, Dec 18)
-        • Book the room.
+        - [ ] Send Lan the deck. — due Fri, Dec 18
+        - [ ] Book the room.
 
         Asks
-        • Minh wants the budget numbers.
+        - [ ] Minh wants the budget numbers.
 
         Key Points
         • Launch moves to May.
         """)
+  }
+
+  @Test func toDosAreAMarkdownChecklistWithTheirDueTimeAndDetailsIndented() throws {
+    let thursdayAtThree = Date(timeIntervalSince1970: 1_797_519_600)
+    let deck = ItemContent(
+      kind: .task, text: "I need to send Lan the revised deck.", title: "Send Lan the revised deck",
+      details: "Lan needs it before Friday's design review.\nInclude the pricing slide.",
+      wristText: "Send Lan the deck", owner: .me, due: thursdayAtThree, dueHasTime: true,
+      confidence: 0.9, evidence: Evidence(segmentIDs: [0], timestampMilliseconds: 0))
+    var room = item(.commitment, "Book the room.")
+    room.isDone = true
+
+    let shared = text(for: [deck, room, item(.followUp, "Huy sends the numbers.")])
+
+    #expect(
+      shared.hasSuffix(
+        """
+        Commitments
+        - [x] Book the room.
+
+        Follow-ups
+        • Huy sends the numbers.
+
+        Tasks
+        - [ ] Send Lan the revised deck — due Thu, Dec 17 at 3:00 PM
+          Lan needs it before Friday's design review.
+          Include the pricing slide.
+        """))
   }
 
   @Test func aNoteWithoutItemsOrTitleStillSharesWhatItHas() {
@@ -90,7 +118,7 @@ import Testing
         • Budget is frozen.
 
         Commitments
-        • Send Lan the deck.
+        - [ ] Send Lan the deck.
         """)
   }
 
@@ -109,7 +137,7 @@ import Testing
 
     #expect(shared.hasPrefix("Ghi chú chưa có tiêu đề\nSend Lan the deck by Friday.\nGhi âm lúc "))
     #expect(shared.contains("\n\nĐã đánh dấu\n• Ngân sách đang bị đóng băng."))
-    #expect(shared.contains("\n\nCam kết\n• Gửi Lan bản trình bày. (hạn "))
+    #expect(shared.contains("\n\nCam kết\n- [ ] Gửi Lan bản trình bày. — hạn "))
     #expect(shared.contains("\n\nÝ chính\n• Ra mắt dời sang tháng Năm."))
     #expect(!shared.contains("Recorded") && !shared.contains("due"))
   }

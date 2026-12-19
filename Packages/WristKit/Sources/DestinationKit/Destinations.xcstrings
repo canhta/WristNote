@@ -1,23 +1,6 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "(due %@)": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "(due %@)"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "(hạn %@)"
-          }
-        }
-      }
-    },
     "Flagged": {
       "extractionState": "manual",
       "localizations": {
@@ -35,36 +18,36 @@
         }
       }
     },
-    "From a WristNote Note.": {
+    "From a WristNote Note, at %@.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "From a WristNote Note."
+            "value": "From a WristNote Note, at %@."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Từ một ghi chú trong WristNote."
+            "value": "Từ một ghi chú WristNote, tại %@."
           }
         }
       }
     },
-    "From the Note “%@”.": {
+    "From the Note “%@”, at %@.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "From the Note “%@”."
+            "value": "From the Note “%@”, at %@."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Từ ghi chú “%@”."
+            "value": "Từ ghi chú “%@”, tại %@."
           }
         }
       }
@@ -133,6 +116,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ghi chú chưa có tiêu đề"
+          }
+        }
+      }
+    },
+    "— due %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "— due %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "— hạn %@"
           }
         }
       }

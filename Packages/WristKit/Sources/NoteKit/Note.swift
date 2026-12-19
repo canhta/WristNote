@@ -86,6 +86,13 @@ public final class Note {
   public var orderedItems: [Item] {
     (items ?? []).sorted { $0.position < $1.position }
   }
+
+  /// The to-do kinds Add to Reminders selects for this Note, and the ones
+  /// that go there automatically: its Template's, Commitments and Tasks by
+  /// default (ADR-0013).
+  public var toDoKinds: Set<ItemKind> {
+    appliedTemplate?.toDoKinds ?? ItemKind.defaultToDoKinds
+  }
 }
 
 /// One continuous capture session on the Watch, as the iPhone knows it.
@@ -130,11 +137,19 @@ public final class Item {
   public var position = 0
   public var kindName = ItemKind.keyPoint.rawValue
   public var text = ""
+  /// A to-do's title; the Wearer may edit it before adding it to Reminders.
+  public var title = ""
+  public var details = ""
   public var wristText = ""
   public var owner = Owner.unknown
   public var due: Date?
+  public var dueHasTime = false
+  public var priorityName: String?
   public var confidence = 0.0
   public var evidence = Evidence(segmentIDs: [], timestampMilliseconds: 0)
+  public var quote = ""
+  /// The Wearer ticked this to-do off.
+  public var isDone = false
   /// The Destinations this Item has reached, so it is never sent to one
   /// twice.
   public var deliveredTo: [DestinationID] = []
@@ -144,26 +159,46 @@ public final class Item {
     self.position = position
     self.kindName = content.kind.rawValue
     self.text = content.text
+    self.title = content.title
+    self.details = content.details
     self.wristText = content.wristText
     self.owner = content.owner
     self.due = content.due
+    self.dueHasTime = content.dueHasTime
+    self.priorityName = content.priority?.rawValue
     self.confidence = content.confidence
     self.evidence = content.evidence
+    self.quote = content.quote
+    self.isDone = content.isDone
   }
 
   public var kind: ItemKind {
     ItemKind(rawValue: kindName) ?? .keyPoint
   }
 
+  public var priority: ItemPriority? {
+    get { priorityName.flatMap(ItemPriority.init(rawValue:)) }
+    set { priorityName = newValue?.rawValue }
+  }
+
+  /// Whether this to-do is in Reminders already, so it is never added twice.
+  public var isInReminders: Bool { deliveredTo.contains(.reminders) }
+
   public var content: ItemContent {
     ItemContent(
       kind: kind,
       text: text,
+      title: title,
+      details: details,
       wristText: wristText,
       owner: owner,
       due: due,
+      dueHasTime: dueHasTime,
+      priority: priority,
       confidence: confidence,
-      evidence: evidence
+      evidence: evidence,
+      quote: quote,
+      isDone: isDone
     )
   }
 }

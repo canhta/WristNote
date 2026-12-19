@@ -28,11 +28,11 @@ Every screen is ordered by `docs/PRD.md` "What Wearers do most": trust (where th
 
 ### iPhone Note
 
-1. Toolbar: Share. The title lives in the content; the toolbar shows it once it scrolls under.
+1. Toolbar: Add to Reminders (when the Note has to-dos), Share. The title lives in the content; the toolbar shows it once it scrolls under.
 2. Header: meta line; event and attendees line when present; title (`title.bold`); one-liner (`body`).
 3. Not ready: a status block (state glyph and word, where the audio is, Retry when failed) in place of the Items.
 4. Note | Transcript segmented control.
-5. Items: Commitments, Tasks, Asks, Follow-ups, Decisions → Template sections → Flagged Marks → Key points, Terms, Review questions, Open questions. Item line: text (`body`), meta line (owner, due, Unsure), Evidence trailing.
+5. Items: Commitments, Tasks, Asks, Follow-ups, Decisions → Template sections → Flagged Marks → Key points, Terms, Review questions, Open questions. Item line: text (`body`), meta line (owner, due, Unsure), Evidence trailing. A to-do (Commitment, Task, Ask): the system tick in the leading glyph column (empty circle, filled in the kind's colour when done; done text secondary), title (`body`), details (`subheadline` secondary, 3 lines, a tap shows all), meta line (owner, due day and time, priority, Unsure, In Reminders).
 6. **Details** group last: Written with, Made by, Delivered to, Series, Start sound.
 
 ### Watch
@@ -41,7 +41,7 @@ Every screen is ordered by `docs/PRD.md` "What Wearers do most": trust (where th
 - **Recording**: live dot, elapsed time and Mark count on top; large red Stop inside the level ring; Mark and Pause in the system bottom toolbar.
 - **Paused / Interrupted**: the Recording's frame: state and time on one line; Resume in the ink ring; Stop leading in the bottom toolbar.
 - **After Stop**: "Stopped" on top, the 3-second Undo ring, the seconds left where the state line then appears.
-- **Note**: vertical pages: summary (meta, title, one-liner), one page per kind in the iPhone order, Flagged, Actions. Full-size Evidence buttons.
+- **Note**: vertical pages: summary (meta, title, one-liner), one page per kind in the iPhone order, Flagged, Actions. Full-size Evidence buttons. A to-do shows its tick (read-only; ticked on the iPhone).
 
 ## Colour
 
@@ -77,4 +77,5 @@ One circle tells the Recording's story: ink at rest around Record → red, swell
 - **Errors** (`ProblemLabel`): attention orange with the warning glyph.
 - **Empty state**: `ContentUnavailableView`, the ink ring around `applewatch`, one sentence naming the next step.
 - **Sheets**: system sheet, large (bold, left-aligned) title, the system close button; a scrolling form confirms with the toolbar's confirmation action, a page that does not scroll as a form (onboarding) has one prominent capsule in a bottom `safeAreaBar`; settings apply as they change.
+- **Add to Reminders**: a scrolling form sheet, so it confirms with the toolbar's confirmation action ("Add n"). The to-dos not yet in Reminders by kind, each a tick (the Template's kinds chosen) and a row opening its editor (title, details, due date and time, priority); those already in Reminders listed secondary below.
 - **Templates**: system lists and forms; "write this Note again" is an ink offer; on the Watch, the Template name is one `caption2` line under the ring, shown only when it is not Default.

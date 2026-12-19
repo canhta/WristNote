@@ -194,6 +194,29 @@ extension ChunkReception {
 }
 
 extension ChunkReception {
+  /// What the iPhone Note asks of the pipeline for its to-dos (#112).
+  var toDoActions: ToDoActions {
+    ToDoActions(
+      markDone: { [pipeline] noteID, position, isDone in
+        do {
+          try await pipeline.markDone(isDone, item: position, ofNote: noteID)
+        } catch {
+          Self.logger.error("Ticking an Item of note \(noteID, privacy: .public) failed: \(error)")
+        }
+      },
+      addToReminders: { [pipeline] noteID, toDos in
+        do {
+          return try await pipeline.deliver(toDos, ofNote: noteID, to: .reminders)
+        } catch {
+          Self.logger.error(
+            "Adding note \(noteID, privacy: .public) to Reminders failed: \(error)")
+          return .failed
+        }
+      })
+  }
+}
+
+extension ChunkReception {
   /// What the Templates screens ask of the pipeline.
   var templateActions: TemplateActions {
     TemplateActions(

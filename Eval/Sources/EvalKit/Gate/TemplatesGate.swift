@@ -4,13 +4,13 @@ import NoteKit
 
 /// `eval gate templates`: the check that must pass before the app writes Notes
 /// with Templates (ADR-0012). It runs the app's configuration, extraction
-/// with `note-extraction.v3` and the summary pass, and says, check by check,
+/// with `note-extraction.v5` and the summary pass, and says, check by check,
 /// whether Templates may ship:
 ///
 /// 1. offline: a Template never reaches extraction. On every dev fixture the
 ///    extraction request under each built-in is Default's byte for byte, the
 ///    Note differs only in its sections, and Default makes no summary pass
-///    (`ExtractionUnchanged`), so Default Notes are the v3 path;
+///    (`ExtractionUnchanged`), so Default Notes are the extraction path;
 /// 2. the judge agrees with the held-out calibration, on Items and answers and
 ///    on template adherence (accuracy at least 0.9, kappa at least 0.8);
 /// 3. every built-in Template's variants have the sections it asks for, with

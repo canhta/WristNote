@@ -49,6 +49,18 @@ import Testing
     #expect(defaultTemplate.isDefault)
   }
 
+  @Test func everyBuiltInCountsCommitmentsAndTasksAsToDosAndATemplateOnlyToDoKinds() {
+    for template in Template.builtIns(in: .english) + Template.builtIns(in: .vietnamese) {
+      #expect(template.toDoKinds == [.commitment, .task])
+    }
+    let asks = Template(name: "Asks", instructions: "Short.", toDoKinds: [.ask, .keyPoint])
+      .limited()
+
+    #expect(asks.toDoKinds == [.ask])
+    #expect(asks.duplicate(named: "Copy").toDoKinds == [.ask])
+    #expect(AppliedTemplate(asks, source: .mode).template.toDoKinds == [.ask])
+  }
+
   @Test func theInterfaceLanguagePicksTheBuiltInLanguage() {
     #expect(TemplateLanguage(locale: Locale(identifier: "vi_VN")) == .vietnamese)
     #expect(TemplateLanguage(locale: Locale(identifier: "en_US")) == .english)

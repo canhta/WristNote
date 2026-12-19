@@ -7,15 +7,16 @@ public protocol Destination: Sendable {
   var id: DestinationID { get }
   /// What the Wearer calls this Destination when choosing one for a Rule.
   var title: String { get }
-  /// The kinds of Item this Destination takes; nil takes the whole Note.
-  var itemKinds: Set<ItemKind>? { get }
+  /// Whether this Destination takes a Note's to-dos one by one, each once
+  /// (ADR-0013), rather than the whole Note.
+  var takesToDos: Bool { get }
   /// The Wearer's off switch: whether Notes go here without being asked.
   func isEnabled() async -> Bool
   func deliver(_ delivery: Delivery) async -> DeliveryStatus
 }
 
 extension Destination {
-  public var itemKinds: Set<ItemKind>? { nil }
+  public var takesToDos: Bool { false }
   public func isEnabled() async -> Bool { true }
 }
 
@@ -109,13 +110,12 @@ extension Delivery {
     )
   }
 
-  /// The same delivery holding only the Items of the given kinds, without
-  /// flagged Marks or Evidence replays (they are by position in the whole
-  /// Note).
-  public func keeping(_ kinds: Set<ItemKind>) -> Delivery {
+  /// The same delivery holding only the given Items, without flagged Marks
+  /// or Evidence replays (they are by position in the whole Note).
+  public func keeping(_ items: [ItemContent]) -> Delivery {
     Delivery(
       noteID: noteID, recordedAt: recordedAt, title: title, oneLiner: oneLiner, mode: mode,
-      isPartial: isPartial, items: items.filter { kinds.contains($0.kind) })
+      isPartial: isPartial, items: items)
   }
 }
 

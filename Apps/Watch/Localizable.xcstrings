@@ -377,6 +377,23 @@
         }
       }
     },
+    "Done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xong"
+          }
+        }
+      }
+    },
     "Evidence": {
       "extractionState": "manual",
       "localizations": {
@@ -560,6 +577,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Không có loa hoặc tai nghe để phát."
+          }
+        }
+      }
+    },
+    "Not Done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not Done"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa xong"
           }
         }
       }

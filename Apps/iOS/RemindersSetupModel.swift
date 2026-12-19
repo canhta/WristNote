@@ -4,8 +4,8 @@ import NoteKit
 import Observation
 import os
 
-/// Whether Commitments go to Reminders automatically, which list they go to,
-/// and the Wearer's actions on both.
+/// Whether to-dos go to Reminders automatically, which list they go to, and
+/// the Wearer's actions on both.
 @MainActor @Observable
 final class RemindersSetupModel {
   private(set) var isOn: Bool
@@ -47,6 +47,23 @@ final class RemindersSetupModel {
     } else {
       problem = LocalizedStringResource("Allow WristNote full access to Reminders in Settings.")
     }
+  }
+
+  /// Asks for access to Reminders once, for adding to-dos the Wearer chose,
+  /// without turning automatic reminders on. Says why when it is refused.
+  func allowAccess() async -> Bool {
+    problem = nil
+    let granted: Bool
+    do {
+      granted = try await setup.allowAccess()
+    } catch {
+      logger.error("Asking for Reminders access failed: \(error)")
+      granted = false
+    }
+    if !granted {
+      problem = LocalizedStringResource("Allow WristNote full access to Reminders in Settings.")
+    }
+    return granted
   }
 
   func choose(listID: String?) {

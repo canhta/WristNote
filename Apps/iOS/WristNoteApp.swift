@@ -143,6 +143,7 @@ struct WristNoteApp: App {
           .environment(\.templateActions, reception?.templateActions ?? TemplateActions.unavailable)
           .environment(doubleTap)
           .environment(\.retryNote, RetryNote { noteID in await reception?.retry(noteID: noteID) })
+          .environment(\.toDoActions, reception?.toDoActions ?? ToDoActions.unavailable)
           .environment(
             \.correctWord,
             CorrectWord { noteID, segmentID, heard, meant in

@@ -1,17 +1,29 @@
 import Foundation
+import NoteKit
 
 /// One reminder to create.
 public struct ReminderDraft: Hashable, Sendable {
   public let title: String
-  /// The day it is due, without a time of day; nil when it has no due date.
+  /// The day it is due, with the hour and minute when a time was said (with
+  /// none it is an all-day reminder); nil when it has no due date.
   public let due: DateComponents?
+  public let priority: ItemPriority?
+  /// When the reminder alerts: the time said with the due date; nil for a
+  /// day without a time, which Reminders alerts at its Today Notification
+  /// time.
+  public let alarm: Date?
   /// The link back to the Note.
   public let link: URL?
   public let notes: String
 
-  public init(title: String, due: DateComponents?, link: URL?, notes: String) {
+  public init(
+    title: String, due: DateComponents?, priority: ItemPriority? = nil, alarm: Date? = nil,
+    link: URL?, notes: String
+  ) {
     self.title = title
     self.due = due
+    self.priority = priority
+    self.alarm = alarm
     self.link = link
     self.notes = notes
   }

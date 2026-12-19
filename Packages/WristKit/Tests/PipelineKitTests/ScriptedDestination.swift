@@ -8,7 +8,7 @@ import Synchronization
 final class ScriptedDestination: Destination {
   let id: DestinationID
   var title: String { id.rawValue }
-  let itemKinds: Set<ItemKind>?
+  let takesToDos: Bool
   private let state: Mutex<State>
 
   private struct State {
@@ -19,12 +19,12 @@ final class ScriptedDestination: Destination {
 
   init(
     _ id: String,
-    itemKinds: Set<ItemKind>? = nil,
+    takesToDos: Bool = false,
     isEnabled: Bool = true,
     status: DeliveryStatus = .delivered
   ) {
     self.id = DestinationID(id)
-    self.itemKinds = itemKinds
+    self.takesToDos = takesToDos
     state = Mutex(State(isEnabled: isEnabled, status: status))
   }
 

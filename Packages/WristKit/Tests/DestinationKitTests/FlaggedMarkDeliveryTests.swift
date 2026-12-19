@@ -70,10 +70,10 @@ import Testing
     }
   }
 
-  @Test @MainActor func aDestinationThatTakesOnlySomeItemKindsGetsNoFlaggedMarks() throws {
+  @Test @MainActor func aDestinationThatTakesOnlySomeItemsGetsNoFlaggedMarks() throws {
     let delivery = Delivery(try note(), audioDirectory: Self.audioDirectory)
 
-    let kept = delivery.keeping([.keyPoint])
+    let kept = delivery.keeping([Self.keyPoint])
 
     #expect(kept.items == [Self.keyPoint])
     #expect(kept.flaggedMarks.isEmpty)

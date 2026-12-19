@@ -38,6 +38,12 @@ enum AppleSchema {
     var kind: String
     @Guide(description: "One full sentence.")
     var text: String
+    @Guide(description: "For commitment, task and ask: a short imperative title. Else empty.")
+    var toDoTitle: String
+    @Guide(description: "For commitment, task and ask: what, for whom, why, as said. Else empty.")
+    var toDoDetails: String
+    @Guide(description: "True only when the speech says it is urgent.")
+    var urgent: Bool
     @Guide(description: "The same Item in at most 8 words.")
     var wristText: String
     var owner: Owner
@@ -71,6 +77,9 @@ enum AppleSchema {
     @Guide(.anyOf(NoteSchema.weekdays))
     var weekday: String?
     var weeksAhead: Int?
+    @Guide(description: "The hour, 0 to 23, only when a time of day was said.")
+    var hour: Int?
+    var minute: Int?
   }
 
   @Generable

@@ -147,6 +147,9 @@ public enum OpenAIReply {
           "kind": "commitment",
           "text": "Send Lan the revised deck by Friday.",
           "wristText": "Send Lan the revised deck",
+          "toDoTitle": "",
+          "toDoDetails": "",
+          "urgent": false,
           "owner": ["kind": "me", "name": NSNull()],
           "due": spokenDate("weekday", weekday: "friday", weeksAhead: 0),
           "confidence": 0.9,
@@ -157,6 +160,9 @@ public enum OpenAIReply {
           "kind": "ask",
           "text": "Minh asked for the budget numbers.",
           "wristText": "Budget numbers for Minh",
+          "toDoTitle": "",
+          "toDoDetails": "",
+          "urgent": false,
           "owner": ["kind": "named", "name": "Minh"],
           "due": spokenDate("none"),
           "confidence": 0.7,
@@ -175,7 +181,9 @@ public enum OpenAIReply {
     day: Int? = nil,
     days: Int? = nil,
     weekday: String? = nil,
-    weeksAhead: Int? = nil
+    weeksAhead: Int? = nil,
+    hour: Int? = nil,
+    minute: Int? = nil
   ) -> [String: Any] {
     [
       "kind": kind,
@@ -185,6 +193,8 @@ public enum OpenAIReply {
       "days": days ?? NSNull(),
       "weekday": weekday ?? NSNull(),
       "weeksAhead": weeksAhead ?? NSNull(),
+      "hour": hour ?? NSNull(),
+      "minute": minute ?? NSNull(),
     ]
   }
 

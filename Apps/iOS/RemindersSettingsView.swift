@@ -3,7 +3,7 @@ import DestinationKit
 import SwiftUI
 
 /// The Reminders Destination's settings: the off switch and the list that
-/// receives the Wearer's Commitments.
+/// receives the Wearer's to-dos.
 struct RemindersSettingsView: View {
   @Environment(RemindersSetupModel.self) private var model
   @Environment(\.dismiss) private var dismiss
@@ -13,14 +13,14 @@ struct RemindersSettingsView: View {
       Form {
         Section {
           Toggle(
-            "Add Commitments to Reminders",
+            "Add to Reminders Automatically",
             isOn: Binding(
               get: { model.isOn },
               set: { wantsOn in Task { await model.turn(on: wantsOn) } }
             ))
         } footer: {
           Text(
-            "Each Commitment is added with its due date and a link back to its Note. You allow access to Reminders once."
+            "Commitments and Tasks, or the kinds a Note's Template chooses, are added once each, with their due date and time and a link back to the Note. You allow access to Reminders once."
           )
         }
         if model.isOn {

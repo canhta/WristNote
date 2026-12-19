@@ -24,13 +24,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "WristNote adds the things you promised in a Note to your Reminders list, with a link back to the Note."
+            "value": "WristNote adds the things you promised or need to do in a Note to your Reminders list, with a link back to the Note."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "WristNote thêm những việc bạn đã hứa trong ghi chú vào Lời nhắc của bạn, kèm liên kết quay lại ghi chú."
+            "value": "WristNote thêm những việc bạn đã hứa hoặc cần làm trong ghi chú vào Lời nhắc của bạn, kèm liên kết quay lại ghi chú."
           }
         }
       }

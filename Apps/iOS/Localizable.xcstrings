@@ -277,19 +277,19 @@
         }
       }
     },
-    "A Rule sends matching Notes even when that app's own switch, such as Add Commitments to Reminders, is off.": {
+    "A Rule sends matching Notes even when that app's own switch, such as Add to Reminders Automatically, is off.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A Rule sends matching Notes even when that app's own switch, such as Add Commitments to Reminders, is off."
+            "value": "A Rule sends matching Notes even when that app's own switch, such as Add to Reminders Automatically, is off."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quy tắc vẫn gửi các ghi chú khớp ngay cả khi công tắc riêng của ứng dụng đó, như “Thêm cam kết vào Lời nhắc”, đang tắt."
+            "value": "Quy tắc vẫn gửi các ghi chú khớp ngay cả khi công tắc riêng của ứng dụng đó, như “Tự động thêm vào Lời nhắc”, đang tắt."
           }
         }
       }
@@ -328,19 +328,19 @@
         }
       }
     },
-    "Add Commitments to Reminders": {
+    "Add %lld": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Add Commitments to Reminders"
+            "value": "Add %lld"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Thêm cam kết vào Lời nhắc"
+            "value": "Thêm %lld"
           }
         }
       }
@@ -409,6 +409,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Thêm vào Lời nhắc"
+          }
+        }
+      }
+    },
+    "Add to Reminders Automatically": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add to Reminders Automatically"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tự động thêm vào Lời nhắc"
           }
         }
       }
@@ -719,6 +736,23 @@
         }
       }
     },
+    "Chosen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chosen"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã chọn"
+          }
+        }
+      }
+    },
     "Commitments": {
       "extractionState": "manual",
       "localizations": {
@@ -732,6 +766,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cam kết"
+          }
+        }
+      }
+    },
+    "Commitments and Tasks, or the kinds a Note's Template chooses, are added once each, with their due date and time and a link back to the Note. You allow access to Reminders once.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commitments and Tasks, or the kinds a Note's Template chooses, are added once each, with their due date and time and a link back to the Note. You allow access to Reminders once."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cam kết và việc cần làm, hoặc những loại mà mẫu của ghi chú chọn, được thêm mỗi mục một lần, kèm hạn chót, giờ và liên kết về ghi chú. Bạn chỉ cần cho phép truy cập Lời nhắc một lần."
           }
         }
       }
@@ -804,6 +855,23 @@
         }
       }
     },
+    "Couldn't add to Reminders.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't add to Reminders."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không thêm được vào Lời nhắc."
+          }
+        }
+      }
+    },
     "Counted from your Notes and Questions on this iPhone. Your OpenAI account has the exact bill.": {
       "extractionState": "manual",
       "localizations": {
@@ -834,6 +902,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tạo khóa tại platform.openai.com. Bạn có thể xóa khóa ở đây bất cứ lúc nào."
+          }
+        }
+      }
+    },
+    "Date": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Date"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ngày"
           }
         }
       }
@@ -991,19 +1076,19 @@
         }
       }
     },
-    "Each Commitment is added with its due date and a link back to its Note. You allow access to Reminders once.": {
+    "Due Date": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Each Commitment is added with its due date and a link back to its Note. You allow access to Reminders once."
+            "value": "Due Date"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mỗi cam kết được thêm cùng hạn chót và liên kết về ghi chú của nó. Bạn chỉ cần cho phép truy cập Lời nhắc một lần."
+            "value": "Hạn chót"
           }
         }
       }
@@ -1089,6 +1174,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mọi chỗ khớp trong phần chép lời này sẽ được đổi, và từ giờ WristNote sẽ nghe theo từ đúng."
+          }
+        }
+      }
+    },
+    "Everything here is in Reminders already.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everything here is in Reminders already."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mọi mục ở đây đã có trong Lời nhắc."
           }
         }
       }
@@ -1229,6 +1331,23 @@
         }
       }
     },
+    "In Reminders": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Reminders"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã có trong Lời nhắc"
+          }
+        }
+      }
+    },
     "In a Note": {
       "extractionState": "manual",
       "localizations": {
@@ -1361,6 +1480,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Đánh dấu"
+          }
+        }
+      }
+    },
+    "Marks it as done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marks it as done"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đánh dấu là đã xong"
+          }
+        }
+      }
+    },
+    "Marks it as not done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marks it as not done"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đánh dấu là chưa xong"
           }
         }
       }
@@ -1650,6 +1803,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Không nghe thấy lời nào."
+          }
+        }
+      }
+    },
+    "None": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không có"
+          }
+        }
+      }
+    },
+    "Not Chosen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not Chosen"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa chọn"
+          }
+        }
+      }
+    },
+    "Not Done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not Done"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa xong"
           }
         }
       }
@@ -1994,6 +2198,23 @@
         }
       }
     },
+    "Optional": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optional"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không bắt buộc"
+          }
+        }
+      }
+    },
     "Others": {
       "extractionState": "manual",
       "localizations": {
@@ -2092,6 +2313,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Phát từ đây"
+          }
+        }
+      }
+    },
+    "Priority": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Priority"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mức ưu tiên"
           }
         }
       }
@@ -2419,6 +2657,40 @@
         }
       }
     },
+    "Shows all the details": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shows all the details"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiện toàn bộ chi tiết"
+          }
+        }
+      }
+    },
+    "Shows fewer details": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shows fewer details"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiện ít chi tiết hơn"
+          }
+        }
+      }
+    },
     "Spoken Language": {
       "extractionState": "manual",
       "localizations": {
@@ -2653,6 +2925,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "iPhone này không tự chép lời được. Hãy chọn Tự động hoặc OpenAI cho phần chép lời, nếu không các bản ghi âm sẽ được giữ an toàn trên iPhone này."
+          }
+        }
+      }
+    },
+    "Time": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giờ"
           }
         }
       }
