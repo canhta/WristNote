@@ -1,3 +1,4 @@
+import DesignKit
 import NoteKit
 import SwiftData
 import SwiftUI
@@ -89,11 +90,10 @@ struct ProfileSettingsView: View {
           }
         }
       }
-      .navigationTitle("Profile")
-      .navigationBarTitleDisplayMode(.inline)
+      .sheetTitle(Text("Profile"))
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
-          Button("Close") { dismiss() }
+          Button(role: .close) { dismiss() }
         }
       }
     }

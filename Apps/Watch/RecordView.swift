@@ -18,18 +18,26 @@ struct RecordView: View {
   @Environment(RecordingModel.self) private var model
   @Environment(DoubleTapPreferences.self) private var preferences
   @Environment(WatchTemplates.self) private var templates
+  @Environment(WatchNotes.self) private var notes
   @Environment(\.motionPolicy) private var motion
 
   var body: some View {
     let doubleTap = preferences.settings.recording.control(during: model.screen.activity)
-    VStack(spacing: Spacing.xs) {
+    VStack(spacing: Spacing.s) {
       switch model.screen {
       case .ready:
         ReadyView { Task { await model.start() } }
         // Right under the ring, where the latest Recording is: the Wearer
-        // never wonders whether it was saved.
+        // never wonders whether it was saved. Before the first Note, the
+        // same line says where Notes will be.
         if let sync = model.sync {
           LatestRecordingLine(progress: sync)
+        } else if notes.recent.isEmpty {
+          Text("Your Notes appear below after you stop.")
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
         }
       case .recording(let startedAt):
         RecordingView(
@@ -207,7 +215,6 @@ private struct ReadyView: View {
 
   var body: some View {
     MicControl(systemImage: "mic.fill", label: LocalizedStringKey("Record"), action: record)
-      .padding(.top, Spacing.xs)
   }
 }
 
@@ -225,7 +232,7 @@ private struct MicControl: View {
         .frame(width: RecordControl.ring, height: RecordControl.ring)
       Button(action: action) {
         Image(systemName: systemImage)
-          .font(.title)
+          .font(.largeTitle)
           .foregroundStyle(Palette.accent)
           .frame(width: RecordControl.button, height: RecordControl.button)
       }
@@ -239,12 +246,11 @@ private struct MicControl: View {
 
 /// Sizes of the Watch's central control: the voice ring and the button in it.
 private enum RecordControl {
-  static let ring: CGFloat = 88
-  /// The label's size; the glass button draws its circle a little outside it.
-  static let button: CGFloat = 44
-  /// Stop on the Paused screen: the label; with the glass around it the
-  /// circle is over 44 pt.
-  static let secondary: CGFloat = 32
+  static let ring: CGFloat = 100
+  /// The label's size; the glass button draws its circle a little outside it,
+  /// filling the ring but for a hairline of black, so the whole ring is the
+  /// target.
+  static let button: CGFloat = 64
   /// How far in from each edge the bottom toolbar's Mark and Pause reach.
   static let toolbarInset: CGFloat = 44
 }
@@ -345,7 +351,7 @@ private struct RecordingView: View {
         .animation(motion.animation(.level), value: level)
       Button(action: stop) {
         Image(systemName: "stop.fill")
-          .font(.title)
+          .font(.largeTitle)
           .frame(width: RecordControl.button, height: RecordControl.button)
       }
       .buttonStyle(.glassProminent)
@@ -386,7 +392,9 @@ private struct RecordingView: View {
 }
 
 /// A Recording that is waiting: paused by the Wearer, or interrupted by a call.
-/// The microphone is off, so the ring is ink again, at rest around Resume.
+/// The same frame as recording: the state and time on top, the ring in the
+/// middle, Stop in the bottom toolbar. The microphone is off, so the ring is
+/// ink again, at rest around Resume.
 private struct BreakView: View {
   let title: LocalizedStringKey
   let detail: LocalizedStringKey?
@@ -396,38 +404,44 @@ private struct BreakView: View {
   let stop: () -> Void
 
   var body: some View {
-    // One line for the state and the time, so Resume and Stop both fit
-    // above the fold on a 41 mm Watch.
     HStack(spacing: Spacing.s) {
       Text(title)
-        .font(.headline)
       Text(ElapsedTime.text(seconds: Int(elapsed), luminanceReduced: false))
-        .font(Typography.liveNumerals(.headline))
+        .font(Typography.liveNumerals(.title2))
         .foregroundStyle(.secondary)
     }
+    .font(.headline)
     .accessibilityElement(children: .combine)
     MicControl(
       systemImage: "mic.fill", label: LocalizedStringKey("Resume"), doubleTap: doubleTap == .resume,
-      action: resume)
+      action: resume
+    )
+    // Stop where Mark was while recording, on the leading side, away from
+    // Pause's place: pressing Pause twice never stops the Recording.
+    .toolbar {
+      ToolbarItemGroup(placement: .bottomBar) {
+        Button(action: stop) {
+          Image(systemName: "stop.fill")
+        }
+        .accessibilityLabel("Stop")
+        .handGestureShortcut(.primaryAction, isEnabled: doubleTap == .stop)
+        Spacer()
+      }
+    }
     if let detail {
       Text(detail)
         .font(.footnote)
         .foregroundStyle(.secondary)
         .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
     }
-    Button(action: stop) {
-      Image(systemName: "stop.fill")
-        .frame(width: RecordControl.secondary, height: RecordControl.secondary)
-    }
-    .buttonStyle(.glass)
-    .buttonBorderShape(.circle)
-    .accessibilityLabel("Stop")
-    .handGestureShortcut(.primaryAction, isEnabled: doubleTap == .stop)
   }
 }
 
-/// Stop, with a way back: the ring drains over the Undo window around Undo.
-/// Under Reduce Motion it drains a second at a time.
+/// Stop, with a way back: the same frame again, "Stopped" on top and the ring
+/// draining over the Undo window around Undo; under it, where the latest
+/// Recording's line will appear, the seconds left. Under Reduce Motion it
+/// drains a second at a time.
 private struct StoppedView: View {
   let undoUntil: Date
   let undo: () -> Void
@@ -450,13 +464,14 @@ private struct StoppedView: View {
 
   @ViewBuilder private func content(at now: Date) -> some View {
     let seconds = drain.secondsLeft(at: now)
-    VStack(spacing: Spacing.xxs) {
+    // As tall as the time on the recording and paused screens, so the ring
+    // stays put from one screen to the next.
+    ZStack {
+      Text(verbatim: "0:00")
+        .font(Typography.liveNumerals(.title2))
+        .hidden()
       Text("Stopped")
         .font(.headline)
-      Text("Undo in \(Text(seconds, format: .number).font(Typography.liveNumerals(.footnote)))")
-        .font(.footnote)
-        .foregroundStyle(.secondary)
-        .contentTransition(.numericText(countsDown: true))
     }
     .accessibilityElement(children: .ignore)
     .accessibilityLabel("Stopped")
@@ -469,13 +484,18 @@ private struct StoppedView: View {
       .frame(width: RecordControl.ring, height: RecordControl.ring)
       Button(action: undo) {
         Image(systemName: "arrow.uturn.backward")
-          .font(.title)
+          .font(.largeTitle)
           .frame(width: RecordControl.button, height: RecordControl.button)
       }
       .buttonStyle(.glass)
       .buttonBorderShape(.circle)
       .accessibilityLabel("Undo")
     }
+    Text("Undo in \(Text(seconds, format: .number).font(Typography.liveNumerals(.footnote)))")
+      .font(.footnote)
+      .foregroundStyle(.secondary)
+      .contentTransition(.numericText(countsDown: true))
+      .accessibilityHidden(true)
   }
 }
 
@@ -491,4 +511,5 @@ private struct StoppedView: View {
     )
     .environment(DoubleTapPreferences())
     .environment(WatchTemplates())
+    .environment(WatchNotes())
 }

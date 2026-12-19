@@ -26,11 +26,10 @@ struct CalendarSettingsView: View {
           Section { ProblemLabel(problem) }
         }
       }
-      .navigationTitle("Calendar")
-      .navigationBarTitleDisplayMode(.inline)
+      .sheetTitle(Text("Calendar"))
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
-          Button("Close") { dismiss() }
+          Button(role: .close) { dismiss() }
         }
       }
     }

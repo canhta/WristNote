@@ -57,7 +57,6 @@ struct TemplateLibraryView: View {
       }
     }
     .navigationTitle(Text(template: "Templates"))
-    .navigationBarTitleDisplayMode(.inline)
     .sheet(item: $editing) { edit in
       if edit.template.isBuiltIn {
         TemplateDetailView(template: edit.template) { copy in
@@ -156,21 +155,14 @@ struct TemplateDetailView: View {
             dismiss()
           })
       }
-      .navigationTitle(template.name)
-      .navigationBarTitleDisplayMode(.inline)
+      .sheetTitle(Text(template.name))
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
-          Button {
-            dismiss()
-          } label: {
-            Text(template: "Close")
-          }
+          Button(role: .close) { dismiss() }
         }
         ToolbarItem(placement: .confirmationAction) {
           Button {
-            duplicated(
-              template.duplicate(
-                named: templateString("\(template.name) copy")))
+            duplicated(template.duplicate(named: templateString("\(template.name) copy")))
           } label: {
             Text(template: "Make a Copy")
           }

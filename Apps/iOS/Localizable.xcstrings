@@ -719,23 +719,6 @@
         }
       }
     },
-    "Close": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Close"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đóng"
-          }
-        }
-      }
-    },
     "Commitments": {
       "extractionState": "manual",
       "localizations": {
@@ -1127,6 +1110,23 @@
         }
       }
     },
+    "Filter": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filter"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lọc"
+          }
+        }
+      }
+    },
     "Flagged": {
       "extractionState": "manual",
       "localizations": {
@@ -1513,7 +1513,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sự kiện tiếp theo, %@"
+            "value": "Sự kiện tiếp theo bắt đầu %@"
           }
         }
       }

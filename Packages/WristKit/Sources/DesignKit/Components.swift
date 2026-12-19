@@ -46,14 +46,6 @@ public struct StatusLabel: View {
   }
 }
 
-/// A chip's shape: a capsule, or at accessibility sizes, where its text may
-/// wrap and a capsule would read as a blob, a rounded rectangle.
-public enum ChipShape {
-  public static func `for`(_ size: DynamicTypeSize) -> AnyShape {
-    size.isAccessibilitySize ? AnyShape(.rect(cornerRadius: Radius.card)) : AnyShape(.capsule)
-  }
-}
-
 /// A section of a Note headed by the kind of thing in it: the kind's glyph in
 /// its colour, then the heading in the primary colour (DESIGN.md, Layout).
 /// The glyph sits in a column of one width, so every heading's word starts on
@@ -173,3 +165,23 @@ public struct ProblemLabel: View {
     .foregroundStyle(Palette.attention)
   }
 }
+
+#if os(iOS)
+  extension View {
+    /// A sheet's title: large, bold and left-aligned, wrapping instead of
+    /// being cut short (DESIGN.md, Components: Sheets). The navigation title
+    /// is the same text, for the inline title once the content scrolls.
+    public func sheetTitle(_ title: Text) -> some View {
+      navigationTitle(title)
+        .toolbar {
+          ToolbarItem(placement: .largeTitle) {
+            title
+              .font(.largeTitle.bold())
+              .fixedSize(horizontal: false, vertical: true)
+              .frame(maxWidth: .infinity, alignment: .leading)
+              .accessibilityAddTraits(.isHeader)
+          }
+        }
+    }
+  }
+#endif

@@ -1159,6 +1159,23 @@
         }
       }
     },
+    "Your Notes appear below after you stop.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your Notes appear below after you stop."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ghi chú sẽ hiện bên dưới sau khi bạn dừng."
+          }
+        }
+      }
+    },
     "Your iPhone adds them": {
       "extractionState": "manual",
       "localizations": {

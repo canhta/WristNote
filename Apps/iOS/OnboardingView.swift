@@ -5,7 +5,7 @@ import SwiftUI
 /// First run: notifications, the Engine (its OpenAI key), then the optional Calendar and
 /// Reminders, each shown in the settings sheet it is also reachable from. One page at a
 /// time (DESIGN.md, Components): the voice ring fills a step at a time around the step's
-/// glyph, a large left-aligned title, one or two sentences, and Continue at the bottom.
+/// glyph, a large left-aligned title, one or two sentences, and one action at the bottom.
 struct OnboardingView: View {
   @Environment(OnboardingModel.self) private var model
   @Environment(EngineSetupModel.self) private var engineSetup
@@ -19,39 +19,44 @@ struct OnboardingView: View {
 
   var body: some View {
     NavigationStack {
-      ScrollView {
-        VStack(alignment: .leading, spacing: Spacing.l) {
-          OnboardingRing(progress: progress, systemImage: systemImage)
-          Text(title)
-            .font(.largeTitle.bold())
-            .accessibilityAddTraits(.isHeader)
-          switch model.step {
-          case .permissions, nil: permissions
-          case .engine: engine
-          case .calendarAndReminders: calendarAndReminders
+      GeometryReader { proxy in
+        ScrollView {
+          // The page's block sits a little above the middle, its optical
+          // centre: two parts of the free space above it, three below. When
+          // it is taller than the screen it simply scrolls.
+          VStack(alignment: .leading, spacing: 0) {
+            Spacer(minLength: Spacing.xl)
+            Spacer(minLength: 0)
+            page
+            Spacer(minLength: Spacing.xl)
+            Spacer(minLength: 0)
+            Spacer(minLength: 0)
           }
+          .frame(maxWidth: .infinity, minHeight: proxy.size.height, alignment: .leading)
+          .padding(.horizontal, Spacing.xl)
+          .id(model.step)
+          .transition(motion.transition)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, Spacing.xl)
-        .padding(.top, Spacing.xxl)
-        .id(model.step)
-        .transition(motion.transition)
+        .scrollBounceBehavior(.basedOnSize)
       }
-      .scrollBounceBehavior(.basedOnSize)
-      .safeAreaInset(edge: .bottom) {
+      // One prominent action, in a bar the content never scrolls under: on
+      // the key's page, until an Engine is ready, adding the key is the step;
+      // then Continue.
+      .safeAreaBar(edge: .bottom) {
         Button {
-          Task { await advance() }
+          if needsKey {
+            isSettingUpEngine = true
+          } else {
+            Task { await advance() }
+          }
         } label: {
-          Text(
-            model.step?.isOptional == true
-              ? LocalizedStringKey("Done") : LocalizedStringKey("Continue")
-          )
-          .frame(maxWidth: .infinity)
+          Text(needsKey ? LocalizedStringKey("Add Your OpenAI Key") : advanceTitle)
+            .frame(maxWidth: .infinity)
         }
         .buttonStyle(.glassProminent)
         .tint(Palette.accentFill)
         .controlSize(.large)
-        .disabled(!model.canAdvance(engineReady: engineSetup.isReady))
+        .disabled(!needsKey && !model.canAdvance(engineReady: engineSetup.isReady))
         .padding(.horizontal, Spacing.xl)
         .padding(.bottom, Spacing.s)
       }
@@ -61,6 +66,28 @@ struct OnboardingView: View {
     .sheet(isPresented: $isSettingUpEngine) { EngineSetupView() }
     .sheet(isPresented: $isChoosingCalendar) { CalendarSettingsView() }
     .sheet(isPresented: $isChoosingReminders) { RemindersSettingsView() }
+  }
+
+  /// The step's ring, title and words.
+  private var page: some View {
+    VStack(alignment: .leading, spacing: Spacing.l) {
+      OnboardingRing(progress: progress, systemImage: systemImage)
+      Text(title)
+        .font(.largeTitle.bold())
+        .accessibilityAddTraits(.isHeader)
+      switch model.step {
+      case .permissions, nil: permissions
+      case .engine: engine
+      case .calendarAndReminders: calendarAndReminders
+      }
+    }
+  }
+
+  /// The key's page with no Engine ready: nothing else lets the Wearer on.
+  private var needsKey: Bool { model.step == .engine && !engineSetup.isReady }
+
+  private var advanceTitle: LocalizedStringKey {
+    model.step?.isOptional == true ? "Done" : "Continue"
   }
 
   private var title: LocalizedStringKey {
@@ -105,8 +132,10 @@ struct OnboardingView: View {
         "Apple Intelligence turns your Recordings into Notes on this iPhone, with nothing to set up. With your own OpenAI key, OpenAI transcribes your Recordings, and writes Notes when this iPhone can't."
       )
       .foregroundStyle(.secondary)
+      // Optional here, so neutral: ink is the bottom action's.
       Button("Add Your OpenAI Key", systemImage: "key") { isSettingUpEngine = true }
         .buttonStyle(.bordered)
+        .tint(.primary)
     } else {
       openAIEngine
     }
@@ -120,9 +149,7 @@ struct OnboardingView: View {
     if engineSetup.hasOpenAIKey {
       Button("Key Saved", systemImage: "checkmark.circle.fill") { isSettingUpEngine = true }
         .buttonStyle(.bordered)
-    } else {
-      Button("Add Your OpenAI Key", systemImage: "key") { isSettingUpEngine = true }
-        .buttonStyle(.bordered)
+        .tint(.primary)
     }
   }
 

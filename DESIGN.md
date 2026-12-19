@@ -20,16 +20,15 @@ Every screen is ordered by `docs/PRD.md` "What Wearers do most": trust (where th
 
 ### iPhone Notes
 
-1. Large title "Notes"; toolbar Settings menu.
-2. **In progress** section while any Note is not ready, newest first: state glyph and word in its tone, then Mode and time; Retry trails a failed row.
+1. Large title "Notes"; toolbar Filter menu (once there are Notes; the subtitle names a filter that is on) and Settings menu.
+2. **In progress** section while any Note is not ready, newest first: state glyph and word in its tone, then Mode and time; Retry trails a failed row. While Notes wait for the Engine, its action (Add Your OpenAI Key) is the section's last row and why is its footer; with none waiting, one compact prompt.
 3. Next calendar event card (Calendar on, no search): when, title, hours, then one row with Record on Watch (ink) and a compact neutral Template menu that says inside why it was chosen.
-4. Filter chips, once there are Notes.
-5. Day groups, newest first. Row: meta line, title (`headline`, 2 lines), one-liner (`subheadline` secondary, 2 lines), then non-zero counts: Commitments in ink, Flagged Marks secondary. Play is a swipe and context-menu action.
-6. System search at the bottom.
+4. Day groups, newest first. Row: meta line, title (`headline`, 2 lines), one-liner (`subheadline` secondary, 2 lines), then non-zero counts: Commitments in ink, Flagged Marks secondary. Play is a swipe and context-menu action.
+5. System search at the bottom.
 
 ### iPhone Note
 
-1. Toolbar: Share. The title lives in the content.
+1. Toolbar: Share. The title lives in the content; the toolbar shows it once it scrolls under.
 2. Header: meta line; event and attendees line when present; title (`title.bold`); one-liner (`body`).
 3. Not ready: a status block (state glyph and word, where the audio is, Retry when failed) in place of the Items.
 4. Note | Transcript segmented control.
@@ -38,10 +37,10 @@ Every screen is ordered by `docs/PRD.md` "What Wearers do most": trust (where th
 
 ### Watch
 
-- **Home**: record control in the ring at the top; one state line under it for the latest Recording (sending, sent, the Note's state, its title when ready, failed and safe); Recent Notes as full-width rows. Settings gear in the corner, gone while recording.
+- **Home**: record control filling the ink ring at the top; one state line under it for the latest Recording (sending, sent, the Note's state, its title when ready, failed and safe), or before the first Note where Notes appear; Recent Notes as full-width rows, the first peeking. Settings gear in the corner, gone from Start until the Recording has reached the iPhone.
 - **Recording**: live dot, elapsed time and Mark count on top; large red Stop inside the level ring; Mark and Pause in the system bottom toolbar.
-- **Paused / Interrupted**: state and time on one line; Resume in the ink ring; Stop as a glass circle.
-- **After Stop**: 3-second Undo ring, then the state line.
+- **Paused / Interrupted**: the Recording's frame: state and time on one line; Resume in the ink ring; Stop leading in the bottom toolbar.
+- **After Stop**: "Stopped" on top, the 3-second Undo ring, the seconds left where the state line then appears.
 - **Note**: vertical pages: summary (meta, title, one-liner), one page per kind in the iPhone order, Flagged, Actions. Full-size Evidence buttons.
 
 ## Colour
@@ -61,7 +60,7 @@ System text styles only (Dynamic Type, Vietnamese diacritics). Titles `title.bol
 
 ## Shape and glass
 
-Buttons and chips are capsules; cards use `Radius.card` and nest with `Radius.concentric`. Glass is for controls (Watch record control, toolbars, search, the next-event Record button); content stays on solid surfaces; the only tinted glass is Stop while recording.
+Buttons are capsules; cards use `Radius.card` and nest with `Radius.concentric`. Glass is for controls (Watch record control, toolbars, search, the next-event Record button); content stays on solid surfaces; the only tinted glass is Stop while recording.
 
 ## Motion and haptics
 
@@ -75,8 +74,7 @@ One circle tells the Recording's story: ink at rest around Record → red, swell
 
 - **Status**: glyph and word in its `Tone`, no fill.
 - **Evidence** (`EvidenceButton`): play glyph and the time in live numerals; secondary text with a 44 pt tap area on the iPhone, a full-size button on the Watch. Never ink.
-- **Chips**: filters only; capsule, rounded rectangle at accessibility sizes; selected is the primary label, semibold, on the strongest neutral fill.
 - **Errors** (`ProblemLabel`): attention orange with the warning glyph.
 - **Empty state**: `ContentUnavailableView`, the ink ring around `applewatch`, one sentence naming the next step.
-- **Sheets**: system sheet, bold left-aligned title, one prominent capsule action at the bottom.
+- **Sheets**: system sheet, large (bold, left-aligned) title, the system close button; a scrolling form confirms with the toolbar's confirmation action, a page that does not scroll as a form (onboarding) has one prominent capsule in a bottom `safeAreaBar`; settings apply as they change.
 - **Templates**: system lists and forms; "write this Note again" is an ink offer; on the Watch, the Template name is one `caption2` line under the ring, shown only when it is not Default.

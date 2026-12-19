@@ -1,3 +1,4 @@
+import DesignKit
 import NoteKit
 import SwiftUI
 
@@ -36,11 +37,10 @@ struct DoubleTapSettingsView: View {
           )
         }
       }
-      .navigationTitle("Double Tap")
-      .navigationBarTitleDisplayMode(.inline)
+      .sheetTitle(Text("Double Tap"))
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
-          Button("Close") { dismiss() }
+          Button(role: .close) { dismiss() }
         }
       }
     }

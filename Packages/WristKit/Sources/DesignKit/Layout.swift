@@ -12,7 +12,7 @@ public enum Spacing {
   public static let xxl: CGFloat = 32
 }
 
-/// Corner radii. Buttons and chips are capsules and need none.
+/// Corner radii. Buttons are capsules and need none.
 public enum Radius {
   /// The few cards: the next event, onboarding panels.
   public static let card: CGFloat = 16

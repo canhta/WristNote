@@ -3,7 +3,7 @@ import NoteKit
 import SwiftData
 import SwiftUI
 
-/// The Notes day by day, or by Series, with search, Mode chips and the next
+/// The Notes day by day, or by Series, with search, a filter menu and the next
 /// calendar event on top.
 struct NoteListView: View {
   @Query(sort: \Note.recordedAt, order: .reverse) private var notes: [Note]
@@ -98,26 +98,27 @@ struct NoteListView: View {
     let inProgress = search.isEmpty ? notes.filter { $0.status != .ready } : []
     NavigationStack(path: $path) {
       List {
+        // A Recording that waits for the Engine is explained where it waits:
+        // in In Progress, with the action that unblocks it. With nothing
+        // waiting, one compact prompt says the same.
+        let waitsForEngine = inProgress.contains { $0.status == .queued }
         if !inProgress.isEmpty {
-          Section("In Progress") {
+          Section {
             ForEach(inProgress) { note in
               NoteRow(note: note, player: player, zoom: zoom)
             }
+            if waitsForEngine { engineAction }
+          } header: {
+            Text("In Progress")
+          } footer: {
+            if waitsForEngine { engineExplanation }
           }
         }
-        if engineSetup.block == .openAIKeyNeeded {
+        if !waitsForEngine && engineSetup.block != nil {
           Section {
-            Button("Add Your OpenAI Key", systemImage: "key") { isSettingUpEngine = true }
+            engineAction
           } footer: {
-            Text("Until you add one, your Recordings wait safely on this iPhone.")
-          }
-        } else if let blockText = engineSetup.blockText {
-          Section {
-            Button("Transcription and Writing", systemImage: "waveform") {
-              isShowingEngineSettings = true
-            }
-          } footer: {
-            Text(blockText)
+            engineExplanation
           }
         }
         if let event = nextEvent.event, search.isEmpty {
@@ -126,14 +127,6 @@ struct NoteListView: View {
               nextEvent.recordOnWatch()
             }
           }
-        }
-        if !notes.isEmpty {
-          Section {
-            NoteFilterBar(selection: $filter)
-              .listRowInsets(EdgeInsets())
-              .listRowBackground(Color.clear)
-          }
-          .listSectionSpacing(Spacing.s)
         }
         if filter == .series {
           seriesGroups(of: results)
@@ -224,6 +217,11 @@ struct NoteListView: View {
       .toolbar {
         // One Settings menu instead of a button per screen (HIG, designing
         // for iOS: limit onscreen controls).
+        if !notes.isEmpty {
+          ToolbarItem(placement: .topBarTrailing) {
+            NoteFilterMenu(selection: $filter)
+          }
+        }
         ToolbarItem(placement: .topBarTrailing) {
           Menu("Settings", systemImage: "gearshape") {
             Button("Transcription and Writing", systemImage: "waveform") {
@@ -248,6 +246,7 @@ struct NoteListView: View {
         }
       }
       .navigationTitle("Notes")
+      .navigationSubtitle(filter == .all ? Text(verbatim: "") : Text(filter.title))
       #if DEBUG
         .toolbar { FixtureRecordingButton() }
       #endif
@@ -321,6 +320,27 @@ extension View {
 }
 
 extension NoteListView {
+  /// What unblocks the Engine: the OpenAI key, or the Transcription and
+  /// Writing settings.
+  @ViewBuilder fileprivate var engineAction: some View {
+    if engineSetup.block == .openAIKeyNeeded {
+      Button("Add Your OpenAI Key", systemImage: "key") { isSettingUpEngine = true }
+    } else {
+      Button("Transcription and Writing", systemImage: "waveform") {
+        isShowingEngineSettings = true
+      }
+    }
+  }
+
+  /// Why the Recordings wait, under the action.
+  @ViewBuilder fileprivate var engineExplanation: some View {
+    if engineSetup.block == .openAIKeyNeeded {
+      Text("Until you add one, your Recordings wait safely on this iPhone.")
+    } else if let blockText = engineSetup.blockText {
+      Text(blockText)
+    }
+  }
+
   /// What the list says when it shows no Notes: how to make the first one,
   /// that a filter or search found none, or how Series come about.
   @ViewBuilder fileprivate func emptyState(results: [Note], inProgress: [Note]) -> some View {

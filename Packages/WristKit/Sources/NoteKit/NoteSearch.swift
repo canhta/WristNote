@@ -1,6 +1,6 @@
 import Foundation
 
-/// What the Wearer typed in the search field and which Mode chip they chose.
+/// What the Wearer typed in the search field and which Mode they filter by.
 public struct NoteSearch: Equatable, Sendable {
   public var text: String
   /// Nil keeps Notes of every Mode.

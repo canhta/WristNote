@@ -1,3 +1,4 @@
+import DesignKit
 import EngineKit
 import NoteKit
 import SwiftData
@@ -29,11 +30,10 @@ struct PrivacySettingsView: View {
         }
         usageSection
       }
-      .navigationTitle("Privacy")
-      .navigationBarTitleDisplayMode(.inline)
+      .sheetTitle(Text("Privacy"))
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
-          Button("Close") { dismiss() }
+          Button(role: .close) { dismiss() }
         }
       }
     }

@@ -12,8 +12,12 @@ struct NoteDetailView: View {
   let player: RecordingPlayer
   @Environment(\.retryNote) private var retryNote
   @Environment(EngineSetupModel.self) private var engineSetup
+  @Environment(\.motionPolicy) private var motion
   @ScaledMetric(relativeTo: .footnote) private var metaGlyphWidth: CGFloat = 20
   @State private var tab = Tab.note
+  /// Whether the title in the content has scrolled under the toolbar, which
+  /// then shows it.
+  @State private var isTitleUnderToolbar = false
 
   enum Tab: Hashable {
     case note
@@ -78,14 +82,31 @@ struct NoteDetailView: View {
         }
       #endif
     }
+    // Content starts right under the toolbar: the header is the title.
+    .contentMargins(.top, Spacing.s, for: .scrollContent)
+    .onScrollGeometryChange(for: Bool.self) { geometry in
+      geometry.contentOffset.y + geometry.contentInsets.top > Self.titleScrollDistance
+    } action: { _, isUnder in
+      isTitleUnderToolbar = isUnder
+    }
+    .navigationTitle(Text(title))
     .navigationBarTitleDisplayMode(.inline)
     .toolbar {
+      // The system's inline title, shown only once the header's title has
+      // scrolled under the toolbar, so it is never on screen twice.
+      ToolbarItem(placement: .principal) {
+        Text(title)
+          .font(.headline)
+          .lineLimit(1)
+          .opacity(isTitleUnderToolbar ? 1 : 0)
+          .animation(motion.animation(.state), value: isTitleUnderToolbar)
+          .accessibilityHidden(!isTitleUnderToolbar)
+      }
       if note.status == .ready {
         ToolbarItem(placement: .topBarTrailing) {
           ShareLink(
             item: ShareText.format(Delivery(note)),
-            subject: Text(
-              note.status.title(for: note.title, mode: note.mode, recordedAt: note.recordedAt))
+            subject: Text(title)
           )
         }
       }
@@ -96,8 +117,17 @@ struct NoteDetailView: View {
     #endif
   }
 
+  private var title: String {
+    note.status.title(for: note.title, mode: note.mode, recordedAt: note.recordedAt)
+  }
+
+  /// How far the content scrolls before the header's title is under the
+  /// toolbar: past the meta line and most of the title.
+  private static let titleScrollDistance: CGFloat = 56
+
   /// The meta line (and the event's, when there is one), the title at display
-  /// size and the one-liner. No navigation title repeats it.
+  /// size and the one-liner. The toolbar shows the title only once this one
+  /// has scrolled under it.
   private var header: some View {
     VStack(alignment: .leading, spacing: Spacing.s) {
       VStack(alignment: .leading, spacing: Spacing.xxs) {
@@ -117,7 +147,7 @@ struct NoteDetailView: View {
       .labelStyle(TightLabelStyle(glyphWidth: metaGlyphWidth))
       .font(.footnote)
       .foregroundStyle(.secondary)
-      Text(note.status.title(for: note.title, mode: note.mode, recordedAt: note.recordedAt))
+      Text(title)
         .font(.title.bold())
         .accessibilityAddTraits(.isHeader)
       if !note.oneLiner.isEmpty {

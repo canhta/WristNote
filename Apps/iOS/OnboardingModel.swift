@@ -10,6 +10,18 @@ final class OnboardingModel {
   private var onboarding = Onboarding()
   private let logger = Logger(category: "Onboarding")
 
+  #if DEBUG
+    /// `-onboardingStep <1|2>` opens onboarding on its second or third page,
+    /// for screenshots.
+    init() {
+      let arguments = ProcessInfo.processInfo.arguments
+      guard let flag = arguments.firstIndex(of: "-onboardingStep"),
+        arguments.indices.contains(flag + 1), let skipped = Int(arguments[flag + 1])
+      else { return }
+      for _ in 0..<min(skipped, Onboarding.Step.allCases.count - 1) { onboarding.advance() }
+    }
+  #endif
+
   var step: Onboarding.Step? { onboarding.step }
   var isFinished: Bool { onboarding.isFinished }
 

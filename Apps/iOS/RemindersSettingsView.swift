@@ -46,11 +46,10 @@ struct RemindersSettingsView: View {
         }
       }
       .task { await model.load() }
-      .navigationTitle("Reminders")
-      .navigationBarTitleDisplayMode(.inline)
+      .sheetTitle(Text("Reminders"))
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
-          Button("Close") { dismiss() }
+          Button(role: .close) { dismiss() }
         }
       }
     }
