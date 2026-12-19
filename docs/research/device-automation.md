@@ -34,7 +34,7 @@ Researched 2026-12-19 for #106, on Xcode 27.3 (27C47), macOS 27.3, iPhone 14 Pro
 
 - `typeText(_:)` "Types a string into the element" ([typeText](https://developer.apple.com/documentation/xcuiautomation/xcuielement/typetext(_:))). Apple does not document whether the typed string is written to the activity log or the `.xcresult`; treat it as recorded (**UNVERIFIED**; #106 assumes the same). Never `typeText` the key.
 - Safe path: put the key on the iPhone's pasteboard from the Mac, then have the test tap the SecureField and tap the system **Paste** menu item. `devicectl device pasteboard copy` "Reads data from stdin (or files specified by --file) and places it on the device pasteboard" (devicectl help). Feed it on stdin from `privates/.env`, never as an argument, so it is not in the process list or a log. The test log then shows only a tap on "Paste".
-- Clear it afterwards: `printf '' | xcrun devicectl device pasteboard copy -d <udid>`.
+- Clear it afterwards: `printf '' | xcrun devicectl device pasteboard copy -d <device>`.
 - Risk: Universal Clipboard may carry the iPhone's pasteboard to the owner's other devices for a short time. **UNVERIFIED**; Apple's note only says Device Hub "no longer attempts to synchronize pasteboard data provided by Universal Clipboard" ([Xcode 27 release notes](https://developer.apple.com/documentation/xcode-release-notes/xcode-27-release-notes)).
 - Check: after the run, `grep -r` the `.xcresult` bundle and the build log for the key. #106 requires this.
 
@@ -43,7 +43,7 @@ Researched 2026-12-19 for #106, on Xcode 27.3 (27C47), macOS 27.3, iPhone 14 Pro
 From devicectl help:
 
 - `device install app`, `device process launch` (with `-e` "A JSON-encoded dictionary of environment variables", `--terminate-existing`, `--console`), `terminate`, `openURL`.
-- `device capture screenshot --device <udid> --destination <path.png>` "Captures a screenshot from the device and saves it as a PNG file". `capture screenshot` and `screenrecording` need no Mac screen.
+- `device capture screenshot --device <device> --destination <path.png>` "Captures a screenshot from the device and saves it as a PNG file". `capture screenshot` and `screenrecording` need no Mac screen.
 - `device pasteboard copy | paste | monitor`.
 - `device settings appearance | audio | voiceover | reset`, `device simulate location | statusBar | shake`, `device info apps | processes | lockState | displays`.
 - `device pairings list | pair | set-active` for watch and phone pairs.
@@ -70,7 +70,7 @@ From devicectl help:
 
 - Device Hub can "pair iPhone, iPad and Apple Watch running iOS 27/iPadOS 27/watchOS 27 and later over a network", which "provides a more reliable experience for pairing watches" ([Xcode 27 release notes](https://developer.apple.com/documentation/xcode-release-notes/xcode-27-release-notes)). Steps: same Wi-Fi, + > "Pair Nearby Device…", "enter the PIN that appears on your device"; "When pairing a watchOS device, the companion iPhone doesn't need to be present" ([Device Hub](https://developer.apple.com/documentation/xcode/managing-your-simulated-and-physical-devices-in-device-hub)). This one-time step needs the owner.
 - After that the Watch should appear in `devicectl list devices` and as an `xcodebuild` destination. Whether `capture screenshot` and `pasteboard` work on the Watch: **UNVERIFIED**.
-- Watch logs: no verified live CLI. `log collect` takes `--device-udid` to "Collect system logs from paired device", and "Some commands require root privileges" (`man log`); it writes a `.logarchive` after the fact. Whether it reaches the Watch: **UNVERIFIED**.
+- Watch logs: no verified live CLI. `log collect` takes `-u` (a device identifier) to "Collect system logs from paired device", and "Some commands require root privileges" (`man log`); it writes a `.logarchive` after the fact. Whether it reaches the Watch: **UNVERIFIED**.
 
 ## 6. idb, Maestro, Device Hub
 
@@ -82,27 +82,27 @@ From devicectl help:
 
 One-time, by the owner: Settings > Developer > **Enable UI Automation** on the iPhone; pair the Watch in Device Hub with "Pair Nearby Device…" and its PIN; trust prompts.
 
-Then, all from the command line (UDID `00008120-001439E936B8201E`):
+Then, all from the command line (device `00008120-001439E936B8201E`):
 
 ```sh
-UDID=00008120-001439E936B8201E
+DEVICE=00008120-001439E936B8201E
 # Build once, signed through the App Store Connect key (values read from privates/.env, never printed)
-xcodebuild build-for-testing -scheme WristNote -destination "id=$UDID" -derivedDataPath build/device \
+xcodebuild build-for-testing -scheme WristNote -destination "id=$DEVICE" -derivedDataPath build/device \
   -allowProvisioningUpdates -authenticationKeyPath "$ASC_KEY_PATH" \
   -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
 # Secret: stdin to the device pasteboard; the UI test taps the SecureField, then "Paste"
-grep '^OPENAI_API_KEY=' privates/.env | cut -d= -f2- | tr -d '\n' | xcrun devicectl device pasteboard copy -d "$UDID"
+grep '^OPENAI_API_KEY=' privates/.env | cut -d= -f2- | tr -d '\n' | xcrun devicectl device pasteboard copy -d "$DEVICE"
 xcodebuild test-without-building -xctestrun build/device/Build/Products/*.xctestrun \
-  -destination "id=$UDID" -only-testing:WristNoteUITests/OpenAIKeyTests -resultBundlePath build/ui.xcresult
-printf '' | xcrun devicectl device pasteboard copy -d "$UDID"
+  -destination "id=$DEVICE" -only-testing:WristNoteUITests/OpenAIKeyTests -resultBundlePath build/ui.xcresult
+printf '' | xcrun devicectl device pasteboard copy -d "$DEVICE"
 grep -rqF -f <(grep '^OPENAI_API_KEY=' privates/.env | cut -d= -f2-) build/ui.xcresult && echo LEAK  # key never on argv
 # Look and listen
-xcrun devicectl device capture screenshot -d "$UDID" --destination build/screen.png
+xcrun devicectl device capture screenshot -d "$DEVICE" --destination build/screen.png
 pymobiledevice3 syslog live --subsystem 'com.canhta.wristnote' --out build/iphone.log
 pymobiledevice3 developer accessibility list-items
 # Install and launch outside a test
-xcrun devicectl device install app -d "$UDID" build/device/Build/Products/Debug-iphoneos/WristNote.app
-xcrun devicectl device process launch -d "$UDID" --terminate-existing com.canhta.wristnote
+xcrun devicectl device install app -d "$DEVICE" build/device/Build/Products/Debug-iphoneos/WristNote.app
+xcrun devicectl device process launch -d "$DEVICE" --terminate-existing com.canhta.wristnote
 ```
 
 For #106: drive every tap through the XCUITest target; print `app.debugDescription` on failure; reach Settings with `XCUIApplication(bundleIdentifier: "com.apple.Preferences")`; use the pasteboard route for the key and keep the `.xcresult` grep as a test of the script. Add Appium only if agents need interactive, one-tap-at-a-time exploration.
