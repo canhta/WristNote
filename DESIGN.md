@@ -53,9 +53,9 @@ Lock Screen and Dynamic Island for a Recording: state glyph (red mic only while 
 - **Recording** (nothing scrolls): live dot, elapsed time and Mark count on top; red Stop inside the level ring, sized to the space left between the bars; Mark leading and Pause trailing in the bottom toolbar.
 - **Paused / Interrupted**: the same frame: state and time on one line; **Resume** in the ink ring as an ink fill with `play.fill` and the word Resume, so it never looks like Record (an ink mic on glass); Stop leading in the bottom toolbar.
 - **After Stop**: "Stopped" on top, the 3-second Undo ring around Undo, the seconds left under it.
-- **Note**: vertical pages, so a typical Note reads in two or three: summary (meta, title, one-liner); what the Wearer acts on, every kind under its header on one page, Commitments first; Flagged Marks with the reference kinds; Actions. Text starts on the scene padding. Items are rounded-rectangle buttons; a to-do shows its tick (read-only; ticked on the iPhone); full-size Evidence buttons.
+- **Note**: vertical pages, so a typical Note reads in two or three: summary (meta, title, one-liner); what the Wearer acts on, every kind under its header on one page, Commitments first; Flagged Marks with the reference kinds; Actions. Text starts on the scene padding and ends a scene margin clear of the page indicator (8 pt at the trailing edge, which SwiftUI does not inset for). Items are rounded-rectangle buttons; a to-do shows its tick (read-only; ticked on the iPhone); full-size Evidence buttons.
 - **Failed Note**: glyph, word, when, "The Recording is safe on your iPhone.", Retry full width.
-- **Sheets** (consent, Settings) sit on an opaque black background, so nothing glows or blurs through. Settings: Style (each with a small live preview, like choosing a watch face), then the meeting start sound.
+- **Sheets** (consent, Settings) sit on an opaque black background, so nothing glows or blurs through. Settings: Style (each row leads with a small live preview, like choosing a watch face, the name wrapping beside it and a checkmark on the chosen one), then the meeting start sound.
 
 **Style tokens** (`WatchStyle` in DesignKit, picked in Settings → Style, kept on the Watch, State wash by default):
 
@@ -82,7 +82,7 @@ Tokens in `Palette.swift`, each with light, dark and increased-contrast values. 
 
 ## Type
 
-System text styles only (Dynamic Type, Vietnamese diacritics). Titles `title.bold` on the Note, `headline` in rows; reading text `body`; one-liner in rows `subheadline` secondary; meta `footnote` secondary; section headers `headline` in title case, like the Glossary's headings (In Progress, Details, Key Points); state words `subheadline.semibold` in their tone. Time running (elapsed, durations, Undo, Evidence time) uses `Typography.liveNumerals`. Onboarding titles `largeTitle.bold`, left-aligned.
+System text styles only (Dynamic Type, Vietnamese diacritics). Titles `title.bold` on the Note, `headline` in rows; reading text `body`; one-liner in rows `subheadline` secondary; meta `footnote` secondary; section headers `headline` in title case, the kind glyph always leading (a heading that misses one line by a little, as Commitments on a 40 mm Watch, takes `subheadline.semibold` instead of breaking its word), like the Glossary's headings (In Progress, Details, Key Points); state words `subheadline.semibold` in their tone. Time running (elapsed, durations, Undo, Evidence time) uses `Typography.liveNumerals`. Onboarding titles `largeTitle.bold`, left-aligned.
 
 ## Shape and glass
 

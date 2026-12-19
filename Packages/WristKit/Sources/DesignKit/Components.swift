@@ -63,36 +63,30 @@ public struct KindHeader: View {
   }
 
   public var body: some View {
-    // The glyph sits beside the heading while the heading fits on one line;
-    // otherwise above it, so a long word (a narrow Watch at a large text
-    // size) keeps the full width and is never broken.
+    // The glyph always leads. A heading that misses one line by a little
+    // (Commitments on a 40 mm Watch) takes the next text style down rather
+    // than break its word; one that misses by more wraps beside the glyph.
     ViewThatFits(in: .horizontal) {
-      HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
-        glyph
-        heading.lineLimit(1)
-      }
-      VStack(alignment: .leading, spacing: Spacing.xs) {
-        glyph
-        heading
-      }
+      row.font(.headline).lineLimit(1)
+      row.font(.subheadline.weight(.semibold)).lineLimit(1)
+      row.font(.headline)
     }
-    .font(.headline)
     .textCase(nil)
     .accessibilityElement(children: .combine)
     .accessibilityAddTraits(.isHeader)
   }
 
-  private var glyph: some View {
-    Image(systemName: systemImage)
-      .foregroundStyle(tint)
-      .frame(width: glyphWidth, alignment: .leading)
-      .accessibilityHidden(true)
-  }
-
-  // `Color.primary`, not `.primary`: a List section header resolves the
-  // hierarchical `.primary` to its own secondary grey.
-  private var heading: some View {
-    title.foregroundStyle(Color.primary)
+  private var row: some View {
+    HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
+      Image(systemName: systemImage)
+        .foregroundStyle(tint)
+        .frame(width: glyphWidth, alignment: .leading)
+        .accessibilityHidden(true)
+      // `Color.primary`, not `.primary`: a List section header resolves the
+      // hierarchical `.primary` to its own secondary grey.
+      title
+        .foregroundStyle(Color.primary)
+    }
   }
 }
 

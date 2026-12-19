@@ -158,7 +158,7 @@ What the **Wearer** reads, one word per concept on every surface (iPhone, Watch,
 | Vocabulary | Từ vựng | |
 | Reminders / Calendar | Lời nhắc / Lịch | Apple's own words for the apps. |
 | Double Tap | Chạm đúp | |
-| Style / State wash / Instrument / Big numbers | Kiểu giao diện / Nền theo trạng thái / Đồng hồ đo / Số lớn | Watch Settings. |
+| Style / State wash / Instrument / Big numbers | Kiểu giao diện / Theo trạng thái / Đồng hồ đo / Số lớn | Watch Settings. |
 | Undo / Pause / Resume / Stop | Hoàn tác / Tạm dừng / Tiếp tục / Dừng | |
 | Retry | Thử lại | |
 | Recording, Syncing, Waiting to process, Processing, Ready, Failed | Đang ghi âm, Đang đồng bộ, Chờ xử lý, Đang xử lý, Sẵn sàng, Không thành công | Note status. |

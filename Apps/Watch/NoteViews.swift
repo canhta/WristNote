@@ -198,8 +198,16 @@ private struct NotePage<Content: View>: View {
       }
       .frame(maxWidth: .infinity, alignment: .leading)
       .scenePadding(.horizontal)
+      // The page indicator sits inside the trailing scene margin, so the
+      // text keeps a full margin clear of it as well as of the edge.
+      .padding(.trailing, Self.pageIndicatorWidth)
     }
   }
+
+  /// The width watchOS gives the vertical page indicator at a page's
+  /// trailing edge: a 6 pt column 2 pt from the edge, on 40 and 44 mm and at
+  /// every text size. SwiftUI publishes no inset for it.
+  private static var pageIndicatorWidth: CGFloat { 8 }
 }
 
 /// An Item's wrist text; a tap shows its full sentence and, while the

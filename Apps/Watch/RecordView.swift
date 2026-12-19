@@ -195,36 +195,23 @@ private struct StylePicker: View {
         Button {
           selection = style
         } label: {
-          // The preview sits beside the name while the name fits on one
-          // line; otherwise it goes above, so the name keeps the row's width
-          // and no word breaks.
-          ViewThatFits(in: .horizontal) {
-            HStack(spacing: Spacing.s) {
-              StylePreview()
-              name(of: style).lineLimit(1)
-            }
-            VStack(alignment: .leading, spacing: Spacing.xs) {
-              StylePreview()
-              name(of: style)
+          // The preview always leads; the name wraps beside it.
+          HStack(spacing: Spacing.s) {
+            StylePreview()
+              .environment(\.watchStyle, style)
+            Text(style.name())
+              .frame(maxWidth: .infinity, alignment: .leading)
+            if selection == style {
+              Image(systemName: "checkmark")
+                .foregroundStyle(Palette.accent)
+                .accessibilityHidden(true)
             }
           }
-          .environment(\.watchStyle, style)
         }
         .accessibilityAddTraits(selection == style ? .isSelected : [])
       }
     } header: {
       Text("Style")
-    }
-  }
-
-  private func name(of style: WatchStyle) -> some View {
-    HStack(spacing: Spacing.s) {
-      Text(style.name())
-        .frame(maxWidth: .infinity, alignment: .leading)
-      Image(systemName: "checkmark")
-        .foregroundStyle(Palette.accent)
-        .opacity(selection == style ? 1 : 0)
-        .accessibilityHidden(true)
     }
   }
 }
