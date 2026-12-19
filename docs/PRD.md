@@ -13,6 +13,8 @@ Goals:
 3. Low cost: cheap for short memos, mid-tier models for long Recordings.
 4. Private by default: no account and no WristNote server ([ADR-0001](adr/0001-no-backend-apple-ai-with-optional-byok.md)).
 
+The Watch comes first; the iPhone is the fallback when the Watch can't do the job: it records by itself (Watch forgotten or flat, a lecture hall or a call where the iPhone sits closer to the speaker) and turns an audio file the Wearer already has into a Note.
+
 Not in v1: a bot that joins online meetings, live transcription, team or shared workspaces, Android, a web app, and translation as a feature.
 
 Success metrics:
@@ -33,7 +35,9 @@ An individual professional or student with an iPhone and an Apple Watch on iOS 2
 1. Quick memo: raise the wrist, start, speak for 20 seconds, stop. A title, a one-liner and Commitments appear, and Commitments can go to Reminders.
 2. Standing or in-person meeting: start, Mark important moments, stop. The Note shows the Wearer's Commitments, the Asks made of them, their Follow-ups, and decisions.
 3. Lecture: key points, terms and review questions.
-4. Question: dictate a question on the Watch ("What did they want from me by Friday?") and get an Answer drawn from that Note.
+4. No Watch at hand, or the iPhone is closer to the speaker: record on the iPhone with the same Pause, Mark and Stop, kept alive in the background and shown in a Live Activity.
+5. An existing recording (Voice Memos, a call app, a file): import it from Files or the Share sheet and get a Note.
+6. Question: dictate a question on the Watch ("What did they want from me by Friday?") and get an Answer drawn from that Note.
 
 ## What Wearers do most
 

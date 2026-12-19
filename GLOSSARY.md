@@ -9,7 +9,7 @@ The one person who owns and uses the app; every **Note** is written for them. Ot
 _Avoid_: User (ambiguous with app-store users), owner, speaker
 
 **Recording**:
-One continuous capture session, from start to stop, on the Watch. Pause and resume stay inside the same **Recording**.
+One continuous capture session, from start to stop, on the Watch or the iPhone, or one imported audio file. Pause and resume stay inside the same **Recording**.
 _Avoid_: Session, capture, clip
 
 **Mode**:
