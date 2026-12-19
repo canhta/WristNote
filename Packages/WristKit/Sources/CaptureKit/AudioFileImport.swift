@@ -15,9 +15,9 @@ public enum AudioFileImport {
     case unreadable
     /// Audio with no sound in it: zero frames.
     case empty
-    /// The import's task was cancelled part way. Nothing is kept here; the
-    /// Chunks the pipeline already took belong to `noteID`, for the caller
-    /// to delete.
+    /// The import's task was cancelled, at whatever point. Nothing is kept
+    /// here; the Chunks the pipeline already took belong to `noteID`, for
+    /// the caller to delete.
     case cancelled(noteID: UUID)
   }
 
@@ -54,6 +54,9 @@ public enum AudioFileImport {
       throw ImportError.cancelled(noteID: noteID)
     }
     await recorder.finish()
+    // A cancel that lands while the last Chunk closes still cancels: the
+    // whole Recording is with the pipeline, for the caller to delete.
+    if Task.isCancelled { throw ImportError.cancelled(noteID: noteID) }
     return noteID
   }
 

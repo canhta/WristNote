@@ -127,19 +127,26 @@ import WristKitTestSupport
     #expect(seen.withLock { $0.last?.total } == .seconds(5))
   }
 
-  /// Cancel stops reading; deleting the Note then leaves nothing behind.
-  @Test @MainActor func aCancelledImportIsRemovedCleanly() async throws {
-    let file = try writeWAV(seconds: 600)
-    let started = Mutex(false)
+  /// A cancel ends the import as cancelled wherever it lands, part way or
+  /// as the last of the file is read; deleting the Note then leaves nothing
+  /// behind. The progress hook cancels the import itself, so the point is
+  /// exact whatever the load.
+  @Test(arguments: [0.05, 1.0])
+  @MainActor func aCancelledImportIsRemovedCleanly(cancelAt: Double) async throws {
+    let file = try writeWAV(seconds: 120)
+    let importTask = Mutex<Task<UUID, any Error>?>(nil)
     let transport = transport
     let store = store
+    // A Task made on the main actor runs only once this test suspends, so
+    // the hook always finds it.
     let task = Task {
       try await AudioFileImport.record(
         file, recordedAt: nil, transport: transport, store: store,
-        progress: { progress in if progress.fraction > 0.05 { started.withLock { $0 = true } } })
+        progress: { progress in
+          if progress.fraction >= cancelAt { importTask.withLock { $0?.cancel() } }
+        })
     }
-    try await waitUntil { started.withLock { $0 } }
-    task.cancel()
+    importTask.withLock { $0 = task }
 
     let noteID: UUID
     do {
