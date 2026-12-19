@@ -33,6 +33,7 @@
     {"kind": "keyPoint", "text": "There was a glitch last time they ran.", "mustMention": ["glitch|bug"]},
     {"kind": "keyPoint", "text": "The speaker suggests standard positions for the microphones, with marks on the table top.", "mustMention": ["table top|standard positions"]}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Morgan"}
   ],

@@ -23,6 +23,7 @@
     {"kind": "keyPoint", "text": "This is the functional design meeting: user needs, technical effects and the working design.", "mustMention": ["functional design"]},
     {"kind": "commitment", "text": "Put the meeting minutes in the shared documents folder, including the unfinished ones, before next time.", "mustMention": ["shared documents|minutes"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [],
   "questions": [
     {"question": "Where will the minutes go?", "answer": "In the shared documents folder."},

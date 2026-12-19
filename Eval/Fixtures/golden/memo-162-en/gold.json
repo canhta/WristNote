@@ -34,6 +34,7 @@
     {"kind": "keyPoint", "text": "The likely reasons: SRI already does channel adaptation, and its finer-grained models are sensitive to echo artifacts.", "mustMention": ["channel adaptation|echo"]},
     {"kind": "commitment", "text": "Train on a larger data set, the Macrophone read speech.", "mustMention": ["macrophone|larger data set"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "SRI"},
     {"kind": "name", "text": "HTK"},

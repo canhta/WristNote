@@ -52,6 +52,7 @@
     {"kind": "keyPoint", "text": "The SmartKom parser gives the same crude M-three-L structure for all of these.", "mustMention": ["smartkom"]},
     {"kind": "commitment", "text": "Come up with a list of factors they need to get out of the parse, maybe with a switch for the context.", "mustMention": ["list of factors"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "SmartKom"}
   ],

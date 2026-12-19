@@ -51,6 +51,7 @@
     {"kind": "keyPoint", "text": "The responsibility was transferred to someone else, who said he would start working on it.", "mustMention": ["responsibility"]},
     {"kind": "commitment", "text": "Send an email tomorrow to ask if he received it.", "mustMention": ["email"], "owner": "me", "due": "2000-12-01"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "NSA"}
   ],

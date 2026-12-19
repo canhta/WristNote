@@ -25,6 +25,7 @@
     {"kind": "keyPoint", "text": "They may technically need two licences, one per machine.", "mustMention": ["two licences|two licenses|per machine|2 licences|2 licenses"]},
     {"kind": "commitment", "text": "Look at the actual Camtasia licence.", "mustMention": ["look", "licence|license"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "camtasia|Camtasia"}
   ],

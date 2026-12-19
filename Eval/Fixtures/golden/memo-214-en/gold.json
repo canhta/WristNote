@@ -17,6 +17,7 @@
     {"kind": "keyPoint", "text": "Nothing new on the hardware set-up this week; maybe the end of next week.", "mustMention": ["end of next week"]},
     {"kind": "commitment", "text": "Check with Robert again about the hardware.", "mustMention": ["robert"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Robert"}
   ],

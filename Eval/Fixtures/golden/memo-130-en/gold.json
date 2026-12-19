@@ -38,6 +38,7 @@
     {"kind": "keyPoint", "text": "The eye tracker categorises where the eye is, so any category can be pulled out per phase.", "mustMention": ["eye tracker"]},
     {"kind": "commitment", "text": "Talk to him about the addendum and which candidate is the right one.", "mustMention": ["talk to him"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "j. p.|JP"}
   ],

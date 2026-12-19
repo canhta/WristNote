@@ -32,6 +32,7 @@
     {"kind": "keyPoint", "text": "Only the deletions, substitutions and insertions for the well-matched case were written down.", "mustMention": ["well-matched|deletions"]},
     {"kind": "commitment", "text": "Work out the numbers for next week.", "mustMention": ["next week"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [],
   "questions": [
     {"question": "What does the experiment tweak?", "answer": "The insertion penalties."},

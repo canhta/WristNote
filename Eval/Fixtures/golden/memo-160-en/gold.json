@@ -48,6 +48,7 @@
     {"kind": "commitment", "text": "Send an email around, or write an FAQ on the web site, about using it.", "mustMention": ["email|faq"], "owner": "me"},
     {"kind": "keyPoint", "text": "Machines have attributes such as memory, speed and operating system that a job can ask for.", "mustMention": ["attributes"]}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Andreas"},
     {"kind": "name", "text": "Pmake"},

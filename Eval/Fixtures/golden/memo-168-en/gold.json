@@ -43,6 +43,7 @@
     {"kind": "keyPoint", "text": "Eddie will talk about the price and the manufacturing cost.", "mustMention": ["eddie"]},
     {"kind": "keyPoint", "text": "The speaker suggests a slim universal remote that works with any TV.", "mustMention": ["universal|slim"]}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Eddie"},
     {"kind": "name", "text": "Christine"},

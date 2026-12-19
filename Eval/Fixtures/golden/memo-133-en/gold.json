@@ -35,6 +35,7 @@
     {"kind": "commitment", "text": "Try to find out more about the paper; the national library is bound to have it.", "mustMention": ["find out"], "owner": "me"},
     {"kind": "keyPoint", "text": "She is not here next week and is back next Wednesday or Thursday.", "mustMention": ["wednesday|thursday"]}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Ballard"},
     {"kind": "number", "text": "ninety two"},

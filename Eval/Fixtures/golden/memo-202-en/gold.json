@@ -35,6 +35,7 @@
     {"kind": "keyPoint", "text": "The Albayzin labels were made automatically with HTK and are in a different format.", "mustMention": ["albayzin"]},
     {"kind": "commitment", "text": "Convert the Spanish labels to the network training format.", "mustMention": ["convert"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Albayzin"},
     {"kind": "name", "text": "HTK"},

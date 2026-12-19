@@ -30,6 +30,7 @@
     {"kind": "keyPoint", "text": "The speaker wants time stamps extracted along with the words.", "mustMention": ["time stamps"]},
     {"kind": "commitment", "text": "Take a look at putting them in a tuple.", "mustMention": ["take a look|tuple"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [],
   "questions": [
     {"question": "What should be extracted with the words?", "answer": "Time stamps."},

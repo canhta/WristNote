@@ -33,6 +33,7 @@
     {"kind": "keyPoint", "text": "Only one slot is fully free for now: one visitor or one intern at a time.", "mustMention": ["one visitor|intern"]},
     {"kind": "commitment", "text": "Find out about the separations between rooms for next time.", "mustMention": ["separations"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "number", "text": "four"}
   ],

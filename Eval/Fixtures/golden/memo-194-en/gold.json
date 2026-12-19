@@ -35,6 +35,7 @@
     {"kind": "commitment", "text": "Talk to the listener about it.", "mustMention": ["talk"], "owner": "me"},
     {"kind": "keyPoint", "text": "The speaker has to leave at three thirty to make a call and can only stay for the digits.", "mustMention": ["three thirty|3:30|3.30|15:30"]}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "number", "text": "three thirty|3:30|3.30|15:30"}
   ],

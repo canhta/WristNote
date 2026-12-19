@@ -23,6 +23,7 @@
     {"kind": "keyPoint", "text": "A rubber case rules out the cover, so a lock would have to be a button.", "mustMention": ["rubber case|lock"]},
     {"kind": "commitment", "text": "Speak with the button department about a lock button.", "mustMention": ["button department"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [],
   "questions": [
     {"question": "Which colours are suggested?", "answer": "Black with yellow."},

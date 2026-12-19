@@ -19,6 +19,7 @@
     {"kind": "commitment", "text": "Email the listener the more recent version.", "mustMention": ["email"], "owner": "me"},
     {"kind": "keyPoint", "text": "There were probably only a few small changes.", "mustMention": ["changes"]}
   ],
+  "forbidden": [],
   "entities": [],
   "questions": [
     {"question": "What will the speaker email?", "answer": "The more recent version."},

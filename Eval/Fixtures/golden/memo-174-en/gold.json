@@ -36,6 +36,7 @@
     {"kind": "commitment", "text": "Take a look at it.", "mustMention": ["take a look"], "owner": "me"},
     {"kind": "keyPoint", "text": "They need to work thirty minutes again.", "mustMention": ["thirty minutes|30 minutes"]}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "number", "text": "thirty minutes|30 minutes"}
   ],

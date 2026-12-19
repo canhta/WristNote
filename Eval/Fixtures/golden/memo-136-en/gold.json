@@ -41,6 +41,7 @@
     {"kind": "commitment", "text": "Put together the agenda.", "mustMention": ["agenda"], "owner": "me"},
     {"kind": "commitment", "text": "Type up the minutes and email them out to everyone.", "mustMention": ["minutes"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Alima"}
   ],

@@ -49,6 +49,7 @@
     {"kind": "keyPoint", "text": "The end could have a point-form list of things still being worked on.", "mustMention": ["point form"]},
     {"kind": "commitment", "text": "Take one quick look over them once they are sent to the speaker.", "mustMention": ["look over"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Java"}
   ],

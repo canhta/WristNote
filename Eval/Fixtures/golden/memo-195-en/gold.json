@@ -20,6 +20,7 @@
     {"kind": "decision", "text": "They will meet again on Thursday at one.", "mustMention": ["thursday at one|thursday at 1|thursday at 1:00"]},
     {"kind": "commitment", "text": "Run through the talk for EML, which highlights all their work, at Thursday's meeting.", "mustMention": ["eml"], "owner": "me", "due": "2001-06-21"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "date", "text": "Thursday"},
     {"kind": "name", "text": "EML"}

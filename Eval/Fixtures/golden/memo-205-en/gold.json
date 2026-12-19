@@ -35,6 +35,7 @@
     {"kind": "commitment", "text": "Get the whole system running on Swede and on this machine.", "mustMention": ["swede"], "owner": "me"},
     {"kind": "commitment", "text": "Maybe show the state of the system next Monday.", "mustMention": ["next monday"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Swede"},
     {"kind": "name", "text": "Ralph"},

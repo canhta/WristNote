@@ -44,6 +44,7 @@
     {"kind": "commitment", "text": "Order everything by time stamp.", "mustMention": ["order"], "owner": "me"},
     {"kind": "keyPoint", "text": "Many numbers at the beginning of the XML files have no time stamps.", "mustMention": ["time stamps"]}
   ],
+  "forbidden": [],
   "entities": [],
   "questions": [
     {"question": "What does the speaker need the raw text for?", "answer": "To find out how to put the segments into bins."},

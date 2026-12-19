@@ -54,6 +54,7 @@
     {"kind": "keyPoint", "text": "Acts coded z (no label), statements and quoted material were ignored.", "mustMention": ["quote|quoted"]},
     {"kind": "commitment", "text": "Finish the polishing tonight and put it up so it can be used.", "mustMention": ["tonight|put it up"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "number", "text": "five"}
   ],

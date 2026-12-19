@@ -33,6 +33,7 @@
     {"kind": "commitment", "text": "Look into any medical background on the ergonomics, so nobody sues over repetitive strain injury.", "mustMention": ["medical"], "owner": "me"},
     {"kind": "commitment", "text": "Try to get hold of them for the next meeting.", "mustMention": ["next meeting"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "number", "text": "thirty five|thirty-five|35"},
     {"kind": "number", "text": "fifty five|fifty-five|55"},

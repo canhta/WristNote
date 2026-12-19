@@ -46,6 +46,7 @@
     {"kind": "commitment", "text": "Retrain the short models in a few hours on the SRI machines if needed.", "mustMention": ["retrain"], "owner": "me"},
     {"kind": "keyPoint", "text": "Using the whole training set for normalizations would give David much more data to process.", "mustMention": ["david"]}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "SRI"},
     {"kind": "name", "text": "David"}

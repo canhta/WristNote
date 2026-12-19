@@ -41,6 +41,7 @@
     {"kind": "keyPoint", "text": "Transcribing the first session found one thousand acoustic events besides overlaps.", "mustMention": ["one thousand|1,000|1000|a thousand"]},
     {"kind": "commitment", "text": "Test the overlap parameters, such as pitch difference, against the other acoustic events to find false hypotheses.", "mustMention": ["false hypothesis|pitch difference"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "number", "text": "one thousand|1,000|1000|a thousand"}
   ],

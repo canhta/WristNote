@@ -53,6 +53,7 @@
     {"kind": "commitment", "text": "Send the graph to everyone.", "mustMention": ["send it"], "owner": "me"},
     {"kind": "keyPoint", "text": "Channel selection is the most used function, with volume a little higher than the rest.", "mustMention": ["channel selection"]}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "number", "text": "a hundred"},
     {"kind": "number", "text": "seventy five percent"},

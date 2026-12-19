@@ -25,6 +25,7 @@
     {"kind": "keyPoint", "text": "Separating the rooms is probably not possible: it needs a new wall and a new door.", "mustMention": ["door"]},
     {"kind": "keyPoint", "text": "The two one-person rooms on the left could go to some of the four professors.", "mustMention": ["professors"]}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Susan"},
     {"kind": "number", "text": "four|4"}

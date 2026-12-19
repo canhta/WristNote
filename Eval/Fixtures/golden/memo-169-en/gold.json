@@ -49,6 +49,7 @@
     {"kind": "keyPoint", "text": "Next: come up with the functional design and discuss it with Ed.", "mustMention": ["functional design"]},
     {"kind": "commitment", "text": "Copy and share all the emails so everyone knows what is happening.", "mustMention": ["emails"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Christine"},
     {"kind": "name", "text": "Ed"}

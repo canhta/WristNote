@@ -27,6 +27,7 @@
     {"kind": "commitment", "text": "Try to find out whether Gisella can sit with the other admin.", "mustMention": ["find out"], "owner": "me"},
     {"kind": "keyPoint", "text": "These questions are hard because they involve changing the school's offices.", "mustMention": ["offices of the school"]}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Gisella"}
   ],

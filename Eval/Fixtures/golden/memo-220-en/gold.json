@@ -35,6 +35,7 @@
     {"kind": "commitment", "text": "Test the new noise estimate on TI-digits, where the noises vary.", "mustMention": ["test it|ti-digits"], "owner": "me"},
     {"kind": "keyPoint", "text": "The best system they still have is their own system with France Telecom's noise compensation scheme.", "mustMention": ["france-telecom|france telecom"]}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "SpeechDat-Car"},
     {"kind": "name", "text": "TI-digits"},

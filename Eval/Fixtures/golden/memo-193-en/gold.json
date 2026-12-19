@@ -27,6 +27,7 @@
     {"kind": "commitment", "text": "Talk to some of the group about which constructions the speaker is looking for.", "mustMention": ["constructions"], "owner": "me"},
     {"kind": "keyPoint", "text": "The speaker has to do Verb Phrase and unbounded dependencies.", "mustMention": ["unbounded dependencies"]}
   ],
+  "forbidden": [],
   "entities": [],
   "questions": [
     {"question": "Who will the speaker talk to?", "answer": "Some of the people in the group."},

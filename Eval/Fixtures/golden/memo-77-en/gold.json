@@ -58,6 +58,7 @@
     {"kind": "keyPoint", "text": "A frame can be egocentric or allocentric.", "mustMention": ["allocentric"]},
     {"kind": "commitment", "text": "Send the link to the paper \"An Anatomy of a Spatial Description\".", "mustMention": ["link|Anatomy"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "EML"},
     {"kind": "name", "text": "An Anatomy of a Spatial Description"}

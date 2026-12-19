@@ -31,6 +31,7 @@
     {"kind": "keyPoint", "text": "People who can log on can book it; the lab's details are on a web page Frank made.", "mustMention": ["frank"]},
     {"kind": "commitment", "text": "Get Camtasia working to make an instructional video.", "mustMention": ["camtasia"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Frank"},
     {"kind": "name", "text": "Camtasia"}

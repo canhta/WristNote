@@ -34,6 +34,7 @@
     {"kind": "commitment", "text": "Sort out the tax forms before sending the paperwork in.", "mustMention": ["tax"], "owner": "me"},
     {"kind": "keyPoint", "text": "A form asks for the A level examining board, which seems ridiculous to the speaker.", "mustMention": ["examining board"]}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Appleton Tower"}
   ],

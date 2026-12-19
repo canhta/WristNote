@@ -23,6 +23,7 @@
     {"kind": "keyPoint", "text": "Too many windows pop up, especially with a touch pad.", "mustMention": ["windows|touch pad"]},
     {"kind": "commitment", "text": "Check what double click does at the moment.", "mustMention": ["double click"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [],
   "questions": [
     {"question": "What will the speaker check?", "answer": "What double click does."},

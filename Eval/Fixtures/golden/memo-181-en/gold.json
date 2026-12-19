@@ -33,6 +33,7 @@
     {"kind": "keyPoint", "text": "Word frequencies have to be recalculated only for the speaker's own text segments.", "mustMention": ["frequency|segments"]},
     {"kind": "commitment", "text": "Concatenate the text chunks and run the frequency count over them.", "mustMention": ["concatenate"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [],
   "questions": [
     {"question": "What does the speaker need for the agreement work?", "answer": "The most frequent words."},

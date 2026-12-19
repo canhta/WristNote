@@ -20,6 +20,7 @@
     {"kind": "keyPoint", "text": "Dialogue IDs start at zero for each meeting rather than running continuously.", "mustMention": ["zero"]},
     {"kind": "commitment", "text": "Change the dialogue IDs and the index files so they run continuously.", "mustMention": ["index files|change that"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [],
   "questions": [
     {"question": "Where do the dialogue IDs start?", "answer": "At zero for each meeting."},

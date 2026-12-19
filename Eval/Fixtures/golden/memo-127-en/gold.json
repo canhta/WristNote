@@ -44,6 +44,7 @@
     {"kind": "keyPoint", "text": "The induction is fifteen minutes on each of several topics, such as fire safety and data protection.", "mustMention": ["fire safety"]},
     {"kind": "commitment", "text": "Give the report on Friday or so.", "mustMention": ["report"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "date", "text": "thursday"},
     {"kind": "date", "text": "friday"},

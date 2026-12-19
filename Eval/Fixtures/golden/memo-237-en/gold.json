@@ -27,6 +27,7 @@
     {"kind": "keyPoint", "text": "If they agree on a common solution they go back to this slide; otherwise they start from scratch.", "mustMention": ["from scratch"]},
     {"kind": "commitment", "text": "Bring a walkman.", "mustMention": ["walkman"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "David"}
   ],

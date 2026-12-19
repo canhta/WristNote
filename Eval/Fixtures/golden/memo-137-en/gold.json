@@ -34,6 +34,7 @@
     {"kind": "commitment", "text": "Write up what they have done and send it out to everybody.", "mustMention": ["write up"], "owner": "me"},
     {"kind": "keyPoint", "text": "They leave the microphones here and take the laptops.", "mustMention": ["microphones"]}
   ],
+  "forbidden": [],
   "entities": [],
   "questions": [
     {"question": "What interface are most people used to?", "answer": "A small keypad."},

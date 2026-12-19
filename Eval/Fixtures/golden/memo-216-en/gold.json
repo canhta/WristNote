@@ -33,6 +33,7 @@
     {"kind": "keyPoint", "text": "The speaker hasn't had time to check what information is available there.", "mustMention": ["check it out|check"]},
     {"kind": "keyPoint", "text": "Daimler-Chrysler research is in Palo Alto and in Ulm, Germany.", "mustMention": ["daimler-chrysler|ulm"]}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Miguel"},
     {"kind": "name", "text": "Daimler-Chrysler"},

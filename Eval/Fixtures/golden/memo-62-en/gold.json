@@ -38,6 +38,7 @@
     {"kind": "keyPoint", "text": "More channels would need two boards, which brings a synchronization issue, plus another ADD and mixer.", "mustMention": ["synchronization|two boards"]},
     {"kind": "commitment", "text": "Send mail to Dan and ask him.", "mustMention": ["Dan"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Dan"},
     {"kind": "number", "text": "eight"},

@@ -26,6 +26,7 @@
     {"kind": "keyPoint", "text": "It hasn't been sent yet but it is getting ready.", "mustMention": ["getting ready"]},
     {"kind": "commitment", "text": "Send a sentence describing the work on supporting digits, phrased in passive voice.", "mustMention": ["sentence|passive"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [],
   "questions": [
     {"question": "What will the speaker send?", "answer": "A sentence about the work supporting digits."},

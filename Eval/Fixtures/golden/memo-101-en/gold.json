@@ -25,6 +25,7 @@
     {"kind": "commitment", "text": "Write a script that sets the class path so it can be run from a script.", "mustMention": ["class path"], "owner": "me"},
     {"kind": "keyPoint", "text": "Some of the code needs sanity checking.", "mustMention": ["sanity checking"]}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "number", "text": "twenty"}
   ],

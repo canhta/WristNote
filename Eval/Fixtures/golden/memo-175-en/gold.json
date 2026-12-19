@@ -55,6 +55,7 @@
     {"kind": "commitment", "text": "Get back to it later.", "mustMention": ["get back"], "owner": "me"},
     {"kind": "keyPoint", "text": "They will use hard plastic, which allows non-rubber buttons.", "mustMention": ["hard plastic"]}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "number", "text": "twelve|12"},
     {"kind": "name", "text": "ipod|iPod"}

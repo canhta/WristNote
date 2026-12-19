@@ -33,6 +33,7 @@
     {"kind": "keyPoint", "text": "Ericsson works on the filter bank.", "mustMention": ["Ericsson"]},
     {"kind": "commitment", "text": "Call the OGI people and try to convince them to use the new filters.", "mustMention": ["OGI|call them"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Ericsson"},
     {"kind": "name", "text": "OGI"}

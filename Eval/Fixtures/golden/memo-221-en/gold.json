@@ -42,6 +42,7 @@
     {"kind": "keyPoint", "text": "Using the channel zero VAD to drop frames reached about sixty-seven percent.", "mustMention": ["sixty-seven|67"]},
     {"kind": "commitment", "text": "Still try all of this on TI-digits and investigate why it isn't improving there.", "mustMention": ["ti-digits"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "SpeechDat-Car"},
     {"kind": "name", "text": "TI-digits"},

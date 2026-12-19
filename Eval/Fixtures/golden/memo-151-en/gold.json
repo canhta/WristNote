@@ -42,6 +42,7 @@
     {"kind": "keyPoint", "text": "The word transcripts and speaker change are needed now, as quickly as possible.", "mustMention": ["speaker change|word transcripts"]},
     {"kind": "commitment", "text": "Download Transcriber and look at it with Jane.", "mustMention": ["transcriber"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Liz"},
     {"kind": "name", "text": "Jane"},

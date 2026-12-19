@@ -25,6 +25,7 @@
     {"kind": "keyPoint", "text": "The topic box is based on a NITE text area, which has some highlighting.", "mustMention": ["topic box"]},
     {"kind": "commitment", "text": "Look at the NITE text area and its highlighting.", "mustMention": ["text area|highlight"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [],
   "questions": [
     {"question": "What is the topic box based on?", "answer": "A NITE text area."},

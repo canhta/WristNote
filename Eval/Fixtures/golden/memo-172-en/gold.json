@@ -37,6 +37,7 @@
     {"kind": "keyPoint", "text": "They don't say what it costs; with speech recognition an LCD would be better too.", "mustMention": ["lcd|l. c. d."]},
     {"kind": "commitment", "text": "Give them the design.", "mustMention": ["design"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [],
   "questions": [
     {"question": "Who recommended speech?", "answer": "The technology department."},

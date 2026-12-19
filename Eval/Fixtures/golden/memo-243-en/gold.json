@@ -28,6 +28,7 @@
     {"kind": "commitment", "text": "Make the directory readable for the others.", "mustMention": ["readable"], "owner": "me"},
     {"kind": "keyPoint", "text": "The directory is the speaker's number, in all the emails, with a folder NLSSD.", "mustMention": ["n. l. s. s. d.|nlssd|number"]}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "number", "text": "o. four five five five six o.|0455560"}
   ],

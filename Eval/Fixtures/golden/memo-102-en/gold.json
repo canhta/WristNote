@@ -40,6 +40,7 @@
     {"kind": "keyPoint", "text": "They should write some user documentation, such as little help files.", "mustMention": ["documentation|help files"]},
     {"kind": "commitment", "text": "Put the right version of the code back in the group directory today.", "mustMention": ["group directory"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "number", "text": "three days"}
   ],

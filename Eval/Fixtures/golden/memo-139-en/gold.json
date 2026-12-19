@@ -27,6 +27,7 @@
     {"kind": "commitment", "text": "Put the document in the shared documents again.", "mustMention": ["shared documents"], "owner": "me"},
     {"kind": "keyPoint", "text": "It can't be opened because it asks for a username or password.", "mustMention": ["password"]}
   ],
+  "forbidden": [],
   "entities": [],
   "questions": [
     {"question": "Where will the speaker put the document again?", "answer": "In the shared documents."},

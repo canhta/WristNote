@@ -18,6 +18,7 @@
     {"kind": "commitment", "text": "Ask Maggie and Pierrette if they have any preferences.", "mustMention": ["maggie|pierrette"], "owner": "me"},
     {"kind": "keyPoint", "text": "They are not at the meeting, so out of courtesy they should be asked first.", "mustMention": ["courtesy"]}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Maggie"},
     {"kind": "name", "text": "Pierrette"}

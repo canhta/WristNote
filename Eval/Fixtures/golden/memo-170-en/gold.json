@@ -40,6 +40,7 @@
     {"kind": "keyPoint", "text": "They should also use solar cells with the microphone and speaker on the advanced chip.", "mustMention": ["solar cells"]},
     {"kind": "commitment", "text": "Find out more about the multiple chip design before the next meeting.", "mustMention": ["find out"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [],
   "questions": [
     {"question": "What material does the speaker recommend?", "answer": "Exotic wood."},

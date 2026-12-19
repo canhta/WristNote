@@ -35,6 +35,7 @@
     {"kind": "keyPoint", "text": "Slash-scratch and slash-X disks are not backed up; slash-D disks are.", "mustMention": ["backed up"]},
     {"kind": "keyPoint", "text": "Slash-scratch is lost when a machine is replaced, so keep only copies of server data there.", "mustMention": ["scratch"]}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Nutmeg"},
     {"kind": "name", "text": "Mustard"}

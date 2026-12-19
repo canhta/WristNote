@@ -43,6 +43,7 @@
     {"kind": "followUp", "text": "The designers will work with Play-Doh.", "mustMention": ["play doh"], "owner": "others"},
     {"kind": "commitment", "text": "Get the minutes up as soon as possible.", "mustMention": ["minutes"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "number", "text": "thirty minutes"},
     {"kind": "name", "text": "play doh|Play-Doh"}

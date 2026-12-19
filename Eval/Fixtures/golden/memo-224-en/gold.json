@@ -25,6 +25,7 @@
     {"kind": "keyPoint", "text": "The AMI data is there; hub set A is, the speaker thinks, transcribed in final form, and the wikis can be checked.", "mustMention": ["wikis"]},
     {"kind": "commitment", "text": "Look up what Barbara says somebody has done for chunks.", "mustMention": ["look up"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "a. m. i.|AMI"},
     {"kind": "name", "text": "Barbara"}

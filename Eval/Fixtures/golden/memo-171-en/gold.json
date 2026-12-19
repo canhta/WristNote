@@ -21,6 +21,7 @@
     {"kind": "keyPoint", "text": "The speaker asks whether two weeks is close enough.", "mustMention": ["two weeks|2 weeks"]},
     {"kind": "commitment", "text": "Get back to them on that.", "mustMention": ["get back"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "number", "text": "a month|one month|1 month"},
     {"kind": "number", "text": "six months|6 months"},

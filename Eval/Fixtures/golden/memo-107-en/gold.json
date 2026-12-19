@@ -40,6 +40,7 @@
     {"kind": "commitment", "text": "Email Jonathan to ask if the meeting can move from twelve to one o'clock.", "mustMention": ["jonathan"], "owner": "me"},
     {"kind": "keyPoint", "text": "That would give them an hour beforehand to discuss their questions.", "mustMention": ["hour"]}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Jonathan"},
     {"kind": "name", "text": "Colin"},

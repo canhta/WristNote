@@ -44,6 +44,7 @@
     {"kind": "keyPoint", "text": "Participants only needed to sign once; they were promised a chance to review.", "mustMention": ["sign once"]},
     {"kind": "commitment", "text": "Send a follow-up about the date.", "mustMention": ["follow-up"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Jane"},
     {"kind": "date", "text": "July fifteenth"}

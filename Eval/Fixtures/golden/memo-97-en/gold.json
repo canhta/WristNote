@@ -40,6 +40,7 @@
     {"kind": "keyPoint", "text": "HTK is now compiled for the Linux machines, including the five-processor one from IBM.", "mustMention": ["Linux"]},
     {"kind": "commitment", "text": "Let them know how changing the iterations from seven to three affects the baseline.", "mustMention": ["let you know|iterations"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "HTK"},
     {"kind": "name", "text": "IBM"},

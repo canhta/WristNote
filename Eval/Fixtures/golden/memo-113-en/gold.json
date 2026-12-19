@@ -28,6 +28,7 @@
     {"kind": "keyPoint", "text": "The utterance timings for the whole corpus came to nine megabytes, and the words should be similar.", "mustMention": ["nine"]},
     {"kind": "commitment", "text": "Send one file of the first meeting to everyone who needs it, to check it is what they want.", "mustMention": ["one file|first meeting"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "amount", "text": "nine mega byte|nine megami byte"}
   ],

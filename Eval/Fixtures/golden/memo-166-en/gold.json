@@ -43,6 +43,7 @@
     {"kind": "decision", "text": "They will just try the CrossPads and see what happens.", "mustMention": ["see what happens"]},
     {"kind": "commitment", "text": "Ask for the note-taking minutes whenever data is recorded.", "mustMention": ["ask for|minutes"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "CrossPads"}
   ],

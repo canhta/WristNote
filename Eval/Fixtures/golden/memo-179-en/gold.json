@@ -43,6 +43,7 @@
     {"kind": "keyPoint", "text": "They need to decide whether to organise people by rank or by project; another group will work on the same plan this week.", "mustMention": ["rank|project"]},
     {"kind": "commitment", "text": "Give a presentation with Andre to the university administrators on the second.", "mustMention": ["presentations|administrators"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Andre"},
     {"kind": "number", "text": "three|3"},

@@ -45,6 +45,7 @@
     {"kind": "keyPoint", "text": "The case is hard plastic; titanium is too expensive.", "mustMention": ["titanium|hard plastic"]},
     {"kind": "commitment", "text": "Check the chip.", "mustMention": ["check it"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [],
   "questions": [
     {"question": "Which chip do they need?", "answer": "The regular chip."},

@@ -33,6 +33,7 @@
     {"kind": "commitment", "text": "Try concatenating the words and send the result to the listener to check.", "mustMention": ["send"], "owner": "me"},
     {"kind": "keyPoint", "text": "The output is one file per meeting, ordered by utterance start times.", "mustMention": ["one file for each meeting|starting times"]}
   ],
+  "forbidden": [],
   "entities": [],
   "questions": [
     {"question": "What will the speaker send?", "answer": "The concatenated words."},

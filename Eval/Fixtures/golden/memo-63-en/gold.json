@@ -44,6 +44,7 @@
     {"kind": "keyPoint", "text": "Numbering keeps the transcripts from getting out of sequence when a section is heard again.", "mustMention": ["sequence"]},
     {"kind": "commitment", "text": "Talk to Brian and see what he thinks.", "mustMention": ["Brian"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Brian"},
     {"kind": "number", "text": "twenty- three|twenty-three|23"}

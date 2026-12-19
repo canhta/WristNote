@@ -51,6 +51,7 @@
     {"kind": "commitment", "text": "Try the SRI front-end without VTL as a quick diagnostic.", "mustMention": ["without vtl"], "owner": "me"},
     {"kind": "keyPoint", "text": "They could also try vocal tract length warping with the ICSI front-end.", "mustMention": ["warping"]}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "ROVER"},
     {"kind": "name", "text": "ICSI"},

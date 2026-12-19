@@ -34,6 +34,7 @@
     {"kind": "keyPoint", "text": "The speaker edits the raw HTML rather than use a tool.", "mustMention": ["HTML"]},
     {"kind": "commitment", "text": "Put the web pages together once people send pointers.", "mustMention": ["put it together|pointers"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Dan"}
   ],

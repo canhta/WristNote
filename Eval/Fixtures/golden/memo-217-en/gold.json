@@ -34,6 +34,7 @@
     {"kind": "commitment", "text": "After Miguel's talk, give a few slides on where the project proposal is going.", "mustMention": ["slides|project proposal"], "owner": "me"},
     {"kind": "keyPoint", "text": "Homework for the next meeting, probably the UMTS services pointer everybody got from the speaker.", "mustMention": ["homework"]}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Miguel Sanchez"},
     {"kind": "name", "text": "Jordi Domingo Pasqual"},

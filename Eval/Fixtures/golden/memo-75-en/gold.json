@@ -36,6 +36,7 @@
     {"kind": "commitment", "text": "Send a pointer to a fish-eye Java applet for showing the connections of a node.", "mustMention": ["applet"], "owner": "me"},
     {"kind": "commitment", "text": "Give the input on the internal structure, maybe node by node, this week.", "mustMention": ["internal structure|node"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "JavaBayes"},
     {"kind": "number", "text": "two weeks"}

@@ -42,6 +42,7 @@
     {"kind": "keyPoint", "text": "Moderate settings leave musical noise; stronger ones distort speech; so far it does not help.", "mustMention": ["musical noise"]},
     {"kind": "commitment", "text": "Try smoothing the result of the subtraction with a filter to get rid of the musical noise.", "mustMention": ["smooth"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Makhoul"},
     {"kind": "number", "text": "twenty-five|25"}

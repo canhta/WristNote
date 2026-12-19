@@ -34,6 +34,7 @@
     {"kind": "commitment", "text": "Look into why the averages vary, perhaps laughter.", "mustMention": ["look at it"], "owner": "me"},
     {"kind": "keyPoint", "text": "Calculating the averages took well over half an hour: seventy five hours, six speakers, a value every point o one six seconds.", "mustMention": ["half an hour|seventy five"]}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "number", "text": "one hundred"},
     {"kind": "number", "text": "one hundred sixty"},

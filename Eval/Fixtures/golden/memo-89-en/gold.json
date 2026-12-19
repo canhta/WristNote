@@ -32,6 +32,7 @@
     {"kind": "keyPoint", "text": "Downloading a whole meeting ahead of time covers the presentation if something goes wrong.", "mustMention": ["ahead of time|whole meeting"]},
     {"kind": "commitment", "text": "Start working on this on Monday July second and look more carefully at what they have.", "mustMention": ["July second|look more carefully"], "owner": "me", "due": "2001-07-02"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "date", "text": "July second"}
   ],

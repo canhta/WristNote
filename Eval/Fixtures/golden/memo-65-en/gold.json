@@ -43,6 +43,7 @@
     {"kind": "keyPoint", "text": "Another wireless base station is about nine hundred dollars plus eight hundred per channel, and would allow up to nine wireless mikes.", "mustMention": ["nine hundred|base station"]},
     {"kind": "commitment", "text": "Look into how to daisy-chain the base stations, then order them.", "mustMention": ["daisy-chain"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "amount", "text": "nine hundred dollars"},
     {"kind": "amount", "text": "eight hundred"},

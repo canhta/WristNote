@@ -26,6 +26,7 @@
     {"kind": "keyPoint", "text": "The selected design takes more time; each person could send one image from the movie.", "mustMention": ["one image|1 image|a single image"]},
     {"kind": "commitment", "text": "Make the poster design anyway.", "mustMention": ["make"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "julianne moore|Julianne Moore"},
     {"kind": "name", "text": "american beauty|American Beauty"}

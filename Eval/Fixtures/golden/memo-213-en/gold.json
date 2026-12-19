@@ -50,6 +50,7 @@
     {"kind": "commitment", "text": "Ask Don to cut the segments for the distant mike from a different channel.", "mustMention": ["distant mike|segments"], "owner": "me"},
     {"kind": "keyPoint", "text": "With the distant microphone, speaker normalization is an issue because the speaker is unknown.", "mustMention": ["speaker normalization"]}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Don"}
   ],
