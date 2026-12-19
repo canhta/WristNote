@@ -5,8 +5,8 @@ import NoteKit
 /// WristNote, not a Destination (a place outside WristNote, GLOSSARY.md): every
 /// Note goes to it, with no off switch, no Rule and no delivery record.
 public protocol WatchDelivery: Sendable {
-  /// Sends a ready Note to the Watch: what it shows, the Evidence clips it
-  /// replays, and a notification that the Note is ready.
+  /// Sends a ready Note to the Watch: what it shows and the Evidence clips
+  /// it replays.
   func send(_ note: Delivery) async
   /// Tells the Watch where a Note that is not ready yet stands: a bare
   /// `WatchNote` with its status.

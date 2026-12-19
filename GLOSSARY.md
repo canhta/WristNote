@@ -46,6 +46,14 @@ _Avoid_: My task, promise, action item
 An **Item** someone else requested of the **Wearer**.
 _Avoid_: Asked of me, request, incoming task
 
+**Task**:
+An **Item** that is a to-do but neither a **Commitment** nor an **Ask**, such as one a memo lists.
+_Avoid_: Action item, todo item
+
+**To-do**:
+A **Commitment**, Task or **Ask**: an **Item** the **Wearer** can tick off and add to Reminders, with a title, details, a due day and time, an owner and a priority. A word for code and docs; the **Wearer** reads the kind's name.
+_Avoid_: Action item, reminder (that is what Reminders makes of it)
+
 **Follow-up**:
 An **Item** the **Wearer** is waiting on from someone else.
 _Avoid_: Waiting-for, dependency
@@ -133,6 +141,10 @@ What the **Wearer** reads, one word per concept on every surface (iPhone, Watch,
 | Destination | nơi nhận | |
 | Item | mục | |
 | Commitment | Cam kết | |
+| Task | Việc cần làm | |
+| Done / Not Done | Xong / Chưa xong | The tick on a to-do. |
+| In Reminders | Đã có trong Lời nhắc | A to-do already added. |
+| Priority: High / Medium / Low / None | Mức ưu tiên: Cao / Trung bình / Thấp / Không có | |
 | Ask | Yêu cầu | Something someone asked of the **Wearer**. |
 | Follow-up | Chờ phản hồi | What the **Wearer** waits on from someone else. |
 | Decision | Quyết định | |

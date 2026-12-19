@@ -90,7 +90,7 @@ import WristKitTestSupport
         DraftFlag(markIndex: 3, summary: "Vendor call moved to Friday."),
       ]))
     let wholeNote = ScriptedDestination("files")
-    let itemsOnly = ScriptedDestination("reminders", itemKinds: [.commitment])
+    let itemsOnly = ScriptedDestination("reminders", takesToDos: true)
     let watch = FakeWatch()
     let pipeline = NotePipeline(
       modelContainer: container,

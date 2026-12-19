@@ -14,9 +14,10 @@ import NoteKit
 /// the device and nothing is billed.
 public struct AppleEngine: Transcriber, NoteWriter {
   /// The tokens a request keeps free for what the model generates: the most a
-  /// Note answer holds (`AppleSchema.maxItems` Items and `maxFlags` Flags),
-  /// measured at about 55 tokens an Item.
-  static let answerReserve = 1_000
+  /// Note answer holds (`AppleSchema.maxItems` Items and `maxFlags` Flags):
+  /// measured at about 55 tokens an Item before to-dos had a title, details,
+  /// urgency and a time of day, which add about as much again (estimated).
+  static let answerReserve = 1_500
   /// The most Segments transcribed at once.
   static let maxConcurrentTranscriptions = 2
 

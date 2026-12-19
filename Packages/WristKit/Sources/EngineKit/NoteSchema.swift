@@ -97,8 +97,12 @@ enum NoteSchema {
         "days": nullableInteger,
         "weekday": ["type": ["string", "null"], "enum": weekdays + [NSNull()]],
         "weeksAhead": nullableInteger,
+        "hour": nullableInteger,
+        "minute": nullableInteger,
       ],
-      "required": ["kind", "year", "month", "day", "days", "weekday", "weeksAhead"],
+      "required": [
+        "kind", "year", "month", "day", "days", "weekday", "weeksAhead", "hour", "minute",
+      ],
       "additionalProperties": false,
     ]
     let item: [String: Any] = [
@@ -106,6 +110,9 @@ enum NoteSchema {
       "properties": [
         "kind": ["type": "string", "enum": ItemKind.allCases.map(\.rawValue)],
         "text": ["type": "string"],
+        "toDoTitle": ["type": "string"],
+        "toDoDetails": ["type": "string"],
+        "urgent": ["type": "boolean"],
         "wristText": ["type": "string", "pattern": wristTextPattern],
         "owner": owner,
         "due": due,
@@ -114,7 +121,8 @@ enum NoteSchema {
         "quote": ["type": "string"],
       ],
       "required": [
-        "kind", "text", "wristText", "owner", "due", "confidence", "segmentIDs", "quote",
+        "kind", "text", "toDoTitle", "toDoDetails", "urgent", "wristText", "owner", "due",
+        "confidence", "segmentIDs", "quote",
       ],
       "additionalProperties": false,
     ]
@@ -162,10 +170,15 @@ enum NoteSchema {
       let days: Int?
       let weekday: String?
       let weeksAhead: Int?
+      let hour: Int?
+      let minute: Int?
     }
     struct Item: Decodable {
       let kind: ItemKind
       let text: String
+      let toDoTitle: String
+      let toDoDetails: String
+      let urgent: Bool
       let wristText: String
       let owner: Owner
       let due: Due
@@ -193,9 +206,13 @@ enum NoteSchema {
           return DraftItem(
             kind: NoteSchema.kind(item.kind, ownedBy: owner),
             text: item.text,
+            title: item.toDoTitle,
+            details: item.toDoDetails,
             wristText: item.wristText,
             owner: owner,
             due: NoteSchema.spokenDate(item.due),
+            dueTime: NoteSchema.spokenTime(item.due),
+            priority: item.urgent ? .high : nil,
             confidence: item.confidence,
             evidence: Evidence(
               segmentIDs: item.segmentIDs,
@@ -241,6 +258,15 @@ enum NoteSchema {
     default:
       return .ambiguous
     }
+  }
+
+  /// The time of day said with the due date; nil without a day or an hour,
+  /// or for a time no clock has.
+  static func spokenTime(_ due: Note.Due) -> SpokenTime? {
+    guard due.kind != "none", let hour = due.hour, (0...23).contains(hour) else { return nil }
+    let minute = due.minute ?? 0
+    guard (0...59).contains(minute) else { return nil }
+    return SpokenTime(hour: hour, minute: minute)
   }
 
   /// Where `quote` begins in `segment`, on the Engine's timeline. The

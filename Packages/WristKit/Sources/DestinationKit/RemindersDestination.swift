@@ -19,8 +19,8 @@ public struct RemindersSettings: Sendable {
     suiteName.flatMap(UserDefaults.init(suiteName:)) ?? .standard
   }
 
-  /// Whether Commitments are added automatically. Off until the Wearer
-  /// allows access to Reminders.
+  /// Whether to-dos are added automatically. Off until the Wearer allows
+  /// access to Reminders.
   public var isEnabled: Bool {
     get { defaults.bool(forKey: Self.enabledKey) }
     nonmutating set { defaults.set(newValue, forKey: Self.enabledKey) }
@@ -45,13 +45,19 @@ public struct RemindersSetup: Sendable {
 
   public var isOn: Bool { settings.isEnabled }
 
-  /// Asks for access to Reminders if it is not granted yet; Commitments are
-  /// added automatically only if the Wearer allows it. Returns whether they
-  /// are.
+  /// Asks for access to Reminders if it is not granted yet; to-dos are added
+  /// automatically only if the Wearer allows it. Returns whether they are.
   public func turnOn() async throws -> Bool {
     let granted = try await store.requestAccess()
     settings.isEnabled = granted
     return granted
+  }
+
+  /// Asks for access to Reminders if it is not granted yet, without turning
+  /// automatic reminders on: for adding to-dos the Wearer chose. Returns
+  /// whether access is granted.
+  public func allowAccess() async throws -> Bool {
+    try await store.requestAccess()
   }
 
   public func turnOff() {
@@ -70,12 +76,13 @@ public struct RemindersSetup: Sendable {
   }
 }
 
-/// Adds the Commitments of a Note to Reminders, each with its due date and a
-/// link back to the Note.
+/// Adds the to-dos of a Note to Reminders: each title as the reminder's,
+/// its details, quote and a link back to the Note and the moment it was said
+/// as notes, its due day and time, and its priority.
 public struct RemindersDestination: Destination {
   public let id = DestinationID.reminders
   public var title: String { localized("Reminders", table: "Destinations", in: locale) }
-  public let itemKinds: Set<ItemKind>? = [.commitment]
+  public let takesToDos = true
 
   private let store: any ReminderStore
   private let settings: RemindersSettings
@@ -98,16 +105,21 @@ public struct RemindersDestination: Destination {
 
   public func deliver(_ delivery: Delivery) async -> DeliveryStatus {
     let link = NoteLink.url(for: delivery.noteID)
-    let notes =
-      delivery.title.isEmpty
-      ? localized("From a WristNote Note.", table: "Destinations", in: locale)
-      : localized("From the Note “\(delivery.title)”.", table: "Destinations", in: locale)
     let reminders = delivery.items.map { item in
       ReminderDraft(
-        title: item.text,
-        due: item.due.map { calendar.dateComponents([.year, .month, .day], from: $0) },
+        title: item.toDoTitle,
+        due: item.due.map {
+          calendar.dateComponents(
+            item.dueHasTime ? [.year, .month, .day, .hour, .minute] : [.year, .month, .day],
+            from: $0)
+        },
+        priority: item.priority,
+        // A due day alone is an all-day reminder, which Reminders alerts at
+        // the Wearer's own Today Notification time; only a said time gets an
+        // alarm of its own (docs/research/apple-hig.md).
+        alarm: item.dueHasTime ? item.due : nil,
         link: link,
-        notes: notes
+        notes: notes(for: item, in: delivery, link: link)
       )
     }
     do {
@@ -116,5 +128,20 @@ public struct RemindersDestination: Destination {
     } catch {
       return .failed
     }
+  }
+
+  /// The details, the quote, where in which Note it was said, and the link.
+  private func notes(for item: ItemContent, in delivery: Delivery, link: URL?) -> String {
+    let moment = Duration.milliseconds(item.evidence.timestampMilliseconds)
+      .formatted(.time(pattern: .minuteSecond).locale(locale))
+    let source =
+      delivery.title.isEmpty
+      ? localized("From a WristNote Note, at \(moment).", table: "Destinations", in: locale)
+      : localized(
+        "From the Note “\(delivery.title)”, at \(moment).", table: "Destinations", in: locale)
+    let quote = item.quote.isEmpty ? "" : "“\(item.quote)…”"
+    return [item.details, quote, source, link?.absoluteString ?? ""]
+      .filter { !$0.isEmpty }
+      .joined(separator: "\n\n")
   }
 }

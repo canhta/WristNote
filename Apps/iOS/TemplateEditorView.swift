@@ -16,6 +16,7 @@ struct TemplateEditorView: View {
   @State private var summary: String
   @State private var instructions: String
   @State private var sections: [EditableSection]
+  @State private var toDoKinds: Set<ItemKind>
   @State private var isConfirmingDiscard = false
   @State private var editMode = EditMode.inactive
 
@@ -33,13 +34,15 @@ struct TemplateEditorView: View {
     _instructions = State(initialValue: template.instructions)
     _sections = State(
       initialValue: template.sections.map { EditableSection(heading: $0.heading, focus: $0.focus) })
+    _toDoKinds = State(initialValue: template.toDoKinds)
   }
 
   /// The Template as the fields have it now.
   private var draft: Template {
     Template(
       id: template.id, name: name, summary: summary, instructions: instructions,
-      sections: sections.map { TemplateSection(heading: $0.heading, focus: $0.focus) }
+      sections: sections.map { TemplateSection(heading: $0.heading, focus: $0.focus) },
+      toDoKinds: toDoKinds
     ).limited()
   }
 
@@ -126,6 +129,26 @@ struct TemplateEditorView: View {
           Text(
             template:
               "Optional. Up to \(Template.sectionLimit) headings the summary should have, in order."
+          )
+        }
+        Section {
+          ForEach(ItemKind.actionable.filter(\.isToDo), id: \.self) { kind in
+            Toggle(
+              isOn: Binding(
+                get: { toDoKinds.contains(kind) },
+                set: { isOn in
+                  if isOn { toDoKinds.insert(kind) } else { toDoKinds.remove(kind) }
+                })
+            ) {
+              Text(kind.heading())
+            }
+          }
+        } header: {
+          Text(template: "Add to Reminders")
+        } footer: {
+          Text(
+            template:
+              "Which Items Add to Reminders chooses for a Note written with this Template, and which go there automatically. The Items themselves never change."
           )
         }
         TemplatePreviewSection(

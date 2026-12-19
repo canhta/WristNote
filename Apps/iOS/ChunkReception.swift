@@ -45,6 +45,8 @@ final class ChunkReception: Sendable {
       calendar: { calendar.activeSource },
       audioRemoved: { PhoneChunkLink.sendEvidenceExpiry(noteID: $0) },
       watch: SessionWatchDelivery(),
+      notifier: UserNotificationNotifier(),
+      showsNoteText: { NotificationSettings().showsNoteText },
       noteDataRemoved: { try uploads?.remove(noteID: $0) }
     )
     self.pipeline = pipeline
@@ -181,15 +183,39 @@ extension ChunkReception {
 
 extension ChunkReception {
   /// Delivers a ready Note to a Destination because the Wearer pressed its
-  /// button, such as Add to Reminders, on the Note's notification.
+  /// button, such as Add to Reminders, on the Note's notification; a failure
+  /// is notified, since no screen shows it.
   func deliver(noteID: UUID, to destination: DestinationID) async {
     do {
-      try await pipeline.deliver(noteID: noteID, to: destination)
+      try await pipeline.deliver(noteID: noteID, to: destination, notifyingFailure: true)
     } catch {
       Self.logger.error(
         "Delivering note \(noteID, privacy: .public) to \(destination.rawValue, privacy: .public) failed: \(error)"
       )
     }
+  }
+}
+
+extension ChunkReception {
+  /// What the iPhone Note asks of the pipeline for its to-dos (#112).
+  var toDoActions: ToDoActions {
+    ToDoActions(
+      markDone: { [pipeline] noteID, position, isDone in
+        do {
+          try await pipeline.markDone(isDone, item: position, ofNote: noteID)
+        } catch {
+          Self.logger.error("Ticking an Item of note \(noteID, privacy: .public) failed: \(error)")
+        }
+      },
+      addToReminders: { [pipeline] noteID, toDos in
+        do {
+          return try await pipeline.deliver(toDos, ofNote: noteID, to: .reminders)
+        } catch {
+          Self.logger.error(
+            "Adding note \(noteID, privacy: .public) to Reminders failed: \(error)")
+          return .failed
+        }
+      })
   }
 }
 

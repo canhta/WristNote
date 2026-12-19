@@ -103,6 +103,23 @@
         }
       }
     },
+    "Add to Reminders": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add to Reminders"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thêm vào Lời nhắc"
+          }
+        }
+      }
+    },
     "Add your OpenAI key to try this. Nothing was changed.": {
       "extractionState": "manual",
       "localizations": {
@@ -1085,6 +1102,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Khi có nhiều Quy tắc cùng chọn mẫu, Quy tắc khớp đầu tiên trong danh sách này sẽ được dùng. Quy tắc chỉ áp dụng cho ghi chú bạn ghi từ bây giờ."
+          }
+        }
+      }
+    },
+    "Which Items Add to Reminders chooses for a Note written with this Template, and which go there automatically. The Items themselves never change.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Which Items Add to Reminders chooses for a Note written with this Template, and which go there automatically. The Items themselves never change."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Những mục mà “Thêm vào Lời nhắc” chọn cho ghi chú viết bằng mẫu này, và những mục được tự động thêm vào đó. Bản thân các mục không bao giờ thay đổi."
           }
         }
       }

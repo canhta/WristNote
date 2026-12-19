@@ -106,6 +106,17 @@ struct NoteDetailView: View {
   let note: WatchNote
   @Environment(EvidencePlayer.self) private var player
   @Environment(DoubleTapPreferences.self) private var preferences
+  @State private var shown = PageID.summary
+
+  /// Which page the Crown has turned to.
+  private enum PageID: Hashable {
+    case summary
+    /// What the Wearer acts on, Commitments first.
+    case toDo
+    /// Flagged Marks and the reference kinds.
+    case more
+    case actions
+  }
 
   /// Items of one kind, each with its position in the Note.
   private struct Group: Identifiable {
@@ -126,21 +137,28 @@ struct NoteDetailView: View {
   var body: some View {
     let actionable = groups(of: ItemKind.actionable)
     let reference = groups(of: ItemKind.reference)
-    TabView {
+    TabView(selection: $shown) {
       SummaryPage(note: note)
+        .tag(PageID.summary)
         .watchPageBackdrop(.page(nil))
       if !actionable.isEmpty {
         page(actionable, flagged: false)
+          .tag(PageID.toDo)
           .watchPageBackdrop(.page(actionable.first?.kind))
       }
       if !note.flaggedMarks.isEmpty || !reference.isEmpty {
         page(reference, flagged: true)
+          .tag(PageID.more)
           .watchPageBackdrop(.page(note.flaggedMarks.isEmpty ? reference.first?.kind : nil))
       }
       ActionsPage(note: note)
+        .tag(PageID.actions)
         .watchPageBackdrop(.neutral)
     }
     .tabViewStyle(.verticalPage)
+    #if DEBUG
+      .task { if FixtureNotes.showsCommitments { shown = .toDo } }
+    #endif
     .hiddenInAlwaysOn()
     .scrollInputBehavior(
       preferences.settings.noteDetail == .nextPage ? .enabled : .disabled,
@@ -200,17 +218,31 @@ private struct WristItemView: View {
       Button {
         withAnimation(motion.animation(.reveal)) { isExpanded.toggle() }
       } label: {
-        VStack(alignment: .leading, spacing: Spacing.xxs) {
-          Text(isExpanded || item.wristText.isEmpty ? item.text : item.wristText)
-            .font(.system(style.type.reading))
-            .multilineTextAlignment(.leading)
-            .fixedSize(horizontal: false, vertical: true)
-          if isExpanded, let due = item.due {
-            Text(due, format: .dateTime.weekday().day().month())
+        HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
+          // A to-do shows whether the Wearer ticked it off on the iPhone.
+          if item.kind.isToDo {
+            Image(systemName: item.isDone ? "checkmark.circle.fill" : "circle")
+              .foregroundStyle(item.isDone ? item.kind.tint : AnyShapeStyle(.secondary))
+              .accessibilityLabel(item.isDone ? Text("Done") : Text("Not Done"))
+          }
+          VStack(alignment: .leading, spacing: Spacing.xxs) {
+            Text(isExpanded || item.wristText.isEmpty ? item.text : item.wristText)
+              .multilineTextAlignment(.leading)
+              .fixedSize(horizontal: false, vertical: true)
+              .foregroundStyle(item.isDone ? .secondary : .primary)
+            if isExpanded, let due = item.due {
+              Text(
+                due,
+                format: item.dueHasTime
+                  ? .dateTime.weekday().day().month().hour().minute()
+                  : .dateTime.weekday().day().month()
+              )
               .font(.footnote)
               .foregroundStyle(.secondary)
+            }
           }
         }
+        .font(.system(style.type.reading))
         .frame(maxWidth: .infinity, alignment: .leading)
       }
       // A rounded rectangle, like a list row: a capsule squeezes two lines.
@@ -339,7 +371,7 @@ private struct ActionsPage: View {
         Text("Actions")
           .font(.headline)
           .accessibilityAddTraits(.isHeader)
-        if note.items.contains(where: { $0.kind == .commitment }) {
+        if note.items.contains(where: \.kind.isToDo) {
           RemindersAction(noteID: note.noteID)
         }
         AskButton(noteID: note.noteID)

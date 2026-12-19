@@ -59,8 +59,9 @@ public enum RecordingDoubleTap: String, CaseIterable, Codable, Hashable, Sendabl
 }
 
 /// What Double Tap does on the notification that says a Note is ready.
+/// Tapping the notification opens the Note, so there is no Open button to
+/// press.
 public enum NoteReadyDoubleTap: Codable, Hashable, Sendable {
-  case openNote
   /// Delivers the Note to this Destination, named by identity (ADR-0004).
   case deliver(DestinationID)
   case off
@@ -80,7 +81,7 @@ public struct DoubleTapSettings: Codable, Hashable, Sendable {
   public var noteDetail: NoteDoubleTap
 
   public static let standard = DoubleTapSettings(
-    recording: .mark, noteReady: .openNote, noteDetail: .nextPage)
+    recording: .mark, noteReady: .deliver(.reminders), noteDetail: .nextPage)
   public static let defaultsKey = "doubleTapSettings"
 
   public init(

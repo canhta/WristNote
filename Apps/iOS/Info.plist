@@ -59,7 +59,7 @@
 	<key>NSMicrophoneUsageDescription</key>
 	<string>WristNote records what you say on this iPhone so it can turn it into a Note.</string>
 	<key>NSRemindersFullAccessUsageDescription</key>
-	<string>WristNote adds the things you promised in a Note to your Reminders list, with a link back to the Note.</string>
+	<string>WristNote adds the things you promised or need to do in a Note to your Reminders list, with a link back to the Note.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>UIBackgroundModes</key>

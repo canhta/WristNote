@@ -9,7 +9,7 @@ public struct Prompt: Hashable, Sendable {
 
   /// The OpenAI Engine's instructions for turning a transcript into a Note,
   /// as the app sends them (`ModelConfiguration.current`).
-  public static let noteExtraction = Prompt(name: "note-extraction", version: 3)
+  public static let noteExtraction = Prompt(name: "note-extraction", version: 5)
   /// The OpenAI Engine's instructions for the summary pass: the sections a
   /// Template asks for, written from a Note already made (ADR-0012).
   public static let noteSections = Prompt(name: "note-sections", version: 1)
@@ -18,7 +18,7 @@ public struct Prompt: Hashable, Sendable {
   /// The Apple Engine's instructions for turning a transcript, or one window
   /// of it, into a Note: shorter than the OpenAI Engine's, to leave the
   /// on-device context for the transcript.
-  public static let appleNoteExtraction = Prompt(name: "apple-note-extraction", version: 1)
+  public static let appleNoteExtraction = Prompt(name: "apple-note-extraction", version: 2)
   /// The Apple Engine's instructions for the title, one-liner and mode of a
   /// Note whose transcript was extracted window by window.
   public static let appleNoteMerge = Prompt(name: "apple-note-merge", version: 1)

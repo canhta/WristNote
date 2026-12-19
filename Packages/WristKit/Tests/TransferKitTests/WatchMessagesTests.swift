@@ -77,7 +77,7 @@ import TransferKit
   @Test func theLastSettingsSentAreTheLastTheWatchApplies() {
     let first = DoubleTapSettings(recording: .stop, noteReady: .off, noteDetail: .off)
     let last = DoubleTapSettings(
-      recording: .pauseResume, noteReady: .openNote, noteDetail: .nextPage)
+      recording: .pauseResume, noteReady: .deliver(.reminders), noteDetail: .nextPage)
 
     outbox.send(first)
     outbox.send(last)

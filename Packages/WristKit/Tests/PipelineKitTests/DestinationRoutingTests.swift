@@ -26,13 +26,13 @@ import TransferKit
 
   func pipeline(
     _ destinations: [any Destination], watch: (any WatchDelivery)? = nil,
-    container: ModelContainer? = nil
+    container: ModelContainer? = nil, items: [DraftItem] = DestinationRoutingTests.items
   ) -> NotePipeline {
     NotePipeline(
       modelContainer: container ?? self.container,
       inbox: ChunkInbox(directory: directory.appending(path: "chunks")),
       audioDirectory: directory.appending(path: "audio"),
-      engine: { ScriptedEngine(draft: Fixture.draft(items: Self.items)) },
+      engine: { ScriptedEngine(draft: Fixture.draft(items: items)) },
       destinations: destinations,
       watch: watch
     )
@@ -53,7 +53,7 @@ import TransferKit
   }
 
   @Test @MainActor func aDestinationReceivesOnlyTheKindsOfItemItTakes() async throws {
-    let commitments = ScriptedDestination("commitments", itemKinds: [.commitment])
+    let commitments = ScriptedDestination("commitments", takesToDos: true)
     let whole = ScriptedDestination("whole")
     let noteID = try await readyNote(through: pipeline([commitments, whole]))
 
@@ -65,7 +65,7 @@ import TransferKit
   }
 
   @Test @MainActor func theOutcomeOfEachDeliveryIsStoredPerDestination() async throws {
-    let works = ScriptedDestination("works", itemKinds: [.commitment])
+    let works = ScriptedDestination("works", takesToDos: true)
     let breaks = ScriptedDestination("breaks", status: .failed)
     let noteID = try await readyNote(through: pipeline([works, breaks]))
 
@@ -79,7 +79,7 @@ import TransferKit
   }
 
   @Test @MainActor func aDestinationTurnedOffGetsNothingAndLeavesNoRecord() async throws {
-    let off = ScriptedDestination("off", itemKinds: [.commitment], isEnabled: false)
+    let off = ScriptedDestination("off", takesToDos: true, isEnabled: false)
     let on = ScriptedDestination("on")
     let noteID = try await readyNote(through: pipeline([off, on]))
 
@@ -91,7 +91,7 @@ import TransferKit
   }
 
   @Test @MainActor func aDestinationWithNoMatchingItemsIsNotCalled() async throws {
-    let commitments = ScriptedDestination("commitments", itemKinds: [.commitment])
+    let commitments = ScriptedDestination("commitments", takesToDos: true)
     let engine = ScriptedEngine(
       draft: Fixture.draft(items: [Fixture.item(.keyPoint, "Launch moves to May.")]))
     let chunks = try Fixture.chunks(count: 1)
@@ -110,7 +110,7 @@ import TransferKit
   }
 
   @Test @MainActor func theWearerCanDeliverToADestinationThatIsTurnedOff() async throws {
-    let reminders = ScriptedDestination("reminders", itemKinds: [.commitment], isEnabled: false)
+    let reminders = ScriptedDestination("reminders", takesToDos: true, isEnabled: false)
     let pipeline = pipeline([reminders])
     let noteID = try await readyNote(through: pipeline)
 
@@ -129,7 +129,7 @@ import TransferKit
   }
 
   @Test @MainActor func aNoteAlreadyDeliveredIsNotDeliveredTwice() async throws {
-    let reminders = ScriptedDestination("reminders", itemKinds: [.commitment])
+    let reminders = ScriptedDestination("reminders", takesToDos: true)
     let pipeline = pipeline([reminders])
     let noteID = try await readyNote(through: pipeline)
 
@@ -140,7 +140,7 @@ import TransferKit
   }
 
   @Test @MainActor func aFailedDeliveryIsTriedAgainAndItsRecordReplaced() async throws {
-    let reminders = ScriptedDestination("reminders", itemKinds: [.commitment], status: .failed)
+    let reminders = ScriptedDestination("reminders", takesToDos: true, status: .failed)
     let files = ScriptedDestination("files")
     let pipeline = pipeline([reminders, files])
     let noteID = try await readyNote(through: pipeline)
@@ -159,7 +159,7 @@ import TransferKit
   @Test @MainActor func aRequestForAnUnknownDestinationOrAnUnfinishedNoteDeliversNothing()
     async throws
   {
-    let reminders = ScriptedDestination("reminders", itemKinds: [.commitment], isEnabled: false)
+    let reminders = ScriptedDestination("reminders", takesToDos: true, isEnabled: false)
     let pipeline = pipeline([reminders])
     let noteID = try await readyNote(through: pipeline)
 
@@ -171,7 +171,7 @@ import TransferKit
   }
 
   @Test @MainActor func theWatchHearsThatWhatTheWearerAskedForWasAdded() async throws {
-    let reminders = ScriptedDestination("reminders", itemKinds: [.commitment])
+    let reminders = ScriptedDestination("reminders", takesToDos: true)
     let watch = FakeWatch()
     let pipeline = pipeline([reminders], watch: watch)
     let noteID = try await readyNote(through: pipeline)
@@ -186,7 +186,7 @@ import TransferKit
   }
 
   @Test @MainActor func theWatchHearsAFailureAndThenTheSuccessOfTheNextTry() async throws {
-    let reminders = ScriptedDestination("reminders", itemKinds: [.commitment], status: .failed)
+    let reminders = ScriptedDestination("reminders", takesToDos: true, status: .failed)
     let watch = FakeWatch()
     let pipeline = pipeline([reminders], watch: watch)
     let noteID = try await readyNote(through: pipeline)
@@ -210,7 +210,7 @@ import TransferKit
     let readOnly = try ModelContainer(
       for: NoteStore.schema,
       configurations: ModelConfiguration(url: store, allowsSave: false, cloudKitDatabase: .none))
-    let reminders = ScriptedDestination("reminders", itemKinds: [.commitment])
+    let reminders = ScriptedDestination("reminders", takesToDos: true)
     let watch = FakeWatch()
     let pipeline = pipeline([reminders], watch: watch, container: readOnly)
 
@@ -226,9 +226,14 @@ import TransferKit
   @Test @MainActor func aDestinationThatTakesNothingFromTheNoteReportsNothingToAddNotFailure()
     async throws
   {
-    let followUps = ScriptedDestination("reminders", itemKinds: [.followUp], isEnabled: false)
+    let followUps = ScriptedDestination("reminders", takesToDos: true, isEnabled: false)
     let watch = FakeWatch()
-    let pipeline = pipeline([followUps], watch: watch)
+    let pipeline = pipeline(
+      [followUps], watch: watch,
+      items: [
+        Fixture.item(.followUp, "Huy sends the numbers."),
+        Fixture.item(.keyPoint, "Launch moves to May."),
+      ])
     let noteID = try await readyNote(through: pipeline)
 
     try await pipeline.deliver(noteID: noteID, to: .reminders)
@@ -241,7 +246,7 @@ import TransferKit
   }
 
   @Test @MainActor func aSecondRequestForANoteAlreadyDeliveredIsAnsweredNotRepeated() async throws {
-    let reminders = ScriptedDestination("reminders", itemKinds: [.commitment])
+    let reminders = ScriptedDestination("reminders", takesToDos: true)
     let watch = FakeWatch()
     let pipeline = pipeline([reminders], watch: watch)
     let noteID = try await readyNote(through: pipeline)
@@ -256,7 +261,7 @@ import TransferKit
   @Test @MainActor func theWatchHearsThatARequestForSomethingTheiPhoneCannotDoFailed()
     async throws
   {
-    let reminders = ScriptedDestination("reminders", itemKinds: [.commitment])
+    let reminders = ScriptedDestination("reminders", takesToDos: true)
     let watch = FakeWatch()
     let pipeline = pipeline([reminders], watch: watch)
     let noteID = try await readyNote(through: pipeline)

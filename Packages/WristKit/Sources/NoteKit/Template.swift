@@ -60,16 +60,20 @@ public struct Template: Codable, Hashable, Sendable, Identifiable {
   /// The sections the summary should have, in order; empty leaves the
   /// summary as it is today.
   public var sections: [TemplateSection]
+  /// Which to-do kinds Add to Reminders selects, and sends automatically, for
+  /// a Note written with this Template. It never changes an Item (ADR-0013).
+  public var toDoKinds: Set<ItemKind>
 
   public init(
     id: TemplateID = .custom(), name: String, summary: String = "", instructions: String,
-    sections: [TemplateSection] = []
+    sections: [TemplateSection] = [], toDoKinds: Set<ItemKind> = ItemKind.defaultToDoKinds
   ) {
     self.id = id
     self.name = name
     self.summary = summary
     self.instructions = instructions
     self.sections = sections
+    self.toDoKinds = toDoKinds
   }
 
   public var isBuiltIn: Bool { id.isBuiltIn }
@@ -79,7 +83,7 @@ public struct Template: Codable, Hashable, Sendable, Identifiable {
   public func duplicate(named name: String) -> Template {
     Template(
       id: .custom(), name: name, summary: summary, instructions: instructions,
-      sections: sections
+      sections: sections, toDoKinds: toDoKinds
     ).limited()
   }
 
@@ -107,7 +111,8 @@ public struct Template: Codable, Hashable, Sendable, Identifiable {
         }
         .filter { !$0.heading.isEmpty }
         .prefix(Self.sectionLimit)
-        .map { $0 }
+        .map { $0 },
+      toDoKinds: toDoKinds.intersection(ItemKind.toDoKinds)
     )
   }
 
@@ -185,6 +190,8 @@ public struct AppliedTemplate: Codable, Hashable, Sendable {
   public var name: String
   public var instructions: String
   public var sections: [TemplateSection]
+  /// The to-do kinds the Template selected for Reminders.
+  public var toDoKinds: Set<ItemKind>
   /// Which precedence step chose it.
   public var source: TemplateSource
 
@@ -193,6 +200,7 @@ public struct AppliedTemplate: Codable, Hashable, Sendable {
     self.name = template.name
     self.instructions = template.instructions
     self.sections = template.sections
+    self.toDoKinds = template.toDoKinds
     self.source = source
   }
 
@@ -200,7 +208,7 @@ public struct AppliedTemplate: Codable, Hashable, Sendable {
   public var template: Template {
     Template(
       id: id ?? .oneOff, name: name, instructions: instructions,
-      sections: sections)
+      sections: sections, toDoKinds: toDoKinds)
   }
 
   /// Whether the Template this Note was written with has changed since, so

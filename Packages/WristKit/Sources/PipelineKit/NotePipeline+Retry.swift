@@ -45,11 +45,12 @@ extension NotePipeline {
     try queuedNotes().compactMap(\.retryAt).min()
   }
 
-  /// Reprocesses a failed Note from its stored audio, or from its received
-  /// Chunks when it failed before the audio was assembled, with a fresh set
-  /// of attempts. Does nothing for a Note that is not failed.
+  /// Reprocesses a failed Note, or tries a waiting one now, from its stored
+  /// audio, or from its received Chunks when it failed before the audio was
+  /// assembled, with a fresh set of attempts. Does nothing for any other Note.
   public func retry(noteID: UUID) async throws {
-    guard let note = try note(noteID), note.status == .failed else { return }
+    guard let note = try note(noteID), note.status == .failed || note.status == .queued
+    else { return }
     note.failedAttempts = 0
     note.retryAt = nil
     note.waitsForNetwork = false

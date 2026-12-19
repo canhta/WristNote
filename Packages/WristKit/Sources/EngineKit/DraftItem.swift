@@ -6,9 +6,17 @@ import NoteKit
 public struct DraftItem: Codable, Hashable, Sendable {
   public var kind: ItemKind
   public var text: String
+  /// A to-do's short imperative title; empty for any other kind.
+  public var title: String
+  /// A to-do's what, for whom, why and constraints, as said; often empty.
+  public var details: String
   public var wristText: String
   public var owner: Owner
   public var due: SpokenDate?
+  /// The time of day said with the due date, such as "by 3 pm".
+  public var dueTime: SpokenTime?
+  /// Set only when the speech said it is urgent.
+  public var priority: ItemPriority?
   public var confidence: Double
   /// The cited Segments, and the moment on the Engine's timeline.
   public var evidence: Evidence
@@ -19,18 +27,26 @@ public struct DraftItem: Codable, Hashable, Sendable {
   public init(
     kind: ItemKind,
     text: String,
+    title: String = "",
+    details: String = "",
     wristText: String,
     owner: Owner,
     due: SpokenDate?,
+    dueTime: SpokenTime? = nil,
+    priority: ItemPriority? = nil,
     confidence: Double,
     evidence: Evidence,
     quote: String
   ) {
     self.kind = kind
     self.text = text
+    self.title = title
+    self.details = details
     self.wristText = wristText
     self.owner = owner
     self.due = due
+    self.dueTime = dueTime
+    self.priority = priority
     self.confidence = confidence
     self.evidence = evidence
     self.quote = quote
@@ -49,4 +65,15 @@ public enum SpokenDate: Codable, Hashable, Sendable {
   /// A date was said, but which day it means is unclear ("next Friday",
   /// "end of the month", "soon").
   case ambiguous
+}
+
+/// A time of day as it was said with a due date, on a 24-hour clock.
+public struct SpokenTime: Codable, Hashable, Sendable {
+  public var hour: Int
+  public var minute: Int
+
+  public init(hour: Int, minute: Int) {
+    self.hour = hour
+    self.minute = minute
+  }
 }

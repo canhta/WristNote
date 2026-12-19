@@ -15,6 +15,7 @@ struct NoteDetailView: View {
   @Environment(\.motionPolicy) private var motion
   @ScaledMetric(relativeTo: .footnote) private var metaGlyphWidth: CGFloat = 20
   @State private var tab = Tab.note
+  @State private var isAddingToReminders = false
   /// Whether the title in the content has scrolled under the toolbar, which
   /// then shows it.
   @State private var isTitleUnderToolbar = false
@@ -103,6 +104,11 @@ struct NoteDetailView: View {
           .accessibilityHidden(!isTitleUnderToolbar)
       }
       if note.status == .ready {
+        if note.orderedItems.contains(where: \.kind.isToDo) {
+          ToolbarItem(placement: .topBarTrailing) {
+            Button("Add to Reminders", systemImage: "checklist") { isAddingToReminders = true }
+          }
+        }
         ToolbarItem(placement: .topBarTrailing) {
           ShareLink(
             item: ShareText.format(Delivery(note)),
@@ -111,9 +117,13 @@ struct NoteDetailView: View {
         }
       }
     }
+    .sheet(isPresented: $isAddingToReminders) {
+      RemindersSheet(note: note)
+    }
     .onDisappear { player.stop() }
     #if DEBUG
       .task { if FixtureRecording.showsTranscript { tab = .transcript } }
+      .task { if FixtureRecording.addsToReminders { isAddingToReminders = true } }
     #endif
   }
 
@@ -362,40 +372,98 @@ struct NoteDetailView: View {
   }
 }
 
+/// An Item: a to-do with its tick in the leading column, its title, its
+/// details and one meta line; any other Item as its sentence and meta line.
+/// The rows of a kind share one inset-grouped section, split by hairlines.
 private struct ItemRow: View {
   let item: Item
   let replay: EvidenceReplay?
   let note: Note
   let player: RecordingPlayer
-  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @Environment(\.toDoActions) private var actions
+  @ScaledMetric(relativeTo: .body) private var tickWidth: CGFloat = 24
+  @State private var showsAllDetails = false
 
   var body: some View {
-    EvidenceLayout {
-      VStack(alignment: .leading, spacing: Spacing.xs) {
-        Text(item.text)
-        // Side by side, or one under another at accessibility sizes, where
-        // side by side breaks each into fragments.
-        Group {
-          if dynamicTypeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: Spacing.xxs) { facts }
-          } else {
-            HStack(spacing: Spacing.m) { facts }
+    HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
+      if item.kind.isToDo {
+        tick
+      }
+      EvidenceLayout {
+        VStack(alignment: .leading, spacing: Spacing.xxs) {
+          title
+            // The hairline between rows starts at the text, as in Reminders.
+            .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
+          if item.kind.isToDo && !item.details.isEmpty {
+            details
+          }
+          if !facts.isEmpty {
+            factsLine
           }
         }
-        .labelStyle(.tight)
-        .font(.footnote)
-        .foregroundStyle(.secondary)
-      }
-    } evidence: {
-      if let replay {
-        let playback = RecordingPlayer.Playback.evidence(note.id, item: item.position)
-        EvidenceButton(
-          startMilliseconds: replay.startMilliseconds, isPlaying: player.playing == playback
-        ) {
-          player.toggle(playback, of: note, replay: replay)
+      } evidence: {
+        if let replay {
+          let playback = RecordingPlayer.Playback.evidence(note.id, item: item.position)
+          EvidenceButton(
+            startMilliseconds: replay.startMilliseconds, isPlaying: player.playing == playback
+          ) {
+            player.toggle(playback, of: note, replay: replay)
+          }
         }
       }
     }
+  }
+
+  /// The system checklist tick: an empty circle, filled in the kind's colour
+  /// once done.
+  private var tick: some View {
+    Button {
+      let noteID = note.id
+      let position = item.position
+      let isDone = !item.isDone
+      Task { await actions.markDone(noteID, position, isDone) }
+    } label: {
+      Image(systemName: item.isDone ? "checkmark.circle.fill" : "circle")
+        .font(.title3)
+        .foregroundStyle(item.isDone ? item.kind.tint : AnyShapeStyle(Color.secondary))
+        .frame(width: tickWidth)
+    }
+    .buttonStyle(.borderless)
+    .sensoryFeedback(.selection, trigger: item.isDone)
+    .accessibilityLabel(Text(item.content.toDoTitle))
+    .accessibilityValue(item.isDone ? Text("Done") : Text("Not Done"))
+    .accessibilityHint(item.isDone ? Text("Marks it as not done") : Text("Marks it as done"))
+  }
+
+  /// The title, after Reminders' priority marks in ink: "!", "!!" or "!!!"
+  /// for low, medium or high. VoiceOver says the priority in words.
+  private var title: some View {
+    let words = item.kind.isToDo ? item.content.toDoTitle : item.text
+    let marks = item.priority.map {
+      Text($0.marks).foregroundStyle(Palette.accent) + Text(verbatim: " ")
+    }
+    return
+      ((marks ?? Text(verbatim: ""))
+      + Text(words).foregroundStyle(item.isDone ? .secondary : .primary))
+      .accessibilityLabel(
+        item.priority.map { Text("\(words), \($0.name()) priority") } ?? Text(words))
+  }
+
+  /// Up to two lines; a tap shows the rest.
+  private var details: some View {
+    Button {
+      showsAllDetails.toggle()
+    } label: {
+      Text(item.details)
+        .font(.subheadline)
+        .foregroundStyle(.secondary)
+        .lineLimit(showsAllDetails ? nil : 2)
+        .multilineTextAlignment(.leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+    .buttonStyle(.plain)
+    .accessibilityHint(
+      showsAllDetails ? Text("Shows fewer details") : Text("Shows all the details"))
   }
 }
 
@@ -424,18 +492,30 @@ private struct EvidenceLayout<Content: View, Evidence: View>: View {
 }
 
 extension ItemRow {
-  /// Who, by when, and whether the Engine was unsure. An unknown owner says
-  /// nothing, so it is left out.
-  @ViewBuilder fileprivate var facts: some View {
-    if let owner = item.owner.label {
-      Label(owner, systemImage: "person")
+  /// Who, by when, whether the Engine was unsure, and whether it is in
+  /// Reminders. An unknown owner says nothing, so it is left out.
+  fileprivate var facts: [String] {
+    var facts: [String] = []
+    if let owner = item.owner.label { facts.append(owner) }
+    if let due = item.due { facts.append(item.dueText(due)) }
+    if item.confidence <= 0.5 { facts.append(String(localized: "Unsure")) }
+    if item.isInReminders { facts.append(String(localized: "In Reminders")) }
+    return facts
+  }
+
+  /// The facts on one line that truncates at its end, with the person glyph
+  /// in front only when the whole line still fits.
+  fileprivate var factsLine: some View {
+    let line = facts.joined(separator: " · ")
+    let hasOwner = item.owner.label != nil
+    return ViewThatFits(in: .horizontal) {
+      if hasOwner {
+        Label(line, systemImage: "person").labelStyle(.tight).fixedSize()
+      }
+      Text(line).lineLimit(1).truncationMode(.tail)
     }
-    if let due = item.due {
-      Label(due.formatted(.dateTime.weekday().day().month()), systemImage: "calendar")
-    }
-    if item.confidence <= 0.5 {
-      Label("Unsure", systemImage: "questionmark.circle")
-    }
+    .font(.footnote)
+    .foregroundStyle(.secondary)
   }
 }
 
@@ -528,6 +608,26 @@ private struct TranscriptRow: View {
           await correctWord(noteID: noteID, segmentID: segmentID, heard: heard, meant: meant)
         }
       }
+    }
+  }
+}
+
+extension Item {
+  /// The due day, and the time when one was said or set.
+  func dueText(_ due: Date) -> String {
+    dueHasTime
+      ? due.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute())
+      : due.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))
+  }
+}
+
+extension ItemPriority {
+  /// Reminders' marks: one for low, two for medium, three for high.
+  fileprivate var marks: String {
+    switch self {
+    case .low: "!"
+    case .medium: "!!"
+    case .high: "!!!"
     }
   }
 }

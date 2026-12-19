@@ -9,6 +9,7 @@
   import SwiftData
   import SwiftUI
   import TransferKit
+  import UserNotifications
   import os
 
   /// Debug toolbar action: runs a fixture Recording through the pipeline with a
@@ -55,6 +56,23 @@
     static var scrollsToEnd: Bool {
       ProcessInfo.processInfo.arguments.contains("-scrollToEnd")
     }
+    /// Opens the Add to Reminders sheet on the Note.
+    static var addsToReminders: Bool {
+      ProcessInfo.processInfo.arguments.contains("-addToReminders")
+    }
+    /// Ticks the fixture's second to-do off once the Note is made.
+    static var ticksAToDo: Bool {
+      ProcessInfo.processInfo.arguments.contains("-tickToDo")
+    }
+    /// Posts the Note's notification this many seconds later, so it arrives
+    /// with the app in the background: `-notifyIn 8`.
+    static var notificationDelay: TimeInterval? {
+      let arguments = ProcessInfo.processInfo.arguments
+      guard let index = arguments.firstIndex(of: "-notifyIn"), index + 1 < arguments.count else {
+        return nil
+      }
+      return TimeInterval(arguments[index + 1])
+    }
     /// Makes the fixture Recording happen during a recurring "Design sync".
     static var usesFixtureCalendar: Bool {
       ProcessInfo.processInfo.arguments.contains("-fixtureCalendar")
@@ -66,6 +84,32 @@
     static let chunkMilliseconds = 30_000
     /// The Wearer's Mark, while saying when Lan's deck is due.
     static let markMilliseconds = 6_000
+
+    /// Posts the pipeline's notifications after `notificationDelay`.
+    struct DelayedNotifier: NoteNotifier {
+      let seconds: TimeInterval
+
+      static func ifAsked() async throws -> DelayedNotifier? {
+        guard let seconds = notificationDelay else { return nil }
+        _ = try await UNUserNotificationCenter.current().requestAuthorization(options: [
+          .alert, .sound,
+        ])
+        return DelayedNotifier(seconds: seconds)
+      }
+
+      func post(_ notification: NoteNotificationContent) async {
+        let posted = notification.request
+        try? await UNUserNotificationCenter.current().add(
+          UNNotificationRequest(
+            identifier: posted.identifier, content: posted.content,
+            trigger: UNTimeIntervalNotificationTrigger(timeInterval: seconds, repeats: false)))
+      }
+
+      func remove(_ identifiers: [String]) async {
+        UNUserNotificationCenter.current().removePendingNotificationRequests(
+          withIdentifiers: identifiers)
+      }
+    }
 
     /// Writes tone Chunks for a new Recording and delivers them out of order,
     /// with a duplicate, as WatchConnectivity might.
@@ -80,12 +124,18 @@
         ],
         retention: { AudioRetention.stored() },
         rules: { Rule.stored() },
-        calendar: { usesFixtureCalendar ? FixtureCalendar() : nil }
+        calendar: { usesFixtureCalendar ? FixtureCalendar() : nil },
+        notifier: try await DelayedNotifier.ifAsked(),
+        showsNoteText: { NotificationSettings().showsNoteText }
       )
-      let chunks = try writeChunks(noteID: UUID())
+      let noteID = UUID()
+      let chunks = try writeChunks(noteID: noteID)
       defer { try? FileManager.default.removeItem(at: chunks[0].file.deletingLastPathComponent()) }
       for index in [2, 0, 0, 1] {
         try await pipeline.receive(chunks[index])
+      }
+      if ticksAToDo {
+        try await pipeline.markDone(true, item: 1, ofNote: noteID)
       }
     }
 
@@ -227,12 +277,14 @@
         }
         .filter { $0.durationMilliseconds > 0 }
       func item(
-        _ kind: ItemKind, _ text: String, _ wristText: String, owner: Owner,
-        due: SpokenDate? = nil, segment: Int
+        _ kind: ItemKind, _ text: String, _ wristText: String, title: String = "",
+        details: String = "", owner: Owner, due: SpokenDate? = nil, at time: SpokenTime? = nil,
+        priority: ItemPriority? = nil, segment: Int
       ) -> DraftItem {
         let cited = segments.indices.contains(segment) ? segment : 0
         return DraftItem(
-          kind: kind, text: text, wristText: wristText, owner: owner, due: due, confidence: 0.9,
+          kind: kind, text: text, title: title, details: details, wristText: wristText,
+          owner: owner, due: due, dueTime: time, priority: priority, confidence: 0.9,
           evidence: Evidence(
             segmentIDs: [cited],
             timestampMilliseconds: segments.isEmpty ? 0 : segments[cited].startMilliseconds),
@@ -245,18 +297,26 @@
           pick(
             "Send Lan the revised deck before Friday's design review.",
             "Gửi Lan bản trình bày đã sửa trước buổi xem xét thiết kế thứ Sáu."),
-          pick("Send Lan the revised deck", "Gửi Lan bản đã sửa"), owner: .me, due: friday,
+          pick("Send Lan the revised deck", "Gửi Lan bản đã sửa"),
+          title: pick("Send Lan the revised deck", "Gửi Lan bản trình bày đã sửa"),
+          details: pick(
+            "Lan needs it before Friday's design review; include the new pricing slide.",
+            "Lan cần trước buổi xem xét thiết kế thứ Sáu; thêm trang giá mới."),
+          owner: .me, due: friday, at: SpokenTime(hour: 15, minute: 0), priority: .high,
           segment: 0),
         item(
-          .commitment, pick("Book the review room.", "Đặt phòng cho buổi xem xét."),
-          pick("Book the review room", "Đặt phòng xem xét"), owner: .me, segment: 1),
+          .task, pick("Book the review room.", "Đặt phòng cho buổi xem xét."),
+          pick("Book the review room", "Đặt phòng xem xét"),
+          title: pick("Book the review room", "Đặt phòng xem xét"), owner: .me, segment: 1),
         item(
           .ask,
           pick(
             "Minh asked for the Q1 budget numbers by Thursday.",
             "Minh xin số liệu ngân sách quý một trước thứ Năm."),
-          pick("Budget numbers for Minh", "Số liệu ngân sách cho Minh"), owner: .named("Minh"),
-          segment: 2),
+          pick("Budget numbers for Minh", "Số liệu ngân sách cho Minh"),
+          title: pick("Send Minh the Q1 budget numbers", "Gửi Minh số liệu ngân sách quý một"),
+          details: pick("Minh asked for them.", "Minh là người yêu cầu."),
+          owner: .me, due: .daysAfterRecording(3), segment: 2),
         item(
           .followUp,
           pick(
@@ -269,6 +329,12 @@
           .keyPoint,
           pick("The deck needs the new pricing slide.", "Bản trình bày cần trang giá mới."),
           pick("New pricing slide", "Trang giá mới"), owner: .unknown, segment: 5),
+        item(
+          .commitment,
+          pick("I'll share the pricing slide with Minh.", "Tôi sẽ gửi Minh trang giá."),
+          pick("Share the pricing slide", "Gửi trang giá"),
+          title: pick("Share the pricing slide with Minh", "Gửi Minh trang giá"),
+          owner: .me, due: .daysAfterRecording(2), priority: .medium, segment: 5),
       ]
       return EngineResult(
         draft: NoteDraft(

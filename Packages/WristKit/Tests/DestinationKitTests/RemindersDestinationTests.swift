@@ -1,6 +1,7 @@
 import Foundation
 import NoteKit
 import Testing
+import WristKitTestSupport
 
 @testable import DestinationKit
 
@@ -32,7 +33,7 @@ import Testing
       mode: .memo, isPartial: false, items: items)
   }
 
-  @Test func eachCommitmentBecomesAReminderWithItsDueDateAndALinkBackToTheNote() async throws {
+  @Test func eachToDoBecomesAReminderWithItsDueDateAndALinkBackToTheNote() async throws {
     let friday = try #require(
       Self.calendar.date(from: DateComponents(year: 2026, month: 12, day: 18)))
     let status = await destination().deliver(
@@ -43,18 +44,58 @@ import Testing
     #expect(reminders.map(\.title) == ["Send Lan the deck.", "Book the room."])
     #expect(reminders[0].due == DateComponents(year: 2026, month: 12, day: 18))
     #expect(reminders[1].due == nil)
+    // A day with no time is all-day: Reminders alerts at its own time.
+    #expect(reminders.allSatisfy { $0.alarm == nil })
     #expect(reminders.allSatisfy { $0.link == NoteLink.url(for: Self.noteID) })
-    #expect(reminders.allSatisfy { $0.notes == "From the Note “Deck for Lan”." })
+    #expect(reminders.allSatisfy { $0.priority == nil })
+    let link = try #require(NoteLink.url(for: Self.noteID)).absoluteString
+    #expect(
+      reminders.allSatisfy { $0.notes == "From the Note “Deck for Lan”, at 0:00.\n\n\(link)" })
   }
 
-  @Test func theDestinationAndItsReminderNotesSpeakTheWearersLanguage() async {
+  @Test func aReminderTakesTheTitleDetailsQuoteDueTimeAndPriority() async throws {
+    let thursdayAtThree = try #require(
+      Self.calendar.date(from: DateComponents(year: 2026, month: 12, day: 17, hour: 15)))
+    let task = ItemContent(
+      kind: .task, text: "I need to send Lan the revised deck by 3 pm Thursday.",
+      title: "Send Lan the revised deck",
+      details: "Lan needs it before Friday's design review; include the pricing slide.",
+      wristText: "Send Lan the revised deck", owner: .me, due: thursdayAtThree,
+      dueHasTime: true, priority: .high, confidence: 0.9,
+      evidence: Evidence(segmentIDs: [2], timestampMilliseconds: 125_000),
+      quote: "I need to send Lan")
+
+    _ = await destination().deliver(delivery([task]))
+
+    let reminder = try #require(store.added.first?.reminder)
+    #expect(reminder.title == "Send Lan the revised deck")
+    #expect(
+      reminder.due == DateComponents(year: 2026, month: 12, day: 17, hour: 15, minute: 0))
+    #expect(reminder.priority == .high)
+    #expect(reminder.alarm == thursdayAtThree)
+    let link = try #require(NoteLink.url(for: Self.noteID)).absoluteString
+    #expect(
+      reminder.notes == """
+        Lan needs it before Friday's design review; include the pricing slide.
+
+        “I need to send Lan…”
+
+        From the Note “Deck for Lan”, at 2:05.
+
+        \(link)
+        """)
+  }
+
+  @Test func theDestinationAndItsReminderNotesSpeakTheWearersLanguage() async throws {
     let vietnamese = destination(locale: "vi")
     #expect(vietnamese.title == "Lời nhắc")
     #expect(destination().title == "Reminders")
 
     _ = await vietnamese.deliver(delivery([commitment("Gửi Lan bản trình bày.")]))
 
-    #expect(store.added.map(\.reminder.notes) == ["Từ ghi chú “Deck for Lan”."])
+    let link = try #require(NoteLink.url(for: Self.noteID)).absoluteString
+    #expect(
+      store.added.map(\.reminder.notes) == ["Từ ghi chú “Deck for Lan”, tại 0:00.\n\n\(link)"])
   }
 
   @Test func remindersGoToTheListTheWearerChose() async {
@@ -79,10 +120,10 @@ import Testing
     #expect(status == .failed)
   }
 
-  @Test func itTakesCommitmentsAndFollowsTheOffSwitch() async {
+  @Test func itTakesToDosAndFollowsTheOffSwitch() async {
     let destination = destination()
     #expect(destination.id == .reminders)
-    #expect(destination.itemKinds == [.commitment])
+    #expect(destination.takesToDos)
     #expect(await destination.isEnabled() == false)
 
     settings.isEnabled = true

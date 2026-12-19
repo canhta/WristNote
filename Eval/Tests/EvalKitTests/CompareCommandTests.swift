@@ -35,7 +35,7 @@ import Testing
       RunDescription(
         engine: "OpenAI", configuration: try EvalOptions([]).configuration(), keywords: true,
         runs: 1
-      ).prompts.first == "note-extraction.v3")
+      ).prompts.first == "note-extraction.v5")
   }
 
   @Test func theLanguageHintIsOnForTheAppAndOffDropsEveryLanguage() throws {

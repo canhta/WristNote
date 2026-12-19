@@ -28,11 +28,11 @@ Every screen is ordered by `docs/PRD.md` "What Wearers do most": trust (where th
 
 ### iPhone Note
 
-1. Toolbar: Share. The title lives in the content; the toolbar shows it once it scrolls under.
+1. Toolbar: Add to Reminders (when the Note has to-dos), Share. The title lives in the content; the toolbar shows it once it scrolls under.
 2. Header: meta line; event and attendees line when present; title (`title.bold`); one-liner (`body`).
 3. Not ready: a status block (state glyph and word, where the audio is, Retry when failed) in place of the Items.
 4. Note | Transcript segmented control.
-5. Items: Commitments, Tasks, Asks, Follow-ups, Decisions → Template sections → Flagged Marks → Key points, Terms, Review questions, Open questions. Item line: text (`body`), meta line (owner, due, Unsure), Evidence trailing.
+5. Items: Commitments, Tasks, Asks, Follow-ups, Decisions → Template sections → Flagged Marks → Key points, Terms, Review questions, Open questions. Each kind's Items share one inset-grouped section, rows split by hairlines that start at the text, as in Reminders. Item line: text (`body`), one meta line (`footnote` secondary: owner · due · Unsure · In Reminders, truncating at its end; the person glyph in front only when the line fits), Evidence trailing. A to-do (Commitment, Task, Ask): the system tick in the leading glyph column (empty circle, filled in the kind's colour when done; done text secondary), title (`body`) after Reminders' priority marks in ink ("!", "!!", "!!!" for low, medium, high; VoiceOver says the priority in words), details (`subheadline` secondary, 2 lines, a tap shows all), then the meta line with the due day and time short ("Wed, 23 Dec at 15:00").
 6. **Details** group last: Written with, Made by, Delivered to, Series, Start sound.
 
 ### iPhone Recording
@@ -53,7 +53,7 @@ Lock Screen and Dynamic Island for a Recording: state glyph (red mic only while 
 - **Recording** (nothing scrolls): live dot, elapsed time and Mark count on top; red Stop inside the level ring, sized to the space left between the bars; Mark leading and Pause trailing in the bottom toolbar.
 - **Paused / Interrupted**: the same frame: state and time on one line; **Resume** in the ink ring as an ink fill with `play.fill` and the word Resume, so it never looks like Record (an ink mic on glass); Stop leading in the bottom toolbar.
 - **After Stop**: "Stopped" on top, the 3-second Undo ring around Undo, the seconds left under it.
-- **Note**: vertical pages, so a typical Note reads in two or three: summary (meta, title, one-liner); what the Wearer acts on, every kind under its header on one page, Commitments first; Flagged Marks with the reference kinds; Actions. Text starts on the scene padding. Items are rounded-rectangle buttons; full-size Evidence buttons.
+- **Note**: vertical pages, so a typical Note reads in two or three: summary (meta, title, one-liner); what the Wearer acts on, every kind under its header on one page, Commitments first; Flagged Marks with the reference kinds; Actions. Text starts on the scene padding. Items are rounded-rectangle buttons; a to-do shows its tick (read-only; ticked on the iPhone); full-size Evidence buttons.
 - **Failed Note**: glyph, word, when, "The Recording is safe on your iPhone.", Retry full width.
 - **Sheets** (consent, Settings) sit on an opaque black background, so nothing glows or blurs through. Settings: Style (each with a small live preview, like choosing a watch face), then the meeting start sound.
 
@@ -96,6 +96,16 @@ Tokens in `Motion.swift` and `Haptic.swift`; `MotionPolicy` maps Reduce Motion t
 
 One circle tells the Recording's story: ink at rest around Record → red, swelling with the level, around Stop → draining over Undo → filling as Chunks reach the iPhone → closing into a checkmark → the dotted ring glyph beside "Processing". The app icon (`Apps/Icon/AppIcon.icon`) is the same ring around a speech mark.
 
+## Notifications
+
+Built by `NoteNotificationContent` (DestinationKit), posted by the iPhone and mirrored to the Watch; every one is active, never Time Sensitive (docs/research/apple-hig.md).
+
+- **Note ready**: title = the Note's title; subtitle = Mode at time ("Memo at 3:49 PM", the day too when not today); body leads with the open Commitments ("2 Commitments: Send Lan the deck by Thu, Book the room"), else the one-liner. Tapping opens the Note, so there is no Open button; the deliver button (Add to Reminders) comes first, so Double Tap presses it.
+- **Waiting or not written**: once per Note, never repeated, removed when the Note is ready. Says why and "Your Recording is safe on your iPhone."; offers Retry, or Add Key when the key is missing or refused.
+- **Couldn't Add to Reminders**: only when no screen showed it (automatic delivery, or the notification's button), with Try Again. A success is not announced; the Note's Items show "In Reminders".
+- **Show Note Text in Notifications** (Privacy settings, on by default): off, the title is generic too ("Note Ready"), since the Watch's short look shows it. Every category sets a hidden-previews placeholder.
+- Errors met inside the app show in context, not as notifications.
+
 ## Components
 
 - **Status**: glyph and word in its `Tone`, no fill.
@@ -103,4 +113,5 @@ One circle tells the Recording's story: ink at rest around Record → red, swell
 - **Errors** (`ProblemLabel`): attention orange with the warning glyph.
 - **Empty state**: `ContentUnavailableView`, the ink ring around `applewatch`, one sentence naming the next step.
 - **Sheets**: system sheet, large (bold, left-aligned) title, the system close button; a scrolling form confirms with the toolbar's confirmation action, a page that does not scroll as a form (onboarding) has one prominent capsule in a bottom `safeAreaBar`; settings apply as they change.
+- **Add to Reminders**: a scrolling form sheet, so it confirms with the toolbar's confirmation action ("Add n"). The to-dos not yet in Reminders by kind, each a tick (the Template's kinds chosen) and a row opening its editor (title, details, due date and time, priority); those already in Reminders listed secondary below.
 - **Templates**: system lists and forms; "write this Note again" is an ink offer; on the Watch, the Template name is one `caption2` line under the ring, shown only when it is not Default.

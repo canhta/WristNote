@@ -20,8 +20,9 @@ extension NoteDraft {
   /// `ItemContent.wristTextWordLimit` words; confidence is within 0 to 1, and
   /// at most `unknownOwnerConfidenceLimit` when the owner is unknown; a
   /// spoken due date becomes a day counted from when and where the Recording
-  /// was made; the Evidence timestamp points into the original Recording
-  /// audio.
+  /// was made, at the time of day said with it; only a to-do keeps a title
+  /// (its sentence when the Engine gave none), details and a priority; the
+  /// Evidence timestamp points into the original Recording audio.
   func validatedItems(
     mappedThrough offsetMap: OffsetMap,
     recordedAt: Date,
@@ -38,18 +39,27 @@ extension NoteDraft {
         var evidence = item.evidence
         evidence.timestampMilliseconds = offsetMap.originalMilliseconds(
           evidence.timestampMilliseconds)
+        let day = item.due?.resolved(recordedAt: recordedAt, timeZone: timeZone)
+        let timed = day.flatMap { day in item.dueTime?.on(day, timeZone: timeZone) }
+        let isToDo = item.kind.isToDo
+        let title = item.title.trimmingCharacters(in: .whitespacesAndNewlines)
         return ItemContent(
           kind: item.kind,
           text: item.text,
+          title: isToDo ? (title.isEmpty ? item.text : title) : "",
+          details: isToDo ? item.details.trimmingCharacters(in: .whitespacesAndNewlines) : "",
           wristText: item.wristText
             .split(whereSeparator: \.isWhitespace)
             .prefix(ItemContent.wristTextWordLimit)
             .joined(separator: " "),
           owner: item.owner,
-          due: item.due?.resolved(recordedAt: recordedAt, timeZone: timeZone),
+          due: timed ?? day,
+          dueHasTime: timed != nil,
+          priority: isToDo ? item.priority : nil,
           confidence: item.owner == .unknown
             ? min(confidence, Self.unknownOwnerConfidenceLimit) : confidence,
-          evidence: evidence
+          evidence: evidence,
+          quote: item.quote
         )
       }
   }

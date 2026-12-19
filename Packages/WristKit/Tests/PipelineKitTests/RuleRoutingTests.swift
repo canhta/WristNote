@@ -200,7 +200,7 @@ import WristKitTestSupport
   }
 
   @Test @MainActor func aRuleDeliversOnlyWhatTheDestinationTakes() async throws {
-    let reminders = ScriptedDestination("reminders", itemKinds: [.commitment])
+    let reminders = ScriptedDestination("reminders", takesToDos: true)
     let draft = Fixture.draft(items: [
       Fixture.item(.commitment, "Book the room."), Fixture.item(.keyPoint, "Launch moves."),
     ])

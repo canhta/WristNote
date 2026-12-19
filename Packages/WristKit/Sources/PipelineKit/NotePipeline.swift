@@ -41,6 +41,11 @@ public actor NotePipeline: ModelActor {
   /// Wearer's Note language is Automatic.
   let interfaceLanguage: @Sendable () -> TemplateLanguage
   let watch: (any WatchDelivery)?
+  /// Tells the Wearer about a Note when they may not be in the app.
+  let notifier: (any NoteNotifier)?
+  /// Whether notifications show the Note's title and text (the Wearer's
+  /// privacy switch).
+  let showsNoteText: @Sendable () -> Bool
   let now: @Sendable () -> Date
   let timeZone: @Sendable () -> TimeZone
   let calendar: @Sendable () -> (any CalendarSource)?
@@ -73,6 +78,8 @@ public actor NotePipeline: ModelActor {
     calendar: @escaping @Sendable () -> (any CalendarSource)? = { nil },
     audioRemoved: @escaping @Sendable (UUID) -> Void = { _ in },
     watch: (any WatchDelivery)? = nil,
+    notifier: (any NoteNotifier)? = nil,
+    showsNoteText: @escaping @Sendable () -> Bool = { true },
     noteDataRemoved: @escaping @Sendable (UUID) throws -> Void = { _ in }
   ) {
     self.modelContainer = modelContainer
@@ -93,6 +100,8 @@ public actor NotePipeline: ModelActor {
     self.calendar = calendar
     self.audioRemoved = audioRemoved
     self.watch = watch
+    self.notifier = notifier
+    self.showsNoteText = showsNoteText
     self.noteDataRemoved = noteDataRemoved
   }
 

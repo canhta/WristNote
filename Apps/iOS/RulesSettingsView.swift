@@ -49,7 +49,7 @@ struct RulesSettingsView: View {
         } footer: {
           VStack(alignment: .leading, spacing: Spacing.s) {
             Text(
-              "A Rule sends matching Notes even when that app's own switch, such as Add Commitments to Reminders, is off."
+              "A Rule sends matching Notes even when that app's own switch, such as Add to Reminders Automatically, is off."
             )
             Text(
               template:

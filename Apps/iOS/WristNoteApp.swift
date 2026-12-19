@@ -155,6 +155,7 @@ struct WristNoteApp: App {
           .environment(recording)
           .environment(imports)
           .environment(\.retryNote, RetryNote { noteID in await reception?.retry(noteID: noteID) })
+          .environment(\.toDoActions, reception?.toDoActions ?? ToDoActions.unavailable)
           .environment(
             \.correctWord,
             CorrectWord { noteID, segmentID, heard, meant in

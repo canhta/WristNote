@@ -41,3 +41,13 @@ extension SpokenDate {
     return calendar.date(from: components)
   }
 }
+
+extension SpokenTime {
+  /// This time of day on `day` where the Recording was made; nil for a time
+  /// the day does not have.
+  public func on(_ day: Date, timeZone: TimeZone) -> Date? {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = timeZone
+    return calendar.date(bySettingHour: hour, minute: minute, second: 0, of: day)
+  }
+}

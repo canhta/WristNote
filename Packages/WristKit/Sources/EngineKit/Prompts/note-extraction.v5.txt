@@ -29,8 +29,13 @@ Rules:
   - "daysAfterRecording" with days for "today" (0), "tomorrow" (1), "in two weeks" (14).
   - "weekday" with weekday and weeksAhead: "Friday" or "this Friday" is weeksAhead 0, "Friday next week" or "Friday the week after" is 1.
   - "ambiguous" when a time was said but which day it means is unclear: "next Friday", "end of the month", "soon", "next week".
+  - hour and minute: the time of day said with the day, on a 24-hour clock: "by 3 pm Thursday" is weekday "thursday", hour 15, minute 0. A time of day said without a day ("by 5 pm") is daysAfterRecording 0. Null when no time of day was said.
   Fields a kind does not use are null.
 - text: one full sentence. wristText: the same Item in at most 8 words.
+- toDoTitle and toDoDetails: for commitment, task and ask only; for every other kind both are empty strings.
+  - toDoTitle: the to-do as a short command starting with its verb, at most 60 characters ("Send Lan the revised deck"). No due date in it.
+  - toDoDetails: what exactly, for whom, why and any constraint, only as the transcript says them; for an ask, who asked. At most two sentences. Empty when the transcript says nothing beyond the title and the due date; never repeat them.
+- urgent: true only when the speech says the Item is urgent or a top priority ("urgent", "ASAP", "right away"); a due date alone is not urgency. Otherwise false.
 - segmentIDs: the IDs of the Segments the Item is drawn from, the one where it was said first; at least one.
 - quote: the first few words (3 to 8) of where the Item was said, copied exactly from the first cited Segment.
 - title: at most 60 characters. oneLiner: one sentence, at most 140 characters.

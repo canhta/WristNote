@@ -17,23 +17,6 @@
           }
         }
       }
-    },
-    "Note ready": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Note ready"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ghi chú đã sẵn sàng"
-          }
-        }
-      }
     }
   },
   "version": "1.0"

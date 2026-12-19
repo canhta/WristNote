@@ -438,6 +438,9 @@ import WristKitTestSupport
       "kind": "task",
       "text": "Book the room.",
       "wristText": "Book the room",
+      "toDoTitle": "",
+      "toDoDetails": "",
+      "urgent": false,
       "owner": owner,
       "due": due,
       "confidence": 0.95,
@@ -604,7 +607,8 @@ import WristKitTestSupport
     func item(_ owner: [String: Any]) -> [String: Any] {
       [
         "kind": "commitment", "text": "Send the breakdown.", "wristText": "Send the breakdown",
-        "owner": owner, "due": OpenAIReply.spokenDate("none"), "confidence": 0.9,
+        "toDoTitle": "Send the breakdown", "toDoDetails": "", "urgent": false, "owner": owner,
+        "due": OpenAIReply.spokenDate("none"), "confidence": 0.9,
         "segmentIDs": [0], "quote": "Send Lan the revised deck",
       ]
     }
@@ -728,10 +732,10 @@ import WristKitTestSupport
       .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
       .appending(path: "Sources/EngineKit/Prompts")
     let noteResource = try String(
-      contentsOf: prompts.appending(path: "note-extraction.v3.txt"), encoding: .utf8)
+      contentsOf: prompts.appending(path: "note-extraction.v5.txt"), encoding: .utf8)
     let contextResource = try String(
       contentsOf: prompts.appending(path: "transcription-context.v1.txt"), encoding: .utf8)
-    #expect(Prompt.noteExtraction.version == 3)
+    #expect(Prompt.noteExtraction.version == 5)
     #expect(
       extraction.jsonBody["instructions"] as? String
         == noteResource.trimmingCharacters(in: .whitespacesAndNewlines))

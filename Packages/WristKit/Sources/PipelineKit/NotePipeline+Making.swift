@@ -18,6 +18,7 @@ extension NotePipeline {
     guard let engine = try engine() else {
       log.info("Note \(noteID, privacy: .public) queued until an Engine is set up")
       report(note)
+      try await notifyWaiting(note, because: .needsKey)
       return
     }
     // Set before the first suspension, so a second call finds it taken.
@@ -82,7 +83,7 @@ extension NotePipeline {
         template = refined
       }
     } catch {
-      try engineFailed(note, error)
+      try await engineFailed(note, error)
       return
     }
 
@@ -101,7 +102,9 @@ extension NotePipeline {
     note.stages = result.stages
     note.problem = nil
     note.status = .ready
+    note.notifiedWaiting = false
     try modelContext.save()
+    await notifier?.remove([NoteNotificationContent.waitingIdentifier(noteID)])
     log.info(
       "Note \(noteID, privacy: .public) ready, audio \(result.usage.audioSeconds) s"
     )
@@ -142,7 +145,7 @@ extension NotePipeline {
 
   /// A network-like failure queues the Note for its next attempt; any other
   /// failure, or the last attempt, fails it. The audio stays either way.
-  func engineFailed(_ note: Note, _ error: any Error) throws {
+  func engineFailed(_ note: Note, _ error: any Error) async throws {
     note.failedAttempts += 1
     note.problem = (error as? EngineError)?.problem ?? .other
     if let error = error as? EngineError, error.isRetryable,
@@ -163,6 +166,27 @@ extension NotePipeline {
     }
     try modelContext.save()
     report(note)
+    try await notifyWaiting(
+      note, because: .problem(note.problem ?? .other, retries: note.status == .queued))
+  }
+
+  /// Tells the Wearer once that a Note waits or failed, and why: not again on
+  /// a later attempt, so a Note that keeps failing does not keep alerting.
+  func notifyWaiting(_ note: Note, because wait: NoteWait) async throws {
+    guard let notifier, !note.notifiedWaiting else { return }
+    note.notifiedWaiting = true
+    try modelContext.save()
+    await notifier.post(
+      .waiting(
+        noteID: note.id, mode: note.mode, recordedAt: note.recordedAt, because: wait,
+        now: now(), calendar: wearerCalendar))
+  }
+
+  /// The Gregorian calendar where the Wearer is, for the dates they read.
+  var wearerCalendar: Calendar {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = timeZone()
+    return calendar
   }
 
   /// Tells the Watch where a Note that is not ready yet stands.

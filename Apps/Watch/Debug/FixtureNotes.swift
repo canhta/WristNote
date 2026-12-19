@@ -17,6 +17,11 @@
       return arguments.contains("-openFirstNote") ? 0 : nil
     }
 
+    /// With the opened Note, shows the page of what the Wearer acts on.
+    static var showsCommitments: Bool {
+      ProcessInfo.processInfo.arguments.contains("-showCommitments")
+    }
+
     /// Starts the home screen scrolled down to the Recent Notes.
     static var scrollsToRecent: Bool {
       ProcessInfo.processInfo.arguments.contains("-scrollToRecent")
@@ -38,11 +43,11 @@
 
     static func item(
       _ kind: ItemKind, _ text: String, _ wristText: String, owner: Owner = .me, due: Date? = nil,
-      at milliseconds: Int
+      at milliseconds: Int, isDone: Bool = false
     ) -> ItemContent {
       ItemContent(
         kind: kind, text: text, wristText: wristText, owner: owner, due: due, confidence: 0.9,
-        evidence: Evidence(segmentIDs: [0], timestampMilliseconds: milliseconds))
+        evidence: Evidence(segmentIDs: [0], timestampMilliseconds: milliseconds), isDone: isDone)
     }
 
     private static func pick(_ english: String, _ vietnamese: String) -> String {
@@ -111,6 +116,9 @@
                 "Gửi Lan bản trình bày đã sửa trước buổi xem xét thiết kế thứ Sáu."),
               pick("Send Lan the revised deck", "Gửi Lan bản đã sửa"),
               due: now.addingTimeInterval(4 * 86_400), at: 4_000),
+            item(
+              .commitment, pick("Book the review room.", "Đặt phòng cho buổi xem xét."),
+              pick("Book the review room", "Đặt phòng xem xét"), at: 14_000, isDone: true),
             item(
               .ask,
               pick(

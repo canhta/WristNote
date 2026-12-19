@@ -11,7 +11,7 @@ English and Vietnamese are both first class. A Wearer records in English, in Vie
 - **Ask.** An answer is in the language of the question, whatever language the Note or transcript is in (`answer.v1`, unchanged). The Wearer may ask in Vietnamese about an English Note and the reverse.
 - **Transcription.** It always gets `en` and `vi` hints, whatever the Note language: speech is transcribed as spoken. Keywords keep their diacritics: no stripping on the way to the API, and the duplicate check ignores case only, so "Đạt" and "Dat" are two keywords. Search and Rules matching stay diacritic-insensitive through the one folding function.
 - **Interface.** The app's words follow the device (or the per-app language in Settings): English or Vietnamese, both complete, in String Catalogs with one table per feature (#51). The interface language and the Note language are separate: a Vietnamese interface can hold English Notes. What is sent to the Engine in a language of its own (built-in Templates, `noteLanguage`) is read in that language, not the interface's. The OpenAI disclosure is one version in both languages, so a change to either asks again.
-- **Prompt.** The rule is `note-extraction.v3` (v2 deleted). It is tuned on Eval dev only (ADR-0008).
+- **Prompt.** The rule is in `note-extraction.v5` (earlier versions deleted). It is tuned on Eval dev only (ADR-0008).
 
 ## Why not
 
