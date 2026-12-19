@@ -39,6 +39,7 @@
     {"kind": "keyPoint", "text": "Agnes is also working on a proposal.", "mustMention": ["agnes"]},
     {"kind": "commitment", "text": "Circulate this.", "mustMention": ["circulate"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Agnes"}
   ],

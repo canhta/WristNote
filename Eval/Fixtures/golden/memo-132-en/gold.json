@@ -38,6 +38,7 @@
     {"kind": "keyPoint", "text": "A short synthesis or paragraph on exchange structure would help.", "mustMention": ["exchange structure"]},
     {"kind": "commitment", "text": "Send a list of things the listener really needs to look at.", "mustMention": ["list"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Jean"},
     {"kind": "name", "text": "Sabrina"}

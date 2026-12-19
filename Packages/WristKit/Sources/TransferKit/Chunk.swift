@@ -9,14 +9,21 @@ public struct RecordingStart: Codable, Hashable, Sendable {
   public let mode: Mode
   /// The Recording played its start sound before capture began.
   public let noticeGiven: Bool
-  /// The wall-clock time the Recording started.
+  /// The wall-clock time the Recording started; for an imported file, when
+  /// the file was made, when that is known.
   public let startedAt: Date
+  /// Where the audio comes from: the Watch, the iPhone or an imported file.
+  public let source: RecordingSource
 
-  public init(noteID: UUID, mode: Mode, noticeGiven: Bool = false, startedAt: Date = .now) {
+  public init(
+    noteID: UUID, mode: Mode, noticeGiven: Bool = false, startedAt: Date = .now,
+    source: RecordingSource = .watch
+  ) {
     self.noteID = noteID
     self.mode = mode
     self.noticeGiven = noticeGiven
     self.startedAt = startedAt
+    self.source = source
   }
 }
 

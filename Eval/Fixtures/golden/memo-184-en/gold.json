@@ -52,6 +52,7 @@
     {"kind": "keyPoint", "text": "The speaker wants everything customisable and wants the summary included.", "mustMention": ["customisable"]},
     {"kind": "commitment", "text": "Have a look at it.", "mustMention": ["have a look"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [],
   "questions": [
     {"question": "What audio question is open?", "answer": "Whether to integrate the single channel files."},

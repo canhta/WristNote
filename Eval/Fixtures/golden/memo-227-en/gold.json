@@ -30,6 +30,7 @@
     {"kind": "commitment", "text": "Look at what's next before the next time they meet.", "mustMention": ["what's next"], "owner": "me"},
     {"kind": "followUp", "text": "The listener will tell the speaker whether to cancel the meeting or whether the speaker just talks to Craig.", "mustMention": ["craig"], "owner": "others"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Craig"},
     {"kind": "date", "text": "Monday"}

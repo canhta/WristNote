@@ -25,6 +25,7 @@
     {"kind": "commitment", "text": "Show the listener the point where it went wrong.", "mustMention": ["show you|point"], "owner": "me"},
     {"kind": "keyPoint", "text": "Many zeros were tacked on because of how the script ran.", "mustMention": ["zeros"]}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "number", "text": "twenty minutes"}
   ],

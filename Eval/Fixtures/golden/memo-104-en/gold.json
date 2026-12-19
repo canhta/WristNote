@@ -41,6 +41,7 @@
     {"kind": "commitment", "text": "Annotate the agreements in the display this week, by going through the segments and checking if they are clicked.", "mustMention": ["segments|display"], "owner": "me"},
     {"kind": "keyPoint", "text": "The clock tick should go from zero point one to about zero point five seconds, since the display code is inefficient.", "mustMention": ["zero point five|zero point one"]}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Dave"},
     {"kind": "number", "text": "zero point one seconds"},

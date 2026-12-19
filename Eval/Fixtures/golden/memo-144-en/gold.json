@@ -26,6 +26,7 @@
     {"kind": "keyPoint", "text": "Settings like brightness should show on the TV so you see them happen.", "mustMention": ["brightness"]},
     {"kind": "commitment", "text": "Let them know if more information on fruits and vegetables comes in.", "mustMention": ["fruits"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "ipod|iPod"}
   ],

@@ -18,6 +18,7 @@ extension ChunkMetadata {
     static let isPartial = "isPartial"
     static let noticeGiven = "noticeGiven"
     static let startedAt = "startedAt"
+    static let source = "source"
   }
 
   /// The metadata as a property-list dictionary, the form WatchConnectivity
@@ -34,6 +35,7 @@ extension ChunkMetadata {
       Field.isPartial: isPartial,
       Field.noticeGiven: recording.noticeGiven,
       Field.startedAt: recording.startedAt.timeIntervalSinceReferenceDate,
+      Field.source: recording.source.rawValue,
     ]
   }
 
@@ -51,12 +53,14 @@ extension ChunkMetadata {
       let marks = dictionary[Field.marks] as? [Int],
       let isPartial = dictionary[Field.isPartial] as? Bool,
       let noticeGiven = dictionary[Field.noticeGiven] as? Bool,
-      let startedAtSeconds = dictionary[Field.startedAt] as? Double
+      let startedAtSeconds = dictionary[Field.startedAt] as? Double,
+      let sourceText = dictionary[Field.source] as? String,
+      let source = RecordingSource(rawValue: sourceText)
     else { throw TransferError.missingChunkMetadata }
     self.init(
       recording: RecordingStart(
         noteID: noteID, mode: mode, noticeGiven: noticeGiven,
-        startedAt: Date(timeIntervalSinceReferenceDate: startedAtSeconds)),
+        startedAt: Date(timeIntervalSinceReferenceDate: startedAtSeconds), source: source),
       sequence: sequence,
       startMilliseconds: startMilliseconds,
       durationMilliseconds: durationMilliseconds,

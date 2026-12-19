@@ -67,6 +67,7 @@
     {"kind": "commitment", "text": "Send an email asking everybody to check their web pages match their own views.", "mustMention": ["email"], "owner": "me"},
     {"kind": "keyPoint", "text": "Everybody is responsible for their own web page; Claudia is not the webmaster.", "mustMention": ["webmaster"]}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Miguel"},
     {"kind": "name", "text": "Claudia"},

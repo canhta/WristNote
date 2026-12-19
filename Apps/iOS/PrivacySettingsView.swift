@@ -11,6 +11,7 @@ struct PrivacySettingsView: View {
   @Environment(\.dismiss) private var dismiss
   @Query(filter: #Predicate<Note> { $0.processedAt != nil }) private var processed: [Note]
   @Query private var questions: [QuestionUsage]
+  @AppStorage(RecordingNotice.startSoundKey) private var playsStartSound = true
 
   var body: some View {
     @Bindable var settings = settings
@@ -28,6 +29,11 @@ struct PrivacySettingsView: View {
           Text(
             "Notes and transcripts stay. Audio is deleted from this iPhone when the time is up. A Recording that couldn't be turned into a Note is always kept."
           )
+        }
+        Section {
+          Toggle("Meeting start sound", isOn: $playsStartSound)
+        } footer: {
+          Text("A meeting recorded on this iPhone plays a short sound when it starts.")
         }
         Section {
           Toggle("Show Note Text in Notifications", isOn: $settings.showsNoteTextInNotifications)

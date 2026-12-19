@@ -26,6 +26,7 @@
     {"kind": "keyPoint", "text": "Nobody there is working on Aurora right now.", "mustMention": ["aurora"]},
     {"kind": "commitment", "text": "Try it today by logging in.", "mustMention": ["today"], "owner": "me", "due": "2001-08-09"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Aurora"}
   ],

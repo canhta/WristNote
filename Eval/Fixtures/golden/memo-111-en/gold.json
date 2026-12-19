@@ -34,6 +34,7 @@
     {"kind": "keyPoint", "text": "The current code takes a tenth of the summary length, and the slider can stay in to show.", "mustMention": ["slider|tenth"]},
     {"kind": "commitment", "text": "Copy that stuff over.", "mustMention": ["copy"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "number", "text": "one point one"},
     {"kind": "number", "text": "one percent"}

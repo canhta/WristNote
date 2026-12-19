@@ -46,6 +46,7 @@
     {"kind": "commitment", "text": "Have a telephone meeting with Mari the Friday after next.", "mustMention": ["telephone meeting"], "owner": "me"},
     {"kind": "commitment", "text": "Make a list of what they've done a major item on the next meeting's agenda; it leads to the annual report.", "mustMention": ["list|annual report"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Mari"},
     {"kind": "date", "text": "the Friday after next"},

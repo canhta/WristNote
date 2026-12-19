@@ -37,6 +37,7 @@
     {"kind": "keyPoint", "text": "The speaker has the script now; once someone else's algorithm is running they can do it that way.", "mustMention": ["script"]},
     {"kind": "commitment", "text": "Take a look at the backchannels and how many there are.", "mustMention": ["backchannels"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [],
   "questions": [
     {"question": "What will the speaker look at?", "answer": "The backchannels."},

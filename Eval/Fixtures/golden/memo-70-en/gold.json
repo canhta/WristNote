@@ -37,6 +37,7 @@
     {"kind": "keyPoint", "text": "Most of the digits are not transcribed; a forced alignment could build a large digit corpus.", "mustMention": ["digit"]},
     {"kind": "commitment", "text": "Talk to him and see if he is interested in the digits.", "mustMention": ["interested"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [],
   "questions": [
     {"question": "What would forced alignment give them?", "answer": "A fairly large digit corpus."},

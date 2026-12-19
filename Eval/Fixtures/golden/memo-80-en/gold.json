@@ -42,6 +42,7 @@
     {"kind": "keyPoint", "text": "The key issues are what comes out of the language input pipeline and what the action planner does with it.", "mustMention": ["action planner"]},
     {"kind": "keyPoint", "text": "The internal workings of the action planner matter less, though it must keep track of where you are on a route.", "mustMention": ["route"]}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Markus"},
     {"kind": "name", "text": "Michael"},

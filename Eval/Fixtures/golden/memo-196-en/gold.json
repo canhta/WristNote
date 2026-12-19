@@ -37,6 +37,7 @@
     {"kind": "keyPoint", "text": "Before giving it to Wahlster, the paper should state the scalability from combining constructions with general construal.", "mustMention": ["scalability|wahlster"]},
     {"kind": "commitment", "text": "Take a look at where it is in the text.", "mustMention": ["take a look"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Wahlster"}
   ],

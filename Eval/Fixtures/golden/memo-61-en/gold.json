@@ -26,6 +26,7 @@
     {"kind": "keyPoint", "text": "People at Haas Business School had volunteered, but they have decided not to go into speech.", "mustMention": ["Haas"]},
     {"kind": "commitment", "text": "Email the Haas volunteers to ask if they will still volunteer, and tell them about the free lunch.", "mustMention": ["email|lunch"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Haas Business School"}
   ],

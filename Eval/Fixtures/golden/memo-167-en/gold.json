@@ -30,6 +30,7 @@
     {"kind": "commitment", "text": "Send everyone the minutes of the meeting.", "mustMention": ["minutes"], "owner": "me"},
     {"kind": "keyPoint", "text": "Everyone should put their information in the sharing folder.", "mustMention": ["sharing folder"]}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Christine"}
   ],

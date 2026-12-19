@@ -38,6 +38,7 @@
     {"kind": "commitment", "text": "Ask Jonathan about the NITE XML kit failing when everything is loaded.", "mustMention": ["jonathan"], "owner": "me"},
     {"kind": "keyPoint", "text": "If it can't be done in one go, they could process metadata for the whole series instead.", "mustMention": ["meta data|metadata"]}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Jonathan"},
     {"kind": "amount", "text": "fifty mega byte"}

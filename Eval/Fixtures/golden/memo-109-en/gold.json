@@ -38,6 +38,7 @@
     {"kind": "decision", "text": "They will meet with Pernilla on Friday at three o'clock, for now.", "mustMention": ["three o'clock"]},
     {"kind": "commitment", "text": "Write this meeting up and send it to Pernilla.", "mustMention": ["write this meeting up|pernilla"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Pernilla"},
     {"kind": "date", "text": "friday"},

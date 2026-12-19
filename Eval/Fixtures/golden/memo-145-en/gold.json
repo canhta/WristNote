@@ -36,6 +36,7 @@
     {"kind": "keyPoint", "text": "Everyone should label their boxes properly, especially the two Mariannes.", "mustMention": ["label"]},
     {"kind": "commitment", "text": "Ask them about it.", "mustMention": ["ask them"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Marianne"},
     {"kind": "name", "text": "Gisella"},

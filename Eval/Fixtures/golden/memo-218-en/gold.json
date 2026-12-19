@@ -39,6 +39,7 @@
     {"kind": "keyPoint", "text": "None of this is on the ICSI page yet.", "mustMention": ["icsi"]},
     {"kind": "commitment", "text": "Talk with Jane about using this information on the ICSI home page.", "mustMention": ["jane"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Jane"},
     {"kind": "name", "text": "ICSI"},

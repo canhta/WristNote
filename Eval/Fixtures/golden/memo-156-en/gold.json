@@ -43,6 +43,7 @@
     {"kind": "commitment", "text": "Bring in some examples of surprising transcription errors.", "mustMention": ["examples"], "owner": "me"},
     {"kind": "keyPoint", "text": "One transcription was far off because it involved the word granularity.", "mustMention": ["granularity"]}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Tigerfish"}
   ],

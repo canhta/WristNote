@@ -31,6 +31,7 @@
     {"kind": "keyPoint", "text": "Many people use a low-pass filter to get the pitch, but the speaker does not.", "mustMention": ["low-pass"]},
     {"kind": "commitment", "text": "Prepare all the harmonicity results for next week and discuss them here.", "mustMention": ["harmonicity"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [],
   "questions": [
     {"question": "What will the speaker prepare for next week?", "answer": "All the results about harmonicity."},

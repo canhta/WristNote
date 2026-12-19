@@ -36,6 +36,7 @@
     {"kind": "keyPoint", "text": "The server is full: they could swap a smaller disk for a larger one, but more disk needs new servers.", "mustMention": ["server"]},
     {"kind": "commitment", "text": "Talk to David more about the new servers.", "mustMention": ["talk to him"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Guenter"},
     {"kind": "name", "text": "David"},

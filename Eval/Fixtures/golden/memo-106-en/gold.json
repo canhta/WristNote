@@ -32,6 +32,7 @@
     {"kind": "commitment", "text": "Have the display code ready by then, doing everything they talked about, including a bar for the position.", "mustMention": ["display"], "owner": "me"},
     {"kind": "keyPoint", "text": "How search interacts with the rest should be discussed together, not left to Colin.", "mustMention": ["search"]}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Dave"},
     {"kind": "name", "text": "Appleton Tower"},

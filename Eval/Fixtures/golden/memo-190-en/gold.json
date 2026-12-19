@@ -38,6 +38,7 @@
     {"kind": "keyPoint", "text": "The icon is tiny, so one character or a simple gif.", "mustMention": ["gif|one character"]},
     {"kind": "commitment", "text": "Make up an M icon if nobody sends something better.", "mustMention": ["make up"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [],
   "questions": [
     {"question": "What does the browser need?", "answer": "Its own icon."},

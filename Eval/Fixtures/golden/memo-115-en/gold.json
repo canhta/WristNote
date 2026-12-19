@@ -24,6 +24,7 @@
     {"kind": "keyPoint", "text": "Everyone produces the importance numbers for each meeting separately, so they should all use one program.", "mustMention": ["same programme|one programme"]},
     {"kind": "commitment", "text": "Write the program that reads in the different importance measures and recalculates the numbers.", "mustMention": ["importance measures"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [],
   "questions": [
     {"question": "What will the speaker write?", "answer": "A program that reads in the importance measures and recalculates the numbers."},

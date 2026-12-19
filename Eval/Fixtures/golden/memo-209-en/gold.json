@@ -22,6 +22,7 @@
     {"kind": "keyPoint", "text": "Only twelve minutes have been transcribed so far, overlaps not counted.", "mustMention": ["twelve minutes|12 minutes"]},
     {"kind": "commitment", "text": "Finish transcribing.", "mustMention": ["finish transcribing"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "number", "text": "twelve minutes|12 minutes"},
     {"kind": "number", "text": "three hundred|300"}

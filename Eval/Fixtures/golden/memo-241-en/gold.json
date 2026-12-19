@@ -26,6 +26,7 @@
     {"kind": "commitment", "text": "Speak to management about getting the cost down further.", "mustMention": ["management"], "owner": "me"},
     {"kind": "keyPoint", "text": "Savings could go into marketing and promotions.", "mustMention": ["marketing|promotions"]}
   ],
+  "forbidden": [],
   "entities": [],
   "questions": [
     {"question": "Who will the speaker negotiate with?", "answer": "The vendors."},

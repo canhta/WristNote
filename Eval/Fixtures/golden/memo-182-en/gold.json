@@ -50,6 +50,7 @@
     {"kind": "commitment", "text": "Look at the Photoshop or GIMP colour cube.", "mustMention": ["colour cube"], "owner": "me"},
     {"kind": "commitment", "text": "Produce a version that opens with a dialogue box for selecting a file.", "mustMention": ["dialogue box"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Vera"},
     {"kind": "name", "text": "Jasmine"},

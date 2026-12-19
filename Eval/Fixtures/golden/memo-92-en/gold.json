@@ -46,6 +46,7 @@
     {"kind": "keyPoint", "text": "The beep files are about a hundred meg, and shorten only saves about half on them.", "mustMention": ["beep files"]},
     {"kind": "commitment", "text": "Set up the new wireless equipment tomorrow.", "mustMention": ["wireless"], "owner": "me", "due": "2001-07-13"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "amount", "text": "half a gig"},
     {"kind": "amount", "text": "hundred meg"}

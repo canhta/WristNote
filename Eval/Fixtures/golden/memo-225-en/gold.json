@@ -24,6 +24,7 @@
     {"kind": "commitment", "text": "Run a proper pilot once it is reinstalled.", "mustMention": ["pilot"], "owner": "me"},
     {"kind": "keyPoint", "text": "The eye tracker does the calibration and drift correction Ellen wanted.", "mustMention": ["calibration|drift correction"]}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Ellen"},
     {"kind": "date", "text": "Monday"},

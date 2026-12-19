@@ -83,6 +83,7 @@
     {"kind": "commitment", "text": "Put a link on the logo back to the ICSI home page.", "mustMention": ["logo"], "owner": "me"},
     {"kind": "commitment", "text": "Add information to the page for newcomers, such as phone, cars and health insurance.", "mustMention": ["new comers|newcomers|newbies"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "ICSI"},
     {"kind": "name", "text": "Pacific Bell"}

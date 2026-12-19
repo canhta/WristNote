@@ -32,6 +32,7 @@
     {"kind": "keyPoint", "text": "Adding arbitrary numbers of measures is not worth it if it takes more than about an hour.", "mustMention": ["hour"]},
     {"kind": "commitment", "text": "Make a minor addition to the data manager and the summariser.", "mustMention": ["data manager|summariser"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "number", "text": "three"}
   ],

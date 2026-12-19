@@ -24,6 +24,7 @@
     {"kind": "keyPoint", "text": "Random yeahs should have a hyphen before them.", "mustMention": ["hyphen"]},
     {"kind": "commitment", "text": "Go back and find the places where someone paused then said yeah, and add hyphens.", "mustMention": ["go back"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [],
   "questions": [
     {"question": "What will the speaker go back and add?", "answer": "Hyphens before the yeahs after a pause."},

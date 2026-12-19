@@ -33,6 +33,7 @@
     {"kind": "keyPoint", "text": "The quals are on July twenty-fifth.", "mustMention": ["july twenty-fifth|july 25th|july 25|25 july|25th of july"]},
     {"kind": "keyPoint", "text": "The speaker will start with a reasonable set such as regular phonetic features.", "mustMention": ["phonetic features"]}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Morgan"},
     {"kind": "date", "text": "monday"},

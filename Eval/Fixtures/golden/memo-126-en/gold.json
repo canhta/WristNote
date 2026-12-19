@@ -40,6 +40,7 @@
     {"kind": "commitment", "text": "Redo the chosen designs from the Dutch web site in the JCD format.", "mustMention": ["j. c. d.|dutch"], "owner": "me"},
     {"kind": "keyPoint", "text": "The listener and Marloes need to choose which ones.", "mustMention": ["marloes"]}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Marloes"}
   ],

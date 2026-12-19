@@ -34,6 +34,7 @@
     {"kind": "commitment", "text": "See if the data can be copied with SCP.", "mustMention": ["s. c. p."], "owner": "me"},
     {"kind": "keyPoint", "text": "It can be compressed and copied from the same remote session.", "mustMention": ["compress"]}
   ],
+  "forbidden": [],
   "entities": [],
   "questions": [
     {"question": "How will the speaker try to copy the data?", "answer": "With SCP."},

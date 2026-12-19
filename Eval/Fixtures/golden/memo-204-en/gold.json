@@ -54,6 +54,7 @@
     {"kind": "commitment", "text": "Look back through the email from Andreas.", "mustMention": ["email"], "owner": "me"},
     {"kind": "keyPoint", "text": "The SRI system reads the wavefiles directly and computes cepstra on the fly.", "mustMention": ["on the fly"]}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Andreas"},
     {"kind": "name", "text": "SRI"},

@@ -29,6 +29,7 @@
     {"kind": "commitment", "text": "Double-check the GDF specification against the list of what is needed.", "mustMention": ["specification"], "owner": "me"},
     {"kind": "keyPoint", "text": "The analysis will run off the GDF format; the data is in ASCII for now.", "mustMention": ["ascii"]}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Camtasia"},
     {"kind": "name", "text": "g. d. f.|GDF"}

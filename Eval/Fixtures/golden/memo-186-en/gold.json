@@ -44,6 +44,7 @@
     {"kind": "commitment", "text": "Build the search interface with tick boxes and drop-down menus once the search types are decided.", "mustMention": ["tick boxes|drop down"], "owner": "me"},
     {"kind": "keyPoint", "text": "They will discuss which search options to include at the next meeting.", "mustMention": ["next meeting"]}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "google|Google"}
   ],

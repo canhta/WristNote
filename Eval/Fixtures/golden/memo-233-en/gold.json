@@ -17,6 +17,7 @@
     {"kind": "keyPoint", "text": "It's unclear whether the new requirement means TV only, not DVD, or just no internet.", "mustMention": ["television|tv"]},
     {"kind": "commitment", "text": "Check what the requirement means and update the team at the next meeting.", "mustMention": ["check|update"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [],
   "questions": [
     {"question": "What is unclear?", "answer": "Whether the requirement means TV only or just no internet."},

@@ -23,6 +23,7 @@
     {"kind": "keyPoint", "text": "Linking the design to fruits and vegetables would help the advertising, since the fashion trend favours them.", "mustMention": ["fruits"]},
     {"kind": "keyPoint", "text": "Suggestion: design two or three shapes and let the public choose in a survey.", "mustMention": ["survey"]}
   ],
+  "forbidden": [],
   "entities": [],
   "questions": [
     {"question": "What does the fashion trend favour?", "answer": "Fruits and vegetables."},

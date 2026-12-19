@@ -28,6 +28,7 @@
     {"kind": "commitment", "text": "Call the caller back in about half an hour.", "mustMention": ["half an hour|30 minutes|half hour"], "owner": "me"},
     {"kind": "keyPoint", "text": "The plan groups people by project because they discuss together.", "mustMention": ["projects"]}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "number", "text": "half an hour|30 minutes|half hour"}
   ],

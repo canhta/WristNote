@@ -41,6 +41,7 @@
     {"kind": "keyPoint", "text": "SVG output that isn't closed is closed by linking the end point to the start point.", "mustMention": ["closed polygon"]},
     {"kind": "keyPoint", "text": "Nijmegen should find their own SVG software; it might differ from xfig.", "mustMention": ["nijmegen"]}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Nijmegen"},
     {"kind": "name", "text": "x. fig|xfig"}

@@ -31,6 +31,7 @@
     {"kind": "commitment", "text": "Let the team know as soon as any pictures arrive.", "mustMention": ["pictures"], "owner": "me"},
     {"kind": "keyPoint", "text": "A double curved case can't contain titanium, though titanium is marketed hard as used in the space programme.", "mustMention": ["titanium"]}
   ],
+  "forbidden": [],
   "entities": [],
   "questions": [
     {"question": "What will the speaker share when it arrives?", "answer": "The pictures."},

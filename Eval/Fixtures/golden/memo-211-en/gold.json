@@ -36,6 +36,7 @@
     {"kind": "keyPoint", "text": "The features now use loudness instead of the log domain, with energy normalized across channels.", "mustMention": ["loudness"]},
     {"kind": "commitment", "text": "Look up the term for the loudness measure and tell the listener.", "mustMention": ["look up|look it up"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Liz"}
   ],

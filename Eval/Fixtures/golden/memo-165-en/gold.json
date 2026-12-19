@@ -23,6 +23,7 @@
   "items": [
     {"kind": "commitment", "text": "After the meeting, add the second stream to the VAD, maybe starting with the feature net.", "mustMention": ["second stream"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [],
   "questions": [
     {"question": "What will the speaker add after the meeting?", "answer": "The second stream to the VAD."},

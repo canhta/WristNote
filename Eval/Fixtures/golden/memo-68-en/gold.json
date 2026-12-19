@@ -67,6 +67,7 @@
     {"kind": "keyPoint", "text": "Transcriber crashes on a low sample rate unless the shape file is turned off, and then you cannot zoom out.", "mustMention": ["shape file"]},
     {"kind": "commitment", "text": "Let Liz look at it and see what she thinks.", "mustMention": ["Liz"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Liz"},
     {"kind": "name", "text": "Transcriber"},

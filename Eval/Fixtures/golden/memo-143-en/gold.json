@@ -41,6 +41,7 @@
     {"kind": "keyPoint", "text": "After the meeting everyone completes a questionnaire and a summary, then lunch, then thirty minutes of individual work.", "mustMention": ["questionnaire"]},
     {"kind": "commitment", "text": "Put up the minutes and the project documentation, including the PowerPoint slides.", "mustMention": ["minutes"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "number", "text": "thirty minutes"}
   ],

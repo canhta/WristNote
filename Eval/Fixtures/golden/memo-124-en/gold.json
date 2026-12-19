@@ -27,6 +27,7 @@
     {"kind": "commitment", "text": "Add a GDF output part to the gest analyser, which only outputs the video now.", "mustMention": ["output"], "owner": "me"},
     {"kind": "commitment", "text": "Then look at whatever analysis is needed from the GDF.", "mustMention": ["analysis"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Robin"},
     {"kind": "name", "text": "g. d. f.|GDF"}

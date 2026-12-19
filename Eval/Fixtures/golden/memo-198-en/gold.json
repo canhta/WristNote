@@ -28,6 +28,7 @@
     {"kind": "commitment", "text": "Go to their meeting tomorrow and try to convince them to be recorded.", "mustMention": ["tomorrow"], "owner": "me", "due": "2001-01-26"},
     {"kind": "keyPoint", "text": "Their meetings describe abstract things, a very different kind of talk.", "mustMention": ["abstract"]}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Chuck Fillmore"},
     {"kind": "name", "text": "Liz"},

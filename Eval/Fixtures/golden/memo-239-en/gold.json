@@ -23,6 +23,7 @@
     {"kind": "commitment", "text": "Make the posters once the movie is selected.", "mustMention": ["poster|do something"], "owner": "me"},
     {"kind": "commitment", "text": "Put the committee and the Montreux club information at the bottom.", "mustMention": ["montreux"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "montreux|Montreux"}
   ],

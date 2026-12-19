@@ -31,6 +31,7 @@
     {"kind": "keyPoint", "text": "The constant may be a threshold, but why that exact value is unknown.", "mustMention": ["threshold"]},
     {"kind": "commitment", "text": "Try moving this parameter in their code to see what happens.", "mustMention": ["parameter"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [],
   "questions": [
     {"question": "What is unclear in their code?", "answer": "Why there is a constant in the log energy expression."},

@@ -35,6 +35,7 @@
     {"kind": "keyPoint", "text": "It was Carol Snow who was confused, not the speaker or Jerry.", "mustMention": ["carol snow"]},
     {"kind": "commitment", "text": "Send what the listener wrote up to the mailing list.", "mustMention": ["mailing list|wrote up|send it"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Carol Snow"},
     {"kind": "name", "text": "Jerry"},

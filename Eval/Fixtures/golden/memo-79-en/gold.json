@@ -30,6 +30,7 @@
     {"kind": "keyPoint", "text": "They also considered Berkeley High School and its teachers.", "mustMention": ["Berkeley High"]},
     {"kind": "commitment", "text": "Write a first draft of the write-up note and send it to you and Fey.", "mustMention": ["draft|write-up"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Fey"},
     {"kind": "name", "text": "Berkeley High School"}

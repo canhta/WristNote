@@ -53,6 +53,7 @@
     {"kind": "keyPoint", "text": "The browser still holds unused functions, to be thrown out at the end.", "mustMention": ["rubbish"]},
     {"kind": "commitment", "text": "Do the summarisation.", "mustMention": ["summarisation|i'll do that"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "number", "text": "four days|4 days"}
   ],

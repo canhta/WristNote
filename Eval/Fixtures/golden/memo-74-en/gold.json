@@ -25,6 +25,7 @@
     {"kind": "commitment", "text": "Write to him.", "mustMention": ["write to him"], "owner": "me"},
     {"kind": "commitment", "text": "Do a preliminary look over the two finished transcripts and then hand them over.", "mustMention": ["preliminary|look over"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "IBM"},
     {"kind": "name", "text": "Liz"},

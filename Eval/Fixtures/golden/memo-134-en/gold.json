@@ -38,6 +38,7 @@
     {"kind": "commitment", "text": "Take minutes during this meeting and send them round afterwards.", "mustMention": ["minutes"], "owner": "me"},
     {"kind": "keyPoint", "text": "The meeting must decide the target group and the functions of the remote control, in forty minutes.", "mustMention": ["target group"]}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "number", "text": "forty minutes"}
   ],

@@ -49,6 +49,7 @@
     {"kind": "keyPoint", "text": "He assumes a fixed reverberation response and uses mean subtraction.", "mustMention": ["mean subtraction"]},
     {"kind": "keyPoint", "text": "He trades spectral resolution for time resolution to get frames a recognizer can use.", "mustMention": ["resolution"]}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Avendano"},
     {"kind": "number", "text": "ten millisecond"},

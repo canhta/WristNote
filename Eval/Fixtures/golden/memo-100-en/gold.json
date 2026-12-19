@@ -23,6 +23,7 @@
     {"kind": "keyPoint", "text": "It picks the first ones it finds, so results depend on which data you use.", "mustMention": ["first ones"]},
     {"kind": "commitment", "text": "Do some work on it over the next couple of days.", "mustMention": ["couple of days"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [],
   "questions": [
     {"question": "What will the speaker check?", "answer": "Why it prefers the ones from the beginning."},

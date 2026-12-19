@@ -34,6 +34,7 @@
     {"kind": "keyPoint", "text": "These are really hard problems, about half a dozen linguistics theses.", "mustMention": ["half a dozen"]},
     {"kind": "commitment", "text": "Check what FrameNet means by it.", "mustMention": ["framenet|check"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "FrameNet"}
   ],

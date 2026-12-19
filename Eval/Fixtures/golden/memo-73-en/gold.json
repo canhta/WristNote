@@ -34,6 +34,7 @@
     {"kind": "keyPoint", "text": "It is hard to follow one channel of a conversation, especially with unfamiliar network concepts.", "mustMention": ["one channel"]},
     {"kind": "keyPoint", "text": "Unknown abbreviations are put in parentheses, which is the convention.", "mustMention": ["parentheses"]}
   ],
+  "forbidden": [],
   "entities": [],
   "questions": [
     {"question": "What do the speaker's transcribers mostly use?", "answer": "The mixed signal."},

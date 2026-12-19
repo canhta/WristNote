@@ -33,6 +33,7 @@
     {"kind": "keyPoint", "text": "With Pmake and a Make file, dash capital J sets how many machines are used at once.", "mustMention": ["dash capital j|pmake"]},
     {"kind": "commitment", "text": "Get some documentation.", "mustMention": ["documentation"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "number", "text": "ten|10"},
     {"kind": "number", "text": "fifty|50"},

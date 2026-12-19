@@ -43,6 +43,7 @@
     {"kind": "commitment", "text": "Implement a routine that does recursive filtering, since the new filters are not tested yet.", "mustMention": ["routine|recursive"], "owner": "me"},
     {"kind": "commitment", "text": "Send him an email telling him exactly what they are doing.", "mustMention": ["email"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "LDA"},
     {"kind": "name", "text": "IIR"},

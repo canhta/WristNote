@@ -42,6 +42,7 @@
     {"kind": "commitment", "text": "Look through it and start writing up some documentation, as a starting point for the analysis.", "mustMention": ["documentation"], "owner": "me"},
     {"kind": "commitment", "text": "Find which functions of the software are useful and use them to generate the GDF XML.", "mustMention": ["functions"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "g. d. f.|GDF"}
   ],

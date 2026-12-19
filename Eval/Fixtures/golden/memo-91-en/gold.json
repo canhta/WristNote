@@ -36,6 +36,7 @@
     {"kind": "keyPoint", "text": "There is a shortage of transcription power.", "mustMention": ["shortage"]},
     {"kind": "commitment", "text": "Set up at four fifteen, since their four o'clock meeting was cancelled.", "mustMention": ["four fifteen"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "number", "text": "four o'clock"},
     {"kind": "number", "text": "four twenty"},

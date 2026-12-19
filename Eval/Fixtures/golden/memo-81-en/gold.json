@@ -31,6 +31,7 @@
     {"kind": "commitment", "text": "Check with Morgan on the money once the note arrives.", "mustMention": ["Morgan"], "owner": "me"},
     {"kind": "keyPoint", "text": "If she does the generation, they should be able to get prosody as well.", "mustMention": ["prosody"]}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Morgan"},
     {"kind": "name", "text": "Nancy"}

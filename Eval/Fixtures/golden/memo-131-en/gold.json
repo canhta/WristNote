@@ -42,6 +42,7 @@
     {"kind": "keyPoint", "text": "There is a trade-off between availability and speed, since it is somebody else's code.", "mustMention": ["trade off"]},
     {"kind": "commitment", "text": "Check back with JP fairly soon.", "mustMention": ["j. p."], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Joe"},
     {"kind": "name", "text": "j. p.|JP"}

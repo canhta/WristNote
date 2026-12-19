@@ -46,6 +46,7 @@
     {"kind": "keyPoint", "text": "There are seventy-eight meetings, seventy-five hours in total, with twenty-six hours finished being transcribed.", "mustMention": ["seventy-eight|seventy-five|twenty-six"]},
     {"kind": "keyPoint", "text": "None are approved for release yet; five are potentially releasable.", "mustMention": ["releasable|release"]}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "date", "text": "July twenty-sixth"},
     {"kind": "number", "text": "seventy-eight"},

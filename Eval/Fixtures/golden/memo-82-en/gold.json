@@ -54,6 +54,7 @@
     {"kind": "decision", "text": "They will start with Transcriber, then try Mississippi State's tool if it doesn't do what they need.", "mustMention": ["Mississippi"]},
     {"kind": "keyPoint", "text": "They want to start collecting queries people would make of a meeting, emailed to the speaker.", "mustMention": ["queries|query"]}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Transcriber"},
     {"kind": "name", "text": "Mississippi State"},

@@ -41,6 +41,7 @@
     {"kind": "keyPoint", "text": "The sound tools have to be built on a DICE machine, and most DICE machines have no working sound card.", "mustMention": ["sound card"]},
     {"kind": "keyPoint", "text": "The speaker can make the script return dummy stuff so it works on machines without sound.", "mustMention": ["dummy"]}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "DICE"},
     {"kind": "name", "text": "Windows"},

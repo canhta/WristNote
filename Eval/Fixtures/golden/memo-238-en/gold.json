@@ -32,6 +32,7 @@
     {"kind": "commitment", "text": "Present the constraints and everyone's opinions along with the proposal.", "mustMention": ["constraints"], "owner": "me"},
     {"kind": "keyPoint", "text": "Anyone can veto something if there is a huge problem.", "mustMention": ["veto"]}
   ],
+  "forbidden": [],
   "entities": [],
   "questions": [
     {"question": "What will the speaker present with the proposal?", "answer": "The constraints and everyone's opinions."},

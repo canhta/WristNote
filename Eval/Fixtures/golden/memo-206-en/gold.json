@@ -44,6 +44,7 @@
     {"kind": "keyPoint", "text": "The action planner needs the expressive power to handle these structures, not ten fixed dialogue states.", "mustMention": ["ten possible states|expressive|10 possible states|ten states"]},
     {"kind": "commitment", "text": "Check whether it can be renamed dialogue manager.", "mustMention": ["check"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "number", "text": "ten|10"}
   ],

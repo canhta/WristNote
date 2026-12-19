@@ -31,6 +31,7 @@
     {"kind": "keyPoint", "text": "The speech tools' documentation for the Java native interface is horrific.", "mustMention": ["java native interface|documentation"]},
     {"kind": "commitment", "text": "Write a script and run the speech tools with a system call.", "mustMention": ["system call"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [],
   "questions": [
     {"question": "What will the speaker change?", "answer": "The program manager, to handle changing results."},

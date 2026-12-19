@@ -24,6 +24,7 @@
     {"kind": "keyPoint", "text": "The speaker will be out next week.", "mustMention": ["next week"]},
     {"kind": "commitment", "text": "Look into CVS over the web for distributing changes across sites, and if it works pass the information on to everybody.", "mustMention": ["cvs"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "CVS"},
     {"kind": "name", "text": "Eurospeech"}

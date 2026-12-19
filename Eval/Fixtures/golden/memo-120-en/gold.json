@@ -43,6 +43,7 @@
     {"kind": "keyPoint", "text": "B nine has pictures all round the walls, so they need to check whether they can be taken down.", "mustMention": ["b. nine"]},
     {"kind": "commitment", "text": "Email Mits about poster boards.", "mustMention": ["mits"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Mits"},
     {"kind": "number", "text": "thirty"},

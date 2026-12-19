@@ -23,6 +23,7 @@
     {"kind": "commitment", "text": "Write a little script that turns those x y coordinates into a part.", "mustMention": ["script"], "owner": "me"},
     {"kind": "commitment", "text": "Also have a look at that, so long as it outputs SVG.", "mustMention": ["have a look"], "owner": "me"}
   ],
+  "forbidden": [],
   "entities": [],
   "questions": [
     {"question": "What format will the drawings be exported in?", "answer": "SVG."},

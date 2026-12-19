@@ -36,6 +36,7 @@
     {"kind": "commitment", "text": "Compare the overlap analysis with Switchboard and CallHome and try to make a paper of it.", "mustMention": ["switchboard|callhome"], "owner": "me"},
     {"kind": "commitment", "text": "Try to get the paper in for the deadline tomorrow, though it will probably be a little late.", "mustMention": ["tomorrow"], "owner": "me", "due": "2001-03-30"}
   ],
+  "forbidden": [],
   "entities": [
     {"kind": "name", "text": "Switchboard"},
     {"kind": "name", "text": "CallHome"},
