@@ -226,6 +226,11 @@ struct NoteListView: View {
       .toolbar {
         // One Settings menu instead of a button per screen (HIG, designing
         // for iOS: limit onscreen controls).
+        ToolbarItem(placement: .topBarTrailing) {
+          Button("Import Audio File", systemImage: "square.and.arrow.down") {
+            isImporting = true
+          }
+        }
         if !notes.isEmpty {
           ToolbarItem(placement: .topBarTrailing) {
             NoteFilterMenu(selection: $filter)
@@ -248,7 +253,7 @@ struct NoteListView: View {
       .toolbar {
         // Record leads the bottom bar, the search field trails it.
         ToolbarItem(placement: .bottomBar) {
-          RecordMenu { isImporting = true }
+          RecordMenu()
         }
         ToolbarSpacer(.flexible, placement: .bottomBar)
         if !notes.isEmpty {
@@ -280,17 +285,8 @@ struct NoteListView: View {
       }
       .safeAreaInset(edge: .bottom) {
         if let name = imports.importing {
-          Label {
-            Text("Importing \(name)…")
-          } icon: {
-            ProgressView()
-          }
-          .labelStyle(.tight)
-          .font(.footnote)
-          .foregroundStyle(.secondary)
-          .padding(Spacing.l)
-          .glassEffect(.regular, in: .rect(cornerRadius: Radius.card))
-          .padding(.horizontal, Spacing.l)
+          ImportProgressLine(name: name, fraction: imports.fraction) { imports.cancel() }
+            .padding(.horizontal, Spacing.l)
         } else if let problem = recording.problem ?? player.problem {
           ProblemLabel(problem)
             .font(.footnote)

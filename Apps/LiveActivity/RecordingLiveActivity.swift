@@ -57,7 +57,14 @@ struct RecordingLiveActivity: Widget {
           .font(Typography.liveNumerals(.footnote))
           .frame(maxWidth: 52)
       } minimal: {
-        PhaseGlyph(glance: glance)
+        // The time, as Timer's minimal view shows; the glyph once there is none.
+        if glance.timerStart != nil || glance.recordedMilliseconds > 0 {
+          TimeText(glance: glance)
+            .font(Typography.liveNumerals(.caption2))
+            .minimumScaleFactor(0.6)
+        } else {
+          PhaseGlyph(glance: glance)
+        }
       }
       .keylineTint(glance.phase == .recording ? Palette.live : nil)
     }
@@ -139,18 +146,27 @@ private struct PhaseTitle: View {
   }
 }
 
-/// A running timer while the microphone is on; the recorded time otherwise.
+/// The elapsed time as a system timer text, so the activity needs no update
+/// each second: running while the microphone is on, held at the recorded
+/// time while paused or interrupted.
 private struct TimeText: View {
   let glance: RecordingGlance
+
+  /// Any fixed date: a held timer is this plus the recorded time.
+  private static let anchor = Date(timeIntervalSinceReferenceDate: 0)
 
   var body: some View {
     if let start = glance.timerStart {
       Text(timerInterval: start...Date.distantFuture, countsDown: false, showsHours: false)
         .monospacedDigit()
     } else if glance.recordedMilliseconds > 0 {
-      Text(ElapsedTime.text(seconds: glance.recordedMilliseconds / 1000, luminanceReduced: false))
-        .monospacedDigit()
-        .foregroundStyle(.secondary)
+      Text(
+        timerInterval: Self.anchor...Date.distantFuture,
+        pauseTime: Self.anchor.addingTimeInterval(Double(glance.recordedMilliseconds) / 1000),
+        countsDown: false, showsHours: false
+      )
+      .monospacedDigit()
+      .foregroundStyle(.secondary)
     }
   }
 }

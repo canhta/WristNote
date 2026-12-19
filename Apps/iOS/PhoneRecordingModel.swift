@@ -192,7 +192,8 @@ final class PhoneRecordingModel {
       await recorder.stop()
       let undoUntil = Date.now.addingTimeInterval(Self.undoSeconds)
       screen = .stopped(startedAt: startedAt, undoUntil: undoUntil)
-      activity.update(RecordingGlance(phase: .processing))
+      // The task is over the moment the Wearer stops (HIG, Live Activities).
+      activity.end()
       do {
         try await Task.sleep(for: Self.undoWindow)
       } catch {
@@ -213,7 +214,8 @@ final class PhoneRecordingModel {
     guard let recorder, case .stopped(let startedAt, _) = screen else { return }
     if await recorder.undo() {
       screen = .recording(startedAt: startedAt)
-      activity.update(glance)
+      // Undo is on the app's screen, so the app is in the foreground.
+      activity.start(mode: mode, glance: glance)
     } else {
       showReady()
     }

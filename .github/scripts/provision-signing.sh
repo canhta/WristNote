@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Creates the distribution certificate and the three App Store profiles through the App Store
+# Creates the distribution certificate and the four App Store profiles through the App Store
 # Connect API and stores everything release.yml needs as GitHub encrypted secrets (ADR-0011).
 # Run it from the repo root on the developer's Mac when the certificate or a profile expires
 # (a year) or a bundle ID changes. Values go from files to `gh secret set` on stdin and are

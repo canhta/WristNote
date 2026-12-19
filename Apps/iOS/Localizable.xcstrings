@@ -3849,23 +3849,6 @@
         }
       }
     },
-    "Importing %@…": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importing %@…"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đang nhập %@…"
-          }
-        }
-      }
-    },
     "Can't Import This File": {
       "extractionState": "manual",
       "localizations": {
@@ -3964,6 +3947,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tệp vẫn đang được nhập."
+          }
+        }
+      }
+    },
+    "Importing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importing"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang nhập"
           }
         }
       }

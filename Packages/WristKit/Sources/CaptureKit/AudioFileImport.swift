@@ -15,20 +15,44 @@ public enum AudioFileImport {
     case unreadable
     /// Audio with no sound in it: zero frames.
     case empty
+    /// The import's task was cancelled part way. Nothing is kept here; the
+    /// Chunks the pipeline already took belong to `noteID`, for the caller
+    /// to delete.
+    case cancelled(noteID: UUID)
+  }
+
+  /// How far an import has read its file.
+  public struct Progress: Equatable, Sendable {
+    public let read: Duration
+    public let total: Duration
+
+    public var fraction: Double {
+      total > .zero ? min(read / total, 1) : 0
+    }
   }
 
   /// Records `file` into a new Recording and returns the ID of the Note it
   /// becomes, once every Chunk is closed. Throws `ImportError` before any
-  /// Recording exists when the file cannot become one.
+  /// Recording exists when the file cannot become one, and `cancelled` when
+  /// the task is cancelled while it reads.
   public static func record(
-    _ file: URL, recordedAt: Date?, transport: any ChunkTransport, store: ChunkStore
+    _ file: URL, recordedAt: Date?, transport: any ChunkTransport, store: ChunkStore,
+    progress: @escaping @Sendable (Progress) -> Void = { _ in }
   ) async throws -> UUID {
-    let source = try FileAudioSource(file: file)
+    let source = try FileAudioSource(file: file, progress: progress)
     let recorder = Recorder(
       source: source, recordedOn: .imported, transport: transport, store: store,
       undoWindow: .zero)
     let noteID = try await recorder.start(mode: .auto, startedAt: recordedAt)
-    await source.delivered()
+    await withTaskCancellationHandler {
+      await source.delivered()
+    } onCancel: {
+      Task { await source.stop() }
+    }
+    if Task.isCancelled {
+      await recorder.discard()
+      throw ImportError.cancelled(noteID: noteID)
+    }
     await recorder.finish()
     return noteID
   }
@@ -52,9 +76,11 @@ actor FileAudioSource: AudioSource {
   private var pump: Task<Void, Never>?
   private var isDelivered = false
   private var waiters: [CheckedContinuation<Void, Never>] = []
+  private let progress: @Sendable (AudioFileImport.Progress) -> Void
   private let logger = Logger(category: "FileAudioSource")
 
-  init(file url: URL) throws {
+  init(file url: URL, progress: @escaping @Sendable (AudioFileImport.Progress) -> Void) throws {
+    self.progress = progress
     do {
       file = try AVAudioFile(forReading: url)
     } catch {
@@ -100,6 +126,8 @@ actor FileAudioSource: AudioSource {
         pcmFormat: output, frameCapacity: AVAudioFrameCount(output.sampleRate))
     else { return }
     let file = file
+    let rate = file.processingFormat.sampleRate
+    let total = Duration.seconds(Double(file.length) / rate)
     while !Task.isCancelled {
       var readError: (any Error)?
       var conversionError: NSError?
@@ -124,6 +152,9 @@ actor FileAudioSource: AudioSource {
           AudioFrames(
             samples: Array(UnsafeBufferPointer(start: channel, count: Int(target.frameLength)))))
       }
+      progress(
+        AudioFileImport.Progress(
+          read: .seconds(Double(file.framePosition) / rate), total: total))
       if status == .endOfStream || status == .error { return }
     }
   }

@@ -223,6 +223,28 @@ public actor Recorder {
     await finish(isPartial: false, alert: nil)
   }
 
+  /// Ends the Recording keeping nothing on this device: for an import the
+  /// Wearer cancelled. Chunks already handed to the transport are the
+  /// receiver's to drop. No final Chunk is sent, so the receiver never makes
+  /// a Note of it.
+  public func discard() async {
+    guard let current = session else { return }
+    undoTimer?.cancel()
+    undoTimer = nil
+    interruptionTimer?.cancel()
+    interruptionTimer = nil
+    interruptionDeadline = nil
+    session = nil
+    phase = .idle
+    current.chunk?.writer.close()
+    do {
+      try store.discard(noteID: current.noteID)
+    } catch {
+      logger.error("Discarded Recording \(current.noteID, privacy: .public) left files: \(error)")
+    }
+    await source.stop()
+  }
+
   /// Resumes the stopped Recording if the Undo window is still open.
   /// Audio captured since the stop is kept, so the Recording has no gap.
   @discardableResult

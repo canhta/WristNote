@@ -15,18 +15,33 @@ final class AudioImportModel {
   /// aiff and caf.
   static let contentTypes: [UTType] = [.audio]
 
-  /// The name of the file being imported, while one is.
+  /// Files longer than this show how far they have been read; shorter ones
+  /// are over before a fraction means anything.
+  nonisolated static let determinateAfter: Duration = .seconds(60)
+
+  /// The name of the file being imported, extension included, while one is.
   private(set) var importing: String?
+  /// How much of a long file has been read, 0 to 1; nil for a short file
+  /// or before reading starts.
+  private(set) var fraction: Double?
   private(set) var problem: LocalizedStringResource?
 
   private let store: ChunkStore?
   private let transport: LocalChunkTransport?
+  private let delete: @Sendable (UUID) async -> Void
   private var queue: [(url: URL, isOurCopy: Bool)] = []
+  private var current: Task<Void, Never>?
   private static let logger = Logger(category: "AudioImport")
 
-  /// - Parameter receive: Hands a closed Chunk to the Note pipeline and
-  ///   returns once it is stored.
-  init(receive: @escaping @Sendable (Chunk) async throws -> Void) {
+  /// - Parameters:
+  ///   - receive: Hands a closed Chunk to the Note pipeline and returns once
+  ///     it is stored.
+  ///   - delete: Deletes the Note a cancelled import had begun.
+  init(
+    receive: @escaping @Sendable (Chunk) async throws -> Void,
+    delete: @escaping @Sendable (UUID) async -> Void
+  ) {
+    self.delete = delete
     do {
       let store = ChunkStore(directory: try PhoneStorage.imports())
       let transport = LocalChunkTransport(
@@ -73,6 +88,12 @@ final class AudioImportModel {
     problem = LocalizedStringResource("That file couldn't be opened.")
   }
 
+  /// Stops the file being imported and removes what it had become; files
+  /// waiting after it still import.
+  func cancel() {
+    current?.cancel()
+  }
+
   private func enqueue(_ url: URL, isOurCopy: Bool) {
     queue.append((url, isOurCopy))
     guard importing == nil else { return }
@@ -82,9 +103,13 @@ final class AudioImportModel {
   private func drain() async {
     while !queue.isEmpty {
       let (url, isOurCopy) = queue.removeFirst()
-      await run(url, isOurCopy: isOurCopy)
+      let task = Task { await run(url, isOurCopy: isOurCopy) }
+      current = task
+      await task.value
     }
+    current = nil
     importing = nil
+    fraction = nil
   }
 
   private func run(_ url: URL, isOurCopy: Bool) async {
@@ -92,7 +117,8 @@ final class AudioImportModel {
       problem = LocalizedStringResource("Can't prepare storage for recordings.")
       return
     }
-    importing = url.deletingPathExtension().lastPathComponent
+    importing = url.lastPathComponent
+    fraction = nil
     problem = nil
     let scoped = url.startAccessingSecurityScopedResource()
     defer {
@@ -102,8 +128,15 @@ final class AudioImportModel {
     do {
       let recordedAt = await AudioFileImport.recordedAt(url)
       let noteID = try await AudioFileImport.record(
-        url, recordedAt: recordedAt, transport: transport, store: store)
+        url, recordedAt: recordedAt, transport: transport, store: store
+      ) { progress in
+        guard progress.total > Self.determinateAfter else { return }
+        Task { @MainActor [weak self] in self?.show(progress.fraction) }
+      }
       Self.logger.notice("Imported a file as note \(noteID, privacy: .public)")
+    } catch AudioFileImport.ImportError.cancelled(let noteID) {
+      await delete(noteID)
+      Self.logger.notice("Import of note \(noteID, privacy: .public) cancelled")
     } catch AudioFileImport.ImportError.empty {
       problem = LocalizedStringResource("This file has no audio in it.")
     } catch AudioFileImport.ImportError.unreadable {
@@ -113,6 +146,11 @@ final class AudioImportModel {
       Self.logger.error("Import failed: \(error)")
       problem = LocalizedStringResource("That file couldn't be opened.")
     }
+  }
+
+  private func show(_ fraction: Double) {
+    guard importing != nil else { return }
+    self.fraction = fraction
   }
 
   private static func remove(_ url: URL) {

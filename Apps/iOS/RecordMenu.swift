@@ -4,10 +4,8 @@ import SwiftUI
 
 /// The Notes screen's primary action (DESIGN.md, iPhone Notes): a tap records
 /// on this iPhone in Auto, as Record on the Watch does; holding it offers
-/// a Mode, and importing an audio file.
+/// a Mode.
 struct RecordMenu: View {
-  /// Opens the Files picker for an audio file.
-  let importFile: () -> Void
   @Environment(PhoneRecordingModel.self) private var recording
 
   var body: some View {
@@ -29,7 +27,6 @@ struct RecordMenu: View {
           }
         }
       }
-      Button("Import Audio File", systemImage: "square.and.arrow.down", action: importFile)
     }
     .accessibilityIdentifier("Record")
   }

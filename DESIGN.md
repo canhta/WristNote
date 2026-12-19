@@ -20,7 +20,7 @@ Every screen is ordered by `docs/PRD.md` "What Wearers do most": trust (where th
 
 ### iPhone Notes
 
-1. Large title "Notes"; toolbar Filter menu (once there are Notes; the subtitle names a filter that is on) and Settings menu. Bottom bar: Record leading (ink glass, records in Auto; touch and hold for Memo, Meeting, Lecture or Import Audio File), search trailing. An import shows "Importing <name>…" with a spinner in a glass line above the bar; a file that can't be read gets an alert and no Note. Files shared into WristNote (Voice Memos, Files) import the same way.
+1. Large title "Notes"; toolbar Import Audio File (opens Files), Filter menu (once there are Notes; the subtitle names a filter that is on) and Settings menu. Bottom bar: Record leading (ink glass, records in Auto; touch and hold for Memo, Meeting or Lecture), search trailing. An import shows a glass line above the bar: one leading column (a spinner, or for a file over a minute the voice ring filling as it is read) centred on "Importing" over the file name (one line, truncated in the middle so the extension shows), and Cancel, which removes everything the import made; at accessibility sizes Cancel goes under the text. A file that can't be read gets an alert and no Note. Files shared into WristNote (Voice Memos, Files) import the same way.
 2. **In progress** section while any Note is not ready, newest first: state glyph and word in its tone, then Mode and time; Retry trails a failed row. While Notes wait for the Engine, its action (Add Your OpenAI Key) is the section's last row and why is its footer; with none waiting, one compact prompt.
 3. Next calendar event card (Calendar on, no search): when, title, hours, then one row with Record on Watch (ink) and a compact neutral Template menu that says inside why it was chosen.
 4. Day groups, newest first. Row: meta line, title (`headline`, 2 lines), one-liner (`subheadline` secondary, 2 lines), then non-zero counts: Commitments in ink, Flagged Marks secondary. Play is a swipe and context-menu action.
@@ -41,7 +41,7 @@ The Watch's Recording on a full-screen cover, same order and colours: elapsed ti
 
 ### Live Activity
 
-Lock Screen and Dynamic Island for a Recording: state glyph (red mic only while recording), state word, Mode, and a running timer (recorded time when paused). An iPhone Recording adds Pause or Resume (ink) and Stop (red) as bordered buttons; a Watch Recording only shows when its audio last arrived, since the Watch keeps control. Compact: glyph and timer; minimal: glyph.
+Lock Screen and Dynamic Island for a Recording: state glyph (red mic only while recording), state word, Mode, and the elapsed time as a system timer text (held when paused), so it is not updated each second. An iPhone Recording adds Pause or Resume (ink) and Stop (red) as bordered buttons; a Watch Recording only shows when its audio last arrived, since the Watch keeps control. Compact: glyph and timer; minimal: the timer, the glyph when there is no time. It ends at Stop, dismissed at once (Undo starts it again), and never starts when the Wearer turned Live Activities off; recording is the same either way.
 
 ### Watch
 

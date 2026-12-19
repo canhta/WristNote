@@ -108,7 +108,9 @@ struct WristNoteApp: App {
       try await reception.receive(chunk)
     }
     _recording = State(initialValue: PhoneRecordingModel(receive: receive))
-    _imports = State(initialValue: AudioImportModel(receive: receive))
+    _imports = State(
+      initialValue: AudioImportModel(
+        receive: receive, delete: { [reception] in await reception?.delete(noteID: $0) }))
     _doubleTap = State(initialValue: doubleTap)
     #if DEBUG
       FixtureTimeline.seedOrphanRule()

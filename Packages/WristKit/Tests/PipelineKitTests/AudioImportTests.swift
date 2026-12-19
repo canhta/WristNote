@@ -4,6 +4,7 @@ import CryptoKit
 import Foundation
 import NoteKit
 import SwiftData
+import Synchronization
 import Testing
 import TransferKit
 import WristKitTestSupport
@@ -110,6 +111,51 @@ import WristKitTestSupport
     try await waitUntil { (try? notes())?.first?.status == .ready }
     let note = try #require(try notes().first)
     #expect((1_900...2_100).contains(note.recording?.durationMilliseconds ?? 0))
+  }
+
+  @Test @MainActor func importReportsHowFarItHasRead() async throws {
+    let file = try writeWAV(seconds: 5)
+    let seen = Mutex<[AudioFileImport.Progress]>([])
+
+    _ = try await AudioFileImport.record(
+      file, recordedAt: nil, transport: transport, store: store,
+      progress: { progress in seen.withLock { $0.append(progress) } })
+
+    let fractions = seen.withLock { $0.map(\.fraction) }
+    #expect(fractions == fractions.sorted())
+    #expect(fractions.last == 1)
+    #expect(seen.withLock { $0.last?.total } == .seconds(5))
+  }
+
+  /// Cancel stops reading; deleting the Note then leaves nothing behind.
+  @Test @MainActor func aCancelledImportIsRemovedCleanly() async throws {
+    let file = try writeWAV(seconds: 600)
+    let started = Mutex(false)
+    let transport = transport
+    let store = store
+    let task = Task {
+      try await AudioFileImport.record(
+        file, recordedAt: nil, transport: transport, store: store,
+        progress: { progress in if progress.fraction > 0.05 { started.withLock { $0 = true } } })
+    }
+    try await waitUntil { started.withLock { $0 } }
+    task.cancel()
+
+    let noteID: UUID
+    do {
+      _ = try await task.value
+      Issue.record("The import finished although it was cancelled")
+      return
+    } catch AudioFileImport.ImportError.cancelled(let id) {
+      noteID = id
+    }
+    try await pipeline.delete(noteID: noteID)
+
+    try await waitUntil {
+      (try? FileManager.default.contentsOfDirectory(
+        atPath: store.directory.appending(path: noteID.uuidString).path()))?.isEmpty ?? true
+    }
+    #expect(try notes().isEmpty)
   }
 
   @Test @MainActor func aFileThatIsNotAudioIsRefusedWithNoNote() async throws {
