@@ -32,7 +32,10 @@ public actor ScriptedTranscriber: AppleTranscriber {
 }
 
 /// A language model that answers each request with the next scripted reply,
-/// counts a token per four characters, and remembers every request.
+/// counts a token per four characters, and remembers every request. Like the
+/// real model, it reports `contextSizeExceeded` when the instructions, the
+/// prompt, the schema (200 tokens) and the tokens of the scripted answer
+/// together pass its context size.
 public actor ScriptedLanguageModel: AppleLanguageModel {
   public enum Reply: Sendable {
     /// Generated content, as JSON, and the tokens it took.
@@ -69,6 +72,12 @@ public actor ScriptedLanguageModel: AppleLanguageModel {
     guard !replies.isEmpty else { throw ScriptExhausted() }
     switch replies.removeFirst() {
     case .content(let json, let tokens):
+      let used =
+        (instructions.count + 3) / 4 + (prompt.count + 3) / 4 + 200 + tokens.output
+      guard used <= size else {
+        throw LanguageModelError.contextSizeExceeded(
+          .init(contextSize: size, tokenCount: used, debugDescription: "scripted"))
+      }
       return AppleModelReply(content: try GeneratedContent(json: json), tokens: tokens)
     case .failure(let error):
       throw error
