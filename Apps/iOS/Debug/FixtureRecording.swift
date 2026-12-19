@@ -329,6 +329,12 @@
           .keyPoint,
           pick("The deck needs the new pricing slide.", "Bản trình bày cần trang giá mới."),
           pick("New pricing slide", "Trang giá mới"), owner: .unknown, segment: 5),
+        item(
+          .commitment,
+          pick("I'll share the pricing slide with Minh.", "Tôi sẽ gửi Minh trang giá."),
+          pick("Share the pricing slide", "Gửi trang giá"),
+          title: pick("Share the pricing slide with Minh", "Gửi Minh trang giá"),
+          owner: .me, due: .daysAfterRecording(2), priority: .medium, segment: 5),
       ]
       return EngineResult(
         draft: NoteDraft(

@@ -368,13 +368,13 @@ struct NoteDetailView: View {
 }
 
 /// An Item: a to-do with its tick in the leading column, its title, its
-/// details and its meta line; any other Item as its sentence and meta line.
+/// details and one meta line; any other Item as its sentence and meta line.
+/// The rows of a kind share one inset-grouped section, split by hairlines.
 private struct ItemRow: View {
   let item: Item
   let replay: EvidenceReplay?
   let note: Note
   let player: RecordingPlayer
-  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.toDoActions) private var actions
   @ScaledMetric(relativeTo: .body) private var tickWidth: CGFloat = 24
   @State private var showsAllDetails = false
@@ -385,26 +385,16 @@ private struct ItemRow: View {
         tick
       }
       EvidenceLayout {
-        VStack(alignment: .leading, spacing: Spacing.xs) {
-          Text(item.kind.isToDo ? item.content.toDoTitle : item.text)
-            .foregroundStyle(item.isDone ? .secondary : .primary)
+        VStack(alignment: .leading, spacing: Spacing.xxs) {
+          title
+            // The hairline between rows starts at the text, as in Reminders.
+            .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
           if item.kind.isToDo && !item.details.isEmpty {
             details
           }
-          // Side by side, or one under another at accessibility sizes, where
-          // side by side breaks each into fragments.
-          Group {
-            if dynamicTypeSize.isAccessibilitySize {
-              VStack(alignment: .leading, spacing: Spacing.xxs) { facts }
-            } else {
-              HStack(spacing: Spacing.m) { facts }
-            }
+          if !facts.isEmpty {
+            factsLine
           }
-          .labelStyle(.tight)
-          .font(.footnote)
-          .foregroundStyle(.secondary)
-          // A long due day and time wraps instead of being cut.
-          .fixedSize(horizontal: false, vertical: true)
         }
       } evidence: {
         if let replay {
@@ -440,7 +430,21 @@ private struct ItemRow: View {
     .accessibilityHint(item.isDone ? Text("Marks it as not done") : Text("Marks it as done"))
   }
 
-  /// Up to three lines; a tap shows the rest.
+  /// The title, after Reminders' priority marks in ink: "!", "!!" or "!!!"
+  /// for low, medium or high. VoiceOver says the priority in words.
+  private var title: some View {
+    let words = item.kind.isToDo ? item.content.toDoTitle : item.text
+    let marks = item.priority.map {
+      Text($0.marks).foregroundStyle(Palette.accent) + Text(verbatim: " ")
+    }
+    return
+      ((marks ?? Text(verbatim: ""))
+      + Text(words).foregroundStyle(item.isDone ? .secondary : .primary))
+      .accessibilityLabel(
+        item.priority.map { Text("\(words), \($0.name()) priority") } ?? Text(words))
+  }
+
+  /// Up to two lines; a tap shows the rest.
   private var details: some View {
     Button {
       showsAllDetails.toggle()
@@ -448,7 +452,7 @@ private struct ItemRow: View {
       Text(item.details)
         .font(.subheadline)
         .foregroundStyle(.secondary)
-        .lineLimit(showsAllDetails ? nil : 3)
+        .lineLimit(showsAllDetails ? nil : 2)
         .multilineTextAlignment(.leading)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -483,24 +487,30 @@ private struct EvidenceLayout<Content: View, Evidence: View>: View {
 }
 
 extension ItemRow {
-  /// Who, by when, how urgent, whether the Engine was unsure, and whether
-  /// it is in Reminders. An unknown owner says nothing, so it is left out.
-  @ViewBuilder fileprivate var facts: some View {
-    if let owner = item.owner.label {
-      Label(owner, systemImage: "person")
+  /// Who, by when, whether the Engine was unsure, and whether it is in
+  /// Reminders. An unknown owner says nothing, so it is left out.
+  fileprivate var facts: [String] {
+    var facts: [String] = []
+    if let owner = item.owner.label { facts.append(owner) }
+    if let due = item.due { facts.append(item.dueText(due)) }
+    if item.confidence <= 0.5 { facts.append(String(localized: "Unsure")) }
+    if item.isInReminders { facts.append(String(localized: "In Reminders")) }
+    return facts
+  }
+
+  /// The facts on one line that truncates at its end, with the person glyph
+  /// in front only when the whole line still fits.
+  fileprivate var factsLine: some View {
+    let line = facts.joined(separator: " · ")
+    let hasOwner = item.owner.label != nil
+    return ViewThatFits(in: .horizontal) {
+      if hasOwner {
+        Label(line, systemImage: "person").labelStyle(.tight).fixedSize()
+      }
+      Text(line).lineLimit(1).truncationMode(.tail)
     }
-    if let due = item.due {
-      Label(item.dueText(due), systemImage: "calendar")
-    }
-    if let priority = item.priority {
-      Label(priority.name(), systemImage: "exclamationmark")
-    }
-    if item.confidence <= 0.5 {
-      Label("Unsure", systemImage: "questionmark.circle")
-    }
-    if item.isInReminders {
-      Label("In Reminders", systemImage: "checklist")
-    }
+    .font(.footnote)
+    .foregroundStyle(.secondary)
   }
 }
 
@@ -601,8 +611,19 @@ extension Item {
   /// The due day, and the time when one was said or set.
   func dueText(_ due: Date) -> String {
     dueHasTime
-      ? due.formatted(.dateTime.weekday().day().month().hour().minute())
-      : due.formatted(.dateTime.weekday().day().month())
+      ? due.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute())
+      : due.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))
+  }
+}
+
+extension ItemPriority {
+  /// Reminders' marks: one for low, two for medium, three for high.
+  fileprivate var marks: String {
+    switch self {
+    case .low: "!"
+    case .medium: "!!"
+    case .high: "!!!"
+    }
   }
 }
 
