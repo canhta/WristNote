@@ -28,7 +28,7 @@ struct NoteRow: View {
 
   var body: some View {
     HStack(alignment: .center, spacing: Spacing.m) {
-      NavigationLink(value: note) {
+      NavigationLink(value: NoteRoute.note(note)) {
         content
           .padding(.vertical, Spacing.xxs)
           .frame(maxWidth: .infinity, alignment: .leading)

@@ -28,7 +28,7 @@ struct ToDoRow: View {
     HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
       tick
       if showsNote {
-        NavigationLink(value: note) { content }
+        NavigationLink(value: NoteRoute.note(note)) { content }
       } else {
         content
       }
@@ -144,7 +144,14 @@ struct ToDoRow: View {
   /// One footnote line that truncates at its end, the kind leading in its
   /// colour when shown.
   private var metaLine: some View {
-    HStack(spacing: Spacing.xs) {
+    // At accessibility sizes the kind goes above the facts, which would
+    // otherwise wrap in a narrow column beside it.
+    let isLarge = dynamicTypeSize.isAccessibilitySize
+    let layout =
+      isLarge
+      ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.xxs))
+      : AnyLayout(HStackLayout(spacing: Spacing.xs))
+    return layout {
       if showsKind {
         Label {
           Text(item.kind.toDoName)
@@ -154,11 +161,13 @@ struct ToDoRow: View {
         .labelStyle(.tight)
         .foregroundStyle(item.kind.tint)
         .fixedSize()
-        if !facts.isEmpty { Text(verbatim: "·") }
+        if !facts.isEmpty && !isLarge { Text(verbatim: "·") }
       }
-      Text(facts.joined(separator: " · "))
-        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
-        .truncationMode(.tail)
+      if !facts.isEmpty {
+        Text(facts.joined(separator: " · "))
+          .lineLimit(isLarge ? nil : 1)
+          .truncationMode(.tail)
+      }
     }
     .font(.footnote)
     .foregroundStyle(.secondary)

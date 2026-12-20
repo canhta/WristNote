@@ -43,6 +43,8 @@ struct SeriesNotesView: View {
       }
     }
     .noteActions(actions)
+    // A deleted Note's audio stops with it.
+    .task { actions.onDelete = { [player] in player.stop(ifPlayingAnyOf: $0) } }
     .navigationTitle(eventTitle(series.title))
     .navigationBarTitleDisplayMode(.inline)
   }
