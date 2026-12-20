@@ -5,7 +5,7 @@ import SwiftUI
 
 /// A page of Settings, pushed from its top level.
 enum SettingsPage: Hashable {
-  case profile, reminders, calendar, rules, templates, doubleTap, privacy
+  case openAIKey, profile, reminders, calendar, rules, templates, doubleTap, privacy
 }
 
 /// Every setting on one screen, as in Apple's apps (DESIGN.md, iPhone
@@ -15,87 +15,74 @@ struct SettingsView: View {
   @Binding var path: [SettingsPage]
   @Environment(EngineSetupModel.self) private var model
   @Environment(\.dismiss) private var dismiss
-  @State private var isSettingUpKey = false
+  @AppStorage(RecordingNotice.startSoundKey) private var playsStartSound = true
 
   var body: some View {
     @Bindable var model = model
     NavigationStack(path: $path) {
       List {
         Section {
-          Button {
-            isSettingUpKey = true
-          } label: {
-            LabeledContent {
-              Group {
-                if model.hasOpenAIKey { Text("Saved") } else { Text("Add") }
-              }
-              .foregroundStyle(.secondary)
-            } label: {
-              Label {
-                Text("OpenAI Key").foregroundStyle(Color.primary)
-              } icon: {
-                Image(systemName: "key.fill")
+          NavigationLink(value: SettingsPage.openAIKey) {
+            LabeledContent("OpenAI Key") {
+              if model.cannotReadKey {
+                EmptyView()
+              } else if model.hasOpenAIKey {
+                Text("Saved")
+              } else {
+                Text("Add")
               }
             }
           }
         } header: {
           Text(verbatim: "OpenAI")
-        } footer: {
-          Text(openAIModels)
         }
         Section {
-          Picker(selection: stage(\.transcription)) {
+          Picker("Transcription", selection: stage(\.transcription)) {
             Text("Automatic").tag(StageSetting.automatic)
             Text("On This iPhone").tag(StageSetting.apple)
             Text("OpenAI").tag(StageSetting.openAI)
-          } label: {
-            Label("Transcription", systemImage: "waveform")
           }
           if hearsOnDevice {
-            Picker(selection: $model.settings.spokenLanguage) {
+            Picker("Spoken Language", selection: $model.settings.spokenLanguage) {
               Text("English").tag(SpokenLanguage.english)
               Text("Tiếng Việt").tag(SpokenLanguage.vietnamese)
-            } label: {
-              Label("Spoken Language", systemImage: "globe")
             }
           }
         } footer: {
-          Text(
-            "This iPhone is free and private, and hears the Spoken Language you choose. OpenAI hears accents and mixed English and Vietnamese better, billed to your key. Automatic uses OpenAI when you have a key."
-          )
+          Text("OpenAI hears accents and mixed languages better.")
         }
         Section {
-          Picker(selection: stage(\.writing)) {
+          Picker("Writing", selection: stage(\.writing)) {
             Text("Automatic").tag(StageSetting.automatic)
             Text("Apple Intelligence").tag(StageSetting.apple)
             Text("OpenAI").tag(StageSetting.openAI)
-          } label: {
-            Label("Writing", systemImage: "text.badge.star")
           }
         } footer: {
-          Text(
-            "Apple Intelligence is free and stays on this iPhone. OpenAI bills your key and follows your Templates. Automatic uses OpenAI only when Apple Intelligence can't."
-          )
+          Text("Templates need OpenAI.")
         }
-        if let blockText = model.blockText {
-          Section { ProblemLabel(blockText) }
-        }
-        Section {
-          row(.profile, "Profile", systemImage: "person.crop.circle")
-          row(.reminders, "Reminders", systemImage: "checklist")
-          row(.calendar, "Calendar", systemImage: "calendar")
-          row(.rules, "Rules", systemImage: "arrow.triangle.branch")
-          NavigationLink(value: SettingsPage.templates) {
-            Label {
-              Text(template: "Templates")
-            } icon: {
-              Image(systemName: "doc.text")
+        if let problem = model.setupProblem {
+          Section {
+            ProblemLabel(problem)
+            if model.cannotReadKey {
+              Button("Try Again") { Task { await model.refresh() } }
             }
           }
         }
         Section {
-          row(.doubleTap, "Double Tap", systemImage: "hand.tap")
-          row(.privacy, "Privacy", systemImage: "hand.raised")
+          Toggle("Meeting Start Sound", isOn: $playsStartSound)
+        } footer: {
+          Text("For meetings recorded on this iPhone.")
+        }
+        Section {
+          NavigationLink("Profile", value: SettingsPage.profile)
+          NavigationLink("Reminders", value: SettingsPage.reminders)
+          NavigationLink("Calendar", value: SettingsPage.calendar)
+          NavigationLink("Rules", value: SettingsPage.rules)
+          NavigationLink(value: SettingsPage.templates) { Text(template: "Templates") }
+        }
+        Section {
+          NavigationLink("Double Tap", value: SettingsPage.doubleTap)
+          NavigationLink("Privacy", value: SettingsPage.privacy)
         }
       }
       .sheetTitle(Text("Settings"))
@@ -106,6 +93,7 @@ struct SettingsView: View {
       }
       .navigationDestination(for: SettingsPage.self) { page in
         switch page {
+        case .openAIKey: OpenAIKeySettingsView()
         case .profile: ProfileSettingsView()
         case .reminders: RemindersSettingsView()
         case .calendar: CalendarSettingsView()
@@ -115,28 +103,7 @@ struct SettingsView: View {
         case .privacy: PrivacySettingsView()
         }
       }
-      .sheet(isPresented: $isSettingUpKey) { EngineSetupView() }
     }
-  }
-
-  private func row(
-    _ page: SettingsPage, _ title: LocalizedStringKey, systemImage: String
-  ) -> some View {
-    NavigationLink(value: page) {
-      Label(title, systemImage: systemImage)
-    }
-  }
-
-  /// The OpenAI models the stages set to OpenAI run on, read from the one
-  /// model configuration: the Wearer picks where a stage runs, never a model.
-  private var openAIModels: String {
-    let configuration = ModelConfiguration.current
-    let writing = [configuration.memoExtraction, configuration.longExtraction]
-      .compactMap { $0?.id }
-      .reduce(into: [String]()) { ids, id in if !ids.contains(id) { ids.append(id) } }
-      .formatted(.list(type: .and))
-    return String(
-      localized: "Transcribes with \(configuration.transcription.id), writes with \(writing).")
   }
 
   /// Whether this iPhone transcribes under the setting (ADR-0004): On This
@@ -150,20 +117,21 @@ struct SettingsView: View {
     }
   }
 
-  /// One stage's setting; choosing OpenAI without a key asks for it.
-  private func stage(_ path: WritableKeyPath<EngineSettings, StageSetting>) -> Binding<StageSetting>
+  /// One stage's setting; choosing OpenAI without a key opens the key's page.
+  private func stage(_ stage: WritableKeyPath<EngineSettings, StageSetting>)
+    -> Binding<StageSetting>
   {
     Binding {
-      model.settings[keyPath: path]
+      model.settings[keyPath: stage]
     } set: { setting in
-      model.settings[keyPath: path] = setting
-      if setting == .openAI && !model.hasOpenAIKey { isSettingUpKey = true }
+      model.settings[keyPath: stage] = setting
+      if setting == .openAI && !model.hasOpenAIKey { path.append(.openAIKey) }
     }
   }
 }
 
-/// A settings page shown on its own, from onboarding: in a stack, with the
-/// close button.
+/// A settings page shown on its own, from onboarding and the Notes screen: in
+/// a stack, with the close button.
 struct SettingsSheet<Page: View>: View {
   @ViewBuilder let page: Page
   @Environment(\.dismiss) private var dismiss

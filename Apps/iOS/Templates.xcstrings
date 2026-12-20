@@ -52,23 +52,6 @@
         }
       }
     },
-    "A Template sets a Note's sections and focus. These apply to new Notes unless a Series, a Rule or your choice for one Note says otherwise.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A Template sets a Note's sections and focus. These apply to new Notes unless a Series, a Rule or your choice for one Note says otherwise."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mẫu quyết định các phần và trọng tâm của ghi chú. Các mẫu này áp dụng cho ghi chú mới, trừ khi Chuỗi, Quy tắc hoặc lựa chọn của bạn cho một ghi chú nói khác."
-          }
-        }
-      }
-    },
     "A preview rewrites a Note without changing it, using your OpenAI key.": {
       "extractionState": "manual",
       "localizations": {
@@ -201,23 +184,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Chọn"
-          }
-        }
-      }
-    },
-    "Default for %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Default for %@"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mặc định cho %@"
           }
         }
       }
@@ -1055,23 +1021,6 @@
         }
       }
     },
-    "If several Rules pick a Template, the first match in this list wins. Rules apply to new Notes.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "If several Rules pick a Template, the first match in this list wins. Rules apply to new Notes."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nếu nhiều Quy tắc cùng chọn mẫu, Quy tắc khớp đầu tiên trong danh sách được dùng. Quy tắc áp dụng cho ghi chú mới."
-          }
-        }
-      }
-    },
     "Which Items Add to Reminders picks for Notes written with this Template, and which go automatically.": {
       "extractionState": "manual",
       "localizations": {
@@ -1323,6 +1272,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Của bạn"
+          }
+        }
+      }
+    },
+    "Template for New Notes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Template for New Notes"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mẫu cho ghi chú mới"
+          }
+        }
+      }
+    },
+    "A Series or Rule can choose another.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Series or Rule can choose another."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chuỗi hoặc quy tắc có thể chọn mẫu khác."
+          }
+        }
+      }
+    },
+    "The first Rule that matches picks the Template.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The first Rule that matches picks the Template."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quy tắc khớp đầu tiên sẽ chọn mẫu."
           }
         }
       }

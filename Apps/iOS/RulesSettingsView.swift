@@ -45,15 +45,7 @@ struct RulesSettingsView: View {
         .onMove { model.move(fromOffsets: $0, toOffset: $1) }
         Button("Add Rule", systemImage: "plus") { isAdding = true }
       } footer: {
-        VStack(alignment: .leading, spacing: Spacing.s) {
-          Text(
-            "A Rule sends matching Notes even when that app's own switch is off."
-          )
-          Text(
-            template:
-              "If several Rules pick a Template, the first match in this list wins. Rules apply to new Notes."
-          )
-        }
+        Text(template: "The first Rule that matches picks the Template.")
       }
     }
     .sheetTitle(Text("Rules"))

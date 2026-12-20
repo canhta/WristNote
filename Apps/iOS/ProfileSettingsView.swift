@@ -29,9 +29,7 @@ struct ProfileSettingsView: View {
           ForEach(NoteLanguage.allCases, id: \.self) { Text($0.pickerName) }
         }
       } footer: {
-        Text(
-          "Automatic writes each Note in the language you spoke most."
-        )
+        Text("Automatic uses the language you spoke most.")
       }
       Section {
         ForEach([Mode.memo, .meeting, .lecture], id: \.self) { mode in
@@ -42,16 +40,13 @@ struct ProfileSettingsView: View {
           ) {
             ForEach(templates.all) { Text($0.name).tag($0.id) }
           } label: {
-            Text(template: "Default for \(mode.templateName)")
+            Text(mode.templateName)
           }
         }
       } header: {
-        Text(template: "Templates")
+        Text(template: "Template for New Notes")
       } footer: {
-        Text(
-          template:
-            "A Template sets a Note's sections and focus. These apply to new Notes unless a Series, a Rule or your choice for one Note says otherwise."
-        )
+        Text(template: "A Series or Rule can choose another.")
       }
       Section {
         ForEach(settings.profile.vocabulary, id: \.self) { Text($0) }
@@ -62,9 +57,7 @@ struct ProfileSettingsView: View {
       } header: {
         Text("Vocabulary")
       } footer: {
-        Text(
-          "Names, products and jargon to listen for. Up to 50 terms go with each Recording."
-        )
+        Text("Names and terms to listen for.")
       }
       if !learned.isEmpty {
         Section {

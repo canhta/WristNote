@@ -2,11 +2,20 @@ import DesignKit
 import EngineKit
 import SwiftUI
 
+/// The OpenAI key's page on its own, as a sheet: from the Notes screen and
+/// onboarding.
+struct EngineSetupView: View {
+  var body: some View {
+    SettingsSheet { OpenAIKeySettingsView() }
+  }
+}
+
 /// The OpenAI Engine's setup: what happens to the Wearer's audio, then their
 /// key, which runs the stages set to OpenAI, and under Automatic transcribes
-/// and writes when Apple can't (ADR-0004). Accepting and saving are one action, so no audio
-/// leaves the iPhone before the disclosure is accepted.
-struct EngineSetupView: View {
+/// and writes when Apple can't (ADR-0004). Accepting and saving are one action,
+/// so no audio leaves the iPhone before the disclosure is accepted. Pushed from
+/// Settings; saving goes back.
+struct OpenAIKeySettingsView: View {
   @Environment(EngineSetupModel.self) private var model
   @Environment(\.dismiss) private var dismiss
   @State private var key = ""
@@ -28,55 +37,46 @@ struct EngineSetupView: View {
   }
 
   var body: some View {
-    NavigationStack {
-      Form {
-        Section {
-          Label(disclosure.title, systemImage: "waveform.badge.exclamationmark")
-            .font(.headline)
-          ForEach(disclosure.facts, id: \.title) { fact in
-            VStack(alignment: .leading, spacing: Spacing.xs) {
-              Text(fact.title)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.secondary)
-              Text(fact.text)
-            }
-            .accessibilityElement(children: .combine)
+    Form {
+      Section {
+        Text(disclosure.title)
+          .font(.headline)
+        ForEach(disclosure.facts, id: \.title) { fact in
+          VStack(alignment: .leading, spacing: Spacing.xs) {
+            Text(fact.title)
+              .font(.subheadline.weight(.semibold))
+              .foregroundStyle(.secondary)
+            Text(fact.text)
           }
-        }
-        if model.hasOpenAIKey {
-          Section {
-            Label("Your key is saved on this iPhone.", systemImage: "key.fill")
-            Button("Remove Key", role: .destructive) { model.removeKey() }
-          }
-        } else {
-          Section {
-            SecureField("OpenAI API key", text: $key)
-              .textContentType(.password)
-              .autocorrectionDisabled()
-              .textInputAutocapitalization(.never)
-          } footer: {
-            VStack(alignment: .leading, spacing: Spacing.xs) {
-              Text(
-                "OpenAI transcribes your Recordings, and writes Notes when this iPhone can't."
-              )
-              Text("Create a key at platform.openai.com.")
-            }
-          }
-        }
-        if let problem = model.problem {
-          Section { ProblemLabel(problem) }
+          .accessibilityElement(children: .combine)
         }
       }
-      .sheetTitle(Text("OpenAI"))
-      .toolbar {
-        ToolbarItem(placement: .cancellationAction) {
-          Button(role: .close) { dismiss() }
+      if model.hasOpenAIKey {
+        Section {
+          Button("Remove Key", role: .destructive) { model.removeKey() }
+        } footer: {
+          Text("Your key is saved on this iPhone.")
         }
-        if !model.hasOpenAIKey {
-          ToolbarItem(placement: .confirmationAction) {
-            Button("Agree and Save Key", systemImage: "checkmark", role: .confirm, action: save)
-              .disabled(key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || isSaving)
-          }
+      } else {
+        Section {
+          SecureField("OpenAI API key", text: $key)
+            .textContentType(.password)
+            .autocorrectionDisabled()
+            .textInputAutocapitalization(.never)
+        } footer: {
+          Text("Create a key at platform.openai.com.")
+        }
+      }
+      if let problem = model.cannotReadKey ? model.setupProblem : model.problem {
+        Section { ProblemLabel(problem) }
+      }
+    }
+    .sheetTitle(Text("OpenAI"))
+    .toolbar {
+      if !model.hasOpenAIKey {
+        ToolbarItem(placement: .confirmationAction) {
+          Button("Agree and Save Key", systemImage: "checkmark", role: .confirm, action: save)
+            .disabled(key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || isSaving)
         }
       }
     }

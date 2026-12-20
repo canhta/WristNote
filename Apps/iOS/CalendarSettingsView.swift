@@ -16,9 +16,7 @@ struct CalendarSettingsView: View {
             set: { wantsOn in Task { await model.turn(on: wantsOn) } }
           ))
       } footer: {
-        Text(
-          "Notes recorded during an event show its title and attendees. Attendee names go to OpenAI with your audio, as spelling hints. Notes from a repeating event form a Series."
-        )
+        Text("Notes take the event's title, and its attendees' names help OpenAI spell.")
       }
       if let problem = model.problem {
         Section { ProblemLabel(problem) }
