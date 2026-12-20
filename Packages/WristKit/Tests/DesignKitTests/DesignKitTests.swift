@@ -296,9 +296,8 @@ import Testing
     #expect(WatchStyle.bigNumbers.ring.lineWidth > WatchStyle.stateWash.ring.lineWidth)
     #expect(WatchStyle.bigNumbers.ring.diameter < WatchStyle.stateWash.ring.diameter)
     #expect(WatchStyle.bigNumbers.type.elapsed == .largeTitle)
-    #expect(WatchStyle.bigNumbers.controlSize == .large)
-    #expect(WatchStyle.bigNumbers.toolbarOverhang > 0)
-    #expect(WatchStyle.stateWash.toolbarOverhang == 0)
+    #expect(
+      WatchStyle.bigNumbers.cornerControlDiameter > WatchStyle.stateWash.cornerControlDiameter)
     #expect(WatchStyle.instrument.type == WatchStyle.stateWash.type)
   }
 

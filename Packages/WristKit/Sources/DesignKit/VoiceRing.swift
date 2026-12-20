@@ -72,27 +72,35 @@ public struct VoiceRing: View {
     self.baseWidth = lineWidth
   }
 
+  /// One drawing for both kinds of content, a faint track under an arc, so
+  /// a ring that turns from level to progress (Stop, then the Undo window)
+  /// animates its tint, stroke and length instead of being replaced.
   public var body: some View {
+    let fraction: Double
+    let width: CGFloat
+    let trackOpacity: Double
     switch content {
     case .level(let level):
-      let width = Self.lineWidth(level: level, presentation: presentation, base: baseWidth)
-      Circle()
-        // Full strength even at rest: the ring is the identity, and Always On
-        // dims the whole screen already.
-        .strokeBorder(tint, lineWidth: width)
-        .accessibilityHidden(true)
-    case .progress(let fraction):
-      ZStack {
-        Circle()
-          .strokeBorder(tint.opacity(0.25), lineWidth: baseWidth)
-        Circle()
-          .inset(by: baseWidth / 2)
-          .trim(from: 0, to: min(max(fraction, 0), 1))
-          .stroke(tint, style: StrokeStyle(lineWidth: baseWidth, lineCap: .round))
-          .rotationEffect(.degrees(-90))
-      }
-      .accessibilityHidden(true)
+      // Full strength even at rest: the ring is the identity, and Always On
+      // dims the whole screen already.
+      fraction = 1
+      width = Self.lineWidth(level: level, presentation: presentation, base: baseWidth)
+      trackOpacity = 0
+    case .progress(let value):
+      fraction = min(max(value, 0), 1)
+      width = baseWidth
+      trackOpacity = 0.25
     }
+    return ZStack {
+      Circle()
+        .strokeBorder(tint.opacity(trackOpacity), lineWidth: baseWidth)
+      Circle()
+        .inset(by: width / 2)
+        .trim(from: 0, to: fraction)
+        .stroke(tint, style: StrokeStyle(lineWidth: width, lineCap: .round))
+        .rotationEffect(.degrees(-90))
+    }
+    .accessibilityHidden(true)
   }
 }
 

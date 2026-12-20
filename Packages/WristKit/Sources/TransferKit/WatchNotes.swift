@@ -20,7 +20,8 @@ public final class WatchNotes {
   public static let recentCount = 3
 
   public private(set) var recent: [WatchNote] = []
-  /// A Note the Wearer asked to open from a notification; cleared once shown.
+  /// A Note the Wearer asked to open, from a notification or the record
+  /// screen's line for the latest Recording; cleared once shown.
   public var openRequest: UUID?
   public private(set) var problem: LocalizedStringResource?
   /// Changes whenever Evidence clips arrive or expire, so views that show a

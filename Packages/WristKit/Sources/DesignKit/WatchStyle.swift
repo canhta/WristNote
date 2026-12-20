@@ -118,17 +118,22 @@ public enum WatchStyle: String, CaseIterable, Identifiable, Sendable {
 
   // MARK: controlFill
 
-  /// How large the system draws the toolbar's buttons.
-  public var controlSize: ControlSize {
-    self == .bigNumbers ? .large : .regular
+  /// The drawn diameter of the record screen's corner buttons (Mark, Pause,
+  /// Stop on a break): a regular bottom toolbar button's, and a step larger
+  /// in Big numbers.
+  public var cornerControlDiameter: CGFloat {
+    self == .bigNumbers ? 40 : 33
   }
 
-  /// How far large toolbar buttons reach above the bottom safe area, which
-  /// watchOS lays out for regular ones (measured on 40 and 44 mm: about
-  /// 10 pt). A screen that does not scroll keeps its content above them.
-  public var toolbarOverhang: CGFloat {
-    controlSize == .large ? 10 : 0
-  }
+  /// How far below the bottom safe area watchOS draws a bottom toolbar's
+  /// buttons, into the screen's corners (measured on watchOS 27, 44 mm). The
+  /// record screen's corner buttons sit there too, so the ring keeps the
+  /// height above them.
+  public static let cornerControlOverhang: CGFloat = 9
+
+  /// How far in from the leading and trailing safe area a bottom toolbar's
+  /// buttons sit (measured on watchOS 27, 44 mm).
+  public static let cornerControlInset: CGFloat = 9
 
   // MARK: typeScale
 
@@ -236,22 +241,21 @@ public struct WatchBackdrop: View {
     self.scene = scene
   }
 
+  /// Always one gradient, black drawn as black to black, so a change of
+  /// scene fades from one colour to the next instead of being replaced.
   public var body: some View {
-    switch WashPresentation(
-      style: style, scene: scene, increasedContrast: contrast == .increased,
-      reduceTransparency: reduceTransparency, luminanceReduced: isLuminanceReduced)
-    {
-    case .black:
-      Color.black
-    case .gradient(let wash):
-      LinearGradient(
-        colors: [wash.color, wash.color.mix(with: .black, by: 0.6)], startPoint: .top,
-        endPoint: .bottom)
-    case .flat(let wash):
-      wash.color
-    case .dimmed(let wash, let opacity):
-      wash.color.mix(with: .black, by: 1 - opacity)
-    }
+    let colors: [Color] =
+      switch WashPresentation(
+        style: style, scene: scene, increasedContrast: contrast == .increased,
+        reduceTransparency: reduceTransparency, luminanceReduced: isLuminanceReduced)
+      {
+      case .black: [.black, .black]
+      case .gradient(let wash): [wash.color, wash.color.mix(with: .black, by: 0.6)]
+      case .flat(let wash): [wash.color, wash.color]
+      case .dimmed(let wash, let opacity):
+        Array(repeating: wash.color.mix(with: .black, by: 1 - opacity), count: 2)
+      }
+    LinearGradient(colors: colors, startPoint: .top, endPoint: .bottom)
   }
 }
 

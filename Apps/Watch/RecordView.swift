@@ -4,95 +4,92 @@ import NoteKit
 import SwiftUI
 import TransferKit
 
-/// The Watch's main screen at rest, told by the voice ring (DESIGN.md): the
-/// record control in a lime ring, the line that says where the latest
-/// Recording is, then the Recent Notes. A system list, so its insets, row
-/// platters and scroll edge come from watchOS.
-struct HomeView: View {
-  @Environment(RecordingSession.self) private var model
-  @Environment(RecordingSync.self) private var sync
-
-  var body: some View {
-    List {
-      Section {
-        RingControl(tint: Palette.accent) {
-          MicButton { Task { await model.start() } }
-        }
-        .listRowBackground(Color.clear)
-        // Right under the ring, where the latest Recording is: the Wearer
-        // never wonders whether it was saved.
-        if let sync = sync.latest {
-          LatestRecordingLine(progress: sync)
-            .listRowBackground(Color.clear)
-        }
-        RecordingMessages()
-          .listRowBackground(Color.clear)
-      }
-      RecentNotesSection()
-    }
-    .scrollEdgeEffectStyle(.soft, for: .top)
-    #if DEBUG
-      .defaultScrollAnchor(FixtureNotes.scrollsToRecent ? .bottom : .top)
-    #endif
-    .watchBackdrop(.home)
-  }
-}
-
-/// The Recording while it is open (recording, paused, interrupted) and in its
-/// Undo window: one frame for all of them. The state and time on top, the
-/// ring in the middle sized to what is left between the bars, the bottom
-/// toolbar under it. Nothing scrolls.
+/// The Watch's main screen, in every state of a Recording (DESIGN.md, Watch):
+/// one record stage that never changes its frame. Its header slot (the time),
+/// the voice ring with its one control, and its foot (the controls in the
+/// bottom corners and a line between them) are the same views in ready,
+/// recording, paused, interrupted and stopped; only what is in them changes,
+/// in place and animated, so the ring keeps one centre and one diameter.
+///
+/// At rest the header slot says where the latest Recording is, and the stage
+/// is the first row of a system list: under it, where the foot's controls
+/// appear once recording, the Recent Notes peek in and scroll up. While a
+/// Recording is open or being undone the list holds the stage alone and does
+/// not scroll.
 ///
 /// Double Tap presses exactly one control per screen: the one the Wearer's
 /// setting names for what the screen is showing. While a Recording is open and
 /// no control is named, Double Tap does nothing.
-struct SessionView: View {
+struct RecordScreen: View {
   @Environment(RecordingSession.self) private var model
   @Environment(DoubleTapPreferences.self) private var preferences
-  @Environment(WatchTemplates.self) private var templates
+  @Environment(WatchNotes.self) private var notes
   @Environment(\.motionPolicy) private var motion
-  @Environment(\.watchStyle) private var style
+  /// The foot's height, measured: the stage takes what is left above it.
+  @State private var footHeight: CGFloat = 0
+
+  private static let stageID = "stage"
 
   var body: some View {
-    screen
-      .frame(maxWidth: .infinity, maxHeight: .infinity)
-      .scenePadding(.horizontal)
-      .safeAreaPadding(.bottom, style.toolbarOverhang)
-      // One screen that never scrolls, so the ring never slides under the
-      // toolbar: text grows up to the largest standard size, like Workout's
-      // metrics. Every other screen follows the Wearer's size all the way.
-      .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-      .animation(motion.animation(.state), value: model.screen)
-      .watchBackdrop(scene)
-  }
-
-  @ViewBuilder private var screen: some View {
     let doubleTap = preferences.settings.recording.control(during: model.screen.activity)
-    Group {
-      switch model.screen {
-      case .ready:
-        EmptyView()
-      case .recording(let startedAt):
-        RecordingView(
-          startedAt: startedAt, mode: model.mode,
-          templateName: templates.name(for: model.mode, at: startedAt),
-          markCount: model.markCount,
-          level: model.inputLevel, doubleTap: doubleTap,
-          mark: { Task { await model.mark() } },
-          pause: { Task { await model.pause() } },
-          stop: { Task { await model.stop() } })
-      case .stopped(_, let undoUntil):
-        StoppedView(undoUntil: undoUntil) { Task { await model.undo() } }
-      case .paused(let elapsed):
-        BreakView(
-          title: LocalizedStringKey("Paused"), elapsed: elapsed, doubleTap: doubleTap,
-          resume: { Task { await model.resume() } }, stop: { Task { await model.stop() } })
-      case .interrupted(let elapsed):
-        BreakView(
-          title: LocalizedStringKey("Interrupted"), elapsed: elapsed, doubleTap: doubleTap,
-          resume: { Task { await model.resume() } }, stop: { Task { await model.stop() } })
+    let isReady = model.screen == .ready
+    GeometryReader { proxy in
+      ScrollViewReader { scroller in
+        List {
+          RecordStage(doubleTap: doubleTap)
+            .frame(height: max(proxy.size.height - footHeight, 0))
+            .listRowInsets(EdgeInsets())
+            .listRowBackground(Color.clear)
+            .id(Self.stageID)
+          if isReady {
+            RecordingMessages()
+              .listRowBackground(Color.clear)
+            RecentNotesSection()
+          }
+        }
+        .scrollEdgeEffectStyle(.soft, for: .top)
+        .scrollDisabled(!isReady)
+        // A Recording started from elsewhere (a Control, Siri, Double Tap)
+        // while Recent was scrolled into view brings the stage back.
+        .onChange(of: isReady) {
+          guard !isReady else { return }
+          withAnimation(motion.animation(.state)) {
+            scroller.scrollTo(Self.stageID, anchor: .top)
+          }
+        }
+        #if DEBUG
+          .task {
+            if FixtureNotes.scrollsToRecent, let last = notes.recent.last {
+              scroller.scrollTo(last.id, anchor: .bottom)
+            }
+          }
+        #endif
       }
     }
+    .overlay(alignment: .bottom) {
+      StageFoot(doubleTap: doubleTap)
+        .onGeometryChange(for: CGFloat.self) {
+          $0.size.height
+        } action: {
+          footHeight = $0
+        }
+    }
+    .animation(motion.animation(.state), value: model.screen)
+    // Drawn inside the container background, which does not animate a
+    // change of its content, so the backdrop animates its own colours.
+    .containerBackground(for: .navigation) { StageBackdrop() }
+  }
+}
+
+/// The Wearer's style behind the record screen, fading from one state's
+/// colour to the next.
+private struct StageBackdrop: View {
+  @Environment(RecordingSession.self) private var model
+  @Environment(\.motionPolicy) private var motion
+
+  var body: some View {
+    WatchBackdrop(scene)
+      .animation(motion.animation(.state), value: model.screen)
   }
 
   private var scene: WatchScene {
@@ -101,6 +98,151 @@ struct SessionView: View {
     case .recording: .recording
     case .stopped: .undo
     case .paused, .interrupted: .paused
+    }
+  }
+}
+
+/// The header slot and the ring, in the space above the foot.
+private struct RecordStage: View {
+  let doubleTap: RecordingControl?
+
+  var body: some View {
+    VStack(spacing: Spacing.s) {
+      StageHeader()
+      StageRing(doubleTap: doubleTap)
+    }
+    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    .scenePadding(.horizontal)
+    // The stage never scrolls, so the ring never slides under the foot: its
+    // text grows up to the largest standard size, like Workout's metrics.
+    // Every other screen follows the Wearer's size all the way.
+    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+  }
+}
+
+/// Over the ring: the state and time while a Recording is open, and at rest
+/// where the latest Recording is. One slot as tall as the running time or two
+/// lines of the latest Recording's line, whichever is taller, in every state,
+/// so nothing under it moves when what it says changes.
+private struct StageHeader: View {
+  @Environment(RecordingSession.self) private var model
+  @Environment(RecordingSync.self) private var sync
+  @Environment(\.watchStyle) private var style
+
+  var body: some View {
+    ZStack {
+      Text(verbatim: "0:00")
+        .font(Typography.liveNumerals(style.type.elapsed))
+      Text(verbatim: "0\n0")
+        .font(.footnote)
+    }
+    .hidden()
+    .accessibilityHidden(true)
+    .frame(maxWidth: .infinity)
+    .overlay { content }
+  }
+
+  @ViewBuilder private var content: some View {
+    switch model.screen {
+    case .ready:
+      // The Wearer never wonders whether the last Recording was saved.
+      if let latest = sync.latest {
+        LatestRecordingLine(progress: latest)
+          .transition(.opacity)
+      }
+    case .recording(let startedAt):
+      RecordingHeader(startedAt: startedAt)
+        .transition(.opacity)
+    case .paused(let elapsed):
+      BreakHeader(title: LocalizedStringKey("Paused"), elapsed: elapsed)
+        .transition(.opacity)
+    case .interrupted(let elapsed):
+      BreakHeader(title: LocalizedStringKey("Interrupted"), elapsed: elapsed)
+        .transition(.opacity)
+    case .stopped(_, let undoUntil):
+      StoppedHeader(undoUntil: undoUntil)
+        .transition(.opacity)
+    }
+  }
+}
+
+/// The red dot, the running time, the level in steps under Reduce Motion,
+/// and the Marks so far.
+private struct RecordingHeader: View {
+  let startedAt: Date
+  @Environment(RecordingSession.self) private var model
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.isLuminanceReduced) private var isLuminanceReduced
+  @Environment(\.motionPolicy) private var motion
+
+  var body: some View {
+    HStack(spacing: Spacing.xs) {
+      LiveDot()
+      ElapsedView(startedAt: startedAt, mode: model.mode)
+      if LevelPresentation(reduceMotion: reduceMotion, luminanceReduced: isLuminanceReduced)
+        == .stepped
+      {
+        Image(systemName: "waveform", variableValue: VoiceRing.steppedLevel(model.inputLevel))
+          .font(.footnote)
+          .foregroundStyle(Palette.live)
+          .accessibilityHidden(true)
+      }
+      if model.markCount > 0 {
+        Label {
+          Text(model.markCount, format: .number)
+            .contentTransition(.numericText())
+        } icon: {
+          Image(systemName: "flag.fill")
+            .symbolEffect(.bounce, options: .nonRepeating, value: model.markCount)
+        }
+        .labelStyle(.titleAndIcon)
+        .font(.footnote.bold())
+        .foregroundStyle(Palette.accent)
+        .accessibilityLabel(Text("\(model.markCount) Marks"))
+      }
+    }
+    .animation(motion.animation(.feedback), value: model.markCount)
+  }
+}
+
+/// Paused or interrupted: the state word and the time it stopped at, on one
+/// line no taller than the running time; the word alone where both do not fit.
+private struct BreakHeader: View {
+  let title: LocalizedStringKey
+  let elapsed: TimeInterval
+  @Environment(\.watchStyle) private var style
+
+  var body: some View {
+    let word = Text(title)
+      .font(.system(style.type.state).weight(.semibold))
+      .lineLimit(1)
+    ViewThatFits(in: .horizontal) {
+      HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
+        word
+        Text(ElapsedTime.text(seconds: Int(elapsed), luminanceReduced: false))
+          .font(Typography.liveNumerals(style.type.state))
+          .foregroundStyle(.secondary)
+      }
+      word.minimumScaleFactor(0.7)
+    }
+    .accessibilityElement(children: .combine)
+  }
+}
+
+/// After Stop: "Stopped", and for VoiceOver the seconds left to undo.
+private struct StoppedHeader: View {
+  let undoUntil: Date
+  @Environment(\.watchStyle) private var style
+
+  var body: some View {
+    let drain = UndoDrain(until: undoUntil, window: RecordingSession.undoSeconds)
+    TimelineView(.periodic(from: undoUntil.addingTimeInterval(-drain.window), by: 1)) { context in
+      Text("Stopped")
+        .font(.system(style.type.state).weight(.semibold))
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .accessibilityLabel("Stopped")
+        .accessibilityValue("\(drain.secondsLeft(at: context.date)) seconds to undo")
     }
   }
 }
@@ -244,22 +386,34 @@ struct StartSoundToggle: View {
   }
 }
 
-/// Where the latest Recording is, on one line under the ring: the voice ring
-/// filling as its Chunks reach the iPhone, "Sent to iPhone", then the Note's
-/// own state as the iPhone reports it, and its title once it is ready, which
-/// opens it. A failed Note says its Recording is safe.
+/// Where the latest Recording is, in the stage's header slot at rest: the
+/// voice ring filling as its Chunks reach the iPhone, "Sent to iPhone", then
+/// the Note's own state as the iPhone reports it, and its title once it is
+/// ready, which opens it. A failed Note says its Recording is safe. At most
+/// two lines, so it never outgrows the slot; each step fades into the next.
 private struct LatestRecordingLine: View {
   let progress: SyncProgress
   @Environment(WatchNotes.self) private var notes
-  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.motionPolicy) private var motion
 
+  private enum Step: Equatable {
+    case sending(delivered: Bool)
+    case sent
+    case note(NoteStatus)
+  }
+
   private var note: WatchNote? { notes.recent.first { $0.noteID == progress.noteID } }
+
+  private var step: Step {
+    if let note { return .note(note.status) }
+    return progress.isComplete ? .sent : .sending(delivered: progress.deliveredChunks > 0)
+  }
 
   var body: some View {
     Group {
       if let note {
         noteLine(note)
+          .transition(.opacity)
       } else if progress.isComplete {
         HStack(spacing: Spacing.xs) {
           Image(systemName: "checkmark.circle.fill")
@@ -267,14 +421,18 @@ private struct LatestRecordingLine: View {
             .transition(.symbolEffect(.drawOn))
           Text("Sent to iPhone")
         }
+        .transition(.opacity)
       } else {
         HStack(spacing: Spacing.s) {
           // Until the iPhone has acknowledged a Chunk there is no progress to
-          // show, and an empty ring reads as nothing happening.
+          // show, and an empty ring reads as nothing happening. A symbol, not
+          // a ProgressView: it draws in the same frame as the words.
           Group {
             if progress.deliveredChunks == 0 {
-              ProgressView()
-                .tint(Palette.accent)
+              Image(systemName: "progress.indicator")
+                .symbolEffect(.variableColor.iterative, isActive: motion.playsSymbolEffects)
+                .foregroundStyle(Palette.accent)
+                .accessibilityHidden(true)
             } else {
               VoiceRing(
                 .progress(Double(progress.deliveredChunks) / Double(max(progress.sentChunks, 1))),
@@ -285,33 +443,39 @@ private struct LatestRecordingLine: View {
           .frame(width: VoiceRing.syncStatusDiameter, height: VoiceRing.syncStatusDiameter)
           Text("Sending to iPhone")
         }
+        .transition(.opacity)
       }
     }
     .labelStyle(.tight)
     .font(.footnote)
     .foregroundStyle(.secondary)
+    .lineLimit(1)
     .multilineTextAlignment(.center)
     .frame(maxWidth: .infinity)
-    .animation(motion.animation(.state), value: progress.isComplete)
-    .animation(motion.animation(.state), value: note?.status)
+    .animation(motion.animation(.state), value: step)
     .accessibilityElement(children: .combine)
   }
 
   @ViewBuilder private func noteLine(_ note: WatchNote) -> some View {
     if let status = StatusIndicator(status: note.status) {
-      VStack(spacing: Spacing.xxs) {
+      VStack(spacing: 0) {
         StatusLabel(status)
           .fontWeight(.semibold)
         if note.status == .failed {
           Text("Recording saved on iPhone.")
+            .minimumScaleFactor(0.8)
         }
       }
     } else {
-      NavigationLink(value: note) {
+      // A button, not a navigation link: the stage is a list row, and a link
+      // in it would take the whole row, the ring's control too.
+      Button {
+        notes.openRequest = note.noteID
+      } label: {
         Label {
           Text(note.status.title(for: note.title, mode: note.mode, recordedAt: note.recordedAt))
             .foregroundStyle(.primary)
-            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+            .lineLimit(2)
         } icon: {
           Image(systemName: "checkmark.circle.fill")
             .foregroundStyle(Palette.accent)
@@ -324,39 +488,121 @@ private struct LatestRecordingLine: View {
 }
 
 /// The voice ring around the screen's one central control, as large as the
-/// style's ring allows in the space it is given. The control fills the ring
-/// but for a hairline, so the whole ring is the target.
-private struct RingControl<Control: View>: View {
-  let ring: VoiceRing.Content
-  let tint: AnyShapeStyle
-  let presentation: LevelPresentation
-  let control: () -> Control
+/// style's ring allows in the space it is given, centred in it. The control
+/// fills the ring but for a hairline, so the whole ring is the target.
+///
+/// The ring and its control are one view in every state: the tint, the
+/// stroke (level, or the Undo window draining), the glyph and the fill change
+/// in place. The control is two buttons, one on glass (Record, Undo: the
+/// microphone is off and nothing is held) and one filled (Stop in red, Resume
+/// in lime), that cross-fade where the fill changes kind.
+private struct StageRing: View {
+  let doubleTap: RecordingControl?
+  @Environment(RecordingSession.self) private var model
   @Environment(\.watchStyle) private var style
-
-  init(
-    _ ring: VoiceRing.Content = .level(0), tint: some ShapeStyle,
-    presentation: LevelPresentation = .resting, @ViewBuilder control: @escaping () -> Control
-  ) {
-    self.ring = ring
-    self.tint = AnyShapeStyle(tint)
-    self.presentation = presentation
-    self.control = control
-  }
+  @Environment(\.motionPolicy) private var motion
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.isLuminanceReduced) private var isLuminanceReduced
+  @Environment(\.colorScheme) private var colorScheme
+  @Environment(\.colorSchemeContrast) private var contrast
 
   var body: some View {
     GeometryReader { proxy in
-      let diameter = min(proxy.size.width, proxy.size.height)
+      let diameter = min(proxy.size.width, proxy.size.height, style.ring.diameter)
       ZStack {
-        VoiceRing(ring, tint: tint, presentation: presentation, lineWidth: style.ring.lineWidth)
-        control()
+        ring
+        controls
           .environment(\.ringControlDiameter, style.ring.controlDiameter(inRing: diameter))
       }
       .frame(width: diameter, height: diameter)
       .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
-    .frame(maxWidth: style.ring.diameter, maxHeight: style.ring.diameter)
-    .aspectRatio(1, contentMode: .fit)
-    .frame(maxWidth: .infinity)
+  }
+
+  // MARK: The ring
+
+  private var accent: Color { Palette.accent.value(scheme: colorScheme, contrast: contrast).color }
+  private var accentFill: Color {
+    Palette.accentFill.value(scheme: colorScheme, contrast: contrast).color
+  }
+
+  private var isStopped: Bool {
+    if case .stopped = model.screen { return true }
+    return false
+  }
+
+  private var isWaiting: Bool {
+    switch model.screen {
+    case .paused, .interrupted: true
+    default: false
+    }
+  }
+
+  /// One timeline in every state, so the ring keeps its identity; it ticks
+  /// only in the Undo window, and a second at a time under Reduce Motion.
+  private var ring: some View {
+    TimelineView(.animation(minimumInterval: reduceMotion ? 0.25 : nil, paused: !isStopped)) {
+      context in
+      let content: VoiceRing.Content
+      let tint: Color
+      let presentation: LevelPresentation
+      switch model.screen {
+      case .recording:
+        content = .level(model.inputLevel)
+        tint = Palette.live
+        presentation = LevelPresentation(
+          reduceMotion: reduceMotion, luminanceReduced: isLuminanceReduced)
+      case .stopped(_, let undoUntil):
+        let drain = UndoDrain(until: undoUntil, window: RecordingSession.undoSeconds)
+        content = .progress(
+          reduceMotion
+            ? Double(drain.secondsLeft(at: context.date)) / drain.window
+            : drain.remaining(at: context.date))
+        tint = accent
+        presentation = .resting
+      case .ready, .paused, .interrupted:
+        content = .level(0)
+        tint = accent
+        presentation = .resting
+      }
+      return VoiceRing(
+        content, tint: tint, presentation: presentation, lineWidth: style.ring.lineWidth
+      )
+      .animation(motion.animation(.level), value: model.inputLevel)
+    }
+  }
+
+  // MARK: The control
+
+  private var controls: some View {
+    let glassShows = model.screen == .ready || isStopped
+    return ZStack {
+      // Record: a lime microphone on neutral glass, the place the Wearer's
+      // voice will go, in every style (a State wash is near black, so the
+      // lime carries the colour). Red appears only once the microphone is
+      // on. Undo takes the same glass, its glyph in the label colour.
+      RingButton(
+        face: RingButton.Face(
+          systemImage: isStopped ? "arrow.uturn.backward" : "mic.fill",
+          label: isStopped ? LocalizedStringKey("Undo") : LocalizedStringKey("Record"),
+          glyph: isStopped ? Color.primary : accent),
+        isShown: glassShows,
+        action: { Task { isStopped ? await model.undo() : await model.start() } })
+      // Stop in red while recording; Resume while waiting, a lime fill with
+      // a black glyph and word: it carries on this Recording, where Record
+      // starts a new one.
+      RingButton(
+        face: RingButton.Face(
+          systemImage: isWaiting ? "play.fill" : "stop.fill",
+          label: isWaiting ? LocalizedStringKey("Resume") : LocalizedStringKey("Stop"),
+          showsWord: isWaiting,
+          glyph: isWaiting ? Palette.onAccent : Color.white,
+          tint: isWaiting ? accentFill : Palette.live),
+        word: LocalizedStringKey("Resume"),
+        isShown: !glassShows,
+        doubleTap: doubleTap == (isWaiting ? .resume : .stop),
+        action: { Task { isWaiting ? await model.resume() : await model.stop() } })
+    }
   }
 }
 
@@ -366,71 +612,229 @@ extension EnvironmentValues {
 }
 
 /// A circular control in the ring: a glyph, and under it a word when the
-/// glyph alone would not say what it does.
+/// glyph alone would not say what it does and the word fits whole. The glyph
+/// changes with a symbol replace, the word and the colours fade.
 private struct RingButton: View {
-  enum Fill {
-    /// Neutral glass: the microphone is off.
-    case glass
-    /// A colour fill.
-    case prominent(AnyShapeStyle)
+  /// What the control looks like and says.
+  struct Face: Equatable {
+    let systemImage: String
+    let label: LocalizedStringKey
+    var showsWord = false
+    let glyph: Color
+    /// The fill of a filled control; nil for neutral glass (the microphone
+    /// is off).
+    var tint: Color?
   }
 
-  let systemImage: String
-  let label: LocalizedStringKey
+  let face: Face
   var word: LocalizedStringKey?
-  var glyph: AnyShapeStyle = AnyShapeStyle(.primary)
-  let fill: Fill
+  let isShown: Bool
   var doubleTap = false
   let action: () -> Void
   @Environment(\.ringControlDiameter) private var diameter
+  @Environment(\.motionPolicy) private var motion
+  @State private var wordWidth: CGFloat = 0
 
   var body: some View {
+    HeldWhileHidden(value: face, isShown: isShown) { face in
+      button(face)
+    }
+    .opacity(isShown ? 1 : 0)
+    .allowsHitTesting(isShown)
+  }
+
+  @ViewBuilder private func button(_ face: Face) -> some View {
     // Glyphs are sized to the drawn button, not to the text size: a glyph
     // that grew with Dynamic Type would overflow a small ring's button.
-    let face = WatchStyle.RingStyle.controlFace(label: diameter)
+    let drawn = WatchStyle.RingStyle.controlFace(label: diameter)
+    // In a small ring (a small Watch, a large text size) the glyph stands
+    // alone and VoiceOver still reads the label.
+    let wordShows = face.showsWord && word != nil && wordWidth <= diameter
     let button = Button(action: action) {
-      // The word shows where it fits whole; in a small ring (a small Watch,
-      // a large text size) the glyph stands alone and VoiceOver still reads
-      // the label.
-      ViewThatFits {
+      ZStack {
+        Image(systemName: face.systemImage)
+          .font(.system(size: drawn * 0.45))
+          .contentTransition(
+            motion.playsSymbolEffects ? .symbolEffect(.replace) : .opacity
+          )
+          .scaleEffect(wordShows ? 0.67 : 1)
+          .offset(y: wordShows ? -drawn * 0.1 : 0)
         if let word {
-          VStack(spacing: 0) {
-            Image(systemName: systemImage)
-              .font(.system(size: face * 0.3))
-            Text(word)
-              .font(.caption2.weight(.semibold))
-              .fixedSize()
-          }
-          .foregroundStyle(glyph)
+          Text(word)
+            .font(.caption2.weight(.semibold))
+            .fixedSize()
+            .onGeometryChange(for: CGFloat.self) {
+              $0.size.width
+            } action: {
+              wordWidth = $0
+            }
+            .offset(y: drawn * 0.2)
+            .opacity(wordShows ? 1 : 0)
         }
-        Image(systemName: systemImage)
-          .font(.system(size: face * 0.45))
-          .foregroundStyle(glyph)
       }
+      .foregroundStyle(face.glyph)
       .frame(width: diameter, height: diameter)
     }
     .buttonBorderShape(.circle)
-    .handGestureShortcut(.primaryAction, isEnabled: doubleTap)
-    .accessibilityLabel(Text(label))
-    switch fill {
-    case .glass:
-      button.buttonStyle(.glass)
-    case .prominent(let tint):
+    .handGestureShortcut(.primaryAction, isEnabled: doubleTap && isShown)
+    .accessibilityHidden(!isShown)
+    .accessibilityLabel(Text(face.label))
+    if let tint = face.tint {
       button.buttonStyle(.glassProminent).tint(tint)
+    } else {
+      button.buttonStyle(.glass)
     }
   }
 }
 
-/// Record: a lime microphone on neutral glass, the place the Wearer's voice
-/// will go, in every style (a State wash is near black, so the lime carries
-/// the colour). Red appears only once the microphone is on.
-private struct MicButton: View {
-  let action: () -> Void
+/// What a control shows, held while it is hidden: a control fading out keeps
+/// the face it had, and one fading in arrives with its new face already on,
+/// so a glyph replace or a colour change plays only on a control in view.
+private struct HeldWhileHidden<Value: Equatable, Content: View>: View {
+  let value: Value
+  let isShown: Bool
+  @ViewBuilder let content: (Value) -> Content
+  @Environment(\.motionPolicy) private var motion
+  @State private var held: Value?
+
+  private struct Key: Equatable {
+    let value: Value
+    let isShown: Bool
+  }
 
   var body: some View {
-    RingButton(
-      systemImage: "mic.fill", label: LocalizedStringKey("Record"),
-      glyph: AnyShapeStyle(Palette.accent), fill: .glass, action: action)
+    content(held ?? value)
+      .onAppear { held = value }
+      .onChange(of: Key(value: value, isShown: isShown)) { old, new in
+        guard new.isShown else { return }
+        if old.isShown {
+          withAnimation(motion.animation(.state)) { held = new.value }
+        } else {
+          var transaction = Transaction()
+          transaction.disablesAnimations = true
+          withTransaction(transaction) { held = new.value }
+        }
+      }
+  }
+}
+
+/// Under the ring: the open Recording's controls in the bottom corners, where
+/// watchOS puts a bottom toolbar's, and a line between them. Always laid out,
+/// at the style's corner size, so the stage above keeps its height; at rest
+/// it is empty and the list under the ring shows through.
+///
+/// Stop sits where Mark was while recording, on the leading side, away from
+/// Pause's place: pressing Pause twice never stops the Recording.
+private struct StageFoot: View {
+  let doubleTap: RecordingControl?
+  @Environment(RecordingSession.self) private var model
+  @Environment(WatchTemplates.self) private var templates
+  @Environment(\.watchStyle) private var style
+
+  var body: some View {
+    let isRecording: Bool = if case .recording = model.screen { true } else { false }
+    let isOpen = model.screen.isRecordingOpen
+    let diameter = style.cornerControlDiameter
+    ZStack {
+      // Between the corners while they hold controls; the full width after
+      // Stop, when they are empty.
+      centre
+        .padding(.horizontal, isOpen ? diameter + Spacing.xs : 0)
+      HStack(spacing: 0) {
+        FootButton(
+          systemImage: isRecording ? "flag.fill" : "stop.fill",
+          label: isRecording ? LocalizedStringKey("Mark") : LocalizedStringKey("Stop"),
+          isShown: isOpen,
+          doubleTap: doubleTap == (isRecording ? .mark : .stop),
+          action: { Task { isRecording ? await model.mark() : await model.stop() } })
+        Spacer(minLength: 0)
+        FootButton(
+          systemImage: "pause.fill", label: LocalizedStringKey("Pause"), isShown: isRecording,
+          doubleTap: doubleTap == .pause, action: { Task { await model.pause() } })
+      }
+    }
+    .frame(height: diameter)
+    .padding(.horizontal, WatchStyle.cornerControlInset)
+    .padding(.bottom, -WatchStyle.cornerControlOverhang)
+    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+    .allowsHitTesting(model.screen != .ready)
+  }
+
+  @ViewBuilder private var centre: some View {
+    switch model.screen {
+    case .recording(let startedAt):
+      if let name = templates.name(for: model.mode, at: startedAt) {
+        Label(name, systemImage: model.mode.systemImage)
+          .font(.caption2)
+          .foregroundStyle(.secondary)
+          .lineLimit(1)
+          .accessibilityLabel(Text("Template: \(name)", tableName: "Templates"))
+          .transition(.opacity)
+      }
+    case .stopped(_, let undoUntil):
+      UndoCountdown(undoUntil: undoUntil)
+        .transition(.opacity)
+    case .ready, .paused, .interrupted:
+      EmptyView()
+    }
+  }
+}
+
+/// A glass control in a bottom corner of the stage, drawn at the style's
+/// corner size. Its glyph changes with a symbol replace (Mark becomes Stop on
+/// a break); it fades in and out.
+private struct FootButton: View {
+  let systemImage: String
+  let label: LocalizedStringKey
+  let isShown: Bool
+  let doubleTap: Bool
+  let action: () -> Void
+  @Environment(\.watchStyle) private var style
+  @Environment(\.motionPolicy) private var motion
+
+  var body: some View {
+    HeldWhileHidden(value: systemImage, isShown: isShown) { systemImage in
+      button(systemImage)
+    }
+    .accessibilityLabel(Text(label))
+    .opacity(isShown ? 1 : 0)
+    .allowsHitTesting(isShown)
+  }
+
+  private func button(_ systemImage: String) -> some View {
+    let diameter = style.cornerControlDiameter
+    let label = max(diameter - 2 * WatchStyle.RingStyle.glassOutset, 0)
+    return Button(action: action) {
+      Image(systemName: systemImage)
+        .font(.system(size: diameter * 0.4))
+        .contentTransition(motion.playsSymbolEffects ? .symbolEffect(.replace) : .opacity)
+        .frame(width: label, height: label)
+    }
+    .buttonStyle(.glass)
+    .buttonBorderShape(.circle)
+    .frame(width: diameter, height: diameter)
+    .handGestureShortcut(.primaryAction, isEnabled: doubleTap && isShown)
+    .accessibilityHidden(!isShown)
+  }
+}
+
+/// The seconds left to undo, under the ring; a second at a time.
+private struct UndoCountdown: View {
+  let undoUntil: Date
+  @Environment(\.motionPolicy) private var motion
+
+  var body: some View {
+    let drain = UndoDrain(until: undoUntil, window: RecordingSession.undoSeconds)
+    TimelineView(.periodic(from: undoUntil.addingTimeInterval(-drain.window), by: 1)) { context in
+      let seconds = drain.secondsLeft(at: context.date)
+      Text("Undo in \(Text(seconds, format: .number).font(Typography.liveNumerals(.footnote)))")
+        .font(.footnote)
+        .foregroundStyle(.secondary)
+        .lineLimit(1)
+        .contentTransition(.numericText(countsDown: true))
+        .animation(motion.animation(.feedback), value: seconds)
+        .accessibilityHidden(true)
+    }
   }
 }
 
@@ -488,225 +892,11 @@ private struct ElapsedView: View {
   }
 }
 
-/// The line over the ring: its parts side by side, or stacked when a long
-/// word (Vietnamese), a long time or a large text size would cross the
-/// screen's margin.
-private struct FittingLine<Content: View>: View {
-  var alignment = VerticalAlignment.center
-  let spacing: CGFloat
-  @ViewBuilder let content: () -> Content
-
-  var body: some View {
-    ViewThatFits(in: .horizontal) {
-      HStack(alignment: alignment, spacing: spacing, content: content)
-      VStack(spacing: Spacing.xxs, content: content)
-    }
-  }
-}
-
-/// The bottom toolbar of an open Recording, at the style's control size.
-private struct SessionToolbar: ViewModifier {
-  let leading: (systemImage: String, label: LocalizedStringKey, doubleTap: Bool, action: () -> Void)
-  let trailing:
-    (systemImage: String, label: LocalizedStringKey, doubleTap: Bool, action: () -> Void)?
-  @Environment(\.watchStyle) private var style
-
-  func body(content: Content) -> some View {
-    content.toolbar {
-      ToolbarItemGroup(placement: .bottomBar) {
-        button(leading)
-        Spacer()
-        if let trailing { button(trailing) }
-      }
-    }
-  }
-
-  private func button(
-    _ item: (systemImage: String, label: LocalizedStringKey, doubleTap: Bool, action: () -> Void)
-  ) -> some View {
-    Button(action: item.action) {
-      Image(systemName: item.systemImage)
-    }
-    .controlSize(style.controlSize)
-    .handGestureShortcut(.primaryAction, isEnabled: item.doubleTap)
-    .accessibilityLabel(Text(item.label))
-  }
-}
-
-private struct RecordingView: View {
-  let startedAt: Date
-  let mode: Mode
-  let templateName: String?
-  let markCount: Int
-  let level: Double
-  let doubleTap: RecordingControl?
-  let mark: () -> Void
-  let pause: () -> Void
-  let stop: () -> Void
-  @Environment(\.accessibilityReduceMotion) private var reduceMotion
-  @Environment(\.isLuminanceReduced) private var isLuminanceReduced
-  @Environment(\.motionPolicy) private var motion
-
-  var body: some View {
-    let presentation = LevelPresentation(
-      reduceMotion: reduceMotion, luminanceReduced: isLuminanceReduced)
-    VStack(spacing: Spacing.s) {
-      HStack(spacing: Spacing.xs) {
-        LiveDot()
-        ElapsedView(startedAt: startedAt, mode: mode)
-        if presentation == .stepped {
-          Image(systemName: "waveform", variableValue: VoiceRing.steppedLevel(level))
-            .font(.footnote)
-            .foregroundStyle(Palette.live)
-            .accessibilityHidden(true)
-        }
-        if markCount > 0 {
-          Label {
-            Text(markCount, format: .number)
-              .contentTransition(.numericText())
-          } icon: {
-            Image(systemName: "flag.fill")
-              .symbolEffect(.bounce, options: .nonRepeating, value: markCount)
-          }
-          .labelStyle(.titleAndIcon)
-          .font(.footnote.bold())
-          .foregroundStyle(Palette.accent)
-          .accessibilityLabel(Text("\(markCount) Marks"))
-        }
-      }
-      .animation(motion.animation(.feedback), value: markCount)
-      RingControl(.level(level), tint: Palette.live, presentation: presentation) {
-        RingButton(
-          systemImage: "stop.fill", label: LocalizedStringKey("Stop"),
-          fill: .prominent(AnyShapeStyle(Palette.live)),
-          doubleTap: doubleTap == .stop, action: stop)
-      }
-      .animation(motion.animation(.level), value: level)
-      if let templateName {
-        Label(templateName, systemImage: mode.systemImage)
-          .font(.caption2)
-          .foregroundStyle(.secondary)
-          .lineLimit(1)
-          .accessibilityLabel(Text("Template: \(templateName)", tableName: "Templates"))
-      }
-    }
-    // Mark and Pause live in the system's bottom toolbar: watchOS keeps it on
-    // screen with full-size targets on every Watch size, and the ring sits
-    // above it, never under it.
-    .modifier(
-      SessionToolbar(
-        leading: ("flag.fill", LocalizedStringKey("Mark"), doubleTap == .mark, mark),
-        trailing: ("pause.fill", LocalizedStringKey("Pause"), doubleTap == .pause, pause)))
-  }
-}
-
-/// A Recording that is waiting: paused by the Wearer, or interrupted by a call.
-/// The same frame as recording: the state and time on top, the ring in the
-/// middle, Stop in the bottom toolbar. The microphone is off, so the ring is
-/// lime again, at rest around Resume, which is a lime fill with a black glyph
-/// and word: it carries on this Recording, where Record starts a new one.
-private struct BreakView: View {
-  let title: LocalizedStringKey
-  let elapsed: TimeInterval
-  let doubleTap: RecordingControl?
-  let resume: () -> Void
-  let stop: () -> Void
-  @Environment(\.watchStyle) private var style
-
-  var body: some View {
-    VStack(spacing: Spacing.s) {
-      // The time is not running, so it is no larger than the state word;
-      // the two stack when a long word or a large size would cross the margin.
-      FittingLine(alignment: .firstTextBaseline, spacing: Spacing.s) {
-        Text(title)
-          .font(.system(style.type.state).weight(.semibold))
-          .multilineTextAlignment(.center)
-          .fixedSize(horizontal: false, vertical: true)
-        Text(ElapsedTime.text(seconds: Int(elapsed), luminanceReduced: false))
-          .font(Typography.liveNumerals(style.type.state))
-          .foregroundStyle(.secondary)
-      }
-      .accessibilityElement(children: .combine)
-      RingControl(tint: Palette.accent) {
-        RingButton(
-          systemImage: "play.fill", label: LocalizedStringKey("Resume"),
-          word: LocalizedStringKey("Resume"), glyph: AnyShapeStyle(Palette.onAccent),
-          fill: .prominent(AnyShapeStyle(Palette.accentFill)),
-          doubleTap: doubleTap == .resume, action: resume)
-      }
-    }
-    // Stop where Mark was while recording, on the leading side, away from
-    // Pause's place: pressing Pause twice never stops the Recording.
-    .modifier(
-      SessionToolbar(
-        leading: ("stop.fill", LocalizedStringKey("Stop"), doubleTap == .stop, stop),
-        trailing: nil))
-  }
-}
-
-/// Stop, with a way back: the same frame again, "Stopped" on top and the ring
-/// draining over the Undo window around Undo; under it, where the latest
-/// Recording's line will appear, the seconds left. Under Reduce Motion it
-/// drains a second at a time.
-private struct StoppedView: View {
-  let undoUntil: Date
-  let undo: () -> Void
-  @Environment(\.motionPolicy) private var motion
-  @Environment(\.watchStyle) private var style
-
-  private var drain: UndoDrain { UndoDrain(until: undoUntil, window: RecordingSession.undoSeconds) }
-
-  var body: some View {
-    if motion.reduceMotion {
-      TimelineView(.periodic(from: undoUntil.addingTimeInterval(-drain.window), by: 1)) {
-        context in
-        content(at: context.date)
-      }
-    } else {
-      TimelineView(.animation) { context in
-        content(at: context.date)
-      }
-    }
-  }
-
-  private func content(at now: Date) -> some View {
-    let seconds = drain.secondsLeft(at: now)
-    return VStack(spacing: Spacing.s) {
-      // As tall as the time on the recording screen, so the ring stays put
-      // from one screen to the next.
-      ZStack {
-        Text(verbatim: "0:00")
-          .font(Typography.liveNumerals(style.type.elapsed))
-          .hidden()
-        Text("Stopped")
-          .multilineTextAlignment(.center)
-          .font(.system(style.type.state).weight(.semibold))
-      }
-      .accessibilityElement(children: .ignore)
-      .accessibilityLabel("Stopped")
-      .accessibilityValue("\(seconds) seconds to undo")
-      RingControl(
-        .progress(motion.reduceMotion ? Double(seconds) / drain.window : drain.remaining(at: now)),
-        tint: Palette.accent
-      ) {
-        RingButton(
-          systemImage: "arrow.uturn.backward", label: LocalizedStringKey("Undo"), fill: .glass,
-          action: undo)
-      }
-      Text("Undo in \(Text(seconds, format: .number).font(Typography.liveNumerals(.footnote)))")
-        .font(.footnote)
-        .foregroundStyle(.secondary)
-        .contentTransition(.numericText(countsDown: true))
-        .accessibilityHidden(true)
-    }
-  }
-}
-
 #Preview {
   let requests = UserInfoOutbox(session: DefaultUserInfoSession(), key: "previewRequests")
   let sender = ChunkSender(session: SessionFileTransfer()) { _ in }
   NavigationStack {
-    HomeView()
+    RecordScreen()
   }
   .environment(
     RecordingSession(

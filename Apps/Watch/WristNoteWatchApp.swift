@@ -109,46 +109,40 @@ struct WristNoteWatchApp: App {
   var body: some Scene {
     WindowGroup {
       NavigationStack(path: $path) {
-        Group {
-          // The record screen is the ring and its controls, nothing else.
-          if recording.screen == .ready {
-            HomeView()
-          } else {
-            SessionView()
-          }
-        }
-        .toolbar {
-          // The main screen is the record control and its ring; settings
-          // wait in a corner, and not at all from Start until the Recording
-          // has reached the iPhone.
-          if showsSettings {
-            ToolbarItem(placement: .topBarLeading) {
-              Button("Settings", systemImage: "gearshape") { isShowingSettings = true }
+        // One record screen in every state, so its ring never moves.
+        RecordScreen()
+          .toolbar {
+            // The main screen is the record control and its ring; settings
+            // wait in a corner, and not at all from Start until the Recording
+            // has reached the iPhone.
+            if showsSettings {
+              ToolbarItem(placement: .topBarLeading) {
+                Button("Settings", systemImage: "gearshape") { isShowingSettings = true }
+              }
             }
           }
-        }
-        .sheet(isPresented: $isShowingSettings) {
-          WatchSettingsView()
-        }
-        .sheet(
-          isPresented: Binding(
-            get: { recording.explainsEtiquette },
-            set: { if !$0 { recording.acknowledgeEtiquette() } })
-        ) {
-          EtiquetteSheet { recording.acknowledgeEtiquette() }
-        }
-        .scrollInputBehavior(
-          preferences.settings.recording.scrollsHome(during: recording.screen.activity)
-            ? .enabled : .disabled,
-          for: .handGestureShortcut
-        )
-        .navigationDestination(for: WatchNote.self) { note in
-          if note.status == .ready {
-            NoteDetailView(note: note)
-          } else {
-            NoteStatusView(note: note)
+          .sheet(isPresented: $isShowingSettings) {
+            WatchSettingsView()
           }
-        }
+          .sheet(
+            isPresented: Binding(
+              get: { recording.explainsEtiquette },
+              set: { if !$0 { recording.acknowledgeEtiquette() } })
+          ) {
+            EtiquetteSheet { recording.acknowledgeEtiquette() }
+          }
+          .scrollInputBehavior(
+            preferences.settings.recording.scrollsHome(during: recording.screen.activity)
+              ? .enabled : .disabled,
+            for: .handGestureShortcut
+          )
+          .navigationDestination(for: WatchNote.self) { note in
+            if note.status == .ready {
+              NoteDetailView(note: note)
+            } else {
+              NoteStatusView(note: note)
+            }
+          }
       }
       .environment(notes)
       .environment(recording)

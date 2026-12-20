@@ -10,6 +10,7 @@ struct RecentNotesSection: View {
   @Environment(WatchNotes.self) private var notes
   @Environment(\.watchStyle) private var style
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @Environment(\.motionPolicy) private var motion
 
   var body: some View {
     if !notes.recent.isEmpty || notes.problem != nil {
@@ -46,6 +47,8 @@ struct RecentNotesSection: View {
       } header: {
         Text("Recent")
       }
+      // A Note arriving or changing state slides in, never pops.
+      .animation(motion.animation(.reveal), value: notes.recent)
     }
   }
 }
