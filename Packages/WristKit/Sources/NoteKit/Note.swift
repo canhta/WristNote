@@ -105,8 +105,9 @@ public final class Note {
   }
 
   /// A Note made from a Recording in which nothing was heard: ready, with no
-  /// Items and no words in its transcript. Like an empty take in Voice
-  /// Memos, it is not kept.
+  /// Items and no words in its transcript. The Notes list leaves it out;
+  /// its audio is kept, since a transcriber that wrongly heard nothing must
+  /// not cost the Recording.
   public var heardNothing: Bool {
     status == .ready && orderedItems.isEmpty
       && segments.allSatisfy { $0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }

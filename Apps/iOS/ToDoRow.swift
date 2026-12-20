@@ -17,6 +17,9 @@ struct ToDoRow: View {
   let player: RecordingPlayer
   /// Up Next: the Note's title in the meta line, and the row opens the Note.
   var showsNote = false
+  /// Up Next: the Note's title in the meta line, left out when the row above
+  /// came from the same Note.
+  var showsNoteTitle = true
   /// The kind's glyph and name lead the meta line, where kinds are mixed.
   var showsKind = false
   /// Now, for whether the due date has passed.
@@ -139,7 +142,7 @@ struct ToDoRow: View {
     if let owner = item.ownerFact { facts.append(owner) }
     if item.confidence <= 0.5 { facts.append(String(localized: "Unsure")) }
     if item.isInReminders { facts.append(String(localized: "In Reminders")) }
-    if showsNote {
+    if showsNote && showsNoteTitle {
       facts.append(note.status.title(for: note.title, mode: note.mode, recordedAt: note.recordedAt))
     }
     return facts

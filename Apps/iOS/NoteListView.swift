@@ -173,7 +173,6 @@ struct NoteListView: View {
           ticked: upNextToDos.filter(\.isDone).map(\.persistentModelID),
           shown: $upNextShown, left: $upNextLeft)
       )
-      .modifier(HeardNothingSweep(notes: notes))
       .task {
         actions.onDelete = { deleted in
           // A deleted Note's audio stops with it.
@@ -436,20 +435,6 @@ private struct UpNextLinger: ViewModifier {
   }
 }
 
-/// A Recording in which nothing was heard is not kept, as Voice Memos drops
-/// an empty take: it is deleted with its audio, here and on the Watch.
-private struct HeardNothingSweep: ViewModifier {
-  let notes: [Note]
-  @Environment(\.noteCommands) private var commands
-
-  func body(content: Content) -> some View {
-    let empty = notes.filter(\.heardNothing).map(\.id)
-    content.task(id: empty) {
-      for noteID in empty { await commands.delete(noteID: noteID) }
-    }
-  }
-}
-
 /// Where the Notes screen goes: a Note, or the Notes of a Series. One type,
 /// so the stack's path can hold both and drop a Note that was deleted.
 enum NoteRoute: Hashable {
@@ -535,10 +520,13 @@ extension NoteListView {
   @ViewBuilder fileprivate func upNext(_ toDos: [Item]) -> some View {
     if !toDos.isEmpty {
       Section("Up Next") {
-        ForEach(toDos) { item in
+        ForEach(Array(toDos.enumerated()), id: \.element.id) { index, item in
           if let note = item.note {
-            ToDoRow(item: item, note: note, player: player, showsNote: true, showsKind: true)
-              .selectionDisabled()
+            ToDoRow(
+              item: item, note: note, player: player, showsNote: true,
+              showsNoteTitle: index == 0 || toDos[index - 1].note !== note, showsKind: true
+            )
+            .selectionDisabled()
           }
         }
       }
