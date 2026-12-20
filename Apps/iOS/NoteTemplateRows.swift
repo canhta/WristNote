@@ -3,25 +3,44 @@ import NoteKit
 import PipelineKit
 import SwiftUI
 
-/// The Template a Note was written with, and ways to write it again, as rows
-/// of the Note's Details: with another Template, with an instruction for this
-/// Note alone, or, when the Template has changed since, with its new text.
-/// Every re-write asks first and says what changes.
-struct NoteTemplateRows: View {
-  let note: Note
-  @Environment(TemplatesModel.self) private var templates
-  @Environment(\.noteCommands) private var commands
-  @State private var pending: Pending?
-  @State private var isWriting = false
-  @State private var isGivingInstruction = false
-  @State private var failure: (any Error)?
-
+/// Writing a ready Note again, with another Template or an instruction for
+/// this Note alone: chosen from the Note's More menu or the Details row that
+/// says its Template changed, and confirmed first, saying what changes.
+@MainActor @Observable
+final class NoteRewrite {
   /// A re-write the Wearer has chosen and not yet confirmed.
-  private struct Pending: Identifiable {
+  struct Pending: Identifiable {
     let id = UUID()
     let rewrite: TemplateRewrite
     let name: String
   }
+
+  var pending: Pending?
+  var isGivingInstruction = false
+  private(set) var isWriting = false
+  private(set) var failure: (any Error)?
+
+  func write(_ rewrite: TemplateRewrite, of noteID: UUID, with commands: NoteCommands) {
+    isWriting = true
+    failure = nil
+    Task {
+      do {
+        try await commands.rewrite(noteID: noteID, with: rewrite)
+      } catch {
+        failure = error
+      }
+      isWriting = false
+    }
+  }
+}
+
+/// The Template a Note was written with, as rows of its Details: its name,
+/// an offer to write it again when the Template has changed since, and
+/// while it is written again, progress or what went wrong.
+struct NoteTemplateRows: View {
+  let note: Note
+  let rewrite: NoteRewrite
+  @Environment(TemplatesModel.self) private var templates
 
   private var applied: AppliedTemplate? { note.appliedTemplate }
 
@@ -36,43 +55,43 @@ struct NoteTemplateRows: View {
     } label: {
       Text(template: "Written with")
     }
-    // The dialog and the sheet hang on one row, so each is presented once.
-    .confirmationDialog(
-      Text(template: "Write this Note again with \(pending?.name ?? "")?"),
-      isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } }),
-      titleVisibility: .visible, presenting: pending
-    ) { pending in
-      Button {
-        write(pending.rewrite)
-      } label: {
-        Text(template: "Write Again")
-      }
-      Button(role: .cancel) {
-      } label: {
-        Text(template: "Cancel")
-      }
-    } message: { _ in
-      RewriteConsequences()
-    }
-    .sheet(isPresented: $isGivingInstruction) {
-      InstructionSheet { instruction in
-        write(.oneOff(instruction))
-      }
-    }
     if let applied, let id = applied.id, templates.isOutdated(applied) {
       Button {
-        pending = Pending(rewrite: .template(id), name: templates.name(of: id))
+        rewrite.pending = .init(rewrite: .template(id), name: templates.name(of: id))
       } label: {
         Text(template: "Template changed. Write this Note again")
       }
-      .disabled(isWriting)
+      .disabled(rewrite.isWriting)
     }
+    if rewrite.isWriting {
+      HStack(spacing: Spacing.s) {
+        ProgressView()
+        Text(template: "Writing the Note again…")
+      }
+      .foregroundStyle(.secondary)
+      .accessibilityElement(children: .combine)
+    }
+    if let failure = rewrite.failure {
+      ProblemLabel(failure.templateProblem)
+        .font(.subheadline)
+    }
+  }
+}
+
+/// Write Again With…, a submenu of the Note's More menu: every Template, the
+/// one it was written with ticked, then an instruction for this Note alone.
+struct RewriteMenu: View {
+  let note: Note
+  let rewrite: NoteRewrite
+  @Environment(TemplatesModel.self) private var templates
+
+  var body: some View {
     Menu {
       ForEach(templates.all) { template in
         Button {
-          pending = Pending(rewrite: .template(template.id), name: template.name)
+          rewrite.pending = .init(rewrite: .template(template.id), name: template.name)
         } label: {
-          if applied?.id == template.id {
+          if note.appliedTemplate?.id == template.id {
             Label(template.name, systemImage: "checkmark")
           } else {
             Text(template.name)
@@ -81,7 +100,7 @@ struct NoteTemplateRows: View {
       }
       Divider()
       Button {
-        isGivingInstruction = true
+        rewrite.isGivingInstruction = true
       } label: {
         Label {
           Text(template: "Instruction for This Note…")
@@ -90,35 +109,53 @@ struct NoteTemplateRows: View {
         }
       }
     } label: {
-      Text(template: "Write Again With…")
-    }
-    .disabled(isWriting)
-    if isWriting {
-      HStack(spacing: Spacing.s) {
-        ProgressView()
-        Text(template: "Writing the Note again…")
+      Label {
+        Text(template: "Write Again With…")
+      } icon: {
+        Image(systemName: "doc.text")
       }
-      .foregroundStyle(.secondary)
-      .accessibilityElement(children: .combine)
     }
-    if let failure {
-      ProblemLabel(failure.templateProblem)
-        .font(.subheadline)
-    }
+    .disabled(rewrite.isWriting)
   }
+}
 
-  private func write(_ rewrite: TemplateRewrite) {
-    let noteID = note.id
-    isWriting = true
-    failure = nil
-    Task {
-      do {
-        try await commands.rewrite(noteID: noteID, with: rewrite)
-      } catch {
-        failure = error
+extension View {
+  /// The confirmation before a re-write, and the instruction sheet.
+  func noteRewrite(_ rewrite: NoteRewrite, of note: Note) -> some View {
+    modifier(NoteRewriteModifier(rewrite: rewrite, note: note))
+  }
+}
+
+private struct NoteRewriteModifier: ViewModifier {
+  @Bindable var rewrite: NoteRewrite
+  let note: Note
+  @Environment(\.noteCommands) private var commands
+
+  func body(content: Content) -> some View {
+    content
+      .confirmationDialog(
+        Text(template: "Write this Note again with \(rewrite.pending?.name ?? "")?"),
+        isPresented: Binding(
+          get: { rewrite.pending != nil }, set: { if !$0 { rewrite.pending = nil } }),
+        titleVisibility: .visible, presenting: rewrite.pending
+      ) { pending in
+        Button {
+          rewrite.write(pending.rewrite, of: note.id, with: commands)
+        } label: {
+          Text(template: "Write Again")
+        }
+        Button(role: .cancel) {
+        } label: {
+          Text(template: "Cancel")
+        }
+      } message: { _ in
+        RewriteConsequences()
       }
-      isWriting = false
-    }
+      .sheet(isPresented: $rewrite.isGivingInstruction) {
+        InstructionSheet { instruction in
+          rewrite.write(.oneOff(instruction), of: note.id, with: commands)
+        }
+      }
   }
 }
 

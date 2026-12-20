@@ -1,4 +1,5 @@
 import DestinationKit
+import Foundation
 import NoteKit
 
 /// How the pipeline keeps the Watch up to date. The Watch is part of
@@ -13,4 +14,7 @@ public protocol WatchDelivery: Sendable {
   func report(_ status: WatchNote)
   /// Tells the Watch whether a delivery the Wearer asked for there worked.
   func report(_ result: DeliveryResult)
+  /// Tells the Watch a Note was deleted, so it drops the Note and its
+  /// Evidence clips too.
+  func reportDeleted(_ noteID: UUID)
 }

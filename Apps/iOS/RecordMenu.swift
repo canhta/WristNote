@@ -3,25 +3,18 @@ import DesignKit
 import NoteKit
 import SwiftUI
 
-/// The Notes screen's primary action (DESIGN.md, iPhone Notes): a tap records
-/// on this iPhone in Auto, as Record on the Watch does; holding it offers
-/// a Mode.
+/// The Notes screen's one way to add a Note (DESIGN.md, iPhone Notes): a tap
+/// records on this iPhone in Auto, as Record on the Watch does; touch and
+/// hold offers a Mode, or a file to import.
 struct RecordMenu: View {
+  let importFile: () -> Void
   @Environment(RecordingSession.self) private var recording
 
   var body: some View {
-    // A button, not a Menu: only a button takes the toolbar's prominent lime
-    // glass and its title, black on the lime. The Modes are its context menu.
-    Button {
-      record(.auto)
-    } label: {
-      Label("Record", systemImage: "mic.fill")
-        .labelStyle(.titleAndIcon)
-        .foregroundStyle(Palette.onAccent)
-    }
-    .buttonStyle(.glassProminent)
-    .tint(Palette.accentFill)
-    .contextMenu {
+    // A menu with a primary action: a tap records at once, touch and hold
+    // opens the menu (a context menu on a toolbar button never opened). The
+    // button style keeps the toolbar's prominent lime glass, black on lime.
+    Menu {
       Section("Record in a Mode") {
         ForEach([Mode.memo, .meeting, .lecture], id: \.self) { mode in
           if let name = mode.wearerName() {
@@ -29,8 +22,19 @@ struct RecordMenu: View {
           }
         }
       }
+      Button("Import Audio File", systemImage: "square.and.arrow.down", action: importFile)
+    } label: {
+      Label("Record", systemImage: "mic.fill")
+        .labelStyle(.titleAndIcon)
+        .foregroundStyle(Palette.onAccent)
+    } primaryAction: {
+      record(.auto)
     }
+    .menuStyle(.button)
+    .buttonStyle(.borderedProminent)
+    .tint(Palette.accentFill)
     .accessibilityIdentifier("Record")
+    .accessibilityAction(named: Text("Import Audio File"), importFile)
   }
 
   private func record(_ mode: Mode) {

@@ -8,7 +8,7 @@ One tap, nothing lost. The Watch is an instrument that always says where the Rec
 
 ## Priority order
 
-Every screen is ordered by `docs/PRD.md` "What Wearers do most": trust (where the Recording is) → what came out (Commitments first) → getting it out → checking it → finding and setup. A lower priority sits below, and looks quieter than, a higher one.
+Every screen is ordered by `docs/PRD.md` "What Wearers do most": trust (where the Recording is) → what came out (open to-dos first) → getting it out → checking it → finding and setup. A lower priority sits below, and looks quieter than, a higher one.
 
 ## Layout
 
@@ -20,20 +20,21 @@ Every screen is ordered by `docs/PRD.md` "What Wearers do most": trust (where th
 
 ### iPhone Notes
 
-1. Large title "Notes"; toolbar Import Audio File (opens Files), Filter menu (once there are Notes; the subtitle names a filter that is on) and Settings menu. Bottom bar: Record leading (lime glass, black glyph and title, records in Auto; touch and hold for Memo, Meeting or Lecture), search trailing. An import shows a glass line above the bar: one leading column (a spinner, or for a file over a minute the voice ring filling as it is read) centred on "Importing" over the file name (one line, truncated in the middle so the extension shows), and Cancel, which removes everything the import made; at accessibility sizes Cancel goes under the text. A file that can't be read gets an alert and no Note. Files shared into WristNote (Voice Memos, Files) import the same way.
-2. **In progress** section while any Note is not ready, newest first: state glyph and word in its tone, then Mode and time; Retry trails a failed row. While Notes wait for the Engine, its action (Add Your OpenAI Key) is the section's last row and why is its footer; with none waiting, one compact prompt.
-3. Next calendar event card (Calendar on, no search): when, title, hours, then one row with Record on Watch (lime fill, black text) and a compact neutral Template menu that says inside why it was chosen.
-4. Day groups, newest first. Row: meta line, title (`headline`, 2 lines), one-liner (`subheadline` secondary, 2 lines), then non-zero counts: Commitments in lime, Flagged Marks secondary. Play is a swipe and context-menu action.
-5. System search at the bottom.
+1. Large title "Notes"; toolbar Filter menu (once there are Notes; the subtitle names a filter that is on; Select Notes ends it) and Settings menu. Bottom bar: Record leading (lime, black glyph and title; a tap records in Auto, touch and hold offers Memo, Meeting, Lecture and Import Audio File, which opens Files), search trailing. One way to add a Note: no other record or import button. Selecting Notes swaps the bars for Done and Delete, which asks first. An import shows a glass line above the bar: one leading column (a spinner, or for a file over a minute the voice ring filling as it is read) centred on "Importing" over the file name (one line, truncated in the middle so the extension shows), and Cancel, which removes everything the import made; at accessibility sizes Cancel goes under the text. A file that can't be read gets an alert and no Note. Files shared into WristNote (Voice Memos, Files) import the same way.
+2. A setup problem, at most one row with its action: Add Your OpenAI Key, or Can't Write Notes / Can't Transcribe (attention orange), which open Transcription and Writing. Why it blocks is said on the Note it holds, not here.
+3. The calendar event starting within the hour (Calendar on, no search), one row: title, then when it starts (and its Template when not Default), with Record on Watch trailing (lime fill, black text). Its context menu picks the Template and says why it was chosen.
+4. **Up Next**: at most three open to-dos across ready Notes, due soonest first, then by priority, then from the newest Note (`ToDoOrder.upNext`). Each is a to-do row whose meta line ends with its Note's title; it ticks in place and opens its Note.
+5. Day groups, newest first, every Note in its day whatever its status. Row, two lines as in Notes and Voice Memos: title (`headline`, one line) with the time trailing (`subheadline` secondary; the date too where no day header says it, as in a Series); then the one-liner when it says more than the title (`Restatement`), else the Mode glyph, Mode and duration; open to-dos as one lime count glyph at its end. Not ready: the state glyph and word in its tone on the second line, Retry trailing a failed row. A Recording with no speech is one dimmed line. Swipe: Play Recording leading; Delete (asks first when the Recording's audio is still there) and Retry trailing. Context menu: Share, Copy, Rename, Play Recording, Retry, Delete.
+6. System search at the bottom.
 
 ### iPhone Note
 
-1. Toolbar: Add to Reminders (when the Note has to-dos), Share. The title lives in the content; the toolbar shows it once it scrolls under.
-2. Header: meta line; event and attendees line when present; title (`title.bold`); one-liner (`body`).
+1. Toolbar: Add to Reminders (when the Note has to-dos), Share, More (Rename, Write Again With… a Template or an instruction, Copy, then Delete, which asks first and says the Recording goes too, here and on Apple Watch). The title lives in the content; the toolbar shows it once it scrolls under.
+2. Header: title (`title.bold`), one meta line (`footnote` secondary: Mode · when · duration · event · Partial · Imported), then the one-liner (`body`) only when it says more than the title and each to-do.
 3. Not ready: a status block (state glyph and word, where the audio is, Retry when failed) in place of the Items.
 4. Note | Transcript segmented control.
-5. Items: Commitments, Tasks, Asks, Follow-ups, Decisions → Template sections → Flagged Marks → Key points, Terms, Review questions, Open questions. Each kind's Items share one inset-grouped section, rows split by hairlines that start at the text, as in Reminders. Item line: text (`body`), one meta line (`footnote` secondary: owner · due · Unsure · In Reminders, truncating at its end; the person glyph in front only when the line fits), Evidence trailing. A to-do (Commitment, Task, Ask): the system tick in the leading glyph column (empty circle, filled in the kind's colour when done; done text secondary), title (`body`) after Reminders' priority marks in lime ("!", "!!", "!!!" for low, medium, high; VoiceOver says the priority in words), details (`subheadline` secondary, 2 lines, a tap shows all), then the meta line with the due day and time short ("Wed, 23 Dec at 15:00").
-6. **Details** group last: Written with, Made by, Delivered to, Series, Start sound.
+5. Items: the to-dos (Commitments, Tasks, Asks) in one inset-grouped list, open first, then by due date, then priority (`ToDoOrder.sorted`); a Note of one kind heads it with that kind, mixed kinds name theirs at the start of each meta line in the kind's colour. Then, quieter, Follow-ups and Decisions → Template sections → Flagged Marks → Key points, Terms, Review questions, Open questions, each kind under its header. A to-do row, as in Reminders: the system tick in the leading glyph column (empty circle, filled in the kind's colour when done; done text secondary), the priority's glyph in lime (`exclamationmark`, `.2`, `.3`; VoiceOver says it in words) before the title (`body`), details (`subheadline` secondary, 2 lines, a tap shows all), then one meta line (`footnote` secondary: owner when not the Wearer · due day and time short ("Wed, 23 Dec at 15:00") · Unsure · In Reminders). Swipe trailing ticks it, leading plays its Evidence; context menu: Add to Reminders (only that to-do chosen), Copy, Play Evidence. Any other Item: its sentence and the same meta line; Play Evidence as the leading swipe and in its context menu with Copy.
+6. **Details** group last: Written with (and an offer to write it again when its Template changed), Transcription, Writing, Invited, Delivered to, Series, Start sound.
 
 ### iPhone Recording
 
@@ -74,7 +75,7 @@ Washes (`Palette.Wash`) take white text at 4.5:1 at their brightest and leave th
 
 Tokens in `Palette.swift`, each with light, dark and increased-contrast values. Surfaces are the system grouped backgrounds.
 
-- **Lime** (`accent` for text, glyphs, rings and tint; `accentFill` under `onAccent` black text): the primary action, Commitments, the ring. At most these three per screen. Electric lime (`0xD4FF3A`) on dark surfaces; lime cannot be read on white, so light appearances take a deep olive of its hue (`0x4A6B00`, 6.2:1 on white) for text and glyphs, while the fill stays lime (`0xC4F02A`) under black. White never sits on lime. A swipe action, which the system draws with a white glyph, takes no lime: it stays the system grey.
+- **Lime** (`accent` for text, glyphs, rings and tint; `accentFill` under `onAccent` black text): the primary action, Commitments, the ring. At most these three per screen. Electric lime (`0xD4FF3A`) on dark surfaces; lime cannot be read on white, so light appearances take a deep olive of its hue (`0x4A6B00`, 6.2:1 on white) for text and glyphs, while the fill stays lime (`0xC4F02A`) under black. White never sits on lime. A swipe action, which the system draws with a white glyph, takes no lime: it stays the system grey, and Delete the system red.
 - **Mic red** (`live`): the microphone is on, and only that: Stop, the recording ring, the dot.
 - **Attention** (orange): something needs the Wearer, with `exclamationmark.triangle`. Delete uses the system destructive role.
 - **Waiting**: secondary label. The words are the Glossary's status words (Syncing, Waiting to process, Processing), each with its own circle glyph (`arrow.up.circle`, `clock`, the dotted ring).
@@ -83,15 +84,15 @@ Tokens in `Palette.swift`, each with light, dark and increased-contrast values. 
 
 ## Type
 
-System text styles only (Dynamic Type, Vietnamese diacritics). Titles `title.bold` on the Note, `headline` in rows; reading text `body`; one-liner in rows `subheadline` secondary; meta `footnote` secondary; section headers `headline` in title case, the kind glyph always leading (a heading that misses one line by a little, as Commitments on a 40 mm Watch, takes `subheadline.semibold` instead of breaking its word), like the Glossary's headings (In Progress, Details, Key Points); state words `subheadline.semibold` in their tone. Time running (elapsed, durations, Undo, Evidence time) uses `Typography.liveNumerals`. Onboarding titles `largeTitle.bold`, left-aligned.
+System text styles only (Dynamic Type, Vietnamese diacritics). Titles `title.bold` on the Note, `headline` in rows; reading text `body`; one-liner in rows `subheadline` secondary; meta `footnote` secondary; section headers `headline` in title case, the kind glyph always leading (a heading that misses one line by a little, as Commitments on a 40 mm Watch, takes `subheadline.semibold` instead of breaking its word), like the Glossary's headings (Up Next, Details, Key Points); state words `subheadline.semibold` in their tone. Time running (elapsed, durations, Undo, Evidence time) uses `Typography.liveNumerals`. Onboarding titles `largeTitle.bold`, left-aligned.
 
 ## Shape and glass
 
-Buttons are capsules; cards use `Radius.card` and nest with `Radius.concentric`. Glass is for controls (Watch record control, toolbars, search, the next-event Record button); content stays on solid surfaces; the only tinted glass is Stop while recording.
+Buttons are capsules; cards use `Radius.card` and nest with `Radius.concentric`. Glass is for controls (Watch record control, toolbars, search, the next-event Record on Watch button); content stays on solid surfaces; the only tinted glass is Stop while recording.
 
 ## Motion and haptics
 
-Tokens in `Motion.swift` and `Haptic.swift`; `MotionPolicy` maps Reduce Motion to cross-fades and a static ring. A state change animates in place and never moves a view: the voice ring is one drawing whose tint, stroke and length animate, the State wash fades between colours, and a control holds its face while hidden, so a glyph change plays only on a control in view. No `Transaction` that disables animations on these screens: applied in the same update as a state change, it takes that change's animations with it. Motion is short (under 0.5 s) and interruptible; the iPhone has nothing that loops. The voice level comes from real microphone samples. Always On: whole minutes, a resting ring, content behind `.hiddenInAlwaysOn()`. Watch haptics follow `WKHapticType`'s documented meanings (`RecordingHaptic`).
+Tokens in `Motion.swift` and `Haptic.swift`; `MotionPolicy` maps Reduce Motion to cross-fades and a static ring. A state change animates in place and never moves a view: the voice ring is one drawing whose tint, stroke and length animate, the State wash fades between colours, and a control holds its face while hidden, so a glyph change plays only on a control in view. No `Transaction` that disables animations on these screens: applied in the same update as a state change, it takes that change's animations with it. Motion is short (under 0.5 s) and interruptible; the iPhone has nothing that loops. The voice level comes from real microphone samples. Always On: whole minutes, a resting ring, content behind `.hiddenInAlwaysOn()`. Watch haptics follow `WKHapticType`'s documented meanings (`RecordingHaptic`). iPhone haptics are `Haptic` tokens played with `.sensoryFeedback`: success when a to-do is ticked (selection when unticked), a medium impact when Notes are deleted.
 
 ## The voice ring
 
@@ -110,7 +111,7 @@ Built by `NoteNotificationContent` (DestinationKit), posted by the iPhone and mi
 ## Components
 
 - **Status**: glyph and word in its `Tone`, no fill.
-- **Evidence** (`EvidenceButton`): play glyph and the time in live numerals; secondary text with a 44 pt tap area on the iPhone, a full-size button on the Watch. Never lime.
+- **Evidence**: on the Watch, `EvidenceButton`, a full-size button with the play glyph and the time in live numerals; on the iPhone, Play Evidence in a row's leading swipe and context menu. Never lime.
 - **Errors** (`ProblemLabel`): attention orange with the warning glyph.
 - **Empty state**: `ContentUnavailableView`, the lime ring around `applewatch`, one sentence naming the next step.
 - **Sheets**: system sheet, large (bold, left-aligned) title, the system close button; a scrolling form confirms with the toolbar's confirmation action, a page that does not scroll as a form (onboarding) has one prominent capsule in a bottom `safeAreaBar`; settings apply as they change.

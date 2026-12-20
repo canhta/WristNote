@@ -72,6 +72,11 @@
       ProcessInfo.processInfo.arguments.contains("-showTranscript")
     }
 
+    /// Shows the Run Fixture Recording button in the Notes toolbar.
+    static var showsButton: Bool {
+      ProcessInfo.processInfo.arguments.contains("-fixtureButton")
+    }
+
     static var opensFirstNote: Bool {
       ProcessInfo.processInfo.arguments.contains("-openFirstNote")
     }

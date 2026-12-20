@@ -8,7 +8,8 @@ extension WatchNote {
   private static let deletionField = "deleteNote"
   private static let retryField = "retryNote"
 
-  /// The Watch's request that the iPhone delete a Note.
+  /// A Note deleted on one side, for the other: the Watch's request that the
+  /// iPhone delete a Note, and the iPhone's news that it deleted one.
   public static func deletionUserInfo(noteID: UUID) -> [String: Any] {
     [deletionField: noteID.uuidString]
   }

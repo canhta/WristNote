@@ -53,10 +53,15 @@ public struct NoteCommands: Sendable {
     await run("Retrying", noteID) { try await $0.retry(noteID: noteID) }
   }
 
-  /// Deletes a Note, such as one the Wearer deleted on the Watch or the one
-  /// a cancelled import had begun.
+  /// Deletes a Note with its Recording, here and on the Watch: one the
+  /// Wearer deleted on either, or the one a cancelled import had begun.
   public func delete(noteID: UUID) async {
     await run("Deleting", noteID) { try await $0.delete(noteID: noteID) }
+  }
+
+  /// Gives a ready Note the title the Wearer typed.
+  public func rename(noteID: UUID, to title: String) async {
+    await run("Renaming", noteID) { try await $0.rename(noteID: noteID, to: title) }
   }
 
   /// Fixes a misheard word in one Segment of a Note's transcript and learns

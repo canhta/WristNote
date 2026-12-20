@@ -45,9 +45,11 @@ enum NoteFilter: Hashable, CaseIterable {
 /// The filter, a toolbar menu beside Settings: finding is the Wearer's last
 /// priority, so it stays out of the list, and a system menu fits every
 /// language and text size. Its glyph fills while a filter is on, and the
-/// navigation subtitle names it.
+/// navigation subtitle names it. Select Notes, for deleting several, ends
+/// it, as in Notes' own view menu.
 struct NoteFilterMenu: View {
   @Binding var selection: NoteFilter
+  let select: () -> Void
 
   var body: some View {
     Menu {
@@ -57,6 +59,7 @@ struct NoteFilterMenu: View {
         }
       }
       .pickerStyle(.inline)
+      Button("Select Notes", systemImage: "checkmark.circle", action: select)
     } label: {
       Label(
         "Filter",

@@ -47,6 +47,7 @@ public struct WatchOutbox: Sendable {
 public struct WatchInbox: Sendable {
   private let receiptsArrived: @Sendable ([ChunkKey]) -> Void
   private let noteArrived: @Sendable (WatchNote) -> Void
+  private let noteDeleted: @Sendable (UUID) -> Void
   private let settingsArrived: @Sendable (DoubleTapSettings) -> Void
   private let replyArrived: @Sendable (QuestionReply) -> Void
   private let evidenceExpired: @Sendable (UUID) -> Void
@@ -57,6 +58,7 @@ public struct WatchInbox: Sendable {
   public init(
     receiptsArrived: @escaping @Sendable ([ChunkKey]) -> Void,
     noteArrived: @escaping @Sendable (WatchNote) -> Void,
+    noteDeleted: @escaping @Sendable (UUID) -> Void,
     settingsArrived: @escaping @Sendable (DoubleTapSettings) -> Void,
     replyArrived: @escaping @Sendable (QuestionReply) -> Void,
     evidenceExpired: @escaping @Sendable (UUID) -> Void,
@@ -66,6 +68,7 @@ public struct WatchInbox: Sendable {
   ) {
     self.receiptsArrived = receiptsArrived
     self.noteArrived = noteArrived
+    self.noteDeleted = noteDeleted
     self.settingsArrived = settingsArrived
     self.replyArrived = replyArrived
     self.evidenceExpired = evidenceExpired
@@ -78,6 +81,7 @@ public struct WatchInbox: Sendable {
     let receipts = ChunkKey.receipts(in: userInfo)
     if !receipts.isEmpty { receiptsArrived(receipts) }
     if let note = WatchNote(userInfo: userInfo) { noteArrived(note) }
+    if let noteID = WatchNote.deletion(in: userInfo) { noteDeleted(noteID) }
     if let settings = DoubleTapSettings(userInfo: userInfo) { settingsArrived(settings) }
     if let reply = QuestionReply(userInfo: userInfo) { replyArrived(reply) }
     if let noteID = EvidenceClipKey.expiry(in: userInfo) { evidenceExpired(noteID) }

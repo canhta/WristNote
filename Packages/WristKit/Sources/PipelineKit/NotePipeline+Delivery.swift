@@ -120,6 +120,17 @@ extension NotePipeline {
     }
   }
 
+  /// Gives a ready Note the title the Wearer typed, and shows it so on the
+  /// Watch. A title of only spaces changes nothing.
+  public func rename(noteID: UUID, to title: String) throws {
+    let title = title.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !title.isEmpty, let note = try note(noteID), note.status == .ready, note.title != title
+    else { return }
+    note.title = title
+    try modelContext.save()
+    watch?.report(WatchNote(Delivery(note)))
+  }
+
   private func deliverOnRequest(noteID: UUID, to destinationID: DestinationID, chosen: [Item]?)
     async throws -> DeliveryOutcome
   {

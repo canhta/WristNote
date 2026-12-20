@@ -10,7 +10,8 @@
   /// `-seedTimelineNotes`, `-searchNotes <text>` and
   /// `-noteFilter <all|memos|meetings|lectures|series>`. The Notes carry
   /// OpenAI usage and one Question was asked, for the Privacy sheet.
-  /// `-seedStatusNotes` adds a queued, a processing and a failed Note.
+  /// The first Note holds every kind of Item, and one Recording heard no
+  /// speech. `-seedStatusNotes` adds a queued, a processing and a failed Note.
   /// `-seedOrphanRule` also stores a Rule for a Series that does not exist.
   /// `-seedTemplates` stores a Template of the Wearer's own, a Mode default,
   /// a Rule that picks a Template, and gives the meeting Note a section and a
@@ -29,10 +30,10 @@
       let standup = Series(eventID: "fixture-standup", title: "Team standup")
       context.insert(designSync)
       context.insert(standup)
-      func make(
+      @discardableResult func make(
         _ title: String, _ oneLiner: String, _ mode: Mode, daysAgo: Int, hour: Int,
         series: Series? = nil, said: String
-      ) {
+      ) -> Note {
         let day = calendar.date(byAdding: .day, value: -daysAgo, to: .now) ?? .now
         let at = calendar.date(bySettingHour: hour, minute: 15, second: 0, of: day) ?? day
         let note = Note(id: UUID(), recordedAt: at)
@@ -52,8 +53,11 @@
             EngineKit.ModelConfiguration.current.answer.id: TokenUsage(
               input: 1_200, cachedInput: 0, output: 180)
           ])
+        note.recording = Recording(
+          mode: mode, durationMilliseconds: 95_000, audioFileName: "fixture.m4a", startedAt: at)
+        return note
       }
-      make(
+      let deck = make(
         pick("Revised deck for Lan", "Bản trình bày đã sửa cho Lan"),
         pick(
           "Send Lan the revised deck before the design review.",
@@ -62,6 +66,10 @@
         said: pick(
           "I'll send Lan the revised deck before Friday's design review.",
           "Tôi sẽ gửi Lan bản trình bày đã sửa trước buổi xem xét thiết kế thứ Sáu."))
+      seedItems(of: deck, calendar: calendar, in: context)
+      let silent = make(
+        pick("Empty Recording", "Bản ghi trống"), "", .memo, daysAgo: 0, hour: 8, said: "")
+      silent.recording?.durationMilliseconds = 6_000
       make(
         pick("Pricing slide decision", "Quyết định về trang giá"),
         pick(
@@ -140,6 +148,66 @@
         }
       }
       try? context.save()
+    }
+
+    /// Every kind of Item, the to-dos with due dates and priorities, one done.
+    @MainActor private static func seedItems(
+      of note: Note, calendar: Calendar, in context: ModelContext
+    ) {
+      let today = calendar.startOfDay(for: .now)
+      func day(_ offset: Int, hour: Int? = nil) -> Date? {
+        let date = calendar.date(byAdding: .day, value: offset, to: today) ?? today
+        return hour.flatMap { calendar.date(bySettingHour: $0, minute: 0, second: 0, of: date) }
+          ?? date
+      }
+      let evidence = Evidence(segmentIDs: [0], timestampMilliseconds: 0)
+      func item(
+        _ kind: ItemKind, _ text: String, title: String = "", details: String = "",
+        owner: Owner = .me, due: Date? = nil, hasTime: Bool = false,
+        priority: ItemPriority? = nil, done: Bool = false
+      ) -> ItemContent {
+        ItemContent(
+          kind: kind, text: text, title: title, details: details, wristText: title,
+          owner: owner, due: due, dueHasTime: hasTime, priority: priority, confidence: 0.9,
+          evidence: evidence, isDone: done)
+      }
+      let contents = [
+        item(
+          .commitment, pick("I'll send Lan the revised deck.", "Tôi sẽ gửi Lan bản trình bày."),
+          title: pick("Send Lan the revised deck", "Gửi Lan bản trình bày đã sửa"),
+          details: pick(
+            "Lan needs it before Friday's design review; include the new pricing slide.",
+            "Lan cần trước buổi xem xét thiết kế thứ Sáu; thêm trang giá mới."),
+          due: day(2, hour: 15), hasTime: true, priority: .high),
+        item(
+          .ask, pick("Minh wants the Q1 budget numbers.", "Minh cần số liệu ngân sách quý một."),
+          title: pick("Send Minh the Q1 budget numbers", "Gửi Minh số liệu ngân sách quý một"),
+          owner: .named("Minh"), due: day(1), priority: .medium),
+        item(
+          .task, pick("Book the review room.", "Đặt phòng xem xét."),
+          title: pick("Book the review room", "Đặt phòng xem xét")),
+        item(
+          .commitment, pick("I'll share the pricing slide.", "Tôi sẽ chia sẻ trang giá."),
+          title: pick("Share the pricing slide with Minh", "Chia sẻ trang giá với Minh"),
+          done: true),
+        item(
+          .followUp, pick("Waiting on Hoa for the room booking.", "Đang chờ Hoa đặt phòng."),
+          owner: .named("Hoa")),
+        item(.decision, pick("Launch moves to May.", "Ra mắt dời sang tháng Năm.")),
+        item(
+          .keyPoint, pick("The hero image needs to be lighter.", "Ảnh chính cần sáng hơn.")),
+        item(.openQuestion, pick("Who signs off the pricing?", "Ai duyệt bảng giá?")),
+      ]
+      note.items = contents.enumerated().map { position, content in
+        let item = Item(position: position, content: content)
+        context.insert(item)
+        return item
+      }
+      note.flaggedMarks = [
+        FlaggedMark(
+          summary: pick("The deck is due before Friday.", "Bản trình bày cần xong trước thứ Sáu."),
+          evidence: Evidence(segmentIDs: [0], timestampMilliseconds: 6_000))
+      ]
     }
 
     static func seedOrphanRule() {

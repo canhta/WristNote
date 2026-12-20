@@ -11,6 +11,7 @@ import TransferKit
   struct Received {
     var receipts: [[ChunkKey]] = []
     var summaries: [WatchNote] = []
+    var deletions: [UUID] = []
     var settings: [DoubleTapSettings] = []
     var replies: [QuestionReply] = []
     var expiries: [UUID] = []
@@ -28,6 +29,7 @@ import TransferKit
       WatchInbox(
         receiptsArrived: { keys in self.received.withLock { $0.receipts.append(keys) } },
         noteArrived: { note in self.received.withLock { $0.summaries.append(note) } },
+        noteDeleted: { noteID in self.received.withLock { $0.deletions.append(noteID) } },
         settingsArrived: { settings in self.received.withLock { $0.settings.append(settings) } },
         replyArrived: { reply in self.received.withLock { $0.replies.append(reply) } },
         evidenceExpired: { noteID in self.received.withLock { $0.expiries.append(noteID) } },
@@ -115,6 +117,15 @@ import TransferKit
     #expect(watch.seen.summaries.isEmpty && watch.seen.settings.isEmpty)
     #expect(watch.seen.replies.isEmpty && watch.seen.receipts.isEmpty)
     #expect(DeliveryRequest(in: result.userInfo) == nil)
+  }
+
+  @Test func aNoteDeletedOnTheiPhoneReachesOnlyTheDeletionHandler() {
+    let noteID = UUID()
+
+    Link(inbox: watch.inbox).send(WatchNote.deletionUserInfo(noteID: noteID))
+
+    #expect(watch.seen.deletions == [noteID])
+    #expect(watch.seen.summaries.isEmpty && watch.seen.expiries.isEmpty)
   }
 
   @Test func aDictionaryNobodyRecognisesIsIgnored() {

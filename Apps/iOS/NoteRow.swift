@@ -1,43 +1,37 @@
 import DesignKit
+import DestinationKit
 import NoteKit
 import PipelineKit
 import SwiftUI
 
-/// One Note in a list (DESIGN.md, Layout). A ready Note leads with its meta
-/// line (Mode, time, duration, Series), then its title and one-liner, then
-/// what the Wearer owes. A Note in progress leads with where it stands, in its
-/// glyph, word and tone, with Retry as its one trailing control once it
-/// failed. Play and Retry are also swipe actions and in the context menu.
+/// One Note in a list, in two lines as Notes and Voice Memos have them
+/// (DESIGN.md, iPhone Notes): the title with the time trailing, then what the
+/// title does not already say. That second line is the one-liner when it adds
+/// to the title, else the Mode and duration; a Note not ready shows where it
+/// stands there instead, and a Note with open to-dos ends it with their
+/// count. A Recording with no speech is one dimmed line. Play leads the
+/// swipes; Delete and Retry trail; the context menu holds the rest.
 struct NoteRow: View {
   let note: Note
   let player: RecordingPlayer
+  let actions: NoteActions
   /// Where a Note zooms open from; nil where the Note list's zoom does not reach.
   var zoom: Namespace.ID?
+  /// The date beside the time, where no day header above says it.
+  var showsDate = false
   @Environment(\.noteCommands) private var commands
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   private var isPlaying: Bool { player.playingNoteID == note.id }
   private var canPlay: Bool { note.recording?.hasAudio == true }
+  private var status: StatusIndicator? { StatusIndicator(status: note.status) }
 
   var body: some View {
-    // Retry trails the row, or goes under it at accessibility sizes, where
-    // beside the text it would squeeze the title to a word a line.
-    let layout =
-      dynamicTypeSize.isAccessibilitySize
-      ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.s))
-      : AnyLayout(HStackLayout(alignment: .center, spacing: Spacing.m))
-    layout {
+    HStack(alignment: .center, spacing: Spacing.m) {
       NavigationLink(value: note) {
-        Group {
-          if let status = StatusIndicator(status: note.status) {
-            inProgress(status)
-          } else {
-            ready
-          }
-        }
-        .padding(.vertical, Spacing.xs)
-        // The full width, so Retry sits on the trailing edge.
-        .frame(maxWidth: .infinity, alignment: .leading)
+        content
+          .padding(.vertical, Spacing.xxs)
+          .frame(maxWidth: .infinity, alignment: .leading)
       }
       // Retry is a failed row's one trailing element; no chevron beside it.
       .navigationLinkIndicatorVisibility(note.status == .failed ? .hidden : .automatic)
@@ -51,22 +45,133 @@ struct NoteRow: View {
           .tint(Palette.accent)
       }
     }
+    // Swipe actions take the system's colours, never lime (DESIGN.md, Colour).
     .swipeActions(edge: .leading) {
-      if canPlay {
-        playButton
-      }
+      if canPlay { playButton.tint(.gray) }
     }
     .swipeActions(edge: .trailing) {
+      Button("Delete", systemImage: "trash", role: .destructive) {
+        actions.delete([note], with: commands)
+      }
+      .tint(.red)
       if note.status == .failed {
         Button("Retry", systemImage: "arrow.clockwise", action: retry)
+          .tint(.gray)
       }
     }
     .contextMenu {
+      if note.status == .ready {
+        ShareLink(item: ShareText.format(Delivery(note)), subject: Text(title))
+        Button("Copy", systemImage: "doc.on.doc") { NoteActions.copy(note) }
+        Button("Rename", systemImage: "pencil") { actions.rename(note) }
+      }
       if canPlay { playButton }
       if note.status == .failed {
         Button("Retry", systemImage: "arrow.clockwise", action: retry)
       }
+      Divider()
+      Button("Delete", systemImage: "trash", role: .destructive) {
+        actions.delete([note], with: commands)
+      }
     }
+  }
+
+  private var title: String {
+    note.status.title(for: note.title, mode: note.mode, recordedAt: note.recordedAt)
+  }
+
+  /// A ready Note in which nothing was said: no Items and no words.
+  private var isEmpty: Bool {
+    note.status == .ready && note.orderedItems.isEmpty
+      && note.segments.allSatisfy { $0.text.trimmingCharacters(in: .whitespaces).isEmpty }
+  }
+
+  private var content: some View {
+    VStack(alignment: .leading, spacing: Spacing.xxs) {
+      firstLine
+      if !isEmpty {
+        secondLine
+      }
+    }
+    .accessibilityElement(children: .combine)
+  }
+
+  /// The title, and the time it was recorded trailing; at accessibility
+  /// sizes the time goes under the title, which is never cut.
+  private var firstLine: some View {
+    let layout =
+      dynamicTypeSize.isAccessibilitySize
+      ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.xxs))
+      : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: Spacing.s))
+    return layout {
+      Text(title)
+        .font(.headline)
+        .foregroundStyle(isEmpty ? .secondary : .primary)
+        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+      if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 0) }
+      // A Note without a title yet carries its time in its title.
+      if !note.title.isEmpty || note.status == .ready {
+        Text(when)
+          .font(.subheadline)
+          .foregroundStyle(.secondary)
+          .fixedSize()
+      }
+    }
+  }
+
+  private var when: String {
+    showsDate
+      ? note.recordedAt.formatted(.dateTime.day().month(.abbreviated).hour().minute())
+      : note.recordedAt.formatted(date: .omitted, time: .shortened)
+  }
+
+  @ViewBuilder private var secondLine: some View {
+    HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
+      if let status {
+        StatusLabel(status)
+          .font(.subheadline.weight(.semibold))
+      } else if !Restatement.repeats(note.oneLiner, note.title) {
+        Text(note.oneLiner)
+          .font(.subheadline)
+          .foregroundStyle(.secondary)
+          .lineLimit(1)
+      } else {
+        Label {
+          Text(facts)
+        } icon: {
+          Image(systemName: note.mode.systemImage)
+        }
+        .labelStyle(.tight)
+        .font(.subheadline)
+        .foregroundStyle(.secondary)
+        .lineLimit(1)
+      }
+      Spacer(minLength: 0)
+      if openToDos > 0 {
+        Label("\(openToDos)", systemImage: "checkmark.circle")
+          .labelStyle(.tight)
+          .font(.footnote.weight(.medium))
+          .foregroundStyle(Palette.accent)
+          .fixedSize()
+          .accessibilityLabel(Text("\(openToDos) Not Done"))
+      }
+    }
+  }
+
+  private var openToDos: Int {
+    note.status == .ready ? note.orderedItems.filter { $0.kind.isToDo && !$0.isDone }.count : 0
+  }
+
+  /// The Mode and the duration once known.
+  private var facts: String {
+    var parts: [String] = []
+    if let mode = note.mode.wearerName() { parts.append(mode) }
+    if let milliseconds = note.recording?.durationMilliseconds, milliseconds > 0 {
+      parts.append(
+        Duration.milliseconds(milliseconds).formatted(
+          .units(allowed: [.hours, .minutes, .seconds], width: .narrow, maximumUnitCount: 2)))
+    }
+    return parts.joined(separator: " · ")
   }
 
   private var playButton: some View {
@@ -84,86 +189,6 @@ struct NoteRow: View {
   private func retry() {
     let noteID = note.id
     Task { await commands.retry(noteID: noteID) }
-  }
-
-  /// Meta line, title, one-liner, then the counts the Wearer acts on.
-  private var ready: some View {
-    VStack(alignment: .leading, spacing: Spacing.xs) {
-      Label {
-        Text(facts)
-      } icon: {
-        Image(systemName: note.mode.systemImage)
-      }
-      .labelStyle(.tight)
-      .font(.footnote)
-      .foregroundStyle(.secondary)
-      Text(note.status.title(for: note.title, mode: note.mode, recordedAt: note.recordedAt))
-        .font(.headline)
-        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
-      if !note.oneLiner.isEmpty {
-        Text(note.oneLiner)
-          .font(.subheadline)
-          .foregroundStyle(.secondary)
-          .lineLimit(2)
-      }
-      counts
-    }
-  }
-
-  /// Where the Note stands, then what it is: its Mode and time until it has a
-  /// title.
-  private func inProgress(_ status: StatusIndicator) -> some View {
-    VStack(alignment: .leading, spacing: Spacing.xs) {
-      StatusLabel(status)
-        .font(.subheadline.weight(.semibold))
-      Text(note.status.title(for: note.title, mode: note.mode, recordedAt: note.recordedAt))
-        .font(.headline)
-        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
-    }
-  }
-
-  /// The Commitments in lime and the Flagged Marks in grey, each only when
-  /// there are some; stacked at accessibility sizes.
-  @ViewBuilder private var counts: some View {
-    if commitments > 0 || marks > 0 {
-      let layout =
-        dynamicTypeSize.isAccessibilitySize
-        ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.xxs))
-        : AnyLayout(HStackLayout(spacing: Spacing.m))
-      layout {
-        if commitments > 0 {
-          Label("\(commitments) Commitments", systemImage: ItemKind.commitment.systemImage)
-            .foregroundStyle(Palette.accent)
-        }
-        if marks > 0 {
-          Label("\(marks) Flagged Marks", systemImage: "flag.fill")
-            .foregroundStyle(.secondary)
-        }
-      }
-      .labelStyle(.tight)
-      .font(.footnote.weight(.medium))
-      .padding(.top, Spacing.xxs)
-    }
-  }
-
-  private var marks: Int { note.flaggedMarks.count }
-  private var commitments: Int { note.orderedItems.filter { $0.kind == .commitment }.count }
-
-  /// The Mode, the time, the duration once known, the Series, and Partial,
-  /// one line that wraps as a sentence at large sizes.
-  private var facts: String {
-    var parts: [String] = []
-    if let mode = note.mode.wearerName() { parts.append(mode) }
-    parts.append(note.recordedAt.formatted(date: .omitted, time: .shortened))
-    if let milliseconds = note.recording?.durationMilliseconds, milliseconds > 0 {
-      parts.append(
-        Duration.milliseconds(milliseconds).formatted(
-          .units(allowed: [.hours, .minutes, .seconds], width: .narrow, maximumUnitCount: 2)))
-    }
-    if let series = note.series, !series.title.isEmpty { parts.append(eventTitle(series.title)) }
-    if note.isPartial { parts.append(String(localized: "Partial")) }
-    if note.source == .imported { parts.append(String(localized: "Imported")) }
-    return parts.joined(separator: " · ")
   }
 }
 

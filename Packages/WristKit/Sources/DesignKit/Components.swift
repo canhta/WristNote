@@ -90,34 +90,34 @@ public struct KindHeader: View {
   }
 }
 
-/// Plays a moment of the Recording: a play glyph and the time it starts. On
-/// the iPhone it is quiet secondary text with no fill and the HIG's 44 pt tap
-/// area, so it never competes with Commitments' lime; on the Watch it is a
-/// full-size button, since small targets on the wrist draw complaints
-/// (DESIGN.md, Components).
-public struct EvidenceButton: View {
-  let startMilliseconds: Int
-  let isPlaying: Bool
-  let action: () -> Void
+#if os(watchOS)
+  /// Plays a moment of the Recording on the Watch: a play glyph and the time
+  /// it starts, as a full-size button, since small targets on the wrist draw
+  /// complaints (DESIGN.md, Components). The iPhone plays Evidence from a
+  /// row's swipe and context menu instead.
+  public struct EvidenceButton: View {
+    let startMilliseconds: Int
+    let isPlaying: Bool
+    let action: () -> Void
 
-  public init(startMilliseconds: Int, isPlaying: Bool, action: @escaping () -> Void) {
-    self.startMilliseconds = startMilliseconds
-    self.isPlaying = isPlaying
-    self.action = action
-  }
-
-  private var label: some View {
-    Label {
-      Text(Duration.milliseconds(startMilliseconds), format: .time(pattern: .minuteSecond))
-    } icon: {
-      Image(systemName: isPlaying ? "stop.fill" : "play.fill")
-        .contentTransition(.symbolEffect(.replace))
+    public init(startMilliseconds: Int, isPlaying: Bool, action: @escaping () -> Void) {
+      self.startMilliseconds = startMilliseconds
+      self.isPlaying = isPlaying
+      self.action = action
     }
-    .labelStyle(.tight)
-  }
 
-  public var body: some View {
-    button
+    public var body: some View {
+      Button(action: action) {
+        Label {
+          Text(Duration.milliseconds(startMilliseconds), format: .time(pattern: .minuteSecond))
+        } icon: {
+          Image(systemName: isPlaying ? "stop.fill" : "play.fill")
+            .contentTransition(.symbolEffect(.replace))
+        }
+        .labelStyle(.tight)
+        .font(Typography.liveNumerals(.body))
+        .frame(maxWidth: .infinity, alignment: .leading)
+      }
       .accessibilityLabel(
         isPlaying
           ? Text("Stop", tableName: "DesignKit", bundle: .module)
@@ -125,29 +125,9 @@ public struct EvidenceButton: View {
       )
       .accessibilityValue(
         Text(Duration.milliseconds(startMilliseconds), format: .time(pattern: .minuteSecond)))
+    }
   }
-
-  #if os(watchOS)
-    private var button: some View {
-      Button(action: action) {
-        label
-          .font(Typography.liveNumerals(.body))
-          .frame(maxWidth: .infinity, alignment: .leading)
-      }
-    }
-  #else
-    private var button: some View {
-      Button(action: action) {
-        label
-          .font(Typography.liveNumerals(.subheadline))
-          .foregroundStyle(.secondary)
-          .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
-          .contentShape(.rect)
-      }
-      .buttonStyle(.plain)
-    }
-  #endif
-}
+#endif
 
 /// Something went wrong and the Wearer can act on it: orange with a warning
 /// glyph, never red, which means only that the microphone is on (DESIGN.md,

@@ -34,6 +34,16 @@ public struct WatchNoteQueue: Sendable {
     session.transferUserInfo(note.userInfo)
   }
 
+  /// Queues the news that a Note was deleted on the iPhone. Nothing still
+  /// waiting about that Note matters any more, so it is cancelled.
+  public func sendDeletion(of noteID: UUID) {
+    session.cancelOutstanding { userInfo in
+      WatchNote(userInfo: userInfo)?.noteID == noteID
+        || DeliveryResult(userInfo: userInfo)?.noteID == noteID
+    }
+    session.transferUserInfo(WatchNote.deletionUserInfo(noteID: noteID))
+  }
+
   /// Queues the result of a delivery the Wearer asked for on the Watch.
   public func send(_ result: DeliveryResult) {
     session.cancelOutstanding { userInfo in

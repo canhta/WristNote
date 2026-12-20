@@ -115,17 +115,20 @@ actor ScriptedEngine: Engine {
 /// Stands in for the Watch: remembers every ready Note sent to it, every
 /// status reported and every delivery result.
 final class FakeWatch: WatchDelivery {
-  private let state = Mutex<(notes: [Delivery], statuses: [WatchNote], results: [DeliveryResult])>(
-    ([], [], []))
+  private let state = Mutex<
+    (notes: [Delivery], statuses: [WatchNote], results: [DeliveryResult], deleted: [UUID])
+  >(([], [], [], []))
 
   var notes: [Delivery] { state.withLock { $0.notes } }
   var statuses: [NoteStatus] { state.withLock { $0.statuses.map(\.status) } }
   var reports: [WatchNote] { state.withLock { $0.statuses } }
   var results: [DeliveryResult] { state.withLock { $0.results } }
+  var deleted: [UUID] { state.withLock { $0.deleted } }
 
   func send(_ note: Delivery) async { state.withLock { $0.notes.append(note) } }
   func report(_ status: WatchNote) { state.withLock { $0.statuses.append(status) } }
   func report(_ result: DeliveryResult) { state.withLock { $0.results.append(result) } }
+  func reportDeleted(_ noteID: UUID) { state.withLock { $0.deleted.append(noteID) } }
 }
 
 enum Fixture {

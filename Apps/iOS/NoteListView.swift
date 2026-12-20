@@ -5,8 +5,9 @@ import PipelineKit
 import SwiftData
 import SwiftUI
 
-/// The Notes day by day, or by Series, with search, a filter menu and the next
-/// calendar event on top.
+/// The Notes day by day, or by Series, under what needs the Wearer first
+/// (DESIGN.md, iPhone Notes): a setup problem as one row, the calendar event
+/// starting within the hour, and the open to-dos that come up next.
 struct NoteListView: View {
   @Query(sort: \Note.recordedAt, order: .reverse) private var notes: [Note]
   @State private var player = RecordingPlayer()
@@ -26,6 +27,11 @@ struct NoteListView: View {
   @State private var path: [Note] = []
   @State private var searchText = ""
   @State private var filter = NoteFilter.all
+  @State private var actions = NoteActions()
+  @State private var selection = Set<UUID>()
+  @State private var editMode = EditMode.inactive
+  /// The minute the next event's lead is measured from.
+  @State private var now = Date.now
   @Namespace private var zoom
   @Environment(\.motionPolicy) private var motion
   @Environment(\.scenePhase) private var scenePhase
@@ -36,9 +42,9 @@ struct NoteListView: View {
   @Environment(RecordingSession.self) private var recording
   @Environment(AudioImportModel.self) private var imports
   @State private var isImporting = false
+  @Environment(\.noteCommands) private var commands
   #if DEBUG
     @Environment(\.modelContext) private var modelContext
-    @Environment(\.noteCommands) private var commands
   #endif
 
   #if DEBUG
@@ -100,41 +106,25 @@ struct NoteListView: View {
   private var search: NoteSearch { NoteSearch(text: searchText, mode: filter.mode) }
 
   var body: some View {
-    let results = search.results(from: notes).filter { $0.status == .ready }
-    // Where each Recording is comes first (DESIGN.md, Priorities): a Note in
-    // progress sits on top, never in a day group, until it is ready.
-    let inProgress = search.isEmpty ? notes.filter { $0.status != .ready } : []
+    // A search looks in what the Notes say, so it finds ready Notes only.
+    let results = search.results(from: notes).filter { search.isEmpty || $0.status == .ready }
     NavigationStack(path: $path) {
-      List {
-        // A Recording that waits for the Engine is explained where it waits:
-        // in In Progress, with the action that unblocks it. With nothing
-        // waiting, one compact prompt says the same.
-        let waitsForEngine = inProgress.contains { $0.status == .queued }
-        if !inProgress.isEmpty {
-          Section {
-            ForEach(inProgress) { note in
-              NoteRow(note: note, player: player, zoom: zoom)
-            }
-            if waitsForEngine { engineAction }
-          } header: {
-            Text("In Progress")
-          } footer: {
-            if waitsForEngine { engineExplanation }
-          }
+      List(selection: $selection) {
+        if search.isEmpty && engineSetup.block != nil {
+          Section { engineAction }
         }
-        if !waitsForEngine && engineSetup.block != nil {
+        if search.isEmpty, let event = nextEvent.event,
+          event.start <= now.addingTimeInterval(NextEventRow.lead)
+        {
           Section {
-            engineAction
-          } footer: {
-            engineExplanation
-          }
-        }
-        if let event = nextEvent.event, search.isEmpty {
-          Section {
-            NextEventCard(event: event, promptSent: nextEvent.promptSent) {
+            NextEventRow(event: event, promptSent: nextEvent.promptSent) {
               nextEvent.recordOnWatch()
             }
+            .selectionDisabled()
           }
+        }
+        if search.isEmpty && filter == .all {
+          upNext
         }
         if filter == .series {
           seriesGroups(of: results)
@@ -143,14 +133,28 @@ struct NoteListView: View {
         }
         // In the list, not over it, so it never covers the rows above it.
         Section {
-          emptyState(results: results, inProgress: inProgress)
+          emptyState(results: results)
             // A row would otherwise cut the title to one line at large sizes.
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity)
         }
         .listRowBackground(Color.clear)
+        .selectionDisabled()
       }
-      .animation(motion.animation(.reveal), value: inProgress.map(\.id))
+      .environment(\.editMode, $editMode)
+      .noteActions(actions)
+      .task {
+        actions.onDelete = { deleted in
+          selection.subtract(deleted)
+          path.removeAll { deleted.contains($0.id) }
+          editMode = .inactive
+        }
+        while !Task.isCancelled {
+          now = .now
+          try? await Task.sleep(for: .seconds(60))
+        }
+      }
+      .animation(motion.animation(.reveal), value: notes.map(\.statusName))
       .searchableOnceThereAreNotes(
         !notes.isEmpty, text: $searchText, prompt: "Search Notes and Transcripts"
       )
@@ -227,40 +231,50 @@ struct NoteListView: View {
       #endif
       .task { showPrompt() }
       .toolbar {
-        // One Settings menu instead of a button per screen (HIG, designing
-        // for iOS: limit onscreen controls).
-        ToolbarItem(placement: .topBarTrailing) {
-          Button("Import Audio File", systemImage: "square.and.arrow.down") {
-            isImporting = true
-          }
-        }
-        if !notes.isEmpty {
-          ToolbarItem(placement: .topBarTrailing) {
-            NoteFilterMenu(selection: $filter)
-          }
-        }
-        ToolbarItem(placement: .topBarTrailing) {
-          Menu("Settings", systemImage: "gearshape") {
-            Button("Transcription and Writing", systemImage: "waveform") {
-              isShowingEngineSettings = true
+        if editMode.isEditing {
+          ToolbarItem(placement: .confirmationAction) {
+            Button("Done") {
+              editMode = .inactive
+              selection = []
             }
-            Button("Profile", systemImage: "person.crop.circle") { isShowingProfile = true }
-            Button("Reminders", systemImage: "checklist") { isChoosingReminders = true }
-            Button("Calendar", systemImage: "calendar") { isChoosingCalendar = true }
-            Button("Rules", systemImage: "arrow.triangle.branch") { isShowingRules = true }
-            Button("Double Tap", systemImage: "hand.tap") { isShowingDoubleTap = true }
-            Button("Privacy", systemImage: "hand.raised") { isShowingPrivacy = true }
           }
-        }
-      }
-      .toolbar {
-        // Record leads the bottom bar, the search field trails it.
-        ToolbarItem(placement: .bottomBar) {
-          RecordMenu()
-        }
-        ToolbarSpacer(.flexible, placement: .bottomBar)
-        if !notes.isEmpty {
-          DefaultToolbarItem(kind: .search, placement: .bottomBar)
+          ToolbarItem(placement: .bottomBar) {
+            Button("Delete", role: .destructive) {
+              actions.delete(notes.filter { selection.contains($0.id) }, with: commands)
+            }
+            .disabled(selection.isEmpty)
+          }
+        } else {
+          if !notes.isEmpty {
+            ToolbarItem(placement: .topBarTrailing) {
+              NoteFilterMenu(selection: $filter) {
+                withAnimation { editMode = .active }
+              }
+            }
+          }
+          // One Settings menu instead of a button per screen (HIG, designing
+          // for iOS: limit onscreen controls).
+          ToolbarItem(placement: .topBarTrailing) {
+            Menu("Settings", systemImage: "gearshape") {
+              Button("Transcription and Writing", systemImage: "waveform") {
+                isShowingEngineSettings = true
+              }
+              Button("Profile", systemImage: "person.crop.circle") { isShowingProfile = true }
+              Button("Reminders", systemImage: "checklist") { isChoosingReminders = true }
+              Button("Calendar", systemImage: "calendar") { isChoosingCalendar = true }
+              Button("Rules", systemImage: "arrow.triangle.branch") { isShowingRules = true }
+              Button("Double Tap", systemImage: "hand.tap") { isShowingDoubleTap = true }
+              Button("Privacy", systemImage: "hand.raised") { isShowingPrivacy = true }
+            }
+          }
+          // Record leads the bottom bar, the search field trails it.
+          ToolbarItem(placement: .bottomBar) {
+            RecordMenu { isImporting = true }
+          }
+          ToolbarSpacer(.flexible, placement: .bottomBar)
+          if !notes.isEmpty {
+            DefaultToolbarItem(kind: .search, placement: .bottomBar)
+          }
         }
       }
       .fileImporter(
@@ -303,7 +317,9 @@ struct NoteListView: View {
       .navigationTitle("Notes")
       .navigationSubtitle(filter == .all ? Text(verbatim: "") : Text(filter.title))
       #if DEBUG
-        .toolbar { FixtureRecordingButton() }
+        .toolbar {
+          if FixtureRecording.showsButton { FixtureRecordingButton() }
+        }
       #endif
     }
     #if DEBUG
@@ -391,30 +407,51 @@ extension View {
 }
 
 extension NoteListView {
-  /// What unblocks the Engine: the OpenAI key, or the Transcription and
-  /// Writing settings.
+  /// What unblocks the Engine, as one row: the OpenAI key, or the
+  /// Transcription and Writing settings with what can't run.
   @ViewBuilder fileprivate var engineAction: some View {
-    if engineSetup.block == .openAIKeyNeeded {
-      Button("Add Your OpenAI Key", systemImage: "key") { isSettingUpEngine = true }
-    } else {
-      Button("Transcription and Writing", systemImage: "waveform") {
-        isShowingEngineSettings = true
-      }
+    switch engineSetup.block {
+    case .openAIKeyNeeded:
+      Button("Add Your OpenAI Key", systemImage: "key.fill") { isSettingUpEngine = true }
+        .selectionDisabled()
+    case .appleIntelligenceUnavailable:
+      setupProblem("Can't Write Notes")
+    case .onDeviceTranscriptionUnavailable:
+      setupProblem("Can't Transcribe")
+    case nil:
+      EmptyView()
     }
   }
 
-  /// Why the Recordings wait, under the action.
-  @ViewBuilder fileprivate var engineExplanation: some View {
-    if engineSetup.block == .openAIKeyNeeded {
-      Text("Until then, Recordings wait safely on this iPhone.")
-    } else if let blockText = engineSetup.blockText {
-      Text(blockText)
+  private func setupProblem(_ title: LocalizedStringKey) -> some View {
+    Button {
+      isShowingEngineSettings = true
+    } label: {
+      Label(title, systemImage: "exclamationmark.triangle.fill")
+        .foregroundStyle(Palette.attention)
+    }
+    .selectionDisabled()
+  }
+
+  /// The open to-dos that come up next, across Notes: each ticks off in place
+  /// and opens its Note.
+  @ViewBuilder fileprivate var upNext: some View {
+    let toDos = ToDoOrder.upNext(in: notes)
+    if !toDos.isEmpty {
+      Section("Up Next") {
+        ForEach(toDos) { item in
+          if let note = item.note {
+            ToDoRow(item: item, note: note, player: player, showsNote: true)
+              .selectionDisabled()
+          }
+        }
+      }
     }
   }
 
   /// What the list says when it shows no Notes: how to make the first one,
   /// that a filter or search found none, or how Series come about.
-  @ViewBuilder fileprivate func emptyState(results: [Note], inProgress: [Note]) -> some View {
+  @ViewBuilder fileprivate func emptyState(results: [Note]) -> some View {
     if notes.isEmpty {
       ContentUnavailableView {
         Label {
@@ -430,7 +467,7 @@ extension NoteListView {
       } description: {
         Text("Tap Record here or on your Apple Watch.")
       }
-    } else if results.isEmpty && inProgress.isEmpty {
+    } else if results.isEmpty {
       if search.isEmpty {
         ContentUnavailableView {
           Label {
@@ -455,7 +492,8 @@ extension NoteListView {
     ForEach(NoteTimeline.days(of: results)) { day in
       Section(Self.title(of: day.start)) {
         ForEach(day.notes) { note in
-          NoteRow(note: note, player: player, zoom: zoom)
+          NoteRow(note: note, player: player, actions: actions, zoom: zoom)
+            .tag(note.id)
         }
       }
     }
@@ -477,6 +515,7 @@ extension NoteListView {
             }
           }
         }
+        .selectionDisabled()
       }
     }
   }

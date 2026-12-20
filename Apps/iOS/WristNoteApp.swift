@@ -55,8 +55,14 @@ struct WristNoteApp: App {
       Logger(category: "app").error("Background uploads are unavailable: \(error)")
     }
     self.uploads = uploads
-    let setup = OpenAISetup(
-      keyStore: KeychainKeyStore(), transport: uploads ?? URLSessionTransport())
+    #if DEBUG
+      let keyStore: any KeyStore =
+        ProcessInfo.processInfo.arguments.contains(NoKeyStore.launchArgument)
+        ? NoKeyStore() : KeychainKeyStore()
+    #else
+      let keyStore = KeychainKeyStore()
+    #endif
+    let setup = OpenAISetup(keyStore: keyStore, transport: uploads ?? URLSessionTransport())
     let apple: @Sendable () -> AppleCapabilities = { .current() }
     let selection = EngineSelection(openAI: setup, apple: apple)
     let reminderStore = EventKitReminderStore()

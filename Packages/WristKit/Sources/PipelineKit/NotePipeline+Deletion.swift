@@ -9,7 +9,7 @@ extension NotePipeline {
   /// Deletes a Note the Wearer discarded, with its Recording audio, its
   /// received Chunks and whatever the Engine kept for it, and remembers its
   /// ID so neither a relaunch nor a Chunk the Watch sends again brings it
-  /// back.
+  /// back. The Watch drops it too.
   public func delete(noteID: UUID) throws {
     if let note = try note(noteID) {
       try removeAudio(of: note)
@@ -21,6 +21,7 @@ extension NotePipeline {
     try modelContext.save()
     try inbox.remove(noteID: noteID)
     try noteDataRemoved(noteID)
+    watch?.reportDeleted(noteID)
     log.info("Deleted note \(noteID, privacy: .public)")
   }
 

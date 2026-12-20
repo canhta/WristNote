@@ -3,20 +3,24 @@ import DestinationKit
 import NoteKit
 import PipelineKit
 import SwiftUI
+import UIKit
 
-/// One Note, read like a document (DESIGN.md, Layout): a meta line or two,
-/// the title and the one-liner; while the Note is not ready, where it stands;
-/// then either its Items, what the Wearer owes first, or its full transcript;
-/// and at the end, quietly, the details of how it was made.
+/// One Note, read like a document (DESIGN.md, iPhone Note): the title, one
+/// quiet meta line, and the one-liner when it says more than the title and
+/// the first to-do; while the Note is not ready, where it stands; then either
+/// its Items, the to-dos first in one list, or its full transcript; and at
+/// the end, quietly, the details of how it was made.
 struct NoteDetailView: View {
   let note: Note
   let player: RecordingPlayer
   @Environment(\.noteCommands) private var commands
   @Environment(EngineSetupModel.self) private var engineSetup
   @Environment(\.motionPolicy) private var motion
-  @ScaledMetric(relativeTo: .footnote) private var metaGlyphWidth: CGFloat = 20
+  @Environment(\.dismiss) private var dismiss
   @State private var tab = Tab.note
   @State private var isAddingToReminders = false
+  @State private var actions = NoteActions()
+  @State private var rewrite = NoteRewrite()
   /// Whether the title in the content has scrolled under the toolbar, which
   /// then shows it.
   @State private var isTitleUnderToolbar = false
@@ -117,10 +121,16 @@ struct NoteDetailView: View {
           )
         }
       }
+      ToolbarItem(placement: .topBarTrailing) {
+        moreMenu
+      }
     }
     .sheet(isPresented: $isAddingToReminders) {
       RemindersSheet(note: note)
     }
+    .noteActions(actions)
+    .noteRewrite(rewrite, of: note)
+    .task { actions.onDelete = { _ in dismiss() } }
     .onDisappear { player.stop() }
     #if DEBUG
       .task { if FixtureRecording.showsTranscript { tab = .transcript } }
@@ -136,32 +146,37 @@ struct NoteDetailView: View {
   /// toolbar: past the meta line and most of the title.
   private static let titleScrollDistance: CGFloat = 56
 
-  /// The meta line (and the event's, when there is one), the title at display
-  /// size and the one-liner. The toolbar shows the title only once this one
-  /// has scrolled under it.
+  /// More: Rename, Write Again With…, Copy, and Delete, which asks first.
+  private var moreMenu: some View {
+    Menu("More", systemImage: "ellipsis") {
+      if note.status == .ready {
+        Button("Rename", systemImage: "pencil") { actions.rename(note) }
+        if !note.segments.isEmpty {
+          RewriteMenu(note: note, rewrite: rewrite)
+        }
+        Button("Copy", systemImage: "doc.on.doc") { NoteActions.copy(note) }
+        Divider()
+      }
+      Button("Delete", systemImage: "trash", role: .destructive) {
+        actions.delete([note], with: commands)
+      }
+    }
+  }
+
+  /// The title at display size, one quiet meta line, and the one-liner when
+  /// it says more than the title and the to-dos. The toolbar shows the
+  /// title only once this one has scrolled under it.
   private var header: some View {
     VStack(alignment: .leading, spacing: Spacing.s) {
       VStack(alignment: .leading, spacing: Spacing.xxs) {
-        Label {
-          Text(facts)
-        } icon: {
-          Image(systemName: note.mode.systemImage)
-        }
-        if let event = note.calendarEvent {
-          Label {
-            Text(eventFacts(event))
-          } icon: {
-            Image(systemName: "calendar")
-          }
-        }
+        Text(title)
+          .font(.title.bold())
+          .accessibilityAddTraits(.isHeader)
+        Text(facts)
+          .font(.footnote)
+          .foregroundStyle(.secondary)
       }
-      .labelStyle(TightLabelStyle(glyphWidth: metaGlyphWidth))
-      .font(.footnote)
-      .foregroundStyle(.secondary)
-      Text(title)
-        .font(.title.bold())
-        .accessibilityAddTraits(.isHeader)
-      if !note.oneLiner.isEmpty {
+      if showsOneLiner {
         Text(note.oneLiner)
           .font(.body)
       }
@@ -169,7 +184,14 @@ struct NoteDetailView: View {
     .frame(maxWidth: .infinity, alignment: .leading)
   }
 
-  /// The Mode, when it was recorded, how long, and Partial.
+  /// The one-liner shows unless it only says again the title or a to-do.
+  private var showsOneLiner: Bool {
+    !Restatement.repeats(note.oneLiner, note.title)
+      && !toDos.contains { Restatement.repeats(note.oneLiner, $0.content.toDoTitle) }
+  }
+
+  /// The Mode, when it was recorded, how long, the calendar event, Partial
+  /// and Imported.
   private var facts: String {
     var parts: [String] = []
     if let mode = note.mode.wearerName() { parts.append(mode) }
@@ -179,15 +201,11 @@ struct NoteDetailView: View {
         Duration.milliseconds(milliseconds).formatted(
           .units(allowed: [.hours, .minutes, .seconds], width: .narrow, maximumUnitCount: 2)))
     }
+    if let event = note.calendarEvent, !event.title.isEmpty {
+      parts.append(eventTitle(event.title))
+    }
     if note.isPartial { parts.append(String(localized: "Partial")) }
     if note.source == .imported { parts.append(String(localized: "Imported")) }
-    return parts.joined(separator: " · ")
-  }
-
-  /// The calendar event and who was invited.
-  private func eventFacts(_ event: CalendarContext) -> String {
-    var parts = [eventTitle(event.title)]
-    if !event.attendees.isEmpty { parts.append(event.attendees.formatted(.list(type: .and))) }
     return parts.joined(separator: " · ")
   }
 
@@ -253,10 +271,29 @@ struct NoteDetailView: View {
     .frame(maxWidth: .infinity, alignment: .leading)
   }
 
-  /// What the Wearer acts on first (Commitments, Tasks, Asks, Follow-ups,
-  /// Decisions), then the Template's sections, the Flagged Marks, and the rest.
+  /// The Note's to-dos, open first, then by due date and priority.
+  private var toDos: [Item] { ToDoOrder.sorted(note.orderedItems) }
+
+  /// The to-dos in one list, what the Wearer acts on; then, quieter, each
+  /// other kind under its header (Follow-ups, Decisions), the Template's
+  /// sections, the Flagged Marks, and the reference kinds.
   @ViewBuilder private var items: some View {
-    ForEach(ItemKind.actionable, id: \.self) { kind in
+    let toDos = toDos
+    if !toDos.isEmpty {
+      let kinds = Set(toDos.map(\.kind))
+      let mixed = kinds.count > 1
+      Section {
+        ForEach(toDos) { item in
+          ToDoRow(item: item, note: note, player: player, showsKind: mixed)
+        }
+      } header: {
+        // One kind is named by its header; mixed kinds by each row.
+        if !mixed, let kind = kinds.first {
+          KindHeader(Text(kind.heading()), systemImage: kind.systemImage, tint: kind.tint)
+        }
+      }
+    }
+    ForEach([ItemKind.followUp, .decision], id: \.self) { kind in
       kindSection(kind)
     }
     ForEach(note.sections, id: \.heading) { section in
@@ -275,8 +312,7 @@ struct NoteDetailView: View {
     if !note.flaggedMarks.isEmpty {
       Section {
         ForEach(Array(note.flaggedMarks.enumerated()), id: \.offset) { index, flag in
-          FlaggedMarkRow(
-            flag: flag, index: index, replay: replay(of: flag), note: note, player: player)
+          FlaggedMarkRow(flag: flag, index: index, note: note, player: player)
         }
       } header: {
         KindHeader(Text("Flagged"), systemImage: "flag.fill", tint: .secondary)
@@ -295,7 +331,7 @@ struct NoteDetailView: View {
     if !items.isEmpty {
       Section {
         ForEach(items) { item in
-          ItemRow(item: item, replay: replay(of: item), note: note, player: player)
+          ItemRow(item: item, note: note, player: player)
         }
       } header: {
         KindHeader(Text(kind.heading()), systemImage: kind.systemImage, tint: kind.tint)
@@ -321,12 +357,16 @@ struct NoteDetailView: View {
   @ViewBuilder private var details: some View {
     let writtenWithTemplate = note.status == .ready && !note.segments.isEmpty
     let stages = note.status == .ready ? note.stages : nil
+    let attendees = note.calendarEvent?.attendees ?? []
     if writtenWithTemplate || stages != nil || !note.deliveries.isEmpty || note.series != nil
-      || note.noticeGiven
+      || note.noticeGiven || !attendees.isEmpty
     {
       Section("Details") {
         if writtenWithTemplate {
-          NoteTemplateRows(note: note)
+          NoteTemplateRows(note: note, rewrite: rewrite)
+        }
+        if !attendees.isEmpty {
+          LabeledContent("Invited") { Text(attendees.formatted(.list(type: .and))) }
         }
         if let stages {
           if let transcription = stages.transcription {
@@ -357,198 +397,88 @@ struct NoteDetailView: View {
       }
     }
   }
-
-  private func replay(of flag: FlaggedMark) -> EvidenceReplay? {
-    guard canReplay, let recording = note.recording else { return nil }
-    return EvidenceReplay(
-      evidence: flag.evidence, segments: note.segments,
-      recordingMilliseconds: recording.durationMilliseconds)
-  }
-
-  private func replay(of item: Item) -> EvidenceReplay? {
-    guard canReplay, let recording = note.recording else { return nil }
-    return EvidenceReplay(
-      evidence: item.evidence, segments: note.segments,
-      recordingMilliseconds: recording.durationMilliseconds)
-  }
 }
 
-/// An Item: a to-do with its tick in the leading column, its title, its
-/// details and one meta line; any other Item as its sentence and meta line.
-/// The rows of a kind share one inset-grouped section, split by hairlines.
+/// An Item that is not a to-do: its sentence and one meta line, quiet. Play
+/// Evidence is the leading swipe; the context menu copies it or plays it.
 private struct ItemRow: View {
   let item: Item
-  let replay: EvidenceReplay?
   let note: Note
   let player: RecordingPlayer
-  @Environment(\.noteCommands) private var commands
-  @ScaledMetric(relativeTo: .body) private var tickWidth: CGFloat = 24
-  @State private var showsAllDetails = false
 
   var body: some View {
-    HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
-      if item.kind.isToDo {
-        tick
-      }
-      EvidenceLayout {
-        VStack(alignment: .leading, spacing: Spacing.xxs) {
-          title
-            // The hairline between rows starts at the text, as in Reminders.
-            .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
-          if item.kind.isToDo && !item.details.isEmpty {
-            details
-          }
-          if !facts.isEmpty {
-            factsLine
-          }
-        }
-      } evidence: {
-        if let replay {
-          let playback = RecordingPlayer.Playback.evidence(note.id, item: item.position)
-          EvidenceButton(
-            startMilliseconds: replay.startMilliseconds, isPlaying: player.playing == playback
-          ) {
-            player.toggle(playback, of: note, replay: replay)
-          }
-        }
+    VStack(alignment: .leading, spacing: Spacing.xxs) {
+      Text(item.text)
+      if !facts.isEmpty {
+        Text(facts.joined(separator: " · "))
+          .font(.footnote)
+          .foregroundStyle(.secondary)
+          .lineLimit(1)
       }
     }
+    .evidenceActions(
+      copying: item.text, playback: .evidence(note.id, item: item.position),
+      replay: note.replay(of: item.evidence), note: note, player: player)
   }
 
-  /// The system checklist tick: an empty circle, filled in the kind's colour
-  /// once done.
-  private var tick: some View {
-    Button {
-      let noteID = note.id
-      let position = item.position
-      let isDone = !item.isDone
-      Task { await commands.markDone(isDone, item: position, ofNote: noteID) }
-    } label: {
-      Image(systemName: item.isDone ? "checkmark.circle.fill" : "circle")
-        .font(.title3)
-        .foregroundStyle(item.isDone ? item.kind.tint : AnyShapeStyle(Color.secondary))
-        .frame(width: tickWidth)
-    }
-    .buttonStyle(.borderless)
-    .sensoryFeedback(.selection, trigger: item.isDone)
-    .accessibilityLabel(Text(item.content.toDoTitle))
-    .accessibilityValue(item.isDone ? Text("Done") : Text("Not Done"))
-    .accessibilityHint(item.isDone ? Text("Marks it as not done") : Text("Marks it as done"))
-  }
-
-  /// The title, after Reminders' priority marks in lime: "!", "!!" or "!!!"
-  /// for low, medium or high. VoiceOver says the priority in words.
-  private var title: some View {
-    let words = item.kind.isToDo ? item.content.toDoTitle : item.text
-    let marks = item.priority.map {
-      Text($0.marks).foregroundStyle(Palette.accent) + Text(verbatim: " ")
-    }
-    return
-      ((marks ?? Text(verbatim: ""))
-      + Text(words).foregroundStyle(item.isDone ? .secondary : .primary))
-      .accessibilityLabel(
-        item.priority.map { Text("\(words), \($0.name()) priority") } ?? Text(words))
-  }
-
-  /// Up to two lines; a tap shows the rest.
-  private var details: some View {
-    Button {
-      showsAllDetails.toggle()
-    } label: {
-      Text(item.details)
-        .font(.subheadline)
-        .foregroundStyle(.secondary)
-        .lineLimit(showsAllDetails ? nil : 2)
-        .multilineTextAlignment(.leading)
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-    .buttonStyle(.plain)
-    .accessibilityHint(
-      showsAllDetails ? Text("Shows less") : Text("Shows more"))
-  }
-}
-
-/// A line of a Note with its Evidence as the one trailing control, on the
-/// first line's baseline; at accessibility sizes the Evidence goes under the
-/// text, which keeps the full width.
-private struct EvidenceLayout<Content: View, Evidence: View>: View {
-  @ViewBuilder let content: Content
-  @ViewBuilder let evidence: Evidence
-  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
-  var body: some View {
-    if dynamicTypeSize.isAccessibilitySize {
-      VStack(alignment: .leading, spacing: 0) {
-        content
-        evidence
-      }
-    } else {
-      HStack(alignment: .firstTextBaseline, spacing: Spacing.m) {
-        content
-        Spacer(minLength: 0)
-        evidence
-      }
-    }
-  }
-}
-
-extension ItemRow {
-  /// Who, by when, whether the Engine was unsure, and whether it is in
-  /// Reminders. An unknown owner says nothing, so it is left out.
-  fileprivate var facts: [String] {
+  /// Who, by when, and whether the Engine was unsure. The Wearer and an
+  /// unknown owner say nothing, so they are left out.
+  private var facts: [String] {
     var facts: [String] = []
-    if let owner = item.owner.label { facts.append(owner) }
+    if item.owner != .me, let owner = item.owner.label { facts.append(owner) }
     if let due = item.due { facts.append(item.dueText(due)) }
     if item.confidence <= 0.5 { facts.append(String(localized: "Unsure")) }
-    if item.isInReminders { facts.append(String(localized: "In Reminders")) }
     return facts
-  }
-
-  /// The facts on one line that truncates at its end, with the person glyph
-  /// in front only when the whole line still fits.
-  fileprivate var factsLine: some View {
-    let line = facts.joined(separator: " · ")
-    let hasOwner = item.owner.label != nil
-    return ViewThatFits(in: .horizontal) {
-      if hasOwner {
-        Label(line, systemImage: "person").labelStyle(.tight).fixedSize()
-      }
-      Text(line).lineLimit(1).truncationMode(.tail)
-    }
-    .font(.footnote)
-    .foregroundStyle(.secondary)
   }
 }
 
 private struct FlaggedMarkRow: View {
   let flag: FlaggedMark
   let index: Int
-  let replay: EvidenceReplay?
   let note: Note
   let player: RecordingPlayer
 
   var body: some View {
-    EvidenceLayout {
-      VStack(alignment: .leading, spacing: Spacing.xs) {
-        Text(flag.summary)
-        Label(
-          Duration.milliseconds(flag.markMilliseconds).formatted(.time(pattern: .minuteSecond)),
-          systemImage: "flag.fill"
-        )
-        .labelStyle(.tight)
-        .font(Typography.liveNumerals(.footnote))
-        .foregroundStyle(.secondary)
-      }
-    } evidence: {
-      if let replay {
-        let playback = RecordingPlayer.Playback.flag(note.id, index: index)
-        EvidenceButton(
-          startMilliseconds: replay.startMilliseconds, isPlaying: player.playing == playback
-        ) {
-          player.toggle(playback, of: note, replay: replay)
-        }
+    VStack(alignment: .leading, spacing: Spacing.xxs) {
+      Text(flag.summary)
+      Label(
+        Duration.milliseconds(flag.markMilliseconds).formatted(.time(pattern: .minuteSecond)),
+        systemImage: "flag.fill"
+      )
+      .labelStyle(.tight)
+      .font(Typography.liveNumerals(.footnote))
+      .foregroundStyle(.secondary)
+    }
+    .evidenceActions(
+      copying: flag.summary, playback: .flag(note.id, index: index),
+      replay: note.replay(of: flag.evidence), note: note, player: player)
+  }
+}
+
+extension View {
+  /// Play Evidence as the leading swipe and in the context menu, beside Copy.
+  fileprivate func evidenceActions(
+    copying text: String, playback: RecordingPlayer.Playback, replay: EvidenceReplay?,
+    note: Note, player: RecordingPlayer
+  ) -> some View {
+    let play = Button {
+      if let replay { player.toggle(playback, of: note, replay: replay) }
+    } label: {
+      if player.playing == playback {
+        Label("Stop", systemImage: "stop.fill")
+      } else {
+        Label("Play Evidence", systemImage: "play.fill")
       }
     }
+    return
+      self
+      .swipeActions(edge: .leading) {
+        if replay != nil { play.tint(.gray) }
+      }
+      .contextMenu {
+        Button("Copy", systemImage: "doc.on.doc") { UIPasteboard.general.string = text }
+        if replay != nil { play }
+      }
   }
 }
 
@@ -619,17 +549,6 @@ extension Item {
     dueHasTime
       ? due.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute())
       : due.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))
-  }
-}
-
-extension ItemPriority {
-  /// Reminders' marks: one for low, two for medium, three for high.
-  fileprivate var marks: String {
-    switch self {
-    case .low: "!"
-    case .medium: "!!"
-    case .high: "!!!"
-    }
   }
 }
 

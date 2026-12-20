@@ -11,11 +11,18 @@ public enum Haptic: Sendable {
   case saved
   /// Something failed and the screen says what.
   case problem
+  /// The Wearer ticked a to-do off, or back on.
+  case toDoTicked
+  case toDoUnticked
+  /// The Wearer deleted Notes.
+  case deleted
 
   public var feedback: SensoryFeedback {
     switch self {
-    case .noteReady, .saved: .success
+    case .noteReady, .saved, .toDoTicked: .success
+    case .toDoUnticked: .selection
     case .retry: .impact(weight: .light)
+    case .deleted: .impact(weight: .medium)
     case .problem: .warning
     }
   }

@@ -6,7 +6,8 @@ import SwiftUI
 /// Add to Reminders from the iPhone Note: the Note's to-dos not yet in
 /// Reminders, with those of the kinds its Template counts as to-dos chosen
 /// (Commitments and Tasks by default). The Wearer unticks some, edits any,
-/// and adds them with the toolbar's confirmation action.
+/// and adds them with the toolbar's confirmation action. From one to-do's
+/// menu, only that to-do is chosen.
 struct RemindersSheet: View {
   let note: Note
   @Environment(\.noteCommands) private var commands
@@ -25,13 +26,19 @@ struct RemindersSheet: View {
     var id: Int { edit.position }
   }
 
-  init(note: Note) {
+  /// - Parameter position: The one to-do to choose; nil chooses the kinds
+  ///   the Note's Template counts as to-dos.
+  init(note: Note, choosing position: Int? = nil) {
     self.note = note
     let kinds = note.toDoKinds
     _drafts = State(
       initialValue: note.orderedItems
         .filter { $0.kind.isToDo && !$0.isInReminders }
-        .map { Draft(edit: ToDoEdit($0), kind: $0.kind, isChosen: kinds.contains($0.kind)) })
+        .map { item in
+          Draft(
+            edit: ToDoEdit(item), kind: item.kind,
+            isChosen: position.map { $0 == item.position } ?? kinds.contains(item.kind))
+        })
   }
 
   private var alreadyIn: [Item] {

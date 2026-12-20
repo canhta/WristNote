@@ -160,6 +160,23 @@ public final class WatchNotes {
     evidenceChanged()
   }
 
+  /// The Wearer deleted the Note on the iPhone: it goes here too, with its
+  /// Evidence clips.
+  public func deletedOnPhone(_ noteID: UUID) {
+    do {
+      try store?.delete(noteID: noteID)
+    } catch {
+      logger.error("Note \(noteID, privacy: .public) not deleted: \(error)")
+    }
+    do {
+      try evidence.expire(folder: noteID)
+    } catch {
+      logger.error("Evidence of note \(noteID, privacy: .public) not deleted: \(error)")
+    }
+    reload()
+    evidenceChanged()
+  }
+
   private func reload() {
     do {
       recent = try store?.recent(Self.recentCount) ?? []

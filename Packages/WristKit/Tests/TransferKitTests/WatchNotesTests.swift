@@ -90,6 +90,22 @@ struct WatchNotesTests {
     #expect(userInfo.sent.compactMap(WatchNote.deletion(in:)) == [ready.noteID])
   }
 
+  @Test func aNoteDeletedOnTheiPhoneLeavesTheWatchWithoutAskingBack() async throws {
+    let ready = note()
+    notes.received(ready)
+    let clip = TestScratch.path("clip.m4a")
+    try Data("audio".utf8).write(to: clip)
+    try notes.evidence.save(moving: clip, as: EvidenceClipKey(noteID: ready.noteID, item: 0))
+    let link = try linkWithoutChunkStorage()
+
+    link.receive(userInfo: WatchNote.deletionUserInfo(noteID: ready.noteID))
+    await eventually { notes.recent.isEmpty }
+
+    #expect(notes.recent.isEmpty)
+    #expect(notes.evidenceClip(noteID: ready.noteID, item: 0) == nil)
+    #expect(userInfo.sent.compactMap(WatchNote.deletion(in:)).isEmpty)
+  }
+
   @Test func aRequestMadeBeforeTheSessionActivatesGoesWhenItDoes() throws {
     userInfo.isActivated = false
     let link = try linkWithoutChunkStorage()

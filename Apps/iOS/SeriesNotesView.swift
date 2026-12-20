@@ -9,6 +9,7 @@ struct SeriesNotesView: View {
   let series: Series
   let search: NoteSearch
   let player: RecordingPlayer
+  @State private var actions = NoteActions()
   @Environment(TemplatesModel.self) private var templates
   @Environment(\.modelContext) private var modelContext
 
@@ -37,10 +38,11 @@ struct SeriesNotesView: View {
       }
       Section {
         ForEach(search.results(from: series.orderedNotes)) { note in
-          NoteRow(note: note, player: player)
+          NoteRow(note: note, player: player, actions: actions, showsDate: true)
         }
       }
     }
+    .noteActions(actions)
     .navigationTitle(eventTitle(series.title))
     .navigationBarTitleDisplayMode(.inline)
   }

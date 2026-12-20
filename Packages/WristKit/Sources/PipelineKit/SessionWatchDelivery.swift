@@ -32,6 +32,11 @@
       queue.send(result)
     }
 
+    public func reportDeleted(_ noteID: UUID) {
+      guard hasWatchApp(for: noteID) else { return }
+      queue.sendDeletion(of: noteID)
+    }
+
     /// Queues a Note, or a Note's status, for the Watch; false when there is
     /// no Watch app to send to.
     @discardableResult

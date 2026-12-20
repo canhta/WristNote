@@ -136,4 +136,19 @@ final class InMemoryWatchNoteSession: WatchNoteSession {
         DeliveryResult(noteID: noteID, destination: .reminders, outcome: .nothingToAdd),
       ])
   }
+
+  @Test func aDeletionCancelsEverythingStillWaitingAboutThatNote() {
+    let deleted = UUID()
+    let other = UUID()
+    queue.send(Self.note(deleted, .ready))
+    queue.send(DeliveryResult(noteID: deleted, destination: .reminders, outcome: .delivered))
+    queue.send(Self.note(other, .ready))
+
+    queue.sendDeletion(of: deleted)
+
+    let delivered = session.deliverAll()
+    #expect(delivered.compactMap { WatchNote(userInfo: $0)?.noteID } == [other])
+    #expect(delivered.compactMap { DeliveryResult(userInfo: $0) }.isEmpty)
+    #expect(delivered.compactMap(WatchNote.deletion(in:)) == [deleted])
+  }
 }

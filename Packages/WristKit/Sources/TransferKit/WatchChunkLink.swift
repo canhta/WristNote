@@ -62,6 +62,7 @@ public final class WatchChunkLink: NSObject, Sendable {
     inbox = WatchInbox(
       receiptsArrived: { sender.receiptsArrived($0) },
       noteArrived: { note in Task { @MainActor in notes.received(note) } },
+      noteDeleted: { noteID in Task { @MainActor in notes.deletedOnPhone(noteID) } },
       settingsArrived: settingsArrived,
       replyArrived: replyArrived,
       evidenceExpired: { noteID in

@@ -817,23 +817,6 @@
         }
       }
     },
-    "Template: %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Template: %@"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mẫu: %@"
-          }
-        }
-      }
-    },
     "Templates": {
       "extractionState": "manual",
       "localizations": {
