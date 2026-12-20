@@ -89,7 +89,7 @@ So: no compatibility shims, no deprecated paths, no `V2` or `Legacy` types, no f
 4. Keep the change to the ticket's scope. Unrelated improvements become a new issue labelled `needs-triage`.
 5. A change to a screen passes the `ux-reviewer` agent (`.claude/agents/ux-reviewer.md`) with PASS before it merges.
 6. Finish only when every acceptance criterion is checked with evidence, `swift test` (WristKit and Eval) is green, both apps build, and `swift format` is clean.
-7. Push straight to `main`, no PRs: merge `origin/main`, re-run step 5, `git push origin HEAD:main`, and confirm CI on `main` is green. The commit that finishes a ticket says `Closes #N`. Post the report as a comment on the ticket: what changed, how each criterion was verified (commands and results), what was not verified and why, open issues.
+7. Push straight to `main`, no PRs: merge `origin/main`, re-run step 6, `git push origin HEAD:main`, and confirm CI on `main` is green. The commit that finishes a ticket says `Closes #N`. Post the report as a comment on the ticket: what changed, how each criterion was verified (commands and results), what was not verified and why, open issues.
 
 ## Mistakes to catch in yourself
 
