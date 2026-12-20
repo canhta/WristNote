@@ -87,8 +87,9 @@ So: no compatibility shims, no deprecated paths, no `V2` or `Legacy` types, no f
 2. Look up every API you will call (Apple frameworks via context7 or developer.apple.com; OpenAI via `docs/research/openai-audio-models.md` or its docs). Write against documented signatures only.
 3. Build test-first through the ticket's seam (`/tdd`): the iPhone pipeline, the Engine contract via Eval, or Watch capture with a scripted audio source and in-memory transport. Tests assert observable outcomes: the stored Note, its status, what a Destination received.
 4. Keep the change to the ticket's scope. Unrelated improvements become a new issue labelled `needs-triage`.
-5. Finish only when every acceptance criterion is checked with evidence, `swift test` (WristKit and Eval) is green, both apps build, and `swift format` is clean.
-6. Push straight to `main`, no PRs: merge `origin/main`, re-run step 5, `git push origin HEAD:main`, and confirm CI on `main` is green. The commit that finishes a ticket says `Closes #N`. Post the report as a comment on the ticket: what changed, how each criterion was verified (commands and results), what was not verified and why, open issues.
+5. A change to a screen passes the `ux-reviewer` agent (`.claude/agents/ux-reviewer.md`) with PASS before it merges.
+6. Finish only when every acceptance criterion is checked with evidence, `swift test` (WristKit and Eval) is green, both apps build, and `swift format` is clean.
+7. Push straight to `main`, no PRs: merge `origin/main`, re-run step 5, `git push origin HEAD:main`, and confirm CI on `main` is green. The commit that finishes a ticket says `Closes #N`. Post the report as a comment on the ticket: what changed, how each criterion was verified (commands and results), what was not verified and why, open issues.
 
 ## Mistakes to catch in yourself
 
