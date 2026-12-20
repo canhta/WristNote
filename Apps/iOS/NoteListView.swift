@@ -315,6 +315,9 @@ struct NoteListView: View {
         }
       }
       .navigationTitle("Notes")
+      // The title shares the row with Filter and Settings, like Mail: the
+      // first screen goes to Up Next and the Notes, not to a word.
+      .toolbarTitleDisplayMode(.inlineLarge)
       .navigationSubtitle(filter == .all ? Text(verbatim: "") : Text(filter.title))
       #if DEBUG
         .toolbar {
