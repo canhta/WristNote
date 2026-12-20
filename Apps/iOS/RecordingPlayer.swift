@@ -13,6 +13,15 @@ final class RecordingPlayer: NSObject, AVAudioPlayerDelegate {
     case evidence(UUID, item: Int)
     case flag(UUID, index: Int)
     case segment(UUID, segment: Int)
+
+    /// The Note whose Recording plays.
+    var noteID: UUID {
+      switch self {
+      case .recording(let noteID), .evidence(let noteID, _), .flag(let noteID, _),
+        .segment(let noteID, _):
+        noteID
+      }
+    }
   }
 
   private(set) var playing: Playback?
@@ -70,12 +79,21 @@ final class RecordingPlayer: NSObject, AVAudioPlayerDelegate {
     }
   }
 
+  /// Stops a Recording of one of `noteIDs`, such as Notes being deleted.
+  func stop(ifPlayingAnyOf noteIDs: some Sequence<UUID>) {
+    guard let playing, noteIDs.contains(playing.noteID) else { return }
+    stop()
+  }
+
+  /// Stops what plays, and clears a problem the last attempt left, so it
+  /// does not stay on screen after the Wearer moved on.
   func stop() {
     stopTask?.cancel()
     stopTask = nil
     player?.stop()
     player = nil
     playing = nil
+    problem = nil
   }
 
   nonisolated func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {

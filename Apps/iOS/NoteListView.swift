@@ -21,7 +21,7 @@ struct NoteListView: View {
   /// The visible height of the list, which centres the first empty state.
   @State private var listHeight: CGFloat = 0
   @State private var emptyHeight: CGFloat = 0
-  @State private var path: [Note] = []
+  @State private var path: [NoteRoute] = []
   @State private var searchText = ""
   @State private var filter = NoteFilter.all
   @State private var actions = NoteActions()
@@ -156,8 +156,10 @@ struct NoteListView: View {
       .noteActions(actions)
       .task {
         actions.onDelete = { deleted in
+          // A deleted Note's audio stops with it.
+          player.stop(ifPlayingAnyOf: deleted)
           selection.subtract(deleted)
-          path.removeAll { deleted.contains($0.id) }
+          path.removeAll { $0.note.map { deleted.contains($0.id) } ?? false }
           editMode = .inactive
         }
         while !Task.isCancelled {
@@ -169,6 +171,13 @@ struct NoteListView: View {
       .searchableOnceThereAreNotes(
         !notes.isEmpty, text: $searchText, prompt: "Search Notes and Transcripts"
       )
+      // A Note deleted elsewhere, such as from the Watch, leaves the screen
+      // it was open on. Compared by persistent ID, which a deleted model
+      // still has.
+      .onChange(of: notes.map(\.persistentModelID)) { _, ids in
+        let stored = Set(ids)
+        path.removeAll { $0.note.map { !stored.contains($0.persistentModelID) } ?? false }
+      }
       .onChange(of: notes.isEmpty) {
         if notes.isEmpty {
           filter = .all
@@ -177,16 +186,18 @@ struct NoteListView: View {
       }
       // The last row scrolls clear of the floating search field.
       .contentMargins(.bottom, Spacing.xxl * 2, for: .scrollContent)
-      .navigationDestination(for: Note.self) { note in
-        if motion.zoomsIntoNotes {
-          NoteDetailView(note: note, player: player)
-            .navigationTransition(.zoom(sourceID: note.id, in: zoom))
-        } else {
-          NoteDetailView(note: note, player: player)
+      .navigationDestination(for: NoteRoute.self) { route in
+        switch route {
+        case .note(let note):
+          if motion.zoomsIntoNotes {
+            NoteDetailView(note: note, player: player)
+              .navigationTransition(.zoom(sourceID: note.id, in: zoom))
+          } else {
+            NoteDetailView(note: note, player: player)
+          }
+        case .series(let series):
+          SeriesNotesView(series: series, search: search, player: player)
         }
-      }
-      .navigationDestination(for: Series.self) { series in
-        SeriesNotesView(series: series, search: search, player: player)
       }
       .task(id: calendarSetup.isOn) { await nextEvent.refresh() }
       .onChange(of: scenePhase) {
@@ -211,7 +222,7 @@ struct NoteListView: View {
         } else if let noteID = NoteLink.noteID(in: url),
           let note = notes.first(where: { $0.id == noteID })
         {
-          path = [note]
+          path = [.note(note)]
         }
       }
       #if DEBUG
@@ -347,7 +358,7 @@ struct NoteListView: View {
             $0.status == .failed
           })
         {
-          path = [note]
+          path = [.note(note)]
         }
         if let title = arguments.firstIndex(of: "-openNote").flatMap({
           arguments.indices.contains($0 + 1) ? arguments[$0 + 1] : nil
@@ -356,14 +367,14 @@ struct NoteListView: View {
             $0.title == title
           })
         {
-          path = [note]
+          path = [.note(note)]
         }
         guard arguments.contains(FixtureRecording.launchArgument) else {
           return
         }
         do {
           try await FixtureRecording.run(with: commands)
-          if FixtureRecording.opensFirstNote, let note = notes.first { path = [note] }
+          if FixtureRecording.opensFirstNote, let note = notes.first { path = [.note(note)] }
           if ProcessInfo.processInfo.arguments.contains(RemindersReadback.launchArgument) {
             await RemindersReadback.printAll()
           }
@@ -372,6 +383,17 @@ struct NoteListView: View {
         }
       }
     #endif
+  }
+}
+
+/// Where the Notes screen goes: a Note, or the Notes of a Series. One type,
+/// so the stack's path can hold both and drop a Note that was deleted.
+enum NoteRoute: Hashable {
+  case note(Note)
+  case series(Series)
+
+  var note: Note? {
+    if case .note(let note) = self { note } else { nil }
   }
 }
 
@@ -519,7 +541,7 @@ extension NoteListView {
   @ViewBuilder fileprivate func seriesGroups(of results: [Note]) -> some View {
     Section {
       ForEach(NoteTimeline.series(of: results)) { group in
-        NavigationLink(value: group.series) {
+        NavigationLink(value: NoteRoute.series(group.series)) {
           VStack(alignment: .leading, spacing: Spacing.xs) {
             Text(eventTitle(group.series.title))
               .font(.headline)
