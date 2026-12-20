@@ -27,6 +27,11 @@ struct NoteListView: View {
   @State private var actions = NoteActions()
   @State private var selection = Set<UUID>()
   @State private var editMode = EditMode.inactive
+  /// The to-dos Up Next showed last, and those ticked there whose moment
+  /// has passed: a ticked to-do stays in place a moment before it leaves,
+  /// as in Reminders, and a second tap takes the tick back.
+  @State private var upNextShown: [PersistentIdentifier] = []
+  @State private var upNextLeft: Set<PersistentIdentifier> = []
   /// The minute the next event's lead is measured from.
   @State private var now = Date.now
   @Namespace private var zoom
@@ -104,15 +109,23 @@ struct NoteListView: View {
   private var search: NoteSearch { NoteSearch(text: searchText, mode: filter.mode) }
 
   var body: some View {
-    // A search looks in what the Notes say, so it finds ready Notes only.
-    let results = search.results(from: notes).filter { search.isEmpty || $0.status == .ready }
+    // A search looks in what the Notes say, so it finds ready Notes only. A
+    // Note in which nothing was heard is not listed; it is being deleted.
+    let results = search.results(from: notes).filter {
+      (search.isEmpty || $0.status == .ready) && !$0.heardNothing
+    }
+    let upNextToDos = ToDoOrder.upNext(
+      in: notes, keeping: Set(upNextShown).subtracting(upNextLeft))
     NavigationStack(path: $path) {
       List(selection: $selection) {
         // Before the first Note, the empty state asks for the key itself.
-        if search.isEmpty && engineSetup.block != nil && !leadsWithKeySetup {
+        if search.isEmpty && (engineSetup.cannotReadKey || engineSetup.block != nil)
+          && !leadsWithKeySetup
+        {
           Section { engineAction }
         }
-        if search.isEmpty, let event = nextEvent.event,
+        // Hidden while selecting, so no tick looks like a selection circle.
+        if search.isEmpty, !editMode.isEditing, let event = nextEvent.event,
           event.start <= now.addingTimeInterval(NextEventRow.lead)
         {
           Section {
@@ -122,8 +135,8 @@ struct NoteListView: View {
             .selectionDisabled()
           }
         }
-        if search.isEmpty && filter == .all {
-          upNext
+        if search.isEmpty && filter == .all && !editMode.isEditing {
+          upNext(upNextToDos)
         }
         if filter == .series {
           seriesGroups(of: results)
@@ -154,6 +167,13 @@ struct NoteListView: View {
         listHeight = $0
       }
       .noteActions(actions)
+      .modifier(
+        UpNextLinger(
+          toDos: upNextToDos.map(\.persistentModelID),
+          ticked: upNextToDos.filter(\.isDone).map(\.persistentModelID),
+          shown: $upNextShown, left: $upNextLeft)
+      )
+      .modifier(HeardNothingSweep(notes: notes))
       .task {
         actions.onDelete = { deleted in
           // A deleted Note's audio stops with it.
@@ -168,9 +188,7 @@ struct NoteListView: View {
         }
       }
       .animation(motion.animation(.reveal), value: notes.map(\.statusName))
-      .searchableOnceThereAreNotes(
-        !notes.isEmpty, text: $searchText, prompt: "Search Notes and Transcripts"
-      )
+      .searchableOnceThereAreNotes(!notes.isEmpty, text: $searchText, prompt: "Search")
       // A Note deleted elsewhere, such as from the Watch, leaves the screen
       // it was open on. Compared by persistent ID, which a deleted model
       // still has.
@@ -246,25 +264,31 @@ struct NoteListView: View {
             .disabled(selection.isEmpty)
           }
         } else {
+          // Filter and Settings in the label colour: lime is Record's alone
+          // (DESIGN.md, Colour).
           if !notes.isEmpty {
             ToolbarItem(placement: .topBarTrailing) {
               NoteFilterMenu(selection: $filter) {
                 withAnimation { editMode = .active }
               }
+              .tint(.primary)
             }
           }
           // One Settings screen instead of a button per page (HIG, designing
           // for iOS: limit onscreen controls).
           ToolbarItem(placement: .topBarTrailing) {
             Button("Settings", systemImage: "gearshape") { openSettings() }
+              .tint(.primary)
           }
-          // Record leads the bottom bar, the search field trails it.
+          // The search field leads the bottom bar and Record trails it, where
+          // Notes puts Compose.
+          if notes.isEmpty {
+            ToolbarSpacer(.flexible, placement: .bottomBar)
+          } else {
+            DefaultToolbarItem(kind: .search, placement: .bottomBar)
+          }
           ToolbarItem(placement: .bottomBar) {
             RecordMenu { isImporting = true }
-          }
-          ToolbarSpacer(.flexible, placement: .bottomBar)
-          if !notes.isEmpty {
-            DefaultToolbarItem(kind: .search, placement: .bottomBar)
           }
         }
       }
@@ -305,11 +329,12 @@ struct NoteListView: View {
             .padding(.horizontal, Spacing.l)
         }
       }
-      .navigationTitle("Notes")
+      // A filter that is on names the screen, as a mailbox names Mail's: the
+      // title keeps its size and place.
+      .navigationTitle(filter == .all ? Text("Notes") : Text(filter.title))
       // The title shares the row with Filter and Settings, like Mail: the
       // first screen goes to Up Next and the Notes, not to a word.
       .toolbarTitleDisplayMode(.inlineLarge)
-      .navigationSubtitle(filter == .all ? Text(verbatim: "") : Text(filter.title))
       #if DEBUG
         .toolbar {
           if FixtureRecording.showsButton { FixtureRecordingButton() }
@@ -386,6 +411,45 @@ struct NoteListView: View {
   }
 }
 
+/// Keeps a to-do ticked on Up Next in place for two seconds after the last
+/// tick, as Reminders does, then lets it leave; a second tap in that time
+/// takes the tick back and keeps it.
+private struct UpNextLinger: ViewModifier {
+  /// What Up Next shows, and which of it is ticked: identifiers, so a tick
+  /// changes what this modifier is given.
+  let toDos: [PersistentIdentifier]
+  let ticked: [PersistentIdentifier]
+  @Binding var shown: [PersistentIdentifier]
+  @Binding var left: Set<PersistentIdentifier>
+  @Environment(\.motionPolicy) private var motion
+
+  func body(content: Content) -> some View {
+    content
+      .onChange(of: toDos, initial: true) { _, ids in
+        shown = ids
+        left.formIntersection(ids)
+      }
+      .task(id: ticked) {
+        guard !ticked.isEmpty, (try? await Task.sleep(for: .seconds(2))) != nil else { return }
+        withAnimation(motion.animation(.reveal)) { left.formUnion(ticked) }
+      }
+  }
+}
+
+/// A Recording in which nothing was heard is not kept, as Voice Memos drops
+/// an empty take: it is deleted with its audio, here and on the Watch.
+private struct HeardNothingSweep: ViewModifier {
+  let notes: [Note]
+  @Environment(\.noteCommands) private var commands
+
+  func body(content: Content) -> some View {
+    let empty = notes.filter(\.heardNothing).map(\.id)
+    content.task(id: empty) {
+      for noteID in empty { await commands.delete(noteID: noteID) }
+    }
+  }
+}
+
 /// Where the Notes screen goes: a Note, or the Notes of a Series. One type,
 /// so the stack's path can hold both and drop a Note that was deleted.
 enum NoteRoute: Hashable {
@@ -398,15 +462,6 @@ enum NoteRoute: Hashable {
 }
 
 extension View {
-  /// The primary action of an empty state, as Record in the bottom bar:
-  /// black on lime, large.
-  fileprivate func limeProminent() -> some View {
-    foregroundStyle(Palette.onAccent)
-      .buttonStyle(.borderedProminent)
-      .tint(Palette.accentFill)
-      .controlSize(.large)
-  }
-
   /// The search field, from the first Note on: before that the empty state
   /// has the screen.
   @ViewBuilder fileprivate func searchableOnceThereAreNotes(
@@ -436,10 +491,26 @@ extension NoteListView {
   /// What unblocks the Engine, as one row: the OpenAI key, or the
   /// Settings, which say what can't run.
   @ViewBuilder fileprivate var engineAction: some View {
+    // The Keychain refused to be read: nothing is known to run.
+    if engineSetup.cannotReadKey {
+      setupProblem("Couldn't read your OpenAI key.")
+    } else {
+      blockAction
+    }
+  }
+
+  @ViewBuilder private var blockAction: some View {
     switch engineSetup.block {
     case .openAIKeyNeeded:
-      Button("Add Your OpenAI Key", systemImage: "key.fill") { isSettingUpEngine = true }
-        .selectionDisabled()
+      // The label colour, as a Settings row: lime is Record's alone.
+      Button {
+        isSettingUpEngine = true
+      } label: {
+        Label("Add Your OpenAI Key", systemImage: "key.fill")
+      }
+      .buttonStyle(.borderless)
+      .foregroundStyle(Color.primary)
+      .selectionDisabled()
     case .appleIntelligenceUnavailable:
       setupProblem("Can't Write Notes")
     case .onDeviceTranscriptionUnavailable:
@@ -460,14 +531,13 @@ extension NoteListView {
   }
 
   /// The open to-dos that come up next, across Notes: each ticks off in place
-  /// and opens its Note.
-  @ViewBuilder fileprivate var upNext: some View {
-    let toDos = ToDoOrder.upNext(in: notes)
+  /// and opens its Note, and names its kind.
+  @ViewBuilder fileprivate func upNext(_ toDos: [Item]) -> some View {
     if !toDos.isEmpty {
       Section("Up Next") {
         ForEach(toDos) { item in
           if let note = item.note {
-            ToDoRow(item: item, note: note, player: player, showsNote: true)
+            ToDoRow(item: item, note: note, player: player, showsNote: true, showsKind: true)
               .selectionDisabled()
           }
         }
@@ -478,6 +548,7 @@ extension NoteListView {
   /// What the list says when it shows no Notes: how to make the first one,
   /// that a filter or search found none, or how Series come about.
   @ViewBuilder fileprivate func emptyState(results: [Note]) -> some View {
+    // Record is the bar's alone: the empty state never repeats it.
     if leadsWithKeySetup {
       ContentUnavailableView {
         Label("Add Your OpenAI Key", systemImage: "key.fill")
@@ -485,9 +556,9 @@ extension NoteListView {
         if let blockText = engineSetup.blockText { Text(blockText) }
       } actions: {
         Button("Add Key") { isSettingUpEngine = true }
-          .limeProminent()
-        Button("Record", systemImage: "mic.fill") { record() }
-          .labelStyle(.tight)
+          .buttonStyle(.bordered)
+          .tint(.primary)
+          .controlSize(.large)
       }
     } else if notes.isEmpty {
       ContentUnavailableView {
@@ -495,11 +566,10 @@ extension NoteListView {
       } description: {
         Text("Record here or on Apple Watch.")
       } actions: {
-        Button("Record", systemImage: "mic.fill") { record() }
-          .labelStyle(.tight)
-          .limeProminent()
         Button("Import Audio File", systemImage: "square.and.arrow.down") { isImporting = true }
           .labelStyle(.tight)
+          .buttonStyle(.bordered)
+          .tint(.primary)
       }
     } else if results.isEmpty {
       if search.isEmpty {
@@ -520,11 +590,6 @@ extension NoteListView {
         "No Series Yet", systemImage: "rectangle.stack",
         description: Text("Notes from a repeating calendar event group here."))
     }
-  }
-
-  /// Records on this iPhone in Auto, as a tap on the bar's Record does.
-  private func record() {
-    Task { await recording.start(mode: .auto) }
   }
 
   @ViewBuilder fileprivate func days(of results: [Note]) -> some View {

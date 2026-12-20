@@ -13,7 +13,8 @@ struct RecordMenu: View {
   var body: some View {
     // A menu with a primary action: a tap records at once, touch and hold
     // opens the menu (a context menu on a toolbar button never opened). The
-    // button style keeps the toolbar's prominent lime glass, black on lime.
+    // glyph alone, black on the toolbar's prominent lime glass, as Notes
+    // draws Compose; VoiceOver reads "Record".
     Menu {
       Section("Record in a Mode") {
         ForEach([Mode.memo, .meeting, .lecture], id: \.self) { mode in
@@ -25,7 +26,7 @@ struct RecordMenu: View {
       Button("Import Audio File", systemImage: "square.and.arrow.down", action: importFile)
     } label: {
       Label("Record", systemImage: "mic.fill")
-        .labelStyle(.titleAndIcon)
+        .labelStyle(.iconOnly)
         .foregroundStyle(Palette.onAccent)
     } primaryAction: {
       record(.auto)

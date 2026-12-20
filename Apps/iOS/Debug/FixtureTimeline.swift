@@ -124,6 +124,9 @@
           context.insert(note)
           note.mode = .memo
           note.status = status
+          note.recording = Recording(
+            mode: .memo, durationMilliseconds: 42_000 + hour * 1_000, audioFileName: "")
+          if status == .failed { note.problem = .keyProblem }
         }
       }
       context.insert(

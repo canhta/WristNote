@@ -103,6 +103,14 @@ public final class Note {
   public var toDoKinds: Set<ItemKind> {
     appliedTemplate?.toDoKinds ?? ItemKind.defaultToDoKinds
   }
+
+  /// A Note made from a Recording in which nothing was heard: ready, with no
+  /// Items and no words in its transcript. Like an empty take in Voice
+  /// Memos, it is not kept.
+  public var heardNothing: Bool {
+    status == .ready && orderedItems.isEmpty
+      && segments.allSatisfy { $0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+  }
 }
 
 /// One continuous capture session, on the Watch or the iPhone, or one
