@@ -103,6 +103,13 @@ public final class Note {
   public var toDoKinds: Set<ItemKind> {
     appliedTemplate?.toDoKinds ?? ItemKind.defaultToDoKinds
   }
+
+  /// Whether Add to Reminders has `item` chosen when it opens: an open to-do
+  /// of one of the Note's to-do kinds, not yet in Reminders. A to-do already
+  /// done is offered, never chosen.
+  public func choosesForReminders(_ item: Item) -> Bool {
+    item.kind.isToDo && !item.isDone && !item.isInReminders && toDoKinds.contains(item.kind)
+  }
 }
 
 /// One continuous capture session, on the Watch or the iPhone, or one

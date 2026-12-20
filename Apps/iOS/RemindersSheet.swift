@@ -4,10 +4,10 @@ import PipelineKit
 import SwiftUI
 
 /// Add to Reminders from the iPhone Note: the Note's to-dos not yet in
-/// Reminders, with those of the kinds its Template counts as to-dos chosen
-/// (Commitments and Tasks by default). The Wearer unticks some, edits any,
-/// and adds them with the toolbar's confirmation action. From one to-do's
-/// menu, only that to-do is chosen.
+/// Reminders, with the open ones of the kinds its Template counts as to-dos
+/// switched on (Commitments and Tasks by default). The Wearer switches some
+/// off, edits any, and adds them with the toolbar's "Add n". From one
+/// to-do's menu, only that to-do is on.
 struct RemindersSheet: View {
   let note: Note
   @Environment(\.noteCommands) private var commands
@@ -17,6 +17,8 @@ struct RemindersSheet: View {
   @State private var isAdding = false
   @State private var problem: LocalizedStringResource?
   @State private var added = false
+  /// The to-do whose editor is open.
+  @State private var editing: Int?
 
   /// One to-do as it will be added, and whether it is chosen.
   struct Draft: Identifiable, Hashable {
@@ -26,18 +28,17 @@ struct RemindersSheet: View {
     var id: Int { edit.position }
   }
 
-  /// - Parameter position: The one to-do to choose; nil chooses the kinds
-  ///   the Note's Template counts as to-dos.
+  /// - Parameter position: The one to-do to choose; nil chooses what the
+  ///   Note does (`Note.choosesForReminders`).
   init(note: Note, choosing position: Int? = nil) {
     self.note = note
-    let kinds = note.toDoKinds
     _drafts = State(
       initialValue: note.orderedItems
         .filter { $0.kind.isToDo && !$0.isInReminders }
         .map { item in
           Draft(
             edit: ToDoEdit(item), kind: item.kind,
-            isChosen: position.map { $0 == item.position } ?? kinds.contains(item.kind))
+            isChosen: position.map { $0 == item.position } ?? note.choosesForReminders(item))
         })
   }
 
@@ -55,10 +56,10 @@ struct RemindersSheet: View {
           if !indices.isEmpty {
             Section {
               ForEach(indices, id: \.self) { index in
-                ChoiceRow(draft: $drafts[index])
+                ChoiceRow(draft: $drafts[index]) { editing = drafts[index].id }
               }
             } header: {
-              KindHeader(Text(kind.heading()), systemImage: kind.systemImage, tint: kind.tint)
+              KindHeader(Text(kind.heading()), systemImage: kind.systemImage, tint: .secondary)
             }
           }
         }
@@ -85,7 +86,7 @@ struct RemindersSheet: View {
         }
       }
       .sheetTitle(Text("Add to Reminders"))
-      .navigationDestination(for: Int.self) { position in
+      .navigationDestination(item: $editing) { position in
         if let index = drafts.firstIndex(where: { $0.id == position }) {
           ToDoEditor(draft: $drafts[index])
         }
@@ -96,19 +97,19 @@ struct RemindersSheet: View {
           Button(role: .close) { dismiss() }
         }
         ToolbarItem(placement: .confirmationAction) {
-          Button(role: .confirm) {
+          Button {
             Task { await add() }
           } label: {
-            Label {
-              Text("Add \(chosenCount)")
-            } icon: {
-              Image(systemName: "checkmark")
-            }
+            Text("Add \(chosenCount)")
           }
+          .buttonStyle(.glassProminent)
+          .tint(Color.primary)
           .disabled(chosenCount == 0 || isAdding)
         }
       }
     }
+    // The sheet's buttons in the system's ink: lime is Record's alone.
+    .tint(Color.primary)
   }
 
   private func add() async {
@@ -130,35 +131,31 @@ struct RemindersSheet: View {
   }
 }
 
-/// A to-do to choose: the system checklist tick, then its title and meta
-/// line; the row opens its editor.
+/// A to-do to choose: its title and meta line beside a switch, so choosing
+/// never looks like ticking it done. The row's menu and leading swipe open
+/// its editor.
 private struct ChoiceRow: View {
   @Binding var draft: RemindersSheet.Draft
-  @ScaledMetric(relativeTo: .body) private var tickWidth: CGFloat = 24
+  let edit: () -> Void
 
   var body: some View {
-    HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
-      Button {
-        draft.isChosen.toggle()
-      } label: {
-        Image(systemName: draft.isChosen ? "checkmark.circle.fill" : "circle")
-          .font(.title3)
-          .foregroundStyle(draft.isChosen ? draft.kind.tint : AnyShapeStyle(Color.secondary))
-          .frame(width: tickWidth)
-      }
-      .buttonStyle(.borderless)
-      .accessibilityLabel(Text(draft.edit.title))
-      .accessibilityValue(draft.isChosen ? Text("Chosen") : Text("Not Chosen"))
-      NavigationLink(value: draft.id) {
-        VStack(alignment: .leading, spacing: Spacing.xxs) {
-          Text(draft.edit.title)
-          if let facts {
-            Text(facts)
-              .font(.footnote)
-              .foregroundStyle(.secondary)
-          }
+    Toggle(isOn: $draft.isChosen) {
+      VStack(alignment: .leading, spacing: Spacing.xxs) {
+        Text(draft.edit.title)
+        if let facts {
+          Text(facts)
+            .font(.footnote)
+            .foregroundStyle(.secondary)
         }
       }
+    }
+    .tint(Color.green)
+    .swipeActions(edge: .leading) {
+      Button("Edit", systemImage: "pencil", action: edit)
+        .tint(.gray)
+    }
+    .contextMenu {
+      Button("Edit", systemImage: "pencil", action: edit)
     }
   }
 

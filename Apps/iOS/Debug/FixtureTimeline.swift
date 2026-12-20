@@ -124,6 +124,7 @@
           context.insert(note)
           note.mode = .memo
           note.status = status
+          if status == .failed { note.problem = .noConnection }
         }
       }
       context.insert(
@@ -182,7 +183,7 @@
         item(
           .ask, pick("Minh wants the Q1 budget numbers.", "Minh cần số liệu ngân sách quý một."),
           title: pick("Send Minh the Q1 budget numbers", "Gửi Minh số liệu ngân sách quý một"),
-          owner: .named("Minh"), due: day(1), priority: .medium),
+          owner: .named("Minh"), due: day(-1), priority: .medium),
         item(
           .task, pick("Book the review room.", "Đặt phòng xem xét."),
           title: pick("Book the review room", "Đặt phòng xem xét")),

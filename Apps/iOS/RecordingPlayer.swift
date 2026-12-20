@@ -4,7 +4,9 @@ import Observation
 import os
 
 /// Plays a Note's reassembled Recording audio: all of it, or the stretch
-/// that replays an Item's Evidence or a Segment of the transcript.
+/// that replays an Item's Evidence or a Segment of the transcript. The whole
+/// Recording can pause where it is and move to another moment, for the
+/// Note screen's player.
 @MainActor @Observable
 final class RecordingPlayer: NSObject, AVAudioPlayerDelegate {
   /// What is playing: a Note's whole Recording, or one stretch of it.
@@ -25,6 +27,8 @@ final class RecordingPlayer: NSObject, AVAudioPlayerDelegate {
   }
 
   private(set) var playing: Playback?
+  /// The Note whose whole Recording is paused, ready to go on where it was.
+  private(set) var pausedNoteID: UUID?
   private(set) var problem: LocalizedStringResource?
   @ObservationIgnored private var player: AVAudioPlayer?
   @ObservationIgnored private var stopTask: Task<Void, Never>?
@@ -35,6 +39,34 @@ final class RecordingPlayer: NSObject, AVAudioPlayerDelegate {
 
   func toggle(_ note: Note) {
     toggle(.recording(note.id), of: note, from: 0, for: nil)
+  }
+
+  /// Where the Note's whole Recording is, in seconds, while it plays or is
+  /// paused; nil when it is not loaded.
+  func position(of noteID: UUID) -> TimeInterval? {
+    guard playing == .recording(noteID) || pausedNoteID == noteID, let player else { return nil }
+    return player.currentTime
+  }
+
+  /// Plays the Note's whole Recording, or pauses it where it is: from where
+  /// it was paused, or else from `start`.
+  func playOrPause(_ note: Note, from start: TimeInterval) {
+    if playing == .recording(note.id) {
+      player?.pause()
+      playing = nil
+      pausedNoteID = note.id
+    } else if pausedNoteID == note.id, let player, player.play() {
+      pausedNoteID = nil
+      playing = .recording(note.id)
+    } else {
+      toggle(.recording(note.id), of: note, from: start, for: nil)
+    }
+  }
+
+  /// Moves the Note's whole Recording, playing or paused, to `seconds`.
+  func seek(_ noteID: UUID, to seconds: TimeInterval) {
+    guard playing == .recording(noteID) || pausedNoteID == noteID else { return }
+    player?.currentTime = seconds
   }
 
   /// Plays the stretch `replay` of the Note's Recording, or stops it if it
@@ -93,6 +125,7 @@ final class RecordingPlayer: NSObject, AVAudioPlayerDelegate {
     player?.stop()
     player = nil
     playing = nil
+    pausedNoteID = nil
     problem = nil
   }
 
