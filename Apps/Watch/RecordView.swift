@@ -12,9 +12,9 @@ import TransferKit
 /// in place and animated, so the ring keeps one centre and one diameter.
 ///
 /// At rest the header slot says where the latest Recording is, and the stage
-/// is the first row of a system list: under it, where the foot's controls
-/// appear once recording, the Recent Notes peek in and scroll up. While a
-/// Recording is open or being undone the list holds the stage alone and does
+/// is the top of a scroll view: under it, where the foot's controls appear
+/// once recording, the Recent Notes peek in and scroll up. While a Recording
+/// is open or being undone the scroll view holds the stage alone and does
 /// not scroll.
 ///
 /// Double Tap presses exactly one control per screen: the one the Wearer's
@@ -27,6 +27,14 @@ struct RecordScreen: View {
   @Environment(\.motionPolicy) private var motion
   /// The foot's height, measured: the stage takes what is left above it.
   @State private var footHeight: CGFloat = 0
+  /// Whether the rows under the stage (Recent) are there, and whether the
+  /// foot's controls may show: never both, so text never sits under a
+  /// control. Recent goes at once when a Recording opens and the controls
+  /// fade in; back at rest the controls fade out first, then Recent fades in.
+  @State private var showsRecent = true
+  @State private var showsFoot = false
+  /// Whether Recent is scrolled into view.
+  @State private var isScrolled = false
 
   private static let stageID = "stage"
 
@@ -35,26 +43,47 @@ struct RecordScreen: View {
     let isReady = model.screen == .ready
     GeometryReader { proxy in
       ScrollViewReader { scroller in
-        List {
-          RecordStage(doubleTap: doubleTap)
-            .frame(height: max(proxy.size.height - footHeight, 0))
-            .listRowInsets(EdgeInsets())
-            .listRowBackground(Color.clear)
-            .id(Self.stageID)
-          if isReady {
-            RecordingMessages()
-              .listRowBackground(Color.clear)
-            RecentNotesSection()
+        // A scroll view, not a list: in a list cell the stage would sometimes
+        // take a change of the screen without its animation.
+        ScrollView {
+          VStack(spacing: Spacing.s) {
+            RecordStage(doubleTap: doubleTap)
+              .frame(height: max(proxy.size.height - footHeight, 0))
+              .id(Self.stageID)
+            if showsRecent {
+              RecordingMessages()
+              RecentNotes()
+            }
           }
         }
         .scrollEdgeEffectStyle(.soft, for: .top)
         .scrollDisabled(!isReady)
-        // A Recording started from elsewhere (a Control, Siri, Double Tap)
-        // while Recent was scrolled into view brings the stage back.
+        .onScrollGeometryChange(for: Bool.self) { geometry in
+          geometry.contentOffset.y + geometry.contentInsets.top > 1
+        } action: { _, scrolled in
+          isScrolled = scrolled
+        }
+        .onAppear {
+          showsRecent = isReady
+          showsFoot = !isReady
+        }
         .onChange(of: isReady) {
-          guard !isReady else { return }
-          withAnimation(motion.animation(.state)) {
-            scroller.scrollTo(Self.stageID, anchor: .top)
+          if isReady {
+            withAnimation(motion.animation(.state), completionCriteria: .logicallyComplete) {
+              showsFoot = false
+            } completion: {
+              withAnimation(motion.animation(.state)) { showsRecent = true }
+            }
+          } else if isScrolled {
+            // A Recording started from elsewhere (a Control, Siri, Double
+            // Tap) while Recent was in view: the stage scrolls back first.
+            withAnimation(motion.animation(.state), completionCriteria: .logicallyComplete) {
+              scroller.scrollTo(Self.stageID, anchor: .top)
+            } completion: {
+              openFoot()
+            }
+          } else {
+            openFoot()
           }
         }
         #if DEBUG
@@ -67,17 +96,26 @@ struct RecordScreen: View {
       }
     }
     .overlay(alignment: .bottom) {
-      StageFoot(doubleTap: doubleTap)
+      StageFoot(doubleTap: doubleTap, isRevealed: showsFoot)
+        .animation(motion.animation(.state), value: model.screen)
         .onGeometryChange(for: CGFloat.self) {
           $0.size.height
         } action: {
           footHeight = $0
         }
     }
-    .animation(motion.animation(.state), value: model.screen)
     // Drawn inside the container background, which does not animate a
     // change of its content, so the backdrop animates its own colours.
     .containerBackground(for: .navigation) { StageBackdrop() }
+  }
+
+  /// Recent goes at once, then the foot's controls fade in. Nothing over the
+  /// list animates a change of the screen, so Recent leaves without a fade.
+  /// (No transaction that disables animations: one made while the screen
+  /// changes would take that change's animations with it.)
+  private func openFoot() {
+    showsRecent = false
+    withAnimation(motion.animation(.state)) { showsFoot = true }
   }
 }
 
@@ -105,6 +143,8 @@ private struct StageBackdrop: View {
 /// The header slot and the ring, in the space above the foot.
 private struct RecordStage: View {
   let doubleTap: RecordingControl?
+  @Environment(RecordingSession.self) private var model
+  @Environment(\.motionPolicy) private var motion
 
   var body: some View {
     VStack(spacing: Spacing.s) {
@@ -117,6 +157,10 @@ private struct RecordStage: View {
     // text grows up to the largest standard size, like Workout's metrics.
     // Every other screen follows the Wearer's size all the way.
     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+    // The stage, the foot and the backdrop each animate a change of the
+    // screen; the scroll view around them does not, so Recent comes and goes
+    // on RecordScreen's terms.
+    .animation(motion.animation(.state), value: model.screen)
   }
 }
 
@@ -467,11 +511,7 @@ private struct LatestRecordingLine: View {
         }
       }
     } else {
-      // A button, not a navigation link: the stage is a list row, and a link
-      // in it would take the whole row, the ring's control too.
-      Button {
-        notes.openRequest = note.noteID
-      } label: {
+      NavigationLink(value: note) {
         Label {
           Text(note.status.title(for: note.title, mode: note.mode, recordedAt: note.recordedAt))
             .foregroundStyle(.primary)
@@ -569,6 +609,9 @@ private struct StageRing: View {
         content, tint: tint, presentation: presentation, lineWidth: style.ring.lineWidth
       )
       .animation(motion.animation(.level), value: model.inputLevel)
+      // The timeline redraws the ring itself, outside the screen's change;
+      // the turn from the Undo window back to a closed ring sweeps shut.
+      .animation(motion.animation(.state), value: isStopped)
     }
   }
 
@@ -613,7 +656,7 @@ extension EnvironmentValues {
 
 /// A circular control in the ring: a glyph, and under it a word when the
 /// glyph alone would not say what it does and the word fits whole. The glyph
-/// changes with a symbol replace, the word and the colours fade.
+/// cross-fades from one glyph to the next, the word and the colours fade.
 private struct RingButton: View {
   /// What the control looks like and says.
   struct Face: Equatable {
@@ -652,13 +695,15 @@ private struct RingButton: View {
     let wordShows = face.showsWord && word != nil && wordWidth <= diameter
     let button = Button(action: action) {
       ZStack {
+        // One glyph per face, swapped with a short fade: the old glyph
+        // leaves in its own colour and size, the new one arrives in its own.
         Image(systemName: face.systemImage)
           .font(.system(size: drawn * 0.45))
-          .contentTransition(
-            motion.playsSymbolEffects ? .symbolEffect(.replace) : .opacity
-          )
+          .foregroundStyle(face.glyph)
           .scaleEffect(wordShows ? 0.67 : 1)
           .offset(y: wordShows ? -drawn * 0.1 : 0)
+          .id(face.systemImage)
+          .transition(motion.transition)
         if let word {
           Text(word)
             .font(.caption2.weight(.semibold))
@@ -668,11 +713,11 @@ private struct RingButton: View {
             } action: {
               wordWidth = $0
             }
+            .foregroundStyle(face.glyph)
             .offset(y: drawn * 0.2)
             .opacity(wordShows ? 1 : 0)
         }
       }
-      .foregroundStyle(face.glyph)
       .frame(width: diameter, height: diameter)
     }
     .buttonBorderShape(.circle)
@@ -689,7 +734,7 @@ private struct RingButton: View {
 
 /// What a control shows, held while it is hidden: a control fading out keeps
 /// the face it had, and one fading in arrives with its new face already on,
-/// so a glyph replace or a colour change plays only on a control in view.
+/// so a glyph or colour change plays only on a control in view.
 private struct HeldWhileHidden<Value: Equatable, Content: View>: View {
   let value: Value
   let isShown: Bool
@@ -707,12 +752,14 @@ private struct HeldWhileHidden<Value: Equatable, Content: View>: View {
       .onAppear { held = value }
       .onChange(of: Key(value: value, isShown: isShown)) { old, new in
         guard new.isShown else { return }
+        // Shown already: the face changes in view, animated. Coming into
+        // view: it takes the new face while still transparent. (No
+        // transaction that disables animations: it would also take those of
+        // the screen change it may be applied with.)
         if old.isShown {
           withAnimation(motion.animation(.state)) { held = new.value }
         } else {
-          var transaction = Transaction()
-          transaction.disablesAnimations = true
-          withTransaction(transaction) { held = new.value }
+          held = new.value
         }
       }
   }
@@ -721,24 +768,27 @@ private struct HeldWhileHidden<Value: Equatable, Content: View>: View {
 /// Under the ring: the open Recording's controls in the bottom corners, where
 /// watchOS puts a bottom toolbar's, and a line between them. Always laid out,
 /// at the style's corner size, so the stage above keeps its height; at rest
-/// it is empty and the list under the ring shows through.
+/// it is empty and Recent, under the ring, shows through.
 ///
 /// Stop sits where Mark was while recording, on the leading side, away from
 /// Pause's place: pressing Pause twice never stops the Recording.
 private struct StageFoot: View {
   let doubleTap: RecordingControl?
+  /// Off while Recent is under the stage, so no control sits over its text.
+  let isRevealed: Bool
   @Environment(RecordingSession.self) private var model
   @Environment(WatchTemplates.self) private var templates
   @Environment(\.watchStyle) private var style
 
   var body: some View {
     let isRecording: Bool = if case .recording = model.screen { true } else { false }
-    let isOpen = model.screen.isRecordingOpen
+    let isOpen = model.screen.isRecordingOpen && isRevealed
     let diameter = style.cornerControlDiameter
     ZStack {
       // Between the corners while they hold controls; the full width after
       // Stop, when they are empty.
       centre
+        .opacity(isRevealed ? 1 : 0)
         .padding(.horizontal, isOpen ? diameter + Spacing.xs : 0)
       HStack(spacing: 0) {
         FootButton(
@@ -749,7 +799,8 @@ private struct StageFoot: View {
           action: { Task { isRecording ? await model.mark() : await model.stop() } })
         Spacer(minLength: 0)
         FootButton(
-          systemImage: "pause.fill", label: LocalizedStringKey("Pause"), isShown: isRecording,
+          systemImage: "pause.fill", label: LocalizedStringKey("Pause"),
+          isShown: isRecording && isRevealed,
           doubleTap: doubleTap == .pause, action: { Task { await model.pause() } })
       }
     }
@@ -781,7 +832,7 @@ private struct StageFoot: View {
 }
 
 /// A glass control in a bottom corner of the stage, drawn at the style's
-/// corner size. Its glyph changes with a symbol replace (Mark becomes Stop on
+/// corner size. Its glyph cross-fades to the next (Mark becomes Stop on
 /// a break); it fades in and out.
 private struct FootButton: View {
   let systemImage: String
@@ -807,7 +858,8 @@ private struct FootButton: View {
     return Button(action: action) {
       Image(systemName: systemImage)
         .font(.system(size: diameter * 0.4))
-        .contentTransition(motion.playsSymbolEffects ? .symbolEffect(.replace) : .opacity)
+        .id(systemImage)
+        .transition(motion.transition)
         .frame(width: label, height: label)
     }
     .buttonStyle(.glass)

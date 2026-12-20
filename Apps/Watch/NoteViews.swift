@@ -4,9 +4,10 @@ import NoteKit
 import SwiftUI
 import TransferKit
 
-/// The three most recent Notes, under the Record button: system list rows,
-/// the title and when it was recorded or where it stands.
-struct RecentNotesSection: View {
+/// The three most recent Notes, under the record stage: rows on the
+/// system's button platter, the title and when it was recorded or where it
+/// stands, under a "Recent" heading.
+struct RecentNotes: View {
   @Environment(WatchNotes.self) private var notes
   @Environment(\.watchStyle) private var style
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -14,7 +15,11 @@ struct RecentNotesSection: View {
 
   var body: some View {
     if !notes.recent.isEmpty || notes.problem != nil {
-      Section {
+      VStack(alignment: .leading, spacing: Spacing.xs) {
+        Text("Recent")
+          .font(.footnote.weight(.semibold))
+          .padding(.horizontal, Spacing.s)
+          .accessibilityAddTraits(.isHeader)
         ForEach(notes.recent) { note in
           NavigationLink(value: note) {
             VStack(alignment: .leading, spacing: Spacing.xxs) {
@@ -36,16 +41,15 @@ struct RecentNotesSection: View {
                   .foregroundStyle(.secondary)
               }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .hiddenInAlwaysOn()
           }
+          .buttonBorderShape(.roundedRectangle)
         }
         if let problem = notes.problem {
           ProblemLabel(problem)
             .font(.footnote)
-            .listRowBackground(Color.clear)
         }
-      } header: {
-        Text("Recent")
       }
       // A Note arriving or changing state slides in, never pops.
       .animation(motion.animation(.reveal), value: notes.recent)

@@ -22,7 +22,10 @@
       else { return }
       let names = arguments[flag + 1].split(separator: ",").map(String.init)
       Task { @MainActor in
-        for name in names {
+        for step in names {
+          // A step ending in `~` is followed by one second, not three: `stop~,undo`
+          // presses Undo inside its window.
+          let name = step.hasSuffix("~") ? String(step.dropLast()) : step
           switch name {
           case "start-memo": _ = try? await StartRecordingIntent(startMode: .memo).perform()
           case "start-meeting": _ = try? await StartRecordingIntent(startMode: .meeting).perform()
@@ -42,7 +45,7 @@
             if let command = RecordingCommand(url: link) { RecordingCommands.submit(command) }
           default: break
           }
-          try? await Task.sleep(for: .seconds(3))
+          try? await Task.sleep(for: .seconds(step.hasSuffix("~") ? 1 : 3))
         }
       }
     }
