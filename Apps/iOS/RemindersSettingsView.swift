@@ -17,9 +17,7 @@ struct RemindersSettingsView: View {
             set: { wantsOn in Task { await model.turn(on: wantsOn) } }
           ))
       } footer: {
-        Text(
-          "Commitments and Tasks, or the kinds a Note's Template chooses, are added once, with their due date and a link to the Note."
-        )
+        Text("Commitments and Tasks are added once, with a link to the Note.")
       }
       if model.isOn {
         Section("List") {

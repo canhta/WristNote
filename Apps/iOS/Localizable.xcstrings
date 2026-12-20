@@ -18,23 +18,6 @@
         }
       }
     },
-    "%@ in · %@ out": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ in · %@ out"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ vào · %@ ra"
-          }
-        }
-      }
-    },
     "%@ · %@": {
       "extractionState": "manual",
       "localizations": {
@@ -378,40 +361,6 @@
         }
       }
     },
-    "Notes recorded during an event show its title and attendees. Attendee names go to OpenAI with your audio, as spelling hints. Notes from a repeating event form a Series.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Notes recorded during an event show its title and attendees. Attendee names go to OpenAI with your audio, as spelling hints. Notes from a repeating event form a Series."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ghi chú ghi trong một sự kiện hiện tên và người tham dự. Tên người tham dự được gửi đến OpenAI cùng âm thanh để viết đúng chính tả. Ghi chú từ một sự kiện lặp lại được gom thành Chuỗi."
-          }
-        }
-      }
-    },
-    "A Rule sends matching Notes even when that app's own switch is off.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A Rule sends matching Notes even when that app's own switch is off."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quy tắc vẫn gửi ghi chú khớp kể cả khi công tắc riêng của ứng dụng đó đang tắt."
-          }
-        }
-      }
-    },
     "About You": {
       "extractionState": "manual",
       "localizations": {
@@ -548,23 +497,6 @@
         }
       }
     },
-    "Add to Reminders runs on this iPhone.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add to Reminders runs on this iPhone."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Thêm vào Lời nhắc” chạy trên iPhone này."
-          }
-        }
-      }
-    },
     "Agree and Save Key": {
       "extractionState": "manual",
       "localizations": {
@@ -684,23 +616,6 @@
         }
       }
     },
-    "Apple Intelligence is free and stays on this iPhone. OpenAI bills your key and follows your Templates. Automatic uses OpenAI only when Apple Intelligence can't.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence is free and stays on this iPhone. OpenAI bills your key and follows your Templates. Automatic uses OpenAI only when Apple Intelligence can't."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence miễn phí và chạy ngay trên iPhone này. OpenAI tính phí vào khóa của bạn và theo mẫu của bạn. Tự động chỉ dùng OpenAI khi Apple Intelligence không làm được."
-          }
-        }
-      }
-    },
     "Attendee": {
       "extractionState": "manual",
       "localizations": {
@@ -748,23 +663,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tự động"
-          }
-        }
-      }
-    },
-    "Automatic writes each Note in the language you spoke most.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Automatic writes each Note in the language you spoke most."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tự động viết mỗi ghi chú bằng ngôn ngữ bạn nói nhiều nhất."
           }
         }
       }
@@ -884,23 +782,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cam kết"
-          }
-        }
-      }
-    },
-    "Commitments and Tasks, or the kinds a Note's Template chooses, are added once, with their due date and a link to the Note.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Commitments and Tasks, or the kinds a Note's Template chooses, are added once, with their due date and a link to the Note."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cam kết và việc cần làm, hoặc các loại mà mẫu của ghi chú chọn, được thêm một lần, kèm hạn chót và liên kết về ghi chú."
           }
         }
       }
@@ -1122,23 +1003,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Không thêm được vào Lời nhắc."
-          }
-        }
-      }
-    },
-    "Counted on this iPhone. Your OpenAI account has the exact bill.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Counted on this iPhone. Your OpenAI account has the exact bill."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tính trên iPhone này. Số tiền chính xác có trong tài khoản OpenAI."
           }
         }
       }
@@ -1840,23 +1704,6 @@
         }
       }
     },
-    "Names, products and jargon to listen for. Up to 50 terms go with each Recording.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Names, products and jargon to listen for. Up to 50 terms go with each Recording."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tên, sản phẩm và thuật ngữ cần nghe đúng. Mỗi bản ghi âm kèm tối đa 50 từ."
-          }
-        }
-      }
-    },
     "New Rule": {
       "extractionState": "manual",
       "localizations": {
@@ -2146,23 +1993,6 @@
         }
       }
     },
-    "Only audio is deleted. A Recording that didn't become a Note is always kept.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Only audio is deleted. A Recording that didn't become a Note is always kept."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chỉ âm thanh bị xóa. Bản ghi âm chưa thành ghi chú luôn được giữ."
-          }
-        }
-      }
-    },
     "Your name helps tell what you promised.": {
       "extractionState": "manual",
       "localizations": {
@@ -2295,40 +2125,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Trên iPhone này"
-          }
-        }
-      }
-    },
-    "On a Note Notification": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "On a Note Notification"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trên thông báo ghi chú"
-          }
-        }
-      }
-    },
-    "This iPhone is free and private, and hears the Spoken Language you choose. OpenAI hears accents and mixed English and Vietnamese better, billed to your key. Automatic uses OpenAI when you have a key.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "This iPhone is free and private, and hears the Spoken Language you choose. OpenAI hears accents and mixed English and Vietnamese better, billed to your key. Automatic uses OpenAI when you have a key."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iPhone này miễn phí, riêng tư và nghe theo ngôn ngữ nói bạn chọn. OpenAI nghe giọng vùng miền và tiếng Anh xen tiếng Việt tốt hơn, tính phí vào khóa của bạn. Tự động dùng OpenAI khi có khóa."
           }
         }
       }
@@ -3200,23 +2996,6 @@
         }
       }
     },
-    "Tokens": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tokens"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Token"
-          }
-        }
-      }
-    },
     "Transcript": {
       "extractionState": "manual",
       "localizations": {
@@ -3472,23 +3251,6 @@
         }
       }
     },
-    "When off, notifications and the Watch hide a Note's title and what was said.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "When off, notifications and the Watch hide a Note's title and what was said."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Khi tắt, thông báo và Watch ẩn tiêu đề và nội dung ghi chú."
-          }
-        }
-      }
-    },
     "When “%@” is invited": {
       "extractionState": "manual",
       "localizations": {
@@ -3540,23 +3302,6 @@
         }
       }
     },
-    "OpenAI transcribes your Recordings, and writes Notes when this iPhone can't.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "OpenAI transcribes your Recordings, and writes Notes when this iPhone can't."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "OpenAI chép lời bản ghi âm và viết ghi chú khi iPhone này không làm được."
-          }
-        }
-      }
-    },
     "With your OpenAI key, OpenAI takes over when this iPhone can't.": {
       "extractionState": "manual",
       "localizations": {
@@ -3604,23 +3349,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Từ hoặc cụm từ"
-          }
-        }
-      }
-    },
-    "Works while WristNote is on the Watch's screen. Stop always leaves 3 seconds to undo.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Works while WristNote is on the Watch's screen. Stop always leaves 3 seconds to undo."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hoạt động khi WristNote đang mở trên Watch. Dừng luôn chừa 3 giây để hoàn tác."
           }
         }
       }
@@ -4120,23 +3848,6 @@
         }
       }
     },
-    "Meeting start sound": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Meeting start sound"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Âm bắt đầu cuộc họp"
-          }
-        }
-      }
-    },
     "Record": {
       "extractionState": "manual",
       "localizations": {
@@ -4409,19 +4120,240 @@
         }
       }
     },
-    "Transcribes with %@, writes with %@.": {
+    "OpenAI hears accents and mixed languages better.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Transcribes with %@, writes with %@."
+            "value": "OpenAI hears accents and mixed languages better."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chép lời bằng %@, viết bằng %@."
+            "value": "OpenAI nghe giọng vùng miền và nói xen hai thứ tiếng tốt hơn."
+          }
+        }
+      }
+    },
+    "Templates need OpenAI.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Templates need OpenAI."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mẫu cần OpenAI."
+          }
+        }
+      }
+    },
+    "Couldn't read your OpenAI key.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't read your OpenAI key."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không đọc được khóa OpenAI."
+          }
+        }
+      }
+    },
+    "Try Again": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try Again"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thử lại"
+          }
+        }
+      }
+    },
+    "Meeting Start Sound": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meeting Start Sound"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Âm bắt đầu cuộc họp"
+          }
+        }
+      }
+    },
+    "Your OpenAI account has the exact bill.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your OpenAI account has the exact bill."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Số tiền chính xác có trong tài khoản OpenAI."
+          }
+        }
+      }
+    },
+    "A Recording that didn't become a Note is always kept.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Recording that didn't become a Note is always kept."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bản ghi âm chưa thành ghi chú luôn được giữ lại."
+          }
+        }
+      }
+    },
+    "Also on Apple Watch.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Also on Apple Watch."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cả trên Apple Watch."
+          }
+        }
+      }
+    },
+    "On a Notification": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On a Notification"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trên thông báo"
+          }
+        }
+      }
+    },
+    "Automatic uses the language you spoke most.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic uses the language you spoke most."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tự động dùng ngôn ngữ bạn nói nhiều nhất."
+          }
+        }
+      }
+    },
+    "Names and terms to listen for.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Names and terms to listen for."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tên và thuật ngữ cần nghe ra."
+          }
+        }
+      }
+    },
+    "Transcribed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transcribed"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã chép lời"
+          }
+        }
+      }
+    },
+    "Notes take the event's title, and its attendees' names help OpenAI spell.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notes take the event's title, and its attendees' names help OpenAI spell."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ghi chú lấy tiêu đề sự kiện; tên người tham dự giúp OpenAI viết đúng."
+          }
+        }
+      }
+    },
+    "Commitments and Tasks are added once, with a link to the Note.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commitments and Tasks are added once, with a link to the Note."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cam kết và việc cần làm được thêm một lần, kèm liên kết tới ghi chú."
           }
         }
       }

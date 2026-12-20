@@ -13,26 +13,14 @@ struct DoubleTapSettingsView: View {
         Picker("While Recording", selection: $model.settings.recording) {
           ForEach(RecordingDoubleTap.allCases, id: \.self) { Text($0.title) }
         }
-      } footer: {
-        Text(
-          "Works while WristNote is on the Watch's screen. Stop always leaves 3 seconds to undo."
-        )
-      }
-      Section {
-        Picker("On a Note Notification", selection: $model.settings.noteReady) {
+        Picker("On a Notification", selection: $model.settings.noteReady) {
           ForEach(DoubleTapSettingsModel.noteReadyChoices, id: \.self) { Text($0.title) }
         }
-      } footer: {
-        Text("Add to Reminders runs on this iPhone.")
-      }
-      Section {
         Picker("In a Note", selection: $model.settings.noteDetail) {
           ForEach(NoteDoubleTap.allCases, id: \.self) { Text($0.title) }
         }
       } footer: {
-        Text(
-          "Needs Apple Watch Series 9, Ultra 2, SE 3 or later."
-        )
+        Text("Needs Apple Watch Series 9, Ultra 2, SE 3 or later.")
       }
     }
     .sheetTitle(Text("Double Tap"))

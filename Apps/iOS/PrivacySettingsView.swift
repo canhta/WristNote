@@ -10,7 +10,6 @@ struct PrivacySettingsView: View {
   @Environment(PrivacySettings.self) private var settings
   @Query(filter: #Predicate<Note> { $0.processedAt != nil }) private var processed: [Note]
   @Query private var questions: [QuestionUsage]
-  @AppStorage(RecordingNotice.startSoundKey) private var playsStartSound = true
 
   var body: some View {
     @Bindable var settings = settings
@@ -24,23 +23,14 @@ struct PrivacySettingsView: View {
       } header: {
         Text("Audio")
       } footer: {
-        Text(
-          "Only audio is deleted. A Recording that didn't become a Note is always kept."
-        )
-      }
-      Section {
-        Toggle("Meeting start sound", isOn: $playsStartSound)
-      } footer: {
-        Text("For meetings recorded on this iPhone.")
+        Text("A Recording that didn't become a Note is always kept.")
       }
       Section {
         Toggle("Show Note Text in Notifications", isOn: $settings.showsNoteTextInNotifications)
       } header: {
         Text("Notifications")
       } footer: {
-        Text(
-          "When off, notifications and the Watch hide a Note's title and what was said."
-        )
+        Text("Also on Apple Watch.")
       }
       usageSection
     }
@@ -51,19 +41,11 @@ struct PrivacySettingsView: View {
     let usage = UsageMeter.usage(of: processed, questions: questions, inMonthOf: .now)
     return Section {
       LabeledContent(
-        "Audio",
+        "Transcribed",
         value: Measurement(value: usage.audioMinutes, unit: UnitDuration.minutes).formatted(
           .measurement(
             width: .abbreviated, usage: .asProvided,
             numberFormatStyle: .number.precision(.fractionLength(1)))))
-      ForEach(usage.tokensByModel.sorted { $0.key < $1.key }, id: \.key) { model, tokens in
-        LabeledContent {
-          Text("\(tokens.input, format: .number) in · \(tokens.output, format: .number) out")
-        } label: {
-          Text("Tokens")
-          Text(model)
-        }
-      }
       if let cost = EngineKit.ModelConfiguration.current.cost(of: usage) {
         LabeledContent(
           "Estimated cost",
@@ -72,9 +54,7 @@ struct PrivacySettingsView: View {
     } header: {
       Text("OpenAI This Month")
     } footer: {
-      Text(
-        "Counted on this iPhone. Your OpenAI account has the exact bill."
-      )
+      Text("Your OpenAI account has the exact bill.")
     }
   }
 }
