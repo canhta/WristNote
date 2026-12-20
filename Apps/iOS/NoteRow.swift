@@ -6,11 +6,12 @@ import SwiftUI
 
 /// One Note in a list, in two lines as Notes and Voice Memos have them
 /// (DESIGN.md, iPhone Notes): the title with the time trailing, then what the
-/// title does not already say. That second line is the one-liner when it adds
-/// to the title, else the Mode and duration; a Note not ready shows where it
-/// stands there instead, and a Note with open to-dos ends it with their
-/// count. A Recording with no speech is one dimmed line. Play leads the
-/// swipes; Delete and Retry trail; the context menu holds the rest.
+/// title does not already say. That second line leads with the duration, so
+/// two Notes of one title differ there, then the one-liner when it adds to
+/// the title, else the Mode; a Note not ready says where it stands and why
+/// instead, and a Note with open to-dos ends it with how many, in words.
+/// Play leads the swipes; Delete and Retry trail; the context menu holds the
+/// rest. A Note in which nothing was heard is never listed (`heardNothing`).
 struct NoteRow: View {
   let note: Note
   let player: RecordingPlayer
@@ -21,6 +22,7 @@ struct NoteRow: View {
   var showsDate = false
   @Environment(\.noteCommands) private var commands
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @Environment(EngineSetupModel.self) private var engineSetup
 
   private var isPlaying: Bool { player.playingNoteID == note.id }
   private var canPlay: Bool { note.recording?.hasAudio == true }
@@ -39,10 +41,11 @@ struct NoteRow: View {
       .accessibilityIdentifier("\(note.id.uuidString) \(note.status.rawValue)")
       .matchedTransitionSourceIfPresent(id: note.id, in: zoom)
       if note.status == .failed {
+        // A quiet system button: lime is Record's alone (DESIGN.md, Colour).
         Button("Retry", action: retry)
           .accessibilityIdentifier("Retry \(note.id.uuidString)")
           .buttonStyle(.bordered)
-          .tint(Palette.accent)
+          .tint(.primary)
       }
     }
     // Swipe actions take the system's colours, never lime (DESIGN.md, Colour).
@@ -60,7 +63,8 @@ struct NoteRow: View {
       }
     }
     .contextMenu {
-      if note.status == .ready {
+      // Share and Copy only where there is something to share.
+      if note.status == .ready && !note.heardNothing {
         ShareLink(item: ShareText.format(Delivery(note)), subject: Text(title))
         Button("Copy", systemImage: "doc.on.doc") { NoteActions.copy(note) }
         Button("Rename", systemImage: "pencil") { actions.rename(note) }
@@ -76,22 +80,19 @@ struct NoteRow: View {
     }
   }
 
+  /// The Note's title; until it has one, its Mode ("Memo"), or "New
+  /// Recording" while the Mode is not known. The time trails it either way.
   private var title: String {
-    note.status.title(for: note.title, mode: note.mode, recordedAt: note.recordedAt)
-  }
-
-  /// A ready Note in which nothing was said: no Items and no words.
-  private var isEmpty: Bool {
-    note.status == .ready && note.orderedItems.isEmpty
-      && note.segments.allSatisfy { $0.text.trimmingCharacters(in: .whitespaces).isEmpty }
+    if note.title.isEmpty && note.status != .ready {
+      return note.mode.wearerName() ?? String(localized: "New Recording")
+    }
+    return note.status.title(for: note.title, mode: note.mode, recordedAt: note.recordedAt)
   }
 
   private var content: some View {
     VStack(alignment: .leading, spacing: Spacing.xxs) {
       firstLine
-      if !isEmpty {
-        secondLine
-      }
+      secondLine
     }
     .accessibilityElement(children: .combine)
   }
@@ -106,16 +107,12 @@ struct NoteRow: View {
     return layout {
       Text(title)
         .font(.headline)
-        .foregroundStyle(isEmpty ? .secondary : .primary)
         .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
       if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 0) }
-      // A Note without a title yet carries its time in its title.
-      if !note.title.isEmpty || note.status == .ready {
-        Text(when)
-          .font(.subheadline)
-          .foregroundStyle(.secondary)
-          .fixedSize()
-      }
+      Text(when)
+        .font(.subheadline)
+        .foregroundStyle(.secondary)
+        .fixedSize()
     }
   }
 
@@ -125,35 +122,42 @@ struct NoteRow: View {
       : note.recordedAt.formatted(date: .omitted, time: .shortened)
   }
 
-  @ViewBuilder private var secondLine: some View {
-    HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
+  /// One line that truncates; at accessibility sizes it wraps, and the to-do
+  /// count goes under it.
+  private var secondLine: some View {
+    let isLarge = dynamicTypeSize.isAccessibilitySize
+    let layout =
+      isLarge
+      ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.xxs))
+      : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: Spacing.s))
+    return layout {
       if let status {
-        StatusLabel(status)
-          .font(.subheadline.weight(.semibold))
-      } else if !Restatement.repeats(note.oneLiner, note.title) {
-        Text(note.oneLiner)
+        // Where it stands and why, in its tone; then how long it is.
+        HStack(alignment: .firstTextBaseline, spacing: 0) {
+          Label(reason(status), systemImage: status.systemImage)
+            .labelStyle(.tight)
+            .fontWeight(.semibold)
+            .foregroundStyle(status.tone.style)
+          if let duration {
+            Text(verbatim: " · \(duration)")
+              .foregroundStyle(.secondary)
+              .fixedSize()
+          }
+        }
+        .font(.subheadline)
+        .lineLimit(isLarge ? nil : 1)
+      } else {
+        Text(facts)
           .font(.subheadline)
           .foregroundStyle(.secondary)
-          .lineLimit(1)
-      } else {
-        Label {
-          Text(facts)
-        } icon: {
-          Image(systemName: note.mode.systemImage)
-        }
-        .labelStyle(.tight)
-        .font(.subheadline)
-        .foregroundStyle(.secondary)
-        .lineLimit(1)
+          .lineLimit(isLarge ? nil : 1)
       }
-      Spacer(minLength: 0)
+      if !isLarge { Spacer(minLength: 0) }
       if openToDos > 0 {
-        Label("\(openToDos)", systemImage: "checkmark.circle")
-          .labelStyle(.tight)
-          .font(.footnote.weight(.medium))
-          .foregroundStyle(Palette.accent)
+        Text("\(openToDos) to-dos")
+          .font(.footnote)
+          .foregroundStyle(.secondary)
           .fixedSize()
-          .accessibilityLabel(Text("\(openToDos) Not Done"))
       }
     }
   }
@@ -162,16 +166,52 @@ struct NoteRow: View {
     note.status == .ready ? note.orderedItems.filter { $0.kind.isToDo && !$0.isDone }.count : 0
   }
 
-  /// The Mode and the duration once known.
+  private var duration: String? {
+    guard let milliseconds = note.recording?.durationMilliseconds, milliseconds > 0 else {
+      return nil
+    }
+    return Duration.milliseconds(milliseconds).formatted(
+      .units(allowed: [.hours, .minutes, .seconds], width: .narrow, maximumUnitCount: 2))
+  }
+
+  /// A ready Note's facts: the duration, then the one-liner when it says more
+  /// than the title, else the Mode.
   private var facts: String {
     var parts: [String] = []
-    if let mode = note.mode.wearerName() { parts.append(mode) }
-    if let milliseconds = note.recording?.durationMilliseconds, milliseconds > 0 {
-      parts.append(
-        Duration.milliseconds(milliseconds).formatted(
-          .units(allowed: [.hours, .minutes, .seconds], width: .narrow, maximumUnitCount: 2)))
+    if let duration { parts.append(duration) }
+    if !Restatement.repeats(note.oneLiner, note.title) {
+      parts.append(note.oneLiner)
+    } else if let mode = note.mode.wearerName() {
+      parts.insert(mode, at: 0)
     }
     return parts.joined(separator: " · ")
+  }
+
+  /// Why a Note is not ready yet, in a few words: what it waits for, or
+  /// what went wrong.
+  private func reason(_ status: StatusIndicator) -> String {
+    switch note.status {
+    case .queued:
+      if note.waitsForNetwork || note.problem == .noConnection {
+        return String(localized: "Waiting for connection")
+      }
+      if let retryAt = note.retryAt {
+        return String(
+          localized: "Trying again at \(retryAt.formatted(date: .omitted, time: .shortened))")
+      }
+      switch engineSetup.block {
+      case .openAIKeyNeeded: return String(localized: "Waiting for your key")
+      case .appleIntelligenceUnavailable:
+        return String(localized: "Waiting for Apple Intelligence")
+      case .onDeviceTranscriptionUnavailable:
+        return String(localized: "Waiting for transcription")
+      case nil: return status.title
+      }
+    case .failed:
+      return note.problem.map(\.rowReason) ?? status.title
+    case .ready, .recording, .syncing, .processing:
+      return status.title
+    }
   }
 
   private var playButton: some View {
@@ -189,6 +229,22 @@ struct NoteRow: View {
   private func retry() {
     let noteID = note.id
     Task { await commands.retry(noteID: noteID) }
+  }
+}
+
+extension NoteProblem {
+  /// What went wrong, short enough for a row; the Note says it in full.
+  fileprivate var rowReason: String {
+    switch self {
+    case .languageNotSupported: String(localized: "Language not supported")
+    case .tooLong: String(localized: "Too long for this iPhone")
+    case .modelNotReady: String(localized: "Apple Intelligence not ready")
+    case .refused: String(localized: "The model declined")
+    case .noConnection: String(localized: "No connection")
+    case .serviceBusy: String(localized: "OpenAI not responding")
+    case .keyProblem: String(localized: "Key refused")
+    case .other: String(localized: "Couldn't write")
+    }
   }
 }
 

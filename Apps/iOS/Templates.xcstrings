@@ -1326,6 +1326,23 @@
           }
         }
       }
+    },
+    "Write the Note With": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Write the Note With"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viết ghi chú theo mẫu"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

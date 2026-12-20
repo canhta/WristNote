@@ -5,9 +5,9 @@ import SwiftUI
 
 /// The calendar event starting within the hour, as one row: its title, when
 /// it starts (and the Template its Note will be written with, when not
-/// Default), and Record on Watch trailing, the row's one lime control. The
-/// row's menu picks another Template for this event and says why this one
-/// was chosen.
+/// Default), and Record on Watch trailing, a quiet system button: lime is
+/// Record's alone. The row's menu, headed by why, picks another Template for
+/// this event.
 struct NextEventRow: View {
   let event: CalendarEvent
   let promptSent: Bool
@@ -44,18 +44,16 @@ struct NextEventRow: View {
     }
     .contextMenu {
       Section {
-        Picker(
-          selection: Binding(
-            get: { predicted.template.id },
-            set: { templates.choose($0, for: event) })
-        ) {
-          ForEach(templates.all) { Text($0.name).tag($0.id) }
-        } label: {
-          Text(template: "Template")
+        ForEach(templates.all) { template in
+          Toggle(
+            template.name,
+            isOn: Binding(
+              get: { predicted.template.id == template.id },
+              set: { if $0 { templates.choose(template.id, for: event) } }))
         }
-        .pickerStyle(.inline)
       } header: {
-        predicted.source.explanation
+        // A menu header shows one Text: the title, then why on its own line.
+        Text(template: "Write the Note With") + Text(verbatim: "\n") + predicted.source.explanation
       }
     }
   }
@@ -64,24 +62,21 @@ struct NextEventRow: View {
     Button {
       record()
     } label: {
-      // Icon and title drawn explicitly: as a Label in a prominent button the
-      // glyph took the tint and vanished into the lime fill. Black on the
-      // lime fill; once sent the button is disabled on a pale grey, so
-      // secondary.
-      HStack(spacing: Spacing.xs) {
-        Image(systemName: "applewatch")
+      Label {
         if promptSent {
           Text("Sent to Your Watch")
         } else {
           Text("Record on Watch")
         }
+      } icon: {
+        Image(systemName: "applewatch")
       }
+      .labelStyle(.tight)
       .font(.subheadline.weight(.semibold))
       .fixedSize()
-      .foregroundStyle(promptSent ? AnyShapeStyle(.secondary) : AnyShapeStyle(Palette.onAccent))
     }
-    .buttonStyle(.glassProminent)
-    .tint(Palette.accentFill)
+    .buttonStyle(.bordered)
+    .tint(.primary)
     .disabled(promptSent)
   }
 

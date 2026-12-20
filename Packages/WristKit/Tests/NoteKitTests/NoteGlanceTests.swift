@@ -110,4 +110,36 @@ import Testing
       ToDoOrder.upNext(in: notes).map(\.title) == ["overdue", "old due", "new high"])
     #expect(ToDoOrder.upNext(in: notes, count: 5).map(\.title).last == "plain")
   }
+
+  @Test func aToDoTickedOnUpNextKeepsItsPlaceUntilItLeaves() {
+    _ = note(daysAgo: 0, [toDo("first", dueInDays: 1), toDo("second", dueInDays: 2)])
+    _ = note(daysAgo: 1, [toDo("third", dueInDays: 3), toDo("fourth", dueInDays: 4)])
+    let notes = (try? context.fetch(FetchDescriptor<Note>())) ?? []
+    let first = ToDoOrder.upNext(in: notes)[0]
+    first.isDone = true
+
+    #expect(
+      ToDoOrder.upNext(in: notes, keeping: [first.persistentModelID]).map(\.title) == [
+        "first", "second", "third",
+      ])
+    #expect(ToDoOrder.upNext(in: notes).map(\.title) == ["second", "third", "fourth"])
+  }
+
+  // MARK: Nothing heard
+
+  @Test func aReadyNoteWithNoItemsAndNoWordsHeardNothing() {
+    let silent = note(daysAgo: 0, [])
+    silent.segments = [Segment(id: 0, startMilliseconds: 0, durationMilliseconds: 6_000, text: " ")]
+    let spoken = note(daysAgo: 0, [])
+    spoken.segments = [
+      Segment(id: 0, startMilliseconds: 0, durationMilliseconds: 2_000, text: "Buy rice.")
+    ]
+    let toDoOnly = note(daysAgo: 0, [toDo("call Minh")])
+    let waiting = note(daysAgo: 0, status: .queued, [])
+
+    #expect(silent.heardNothing)
+    #expect(!spoken.heardNothing)
+    #expect(!toDoOnly.heardNothing)
+    #expect(!waiting.heardNothing)
+  }
 }
