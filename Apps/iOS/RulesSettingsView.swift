@@ -11,68 +11,62 @@ import SwiftUI
 struct RulesSettingsView: View {
   @Environment(RulesSettingsModel.self) private var model
   @Environment(TemplatesModel.self) private var templates
-  @Environment(\.dismiss) private var dismiss
   @Query(sort: \Series.title) private var series: [Series]
   @State private var isAdding = false
   @State private var editing: Rule?
 
   var body: some View {
-    NavigationStack {
-      List {
-        Section {
-          ForEach(model.rules) { rule in
-            Button {
-              editing = rule
-            } label: {
-              VStack(alignment: .leading, spacing: Spacing.xxs) {
-                condition(of: rule)
-                action(of: rule)
+    List {
+      Section {
+        ForEach(model.rules) { rule in
+          Button {
+            editing = rule
+          } label: {
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
+              condition(of: rule)
+              action(of: rule)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+              if let id = rule.template, templates.template(id) == nil {
+                ProblemLabel(Text(template: "Template deleted. This Rule does nothing."))
                   .font(.subheadline)
-                  .foregroundStyle(.secondary)
-                if let id = rule.template, templates.template(id) == nil {
-                  ProblemLabel(Text(template: "Template deleted. This Rule does nothing."))
-                    .font(.subheadline)
-                }
-                if isOrphaned(rule) {
-                  ProblemLabel(
-                    LocalizedStringResource("Series deleted. This Rule does nothing.")
-                  )
-                  .font(.subheadline)
-                }
+              }
+              if isOrphaned(rule) {
+                ProblemLabel(
+                  LocalizedStringResource("Series deleted. This Rule does nothing.")
+                )
+                .font(.subheadline)
               }
             }
-            .foregroundStyle(.primary)
           }
-          .onDelete { model.remove(atOffsets: $0) }
-          .onMove { model.move(fromOffsets: $0, toOffset: $1) }
-          Button("Add Rule", systemImage: "plus") { isAdding = true }
-        } footer: {
-          VStack(alignment: .leading, spacing: Spacing.s) {
-            Text(
-              "A Rule sends matching Notes even when that app's own switch is off."
-            )
-            Text(
-              template:
-                "If several Rules pick a Template, the first match in this list wins. Rules apply to new Notes."
-            )
-          }
+          .foregroundStyle(.primary)
+        }
+        .onDelete { model.remove(atOffsets: $0) }
+        .onMove { model.move(fromOffsets: $0, toOffset: $1) }
+        Button("Add Rule", systemImage: "plus") { isAdding = true }
+      } footer: {
+        VStack(alignment: .leading, spacing: Spacing.s) {
+          Text(
+            "A Rule sends matching Notes even when that app's own switch is off."
+          )
+          Text(
+            template:
+              "If several Rules pick a Template, the first match in this list wins. Rules apply to new Notes."
+          )
         }
       }
-      .sheetTitle(Text("Rules"))
-      .toolbar {
-        ToolbarItem(placement: .cancellationAction) {
-          Button(role: .close) { dismiss() }
-        }
-        ToolbarItem(placement: .primaryAction) {
-          if model.rules.count > 1 { EditButton() }
-        }
+    }
+    .sheetTitle(Text("Rules"))
+    .toolbar {
+      ToolbarItem(placement: .primaryAction) {
+        if model.rules.count > 1 { EditButton() }
       }
-      .sheet(isPresented: $isAdding) {
-        RuleEditorView(series: series, editing: nil)
-      }
-      .sheet(item: $editing) {
-        RuleEditorView(series: series, editing: $0)
-      }
+    }
+    .sheet(isPresented: $isAdding) {
+      RuleEditorView(series: series, editing: nil)
+    }
+    .sheet(item: $editing) {
+      RuleEditorView(series: series, editing: $0)
     }
   }
 

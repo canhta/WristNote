@@ -2367,23 +2367,6 @@
         }
       }
     },
-    "OpenAI Key Saved": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "OpenAI Key Saved"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đã lưu khóa OpenAI"
-          }
-        }
-      }
-    },
     "OpenAI This Month": {
       "extractionState": "manual",
       "localizations": {
@@ -3264,23 +3247,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Chép lời"
-          }
-        }
-      }
-    },
-    "Transcription and Writing": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Transcription and Writing"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chép lời và viết"
           }
         }
       }
@@ -4188,23 +4154,6 @@
         }
       }
     },
-    "Tap Record here or on your Apple Watch.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tap Record here or on your Apple Watch."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nhấn Ghi âm ở đây hoặc trên Apple Watch."
-          }
-        }
-      }
-    },
     "Record in a Mode": {
       "extractionState": "manual",
       "localizations": {
@@ -4388,6 +4337,91 @@
           "stringUnit": {
             "state": "translated",
             "value": "Đang nhập"
+          }
+        }
+      }
+    },
+    "Saved": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã lưu"
+          }
+        }
+      }
+    },
+    "OpenAI Key": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI Key"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khóa OpenAI"
+          }
+        }
+      }
+    },
+    "Add Key": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add Key"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thêm khóa"
+          }
+        }
+      }
+    },
+    "Record here or on Apple Watch.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Record here or on Apple Watch."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ghi âm ở đây hoặc trên Apple Watch."
+          }
+        }
+      }
+    },
+    "Transcribes with %@, writes with %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transcribes with %@, writes with %@."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chép lời bằng %@, viết bằng %@."
           }
         }
       }

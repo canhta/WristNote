@@ -8,95 +8,78 @@ import SwiftUI
 struct ProfileSettingsView: View {
   @Environment(ProfileSettings.self) private var settings
   @Environment(TemplatesModel.self) private var templates
-  @Environment(\.dismiss) private var dismiss
   @Environment(\.modelContext) private var modelContext
   @Query(sort: \LearnedTerm.learnedAt, order: .reverse) private var learned: [LearnedTerm]
   @State private var newTerm = ""
 
   var body: some View {
     @Bindable var settings = settings
-    NavigationStack {
-      Form {
-        Section {
-          TextField("Name", text: $settings.profile.name)
-            .textContentType(.name)
-          TextField("Role", text: $settings.profile.role)
-        } header: {
-          Text("About You")
-        } footer: {
-          Text("Your name helps tell what you promised.")
-        }
-        Section {
-          Picker("Note Language", selection: $settings.profile.noteLanguage) {
-            ForEach(NoteLanguage.allCases, id: \.self) { Text($0.pickerName) }
-          }
-        } footer: {
-          Text(
-            "Automatic writes each Note in the language you spoke most."
-          )
-        }
-        Section {
-          ForEach([Mode.memo, .meeting, .lecture], id: \.self) { mode in
-            Picker(
-              selection: Binding(
-                get: { templates.modeDefault(for: mode) },
-                set: { templates.setDefault($0, for: mode) })
-            ) {
-              ForEach(templates.all) { Text($0.name).tag($0.id) }
-            } label: {
-              Text(template: "Default for \(mode.templateName)")
-            }
-          }
-          NavigationLink {
-            TemplateLibraryView()
-          } label: {
-            Label {
-              Text(template: "Template Library")
-            } icon: {
-              Image(systemName: "doc.text")
-            }
-          }
-        } header: {
-          Text(template: "Templates")
-        } footer: {
-          Text(
-            template:
-              "A Template sets a Note's sections and focus. These apply to new Notes unless a Series, a Rule or your choice for one Note says otherwise."
-          )
-        }
-        Section {
-          ForEach(settings.profile.vocabulary, id: \.self) { Text($0) }
-            .onDelete { settings.profile.vocabulary.remove(atOffsets: $0) }
-          TextField("Add a Name or Term", text: $newTerm)
-            .onSubmit(addTerm)
-            .submitLabel(.done)
-        } header: {
-          Text("Vocabulary")
-        } footer: {
-          Text(
-            "Names, products and jargon to listen for. Up to 50 terms go with each Recording."
-          )
-        }
-        if !learned.isEmpty {
-          Section {
-            ForEach(learned) { Text($0.text) }
-              .onDelete { offsets in
-                for offset in offsets { modelContext.delete(learned[offset]) }
-              }
-          } header: {
-            Text("Learned From Corrections")
-          } footer: {
-            Text("Words you correct in a transcript appear here.")
-          }
-        }
+    Form {
+      Section {
+        TextField("Name", text: $settings.profile.name)
+          .textContentType(.name)
+        TextField("Role", text: $settings.profile.role)
+      } header: {
+        Text("About You")
+      } footer: {
+        Text("Your name helps tell what you promised.")
       }
-      .sheetTitle(Text("Profile"))
-      .toolbar {
-        ToolbarItem(placement: .cancellationAction) {
-          Button(role: .close) { dismiss() }
+      Section {
+        Picker("Note Language", selection: $settings.profile.noteLanguage) {
+          ForEach(NoteLanguage.allCases, id: \.self) { Text($0.pickerName) }
+        }
+      } footer: {
+        Text(
+          "Automatic writes each Note in the language you spoke most."
+        )
+      }
+      Section {
+        ForEach([Mode.memo, .meeting, .lecture], id: \.self) { mode in
+          Picker(
+            selection: Binding(
+              get: { templates.modeDefault(for: mode) },
+              set: { templates.setDefault($0, for: mode) })
+          ) {
+            ForEach(templates.all) { Text($0.name).tag($0.id) }
+          } label: {
+            Text(template: "Default for \(mode.templateName)")
+          }
+        }
+      } header: {
+        Text(template: "Templates")
+      } footer: {
+        Text(
+          template:
+            "A Template sets a Note's sections and focus. These apply to new Notes unless a Series, a Rule or your choice for one Note says otherwise."
+        )
+      }
+      Section {
+        ForEach(settings.profile.vocabulary, id: \.self) { Text($0) }
+          .onDelete { settings.profile.vocabulary.remove(atOffsets: $0) }
+        TextField("Add a Name or Term", text: $newTerm)
+          .onSubmit(addTerm)
+          .submitLabel(.done)
+      } header: {
+        Text("Vocabulary")
+      } footer: {
+        Text(
+          "Names, products and jargon to listen for. Up to 50 terms go with each Recording."
+        )
+      }
+      if !learned.isEmpty {
+        Section {
+          ForEach(learned) { Text($0.text) }
+            .onDelete { offsets in
+              for offset in offsets { modelContext.delete(learned[offset]) }
+            }
+        } header: {
+          Text("Learned From Corrections")
+        } footer: {
+          Text("Words you correct in a transcript appear here.")
         }
       }
     }
+    .sheetTitle(Text("Profile"))
   }
 
   private func addTerm() {

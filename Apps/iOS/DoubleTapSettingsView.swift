@@ -5,45 +5,37 @@ import SwiftUI
 /// What Double Tap does on the Watch, per context.
 struct DoubleTapSettingsView: View {
   @Environment(DoubleTapSettingsModel.self) private var model
-  @Environment(\.dismiss) private var dismiss
 
   var body: some View {
     @Bindable var model = model
-    NavigationStack {
-      Form {
-        Section {
-          Picker("While Recording", selection: $model.settings.recording) {
-            ForEach(RecordingDoubleTap.allCases, id: \.self) { Text($0.title) }
-          }
-        } footer: {
-          Text(
-            "Works while WristNote is on the Watch's screen. Stop always leaves 3 seconds to undo."
-          )
+    Form {
+      Section {
+        Picker("While Recording", selection: $model.settings.recording) {
+          ForEach(RecordingDoubleTap.allCases, id: \.self) { Text($0.title) }
         }
-        Section {
-          Picker("On a Note Notification", selection: $model.settings.noteReady) {
-            ForEach(DoubleTapSettingsModel.noteReadyChoices, id: \.self) { Text($0.title) }
-          }
-        } footer: {
-          Text("Add to Reminders runs on this iPhone.")
-        }
-        Section {
-          Picker("In a Note", selection: $model.settings.noteDetail) {
-            ForEach(NoteDoubleTap.allCases, id: \.self) { Text($0.title) }
-          }
-        } footer: {
-          Text(
-            "Needs Apple Watch Series 9, Ultra 2, SE 3 or later."
-          )
-        }
+      } footer: {
+        Text(
+          "Works while WristNote is on the Watch's screen. Stop always leaves 3 seconds to undo."
+        )
       }
-      .sheetTitle(Text("Double Tap"))
-      .toolbar {
-        ToolbarItem(placement: .cancellationAction) {
-          Button(role: .close) { dismiss() }
+      Section {
+        Picker("On a Note Notification", selection: $model.settings.noteReady) {
+          ForEach(DoubleTapSettingsModel.noteReadyChoices, id: \.self) { Text($0.title) }
         }
+      } footer: {
+        Text("Add to Reminders runs on this iPhone.")
+      }
+      Section {
+        Picker("In a Note", selection: $model.settings.noteDetail) {
+          ForEach(NoteDoubleTap.allCases, id: \.self) { Text($0.title) }
+        }
+      } footer: {
+        Text(
+          "Needs Apple Watch Series 9, Ultra 2, SE 3 or later."
+        )
       }
     }
+    .sheetTitle(Text("Double Tap"))
   }
 }
 

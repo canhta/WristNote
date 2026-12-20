@@ -8,51 +8,43 @@ import SwiftUI
 /// has spent this month.
 struct PrivacySettingsView: View {
   @Environment(PrivacySettings.self) private var settings
-  @Environment(\.dismiss) private var dismiss
   @Query(filter: #Predicate<Note> { $0.processedAt != nil }) private var processed: [Note]
   @Query private var questions: [QuestionUsage]
   @AppStorage(RecordingNotice.startSoundKey) private var playsStartSound = true
 
   var body: some View {
     @Bindable var settings = settings
-    NavigationStack {
-      Form {
-        Section {
-          Picker("Keep Audio", selection: $settings.retention) {
-            ForEach(AudioRetention.allCases, id: \.self) { Text($0.title) }
-          }
-          .pickerStyle(.inline)
-          .labelsHidden()
-        } header: {
-          Text("Audio")
-        } footer: {
-          Text(
-            "Only audio is deleted. A Recording that didn't become a Note is always kept."
-          )
+    Form {
+      Section {
+        Picker("Keep Audio", selection: $settings.retention) {
+          ForEach(AudioRetention.allCases, id: \.self) { Text($0.title) }
         }
-        Section {
-          Toggle("Meeting start sound", isOn: $playsStartSound)
-        } footer: {
-          Text("For meetings recorded on this iPhone.")
-        }
-        Section {
-          Toggle("Show Note Text in Notifications", isOn: $settings.showsNoteTextInNotifications)
-        } header: {
-          Text("Notifications")
-        } footer: {
-          Text(
-            "When off, notifications and the Watch hide a Note's title and what was said."
-          )
-        }
-        usageSection
+        .pickerStyle(.inline)
+        .labelsHidden()
+      } header: {
+        Text("Audio")
+      } footer: {
+        Text(
+          "Only audio is deleted. A Recording that didn't become a Note is always kept."
+        )
       }
-      .sheetTitle(Text("Privacy"))
-      .toolbar {
-        ToolbarItem(placement: .cancellationAction) {
-          Button(role: .close) { dismiss() }
-        }
+      Section {
+        Toggle("Meeting start sound", isOn: $playsStartSound)
+      } footer: {
+        Text("For meetings recorded on this iPhone.")
       }
+      Section {
+        Toggle("Show Note Text in Notifications", isOn: $settings.showsNoteTextInNotifications)
+      } header: {
+        Text("Notifications")
+      } footer: {
+        Text(
+          "When off, notifications and the Watch hide a Note's title and what was said."
+        )
+      }
+      usageSection
     }
+    .sheetTitle(Text("Privacy"))
   }
 
   private var usageSection: some View {

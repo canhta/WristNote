@@ -783,23 +783,6 @@
         }
       }
     },
-    "Template Library": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Template Library"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thư viện mẫu"
-          }
-        }
-      }
-    },
     "Template changed. Write this Note again": {
       "extractionState": "manual",
       "localizations": {

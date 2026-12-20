@@ -3,7 +3,7 @@ import NoteKit
 import SwiftUI
 
 /// First run: notifications, the Engine (its OpenAI key), then the optional Calendar and
-/// Reminders, each shown in the settings sheet it is also reachable from. One page at a
+/// Reminders, each the Settings page it is also reachable from. One page at a
 /// time (DESIGN.md, Components): the voice ring fills a step at a time around the step's
 /// glyph, a large left-aligned title, one or two sentences, and one action at the bottom.
 struct OnboardingView: View {
@@ -65,8 +65,8 @@ struct OnboardingView: View {
     }
     .interactiveDismissDisabled()
     .sheet(isPresented: $isSettingUpEngine) { EngineSetupView() }
-    .sheet(isPresented: $isChoosingCalendar) { CalendarSettingsView() }
-    .sheet(isPresented: $isChoosingReminders) { RemindersSettingsView() }
+    .sheet(isPresented: $isChoosingCalendar) { SettingsSheet { CalendarSettingsView() } }
+    .sheet(isPresented: $isChoosingReminders) { SettingsSheet { RemindersSettingsView() } }
   }
 
   /// The step's ring, title and words.

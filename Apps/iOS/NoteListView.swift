@@ -13,17 +13,14 @@ struct NoteListView: View {
   @State private var player = RecordingPlayer()
   @State private var isOnboarding = false
   @State private var isSettingUpEngine = false
-  @State private var isShowingEngineSettings = false
-  @State private var isChoosingReminders = false
-  @State private var isChoosingCalendar = false
-  @State private var isShowingPrivacy = false
-  @State private var isShowingProfile = false
-  @State private var isShowingRules = false
-  @State private var isShowingDoubleTap = false
+  @State private var isShowingSettings = false
+  @State private var settingsPath: [SettingsPage] = []
   #if DEBUG
-    @State private var isShowingTemplates = false
     @State private var isShowingTemplateEditor = false
   #endif
+  /// The visible height of the list, which centres the first empty state.
+  @State private var listHeight: CGFloat = 0
+  @State private var emptyHeight: CGFloat = 0
   @State private var path: [Note] = []
   @State private var searchText = ""
   @State private var filter = NoteFilter.all
@@ -74,6 +71,7 @@ struct NoteListView: View {
         || ProcessInfo.processInfo.arguments.contains("-openProfile")
         || ProcessInfo.processInfo.arguments.contains("-openRules")
         || ProcessInfo.processInfo.arguments.contains("-openEngineSetup")
+        || ProcessInfo.processInfo.arguments.contains("-openEngineSettings")
         || ProcessInfo.processInfo.arguments.contains("-openReminders")
         || ProcessInfo.processInfo.arguments.contains("-openCalendar")
         || ProcessInfo.processInfo.arguments.contains("-openDoubleTap")
@@ -97,7 +95,7 @@ struct NoteListView: View {
       if engineSetup.block == .openAIKeyNeeded {
         isSettingUpEngine = true
       } else {
-        isShowingEngineSettings = true
+        openSettings()
       }
     case nil: break
     }
@@ -110,7 +108,8 @@ struct NoteListView: View {
     let results = search.results(from: notes).filter { search.isEmpty || $0.status == .ready }
     NavigationStack(path: $path) {
       List(selection: $selection) {
-        if search.isEmpty && engineSetup.block != nil {
+        // Before the first Note, the empty state asks for the key itself.
+        if search.isEmpty && engineSetup.block != nil && !leadsWithKeySetup {
           Section { engineAction }
         }
         if search.isEmpty, let event = nextEvent.event,
@@ -137,11 +136,23 @@ struct NoteListView: View {
             // A row would otherwise cut the title to one line at large sizes.
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity)
+            .onGeometryChange(for: CGFloat.self) {
+              $0.size.height
+            } action: {
+              emptyHeight = $0
+            }
+            // Before the first Note it has the screen: centred, a little high.
+            .padding(.vertical, notes.isEmpty ? max(0, listHeight * 0.62 - emptyHeight) / 2 : 0)
         }
         .listRowBackground(Color.clear)
         .selectionDisabled()
       }
       .environment(\.editMode, $editMode)
+      .onGeometryChange(for: CGFloat.self) {
+        $0.size.height
+      } action: {
+        listHeight = $0
+      }
       .noteActions(actions)
       .task {
         actions.onDelete = { deleted in
@@ -187,17 +198,11 @@ struct NoteListView: View {
       .sheet(isPresented: $isOnboarding) {
         OnboardingView()
       }
-      .sheet(isPresented: $isShowingEngineSettings) {
-        EngineSettingsView()
+      .sheet(isPresented: $isShowingSettings) {
+        SettingsView(path: $settingsPath)
       }
       .sheet(isPresented: $isSettingUpEngine) {
         EngineSetupView()
-      }
-      .sheet(isPresented: $isChoosingReminders) {
-        RemindersSettingsView()
-      }
-      .sheet(isPresented: $isChoosingCalendar) {
-        CalendarSettingsView()
       }
       .onOpenURL { url in
         // An audio file shared into WristNote, from Voice Memos or Files.
@@ -209,22 +214,7 @@ struct NoteListView: View {
           path = [note]
         }
       }
-      .sheet(isPresented: $isShowingPrivacy) {
-        PrivacySettingsView()
-      }
-      .sheet(isPresented: $isShowingDoubleTap) {
-        DoubleTapSettingsView()
-      }
-      .sheet(isPresented: $isShowingProfile) {
-        ProfileSettingsView()
-      }
-      .sheet(isPresented: $isShowingRules) {
-        RulesSettingsView()
-      }
       #if DEBUG
-        .sheet(isPresented: $isShowingTemplates) {
-          NavigationStack { TemplateLibraryView() }
-        }
         .sheet(isPresented: $isShowingTemplateEditor) {
           TemplateEditorView(template: FixtureTemplates.client, isNew: false)
         }
@@ -252,20 +242,10 @@ struct NoteListView: View {
               }
             }
           }
-          // One Settings menu instead of a button per screen (HIG, designing
+          // One Settings screen instead of a button per page (HIG, designing
           // for iOS: limit onscreen controls).
           ToolbarItem(placement: .topBarTrailing) {
-            Menu("Settings", systemImage: "gearshape") {
-              Button("Transcription and Writing", systemImage: "waveform") {
-                isShowingEngineSettings = true
-              }
-              Button("Profile", systemImage: "person.crop.circle") { isShowingProfile = true }
-              Button("Reminders", systemImage: "checklist") { isChoosingReminders = true }
-              Button("Calendar", systemImage: "calendar") { isChoosingCalendar = true }
-              Button("Rules", systemImage: "arrow.triangle.branch") { isShowingRules = true }
-              Button("Double Tap", systemImage: "hand.tap") { isShowingDoubleTap = true }
-              Button("Privacy", systemImage: "hand.raised") { isShowingPrivacy = true }
-            }
+            Button("Settings", systemImage: "gearshape") { openSettings() }
           }
           // Record leads the bottom bar, the search field trails it.
           ToolbarItem(placement: .bottomBar) {
@@ -330,16 +310,16 @@ struct NoteListView: View {
       .task {
         let arguments = ProcessInfo.processInfo.arguments
         if arguments.contains(ProtectionReport.launchArgument) { ProtectionReport.run() }
-        if arguments.contains("-openPrivacy") { isShowingPrivacy = true }
-        if arguments.contains("-openProfile") { isShowingProfile = true }
-        if arguments.contains("-openRules") { isShowingRules = true }
+        if arguments.contains("-openPrivacy") { openSettings(.privacy) }
+        if arguments.contains("-openProfile") { openSettings(.profile) }
+        if arguments.contains("-openRules") { openSettings(.rules) }
         if arguments.contains("-openEngineSetup") { isSettingUpEngine = true }
-        if arguments.contains("-openEngineSettings") { isShowingEngineSettings = true }
-        if arguments.contains("-openReminders") { isChoosingReminders = true }
-        if arguments.contains("-openCalendar") { isChoosingCalendar = true }
-        if arguments.contains("-openDoubleTap") { isShowingDoubleTap = true }
+        if arguments.contains("-openEngineSettings") { openSettings() }
+        if arguments.contains("-openReminders") { openSettings(.reminders) }
+        if arguments.contains("-openCalendar") { openSettings(.calendar) }
+        if arguments.contains("-openDoubleTap") { openSettings(.doubleTap) }
         if arguments.contains("-openOnboarding") { isOnboarding = true }
-        if arguments.contains("-openTemplates") { isShowingTemplates = true }
+        if arguments.contains("-openTemplates") { openSettings(.templates) }
         if arguments.contains("-openTemplateEditor") { isShowingTemplateEditor = true }
         // `-importFile <path>` imports a file as if shared into WristNote.
         if let path = arguments.firstIndex(of: "-importFile").flatMap({
@@ -396,6 +376,15 @@ struct NoteListView: View {
 }
 
 extension View {
+  /// The primary action of an empty state, as Record in the bottom bar:
+  /// black on lime, large.
+  fileprivate func limeProminent() -> some View {
+    foregroundStyle(Palette.onAccent)
+      .buttonStyle(.borderedProminent)
+      .tint(Palette.accentFill)
+      .controlSize(.large)
+  }
+
   /// The search field, from the first Note on: before that the empty state
   /// has the screen.
   @ViewBuilder fileprivate func searchableOnceThereAreNotes(
@@ -410,8 +399,20 @@ extension View {
 }
 
 extension NoteListView {
+  /// Opens Settings, at its top level or on one page.
+  fileprivate func openSettings(_ page: SettingsPage? = nil) {
+    settingsPath = page.map { [$0] } ?? []
+    isShowingSettings = true
+  }
+
+  /// Whether the first empty state leads with the OpenAI key: without it and
+  /// with Apple unable to run, Recordings only wait.
+  fileprivate var leadsWithKeySetup: Bool {
+    notes.isEmpty && engineSetup.block == .openAIKeyNeeded
+  }
+
   /// What unblocks the Engine, as one row: the OpenAI key, or the
-  /// Transcription and Writing settings with what can't run.
+  /// Settings, which say what can't run.
   @ViewBuilder fileprivate var engineAction: some View {
     switch engineSetup.block {
     case .openAIKeyNeeded:
@@ -428,7 +429,7 @@ extension NoteListView {
 
   private func setupProblem(_ title: LocalizedStringKey) -> some View {
     Button {
-      isShowingEngineSettings = true
+      openSettings()
     } label: {
       Label(title, systemImage: "exclamationmark.triangle.fill")
         .foregroundStyle(Palette.attention)
@@ -455,20 +456,28 @@ extension NoteListView {
   /// What the list says when it shows no Notes: how to make the first one,
   /// that a filter or search found none, or how Series come about.
   @ViewBuilder fileprivate func emptyState(results: [Note]) -> some View {
-    if notes.isEmpty {
+    if leadsWithKeySetup {
       ContentUnavailableView {
-        Label {
-          Text("No Notes Yet")
-        } icon: {
-          ZStack {
-            VoiceRing(.level(0), tint: Palette.accent, presentation: .resting)
-              .frame(width: VoiceRing.emptyStateDiameter, height: VoiceRing.emptyStateDiameter)
-            Image(systemName: "applewatch")
-              .foregroundStyle(Palette.accent)
-          }
-        }
+        Label("Add Your OpenAI Key", systemImage: "key.fill")
       } description: {
-        Text("Tap Record here or on your Apple Watch.")
+        if let blockText = engineSetup.blockText { Text(blockText) }
+      } actions: {
+        Button("Add Key") { isSettingUpEngine = true }
+          .limeProminent()
+        Button("Record", systemImage: "mic.fill") { record() }
+          .labelStyle(.tight)
+      }
+    } else if notes.isEmpty {
+      ContentUnavailableView {
+        Label("No Notes Yet", systemImage: "waveform")
+      } description: {
+        Text("Record here or on Apple Watch.")
+      } actions: {
+        Button("Record", systemImage: "mic.fill") { record() }
+          .labelStyle(.tight)
+          .limeProminent()
+        Button("Import Audio File", systemImage: "square.and.arrow.down") { isImporting = true }
+          .labelStyle(.tight)
       }
     } else if results.isEmpty {
       if search.isEmpty {
@@ -489,6 +498,11 @@ extension NoteListView {
         "No Series Yet", systemImage: "rectangle.stack",
         description: Text("Notes from a repeating calendar event group here."))
     }
+  }
+
+  /// Records on this iPhone in Auto, as a tap on the bar's Record does.
+  private func record() {
+    Task { await recording.start(mode: .auto) }
   }
 
   @ViewBuilder fileprivate func days(of results: [Note]) -> some View {
