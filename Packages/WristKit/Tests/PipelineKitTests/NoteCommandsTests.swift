@@ -24,7 +24,9 @@ import WristKitTestSupport
       modelContainer: container,
       inbox: ChunkInbox(directory: directory.appending(path: "chunks")),
       audioDirectory: directory.appending(path: "audio"),
-      engine: { ScriptedEngine(draft: Fixture.draft()) },
+      engine: {
+        ScriptedEngine(draft: Fixture.draft(items: [Fixture.item(.task, "Book the room")]))
+      },
       destinations: [],
       watch: watch
     )
@@ -79,5 +81,33 @@ import WristKitTestSupport
         atPath: directory.appending(path: "audio").appending(path: audio).path(
           percentEncoded: false)))
     #expect(watch.deleted == [noteID])
+  }
+
+  /// The screens read Notes and their Items from the main context, which
+  /// SwiftData leaves stale when the pipeline saves on its own: a rename or
+  /// a tick has to show in the Note already on screen, without a relaunch.
+  @Test @MainActor func theMainContextShowsARenameAndATickMadeThroughTheCommands() async throws {
+    let refresher = MainContextRefresher(container: container)
+    let noteID = try await readyNote()
+    let note = try #require(
+      try container.mainContext.fetch(
+        FetchDescriptor<Note>(predicate: #Predicate { $0.id == noteID })
+      ).first)
+    let toDo = try #require(note.orderedItems.first { $0.kind.isToDo && !$0.isDone })
+
+    await commands.rename(noteID: noteID, to: "Deck for Lan")
+    await commands.markDone(true, item: toDo.position, ofNote: noteID)
+
+    try await until { note.title == "Deck for Lan" && toDo.isDone }
+    #expect(note.title == "Deck for Lan")
+    #expect(toDo.isDone)
+    withExtendedLifetime(refresher) {}
+  }
+
+  /// Waits up to a second for `condition`, letting the main actor run.
+  @MainActor private func until(_ condition: () -> Bool) async throws {
+    for _ in 0..<100 where !condition() {
+      try await Task.sleep(for: .milliseconds(10))
+    }
   }
 }

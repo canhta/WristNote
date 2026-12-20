@@ -16,6 +16,8 @@ struct WristNoteApp: App {
   private let pipeline: PhonePipeline?
   private let uploads: BackgroundUploadTransport?
   private let commands: NoteCommands
+  /// Shows on screen what the pipeline saves to Notes already shown.
+  private let refresher: MainContextRefresher?
   @State private var onboarding = OnboardingModel()
   @State private var engineSetup: EngineSetupModel
   @State private var remindersSetup: RemindersSetupModel
@@ -33,6 +35,7 @@ struct WristNoteApp: App {
   init() {
     let store = PhoneStore.container
     self.store = store
+    refresher = try? MainContextRefresher(container: store.get())
     #if DEBUG
       FixtureTemplates.seedIfAsked()
     #endif
