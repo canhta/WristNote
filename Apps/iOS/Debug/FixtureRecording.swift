@@ -88,6 +88,10 @@
     static var addsToReminders: Bool {
       ProcessInfo.processInfo.arguments.contains("-addToReminders")
     }
+    /// Opens Correct a Word from the Note's Transcript.
+    static var correctsAWord: Bool {
+      ProcessInfo.processInfo.arguments.contains("-correctWord")
+    }
     /// Ticks the fixture's second to-do off once the Note is made.
     static var ticksAToDo: Bool {
       ProcessInfo.processInfo.arguments.contains("-tickToDo")

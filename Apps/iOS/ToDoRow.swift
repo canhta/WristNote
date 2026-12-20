@@ -5,7 +5,8 @@ import SwiftUI
 import UIKit
 
 /// One to-do, as in Reminders: the tick in the leading column, the title
-/// after its priority glyph, and one quiet meta line. On Up Next the meta
+/// after its priority marks, and one quiet meta line, a date past due in
+/// red. On Up Next the meta
 /// line ends with the Note's title and a tap opens the Note; in the Note the
 /// details show under the title. A swipe ticks it; Play Evidence is the
 /// leading swipe; the context menu adds it to Reminders, copies it and plays
@@ -18,6 +19,8 @@ struct ToDoRow: View {
   var showsNote = false
   /// The kind's glyph and name lead the meta line, where kinds are mixed.
   var showsKind = false
+  /// Now, for whether the due date has passed.
+  var now = Date.now
   @Environment(\.noteCommands) private var commands
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @ScaledMetric(relativeTo: .body) private var tickWidth: CGFloat = 24
@@ -72,20 +75,20 @@ struct ToDoRow: View {
       if !showsNote && !item.details.isEmpty {
         details
       }
-      if showsKind || !facts.isEmpty {
+      if showsKind || !facts.isEmpty || dueText != nil {
         metaLine
       }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
   }
 
-  /// The system checklist tick: an empty circle, filled in the kind's colour
-  /// once done.
+  /// The system checklist tick: an empty circle, filled once done; both
+  /// quiet, as the done to-do's text is.
   private var tick: some View {
     Button(action: toggleDone) {
       Image(systemName: item.isDone ? "checkmark.circle.fill" : "circle")
         .font(.title3)
-        .foregroundStyle(item.isDone ? item.kind.tint : AnyShapeStyle(Color.secondary))
+        .foregroundStyle(Color.secondary)
         .frame(width: tickWidth)
     }
     .buttonStyle(.borderless)
@@ -94,12 +97,13 @@ struct ToDoRow: View {
     .accessibilityHint(item.isDone ? Text("Marks it as not done") : Text("Marks it as done"))
   }
 
-  /// The title after the priority's glyph in lime, as Reminders flags it.
-  /// VoiceOver says the priority in words.
+  /// The title after the priority's marks, as Reminders shows them: quiet,
+  /// orange when high. VoiceOver says the priority in words.
   private var title: some View {
     let words = item.content.toDoTitle
     let glyph = item.priority.map {
-      Text(Image(systemName: $0.systemImage)).foregroundStyle(Palette.accent)
+      Text(Image(systemName: $0.systemImage))
+        .foregroundStyle($0 == .high ? AnyShapeStyle(Color.orange) : AnyShapeStyle(.secondary))
         + Text(verbatim: " ")
     }
     return
@@ -127,12 +131,12 @@ struct ToDoRow: View {
     .accessibilityHint(showsAllDetails ? Text("Shows less") : Text("Shows more"))
   }
 
-  /// Who (when not the Wearer), by when, whether the Engine was unsure,
-  /// whether it is in Reminders, and on Up Next which Note it came from.
+  /// Who (when not the Wearer and not named in the title), whether the
+  /// Engine was unsure, whether it is in Reminders, and on Up Next which
+  /// Note it came from. The due date is apart, since it turns red.
   private var facts: [String] {
     var facts: [String] = []
-    if item.owner != .me, let owner = item.owner.label { facts.append(owner) }
-    if let due = item.due { facts.append(item.dueText(due)) }
+    if let owner = item.ownerFact { facts.append(owner) }
     if item.confidence <= 0.5 { facts.append(String(localized: "Unsure")) }
     if item.isInReminders { facts.append(String(localized: "In Reminders")) }
     if showsNote {
@@ -141,8 +145,28 @@ struct ToDoRow: View {
     return facts
   }
 
-  /// One footnote line that truncates at its end, the kind leading in its
-  /// colour when shown.
+  /// The due day, and whether it has passed.
+  private var dueText: (text: String, isOverdue: Bool)? {
+    guard let due = item.due else { return nil }
+    return (item.dueText(due), !item.isDone && item.isOverdue(due, now: now))
+  }
+
+  /// The facts as one line: the due day first, red once it has passed, as
+  /// in Reminders.
+  private var factsText: Text? {
+    var parts: [Text] = []
+    if let dueText {
+      // Only the red is set: the rest takes the line's own secondary.
+      parts.append(
+        dueText.isOverdue ? Text(dueText.text).foregroundStyle(Color.red) : Text(dueText.text))
+    }
+    parts += facts.map { Text($0) }
+    guard let first = parts.first else { return nil }
+    return parts.dropFirst().reduce(first) { $0 + Text(verbatim: " · ") + $1 }
+  }
+
+  /// One footnote line that truncates at its end, the kind leading when
+  /// shown.
   private var metaLine: some View {
     // At accessibility sizes the kind goes above the facts, which would
     // otherwise wrap in a narrow column beside it.
@@ -154,17 +178,16 @@ struct ToDoRow: View {
     return layout {
       if showsKind {
         Label {
-          Text(item.kind.toDoName)
+          Text(item.kind.singularName)
         } icon: {
           Image(systemName: item.kind.systemImage)
         }
         .labelStyle(.tight)
-        .foregroundStyle(item.kind.tint)
         .fixedSize()
-        if !facts.isEmpty && !isLarge { Text(verbatim: "·") }
+        if factsText != nil && !isLarge { Text(verbatim: "·") }
       }
-      if !facts.isEmpty {
-        Text(facts.joined(separator: " · "))
+      if let factsText {
+        factsText
           .lineLimit(isLarge ? nil : 1)
           .truncationMode(.tail)
       }
@@ -208,13 +231,37 @@ extension Note {
   }
 }
 
+extension Item {
+  /// Whom it concerns, unless that is the Wearer, nobody known, or a name the
+  /// title already says: an Ask is from them; any other Item names them.
+  var ownerFact: String? {
+    guard case .named(let name) = owner else {
+      return owner == .others ? String(localized: "Others") : nil
+    }
+    let words = kind.isToDo ? content.toDoTitle : text
+    guard !words.folded.contains(name.folded) else { return nil }
+    return kind == .ask ? String(localized: "From \(name)") : name
+  }
+
+  /// Whether `due` has passed: its day, or its time when one was set.
+  func isOverdue(_ due: Date, now: Date) -> Bool {
+    dueHasTime ? due < now : due < Calendar.current.startOfDay(for: now)
+  }
+}
+
 extension ItemKind {
-  /// One to-do's kind, where a list mixes them.
-  fileprivate var toDoName: LocalizedStringResource {
+  /// One Item's kind, where a list mixes them.
+  var singularName: LocalizedStringResource {
     switch self {
     case .commitment: "Commitment"
     case .ask: "Ask"
-    default: "Task"
+    case .task: "Task"
+    case .followUp: "Follow-up"
+    case .decision: "Decision"
+    case .keyPoint: "Key Point"
+    case .term: "Term"
+    case .reviewQuestion: "Review Question"
+    case .openQuestion: "Open Question"
     }
   }
 }

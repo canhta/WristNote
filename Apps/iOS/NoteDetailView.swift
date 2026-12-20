@@ -6,10 +6,10 @@ import SwiftUI
 import UIKit
 
 /// One Note, read like a document (DESIGN.md, iPhone Note): the title, one
-/// quiet meta line, and the one-liner when it says more than the title and
-/// the first to-do; while the Note is not ready, where it stands; then either
-/// its Items, the to-dos first in one list, or its full transcript; and at
-/// the end, quietly, the details of how it was made.
+/// quiet meta line, the Recording's player, and the one-liner when it says
+/// more than the title; while the Note is not ready, where it stands; then
+/// either its Items, the to-dos first in one list, or its full transcript;
+/// and at the end, quietly, the details of how it was made.
 struct NoteDetailView: View {
   let note: Note
   let player: RecordingPlayer
@@ -19,6 +19,7 @@ struct NoteDetailView: View {
   @Environment(\.dismiss) private var dismiss
   @State private var tab = Tab.note
   @State private var isAddingToReminders = false
+  @State private var isCorrectingAWord = false
   @State private var actions = NoteActions()
   @State private var rewrite = NoteRewrite()
   /// Whether the title in the content has scrolled under the toolbar, which
@@ -108,25 +109,28 @@ struct NoteDetailView: View {
           .animation(motion.animation(.state), value: isTitleUnderToolbar)
           .accessibilityHidden(!isTitleUnderToolbar)
       }
+      // Toolbar glyphs stay the system's ink: lime is Record's alone.
       if note.status == .ready {
-        if note.orderedItems.contains(where: \.kind.isToDo) {
-          ToolbarItem(placement: .topBarTrailing) {
-            Button("Add to Reminders", systemImage: "checklist") { isAddingToReminders = true }
-          }
-        }
         ToolbarItem(placement: .topBarTrailing) {
           ShareLink(
             item: ShareText.format(Delivery(note)),
             subject: Text(title)
           )
+          .tint(Color.primary)
         }
       }
       ToolbarItem(placement: .topBarTrailing) {
         moreMenu
+          .tint(Color.primary)
       }
     }
     .sheet(isPresented: $isAddingToReminders) {
       RemindersSheet(note: note)
+    }
+    .sheet(isPresented: $isCorrectingAWord) {
+      CorrectWordView(transcript: transcriptSegments.map(\.text)) { heard, meant in
+        correct(heard, as: meant, in: transcriptSegments)
+      }
     }
     .noteActions(actions)
     .noteRewrite(rewrite, of: note)
@@ -135,6 +139,12 @@ struct NoteDetailView: View {
     #if DEBUG
       .task { if FixtureRecording.showsTranscript { tab = .transcript } }
       .task { if FixtureRecording.addsToReminders { isAddingToReminders = true } }
+      .task {
+        if FixtureRecording.correctsAWord {
+          tab = .transcript
+          isCorrectingAWord = true
+        }
+      }
     #endif
   }
 
@@ -146,10 +156,19 @@ struct NoteDetailView: View {
   /// toolbar: past the meta line and most of the title.
   private static let titleScrollDistance: CGFloat = 56
 
-  /// More: Rename, Write Again With…, Copy, and Delete, which asks first.
+  /// More: Correct a Word on the transcript, Add to Reminders when there are
+  /// to-dos, Rename, Write Again With…, Copy, and Delete, which asks first.
   private var moreMenu: some View {
     Menu("More", systemImage: "ellipsis") {
       if note.status == .ready {
+        if tab == .transcript && hasWords {
+          Button("Correct a Word", systemImage: "character.cursor.ibeam") {
+            isCorrectingAWord = true
+          }
+        }
+        if note.orderedItems.contains(where: \.kind.isToDo) {
+          Button("Add to Reminders", systemImage: "checklist") { isAddingToReminders = true }
+        }
         Button("Rename", systemImage: "pencil") { actions.rename(note) }
         if !note.segments.isEmpty {
           RewriteMenu(note: note, rewrite: rewrite)
@@ -163,39 +182,60 @@ struct NoteDetailView: View {
     }
   }
 
-  /// The title at display size, one quiet meta line, and the one-liner when
-  /// it says more than the title and the to-dos. The toolbar shows the
-  /// title only once this one has scrolled under it.
+  /// The title at display size, one quiet meta line, the Recording's
+  /// player, and the one-liner when it says more than the title. The toolbar
+  /// shows the title only once this one has scrolled under it.
   private var header: some View {
-    VStack(alignment: .leading, spacing: Spacing.s) {
+    VStack(alignment: .leading, spacing: Spacing.m) {
       VStack(alignment: .leading, spacing: Spacing.xxs) {
+        // Never cut, at any size (DESIGN.md, Layout).
         Text(title)
           .font(.title.bold())
+          .fixedSize(horizontal: false, vertical: true)
           .accessibilityAddTraits(.isHeader)
         Text(facts)
           .font(.footnote)
           .foregroundStyle(.secondary)
+          .fixedSize(horizontal: false, vertical: true)
+      }
+      if showsPlayer {
+        RecordingScrubber(note: note, player: player)
       }
       if showsOneLiner {
         Text(note.oneLiner)
           .font(.body)
+          .fixedSize(horizontal: false, vertical: true)
       }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
   }
 
-  /// The one-liner shows unless it only says again the title or a to-do.
+  /// The player shows once the Recording's audio is whole on this iPhone,
+  /// and until it is deleted.
+  private var showsPlayer: Bool {
+    guard let recording = note.recording, recording.hasAudio, recording.durationMilliseconds > 0
+    else { return false }
+    return [.queued, .processing, .ready, .failed].contains(note.status)
+  }
+
+  /// The one-liner shows unless it and the title say the same: one that
+  /// adds to the title, as a to-do's when or why, stays.
   private var showsOneLiner: Bool {
-    !Restatement.repeats(note.oneLiner, note.title)
-      && !toDos.contains { Restatement.repeats(note.oneLiner, $0.content.toDoTitle) }
+    !note.oneLiner.isEmpty
+      && !(Restatement.repeats(note.oneLiner, title) && Restatement.repeats(title, note.oneLiner))
   }
 
   /// The Mode, when it was recorded, how long, the calendar event, Partial
-  /// and Imported.
+  /// and Imported. A Note without a title yet is called by its Mode and time,
+  /// so its meta line gives only the day.
   private var facts: String {
     var parts: [String] = []
-    if let mode = note.mode.wearerName() { parts.append(mode) }
-    parts.append(note.recordedAt.formatted(.dateTime.weekday().day().month().hour().minute()))
+    if note.title.isEmpty && note.status != .ready {
+      parts.append(note.recordedAt.formatted(.dateTime.weekday().day().month()))
+    } else {
+      if let mode = note.mode.wearerName() { parts.append(mode) }
+      parts.append(note.recordedAt.formatted(.dateTime.weekday().day().month().hour().minute()))
+    }
     if let milliseconds = note.recording?.durationMilliseconds, milliseconds > 0 {
       parts.append(
         Duration.milliseconds(milliseconds).formatted(
@@ -239,7 +279,10 @@ struct NoteDetailView: View {
         case .processing:
           Text("The audio is still on this iPhone.")
         case .failed:
-          Text((note.problem ?? .other).wearerText())
+          // The cause, when one is known: "Failed" already says it didn't.
+          if let problem = note.problem, problem != .other {
+            Text(problem.wearerText())
+          }
           Text("The audio is still on this iPhone.")
           if !engineSetup.hasOpenAIKey {
             Text("With your OpenAI key, OpenAI takes over when this iPhone can't.")
@@ -274,9 +317,10 @@ struct NoteDetailView: View {
   /// The Note's to-dos, open first, then by due date and priority.
   private var toDos: [Item] { ToDoOrder.sorted(note.orderedItems) }
 
-  /// The to-dos in one list, what the Wearer acts on; then, quieter, each
-  /// other kind under its header (Follow-ups, Decisions), the Template's
-  /// sections, the Flagged Marks, and the reference kinds.
+  /// The to-dos in one list, what the Wearer acts on; then the Template's
+  /// sections, less what the one-liner already says; then, quieter, the
+  /// other Items and the Flagged Marks: a kind with two or more under its
+  /// header, the single ones together, each led by its kind's glyph.
   @ViewBuilder private var items: some View {
     let toDos = toDos
     if !toDos.isEmpty {
@@ -289,60 +333,79 @@ struct NoteDetailView: View {
       } header: {
         // One kind is named by its header; mixed kinds by each row.
         if !mixed, let kind = kinds.first {
-          KindHeader(Text(kind.heading()), systemImage: kind.systemImage, tint: kind.tint)
+          KindHeader(Text(kind.heading()), systemImage: kind.systemImage, tint: .secondary)
         }
       }
     }
-    ForEach([ItemKind.followUp, .decision], id: \.self) { kind in
-      kindSection(kind)
-    }
-    ForEach(note.sections, id: \.heading) { section in
+    ForEach(sections, id: \.heading) { section in
       Section {
         ForEach(Array(section.lines.enumerated()), id: \.offset) { _, line in
           Text(line)
         }
       } header: {
-        Text(section.heading)
-          .font(.headline)
-          .foregroundStyle(Color.primary)
-          .textCase(nil)
-          .accessibilityAddTraits(.isHeader)
+        KindHeader(Text(section.heading), systemImage: "text.alignleft", tint: .secondary)
       }
     }
-    if !note.flaggedMarks.isEmpty {
-      Section {
-        ForEach(Array(note.flaggedMarks.enumerated()), id: \.offset) { index, flag in
-          FlaggedMarkRow(flag: flag, index: index, note: note, player: player)
+    let groups = otherGroups
+    let singles = groups.filter { $0.rows.count == 1 }.flatMap(\.rows)
+    ForEach(groups) { group in
+      if group.rows.count > 1 {
+        Section {
+          ForEach(group.rows) { row in
+            OtherRow(row: row, note: note, player: player, showsKind: false)
+          }
+        } header: {
+          KindHeader(group.heading, systemImage: group.systemImage, tint: .secondary)
         }
-      } header: {
-        KindHeader(Text("Flagged"), systemImage: "flag.fill", tint: .secondary)
+      } else if group.id == groups.first(where: { $0.rows.count == 1 })?.id {
+        // The single ones, together where the first of them falls.
+        Section {
+          ForEach(singles) { row in
+            OtherRow(row: row, note: note, player: player, showsKind: true)
+          }
+        }
       }
     }
-    ForEach(ItemKind.reference, id: \.self) { kind in
-      kindSection(kind)
-    }
-    if note.status == .ready && note.orderedItems.isEmpty {
-      Section { Text("Nothing to act on in this Recording.").foregroundStyle(.secondary) }
+    if note.status == .ready && note.orderedItems.isEmpty && sections.isEmpty && !hasWords {
+      Section { Text("No words heard.").foregroundStyle(.secondary) }
     }
   }
 
-  @ViewBuilder private func kindSection(_ kind: ItemKind) -> some View {
-    let items = note.orderedItems.filter { $0.kind == kind }
-    if !items.isEmpty {
-      Section {
-        ForEach(items) { item in
-          ItemRow(item: item, note: note, player: player)
-        }
-      } header: {
-        KindHeader(Text(kind.heading()), systemImage: kind.systemImage, tint: kind.tint)
+  /// Whether the transcript holds any words.
+  private var hasWords: Bool { note.segments.contains { !$0.text.isEmpty } }
+
+  /// The Template's sections, without the lines that only say again part of
+  /// the one-liner shown above them; a section left empty goes.
+  private var sections: [(heading: String, lines: [String])] {
+    note.sections.compactMap { section in
+      let lines = section.lines.filter {
+        !(showsOneLiner && Restatement.repeatsAnyClause($0, of: note.oneLiner))
       }
+      return lines.isEmpty ? nil : (section.heading, lines)
     }
+  }
+
+  /// The Items that are not to-dos and the Flagged Marks, by kind: Follow-ups
+  /// and Decisions, then Flagged, then the reference kinds.
+  private var otherGroups: [OtherGroup] {
+    func group(_ kind: ItemKind) -> OtherGroup {
+      OtherGroup(
+        id: kind.rawValue, heading: Text(kind.heading()), systemImage: kind.systemImage,
+        rows: note.orderedItems.filter { $0.kind == kind }.map { .item($0) })
+    }
+    let flagged = OtherGroup(
+      id: "flagged", heading: Text("Flagged"), systemImage: OtherRow.Content.flagGlyph,
+      rows: note.flaggedMarks.enumerated().map { .flag($1, index: $0) })
+    return ([group(.followUp), group(.decision), flagged] + ItemKind.reference.map(group))
+      .filter { !$0.rows.isEmpty }
   }
 
   @ViewBuilder private var transcript: some View {
     Section {
-      ForEach(note.segments.sorted { $0.startMilliseconds < $1.startMilliseconds }) { segment in
-        TranscriptRow(segment: segment, note: note, player: player, canReplay: canReplay)
+      ForEach(transcriptSegments) { segment in
+        TranscriptRow(segment: segment, note: note, player: player, canReplay: canReplay) {
+          heard, meant in correct(heard, as: meant, in: transcriptSegments)
+        }
       }
     } footer: {
       if !canReplay {
@@ -351,11 +414,29 @@ struct NoteDetailView: View {
     }
   }
 
+  private var transcriptSegments: [Segment] {
+    note.segments.sorted { $0.startMilliseconds < $1.startMilliseconds }
+  }
+
+  /// Corrects every match of `heard` in the transcript.
+  private func correct(_ heard: String, as meant: String, in segments: [Segment]) {
+    let noteID = note.id
+    let segmentIDs = segments.map(\.id)
+    Task {
+      for segmentID in segmentIDs {
+        await commands.correct(noteID: noteID, segmentID: segmentID, heard: heard, meant: meant)
+      }
+    }
+  }
+
   /// How the Note was made and where it went: its Template, who transcribed
   /// and wrote it, its deliveries, its Series and the start sound. Quiet, and
   /// last.
   @ViewBuilder private var details: some View {
-    let writtenWithTemplate = note.status == .ready && !note.segments.isEmpty
+    // Default says nothing: the row shows only a Template the Wearer chose.
+    let writtenWithTemplate =
+      note.status == .ready && !note.segments.isEmpty
+      && note.appliedTemplate.map { $0.id != .default } == true
     let stages = note.status == .ready ? note.stages : nil
     let attendees = note.calendarEvent?.attendees ?? []
     if writtenWithTemplate || stages != nil || !note.deliveries.isEmpty || note.series != nil
@@ -399,59 +480,119 @@ struct NoteDetailView: View {
   }
 }
 
-/// An Item that is not a to-do: its sentence and one meta line, quiet. Play
-/// Evidence is the leading swipe; the context menu copies it or plays it.
-private struct ItemRow: View {
-  let item: Item
-  let note: Note
-  let player: RecordingPlayer
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: Spacing.xxs) {
-      Text(item.text)
-      if !facts.isEmpty {
-        Text(facts.joined(separator: " · "))
-          .font(.footnote)
-          .foregroundStyle(.secondary)
-          .lineLimit(1)
-      }
-    }
-    .evidenceActions(
-      copying: item.text, playback: .evidence(note.id, item: item.position),
-      replay: note.replay(of: item.evidence), note: note, player: player)
-  }
-
-  /// Who, by when, and whether the Engine was unsure. The Wearer and an
-  /// unknown owner say nothing, so they are left out.
-  private var facts: [String] {
-    var facts: [String] = []
-    if item.owner != .me, let owner = item.owner.label { facts.append(owner) }
-    if let due = item.due { facts.append(item.dueText(due)) }
-    if item.confidence <= 0.5 { facts.append(String(localized: "Unsure")) }
-    return facts
-  }
+/// The Items that are not to-dos, or the Flagged Marks, of one kind.
+private struct OtherGroup: Identifiable {
+  let id: String
+  let heading: Text
+  let systemImage: String
+  let rows: [OtherRow.Content]
 }
 
-private struct FlaggedMarkRow: View {
-  let flag: FlaggedMark
-  let index: Int
+/// An Item that is not a to-do, or a Flagged Mark: its sentence and one meta
+/// line, quiet, led by its kind's glyph where kinds share a section. Play
+/// Evidence is the leading swipe; the context menu copies it or plays it.
+private struct OtherRow: View {
+  enum Content: Identifiable {
+    case item(Item)
+    case flag(FlaggedMark, index: Int)
+
+    static let flagGlyph = "flag"
+
+    var id: String {
+      switch self {
+      case .item(let item): "item-\(item.position)"
+      case .flag(_, let index): "flag-\(index)"
+      }
+    }
+  }
+
+  let row: Content
   let note: Note
   let player: RecordingPlayer
+  let showsKind: Bool
+  @ScaledMetric(relativeTo: .body) private var glyphWidth: CGFloat = 24
 
   var body: some View {
-    VStack(alignment: .leading, spacing: Spacing.xxs) {
-      Text(flag.summary)
-      Label(
-        Duration.milliseconds(flag.markMilliseconds).formatted(.time(pattern: .minuteSecond)),
-        systemImage: "flag.fill"
-      )
-      .labelStyle(.tight)
-      .font(Typography.liveNumerals(.footnote))
-      .foregroundStyle(.secondary)
+    HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
+      if showsKind {
+        Image(systemName: systemImage)
+          .foregroundStyle(.secondary)
+          .frame(width: glyphWidth)
+          .accessibilityLabel(Text(kindName))
+      }
+      VStack(alignment: .leading, spacing: Spacing.xxs) {
+        Text(text)
+          .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
+        if let meta {
+          meta
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+            .lineLimit(1)
+        }
+      }
     }
+    .accessibilityElement(children: .combine)
     .evidenceActions(
-      copying: flag.summary, playback: .flag(note.id, index: index),
-      replay: note.replay(of: flag.evidence), note: note, player: player)
+      copying: text, playback: playback, replay: note.replay(of: evidence), note: note,
+      player: player)
+  }
+
+  private var text: String {
+    switch row {
+    case .item(let item): item.text
+    case .flag(let flag, _): flag.summary
+    }
+  }
+
+  private var systemImage: String {
+    switch row {
+    case .item(let item): item.kind.systemImage
+    case .flag: Content.flagGlyph
+    }
+  }
+
+  private var kindName: LocalizedStringResource {
+    switch row {
+    case .item(let item): item.kind.singularName
+    case .flag: "Flagged"
+    }
+  }
+
+  private var evidence: Evidence {
+    switch row {
+    case .item(let item): item.evidence
+    case .flag(let flag, _): flag.evidence
+    }
+  }
+
+  private var playback: RecordingPlayer.Playback {
+    switch row {
+    case .item(let item): .evidence(note.id, item: item.position)
+    case .flag(_, let index): .flag(note.id, index: index)
+    }
+  }
+
+  /// An Item's who, by when (red once past) and whether the Engine was
+  /// unsure; a Flagged Mark's moment in the Recording.
+  private var meta: Text? {
+    switch row {
+    case .flag(let flag, _):
+      return Text(
+        Duration.milliseconds(flag.markMilliseconds).formatted(.time(pattern: .minuteSecond))
+      )
+      .font(Typography.liveNumerals(.footnote))
+    case .item(let item):
+      var parts: [Text] = []
+      if let owner = item.ownerFact { parts.append(Text(owner)) }
+      if let due = item.due {
+        parts.append(
+          item.isOverdue(due, now: .now)
+            ? Text(item.dueText(due)).foregroundStyle(Color.red) : Text(item.dueText(due)))
+      }
+      if item.confidence <= 0.5 { parts.append(Text("Unsure")) }
+      guard let first = parts.first else { return nil }
+      return parts.dropFirst().reduce(first) { $0 + Text(verbatim: " · ") + $1 }
+    }
   }
 }
 
@@ -487,7 +628,7 @@ private struct TranscriptRow: View {
   let note: Note
   let player: RecordingPlayer
   let canReplay: Bool
-  @Environment(\.noteCommands) private var commands
+  let correct: (_ heard: String, _ meant: String) -> Void
   @State private var isCorrecting = false
 
   var body: some View {
@@ -532,13 +673,7 @@ private struct TranscriptRow: View {
       }
     }
     .sheet(isPresented: $isCorrecting) {
-      CorrectWordView(segment: segment) { heard, meant in
-        let noteID = note.id
-        let segmentID = segment.id
-        Task {
-          await commands.correct(noteID: noteID, segmentID: segmentID, heard: heard, meant: meant)
-        }
-      }
+      CorrectWordView(paragraph: segment.text, save: correct)
     }
   }
 }
@@ -549,18 +684,6 @@ extension Item {
     dueHasTime
       ? due.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute())
       : due.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))
-  }
-}
-
-extension Owner {
-  /// Nil when nobody is known to own it.
-  var label: String? {
-    switch self {
-    case .me: String(localized: "Me")
-    case .others: String(localized: "Others")
-    case .named(let name): name
-    case .unknown: nil
-    }
   }
 }
 

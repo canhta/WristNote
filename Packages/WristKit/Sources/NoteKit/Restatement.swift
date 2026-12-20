@@ -21,6 +21,17 @@ public enum Restatement {
     return coverage >= 0.6 && added.count <= referenceWords.count + 2
   }
 
+  /// True when `text` repeats `reference` or one of its clauses, the parts
+  /// between `;`, `:`, `.`, `!`, `?` and dashes: so a Template section that
+  /// says again half of the one-liner is known as a repeat.
+  public static func repeatsAnyClause(_ text: String, of reference: String) -> Bool {
+    if repeats(text, reference) { return true }
+    return reference.split(whereSeparator: { ";:.!?—–".contains($0) })
+      .map { $0.trimmingCharacters(in: .whitespaces) }
+      .filter { !words($0).isEmpty }
+      .contains { repeats(text, $0) }
+  }
+
   /// The distinct folded words of a text: runs of letters and digits.
   private static func words(_ text: String) -> Set<String> {
     Set(

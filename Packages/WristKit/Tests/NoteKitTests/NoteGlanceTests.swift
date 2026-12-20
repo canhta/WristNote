@@ -42,6 +42,14 @@ import Testing
         "Send Lan the revised deck before the design review.", "Send Lan the revised deck"))
   }
 
+  @Test func aSectionThatSaysAgainAClauseOfTheOneLinerRepeatsIt() {
+    let oneLiner = "Launch moves to May; pricing slide still open."
+    #expect(Restatement.repeatsAnyClause("The pricing slide is still open.", of: oneLiner))
+    #expect(Restatement.repeatsAnyClause("Launch moves to May.", of: oneLiner))
+    #expect(
+      !Restatement.repeatsAnyClause("The budget for Q2 is cut by ten percent.", of: oneLiner))
+  }
+
   // MARK: To-do order
 
   let container: ModelContainer
@@ -96,6 +104,20 @@ import Testing
       ToDoOrder.sorted(note.orderedItems).map(\.title) == [
         "tomorrow", "in three days", "undated high", "undated low", "undated plain", "done soon",
       ])
+  }
+
+  @Test func addToRemindersChoosesOpenToDosOfTheNotesKindsOnly() {
+    let note = note(
+      daysAgo: 0,
+      [
+        toDo("open task"),
+        toDo("done commitment", .commitment, done: true),
+        toDo("open ask", .ask),
+        toDo("key point", .keyPoint),
+      ])
+
+    #expect(
+      note.orderedItems.filter(note.choosesForReminders).map(\.title) == ["open task"])
   }
 
   @Test func upNextTakesTheFirstOpenToDosAcrossReadyNotes() {
