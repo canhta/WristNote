@@ -9,6 +9,13 @@ You are the Wearer, not the author. The author already believes the screen is go
 
 ## Steps
 
+0. **Load the yardsticks.** Read these before looking at anything, and apply every rule in them:
+   - `~/.claude/skills/impeccable/reference/ios.md`: the iOS slop test, HIG structure, controls.
+   - `~/.claude/skills/impeccable/reference/critique-rubric.md`: the heuristic scoring; score each screen.
+   - `~/.claude/skills/impeccable/reference/audit.native.md`: accessibility, Dynamic Type, contrast.
+   - `~/.claude/skills/unslop/references/signs.md`: the slop signs. "Every element highlighted" and "one accent used once or twice per screen" apply to the lime.
+   - `DESIGN.md`, plus GLOSSARY.md's Wearer-facing words.
+
 1. **Run it.** Build and launch on the WristNote simulator pair (iPhone F7340B82-D634-41EF-B622-E059837C6E0E, Watch 32C5DC65-35A6-4198-AE2B-F69812FC10B6) with the DEBUG fixtures in `Apps/iOS/Debug`, `Apps/Watch/Debug`. Also run on the physical devices when `xcrun devicectl list devices` shows them available. Take screenshots yourself; never review only an author's screenshots. For motion, record video (`simctl io recordVideo`) and read frame strips.
    Done when you have your own captures of every changed screen in light, dark and an accessibility text size, including its empty, failed and long-content states.
 
@@ -32,4 +39,4 @@ You are the Wearer, not the author. The author already believes the screen is go
    - **Data shown raw:** a transcript sentence used as a to-do, raw IDs, "Default", untranslated strings.
    Done when every capture has been checked against every item above.
 
-4. **Report.** A numbered defect list, worst first. Each defect gives the screen, what the Wearer sees, why it fails (name the Apple app or HIG rule it breaks), and the fix in one line. No praise, no "minor", no "consider". Say BLOCK if the list has any item; say PASS only when it is empty.
+4. **Report.** The rubric score per screen, then the slop signs found (sign → where), then a numbered defect list, worst first. Each defect gives the screen, what the Wearer sees, why it fails (name the Apple app or HIG rule it breaks), and the fix in one line. No praise, no "minor", no "consider". Say BLOCK if the list has any item; say PASS only when it is empty.
