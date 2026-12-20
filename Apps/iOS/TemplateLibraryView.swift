@@ -57,7 +57,7 @@ struct TemplateLibraryView: View {
         )
       }
     }
-    .navigationTitle(Text(template: "Templates"))
+    .sheetTitle(Text(template: "Templates"))
     .sheet(item: $editing) { edit in
       if edit.template.isBuiltIn {
         TemplateDetailView(template: edit.template) { copy in

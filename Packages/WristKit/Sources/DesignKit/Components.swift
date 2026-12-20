@@ -158,7 +158,7 @@ public struct ProblemLabel: View {
 
 #if os(iOS)
   extension View {
-    /// A sheet's title: large, bold and left-aligned, wrapping instead of
+    /// A sheet's or settings page's title: large, bold and left-aligned, wrapping instead of
     /// being cut short (DESIGN.md, Components: Sheets). The navigation title
     /// is the same text, for the inline title once the content scrolls.
     public func sheetTitle(_ title: Text) -> some View {

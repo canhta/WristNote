@@ -4,7 +4,7 @@ Double Tap needs an Apple Watch Series 9, Ultra 2 or SE 3 or newer. Everything b
 
 ## How it is built
 
-- The Wearer picks Double Tap per context in the iPhone app (Settings menu > Double Tap): while recording (Mark, Stop, Pause / Resume, Off), on a Note notification (Open Note, Add to Reminders, Off), in a Note (Next Page, Off). `NoteKit.DoubleTapSettings` holds the choice, `TransferKit.WatchOutbox` sends it by `transferUserInfo` (at launch, when the session can reach a Watch app, and after each change), the Watch applies the last one it received.
+- The Wearer picks Double Tap per context in the iPhone app (Settings > Double Tap): while recording (Mark, Stop, Pause / Resume, Off), on a Note notification (Open Note, Add to Reminders, Off), in a Note (Next Page, Off). `NoteKit.DoubleTapSettings` holds the choice, `TransferKit.WatchOutbox` sends it by `transferUserInfo` (at launch, when the session can reach a Watch app, and after each change), the Watch applies the last one it received.
 - Recording: `RecordingDoubleTap.control(during:)` names the one control Double Tap presses on each screen, and `RecordView` enables `handGestureShortcut(.primaryAction)` on that one button only. Double Tap and a tap run the same button action, so Stop by Double Tap goes through `Recorder.stop()` and always opens the 3-second Undo. Stop is a target only while audio is being recorded: a paused or interrupted Recording ends at once (no Undo), so Double Tap never ends it. While the Undo is open Double Tap presses nothing.
 - Where nothing is assigned during a Recording or the Undo, the home screen's scrolling by Double Tap is switched off, so a stray gesture does nothing.
 - Notification: the buttons under the "Note ready" notification are ordered by the choice, because watchOS presses the first non-destructive button on Double Tap (Apple: "Adding actions to notifications on watchOS"). Off registers no buttons. Open Note runs in the foreground on the Watch, Add to Reminders in the background on the iPhone.
@@ -20,7 +20,7 @@ Needs the paired simulators from AGENTS.md. Install the Watch app, then launch i
 2. Tap the first ready Note ("Deck for Lan"). Swipe up (or turn the Digital Crown) through its pages: Flagged, Commitments, Asks, Follow-ups, Decisions & Key Points and Terms & Review (each only when it has something), then Summary (shows "Partial: the Recording was cut short.") and Actions. Tap a line to expand it.
 3. Go back, scroll to the top, tap Record. The timer and red dot show. Tap Mark (the flag): the count shows "1 Mark". Tap Pause: "Paused" with Resume and Stop. Tap Resume.
 4. Tap Stop: "Stopped", Undo and a 3-second countdown. Tap Undo before it ends: the timer comes back. Stop again and wait: the home screen returns and "Sending to iPhone" then "Sent to iPhone" show (the simulator cannot run the transfer, so this stays on Sending).
-5. On the iPhone open the Settings menu > Double Tap: the settings (three pickers) open; change them and close. Nothing on the Watch needs Double Tap for any step above.
+5. On the iPhone open Settings > Double Tap: the settings (three pickers) open; change them and go back. Nothing on the Watch needs Double Tap for any step above.
 
 `-seedFixtureNotes` stores Notes with the partial flag (`Notes.json` in the Watch app container). The walkthrough has not been run by an agent (#19); a human walks steps 1 to 5 and reports anything that needs Double Tap.
 
