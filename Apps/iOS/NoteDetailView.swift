@@ -20,6 +20,9 @@ struct NoteDetailView: View {
   @State private var tab = Tab.note
   @State private var isAddingToReminders = false
   @State private var isCorrectingAWord = false
+  /// The last correction, which More and the system's Undo take back.
+  @State private var lastCorrection: WordCorrection?
+  @Environment(\.undoManager) private var undoManager
   @State private var actions = NoteActions()
   @State private var rewrite = NoteRewrite()
   /// Whether the title in the content has scrolled under the toolbar, which
@@ -77,9 +80,6 @@ struct NoteDetailView: View {
       case .note: items
       case .transcript: transcript
       }
-      if let problem = player.problem {
-        Section { ProblemLabel(problem) }
-      }
       if tab == .note {
         details
       }
@@ -109,19 +109,16 @@ struct NoteDetailView: View {
           .animation(motion.animation(.state), value: isTitleUnderToolbar)
           .accessibilityHidden(!isTitleUnderToolbar)
       }
-      // Toolbar glyphs stay the system's ink: lime is Record's alone.
       if note.status == .ready {
         ToolbarItem(placement: .topBarTrailing) {
           ShareLink(
             item: ShareText.format(Delivery(note)),
             subject: Text(title)
           )
-          .tint(Color.primary)
         }
       }
       ToolbarItem(placement: .topBarTrailing) {
         moreMenu
-          .tint(Color.primary)
       }
     }
     .sheet(isPresented: $isAddingToReminders) {
@@ -129,9 +126,14 @@ struct NoteDetailView: View {
     }
     .sheet(isPresented: $isCorrectingAWord) {
       CorrectWordView(transcript: transcriptSegments.map(\.text)) { heard, meant in
-        correct(heard, as: meant, in: transcriptSegments)
+        correct(heard, as: meant)
       }
     }
+    .alert(
+      Text("This Recording can't be played."),
+      isPresented: Binding(
+        get: { failedRowPlayback }, set: { if !$0 { player.stop() } })
+    ) {}
     .noteActions(actions)
     .noteRewrite(rewrite, of: note)
     .task { actions.onDelete = { _ in dismiss() } }
@@ -148,6 +150,14 @@ struct NoteDetailView: View {
     #endif
   }
 
+  /// Playing a row's Evidence, a Flagged Mark or a paragraph failed: said in
+  /// an alert, since the row may be anywhere. The player's own failure is
+  /// said under it.
+  private var failedRowPlayback: Bool {
+    guard let failed = player.failedPlayback, failed.noteID == note.id else { return false }
+    return failed != .recording(note.id)
+  }
+
   private var title: String {
     note.status.title(for: note.title, mode: note.mode, recordedAt: note.recordedAt)
   }
@@ -161,6 +171,12 @@ struct NoteDetailView: View {
   private var moreMenu: some View {
     Menu("More", systemImage: "ellipsis") {
       if note.status == .ready {
+        if let lastCorrection {
+          Button("Undo Correction", systemImage: "arrow.uturn.backward") {
+            undo(lastCorrection)
+          }
+          Divider()
+        }
         if tab == .transcript && hasWords {
           Button("Correct a Word", systemImage: "character.cursor.ibeam") {
             isCorrectingAWord = true
@@ -253,7 +269,7 @@ struct NoteDetailView: View {
   /// one sentence of where the Recording is, and Retry once it failed.
   private func statusBlock(_ status: StatusIndicator) -> some View {
     VStack(alignment: .leading, spacing: Spacing.s) {
-      StatusLabel(status)
+      failedAwareStatus(status)
         .font(.headline)
       Group {
         switch note.status {
@@ -279,10 +295,9 @@ struct NoteDetailView: View {
         case .processing:
           Text("The audio is still on this iPhone.")
         case .failed:
-          // The cause, when one is known: "Failed" already says it didn't.
-          if let problem = note.problem, problem != .other {
-            Text(problem.wearerText())
-          }
+          // The head says the cause as the row does; this says it in full
+          // and what the Wearer can do.
+          Text((note.problem ?? .other).wearerText())
           Text("The audio is still on this iPhone.")
           if !engineSetup.hasOpenAIKey {
             Text("With your OpenAI key, OpenAI takes over when this iPhone can't.")
@@ -294,24 +309,29 @@ struct NoteDetailView: View {
       .foregroundStyle(.secondary)
       .fixedSize(horizontal: false, vertical: true)
       if note.status == .failed {
-        Button {
+        // Quiet, as on the row: lime is Record's alone.
+        Button("Retry") {
           let noteID = note.id
           Task { await commands.retry(noteID: noteID) }
-        } label: {
-          // Drawn in black: as a Label in a prominent button the glyph takes
-          // the tint and vanishes into the lime fill.
-          HStack(spacing: Spacing.s) {
-            Image(systemName: "arrow.clockwise")
-            Text("Retry")
-          }
-          .foregroundStyle(Palette.onAccent)
         }
-        .buttonStyle(.glassProminent)
-        .tint(Palette.accentFill)
+        .buttonStyle(.bordered)
         .padding(.top, Spacing.xs)
       }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
+  }
+
+  /// The state's glyph and word; a failed Note says why, in the row's words.
+  private func failedAwareStatus(_ status: StatusIndicator) -> some View {
+    Group {
+      if note.status == .failed {
+        Label((note.problem ?? .other).rowText(), systemImage: status.systemImage)
+          .labelStyle(.tight)
+          .foregroundStyle(status.tone.style)
+      } else {
+        StatusLabel(status)
+      }
+    }
   }
 
   /// The Note's to-dos, open first, then by due date and priority.
@@ -403,8 +423,11 @@ struct NoteDetailView: View {
   @ViewBuilder private var transcript: some View {
     Section {
       ForEach(transcriptSegments) { segment in
-        TranscriptRow(segment: segment, note: note, player: player, canReplay: canReplay) {
-          heard, meant in correct(heard, as: meant, in: transcriptSegments)
+        TranscriptRow(
+          segment: segment, note: note, player: player, canReplay: canReplay,
+          transcript: transcriptSegments.map(\.text)
+        ) {
+          heard, meant in correct(heard, as: meant)
         }
       }
     } footer: {
@@ -418,15 +441,29 @@ struct NoteDetailView: View {
     note.segments.sorted { $0.startMilliseconds < $1.startMilliseconds }
   }
 
-  /// Corrects every match of `heard` in the transcript.
-  private func correct(_ heard: String, as meant: String, in segments: [Segment]) {
+  /// Corrects every match of `heard` in the transcript, and offers to take
+  /// it back: in More, and as the system's Undo (shake).
+  private func correct(_ heard: String, as meant: String) {
     let noteID = note.id
-    let segmentIDs = segments.map(\.id)
     Task {
-      for segmentID in segmentIDs {
-        await commands.correct(noteID: noteID, segmentID: segmentID, heard: heard, meant: meant)
+      guard let correction = await commands.correct(noteID: noteID, heard: heard, meant: meant)
+      else { return }
+      lastCorrection = correction
+      undoManager?.registerUndo(withTarget: note) { [commands] _ in
+        Task { @MainActor in
+          lastCorrection = nil
+          await commands.undo(correction)
+        }
       }
+      undoManager?.setActionName(String(localized: "Correction"))
     }
+  }
+
+  /// Takes the last correction back.
+  private func undo(_ correction: WordCorrection) {
+    lastCorrection = nil
+    undoManager?.removeAllActions(withTarget: note)
+    Task { await commands.undo(correction) }
   }
 
   /// How the Note was made and where it went: its Template, who transcribed
@@ -510,6 +547,7 @@ private struct OtherRow: View {
   let note: Note
   let player: RecordingPlayer
   let showsKind: Bool
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @ScaledMetric(relativeTo: .body) private var glyphWidth: CGFloat = 24
 
   var body: some View {
@@ -518,20 +556,22 @@ private struct OtherRow: View {
         Image(systemName: systemImage)
           .foregroundStyle(.secondary)
           .frame(width: glyphWidth)
-          .accessibilityLabel(Text(kindName))
       }
       VStack(alignment: .leading, spacing: Spacing.xxs) {
         Text(text)
           .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
-        if let meta {
+        if let meta = MetaLine.text(metaParts) {
           meta
             .font(.footnote)
             .foregroundStyle(.secondary)
-            .lineLimit(1)
+            // Never cut at accessibility sizes.
+            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
         }
       }
     }
-    .accessibilityElement(children: .combine)
+    // Read as words, without the line's dots: the sentence, then its facts.
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(MetaLine.accessibilityLabel(Text(text), parts: metaParts))
     .evidenceActions(
       copying: text, playback: playback, replay: note.replay(of: evidence), note: note,
       player: player)
@@ -572,26 +612,24 @@ private struct OtherRow: View {
     }
   }
 
-  /// An Item's who, by when (red once past) and whether the Engine was
-  /// unsure; a Flagged Mark's moment in the Recording.
-  private var meta: Text? {
+  /// A Flagged Mark's moment in the Recording; an Item's kind where kinds
+  /// share a section, who, by when (red once past) and whether the Engine
+  /// was unsure.
+  private var metaParts: [MetaLine.Part] {
     switch row {
     case .flag(let flag, _):
-      return Text(
-        Duration.milliseconds(flag.markMilliseconds).formatted(.time(pattern: .minuteSecond))
-      )
-      .font(Typography.liveNumerals(.footnote))
+      let time = Duration.milliseconds(flag.markMilliseconds).formatted(
+        .time(pattern: .minuteSecond))
+      return [MetaLine.Part(Text("Flagged at \(time)").font(Typography.liveNumerals(.footnote)))]
     case .item(let item):
-      var parts: [Text] = []
-      if let owner = item.ownerFact { parts.append(Text(owner)) }
+      var parts: [MetaLine.Part] = []
+      if showsKind { parts.append(MetaLine.Part(Text(kindName))) }
+      if let owner = item.ownerFact { parts.append(MetaLine.Part(Text(owner))) }
       if let due = item.due {
-        parts.append(
-          item.isOverdue(due, now: .now)
-            ? Text(item.dueText(due)).foregroundStyle(Color.red) : Text(item.dueText(due)))
+        parts.append(MetaLine.due(item.dueText(due), isOverdue: item.content.isOverdue(now: .now)))
       }
-      if item.confidence <= 0.5 { parts.append(Text("Unsure")) }
-      guard let first = parts.first else { return nil }
-      return parts.dropFirst().reduce(first) { $0 + Text(verbatim: " · ") + $1 }
+      if item.confidence <= 0.5 { parts.append(MetaLine.Part(Text("Unsure"))) }
+      return parts
     }
   }
 }
@@ -628,6 +666,8 @@ private struct TranscriptRow: View {
   let note: Note
   let player: RecordingPlayer
   let canReplay: Bool
+  /// Every paragraph, for how many matches a correction changes.
+  let transcript: [String]
   let correct: (_ heard: String, _ meant: String) -> Void
   @State private var isCorrecting = false
 
@@ -650,7 +690,9 @@ private struct TranscriptRow: View {
         .font(Typography.liveNumerals(.footnote))
         .foregroundStyle(.secondary)
       }
-      .buttonStyle(.borderless)
+      // Quiet, never the tint; a 44 pt target around the small time.
+      .buttonStyle(.plain)
+      .contentShape(Rectangle().inset(by: -13))
       .disabled(!canReplay)
       .accessibilityLabel(isPlaying ? Text("Stop") : Text("Play from here"))
       Group {
@@ -673,7 +715,7 @@ private struct TranscriptRow: View {
       }
     }
     .sheet(isPresented: $isCorrecting) {
-      CorrectWordView(paragraph: segment.text, save: correct)
+      CorrectWordView(paragraph: segment.text, transcript: transcript, save: correct)
     }
   }
 }

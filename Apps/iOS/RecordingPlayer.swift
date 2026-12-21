@@ -30,6 +30,9 @@ final class RecordingPlayer: NSObject, AVAudioPlayerDelegate {
   /// The Note whose whole Recording is paused, ready to go on where it was.
   private(set) var pausedNoteID: UUID?
   private(set) var problem: LocalizedStringResource?
+  /// What the Wearer tried to play when `problem` was left, so the screen
+  /// says it beside that control.
+  private(set) var failedPlayback: Playback?
   @ObservationIgnored private var player: AVAudioPlayer?
   @ObservationIgnored private var stopTask: Task<Void, Never>?
 
@@ -97,6 +100,7 @@ final class RecordingPlayer: NSObject, AVAudioPlayerDelegate {
       self.player = player
       playing = playback
       problem = nil
+      failedPlayback = nil
       if let duration {
         stopTask = Task { [weak self] in
           try? await Task.sleep(for: duration)
@@ -108,6 +112,7 @@ final class RecordingPlayer: NSObject, AVAudioPlayerDelegate {
       Logger(category: "RecordingPlayer").error(
         "Recording for note \(note.id, privacy: .public) did not play: \(error)")
       problem = LocalizedStringResource("This Recording can't be played.")
+      failedPlayback = playback
     }
   }
 
@@ -127,6 +132,7 @@ final class RecordingPlayer: NSObject, AVAudioPlayerDelegate {
     playing = nil
     pausedNoteID = nil
     problem = nil
+    failedPlayback = nil
   }
 
   nonisolated func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {

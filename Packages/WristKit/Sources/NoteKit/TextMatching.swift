@@ -26,3 +26,12 @@ extension NSRegularExpression {
     firstMatch(in: text, range: NSRange(text.startIndex..., in: text)) != nil
   }
 }
+
+extension String {
+  /// How many times `word` stands whole in this text, matched as a
+  /// correction replaces it: exactly, no letter or digit touching it.
+  public func wholeWordCount(of word: String) -> Int {
+    guard let expression = NSRegularExpression.wholeWord(word) else { return 0 }
+    return expression.numberOfMatches(in: self, range: NSRange(startIndex..., in: self))
+  }
+}

@@ -85,7 +85,7 @@ import WristKitTestSupport
     let pipeline = pipeline(engine, profile: Profile(vocabulary: ["Kubernetes"]))
     let noteID = try await record(with: pipeline)
 
-    try await pipeline.correct(noteID: noteID, segmentID: 0, heard: "Lann", meant: "Lan")
+    try await pipeline.correct(noteID: noteID, heard: "Lann", meant: "Lan")
     try await record(with: pipeline)
 
     #expect(try learnedTerms() == ["Lan"])
@@ -102,8 +102,8 @@ import WristKitTestSupport
     let pipeline = pipeline(engine)
     let noteID = try await record(with: pipeline)
 
-    try await pipeline.correct(noteID: noteID, segmentID: 0, heard: "Minhh", meant: "Minh")
-    try await pipeline.correct(noteID: noteID, segmentID: 0, heard: "minhh", meant: "minh")
+    try await pipeline.correct(noteID: noteID, heard: "Minhh", meant: "Minh")
+    try await pipeline.correct(noteID: noteID, heard: "minhh", meant: "minh")
     try await record(with: pipeline)
     try await record(with: pipeline)
 
@@ -112,21 +112,55 @@ import WristKitTestSupport
     #expect(inputs.suffix(2).map(\.vocabulary) == [["Minh"], ["Minh"]])
   }
 
-  @Test @MainActor func aCorrectionReplacesWholeWordsOnlyAndLeavesOtherSegmentsAlone() async throws
-  {
+  @Test @MainActor func aCorrectionReplacesWholeWordsOnlyInEverySegment() async throws {
     let engine = ScriptedEngine(
       draft: Fixture.draft(segments: [
         Fixture.segment(0, "Lan, Lana and Lan."), Fixture.segment(1, "Lan again."),
+        Fixture.segment(2, "Lana only."),
       ]))
     let pipeline = pipeline(engine)
     let noteID = try await record(with: pipeline)
 
-    try await pipeline.correct(noteID: noteID, segmentID: 0, heard: "Lan", meant: "Lân")
+    try await pipeline.correct(noteID: noteID, heard: "Lan", meant: "Lân")
 
     let note = try #require(try storedNote(noteID))
     let texts = note.segments.sorted { $0.id < $1.id }.map(\.text)
-    #expect(texts == ["Lân, Lana and Lân.", "Lan again."])
+    #expect(texts == ["Lân, Lana and Lân.", "Lân again.", "Lana only."])
     #expect(try learnedTerms() == ["Lân"])
+  }
+
+  @Test @MainActor func undoingACorrectionPutsTheTranscriptBackAndForgetsWhatItTaught()
+    async throws
+  {
+    let engine = ScriptedEngine(
+      draft: Fixture.draft(segments: [
+        Fixture.segment(0, "Ask Lann."), Fixture.segment(1, "Lann again."),
+      ]))
+    let pipeline = pipeline(engine)
+    let noteID = try await record(with: pipeline)
+
+    let correction = try #require(
+      try await pipeline.correct(noteID: noteID, heard: "Lann", meant: "Lan"))
+    try await pipeline.undo(correction)
+
+    let note = try #require(try storedNote(noteID))
+    #expect(note.segments.sorted { $0.id < $1.id }.map(\.text) == ["Ask Lann.", "Lann again."])
+    #expect(try learnedTerms().isEmpty)
+  }
+
+  @Test @MainActor func undoingACorrectionKeepsATermLearnedBefore() async throws {
+    let engine = ScriptedEngine(draft: Self.draft("Ask Minhh, then minhh."))
+    let pipeline = pipeline(engine)
+    let noteID = try await record(with: pipeline)
+
+    try await pipeline.correct(noteID: noteID, heard: "Minhh", meant: "Minh")
+    let second = try #require(
+      try await pipeline.correct(noteID: noteID, heard: "minhh", meant: "Minh"))
+    try await pipeline.undo(second)
+
+    let note = try #require(try storedNote(noteID))
+    #expect(note.segments.first?.text == "Ask Minh, then minhh.")
+    #expect(try learnedTerms() == ["Minh"])
   }
 
   @Test @MainActor func aWordTheSegmentDoesNotContainChangesAndLearnsNothing() async throws {
@@ -134,9 +168,8 @@ import WristKitTestSupport
     let pipeline = pipeline(engine)
     let noteID = try await record(with: pipeline)
 
-    try await pipeline.correct(noteID: noteID, segmentID: 0, heard: "Lann", meant: "Lan")
-    try await pipeline.correct(noteID: noteID, segmentID: 9, heard: "deck", meant: "Deck")
-    try await pipeline.correct(noteID: UUID(), segmentID: 0, heard: "deck", meant: "Deck")
+    try await pipeline.correct(noteID: noteID, heard: "Lann", meant: "Lan")
+    try await pipeline.correct(noteID: UUID(), heard: "deck", meant: "Deck")
 
     #expect(try learnedTerms().isEmpty)
     let note = try #require(try storedNote(noteID))
@@ -149,7 +182,7 @@ import WristKitTestSupport
       ["<Kubernetes>", "Lan\nNguyen", "lan nguyen", " "] + (1...60).map { "term\($0)" }
     let pipeline = pipeline(engine, profile: Profile(name: "Huy", vocabulary: vocabulary))
     let noteID = try await record(with: pipeline)
-    try await pipeline.correct(noteID: noteID, segmentID: 0, heard: "Minhh", meant: "Minh")
+    try await pipeline.correct(noteID: noteID, heard: "Minhh", meant: "Minh")
     try await record(with: pipeline)
 
     let keywords = try #require(await engine.inputs.last).vocabulary
@@ -176,7 +209,7 @@ import WristKitTestSupport
     for number in 1...60 {
       clock.current += 1
       try await pipeline.correct(
-        noteID: noteID, segmentID: 0, heard: "word\(number)", meant: "Word\(number)")
+        noteID: noteID, heard: "word\(number)", meant: "Word\(number)")
     }
     try await record(with: pipeline)
 

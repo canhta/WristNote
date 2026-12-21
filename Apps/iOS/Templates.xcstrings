@@ -749,23 +749,6 @@
         }
       }
     },
-    "Template changed. Write this Note again": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Template changed. Write this Note again"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mẫu đã thay đổi. Viết lại ghi chú này"
-          }
-        }
-      }
-    },
     "Templates": {
       "extractionState": "manual",
       "localizations": {
@@ -1340,6 +1323,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Viết ghi chú theo mẫu"
+          }
+        }
+      }
+    },
+    "The Template has changed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Template has changed."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mẫu đã thay đổi."
           }
         }
       }

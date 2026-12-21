@@ -6,7 +6,8 @@ import SwiftUI
 /// Add to Reminders from the iPhone Note: the Note's to-dos not yet in
 /// Reminders, with the open ones of the kinds its Template counts as to-dos
 /// switched on (Commitments and Tasks by default). The Wearer switches some
-/// off, edits any, and adds them with the toolbar's "Add n". From one
+/// off, edits any, and adds them with the toolbar's "Add n" ("Add", off,
+/// while none is chosen). From one
 /// to-do's menu, only that to-do is on.
 struct RemindersSheet: View {
   let note: Note
@@ -24,6 +25,7 @@ struct RemindersSheet: View {
   struct Draft: Identifiable, Hashable {
     var edit: ToDoEdit
     let kind: ItemKind
+    let isDone: Bool
     var isChosen: Bool
     var id: Int { edit.position }
   }
@@ -37,7 +39,7 @@ struct RemindersSheet: View {
         .filter { $0.kind.isToDo && !$0.isInReminders }
         .map { item in
           Draft(
-            edit: ToDoEdit(item), kind: item.kind,
+            edit: ToDoEdit(item), kind: item.kind, isDone: item.isDone,
             isChosen: position.map { $0 == item.position } ?? note.choosesForReminders(item))
         })
   }
@@ -94,22 +96,22 @@ struct RemindersSheet: View {
       .sensoryFeedback(.success, trigger: added)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
-          Button(role: .close) { dismiss() }
+          Button("Cancel") { dismiss() }
         }
         ToolbarItem(placement: .confirmationAction) {
           Button {
             Task { await add() }
           } label: {
-            Text("Add \(chosenCount)")
+            if chosenCount == 0 {
+              Text("Add")
+            } else {
+              Text("Add \(chosenCount)")
+            }
           }
-          .buttonStyle(.glassProminent)
-          .tint(Color.primary)
           .disabled(chosenCount == 0 || isAdding)
         }
       }
     }
-    // The sheet's buttons in the system's ink: lime is Record's alone.
-    .tint(Color.primary)
   }
 
   private func add() async {
@@ -142,10 +144,11 @@ private struct ChoiceRow: View {
     Toggle(isOn: $draft.isChosen) {
       VStack(alignment: .leading, spacing: Spacing.xxs) {
         Text(draft.edit.title)
-        if let facts {
-          Text(facts)
+        if let meta = MetaLine.text(parts) {
+          meta
             .font(.footnote)
             .foregroundStyle(.secondary)
+            .accessibilityLabel(MetaLine.accessibilityLabel(parts: parts))
         }
       }
     }
@@ -159,17 +162,21 @@ private struct ChoiceRow: View {
     }
   }
 
-  /// When it is due and how urgent, as one meta line.
-  private var facts: String? {
-    var parts: [String] = []
+  /// When it is due, red once past as on the Note, and how urgent, as one
+  /// meta line.
+  private var parts: [MetaLine.Part] {
+    var parts: [MetaLine.Part] = []
     if let due = draft.edit.due {
-      parts.append(
+      let text =
         draft.edit.dueHasTime
-          ? due.formatted(.dateTime.weekday().day().month().hour().minute())
-          : due.formatted(.dateTime.weekday().day().month()))
+        ? due.formatted(.dateTime.weekday().day().month().hour().minute())
+        : due.formatted(.dateTime.weekday().day().month())
+      let isOverdue =
+        !draft.isDone && DueDate.isPast(due, hasTime: draft.edit.dueHasTime, now: .now)
+      parts.append(MetaLine.due(text, isOverdue: isOverdue))
     }
-    if let priority = draft.edit.priority { parts.append(priority.name()) }
-    return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    if let priority = draft.edit.priority { parts.append(MetaLine.Part(Text(priority.name()))) }
+    return parts
   }
 }
 
@@ -189,9 +196,11 @@ private struct ToDoEditor: View {
       }
       Section {
         Toggle("Due Date", isOn: hasDue)
+          .tint(.green)
         if let due = Binding($draft.edit.due) {
           DatePicker("Date", selection: due, displayedComponents: .date)
           Toggle("Time", isOn: $draft.edit.dueHasTime)
+            .tint(.green)
           if draft.edit.dueHasTime {
             DatePicker("Time", selection: due, displayedComponents: .hourAndMinute)
           }
@@ -207,6 +216,7 @@ private struct ToDoEditor: View {
       }
       Section {
         Toggle("Add to Reminders", isOn: $draft.isChosen)
+          .tint(.green)
       }
     }
     .navigationTitle(Text(draft.kind.heading()))

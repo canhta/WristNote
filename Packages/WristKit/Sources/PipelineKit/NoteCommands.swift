@@ -64,12 +64,22 @@ public struct NoteCommands: Sendable {
     await run("Renaming", noteID) { try await $0.rename(noteID: noteID, to: title) }
   }
 
-  /// Fixes a misheard word in one Segment of a Note's transcript and learns
-  /// the right one.
-  public func correct(noteID: UUID, segmentID: Int, heard: String, meant: String) async {
-    await run("Correcting a word in", noteID) {
-      try await $0.correct(noteID: noteID, segmentID: segmentID, heard: heard, meant: meant)
+  /// Fixes a misheard word everywhere in a Note's transcript and learns the
+  /// right one. Returns what undoes it; nil when nothing changed.
+  public func correct(noteID: UUID, heard: String, meant: String) async -> WordCorrection? {
+    guard let pipeline else { return nil }
+    do {
+      return try await pipeline.correct(noteID: noteID, heard: heard, meant: meant)
+    } catch {
+      Self.logger.error("Correcting a word in note \(noteID, privacy: .public) failed: \(error)")
+      return nil
     }
+  }
+
+  /// Puts a Note's transcript and the learned term back as they were before
+  /// a correction.
+  public func undo(_ correction: WordCorrection) async {
+    await run("Undoing a correction in", correction.noteID) { try await $0.undo(correction) }
   }
 
   /// Ticks a to-do of a Note off, or back on.
