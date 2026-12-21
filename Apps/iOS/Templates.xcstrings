@@ -1293,19 +1293,19 @@
         }
       }
     },
-    "The first Rule that matches picks the Template.": {
+    "If several Rules pick a Template, the first one wins.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The first Rule that matches picks the Template."
+            "value": "If several Rules pick a Template, the first one wins."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quy tắc khớp đầu tiên sẽ chọn mẫu."
+            "value": "Nếu nhiều quy tắc cùng chọn mẫu, quy tắc đầu tiên được dùng."
           }
         }
       }

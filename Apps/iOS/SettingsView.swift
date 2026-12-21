@@ -36,13 +36,9 @@ struct SettingsView: View {
             }
           }
           if model.cannotReadKey, let problem = model.setupProblem {
-            // The problem, then its action as a bordered button in the label
-            // colour, as every action in a list is.
-            VStack(alignment: .leading, spacing: Spacing.s) {
-              ProblemLabel(problem)
-              Button("Try Again") { Task { await model.refresh() } }
-                .buttonStyle(.bordered)
-            }
+            // The problem, then its action as a whole row led by its glyph.
+            ProblemLabel(problem)
+            Button("Try Again", systemImage: "arrow.clockwise") { Task { await model.refresh() } }
           }
         }
         Section {

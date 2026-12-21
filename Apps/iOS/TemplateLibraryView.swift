@@ -48,8 +48,6 @@ struct TemplateLibraryView: View {
             Image(systemName: "plus")
           }
         }
-        .labelStyle(.tight)
-        .buttonStyle(.bordered)
       } header: {
         Text(template: "Yours")
       } footer: {

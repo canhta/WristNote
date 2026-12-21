@@ -44,10 +44,8 @@ struct RulesSettingsView: View {
         .onDelete { model.remove(atOffsets: $0) }
         .onMove { model.move(fromOffsets: $0, toOffset: $1) }
         Button("Add Rule", systemImage: "plus") { isAdding = true }
-          .labelStyle(.tight)
-          .buttonStyle(.bordered)
       } footer: {
-        Text(template: "The first Rule that matches picks the Template.")
+        Text(template: "If several Rules pick a Template, the first one wins.")
       }
     }
     .sheetTitle(Text("Rules"))

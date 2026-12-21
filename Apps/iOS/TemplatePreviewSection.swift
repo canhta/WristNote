@@ -72,8 +72,6 @@ struct TemplatePreviewSection: View {
             Image(systemName: "eye")
           }
         }
-        .labelStyle(.tight)
-        .buttonStyle(.bordered)
         .disabled(!isReady || isWorking)
         switch phase {
         case .idle:
@@ -97,16 +95,22 @@ struct TemplatePreviewSection: View {
           Button {
             Task { await use(on: noteID) }
           } label: {
-            Text(template: "Use for This Note")
+            Label {
+              Text(template: "Use for This Note")
+            } icon: {
+              Image(systemName: "checkmark.circle")
+            }
           }
-          .buttonStyle(.bordered)
           if mode != .auto {
             Button {
               makeDefault(mode)
             } label: {
-              Text(template: "Make Default for \(mode.templateName)")
+              Label {
+                Text(template: "Make Default for \(mode.templateName)")
+              } icon: {
+                Image(systemName: "star")
+              }
             }
-            .buttonStyle(.bordered)
           }
         }
       }
