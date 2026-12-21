@@ -117,7 +117,10 @@ struct WristNoteApp: App {
     _rulesSettings = State(initialValue: RulesSettingsModel(destinations: [reminders]))
     _templates = State(initialValue: TemplatesModel(container: try? store.get()))
     _engineSetup = State(
-      initialValue: EngineSetupModel(setup: setup, selection: selection, apple: apple) {
+      initialValue: EngineSetupModel(
+        setup: setup, keyCheck: OpenAIKeyCheck(transport: URLSessionTransport()),
+        selection: selection, apple: apple
+      ) {
         await pipeline?.handle(.engineBecameReady)
       })
     _remindersSetup = State(

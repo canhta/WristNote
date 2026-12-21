@@ -38,17 +38,19 @@ final class EngineSetupModel {
   private(set) var problem: LocalizedStringResource?
 
   @ObservationIgnored private let setup: OpenAISetup
+  @ObservationIgnored private let keyCheck: OpenAIKeyCheck
   @ObservationIgnored private let selection: EngineSelection
   @ObservationIgnored private let apple: @Sendable () -> AppleCapabilities
   @ObservationIgnored private let engineBecameReady: @Sendable () async -> Void
   private let logger = Logger(category: "EngineSetup")
 
   init(
-    setup: OpenAISetup, selection: EngineSelection,
+    setup: OpenAISetup, keyCheck: OpenAIKeyCheck, selection: EngineSelection,
     apple: @escaping @Sendable () -> AppleCapabilities,
     engineBecameReady: @escaping @Sendable () async -> Void
   ) {
     self.setup = setup
+    self.keyCheck = keyCheck
     self.selection = selection
     self.apple = apple
     self.engineBecameReady = engineBecameReady
@@ -65,14 +67,22 @@ final class EngineSetupModel {
     if isReady && !wasReady { await engineBecameReady() }
   }
 
-  /// Records that the Wearer accepted the disclosure and saves their key,
-  /// then processes Notes that were waiting for it.
+  /// Asks OpenAI about the key, then records that the Wearer accepted the
+  /// disclosure and saves the key, and processes Notes that were waiting for
+  /// it. A key OpenAI refuses is not saved; one it could not be asked about
+  /// is, and Recordings wait for it as for any key.
   func accept(key: String) async {
-    do {
-      try setup.accept(OpenAIDisclosure.current(), key: key)
-    } catch OpenAISetup.SetupError.emptyKey {
+    guard !key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
       problem = LocalizedStringResource("Paste your OpenAI key.")
       return
+    }
+    if await keyCheck.check(key) == .refused {
+      logger.info("OpenAI refused the key; not saved")
+      problem = LocalizedStringResource("OpenAI refused this key.")
+      return
+    }
+    do {
+      try setup.accept(OpenAIDisclosure.current(), key: key)
     } catch {
       logger.error("Saving the key failed: \(error)")
       problem = LocalizedStringResource("Couldn't save the key.")

@@ -5,7 +5,8 @@ import SwiftUI
 /// First run: notifications, the Engine (its OpenAI key), then the optional Calendar and
 /// Reminders, each the Settings page it is also reachable from. One page at a
 /// time (DESIGN.md, Components): the voice ring fills a step at a time around the step's
-/// glyph, a large left-aligned title, one or two sentences, and one action at the bottom.
+/// glyph, a large left-aligned title, one or two sentences, and one action at the bottom
+/// (with Not Now under it while the key is missing).
 struct OnboardingView: View {
   @Environment(OnboardingModel.self) private var model
   @Environment(EngineSetupModel.self) private var engineSetup
@@ -40,25 +41,19 @@ struct OnboardingView: View {
         .scrollBounceBehavior(.basedOnSize)
       }
       // One prominent action, in a bar the content never scrolls under: on
-      // the key's page, until an Engine is ready, adding the key is the step;
-      // then Continue.
+      // the key's page, until an Engine is ready, adding the key is the step,
+      // and Not Now leaves it for later (Recordings wait, and the Notes
+      // screen offers the key); then Continue.
       .safeAreaBar(edge: .bottom) {
-        Button {
+        VStack(spacing: Spacing.s) {
           if needsKey {
-            isSettingUpEngine = true
+            ProminentButton("Add Key") { isSettingUpEngine = true }
+            Button("Not Now") { Task { await advance() } }
+              .controlSize(.large)
           } else {
-            Task { await advance() }
+            ProminentButton(advanceTitle) { Task { await advance() } }
           }
-        } label: {
-          Text(needsKey ? LocalizedStringKey("Add Your OpenAI Key") : advanceTitle)
-            .frame(maxWidth: .infinity)
         }
-        // Glass in the label colour: lime is Record's alone (DESIGN.md,
-        // Colour).
-        .buttonStyle(.glassProminent)
-        .tint(Color.primary)
-        .controlSize(.large)
-        .disabled(!needsKey && !model.canAdvance(engineReady: engineSetup.isReady))
         .padding(.horizontal, Spacing.xl)
         .padding(.bottom, Spacing.s)
       }
@@ -89,7 +84,7 @@ struct OnboardingView: View {
   private var needsKey: Bool { model.step == .engine && !engineSetup.isReady }
 
   private var advanceTitle: LocalizedStringKey {
-    model.step?.isOptional == true ? "Done" : "Continue"
+    model.isOnLastStep ? "Done" : "Continue"
   }
 
   private var title: LocalizedStringKey {
@@ -102,8 +97,8 @@ struct OnboardingView: View {
 
   private var systemImage: String {
     switch model.step {
-    case .permissions, nil: "bell.badge"
-    case .engine: "key"
+    case .permissions, nil: "bell.badge.fill"
+    case .engine: "key.fill"
     case .calendarAndReminders: "calendar"
     }
   }
@@ -121,11 +116,9 @@ struct OnboardingView: View {
   }
 
   @ViewBuilder private var permissions: some View {
-    Text("The ring on your Watch moves with your voice.")
-    Text(
-      "A notification tells you when a Note is ready, on iPhone and Watch. The Watch asks for the microphone when you first record."
-    )
-    .foregroundStyle(.secondary)
+    Text("Notifications tell you when a Note is ready, with its to-dos, and when one needs you.")
+    Text("They show on your Watch too. The Watch asks for the microphone when you first record.")
+      .foregroundStyle(.secondary)
   }
 
   @ViewBuilder private var engine: some View {
@@ -134,24 +127,25 @@ struct OnboardingView: View {
         "Apple Intelligence writes your Notes on this iPhone. With your OpenAI key, OpenAI transcribes, and writes when this iPhone can't."
       )
       .foregroundStyle(.secondary)
-      // Optional here, so neutral: lime is the bottom action's.
-      Button("Add Your OpenAI Key", systemImage: "key") { isSettingUpEngine = true }
+      // Optional here, so quieter than the bottom action.
+      Button("Add Key", systemImage: "key.fill") { isSettingUpEngine = true }
         .buttonStyle(.bordered)
-        .tint(.primary)
     } else {
       openAIEngine
     }
   }
 
   @ViewBuilder private var openAIEngine: some View {
-    Text(
-      "OpenAI writes your Notes with your own key. Until you add it, Recordings wait safely on this iPhone."
-    )
-    .foregroundStyle(.secondary)
     if engineSetup.hasOpenAIKey {
-      Button("Key Saved", systemImage: "checkmark.circle.fill") { isSettingUpEngine = true }
-        .buttonStyle(.bordered)
-        .tint(.primary)
+      Text("OpenAI writes your Notes with your own key.")
+        .foregroundStyle(.secondary)
+      // A status, not an action: the key is changed in Settings.
+      Label("Your key is saved on this iPhone.", systemImage: "checkmark.circle.fill")
+    } else {
+      Text(
+        "OpenAI writes your Notes with your own key. Until you add it, Recordings wait safely on this iPhone."
+      )
+      .foregroundStyle(.secondary)
     }
   }
 
@@ -160,11 +154,13 @@ struct OnboardingView: View {
       .foregroundStyle(.secondary)
     VStack(spacing: 0) {
       OnboardingChoice(
-        title: LocalizedStringKey("Calendar"), systemImage: "calendar", isOn: calendarSetup.isOn
+        title: "Calendar", detail: "Names Notes after your meetings.", systemImage: "calendar",
+        isOn: calendarSetup.isOn
       ) { isChoosingCalendar = true }
       Divider().padding(.leading, Spacing.l)
       OnboardingChoice(
-        title: LocalizedStringKey("Reminders"), systemImage: "checklist", isOn: remindersSetup.isOn
+        title: "Reminders", detail: "Adds your to-dos.", systemImage: "checklist",
+        isOn: remindersSetup.isOn
       ) { isChoosingReminders = true }
     }
     .background(.background.secondary, in: .rect(cornerRadius: Radius.card))
@@ -190,10 +186,11 @@ private struct OnboardingRing: View {
   }
 }
 
-/// An optional setting on the last onboarding page: its name, On or Off, and a
-/// tap that opens its sheet.
+/// An optional setting on the last onboarding page: its name and what it
+/// does, On or Off, and a tap that opens its sheet.
 private struct OnboardingChoice: View {
   let title: LocalizedStringKey
+  let detail: LocalizedStringKey
   let systemImage: String
   let isOn: Bool
   let action: () -> Void
@@ -201,8 +198,17 @@ private struct OnboardingChoice: View {
   var body: some View {
     Button(action: action) {
       HStack {
-        Label(title, systemImage: systemImage)
-          .foregroundStyle(.primary)
+        Label {
+          VStack(alignment: .leading, spacing: Spacing.xs) {
+            Text(title)
+            Text(detail)
+              .font(.subheadline)
+              .foregroundStyle(.secondary)
+          }
+        } icon: {
+          Image(systemName: systemImage)
+        }
+        .foregroundStyle(.primary)
         Spacer()
         Text(isOn ? LocalizedStringKey("On") : LocalizedStringKey("Off"))
           .foregroundStyle(.secondary)

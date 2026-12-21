@@ -121,19 +121,19 @@
         }
       }
     },
-    "A notification tells you when a Note is ready, on iPhone and Watch. The Watch asks for the microphone when you first record.": {
+    "Adds your to-dos.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A notification tells you when a Note is ready, on iPhone and Watch. The Watch asks for the microphone when you first record."
+            "value": "Adds your to-dos."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Thông báo cho bạn biết khi ghi chú sẵn sàng, trên iPhone và Watch. Lần đầu ghi âm, Apple Watch xin quyền dùng micro."
+            "value": "Thêm việc cần làm của bạn."
           }
         }
       }
@@ -820,6 +820,108 @@
         }
       }
     },
+    "Names Notes after your meetings.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Names Notes after your meetings."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đặt tên ghi chú theo cuộc họp."
+          }
+        }
+      }
+    },
+    "No OpenAI Key": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No OpenAI Key"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa có khóa OpenAI"
+          }
+        }
+      }
+    },
+    "Not Now": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not Now"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Để sau"
+          }
+        }
+      }
+    },
+    "Notifications tell you when a Note is ready, with its to-dos, and when one needs you.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications tell you when a Note is ready, with its to-dos, and when one needs you."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thông báo cho bạn biết khi ghi chú sẵn sàng, kèm việc cần làm, và khi ghi chú cần bạn."
+          }
+        }
+      }
+    },
+    "OpenAI refused this key.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI refused this key."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI từ chối khóa này."
+          }
+        }
+      }
+    },
+    "OpenAI writes your Notes with your own key.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI writes your Notes with your own key."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI viết ghi chú bằng khóa của bạn."
+          }
+        }
+      }
+    },
     "Play Evidence": {
       "extractionState": "manual",
       "localizations": {
@@ -833,6 +935,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nghe lại đoạn này"
+          }
+        }
+      }
+    },
+    "Recordings wait safely on this iPhone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recordings wait safely on this iPhone."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bản ghi âm được giữ an toàn trên iPhone này."
           }
         }
       }
@@ -952,6 +1071,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Các bản ghi âm cũng bị xóa, trên iPhone này và Apple Watch."
+          }
+        }
+      }
+    },
+    "They show on your Watch too. The Watch asks for the microphone when you first record.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "They show on your Watch too. The Watch asks for the microphone when you first record."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thông báo cũng hiện trên Apple Watch. Lần đầu ghi âm, Apple Watch xin quyền dùng micro."
           }
         }
       }
@@ -1462,23 +1598,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Giữ âm thanh"
-          }
-        }
-      }
-    },
-    "Key Saved": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Key Saved"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đã lưu khóa"
           }
         }
       }
@@ -3162,23 +3281,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Khi đang ghi âm"
-          }
-        }
-      }
-    },
-    "The ring on your Watch moves with your voice.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The ring on your Watch moves with your voice."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vòng tròn trên Apple Watch chuyển động theo giọng nói của bạn."
           }
         }
       }

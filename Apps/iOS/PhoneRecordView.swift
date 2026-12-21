@@ -276,15 +276,8 @@ private struct EtiquetteSheet: View {
     .padding(Spacing.xl)
     .frame(maxWidth: .infinity, alignment: .leading)
     .safeAreaBar(edge: .bottom) {
-      // Glass in the label colour: lime is Record's alone (DESIGN.md, Colour).
-      Button(action: acknowledge) {
-        Text("Got it")
-          .frame(maxWidth: .infinity)
-      }
-      .buttonStyle(.glassProminent)
-      .controlSize(.large)
-      .tint(Color.primary)
-      .padding(Spacing.xl)
+      ProminentButton("Got it", action: acknowledge)
+        .padding(Spacing.xl)
     }
   }
 }

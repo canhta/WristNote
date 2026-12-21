@@ -112,8 +112,6 @@ struct TemplateEditorView: View {
                 Image(systemName: "plus")
               }
             }
-            .labelStyle(.tight)
-            .buttonStyle(.bordered)
           }
         } header: {
           HStack {

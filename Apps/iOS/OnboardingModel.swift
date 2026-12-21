@@ -25,9 +25,7 @@ final class OnboardingModel {
   var step: Onboarding.Step? { onboarding.step }
   var isFinished: Bool { onboarding.isFinished }
 
-  func canAdvance(engineReady: Bool) -> Bool {
-    onboarding.canAdvance(stepDone: step == .engine && engineReady)
-  }
+  var isOnLastStep: Bool { onboarding.isOnLastStep }
 
   /// Moves on. A step whose Continue asks for a permission shows the system
   /// alert first, whatever the Wearer answers.

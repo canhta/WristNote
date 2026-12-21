@@ -170,7 +170,8 @@ import Testing
     (".description(", "Localizable"), (".configurationDisplayName(", "Localizable"),
     (".widgetLabel(", "Localizable"), ("ControlWidgetToggle(", "Localizable"),
     ("LocalizedStringKey(", "Localizable"), ("LocalizedStringResource(", "Localizable"),
-    ("String(localized:", "Localizable"), ("templateString(", "Templates"),
+    ("String(localized:", "Localizable"), ("AttributedString(localized:", "Localizable"),
+    ("templateString(", "Templates"),
     ("IntentDescription(", "Localizable"), ("localized(", "Localizable"),
   ]
 

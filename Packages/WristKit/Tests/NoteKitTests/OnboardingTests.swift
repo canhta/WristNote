@@ -8,12 +8,15 @@ import Testing
     try #require(UserDefaults(suiteName: "OnboardingTests-\(UUID())"))
   }
 
-  @Test func theStepsAreNotificationsThenEngineThenOptionalCalendarAndReminders() throws {
-    let onboarding = Onboarding(in: try defaults())
+  @Test func theStepsAreNotificationsThenEngineThenCalendarAndReminders() throws {
+    var onboarding = Onboarding(in: try defaults())
 
     #expect(Onboarding.Step.allCases == [.permissions, .engine, .calendarAndReminders])
-    #expect(Onboarding.Step.allCases.filter(\.isOptional) == [.calendarAndReminders])
     #expect(onboarding.step == .permissions)
+    #expect(!onboarding.isOnLastStep)
+    onboarding.advance()
+    onboarding.advance()
+    #expect(onboarding.isOnLastStep)
   }
 
   @Test func advancingWalksTheStepsAndTheLastOneFinishesOnboarding() throws {
@@ -53,27 +56,13 @@ import Testing
 
   /// The HIG's screen before a system alert has one button, Continue, and
   /// that button opens the alert: the Wearer never has to do something first.
-  @Test func thePermissionsStepAsksOnContinueSoItAlwaysMovesOn() throws {
+  @Test func thePermissionsStepAsksOnContinue() throws {
     let onboarding = Onboarding(in: try defaults())
 
     #expect(onboarding.step == .permissions)
     #expect(onboarding.step?.asksPermissionOnContinue == true)
-    #expect(onboarding.canAdvance(stepDone: false))
     #expect(
       Onboarding.Step.allCases.filter(\.asksPermissionOnContinue) == [.permissions])
-  }
-
-  @Test func theEngineStepMovesOnOnlyOnceDoneAndTheOptionalOneAnyway() throws {
-    var onboarding = Onboarding(in: try defaults())
-
-    onboarding.advance()
-    #expect(onboarding.step == .engine)
-    #expect(!onboarding.canAdvance(stepDone: false))
-    #expect(onboarding.canAdvance(stepDone: true))
-
-    onboarding.advance()
-    #expect(onboarding.step == .calendarAndReminders)
-    #expect(onboarding.canAdvance(stepDone: false))
   }
 
   @Test func aNewWearerIsShownOnboarding() throws {

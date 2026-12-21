@@ -24,9 +24,18 @@ struct OpenAIKeySettingsView: View {
   /// saved key.
   @State private var isReplacing = false
   @FocusState private var isKeyFocused: Bool
-  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   private let disclosure = OpenAIDisclosure.current()
+
+  /// "Create a key at platform.openai.com.", the address an underlined link.
+  private static var createKeyFooter: AttributedString {
+    var text = AttributedString(
+      localized: "Create a key at [platform.openai.com](https://platform.openai.com/api-keys).")
+    for run in text.runs where run.link != nil {
+      text[run.range].underlineStyle = .single
+    }
+    return text
+  }
 
   /// Accepts the disclosure and saves the key in one action.
   private func save() {
@@ -59,18 +68,10 @@ struct OpenAIKeySettingsView: View {
       }
       if model.hasOpenAIKey && !isReplacing {
         Section {
-          // Actions in a list are bordered buttons, so they never read as
-          // plain text: Replace in the label colour, Remove in the system red.
-          let layout =
-            dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.s))
-            : AnyLayout(HStackLayout(spacing: Spacing.m))
-          layout {
-            Button("Replace Key") { isReplacing = true }
-            Button("Remove Key", role: .destructive) { model.removeKey() }
-              .tint(.red)
-          }
-          .buttonStyle(.bordered)
+          // Actions in a list are whole rows led by their glyph, as in
+          // Settings; Remove in the system red.
+          Button("Replace Key", systemImage: "arrow.triangle.2.circlepath") { isReplacing = true }
+          Button("Remove Key", systemImage: "trash", role: .destructive) { model.removeKey() }
         } footer: {
           Text("Your key is saved on this iPhone.")
         }
@@ -85,8 +86,8 @@ struct OpenAIKeySettingsView: View {
             .onAppear { if isReplacing { isKeyFocused = true } }
         } footer: {
           // The page that makes keys, one tap away: the address is the link,
-          // in the label colour against the quiet footer.
-          Text("Create a key at [platform.openai.com](https://platform.openai.com/api-keys).")
+          // underlined so it reads as one in the label colour.
+          Text(Self.createKeyFooter)
         }
       }
       if let problem = model.cannotReadKey ? model.setupProblem : model.problem {
@@ -99,8 +100,13 @@ struct OpenAIKeySettingsView: View {
         // Words, not a bare checkmark: saving also agrees to the disclosure
         // above, so the button says so.
         ToolbarItem(placement: .confirmationAction) {
-          Button("Agree and Save Key", action: save)
-            .disabled(key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || isSaving)
+          // OpenAI is asked about the key first, a moment at most.
+          if isSaving {
+            ProgressView()
+          } else {
+            Button("Agree and Save Key", action: save)
+              .disabled(key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+          }
         }
       }
     }

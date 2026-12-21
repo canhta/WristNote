@@ -540,9 +540,9 @@ extension NoteListView {
     // Record is the bar's alone: the empty state never repeats it.
     if leadsWithKeySetup {
       ContentUnavailableView {
-        Label("Add Your OpenAI Key", systemImage: "key.fill")
+        Label("No OpenAI Key", systemImage: "key.fill")
       } description: {
-        if let blockText = engineSetup.blockText { Text(blockText) }
+        Text("Recordings wait safely on this iPhone.")
       } actions: {
         Button("Add Key") { isSettingUpEngine = true }
           .buttonStyle(.bordered)

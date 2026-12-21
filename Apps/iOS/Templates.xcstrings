@@ -256,6 +256,23 @@
         }
       }
     },
+    "If several Rules pick a Template, the first one wins.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If several Rules pick a Template, the first one wins."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nếu nhiều quy tắc cùng chọn mẫu, quy tắc đầu tiên được dùng."
+          }
+        }
+      }
+    },
     "Used for new Notes in this Series. With None, your Rules and Mode defaults apply.": {
       "extractionState": "manual",
       "localizations": {
@@ -1272,23 +1289,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Chuỗi hoặc quy tắc có thể chọn mẫu khác."
-          }
-        }
-      }
-    },
-    "The first Rule that matches picks the Template.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The first Rule that matches picks the Template."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quy tắc khớp đầu tiên sẽ chọn mẫu."
           }
         }
       }
