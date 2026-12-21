@@ -61,6 +61,7 @@ struct CorrectWordView: View {
             Picker("Heard", selection: $heard) {
               ForEach(words, id: \.self) { Text($0).tag($0) }
             }
+            .tint(.secondary)
           } else {
             LabeledContent("Heard") {
               TextField(text: $heard, prompt: Text(verbatim: "")) { Text("Heard") }

@@ -13,6 +13,8 @@ struct RecordingScrubber: View {
   /// Where a drag holds the scrubber, until it lets go.
   @State private var dragPosition: TimeInterval?
   @ScaledMetric(relativeTo: .title) private var buttonSize: CGFloat = 36
+  /// The play button's hit area, never under the 44 pt minimum.
+  private var targetSize: CGFloat { max(buttonSize, 44) }
 
   private var duration: TimeInterval {
     Double(note.recording?.durationMilliseconds ?? 0) / 1000
@@ -21,14 +23,13 @@ struct RecordingScrubber: View {
   private var isPlaying: Bool { player.playing == .recording(note.id) }
 
   var body: some View {
-    VStack(alignment: .leading, spacing: Spacing.s) {
-      scrubber
-      // Said right here, under the control that failed.
-      if let problem = player.problem, player.failedPlayback == .recording(note.id) {
-        ProblemLabel(problem)
-          .font(.subheadline)
-      }
-    }
+    scrubber
+  }
+
+  /// Why the Recording can't play, said where its times were, so nothing
+  /// under the player moves.
+  private var problem: LocalizedStringResource? {
+    player.failedPlayback == .recording(note.id) ? player.problem : nil
   }
 
   private var scrubber: some View {
@@ -43,6 +44,8 @@ struct RecordingScrubber: View {
             .symbolRenderingMode(.hierarchical)
             .frame(width: buttonSize, height: buttonSize)
             .contentTransition(.symbolEffect(.replace))
+            .frame(width: targetSize, height: targetSize)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.borderless)
         .foregroundStyle(Color.primary)
@@ -61,14 +64,20 @@ struct RecordingScrubber: View {
           }
           .tint(Color.secondary)
           .accessibilityValue(Text(Self.time(position)))
-          HStack {
-            Text(Self.time(position))
-            Spacer()
-            Text(Self.time(duration))
+          if let problem {
+            ProblemLabel(problem)
+              .font(.caption)
+              .frame(maxWidth: .infinity, alignment: .leading)
+          } else {
+            HStack {
+              Text(Self.time(position))
+              Spacer()
+              Text(Self.time(duration))
+            }
+            .font(Typography.liveNumerals(.caption))
+            .foregroundStyle(.secondary)
+            .accessibilityHidden(true)
           }
-          .font(Typography.liveNumerals(.caption))
-          .foregroundStyle(.secondary)
-          .accessibilityHidden(true)
         }
       }
     }

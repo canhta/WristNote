@@ -23,6 +23,8 @@ struct OpenAIKeySettingsView: View {
   /// Whether the Wearer chose Replace Key: the field shows again over the
   /// saved key.
   @State private var isReplacing = false
+  @FocusState private var isKeyFocused: Bool
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   private let disclosure = OpenAIDisclosure.current()
 
@@ -57,19 +59,34 @@ struct OpenAIKeySettingsView: View {
       }
       if model.hasOpenAIKey && !isReplacing {
         Section {
-          Button("Replace Key") { isReplacing = true }
-          Button("Remove Key", role: .destructive) { model.removeKey() }
+          // Actions in a list are bordered buttons, so they never read as
+          // plain text: Replace in the label colour, Remove in the system red.
+          let layout =
+            dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.s))
+            : AnyLayout(HStackLayout(spacing: Spacing.m))
+          layout {
+            Button("Replace Key") { isReplacing = true }
+            Button("Remove Key", role: .destructive) { model.removeKey() }
+              .tint(.red)
+          }
+          .buttonStyle(.bordered)
         } footer: {
           Text("Your key is saved on this iPhone.")
         }
       } else {
         Section {
-          SecureField("OpenAI API key", text: $key)
+          SecureField("OpenAI Key", text: $key)
+            .focused($isKeyFocused)
             .textContentType(.password)
             .autocorrectionDisabled()
             .textInputAutocapitalization(.never)
+            // Replace Key goes straight to typing the new one.
+            .onAppear { if isReplacing { isKeyFocused = true } }
         } footer: {
-          Text("Create a key at platform.openai.com.")
+          // The page that makes keys, one tap away: the address is the link,
+          // in the label colour against the quiet footer.
+          Text("Create a key at [platform.openai.com](https://platform.openai.com/api-keys).")
         }
       }
       if let problem = model.cannotReadKey ? model.setupProblem : model.problem {

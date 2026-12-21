@@ -48,7 +48,6 @@ struct ImportProgressLine: View {
       .accessibilityValue(percent)
       Button("Cancel", role: .cancel, action: cancel)
         .buttonStyle(.bordered)
-        .tint(Palette.accent)
     }
     .padding(Spacing.l)
     .glassEffect(.regular, in: .rect(cornerRadius: Radius.card))

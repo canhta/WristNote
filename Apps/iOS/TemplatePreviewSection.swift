@@ -61,6 +61,7 @@ struct TemplatePreviewSection: View {
         } label: {
           Text(template: "Try it on")
         }
+        .tint(.secondary)
         Button {
           guard let note = selected else { return }
           preview(note)
@@ -71,6 +72,8 @@ struct TemplatePreviewSection: View {
             Image(systemName: "eye")
           }
         }
+        .labelStyle(.tight)
+        .buttonStyle(.bordered)
         .disabled(!isReady || isWorking)
         switch phase {
         case .idle:
@@ -96,12 +99,14 @@ struct TemplatePreviewSection: View {
           } label: {
             Text(template: "Use for This Note")
           }
+          .buttonStyle(.bordered)
           if mode != .auto {
             Button {
               makeDefault(mode)
             } label: {
               Text(template: "Make Default for \(mode.templateName)")
             }
+            .buttonStyle(.bordered)
           }
         }
       }

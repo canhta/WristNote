@@ -15,7 +15,7 @@ extension XCTestCase {
   /// On the open OpenAI screen: removes a saved key, puts a new one on the
   /// key field with `enter`, and saves it, which closes the screen.
   func saveKey(in app: XCUIApplication, enter: (XCUIElement, XCUIApplication) -> Void) {
-    let field = app.secureTextFields["OpenAI API key"]
+    let field = app.secureTextFields["OpenAI Key"]
     let remove = app.buttons["Remove Key"]
     XCTAssertTrue(waitForEither(field, remove), "The OpenAI screen did not open.")
     if remove.exists {
@@ -35,7 +35,7 @@ extension XCTestCase {
   func ensureKey() {
     let app = launch(["-openEngineSetup"])
     let saved = app.staticTexts["Your key is saved on this iPhone."]
-    let field = app.secureTextFields["OpenAI API key"]
+    let field = app.secureTextFields["OpenAI Key"]
     XCTAssertTrue(waitForEither(saved, field), "The OpenAI screen did not open.")
     guard !saved.exists else { return }
     saveKey(in: app) { OpenAIKey.paste(into: $0, of: $1) }

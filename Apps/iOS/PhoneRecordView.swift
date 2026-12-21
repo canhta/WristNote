@@ -263,7 +263,7 @@ private struct EtiquetteSheet: View {
     VStack(alignment: .leading, spacing: Spacing.m) {
       Image(systemName: "person.2.wave.2.fill")
         .font(.largeTitle)
-        .foregroundStyle(Palette.accent)
+        .foregroundStyle(.secondary)
         .accessibilityHidden(true)
       Text("Tell people you're recording")
         .font(.title2.bold())
@@ -276,14 +276,14 @@ private struct EtiquetteSheet: View {
     .padding(Spacing.xl)
     .frame(maxWidth: .infinity, alignment: .leading)
     .safeAreaBar(edge: .bottom) {
+      // Glass in the label colour: lime is Record's alone (DESIGN.md, Colour).
       Button(action: acknowledge) {
         Text("Got it")
           .frame(maxWidth: .infinity)
-          .foregroundStyle(Palette.onAccent)
       }
       .buttonStyle(.glassProminent)
       .controlSize(.large)
-      .tint(Palette.accentFill)
+      .tint(Color.primary)
       .padding(Spacing.xl)
     }
   }

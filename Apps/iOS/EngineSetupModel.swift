@@ -71,7 +71,7 @@ final class EngineSetupModel {
     do {
       try setup.accept(OpenAIDisclosure.current(), key: key)
     } catch OpenAISetup.SetupError.emptyKey {
-      problem = LocalizedStringResource("Paste your OpenAI API key.")
+      problem = LocalizedStringResource("Paste your OpenAI key.")
       return
     } catch {
       logger.error("Saving the key failed: \(error)")

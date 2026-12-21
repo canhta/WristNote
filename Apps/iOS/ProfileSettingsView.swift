@@ -28,6 +28,7 @@ struct ProfileSettingsView: View {
         Picker("Note Language", selection: $settings.profile.noteLanguage) {
           ForEach(NoteLanguage.allCases, id: \.self) { Text($0.pickerName) }
         }
+        .tint(.secondary)
       } footer: {
         Text("Automatic uses the language you spoke most.")
       }
@@ -42,6 +43,7 @@ struct ProfileSettingsView: View {
           } label: {
             Text(mode.templateName)
           }
+          .tint(.secondary)
         }
       } header: {
         Text(template: "Template for New Notes")

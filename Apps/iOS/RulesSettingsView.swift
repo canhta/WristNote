@@ -44,6 +44,8 @@ struct RulesSettingsView: View {
         .onDelete { model.remove(atOffsets: $0) }
         .onMove { model.move(fromOffsets: $0, toOffset: $1) }
         Button("Add Rule", systemImage: "plus") { isAdding = true }
+          .labelStyle(.tight)
+          .buttonStyle(.bordered)
       } footer: {
         Text(template: "The first Rule that matches picks the Template.")
       }
@@ -197,18 +199,21 @@ private struct RuleEditorView: View {
               Text($0.title).tag($0)
             }
           }
+          .tint(.secondary)
           switch kind {
           case .series:
             Picker("Series", selection: $seriesID) {
               Text("Choose").tag(UUID?.none)
               ForEach(series) { Text($0.title).tag(Optional($0.id)) }
             }
+            .tint(.secondary)
           case .mode:
             Picker("Mode", selection: $mode) {
               ForEach([Mode.memo, .meeting, .lecture], id: \.self) {
                 Text($0.wearerName() ?? "")
               }
             }
+            .tint(.secondary)
           case .word, .eventWord:
             TextField("Word or Phrase", text: $word)
               .textInputAutocapitalization(.never)
@@ -226,6 +231,7 @@ private struct RuleEditorView: View {
           } label: {
             Text(template: "Then")
           }
+          .tint(.secondary)
           if picksTemplate {
             Picker(selection: $templateID) {
               Text(template: "Choose").tag(TemplateID?.none)
@@ -233,11 +239,13 @@ private struct RuleEditorView: View {
             } label: {
               Text(template: "Template")
             }
+            .tint(.secondary)
           } else {
             Picker("Destination", selection: $destination) {
               Text("Choose").tag(DestinationID?.none)
               ForEach(model.destinations) { Text($0.title).tag(Optional($0.id)) }
             }
+            .tint(.secondary)
           }
         }
       }

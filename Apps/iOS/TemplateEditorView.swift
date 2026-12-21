@@ -112,6 +112,8 @@ struct TemplateEditorView: View {
                 Image(systemName: "plus")
               }
             }
+            .labelStyle(.tight)
+            .buttonStyle(.bordered)
           }
         } header: {
           HStack {
@@ -123,6 +125,8 @@ struct TemplateEditorView: View {
               } label: {
                 Text(template: editMode.isEditing ? "Done" : "Reorder")
               }
+              .buttonStyle(.bordered)
+              .controlSize(.small)
               .textCase(nil)
             }
           }

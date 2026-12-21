@@ -295,9 +295,11 @@ struct NoteDetailView: View {
         case .processing:
           Text("The audio is still on this iPhone.")
         case .failed:
-          // The head says the cause as the row does; this says it in full
-          // and what the Wearer can do.
-          Text((note.problem ?? .other).wearerText())
+          // The head says the cause as the row does; this says it in full,
+          // unless the cause is unknown and the head said all there is.
+          if let problem = note.problem, problem != .other {
+            Text(problem.wearerText())
+          }
           Text("The audio is still on this iPhone.")
           if !engineSetup.hasOpenAIKey {
             Text("With your OpenAI key, OpenAI takes over when this iPhone can't.")
@@ -441,7 +443,7 @@ struct NoteDetailView: View {
     note.segments.sorted { $0.startMilliseconds < $1.startMilliseconds }
   }
 
-  /// Corrects every match of `heard` in the transcript, and offers to take
+  /// Corrects every match of `heard` in the Note, and offers to take
   /// it back: in More, and as the system's Undo (shake).
   private func correct(_ heard: String, as meant: String) {
     let noteID = note.id
@@ -620,7 +622,7 @@ private struct OtherRow: View {
     case .flag(let flag, _):
       let time = Duration.milliseconds(flag.markMilliseconds).formatted(
         .time(pattern: .minuteSecond))
-      return [MetaLine.Part(Text("Flagged at \(time)").font(Typography.liveNumerals(.footnote)))]
+      return [MetaLine.Part(Text("Flagged at \(time)").monospacedDigit())]
     case .item(let item):
       var parts: [MetaLine.Part] = []
       if showsKind { parts.append(MetaLine.Part(Text(kindName))) }

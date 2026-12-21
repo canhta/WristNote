@@ -52,10 +52,11 @@ struct OnboardingView: View {
         } label: {
           Text(needsKey ? LocalizedStringKey("Add Your OpenAI Key") : advanceTitle)
             .frame(maxWidth: .infinity)
-            .foregroundStyle(Palette.onAccent)
         }
+        // Glass in the label colour: lime is Record's alone (DESIGN.md,
+        // Colour).
         .buttonStyle(.glassProminent)
-        .tint(Palette.accentFill)
+        .tint(Color.primary)
         .controlSize(.large)
         .disabled(!needsKey && !model.canAdvance(engineReady: engineSetup.isReady))
         .padding(.horizontal, Spacing.xl)

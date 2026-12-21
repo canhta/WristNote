@@ -19,15 +19,51 @@ import WristKitTestSupport
     directory = try Fixture.directory()
   }
 
-  func pipeline(_ engine: any Engine, profile: Profile = Profile()) -> NotePipeline {
+  func pipeline(
+    _ engine: any Engine, profile: Profile = Profile(),
+    templates: TemplateSettings = TemplateSettings()
+  ) -> NotePipeline {
     NotePipeline(
       modelContainer: container,
       inbox: ChunkInbox(directory: directory.appending(path: "chunks")),
       audioDirectory: directory.appending(path: "audio"),
       engine: { engine },
       destinations: [],
-      profile: { profile }
+      profile: { profile },
+      templates: { templates }
     )
+  }
+
+  /// A meeting Note that says "Lann" in every place it shows words, written
+  /// with a Template so it has sections, one Item already in Reminders.
+  static let misheard = NoteDraft(
+    title: "Deck for Lann", oneLiner: "Lann wants the deck by Friday.", mode: .meeting,
+    items: [
+      DraftItem(
+        kind: .commitment, text: "Send Lann the deck.", title: "Send Lann the deck",
+        details: "Lann needs it before the review.", wristText: "Deck to Lann", owner: .me,
+        due: nil, confidence: 0.9, evidence: Evidence(segmentIDs: [0], timestampMilliseconds: 0),
+        quote: "Send Lann the deck"),
+      Fixture.item(.keyPoint, "Lana runs the review.", owner: .others),
+    ],
+    segments: [Fixture.segment(0, "Send Lann the deck by Friday, Lana runs the review.")],
+    sections: [NoteSection(heading: "Lann", text: "- Lann owns the deck.\n- Lana reviews.")])
+
+  /// Records the misheard meeting with a Template and puts its first Item in
+  /// Reminders.
+  func recordMisheard() async throws -> (NotePipeline, UUID) {
+    let pipeline = pipeline(
+      ScriptedEngine(draft: Self.misheard),
+      templates: TemplateSettings(modeDefaults: [.meeting: .oneOnOne]))
+    let chunks = try Fixture.chunks(count: 1, mode: .meeting)
+    for chunk in chunks { try await pipeline.receive(chunk) }
+    let noteID = chunks[0].metadata.recording.noteID
+    try await MainActor.run {
+      let note = try #require(try storedNote(noteID))
+      note.orderedItems.first?.deliveredTo = [.reminders]
+      try container.mainContext.save()
+    }
+    return (pipeline, noteID)
   }
 
   static func draft(_ text: String) -> NoteDraft {
@@ -174,6 +210,47 @@ import WristKitTestSupport
     #expect(try learnedTerms().isEmpty)
     let note = try #require(try storedNote(noteID))
     #expect(note.segments.first?.text == "Send the deck.")
+  }
+
+  @Test @MainActor func aCorrectionChangesEveryPlaceTheNoteShowsTheWord() async throws {
+    let (pipeline, noteID) = try await recordMisheard()
+
+    try await pipeline.correct(noteID: noteID, heard: "Lann", meant: "Lan")
+
+    let note = try #require(try storedNote(noteID))
+    #expect(note.title == "Deck for Lan")
+    #expect(note.oneLiner == "Lan wants the deck by Friday.")
+    #expect(note.segments.first?.text == "Send Lan the deck by Friday, Lana runs the review.")
+    let toDo = try #require(note.orderedItems.first)
+    #expect(toDo.title == "Send Lan the deck")
+    #expect(toDo.details == "Lan needs it before the review.")
+    #expect(toDo.text == "Send Lan the deck.")
+    #expect(toDo.wristText == "Deck to Lan")
+    #expect(toDo.isInReminders, "the reminder is left as it is; the stored Item changes")
+    #expect(note.orderedItems.last?.text == "Lana runs the review.")
+    #expect(
+      note.sections == [NoteSection(heading: "Lann", text: "- Lan owns the deck.\n- Lana reviews.")]
+    )
+  }
+
+  @Test @MainActor func undoingACorrectionPutsBackEveryPlaceItChanged() async throws {
+    let (pipeline, noteID) = try await recordMisheard()
+
+    let correction = try #require(
+      try await pipeline.correct(noteID: noteID, heard: "Lann", meant: "Lan"))
+    try await pipeline.undo(correction)
+
+    let note = try #require(try storedNote(noteID))
+    #expect(note.title == Self.misheard.title)
+    #expect(note.oneLiner == Self.misheard.oneLiner)
+    #expect(note.segments.first?.text == Self.misheard.segments.first?.text)
+    let toDo = try #require(note.orderedItems.first)
+    #expect(toDo.title == "Send Lann the deck")
+    #expect(toDo.details == "Lann needs it before the review.")
+    #expect(toDo.text == "Send Lann the deck.")
+    #expect(toDo.wristText == "Deck to Lann")
+    #expect(note.sections == Self.misheard.sections)
+    #expect(try learnedTerms().isEmpty)
   }
 
   @Test func theKeywordListIsCappedAtFiftyAndSanitisedFromEveryGroup() async throws {

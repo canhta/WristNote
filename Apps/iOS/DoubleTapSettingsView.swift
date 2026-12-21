@@ -13,12 +13,15 @@ struct DoubleTapSettingsView: View {
         Picker("While Recording", selection: $model.settings.recording) {
           ForEach(RecordingDoubleTap.allCases, id: \.self) { Text($0.title) }
         }
+        .tint(.secondary)
         Picker("On a Notification", selection: $model.settings.noteReady) {
           ForEach(DoubleTapSettingsModel.noteReadyChoices, id: \.self) { Text($0.title) }
         }
+        .tint(.secondary)
         Picker("In a Note", selection: $model.settings.noteDetail) {
           ForEach(NoteDoubleTap.allCases, id: \.self) { Text($0.title) }
         }
+        .tint(.secondary)
       } footer: {
         Text("Needs Apple Watch Series 9, Ultra 2, SE 3 or later.")
       }

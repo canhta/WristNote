@@ -49,10 +49,10 @@ import Testing
     let names = settings.watchNames(
       rules: rules, nextEvent: (event, nil), in: .english)
 
-    #expect(names.name(for: .memo, at: .distantPast) == "Brainstorm / Project review")
+    #expect(names.name(for: .memo, at: .distantPast) == "Brainstorm / Project Review")
     #expect(names.name(for: .meeting, at: .distantPast) == "1:1")
     #expect(names.name(for: .lecture, at: .distantPast) == "Lecture / Class")
-    #expect(names.name(for: .auto, at: .distantPast) == "Brainstorm / Project review")
+    #expect(names.name(for: .auto, at: .distantPast) == "Brainstorm / Project Review")
     #expect(names.name(for: .meeting, at: start) == "1:1", "no Rule or choice names this event")
     #expect(names.nextEvent?.templateName == "1:1")
   }

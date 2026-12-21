@@ -1007,19 +1007,19 @@
         }
       }
     },
-    "Create a key at platform.openai.com.": {
+    "Create a key at [platform.openai.com](https://platform.openai.com/api-keys).": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Create a key at platform.openai.com."
+            "value": "Create a key at [platform.openai.com](https://platform.openai.com/api-keys)."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tạo khóa tại platform.openai.com."
+            "value": "Tạo khóa tại [platform.openai.com](https://platform.openai.com/api-keys)."
           }
         }
       }
@@ -2061,23 +2061,6 @@
         }
       }
     },
-    "OpenAI API key": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "OpenAI API key"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Khóa API OpenAI"
-          }
-        }
-      }
-    },
     "OpenAI This Month": {
       "extractionState": "manual",
       "localizations": {
@@ -2163,19 +2146,19 @@
         }
       }
     },
-    "Paste your OpenAI API key.": {
+    "Paste your OpenAI key.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Paste your OpenAI API key."
+            "value": "Paste your OpenAI key."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dán khóa API OpenAI của bạn."
+            "value": "Dán khóa OpenAI của bạn."
           }
         }
       }

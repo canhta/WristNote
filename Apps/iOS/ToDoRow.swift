@@ -6,8 +6,8 @@ import UIKit
 
 /// One to-do, as in Reminders: the tick in the leading column, the title
 /// after its priority marks, and one quiet meta line, a date past due in
-/// red. On Up Next the meta
-/// line ends with the Note's title and a tap opens the Note; in the Note the
+/// red. On Up Next the Note's
+/// title is a line under it and a tap opens the Note; in the Note the
 /// details show under the title. A swipe ticks it; Play Evidence is the
 /// leading swipe; the context menu adds it to Reminders, copies it and plays
 /// its Evidence.
@@ -78,6 +78,16 @@ struct ToDoRow: View {
       if showsKind || !parts.isEmpty {
         metaLine
       }
+      if showsNote {
+        // The Note's name on a line of its own, as Reminders' Scheduled
+        // list names each reminder's list: it truncates alone, never the
+        // facts.
+        Text(note.status.title(for: note.title, mode: note.mode, recordedAt: note.recordedAt))
+          .font(.footnote)
+          .foregroundStyle(.secondary)
+          .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+          .truncationMode(.tail)
+      }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
   }
@@ -134,21 +144,19 @@ struct ToDoRow: View {
   }
 
   /// Who (when not the Wearer and not named in the title), whether the
-  /// Engine was unsure, whether it is in Reminders, and on Up Next which
-  /// Note it came from. The due date is apart, since it turns red.
+  /// Engine was unsure and whether it is in Reminders. The due date is
+  /// apart, since it turns red; on Up Next the Note's name is a line of its
+  /// own.
   private var facts: [String] {
     var facts: [String] = []
     if let owner = item.ownerFact { facts.append(owner) }
     if item.confidence <= 0.5 { facts.append(String(localized: "Unsure")) }
     if item.isInReminders { facts.append(String(localized: "In Reminders")) }
-    if showsNote {
-      facts.append(note.status.title(for: note.title, mode: note.mode, recordedAt: note.recordedAt))
-    }
     return facts
   }
 
   /// The meta line's facts: the due day first, red once it has passed, as
-  /// in Reminders; then who, Unsure, In Reminders and the Note.
+  /// in Reminders; then who, Unsure and In Reminders.
   private var parts: [MetaLine.Part] {
     var parts: [MetaLine.Part] = []
     if let due = item.due {

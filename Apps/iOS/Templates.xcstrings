@@ -817,23 +817,6 @@
         }
       }
     },
-    "The usual Note.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The usual Note."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ghi chú theo cách thường lệ."
-          }
-        }
-      }
-    },
     "Then": {
       "extractionState": "manual",
       "localizations": {

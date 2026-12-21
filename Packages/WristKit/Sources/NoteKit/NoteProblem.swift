@@ -45,14 +45,12 @@ public enum NoteProblem: String, CaseIterable, Codable, Hashable, Sendable {
       localized(
         "OpenAI refused your key, or it's out of credit.", table: "WearerWords", in: locale)
     case .other:
-      localized(
-        "Something went wrong writing this Note. Retry usually fixes it.",
-        table: "WearerWords", in: locale)
+      localized("Something went wrong writing this Note.", table: "WearerWords", in: locale)
     }
   }
 
   /// What went wrong in a few words, for a row of Notes; `wearerText` says
-  /// it in full on the Note.
+  /// it in full on the Note. Never asks to try again: Retry sits beside it.
   public func rowText(in locale: Locale = .current) -> String {
     switch self {
     case .languageNotSupported:
@@ -64,7 +62,7 @@ public enum NoteProblem: String, CaseIterable, Codable, Hashable, Sendable {
     case .noConnection: localized("No connection", table: "WearerWords", in: locale)
     case .serviceBusy: localized("OpenAI not responding", table: "WearerWords", in: locale)
     case .keyProblem: localized("Key refused", table: "WearerWords", in: locale)
-    case .other: localized("Unknown error, try again", table: "WearerWords", in: locale)
+    case .other: localized("Couldn't write the Note", table: "WearerWords", in: locale)
     }
   }
 }

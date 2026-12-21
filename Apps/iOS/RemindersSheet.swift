@@ -213,6 +213,7 @@ private struct ToDoEditor: View {
             Text(priority.name()).tag(Optional(priority))
           }
         }
+        .tint(.secondary)
       }
       Section {
         Toggle("Add to Reminders", isOn: $draft.isChosen)

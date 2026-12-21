@@ -54,8 +54,13 @@ struct NextEventRow: View {
               set: { if $0 { templates.choose(template.id, for: event) } }))
         }
       } header: {
-        // A menu header shows one Text: the title, then why on its own line.
-        Text(template: "Write the Note With") + Text(verbatim: "\n") + predicted.source.explanation
+        // A menu header shows one Text: the title, then why on its own line,
+        // when something chose it.
+        if let why = predicted.source.explanation {
+          Text(template: "Write the Note With") + Text(verbatim: "\n") + why
+        } else {
+          Text(template: "Write the Note With")
+        }
       }
     }
   }
@@ -83,8 +88,10 @@ struct NextEventRow: View {
     .disabled(promptSent)
   }
 
-  /// When it starts, and the Template when it is not the usual one.
-  private func starts(template: Template) -> Text {
+  /// When it starts, and the Template when it is not the usual one: on one
+  /// line joined by a dot, or, when that doesn't fit, the Template on a line
+  /// of its own, so no dot is left hanging at a line's end.
+  @ViewBuilder private func starts(template: Template) -> some View {
     let when =
       event.start <= .now
       ? Text("Happening now")
@@ -92,21 +99,32 @@ struct NextEventRow: View {
         event.start,
         format: Date.RelativeFormatStyle(
           presentation: .named, capitalizationContext: .beginningOfSentence))
-    guard template.id != .default else { return when }
-    return Text("\(when) · \(template.name)")
+    if template.id == .default {
+      when
+    } else {
+      ViewThatFits(in: .horizontal) {
+        Text("\(when) · \(template.name)")
+          .lineLimit(1)
+        VStack(alignment: .leading, spacing: 0) {
+          when
+          Text(template.name)
+        }
+      }
+    }
   }
 }
 
 extension TemplateSource {
   /// Why a Template was predicted, heading the row's Template menu.
-  fileprivate var explanation: Text {
+  /// Nil for Standard, which nothing chose.
+  fileprivate var explanation: Text? {
     switch self {
     case .note: Text(template: "You chose this for this event.")
     case .oneOff: Text(template: "You chose this for this event.")
     case .series: Text(template: "The default of this event's Series.")
     case .rule: Text(template: "Picked by one of your Rules.")
     case .mode: Text(template: "Your default for Meetings.")
-    case .default: Text(template: "The usual Note.")
+    case .default: nil
     }
   }
 }

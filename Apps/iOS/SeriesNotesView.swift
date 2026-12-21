@@ -30,6 +30,7 @@ struct SeriesNotesView: View {
             Image(systemName: "doc.text")
           }
         }
+        .tint(.secondary)
       } footer: {
         Text(
           template:

@@ -64,8 +64,8 @@ public struct NoteCommands: Sendable {
     await run("Renaming", noteID) { try await $0.rename(noteID: noteID, to: title) }
   }
 
-  /// Fixes a misheard word everywhere in a Note's transcript and learns the
-  /// right one. Returns what undoes it; nil when nothing changed.
+  /// Fixes a misheard word everywhere the Note shows it and learns the right
+  /// one. Returns what undoes it; nil when nothing changed.
   public func correct(noteID: UUID, heard: String, meant: String) async -> WordCorrection? {
     guard let pipeline else { return nil }
     do {
@@ -76,8 +76,8 @@ public struct NoteCommands: Sendable {
     }
   }
 
-  /// Puts a Note's transcript and the learned term back as they were before
-  /// a correction.
+  /// Puts a Note and the learned term back as they were before a
+  /// correction.
   public func undo(_ correction: WordCorrection) async {
     await run("Undoing a correction in", correction.noteID) { try await $0.undo(correction) }
   }

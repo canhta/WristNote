@@ -36,8 +36,13 @@ struct SettingsView: View {
             }
           }
           if model.cannotReadKey, let problem = model.setupProblem {
-            ProblemLabel(problem)
-            Button("Try Again") { Task { await model.refresh() } }
+            // The problem, then its action as a bordered button in the label
+            // colour, as every action in a list is.
+            VStack(alignment: .leading, spacing: Spacing.s) {
+              ProblemLabel(problem)
+              Button("Try Again") { Task { await model.refresh() } }
+                .buttonStyle(.bordered)
+            }
           }
         }
         Section {
@@ -46,14 +51,19 @@ struct SettingsView: View {
             Text("On This iPhone").tag(StageSetting.apple)
             Text("OpenAI").tag(StageSetting.openAI)
           }
+          .tint(.secondary)
           if hearsOnDevice {
             Picker("Spoken Language", selection: $model.settings.spokenLanguage) {
               Text("English").tag(SpokenLanguage.english)
               Text("Tiếng Việt").tag(SpokenLanguage.vietnamese)
             }
+            .tint(.secondary)
           }
         } footer: {
-          Text("OpenAI hears accents and mixed languages better.")
+          // Why OpenAI, said only while it isn't the choice.
+          if model.settings.transcription != .openAI {
+            Text("OpenAI hears accents and mixed languages better.")
+          }
         }
         Section {
           Picker("Writing", selection: stage(\.writing)) {
@@ -61,8 +71,11 @@ struct SettingsView: View {
             Text("Apple Intelligence").tag(StageSetting.apple)
             Text("OpenAI").tag(StageSetting.openAI)
           }
+          .tint(.secondary)
         } footer: {
-          Text("Templates need OpenAI.")
+          if model.settings.writing != .openAI {
+            Text("Templates need OpenAI.")
+          }
         }
         // What can't run, under the stages that say where it runs.
         if !model.cannotReadKey, let problem = model.setupProblem {

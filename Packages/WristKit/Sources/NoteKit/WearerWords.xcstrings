@@ -86,6 +86,23 @@
         }
       }
     },
+    "Couldn't write the Note": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't write the Note"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không viết được ghi chú"
+          }
+        }
+      }
+    },
     "Decisions": {
       "extractionState": "manual",
       "localizations": {
@@ -477,19 +494,19 @@
         }
       }
     },
-    "Something went wrong writing this Note. Retry usually fixes it.": {
+    "Something went wrong writing this Note.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Something went wrong writing this Note. Retry usually fixes it."
+            "value": "Something went wrong writing this Note."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Có lỗi khi viết ghi chú này. Thử lại thường sẽ được."
+            "value": "Có lỗi khi viết ghi chú này."
           }
         }
       }
@@ -643,23 +660,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "iPhone này không chép lời được ngôn ngữ này."
-          }
-        }
-      }
-    },
-    "Unknown error, try again": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Unknown error, try again"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lỗi không rõ, thử lại"
           }
         }
       }
