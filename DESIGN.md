@@ -96,7 +96,7 @@ Tokens in `Motion.swift` and `Haptic.swift`; `MotionPolicy` maps Reduce Motion t
 
 ## The voice ring
 
-One circle tells the Recording's story: lime at rest around Record → red, swelling with the level, around Stop → draining over Undo → filling as Chunks reach the iPhone → closing into a checkmark → the dotted ring glyph beside "Processing". The app icon (`Apps/Icon/AppIcon.icon`) is that last moment: one lime stroke that ticks a check and sweeps on into the ring, left open where it closes. Two glass layers (the check in front, nearly opaque; the ring behind, more translucent) on a deep olive gradient, never black, so the round Watch icon stands off the black watch face; Dark deepens the olive, and Clear and Tinted are the system's.
+One circle tells the Recording's story: lime at rest around Record → red, swelling with the level, around Stop → draining over Undo → filling as Chunks reach the iPhone → closing into a checkmark → the dotted ring glyph beside "Processing". The app icon (`Apps/Icon/AppIcon.icon`) is the voice ring hearing a voice: the lime ring around three white level bars, as Liquid Glass layers (the bars in front, the ring behind) on deep graphite, never black, so the round Watch icon stands off the watch face; Dark deepens the graphite, and Clear and Tinted are the system's.
 
 ## Notifications
 
