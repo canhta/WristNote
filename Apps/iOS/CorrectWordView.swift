@@ -1,17 +1,18 @@
 import DesignKit
 import NoteKit
+import PipelineKit
 import SwiftUI
 
-/// Corrects a word everywhere in a Note's transcript, as a form of labelled
-/// rows: the word as heard, then what it should be. From a paragraph's menu
-/// the word is picked from that paragraph; from the More menu it is typed,
+/// Corrects a word everywhere in a Note, as a form of labelled rows: the
+/// word as heard, then what it should be. From a paragraph's or a to-do's
+/// menu the word is picked from its words; from the More menu it is typed,
 /// as in Find and Replace, which says how many matches it found.
 struct CorrectWordView: View {
-  /// The paragraph the word is picked from; nil when it is typed.
+  let note: Note
+  /// The paragraph or to-do the word is picked from; nil when it is typed.
   let paragraph: String?
-  /// Every paragraph of the transcript, where the matches are counted.
-  let transcript: [String]
-  /// Every word of the transcript, which a typed word must be one of.
+  /// The words Heard can be: the picked text's that a correction finds, or
+  /// every word of the transcript, which a typed word must be one of.
   let words: [String]
   let save: (_ heard: String, _ meant: String) -> Void
   @Environment(\.dismiss) private var dismiss
@@ -24,26 +25,26 @@ struct CorrectWordView: View {
     case meant
   }
 
-  /// Picks the word from one paragraph of `transcript`.
+  /// Picks the word from `text`, a paragraph of the transcript or a to-do.
   init(
-    paragraph: String, transcript: [String],
+    picking text: String, of note: Note,
     save: @escaping (_ heard: String, _ meant: String) -> Void
   ) {
-    self.paragraph = paragraph
-    self.transcript = transcript
+    self.note = note
+    paragraph = text
     self.save = save
-    words = Self.words(in: paragraph)
+    words = Self.correctableWords(in: text, of: note)
     let first = words.first ?? ""
     _heard = State(initialValue: first)
     _meant = State(initialValue: first)
   }
 
-  /// Types the word, from anywhere in the transcript's paragraphs.
-  init(transcript: [String], save: @escaping (_ heard: String, _ meant: String) -> Void) {
+  /// Types the word, from anywhere in the Note's transcript.
+  init(note: Note, save: @escaping (_ heard: String, _ meant: String) -> Void) {
+    self.note = note
     paragraph = nil
-    self.transcript = transcript
     self.save = save
-    words = Self.words(in: transcript.joined(separator: " "))
+    words = Self.words(in: note.segments.map(\.text).joined(separator: " "))
     _heard = State(initialValue: "")
     _meant = State(initialValue: "")
   }
@@ -122,12 +123,13 @@ struct CorrectWordView: View {
     return words.first { $0.compare(typed, options: [.caseInsensitive]) == .orderedSame }
   }
 
-  /// How many matches Save changes; nil until a word is typed.
+  /// How many matches Save changes, everywhere the Note shows the word,
+  /// as the correction counts them; nil until a word is typed.
   private var matches: Int? {
     let typed = heard.trimmingCharacters(in: .whitespacesAndNewlines)
     guard !typed.isEmpty else { return nil }
     guard let heardWord else { return 0 }
-    return transcript.reduce(0) { $0 + $1.wholeWordCount(of: heardWord) }
+    return note.correctionMatches(of: heardWord)
   }
 
   private var canSave: Bool {
@@ -136,8 +138,14 @@ struct CorrectWordView: View {
     return !meant.isEmpty && meant != heardWord
   }
 
+  /// The distinct words of `text` a correction finds in `note`: none when
+  /// the transcript says none of them, so nothing offers to correct it.
+  static func correctableWords(in text: String, of note: Note) -> [String] {
+    words(in: text).filter { note.correctionMatches(of: $0) > 0 }
+  }
+
   /// The distinct words of `text` in order, without surrounding punctuation.
-  static func words(in text: String) -> [String] {
+  private static func words(in text: String) -> [String] {
     var seen = Set<String>()
     return text.split(whereSeparator: \.isWhitespace)
       .map { $0.trimmingCharacters(in: .punctuationCharacters) }

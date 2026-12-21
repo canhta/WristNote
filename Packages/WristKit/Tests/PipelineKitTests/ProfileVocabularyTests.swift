@@ -233,6 +233,23 @@ import WristKitTestSupport
     )
   }
 
+  @Test @MainActor func theMatchesCountedAreTheOnesTheCorrectionChangesOnScreen() async throws {
+    let (pipeline, noteID) = try await recordMisheard()
+    let note = try #require(try storedNote(noteID))
+
+    // The transcript, title, one-liner, section, and the to-do's title and
+    // details; not its sentence or what the Watch shows, nor the heading.
+    #expect(note.correctionMatches(of: " Lann ") == 6)
+    #expect(note.correctionMatches(of: "Lana") == 3)
+    #expect(note.correctionMatches(of: "Lan") == 0, "a word only inside another is no match")
+
+    try await pipeline.correct(noteID: noteID, heard: "Lann", meant: "Lan")
+
+    let corrected = try #require(try storedNote(noteID))
+    #expect(corrected.title == "Deck for Lan")
+    #expect(corrected.correctionMatches(of: "Lann") == 0)
+  }
+
   @Test @MainActor func undoingACorrectionPutsBackEveryPlaceItChanged() async throws {
     let (pipeline, noteID) = try await recordMisheard()
 

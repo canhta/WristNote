@@ -4,8 +4,8 @@ import PipelineKit
 import SwiftUI
 
 /// The calendar event starting within the hour, as one row: its title, when
-/// it starts (and the Template its Note will be written with, when not
-/// Standard), and Record on Watch trailing, a quiet system button: lime is
+/// it starts (and "Template: …", the one its Note will be written with, when
+/// not Standard), and Record on Watch trailing, a quiet system button: lime is
 /// Record's alone. The row's menu, headed by why, picks another Template for
 /// this event.
 struct NextEventRow: View {
@@ -88,7 +88,7 @@ struct NextEventRow: View {
     .disabled(promptSent)
   }
 
-  /// When it starts, and the Template when it is not the usual one: on one
+  /// When it starts, and "Template: …" when it is not the usual one: on one
   /// line joined by a dot, or, when that doesn't fit, the Template on a line
   /// of its own, so no dot is left hanging at a line's end.
   @ViewBuilder private func starts(template: Template) -> some View {
@@ -102,12 +102,13 @@ struct NextEventRow: View {
     if template.id == .default {
       when
     } else {
+      let named = Text(template: "Template: \(template.name)")
       ViewThatFits(in: .horizontal) {
-        Text("\(when) · \(template.name)")
+        Text("\(when) · \(named)")
           .lineLimit(1)
         VStack(alignment: .leading, spacing: 0) {
           when
-          Text(template.name)
+          named
         }
       }
     }

@@ -256,6 +256,23 @@
         }
       }
     },
+    "Template: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Template: %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mẫu: %@"
+          }
+        }
+      }
+    },
     "Used for new Notes in this Series. With None, your Rules and Mode defaults apply.": {
       "extractionState": "manual",
       "localizations": {

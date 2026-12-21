@@ -125,9 +125,7 @@ struct NoteDetailView: View {
       RemindersSheet(note: note)
     }
     .sheet(isPresented: $isCorrectingAWord) {
-      CorrectWordView(transcript: transcriptSegments.map(\.text)) { heard, meant in
-        correct(heard, as: meant)
-      }
+      CorrectWordView(note: note) { heard, meant in correct(heard, as: meant) }
     }
     .alert(
       Text("This Recording can't be played."),
@@ -166,8 +164,8 @@ struct NoteDetailView: View {
   /// toolbar: past the meta line and most of the title.
   private static let titleScrollDistance: CGFloat = 56
 
-  /// More: Correct a Word on the transcript, Add to Reminders when there are
-  /// to-dos, Rename, Write Again With…, Copy, and Delete, which asks first.
+  /// More: Correct a Word, Add to Reminders when there are to-dos, Rename,
+  /// Write Again With…, Copy, and Delete, which asks first.
   private var moreMenu: some View {
     Menu("More", systemImage: "ellipsis") {
       if note.status == .ready {
@@ -177,7 +175,7 @@ struct NoteDetailView: View {
           }
           Divider()
         }
-        if tab == .transcript && hasWords {
+        if hasWords {
           Button("Correct a Word", systemImage: "character.cursor.ibeam") {
             isCorrectingAWord = true
           }
@@ -241,9 +239,10 @@ struct NoteDetailView: View {
       && !(Restatement.repeats(note.oneLiner, title) && Restatement.repeats(title, note.oneLiner))
   }
 
-  /// The Mode, when it was recorded, how long, the calendar event, Partial
-  /// and Imported. A Note without a title yet is called by its Mode and time,
-  /// so its meta line gives only the day.
+  /// The Mode, when it was recorded, how long (unless the player under it
+  /// says so), the calendar event, Partial and Imported. A Note without a
+  /// title yet is called by its Mode and time, so its meta line gives only
+  /// the day.
   private var facts: String {
     var parts: [String] = []
     if note.title.isEmpty && note.status != .ready {
@@ -252,7 +251,7 @@ struct NoteDetailView: View {
       if let mode = note.mode.wearerName() { parts.append(mode) }
       parts.append(note.recordedAt.formatted(.dateTime.weekday().day().month().hour().minute()))
     }
-    if let milliseconds = note.recording?.durationMilliseconds, milliseconds > 0 {
+    if !showsPlayer, let milliseconds = note.recording?.durationMilliseconds, milliseconds > 0 {
       parts.append(
         Duration.milliseconds(milliseconds).formatted(
           .units(allowed: [.hours, .minutes, .seconds], width: .narrow, maximumUnitCount: 2)))
@@ -311,10 +310,17 @@ struct NoteDetailView: View {
       .foregroundStyle(.secondary)
       .fixedSize(horizontal: false, vertical: true)
       if note.status == .failed {
-        // Quiet, as on the row: lime is Record's alone.
-        Button("Retry") {
-          let noteID = note.id
-          Task { await commands.retry(noteID: noteID) }
+        // Quiet, as on the row: lime is Record's alone. A refused key is
+        // replaced, not sent again; saving the new one makes the Note.
+        Group {
+          if note.problem == .keyProblem {
+            Button("Replace Key") { actions.replaceKey() }
+          } else {
+            Button("Retry") {
+              let noteID = note.id
+              Task { await commands.retry(noteID: noteID) }
+            }
+          }
         }
         .buttonStyle(.bordered)
         .padding(.top, Spacing.xs)
@@ -350,7 +356,9 @@ struct NoteDetailView: View {
       let mixed = kinds.count > 1
       Section {
         ForEach(toDos) { item in
-          ToDoRow(item: item, note: note, player: player, showsKind: mixed)
+          ToDoRow(item: item, note: note, player: player, showsKind: mixed) { heard, meant in
+            correct(heard, as: meant)
+          }
         }
       } header: {
         // One kind is named by its header; mixed kinds by each row.
@@ -416,7 +424,7 @@ struct NoteDetailView: View {
         rows: note.orderedItems.filter { $0.kind == kind }.map { .item($0) })
     }
     let flagged = OtherGroup(
-      id: "flagged", heading: Text("Flagged"), systemImage: OtherRow.Content.flagGlyph,
+      id: "flagged", heading: Text("Flagged"), systemImage: "flag",
       rows: note.flaggedMarks.enumerated().map { .flag($1, index: $0) })
     return ([group(.followUp), group(.decision), flagged] + ItemKind.reference.map(group))
       .filter { !$0.rows.isEmpty }
@@ -426,8 +434,7 @@ struct NoteDetailView: View {
     Section {
       ForEach(transcriptSegments) { segment in
         TranscriptRow(
-          segment: segment, note: note, player: player, canReplay: canReplay,
-          transcript: transcriptSegments.map(\.text)
+          segment: segment, note: note, player: player, canReplay: canReplay
         ) {
           heard, meant in correct(heard, as: meant)
         }
@@ -528,14 +535,12 @@ private struct OtherGroup: Identifiable {
 }
 
 /// An Item that is not a to-do, or a Flagged Mark: its sentence and one meta
-/// line, quiet, led by its kind's glyph where kinds share a section. Play
+/// line, quiet, led by its kind's word where kinds share a section. Play
 /// Evidence is the leading swipe; the context menu copies it or plays it.
 private struct OtherRow: View {
   enum Content: Identifiable {
     case item(Item)
     case flag(FlaggedMark, index: Int)
-
-    static let flagGlyph = "flag"
 
     var id: String {
       switch self {
@@ -550,27 +555,19 @@ private struct OtherRow: View {
   let player: RecordingPlayer
   let showsKind: Bool
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-  @ScaledMetric(relativeTo: .body) private var glyphWidth: CGFloat = 24
 
   var body: some View {
-    HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
-      if showsKind {
-        Image(systemName: systemImage)
+    VStack(alignment: .leading, spacing: Spacing.xxs) {
+      Text(text)
+      if let meta = MetaLine.text(metaParts) {
+        meta
+          .font(.footnote)
           .foregroundStyle(.secondary)
-          .frame(width: glyphWidth)
-      }
-      VStack(alignment: .leading, spacing: Spacing.xxs) {
-        Text(text)
-          .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
-        if let meta = MetaLine.text(metaParts) {
-          meta
-            .font(.footnote)
-            .foregroundStyle(.secondary)
-            // Never cut at accessibility sizes.
-            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
-        }
+          // Never cut at accessibility sizes.
+          .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
       }
     }
+    .frame(maxWidth: .infinity, alignment: .leading)
     // Read as words, without the line's dots: the sentence, then its facts.
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(MetaLine.accessibilityLabel(Text(text), parts: metaParts))
@@ -583,13 +580,6 @@ private struct OtherRow: View {
     switch row {
     case .item(let item): item.text
     case .flag(let flag, _): flag.summary
-    }
-  }
-
-  private var systemImage: String {
-    switch row {
-    case .item(let item): item.kind.systemImage
-    case .flag: Content.flagGlyph
     }
   }
 
@@ -668,8 +658,6 @@ private struct TranscriptRow: View {
   let note: Note
   let player: RecordingPlayer
   let canReplay: Bool
-  /// Every paragraph, for how many matches a correction changes.
-  let transcript: [String]
   let correct: (_ heard: String, _ meant: String) -> Void
   @State private var isCorrecting = false
 
@@ -717,7 +705,7 @@ private struct TranscriptRow: View {
       }
     }
     .sheet(isPresented: $isCorrecting) {
-      CorrectWordView(paragraph: segment.text, transcript: transcript, save: correct)
+      CorrectWordView(picking: segment.text, of: note, save: correct)
     }
   }
 }

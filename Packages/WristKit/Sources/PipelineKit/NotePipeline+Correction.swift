@@ -15,49 +15,36 @@ extension NotePipeline {
   /// nil. The result undoes it.
   @discardableResult
   public func correct(noteID: UUID, heard: String, meant: String) throws -> WordCorrection? {
-    let heard = heard.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard let note = try note(noteID), !heard.isEmpty,
+    guard let note = try note(noteID),
       let meant = TranscriptionKeywords.sanitised(meant),
-      let expression = NSRegularExpression.wholeWord(heard)
+      let plan = note.correctionPlan(heard: heard, meant: meant)
     else { return nil }
-    func fix(_ text: String) -> String? { text.replacingWholeWord(expression, with: meant) }
     var previousTexts: [Int: String] = [:]
     for index in note.segments.indices {
-      let text = note.segments[index].text
-      guard let corrected = fix(text) else { continue }
-      previousTexts[note.segments[index].id] = text
+      guard let corrected = plan.segments[note.segments[index].id] else { continue }
+      previousTexts[note.segments[index].id] = note.segments[index].text
       note.segments[index].text = corrected
     }
-    guard !previousTexts.isEmpty else { return nil }
     var previous = NoteWords()
-    if let title = fix(note.title) {
+    if let title = plan.title {
       previous.title = note.title
       note.title = title
     }
-    if let oneLiner = fix(note.oneLiner) {
+    if let oneLiner = plan.oneLiner {
       previous.oneLiner = note.oneLiner
       note.oneLiner = oneLiner
     }
-    // A heading is the Template's word, not the Recording's.
-    let sections = note.sections.map { section in
-      NoteSection(heading: section.heading, text: fix(section.text) ?? section.text)
-    }
-    if sections != note.sections {
+    if let sections = plan.sections {
       previous.sections = note.sections
       note.sections = sections
     }
-    let marks = note.flaggedMarks.map { mark in
-      FlaggedMark(summary: fix(mark.summary) ?? mark.summary, evidence: mark.evidence)
-    }
-    if marks != note.flaggedMarks {
+    if let marks = plan.flaggedMarks {
       previous.flaggedMarks = note.flaggedMarks
       note.flaggedMarks = marks
     }
     for item in note.items ?? [] {
-      let words = ItemWords(item)
-      let corrected = words.map { fix($0) ?? $0 }
-      guard corrected != words else { continue }
-      previous.items[item.position] = words
+      guard let corrected = plan.items[item.position] else { continue }
+      previous.items[item.position] = ItemWords(item)
       corrected.apply(to: item)
     }
     let previousLearnedAt = try learnedTerm(meant)?.learnedAt
@@ -169,13 +156,6 @@ struct ItemWords: Hashable, Sendable {
       quote: item.quote)
   }
 
-  /// Each of the words passed through `transform`.
-  func map(_ transform: (String) -> String) -> ItemWords {
-    ItemWords(
-      text: transform(text), title: transform(title), details: transform(details),
-      wristText: transform(wristText), quote: transform(quote))
-  }
-
   func apply(to item: Item) {
     item.text = text
     item.title = title
@@ -185,15 +165,76 @@ struct ItemWords: Hashable, Sendable {
   }
 }
 
-extension String {
-  /// This text with every match of `expression` replaced, or nil when there
-  /// is none.
-  fileprivate func replacingWholeWord(
-    _ expression: NSRegularExpression, with replacement: String
-  ) -> String? {
-    guard expression.matches(in: self) else { return nil }
-    return expression.stringByReplacingMatches(
-      in: self, range: NSRange(startIndex..., in: self),
-      withTemplate: NSRegularExpression.escapedTemplate(for: replacement))
+extension Note {
+  /// How many matches of `heard` correcting it changes, as the Note shows
+  /// them: in the transcript, the title, the one-liner, the Template
+  /// sections, the Flagged Marks, and each Item's words on the iPhone (a
+  /// to-do's title and details, any other Item's sentence). Counted by the
+  /// same plan `NotePipeline.correct` applies; 0 when the transcript does not
+  /// say it, since a correction then changes nothing.
+  public func correctionMatches(of heard: String) -> Int {
+    correctionPlan(heard: heard, meant: heard)?.matches ?? 0
   }
+
+  /// What correcting `heard` to `meant` makes of every place the Note says
+  /// it, whole words only; nil when the transcript does not say it.
+  fileprivate func correctionPlan(heard: String, meant: String) -> CorrectionPlan? {
+    let heard = heard.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard let expression = NSRegularExpression.wholeWord(heard) else { return nil }
+    let template = NSRegularExpression.escapedTemplate(for: meant)
+    var plan = CorrectionPlan()
+    /// The text corrected, or nil when it has no match; its matches count
+    /// when the Note shows the text on the iPhone.
+    func fix(_ text: String, shown: Bool = true) -> String? {
+      let range = NSRange(text.startIndex..., in: text)
+      let matches = expression.numberOfMatches(in: text, range: range)
+      guard matches > 0 else { return nil }
+      if shown { plan.matches += matches }
+      return expression.stringByReplacingMatches(in: text, range: range, withTemplate: template)
+    }
+    for segment in segments {
+      if let corrected = fix(segment.text) { plan.segments[segment.id] = corrected }
+    }
+    guard !plan.segments.isEmpty else { return nil }
+    plan.title = fix(title)
+    plan.oneLiner = fix(oneLiner)
+    // A heading is the Template's word, not the Recording's.
+    let sections = sections.map { section in
+      NoteSection(heading: section.heading, text: fix(section.text) ?? section.text)
+    }
+    if sections != self.sections { plan.sections = sections }
+    let marks = flaggedMarks.map { mark in
+      FlaggedMark(summary: fix(mark.summary) ?? mark.summary, evidence: mark.evidence)
+    }
+    if marks != flaggedMarks { plan.flaggedMarks = marks }
+    for item in items ?? [] {
+      let words = ItemWords(item)
+      // What the iPhone shows of it: a to-do's title (its sentence while
+      // untitled) and details; any other Item's sentence.
+      let showsTitle = item.kind.isToDo && !item.title.isEmpty
+      let corrected = ItemWords(
+        text: fix(words.text, shown: !showsTitle) ?? words.text,
+        title: fix(words.title, shown: showsTitle) ?? words.title,
+        details: fix(words.details, shown: item.kind.isToDo) ?? words.details,
+        wristText: fix(words.wristText, shown: false) ?? words.wristText,
+        quote: fix(words.quote, shown: false) ?? words.quote)
+      if corrected != words { plan.items[item.position] = corrected }
+    }
+    return plan
+  }
+}
+
+/// A correction worked out before it is applied: each place's corrected
+/// words, nil or no entry where it changes nothing, and how many matches the
+/// Wearer sees change.
+private struct CorrectionPlan {
+  /// By Segment ID.
+  var segments: [Int: String] = [:]
+  var title: String?
+  var oneLiner: String?
+  var sections: [NoteSection]?
+  var flaggedMarks: [FlaggedMark]?
+  /// By Item position.
+  var items: [Int: ItemWords] = [:]
+  var matches = 0
 }
