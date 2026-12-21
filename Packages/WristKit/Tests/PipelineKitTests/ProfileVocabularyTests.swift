@@ -35,7 +35,8 @@ import WristKitTestSupport
   }
 
   /// A meeting Note that says "Lann" in every place it shows words, written
-  /// with a Template so it has sections, one Item already in Reminders.
+  /// with a Template so the summary pass gives it sections, one Item already
+  /// in Reminders.
   static let misheard = NoteDraft(
     title: "Deck for Lann", oneLiner: "Lann wants the deck by Friday.", mode: .meeting,
     items: [
@@ -46,14 +47,24 @@ import WristKitTestSupport
         quote: "Send Lann the deck"),
       Fixture.item(.keyPoint, "Lana runs the review.", owner: .others),
     ],
-    segments: [Fixture.segment(0, "Send Lann the deck by Friday, Lana runs the review.")],
-    sections: [NoteSection(heading: "Lann", text: "- Lann owns the deck.\n- Lana reviews.")])
+    segments: [Fixture.segment(0, "Send Lann the deck by Friday, Lana runs the review.")])
+
+  /// The sections the summary pass writes for the misheard meeting.
+  static let misheardSections = [
+    NoteSection(heading: "Lann", text: "- Lann owns the deck.\n- Lana reviews.")
+  ]
 
   /// Records the misheard meeting with a Template and puts its first Item in
   /// Reminders.
   func recordMisheard() async throws -> (NotePipeline, UUID) {
     let pipeline = pipeline(
-      ScriptedEngine(draft: Self.misheard),
+      ScriptedEngine(
+        .result(
+          EngineResult(draft: Self.misheard, usage: Usage(audioSeconds: 1, tokensByModel: [:]))),
+        sections: [
+          .result(
+            SectionsResult(sections: Self.misheardSections, usage: ScriptedEngine.sectionsUsage))
+        ]),
       templates: TemplateSettings(modeDefaults: [.meeting: .oneOnOne]))
     let chunks = try Fixture.chunks(count: 1, mode: .meeting)
     for chunk in chunks { try await pipeline.receive(chunk) }
@@ -249,7 +260,7 @@ import WristKitTestSupport
     #expect(toDo.details == "Lann needs it before the review.")
     #expect(toDo.text == "Send Lann the deck.")
     #expect(toDo.wristText == "Deck to Lann")
-    #expect(note.sections == Self.misheard.sections)
+    #expect(note.sections == Self.misheardSections)
     #expect(try learnedTerms().isEmpty)
   }
 

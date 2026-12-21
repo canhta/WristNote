@@ -64,7 +64,7 @@ public struct OpenAIEngine: Transcriber, NoteWriter {
     let reply: StructuredReply<SectionsSchema.Reply> = try await respond(
       model: model,
       instructions: try Prompt.noteSections.text() + "\n\n" + guidance + "\n\n"
-        + SectionsSchema.afterGuidance,
+        + SectionsSchema.afterGuidance(in: input.language),
       input: SectionsSchema.userMessage(input),
       schemaName: "sections",
       schema: SectionsSchema.jsonSchema,

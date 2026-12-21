@@ -12,7 +12,7 @@ public struct Prompt: Hashable, Sendable {
   public static let noteExtraction = Prompt(name: "note-extraction", version: 5)
   /// The OpenAI Engine's instructions for the summary pass: the sections a
   /// Template asks for, written from a Note already made (ADR-0012).
-  public static let noteSections = Prompt(name: "note-sections", version: 1)
+  public static let noteSections = Prompt(name: "note-sections", version: 2)
   /// Every Engine's instructions for answering a question about a Note.
   public static let answer = Prompt(name: "answer", version: 1)
   /// The Apple Engine's instructions for turning a transcript, or one window
