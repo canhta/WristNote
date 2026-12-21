@@ -7,7 +7,7 @@ import UIKit
 
 /// What the Wearer does to whole Notes, from a row's swipe and context menu,
 /// from several selected Notes, or from the Note's More menu: rename, copy and
-/// delete. Each goes through `NoteCommands`. Deleting a Note that still has
+/// delete; and, for a Note whose key OpenAI refused, replace the key. Each goes through `NoteCommands`. Deleting a Note that still has
 /// its Recording asks first, since the audio goes too, here and on the Watch.
 @MainActor @Observable
 final class NoteActions {
@@ -16,6 +16,8 @@ final class NoteActions {
   var title = ""
   /// The Notes waiting for the Wearer to confirm their deletion.
   var deleting: [Note] = []
+  /// Whether the OpenAI key's page is open, to replace a refused key.
+  var isReplacingKey = false
   /// Counts deletions, for their haptic.
   private(set) var deletions = 0
   /// Called with the IDs of Notes once they are deleted.
@@ -59,6 +61,12 @@ final class NoteActions {
     }
   }
 
+  /// Opens the OpenAI key's page; saving a key makes again the Notes it
+  /// refused (`NotePipeline.engineBecameReady`).
+  func replaceKey() {
+    isReplacingKey = true
+  }
+
   /// The Note as the share sheet sends it, on the pasteboard.
   static func copy(_ note: Note) {
     UIPasteboard.general.string = ShareText.format(Delivery(note))
@@ -66,7 +74,8 @@ final class NoteActions {
 }
 
 extension View {
-  /// The rename alert and the delete confirmation of `actions`.
+  /// The rename alert, the delete confirmation and the key's page of
+  /// `actions`.
   func noteActions(_ actions: NoteActions) -> some View {
     modifier(NoteActionsModifier(actions: actions))
   }
@@ -104,6 +113,7 @@ private struct NoteActionsModifier: ViewModifier {
           Text("The Recordings are deleted too, here and on Apple Watch.")
         }
       }
+      .sheet(isPresented: $actions.isReplacingKey) { EngineSetupView() }
       .sensoryFeedback(Haptic.deleted.feedback, trigger: actions.deletions)
   }
 }

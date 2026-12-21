@@ -11,7 +11,8 @@ import SwiftUI
 /// the title, else the Mode; a Note not ready says where it stands and why
 /// instead, and a Note with open to-dos ends it with how many, in words.
 /// Play leads the swipes; Delete and Retry trail; the context menu holds the
-/// rest. A Note in which nothing was heard is never listed (`heardNothing`).
+/// rest. A failed row trails Retry, or Replace Key when OpenAI refused the
+/// key, since sending the same key again would fail the same way. A Note in which nothing was heard is never listed (`heardNothing`).
 struct NoteRow: View {
   let note: Note
   let player: RecordingPlayer
@@ -31,6 +32,7 @@ struct NoteRow: View {
   /// While selecting, a row is only a choice: no chevron, no Retry.
   private var isEditing: Bool { editMode?.wrappedValue.isEditing == true }
   private var showsRetry: Bool { note.status == .failed && !isEditing }
+  private var keyRefused: Bool { note.status == .failed && note.problem == .keyProblem }
 
   var body: some View {
     // At accessibility sizes Retry goes under the row's text, which keeps
@@ -56,9 +58,15 @@ struct NoteRow: View {
       if showsRetry {
         // A quiet system button in the app's tint, the label colour: lime
         // is Record's alone (DESIGN.md, Colour).
-        Button("Retry", action: retry)
-          .accessibilityIdentifier("Retry \(note.id.uuidString)")
-          .buttonStyle(.bordered)
+        Group {
+          if keyRefused {
+            Button("Replace Key") { actions.replaceKey() }
+          } else {
+            Button("Retry", action: retry)
+              .accessibilityIdentifier("Retry \(note.id.uuidString)")
+          }
+        }
+        .buttonStyle(.bordered)
       }
     }
     // Swipe actions take the system's colours, never lime (DESIGN.md, Colour).
@@ -83,6 +91,9 @@ struct NoteRow: View {
         Button("Rename", systemImage: "pencil") { actions.rename(note) }
       }
       if canPlay { playButton }
+      if keyRefused {
+        Button("Replace Key", systemImage: "key") { actions.replaceKey() }
+      }
       if note.status == .failed {
         Button("Retry", systemImage: "arrow.clockwise", action: retry)
       }
@@ -137,8 +148,8 @@ struct NoteRow: View {
       : note.recordedAt.formatted(date: .omitted, time: .shortened)
   }
 
-  /// One line that truncates; at accessibility sizes it wraps, and the to-do
-  /// count goes under it.
+  /// One line that truncates (a status, two); at accessibility sizes it
+  /// wraps, and the to-do count goes under it.
   private var secondLine: some View {
     let isLarge = dynamicTypeSize.isAccessibilitySize
     let layout =
@@ -147,31 +158,23 @@ struct NoteRow: View {
       : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: Spacing.s))
     return layout {
       if let status {
-        // Where it stands and why, in its tone; then how long it is. At
-        // accessibility sizes the duration goes under the reason, so the
-        // reason wraps between words.
-        let statusLayout =
-          isLarge
-          ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.xxs))
-          : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 0))
-        statusLayout {
-          Label(reason(status), systemImage: status.systemImage)
-            .labelStyle(.tight)
-            .fontWeight(.semibold)
-            .foregroundStyle(status.tone.style)
-            .fixedSize(horizontal: false, vertical: isLarge)
-          if let duration {
-            HStack(spacing: 0) {
-              // VoiceOver reads the words, not the separator.
-              if !isLarge { Text(verbatim: " · ").accessibilityHidden(true) }
-              Text(duration)
-            }
-            .foregroundStyle(.secondary)
-            .fixedSize()
-          }
+        // Where it stands and why, in its tone, then how long it is: one
+        // sentence that wraps to a second line rather than cut the reason
+        // (Vietnamese runs long), and freely at accessibility sizes.
+        let reason = reason(status)
+        Label {
+          Text(statusLine(reason))
+        } icon: {
+          Image(systemName: status.systemImage)
         }
-        .font(.subheadline)
-        .lineLimit(isLarge ? nil : 1)
+        .labelStyle(.tight)
+        .font(.subheadline.weight(.semibold))
+        .foregroundStyle(status.tone.style)
+        .lineLimit(isLarge ? nil : 2)
+        .fixedSize(horizontal: false, vertical: true)
+        // VoiceOver reads the words, not the separator.
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel([reason, duration].compactMap { $0 }.joined(separator: ", "))
       } else {
         Text(facts.joined(separator: " · "))
           .font(.subheadline)
@@ -189,6 +192,19 @@ struct NoteRow: View {
           .fixedSize()
       }
     }
+  }
+
+  /// Why, in its tone, then ` · ` and the duration, quiet: one run of
+  /// text, so it wraps as a sentence.
+  private func statusLine(_ reason: String) -> AttributedString {
+    var line = AttributedString(reason)
+    if let duration {
+      var tail = AttributedString(" · \(duration)")
+      tail.foregroundColor = .secondary
+      tail.font = .subheadline
+      line += tail
+    }
+    return line
   }
 
   private var openToDos: Int {

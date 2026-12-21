@@ -9,23 +9,26 @@ import UIKit
 /// red. On Up Next the Note's
 /// title is a line under it and a tap opens the Note; in the Note the
 /// details show under the title. A swipe ticks it; Play Evidence is the
-/// leading swipe; the context menu adds it to Reminders, copies it and plays
-/// its Evidence.
+/// leading swipe; the context menu adds it to Reminders, copies it, plays
+/// its Evidence and, in the Note, corrects a misheard word in it.
 struct ToDoRow: View {
   let item: Item
   let note: Note
   let player: RecordingPlayer
   /// Up Next: the Note's title in the meta line, and the row opens the Note.
   var showsNote = false
-  /// The kind's glyph and name lead the meta line, where kinds are mixed.
+  /// The kind's name leads the meta line, where kinds are mixed.
   var showsKind = false
   /// Now, for whether the due date has passed.
   var now = Date.now
+  /// Corrects a word everywhere in the Note, with Undo; nil on Up Next.
+  var correct: ((_ heard: String, _ meant: String) -> Void)?
   @Environment(\.noteCommands) private var commands
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @ScaledMetric(relativeTo: .body) private var tickWidth: CGFloat = 24
   @State private var showsAllDetails = false
   @State private var isAddingToReminders = false
+  @State private var isCorrecting = false
 
   var body: some View {
     HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
@@ -58,9 +61,19 @@ struct ToDoRow: View {
         UIPasteboard.general.string = item.content.toDoTitle
       }
       if let replay { playButton(replay) }
+      if correct != nil,
+        !CorrectWordView.correctableWords(in: item.content.toDoTitle, of: note).isEmpty
+      {
+        Button("Correct a Word", systemImage: "character.cursor.ibeam") { isCorrecting = true }
+      }
     }
     .sheet(isPresented: $isAddingToReminders) {
       RemindersSheet(note: note, choosing: item.position)
+    }
+    .sheet(isPresented: $isCorrecting) {
+      if let correct {
+        CorrectWordView(picking: item.content.toDoTitle, of: note, save: correct)
+      }
     }
     .sensoryFeedback(trigger: item.isDone) { _, isDone in
       (isDone ? Haptic.toDoTicked : .toDoUnticked).feedback
@@ -177,19 +190,16 @@ struct ToDoRow: View {
       : AnyLayout(HStackLayout(spacing: Spacing.xs))
     return layout {
       if showsKind {
-        Label {
-          Text(item.kind.singularName)
-        } icon: {
-          Image(systemName: item.kind.systemImage)
-        }
-        .labelStyle(.tight)
-        .fixedSize()
+        Text(item.kind.singularName)
+          .fixedSize()
         if !parts.isEmpty && !isLarge { Text(verbatim: "·") }
       }
       if let factsText = MetaLine.text(parts) {
         factsText
           .lineLimit(isLarge ? nil : 1)
           .truncationMode(.tail)
+          // At accessibility sizes the due date wraps, never cut.
+          .fixedSize(horizontal: false, vertical: isLarge)
       }
     }
     .font(.footnote)

@@ -249,6 +249,31 @@ actor FlakyEngine: Engine {
     #expect(reported.statuses == [.processing, .failed, .processing])
   }
 
+  @Test @MainActor func aNoteWhoseKeyWasRefusedIsMadeAgainOnceAKeyIsSaved() async throws {
+    let container = try container()
+    let engine = FlakyEngine(failures: [EngineError.invalidKey], draft: Self.draft())
+    let pipeline = pipeline(container, engine: engine)
+    let noteID = try await record(pipeline)
+    #expect(try note(noteID, in: container).problem == .keyProblem)
+
+    try await pipeline.engineBecameReady()
+
+    #expect(try note(noteID, in: container).status == .ready)
+  }
+
+  @Test @MainActor func aNoteThatFailedForAnotherReasonWaitsForRetry() async throws {
+    let container = try container()
+    let engine = FlakyEngine(failures: [EngineError.refused], draft: Self.draft())
+    let pipeline = pipeline(container, engine: engine)
+    let noteID = try await record(pipeline)
+    #expect(try note(noteID, in: container).status == .failed)
+
+    try await pipeline.engineBecameReady()
+
+    #expect(try note(noteID, in: container).status == .failed)
+    #expect(await engine.inputs.count == 1)
+  }
+
   @Test @MainActor func retryRestartsTheBackoffOfANoteThatRanOutOfAttempts() async throws {
     let container = try container()
     let engine = FlakyEngine(

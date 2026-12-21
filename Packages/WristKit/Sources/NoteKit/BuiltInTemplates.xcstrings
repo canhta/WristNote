@@ -143,13 +143,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ideas and options, what was chosen, and the risks."
+            "value": "For brainstorming, or reviewing a project with a team."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ý tưởng và phương án, hướng đã chọn, cùng các rủi ro."
+            "value": "Cho buổi động não hoặc rà soát dự án cùng nhóm."
           }
         }
       }
@@ -330,13 +330,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A call with a customer: needs, objections and what was promised."
+            "value": "For a call with a customer or client."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cuộc gọi với khách: nhu cầu, vướng mắc và những gì đã hứa."
+            "value": "Cho cuộc gọi với khách hàng."
           }
         }
       }
@@ -551,13 +551,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "An interview: background, answers, strengths and doubts."
+            "value": "For interviewing a candidate."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buổi phỏng vấn: kinh nghiệm, câu trả lời, điểm mạnh và điểm cần xem lại."
+            "value": "Cho buổi phỏng vấn ứng viên."
           }
         }
       }
@@ -704,13 +704,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A class or talk: main ideas, examples and what to review."
+            "value": "For a class, lecture or talk."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buổi học hoặc bài nói: ý chính, ví dụ và những gì cần ôn."
+            "value": "Cho buổi học, bài giảng hoặc bài nói."
           }
         }
       }
@@ -891,13 +891,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A one-on-one: updates, concerns, feedback and next steps."
+            "value": "For a one-on-one with your manager or someone on your team."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buổi gặp riêng: cập nhật, băn khoăn, góp ý và việc tiếp theo."
+            "value": "Cho buổi gặp riêng với quản lý hoặc người trong nhóm."
           }
         }
       }
@@ -1044,13 +1044,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A short team check-in: done, next and blocked."
+            "value": "For a team's short daily check-in."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cập nhật nhanh của nhóm: đã xong, sắp làm và đang vướng."
+            "value": "Cho buổi họp nhanh hằng ngày của nhóm."
           }
         }
       }
