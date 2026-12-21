@@ -56,10 +56,18 @@ struct NoteTemplateRows: View {
       Text(template: "Written with")
     }
     if let applied, let id = applied.id, templates.isOutdated(applied) {
+      // A row in the label colour, as Settings' actions are: the action,
+      // then why, quieter.
       Button {
         rewrite.pending = .init(rewrite: .template(id), name: templates.name(of: id))
       } label: {
-        Text(template: "Template changed. Write this Note again")
+        VStack(alignment: .leading, spacing: Spacing.xxs) {
+          Text(template: "Write Again")
+            .foregroundStyle(Color.primary)
+          Text(template: "The Template has changed.")
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+        }
       }
       .disabled(rewrite.isWriting)
     }

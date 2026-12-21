@@ -1,23 +1,36 @@
+import DesignKit
 import NoteKit
 import SwiftUI
 
 /// Corrects a word everywhere in a Note's transcript, as a form of labelled
 /// rows: the word as heard, then what it should be. From a paragraph's menu
 /// the word is picked from that paragraph; from the More menu it is typed,
-/// as in Find and Replace.
+/// as in Find and Replace, which says how many matches it found.
 struct CorrectWordView: View {
   /// The paragraph the word is picked from; nil when it is typed.
   let paragraph: String?
+  /// Every paragraph of the transcript, where the matches are counted.
+  let transcript: [String]
   /// Every word of the transcript, which a typed word must be one of.
   let words: [String]
   let save: (_ heard: String, _ meant: String) -> Void
   @Environment(\.dismiss) private var dismiss
   @State private var heard: String
   @State private var meant: String
+  @FocusState private var focus: Field?
 
-  /// Picks the word from one paragraph.
-  init(paragraph: String, save: @escaping (_ heard: String, _ meant: String) -> Void) {
+  enum Field: Hashable {
+    case heard
+    case meant
+  }
+
+  /// Picks the word from one paragraph of `transcript`.
+  init(
+    paragraph: String, transcript: [String],
+    save: @escaping (_ heard: String, _ meant: String) -> Void
+  ) {
     self.paragraph = paragraph
+    self.transcript = transcript
     self.save = save
     words = Self.words(in: paragraph)
     let first = words.first ?? ""
@@ -28,6 +41,7 @@ struct CorrectWordView: View {
   /// Types the word, from anywhere in the transcript's paragraphs.
   init(transcript: [String], save: @escaping (_ heard: String, _ meant: String) -> Void) {
     paragraph = nil
+    self.transcript = transcript
     self.save = save
     words = Self.words(in: transcript.joined(separator: " "))
     _heard = State(initialValue: "")
@@ -53,15 +67,29 @@ struct CorrectWordView: View {
                 .multilineTextAlignment(.trailing)
                 .autocorrectionDisabled()
                 .textInputAutocapitalization(.never)
+                .focused($focus, equals: .heard)
+                .submitLabel(.next)
+                .onSubmit { focus = .meant }
             }
           }
           LabeledContent("Should Be") {
             TextField(text: $meant, prompt: Text(verbatim: "")) { Text("Should Be") }
               .multilineTextAlignment(.trailing)
               .autocorrectionDisabled()
+              .focused($focus, equals: .meant)
           }
         } footer: {
-          Text("Every match changes, and WristNote listens for the right word from now on.")
+          VStack(alignment: .leading, spacing: Spacing.xs) {
+            // What Save will change, as Find and Replace counts it.
+            if let matches {
+              if matches == 0 {
+                Text("Not in the transcript")
+              } else {
+                Text("\(matches) matches")
+              }
+            }
+            Text("Every match changes, and WristNote listens for the right word from now on.")
+          }
         }
       }
       .navigationTitle("Correct a Word")
@@ -81,9 +109,9 @@ struct CorrectWordView: View {
           .disabled(!canSave)
         }
       }
+      // The keyboard is up on open: the word to type comes first.
+      .onAppear { focus = paragraph == nil ? .heard : .meant }
     }
-    // The sheet's buttons in the system's ink: lime is Record's alone.
-    .tint(Color.primary)
     .presentationDetents([.medium])
   }
 
@@ -93,9 +121,17 @@ struct CorrectWordView: View {
     return words.first { $0.compare(typed, options: [.caseInsensitive]) == .orderedSame }
   }
 
+  /// How many matches Save changes; nil until a word is typed.
+  private var matches: Int? {
+    let typed = heard.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !typed.isEmpty else { return nil }
+    guard let heardWord else { return 0 }
+    return transcript.reduce(0) { $0 + $1.wholeWordCount(of: heardWord) }
+  }
+
   private var canSave: Bool {
     let meant = meant.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard let heardWord else { return false }
+    guard let heardWord, let matches, matches > 0 else { return false }
     return !meant.isEmpty && meant != heardWord
   }
 

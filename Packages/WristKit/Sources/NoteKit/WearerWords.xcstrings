@@ -35,6 +35,23 @@
         }
       }
     },
+    "Apple Intelligence not ready": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence not ready"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence chưa sẵn sàng"
+          }
+        }
+      }
+    },
     "Asks": {
       "extractionState": "manual",
       "localizations": {
@@ -154,6 +171,40 @@
         }
       }
     },
+    "Key refused": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Key refused"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khóa bị từ chối"
+          }
+        }
+      }
+    },
+    "Language not supported": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Language not supported"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa hỗ trợ ngôn ngữ này"
+          }
+        }
+      }
+    },
     "Lecture": {
       "extractionState": "manual",
       "localizations": {
@@ -239,6 +290,23 @@
         }
       }
     },
+    "No connection": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No connection"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không có kết nối"
+          }
+        }
+      }
+    },
     "No connection to OpenAI.": {
       "extractionState": "manual",
       "localizations": {
@@ -286,6 +354,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "OpenAI đang bận hoặc không phản hồi."
+          }
+        }
+      }
+    },
+    "OpenAI not responding": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI not responding"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI không phản hồi"
           }
         }
       }
@@ -392,6 +477,23 @@
         }
       }
     },
+    "Something went wrong writing this Note. Retry usually fixes it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Something went wrong writing this Note. Retry usually fixes it."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Có lỗi khi viết ghi chú này. Thử lại thường sẽ được."
+          }
+        }
+      }
+    },
     "Syncing": {
       "extractionState": "manual",
       "localizations": {
@@ -460,6 +562,23 @@
         }
       }
     },
+    "The model declined": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The model declined"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mô hình đã từ chối"
+          }
+        }
+      }
+    },
     "The model declined to write this Note.": {
       "extractionState": "manual",
       "localizations": {
@@ -477,19 +596,19 @@
         }
       }
     },
-    "Couldn't write this Note.": {
+    "Too long for this iPhone": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couldn't write this Note."
+            "value": "Too long for this iPhone"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Không viết được ghi chú này."
+            "value": "Quá dài cho iPhone này"
           }
         }
       }
@@ -524,6 +643,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "iPhone này không chép lời được ngôn ngữ này."
+          }
+        }
+      }
+    },
+    "Unknown error, try again": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unknown error, try again"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lỗi không rõ, thử lại"
           }
         }
       }

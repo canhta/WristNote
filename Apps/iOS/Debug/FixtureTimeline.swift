@@ -140,7 +140,9 @@
             ])))
       if ProcessInfo.processInfo.arguments.contains("-seedTemplates") {
         let notes = (try? context.fetch(FetchDescriptor<Note>())) ?? []
-        if let meeting = notes.first(where: { $0.title == "Pricing slide decision" }) {
+        if let meeting = notes.first(where: {
+          $0.title == pick("Pricing slide decision", "Quyết định về trang giá")
+        }) {
           let written = Template(
             id: FixtureTemplates.client.id, name: FixtureTemplates.client.name,
             instructions: "Focus on the budget.")

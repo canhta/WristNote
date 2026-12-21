@@ -65,15 +65,28 @@ public struct KindHeader: View {
   public var body: some View {
     // The glyph always leads. A heading that misses one line by a little
     // (Commitments on a 40 mm Watch) takes the next text style down rather
-    // than break its word; one that misses by more wraps beside the glyph.
+    // than break its word; one that still misses, at accessibility sizes,
+    // puts the glyph above it, and only then wraps, between words.
     ViewThatFits(in: .horizontal) {
       row.font(.headline).lineLimit(1)
       row.font(.subheadline.weight(.semibold)).lineLimit(1)
-      row.font(.headline)
+      stacked.font(.subheadline.weight(.semibold)).lineLimit(1)
+      stacked.font(.subheadline.weight(.semibold))
     }
     .textCase(nil)
     .accessibilityElement(children: .combine)
     .accessibilityAddTraits(.isHeader)
+  }
+
+  /// The glyph above the heading, for a heading too wide beside it.
+  private var stacked: some View {
+    VStack(alignment: .leading, spacing: Spacing.xxs) {
+      Image(systemName: systemImage)
+        .foregroundStyle(tint)
+        .accessibilityHidden(true)
+      title
+        .foregroundStyle(Color.primary)
+    }
   }
 
   private var row: some View {

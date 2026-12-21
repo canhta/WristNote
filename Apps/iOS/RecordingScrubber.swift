@@ -21,6 +21,17 @@ struct RecordingScrubber: View {
   private var isPlaying: Bool { player.playing == .recording(note.id) }
 
   var body: some View {
+    VStack(alignment: .leading, spacing: Spacing.s) {
+      scrubber
+      // Said right here, under the control that failed.
+      if let problem = player.problem, player.failedPlayback == .recording(note.id) {
+        ProblemLabel(problem)
+          .font(.subheadline)
+      }
+    }
+  }
+
+  private var scrubber: some View {
     TimelineView(.animation(minimumInterval: 0.25, paused: !isPlaying)) { _ in
       let position = dragPosition ?? player.position(of: note.id) ?? restingPosition
       HStack(alignment: .center, spacing: Spacing.m) {

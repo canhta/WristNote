@@ -17,9 +17,6 @@ struct ToDoRow: View {
   let player: RecordingPlayer
   /// Up Next: the Note's title in the meta line, and the row opens the Note.
   var showsNote = false
-  /// Up Next: the Note's title in the meta line, left out when the row above
-  /// came from the same Note.
-  var showsNoteTitle = true
   /// The kind's glyph and name lead the meta line, where kinds are mixed.
   var showsKind = false
   /// Now, for whether the due date has passed.
@@ -78,7 +75,7 @@ struct ToDoRow: View {
       if !showsNote && !item.details.isEmpty {
         details
       }
-      if showsKind || !facts.isEmpty || dueText != nil {
+      if showsKind || !parts.isEmpty {
         metaLine
       }
     }
@@ -95,6 +92,8 @@ struct ToDoRow: View {
         .frame(width: tickWidth)
     }
     .buttonStyle(.borderless)
+    // The glyph stays small; the target is 44 pt around it.
+    .contentShape(Rectangle().inset(by: -10))
     .accessibilityLabel(Text(item.content.toDoTitle))
     .accessibilityValue(item.isDone ? Text("Done") : Text("Not Done"))
     .accessibilityHint(item.isDone ? Text("Marks it as not done") : Text("Marks it as done"))
@@ -142,30 +141,20 @@ struct ToDoRow: View {
     if let owner = item.ownerFact { facts.append(owner) }
     if item.confidence <= 0.5 { facts.append(String(localized: "Unsure")) }
     if item.isInReminders { facts.append(String(localized: "In Reminders")) }
-    if showsNote && showsNoteTitle {
+    if showsNote {
       facts.append(note.status.title(for: note.title, mode: note.mode, recordedAt: note.recordedAt))
     }
     return facts
   }
 
-  /// The due day, and whether it has passed.
-  private var dueText: (text: String, isOverdue: Bool)? {
-    guard let due = item.due else { return nil }
-    return (item.dueText(due), !item.isDone && item.isOverdue(due, now: now))
-  }
-
-  /// The facts as one line: the due day first, red once it has passed, as
-  /// in Reminders.
-  private var factsText: Text? {
-    var parts: [Text] = []
-    if let dueText {
-      // Only the red is set: the rest takes the line's own secondary.
-      parts.append(
-        dueText.isOverdue ? Text(dueText.text).foregroundStyle(Color.red) : Text(dueText.text))
+  /// The meta line's facts: the due day first, red once it has passed, as
+  /// in Reminders; then who, Unsure, In Reminders and the Note.
+  private var parts: [MetaLine.Part] {
+    var parts: [MetaLine.Part] = []
+    if let due = item.due {
+      parts.append(MetaLine.due(item.dueText(due), isOverdue: item.content.isOverdue(now: now)))
     }
-    parts += facts.map { Text($0) }
-    guard let first = parts.first else { return nil }
-    return parts.dropFirst().reduce(first) { $0 + Text(verbatim: " · ") + $1 }
+    return parts + facts.map { MetaLine.Part(Text($0)) }
   }
 
   /// One footnote line that truncates at its end, the kind leading when
@@ -187,9 +176,9 @@ struct ToDoRow: View {
         }
         .labelStyle(.tight)
         .fixedSize()
-        if factsText != nil && !isLarge { Text(verbatim: "·") }
+        if !parts.isEmpty && !isLarge { Text(verbatim: "·") }
       }
-      if let factsText {
+      if let factsText = MetaLine.text(parts) {
         factsText
           .lineLimit(isLarge ? nil : 1)
           .truncationMode(.tail)
@@ -197,7 +186,11 @@ struct ToDoRow: View {
     }
     .font(.footnote)
     .foregroundStyle(.secondary)
-    .accessibilityElement(children: .combine)
+    // Read as words, without the line's dots.
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(
+      MetaLine.accessibilityLabel(
+        parts: (showsKind ? [MetaLine.Part(Text(item.kind.singularName))] : []) + parts))
   }
 
   private var replay: EvidenceReplay? { note.replay(of: item.evidence) }
@@ -220,6 +213,41 @@ struct ToDoRow: View {
     let position = item.position
     let isDone = !item.isDone
     Task { await commands.markDone(isDone, item: position, ofNote: noteID) }
+  }
+}
+
+/// A row's meta line: its facts joined by " · " on screen, and read by
+/// VoiceOver as words, never the dots; a due date past is red and said
+/// "Overdue", never colour alone.
+enum MetaLine {
+  struct Part {
+    let text: Text
+    let spoken: Text
+
+    init(_ text: Text, spoken: Text? = nil) {
+      self.text = text
+      self.spoken = spoken ?? text
+    }
+  }
+
+  /// A due date, red and said "Overdue" once it has passed.
+  static func due(_ text: String, isOverdue: Bool) -> Part {
+    isOverdue
+      ? Part(Text(text).foregroundStyle(Color.red), spoken: Text("Overdue, \(text)"))
+      : Part(Text(text))
+  }
+
+  /// The facts as one line; nil when there are none.
+  static func text(_ parts: [Part]) -> Text? {
+    guard let first = parts.first?.text else { return nil }
+    return parts.dropFirst().reduce(first) { $0 + Text(verbatim: " · ") + $1.text }
+  }
+
+  /// What VoiceOver says: `lead`, then each fact, apart.
+  static func accessibilityLabel(_ lead: Text? = nil, parts: [Part]) -> Text {
+    let spoken = (lead.map { [$0] } ?? []) + parts.map(\.spoken)
+    guard let first = spoken.first else { return Text(verbatim: "") }
+    return spoken.dropFirst().reduce(first) { $0 + Text(verbatim: ", ") + $1 }
   }
 }
 
@@ -246,10 +274,6 @@ extension Item {
     return kind == .ask ? String(localized: "From \(name)") : name
   }
 
-  /// Whether `due` has passed: its day, or its time when one was set.
-  func isOverdue(_ due: Date, now: Date) -> Bool {
-    dueHasTime ? due < now : due < Calendar.current.startOfDay(for: now)
-  }
 }
 
 extension ItemKind {

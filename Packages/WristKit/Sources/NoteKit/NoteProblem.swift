@@ -46,7 +46,25 @@ public enum NoteProblem: String, CaseIterable, Codable, Hashable, Sendable {
         "OpenAI refused your key, or it's out of credit.", table: "WearerWords", in: locale)
     case .other:
       localized(
-        "Couldn't write this Note.", table: "WearerWords", in: locale)
+        "Something went wrong writing this Note. Retry usually fixes it.",
+        table: "WearerWords", in: locale)
+    }
+  }
+
+  /// What went wrong in a few words, for a row of Notes; `wearerText` says
+  /// it in full on the Note.
+  public func rowText(in locale: Locale = .current) -> String {
+    switch self {
+    case .languageNotSupported:
+      localized("Language not supported", table: "WearerWords", in: locale)
+    case .tooLong: localized("Too long for this iPhone", table: "WearerWords", in: locale)
+    case .modelNotReady:
+      localized("Apple Intelligence not ready", table: "WearerWords", in: locale)
+    case .refused: localized("The model declined", table: "WearerWords", in: locale)
+    case .noConnection: localized("No connection", table: "WearerWords", in: locale)
+    case .serviceBusy: localized("OpenAI not responding", table: "WearerWords", in: locale)
+    case .keyProblem: localized("Key refused", table: "WearerWords", in: locale)
+    case .other: localized("Unknown error, try again", table: "WearerWords", in: locale)
     }
   }
 }
