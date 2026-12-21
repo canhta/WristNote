@@ -2,42 +2,47 @@
   "fill-specializations": [
     {
       "value": {
-        "solid": "extended-srgb:0.04314,0.05098,0.02745,1.00000"
+        "linear-gradient": [
+          "extended-srgb:0.23137,0.29804,0.04706,1.00000",
+          "extended-srgb:0.08627,0.11373,0.01961,1.00000"
+        ],
+        "orientation": {
+          "start": { "x": 0.5, "y": 0 },
+          "stop": { "x": 0.5, "y": 0.7 }
+        }
       }
     },
     {
       "appearance": "dark",
       "value": {
-        "solid": "extended-srgb:0.00000,0.00000,0.00000,1.00000"
+        "linear-gradient": [
+          "extended-srgb:0.12157,0.15686,0.02745,1.00000",
+          "extended-srgb:0.04314,0.05490,0.01176,1.00000"
+        ],
+        "orientation": {
+          "start": { "x": 0.5, "y": 0 },
+          "stop": { "x": 0.5, "y": 0.7 }
+        }
       }
     }
   ],
   "groups": [
     {
-      "name": "Mark",
+      "name": "Check",
       "layers": [
         {
-          "name": "Mark",
-          "image-name": "Mark.svg",
-          "glass": true,
-          "hidden": false,
-          "opacity": 1,
-          "position": {
-            "scale": 1,
-            "translation-in-points": [
-              0,
-              0
-            ]
-          }
+          "name": "Check",
+          "image-name": "Check.svg",
+          "glass": true
         }
       ],
       "shadow": {
-        "kind": "neutral",
+        "kind": "layer-color",
         "opacity": 0.5
       },
       "translucency": {
         "enabled": true,
-        "value": 0.4
+        "value": 0.15
       }
     },
     {
@@ -46,16 +51,7 @@
         {
           "name": "Ring",
           "image-name": "Ring.svg",
-          "glass": true,
-          "hidden": false,
-          "opacity": 1,
-          "position": {
-            "scale": 1,
-            "translation-in-points": [
-              0,
-              0
-            ]
-          }
+          "glass": true
         }
       ],
       "shadow": {
@@ -64,7 +60,7 @@
       },
       "translucency": {
         "enabled": true,
-        "value": 0.4
+        "value": 0.45
       }
     }
   ],
