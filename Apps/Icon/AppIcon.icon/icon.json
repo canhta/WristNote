@@ -2,33 +2,50 @@
   "fill-specializations": [
     {
       "value": {
-        "solid": "extended-srgb:0.04314,0.05098,0.02745,1.00000"
+        "linear-gradient": [
+          "extended-srgb:0.17255,0.18431,0.20392,1.00000",
+          "extended-srgb:0.07451,0.07843,0.09020,1.00000"
+        ],
+        "orientation": {
+          "start": {
+            "x": 0.5,
+            "y": 0
+          },
+          "stop": {
+            "x": 0.5,
+            "y": 0.7
+          }
+        }
       }
     },
     {
       "appearance": "dark",
       "value": {
-        "solid": "extended-srgb:0.00000,0.00000,0.00000,1.00000"
+        "linear-gradient": [
+          "extended-srgb:0.10980,0.11765,0.13333,1.00000",
+          "extended-srgb:0.04314,0.04706,0.05490,1.00000"
+        ],
+        "orientation": {
+          "start": {
+            "x": 0.5,
+            "y": 0
+          },
+          "stop": {
+            "x": 0.5,
+            "y": 0.7
+          }
+        }
       }
     }
   ],
   "groups": [
     {
-      "name": "Mark",
+      "name": "Voice",
       "layers": [
         {
-          "name": "Mark",
-          "image-name": "Mark.svg",
-          "glass": true,
-          "hidden": false,
-          "opacity": 1,
-          "position": {
-            "scale": 1,
-            "translation-in-points": [
-              0,
-              0
-            ]
-          }
+          "name": "Voice",
+          "image-name": "Voice.svg",
+          "glass": true
         }
       ],
       "shadow": {
@@ -37,7 +54,7 @@
       },
       "translucency": {
         "enabled": true,
-        "value": 0.4
+        "value": 0.15
       }
     },
     {
@@ -46,25 +63,16 @@
         {
           "name": "Ring",
           "image-name": "Ring.svg",
-          "glass": true,
-          "hidden": false,
-          "opacity": 1,
-          "position": {
-            "scale": 1,
-            "translation-in-points": [
-              0,
-              0
-            ]
-          }
+          "glass": true
         }
       ],
       "shadow": {
-        "kind": "neutral",
+        "kind": "layer-color",
         "opacity": 0.5
       },
       "translucency": {
         "enabled": true,
-        "value": 0.4
+        "value": 0.3
       }
     }
   ],
