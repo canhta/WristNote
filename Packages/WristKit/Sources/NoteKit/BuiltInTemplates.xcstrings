@@ -347,13 +347,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Default"
+            "value": "Standard"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mặc định"
+            "value": "Chuẩn"
           }
         }
       }

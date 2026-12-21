@@ -143,6 +143,8 @@ struct TemplateEditorView: View {
             ) {
               Text(kind.heading())
             }
+            // Apple's green: the app's tint is the label colour.
+            .tint(.green)
           }
         } header: {
           Text(template: "Add to Reminders")

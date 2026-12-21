@@ -20,6 +20,9 @@ struct OpenAIKeySettingsView: View {
   @Environment(\.dismiss) private var dismiss
   @State private var key = ""
   @State private var isSaving = false
+  /// Whether the Wearer chose Replace Key: the field shows again over the
+  /// saved key.
+  @State private var isReplacing = false
 
   private let disclosure = OpenAIDisclosure.current()
 
@@ -31,6 +34,7 @@ struct OpenAIKeySettingsView: View {
       isSaving = false
       if model.hasOpenAIKey {
         key = ""
+        isReplacing = false
         dismiss()
       }
     }
@@ -51,8 +55,9 @@ struct OpenAIKeySettingsView: View {
           .accessibilityElement(children: .combine)
         }
       }
-      if model.hasOpenAIKey {
+      if model.hasOpenAIKey && !isReplacing {
         Section {
+          Button("Replace Key") { isReplacing = true }
           Button("Remove Key", role: .destructive) { model.removeKey() }
         } footer: {
           Text("Your key is saved on this iPhone.")
@@ -71,11 +76,13 @@ struct OpenAIKeySettingsView: View {
         Section { ProblemLabel(problem) }
       }
     }
-    .sheetTitle(Text("OpenAI"))
+    .sheetTitle(Text("OpenAI Key"))
     .toolbar {
-      if !model.hasOpenAIKey {
+      if !model.hasOpenAIKey || isReplacing {
+        // Words, not a bare checkmark: saving also agrees to the disclosure
+        // above, so the button says so.
         ToolbarItem(placement: .confirmationAction) {
-          Button("Agree and Save Key", systemImage: "checkmark", role: .confirm, action: save)
+          Button("Agree and Save Key", action: save)
             .disabled(key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || isSaving)
         }
       }

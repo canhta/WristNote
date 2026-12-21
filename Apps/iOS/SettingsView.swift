@@ -21,6 +21,8 @@ struct SettingsView: View {
     @Bindable var model = model
     NavigationStack(path: $path) {
       List {
+        // The row names OpenAI; no header says it again. A key the
+        // Keychain can't read is said under it, with Try Again.
         Section {
           NavigationLink(value: SettingsPage.openAIKey) {
             LabeledContent("OpenAI Key") {
@@ -33,8 +35,10 @@ struct SettingsView: View {
               }
             }
           }
-        } header: {
-          Text(verbatim: "OpenAI")
+          if model.cannotReadKey, let problem = model.setupProblem {
+            ProblemLabel(problem)
+            Button("Try Again") { Task { await model.refresh() } }
+          }
         }
         Section {
           Picker("Transcription", selection: stage(\.transcription)) {
@@ -60,16 +64,13 @@ struct SettingsView: View {
         } footer: {
           Text("Templates need OpenAI.")
         }
-        if let problem = model.setupProblem {
-          Section {
-            ProblemLabel(problem)
-            if model.cannotReadKey {
-              Button("Try Again") { Task { await model.refresh() } }
-            }
-          }
+        // What can't run, under the stages that say where it runs.
+        if !model.cannotReadKey, let problem = model.setupProblem {
+          Section { ProblemLabel(problem) }
         }
         Section {
           Toggle("Meeting Start Sound", isOn: $playsStartSound)
+            .tint(.green)
         } footer: {
           Text("For meetings recorded on this iPhone.")
         }

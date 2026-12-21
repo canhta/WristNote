@@ -16,14 +16,19 @@ struct RecordMenu: View {
     // glyph alone, black on the toolbar's prominent lime glass, as Notes
     // draws Compose; VoiceOver reads "Record".
     Menu {
-      Section("Record in a Mode") {
-        ForEach([Mode.memo, .meeting, .lecture], id: \.self) { mode in
-          if let name = mode.wearerName() {
-            Button(name, systemImage: mode.systemImage) { record(mode) }
+      // The menu's glyphs in the label colour: the lime below is the
+      // button's fill alone, and lime glyphs can't be read on a light menu.
+      Group {
+        Section("Record in a Mode") {
+          ForEach([Mode.memo, .meeting, .lecture], id: \.self) { mode in
+            if let name = mode.wearerName() {
+              Button(name, systemImage: mode.systemImage) { record(mode) }
+            }
           }
         }
+        Button("Import Audio File", systemImage: "square.and.arrow.down", action: importFile)
       }
-      Button("Import Audio File", systemImage: "square.and.arrow.down", action: importFile)
+      .tint(Color.primary)
     } label: {
       Label("Record", systemImage: "mic.fill")
         .labelStyle(.iconOnly)

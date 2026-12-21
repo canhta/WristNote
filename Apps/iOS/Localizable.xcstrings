@@ -223,6 +223,23 @@
         }
       }
     },
+    "Couldn't Read Your OpenAI Key": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't Read Your OpenAI Key"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không đọc được khóa OpenAI"
+          }
+        }
+      }
+    },
     "Delete": {
       "extractionState": "manual",
       "localizations": {
@@ -854,6 +871,23 @@
         }
       }
     },
+    "Replace Key": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replace Key"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thay khóa"
+          }
+        }
+      }
+    },
     "Select Notes": {
       "extractionState": "manual",
       "localizations": {
@@ -1275,23 +1309,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Không thành công"
-          }
-        }
-      }
-    },
-    "Filter": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Filter"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lọc"
           }
         }
       }
@@ -4389,142 +4406,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Chờ chép lời"
-          }
-        }
-      }
-    },
-    "Language not supported": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Language not supported"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chưa hỗ trợ ngôn ngữ này"
-          }
-        }
-      }
-    },
-    "Too long for this iPhone": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Too long for this iPhone"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quá dài cho iPhone này"
-          }
-        }
-      }
-    },
-    "Apple Intelligence not ready": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence not ready"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence chưa sẵn sàng"
-          }
-        }
-      }
-    },
-    "The model declined": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The model declined"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mô hình đã từ chối"
-          }
-        }
-      }
-    },
-    "No connection": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No connection"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không có kết nối"
-          }
-        }
-      }
-    },
-    "OpenAI not responding": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "OpenAI not responding"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "OpenAI không phản hồi"
-          }
-        }
-      }
-    },
-    "Key refused": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Key refused"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Khóa bị từ chối"
-          }
-        }
-      }
-    },
-    "Couldn't write": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Couldn't write"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không viết được"
           }
         }
       }

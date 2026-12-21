@@ -14,7 +14,9 @@ struct CalendarSettingsView: View {
           isOn: Binding(
             get: { model.isOn },
             set: { wantsOn in Task { await model.turn(on: wantsOn) } }
-          ))
+          )
+        )
+        .tint(.green)
       } footer: {
         Text("Notes take the event's title, and its attendees' names help OpenAI spell.")
       }

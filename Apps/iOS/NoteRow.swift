@@ -22,30 +22,43 @@ struct NoteRow: View {
   var showsDate = false
   @Environment(\.noteCommands) private var commands
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @Environment(\.editMode) private var editMode
   @Environment(EngineSetupModel.self) private var engineSetup
 
   private var isPlaying: Bool { player.playingNoteID == note.id }
   private var canPlay: Bool { note.recording?.hasAudio == true }
   private var status: StatusIndicator? { StatusIndicator(status: note.status) }
+  /// While selecting, a row is only a choice: no chevron, no Retry.
+  private var isEditing: Bool { editMode?.wrappedValue.isEditing == true }
+  private var showsRetry: Bool { note.status == .failed && !isEditing }
 
   var body: some View {
-    HStack(alignment: .center, spacing: Spacing.m) {
+    // At accessibility sizes Retry goes under the row's text, which keeps
+    // the full width.
+    let layout =
+      dynamicTypeSize.isAccessibilitySize
+      ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.s))
+      : AnyLayout(HStackLayout(alignment: .center, spacing: Spacing.m))
+    layout {
       NavigationLink(value: NoteRoute.note(note)) {
         content
           .padding(.vertical, Spacing.xxs)
           .frame(maxWidth: .infinity, alignment: .leading)
       }
-      // Retry is a failed row's one trailing element; no chevron beside it.
-      .navigationLinkIndicatorVisibility(note.status == .failed ? .hidden : .automatic)
+      // Retry is a failed row's one trailing element; no chevron beside it,
+      // and none while selecting.
+      .navigationLinkIndicatorVisibility(
+        note.status == .failed || isEditing ? .hidden : .automatic
+      )
       // The UI tests find a Note by its ID and read its status here.
       .accessibilityIdentifier("\(note.id.uuidString) \(note.status.rawValue)")
       .matchedTransitionSourceIfPresent(id: note.id, in: zoom)
-      if note.status == .failed {
-        // A quiet system button: lime is Record's alone (DESIGN.md, Colour).
+      if showsRetry {
+        // A quiet system button in the app's tint, the label colour: lime
+        // is Record's alone (DESIGN.md, Colour).
         Button("Retry", action: retry)
           .accessibilityIdentifier("Retry \(note.id.uuidString)")
           .buttonStyle(.bordered)
-          .tint(.primary)
       }
     }
     // Swipe actions take the system's colours, never lime (DESIGN.md, Colour).
@@ -108,6 +121,8 @@ struct NoteRow: View {
       Text(title)
         .font(.headline)
         .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+        // Never cut at accessibility sizes: the row grows instead.
+        .fixedSize(horizontal: false, vertical: dynamicTypeSize.isAccessibilitySize)
       if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 0) }
       Text(when)
         .font(.subheadline)
@@ -132,25 +147,39 @@ struct NoteRow: View {
       : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: Spacing.s))
     return layout {
       if let status {
-        // Where it stands and why, in its tone; then how long it is.
-        HStack(alignment: .firstTextBaseline, spacing: 0) {
+        // Where it stands and why, in its tone; then how long it is. At
+        // accessibility sizes the duration goes under the reason, so the
+        // reason wraps between words.
+        let statusLayout =
+          isLarge
+          ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.xxs))
+          : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 0))
+        statusLayout {
           Label(reason(status), systemImage: status.systemImage)
             .labelStyle(.tight)
             .fontWeight(.semibold)
             .foregroundStyle(status.tone.style)
+            .fixedSize(horizontal: false, vertical: isLarge)
           if let duration {
-            Text(verbatim: " · \(duration)")
-              .foregroundStyle(.secondary)
-              .fixedSize()
+            HStack(spacing: 0) {
+              // VoiceOver reads the words, not the separator.
+              if !isLarge { Text(verbatim: " · ").accessibilityHidden(true) }
+              Text(duration)
+            }
+            .foregroundStyle(.secondary)
+            .fixedSize()
           }
         }
         .font(.subheadline)
         .lineLimit(isLarge ? nil : 1)
       } else {
-        Text(facts)
+        Text(facts.joined(separator: " · "))
           .font(.subheadline)
           .foregroundStyle(.secondary)
           .lineLimit(isLarge ? nil : 1)
+          .fixedSize(horizontal: false, vertical: isLarge)
+          // VoiceOver reads the facts apart, not the separators.
+          .accessibilityLabel(facts.joined(separator: ", "))
       }
       if !isLarge { Spacer(minLength: 0) }
       if openToDos > 0 {
@@ -174,17 +203,17 @@ struct NoteRow: View {
       .units(allowed: [.hours, .minutes, .seconds], width: .narrow, maximumUnitCount: 2))
   }
 
-  /// A ready Note's facts: the duration, then the one-liner when it says more
-  /// than the title, else the Mode.
-  private var facts: String {
+  /// A ready Note's facts: always the duration first, then the one-liner
+  /// when it says more than the title, else the Mode.
+  private var facts: [String] {
     var parts: [String] = []
     if let duration { parts.append(duration) }
     if !Restatement.repeats(note.oneLiner, note.title) {
       parts.append(note.oneLiner)
     } else if let mode = note.mode.wearerName() {
-      parts.insert(mode, at: 0)
+      parts.append(mode)
     }
-    return parts.joined(separator: " · ")
+    return parts
   }
 
   /// Why a Note is not ready yet, in a few words: what it waits for, or
@@ -208,7 +237,7 @@ struct NoteRow: View {
       case nil: return status.title
       }
     case .failed:
-      return note.problem.map(\.rowReason) ?? status.title
+      return note.problem?.rowText() ?? status.title
     case .ready, .recording, .syncing, .processing:
       return status.title
     }
@@ -229,22 +258,6 @@ struct NoteRow: View {
   private func retry() {
     let noteID = note.id
     Task { await commands.retry(noteID: noteID) }
-  }
-}
-
-extension NoteProblem {
-  /// What went wrong, short enough for a row; the Note says it in full.
-  fileprivate var rowReason: String {
-    switch self {
-    case .languageNotSupported: String(localized: "Language not supported")
-    case .tooLong: String(localized: "Too long for this iPhone")
-    case .modelNotReady: String(localized: "Apple Intelligence not ready")
-    case .refused: String(localized: "The model declined")
-    case .noConnection: String(localized: "No connection")
-    case .serviceBusy: String(localized: "OpenAI not responding")
-    case .keyProblem: String(localized: "Key refused")
-    case .other: String(localized: "Couldn't write")
-    }
   }
 }
 

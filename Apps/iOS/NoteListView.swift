@@ -263,21 +263,19 @@ struct NoteListView: View {
             .disabled(selection.isEmpty)
           }
         } else {
-          // Filter and Settings in the label colour: lime is Record's alone
-          // (DESIGN.md, Colour).
+          // More and Settings take the app's tint, the label colour: lime is
+          // Record's alone (DESIGN.md, Colour).
           if !notes.isEmpty {
             ToolbarItem(placement: .topBarTrailing) {
-              NoteFilterMenu(selection: $filter) {
+              NoteListMoreMenu(filter: $filter) {
                 withAnimation { editMode = .active }
               }
-              .tint(.primary)
             }
           }
           // One Settings screen instead of a button per page (HIG, designing
           // for iOS: limit onscreen controls).
           ToolbarItem(placement: .topBarTrailing) {
             Button("Settings", systemImage: "gearshape") { openSettings() }
-              .tint(.primary)
           }
           // The search field leads the bottom bar and Record trails it, where
           // Notes puts Compose.
@@ -478,7 +476,7 @@ extension NoteListView {
   @ViewBuilder fileprivate var engineAction: some View {
     // The Keychain refused to be read: nothing is known to run.
     if engineSetup.cannotReadKey {
-      setupProblem("Couldn't read your OpenAI key.")
+      setupRow("Couldn't Read Your OpenAI Key", problem: true) { openSettings() }
     } else {
       blockAction
     }
@@ -487,31 +485,35 @@ extension NoteListView {
   @ViewBuilder private var blockAction: some View {
     switch engineSetup.block {
     case .openAIKeyNeeded:
-      // The label colour, as a Settings row: lime is Record's alone.
-      Button {
-        isSettingUpEngine = true
-      } label: {
-        Label("Add Your OpenAI Key", systemImage: "key.fill")
-      }
-      .buttonStyle(.borderless)
-      .foregroundStyle(Color.primary)
-      .selectionDisabled()
+      setupRow("Add Your OpenAI Key", problem: false) { isSettingUpEngine = true }
     case .appleIntelligenceUnavailable:
-      setupProblem("Can't Write Notes")
+      setupRow("Can't Write Notes", problem: true) { openSettings() }
     case .onDeviceTranscriptionUnavailable:
-      setupProblem("Can't Transcribe")
+      setupRow("Can't Transcribe", problem: true) { openSettings() }
     case nil:
       EmptyView()
     }
   }
 
-  private func setupProblem(_ title: LocalizedStringKey) -> some View {
-    Button {
-      openSettings()
-    } label: {
-      Label(title, systemImage: "exclamationmark.triangle.fill")
-        .foregroundStyle(Palette.attention)
+  /// A setup row that opens where it is fixed, as a Settings row does: its
+  /// words, and a chevron trailing. A problem is in attention orange with
+  /// the warning glyph; the missing key in the label colour.
+  private func setupRow(_ title: LocalizedStringKey, problem: Bool, action: @escaping () -> Void)
+    -> some View
+  {
+    Button(action: action) {
+      HStack(spacing: Spacing.s) {
+        Label(title, systemImage: problem ? "exclamationmark.triangle.fill" : "key.fill")
+          .foregroundStyle(problem ? AnyShapeStyle(Palette.attention) : AnyShapeStyle(.primary))
+          .frame(maxWidth: .infinity, alignment: .leading)
+        Image(systemName: "chevron.forward")
+          .font(.footnote.weight(.semibold))
+          .foregroundStyle(.tertiary)
+          .accessibilityHidden(true)
+      }
+      .contentShape(.rect)
     }
+    .buttonStyle(.plain)
     .selectionDisabled()
   }
 
@@ -520,13 +522,12 @@ extension NoteListView {
   @ViewBuilder fileprivate func upNext(_ toDos: [Item]) -> some View {
     if !toDos.isEmpty {
       Section("Up Next") {
-        ForEach(Array(toDos.enumerated()), id: \.element.id) { index, item in
+        // Every row names its Note, as Reminders' Scheduled list names each
+        // reminder's list.
+        ForEach(toDos, id: \.id) { item in
           if let note = item.note {
-            ToDoRow(
-              item: item, note: note, player: player, showsNote: true,
-              showsNoteTitle: index == 0 || toDos[index - 1].note !== note, showsKind: true
-            )
-            .selectionDisabled()
+            ToDoRow(item: item, note: note, player: player, showsNote: true, showsKind: true)
+              .selectionDisabled()
           }
         }
       }
@@ -545,7 +546,6 @@ extension NoteListView {
       } actions: {
         Button("Add Key") { isSettingUpEngine = true }
           .buttonStyle(.bordered)
-          .tint(.primary)
           .controlSize(.large)
       }
     } else if notes.isEmpty {
@@ -557,7 +557,6 @@ extension NoteListView {
         Button("Import Audio File", systemImage: "square.and.arrow.down") { isImporting = true }
           .labelStyle(.tight)
           .buttonStyle(.bordered)
-          .tint(.primary)
       }
     } else if results.isEmpty {
       if search.isEmpty {

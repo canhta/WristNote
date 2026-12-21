@@ -137,6 +137,7 @@ What the **Wearer** reads, one word per concept on every surface (iPhone, Watch,
 | Memo / Meeting / Lecture | Ghi nhanh / Cuộc họp / Bài giảng | |
 | Series | Chuỗi | Recurring calendar event. Keychain stays "Keychain" so the two never meet. |
 | Template | mẫu | Built-in names are in the Note's language, not the interface's. |
+| Standard | Chuẩn | The built-in **Template** a **Note** gets unless another is chosen. Code calls it `default`; the Wearer never reads "Default". |
 | Rule | Quy tắc | |
 | Destination | nơi nhận | |
 | Item | mục | |

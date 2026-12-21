@@ -15,7 +15,9 @@ struct RemindersSettingsView: View {
           isOn: Binding(
             get: { model.isOn },
             set: { wantsOn in Task { await model.turn(on: wantsOn) } }
-          ))
+          )
+        )
+        .tint(.green)
       } footer: {
         Text("Commitments and Tasks are added once, with a link to the Note.")
       }

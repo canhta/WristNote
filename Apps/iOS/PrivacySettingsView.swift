@@ -27,6 +27,7 @@ struct PrivacySettingsView: View {
       }
       Section {
         Toggle("Show Note Text in Notifications", isOn: $settings.showsNoteTextInNotifications)
+          .tint(.green)
       } header: {
         Text("Notifications")
       } footer: {
@@ -49,7 +50,7 @@ struct PrivacySettingsView: View {
       if let cost = EngineKit.ModelConfiguration.current.cost(of: usage) {
         LabeledContent(
           "Estimated cost",
-          value: cost.formatted(.currency(code: "USD").precision(.fractionLength(2...4))))
+          value: cost.formatted(.currency(code: "USD").precision(.fractionLength(2))))
       }
     } header: {
       Text("OpenAI This Month")

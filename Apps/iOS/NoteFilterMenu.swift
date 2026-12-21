@@ -42,30 +42,26 @@ enum NoteFilter: Hashable, CaseIterable {
   }
 }
 
-/// The filter, a toolbar menu beside Settings: finding is the Wearer's last
-/// priority, so it stays out of the list, and a system menu fits every
-/// language and text size. Its glyph fills while a filter is on, and the
-/// navigation subtitle names it. Select Notes, for deleting several, ends
-/// it, as in Notes' own view menu.
-struct NoteFilterMenu: View {
-  @Binding var selection: NoteFilter
+/// The Notes screen's More menu beside Settings, as Notes has it: Select
+/// Notes first, for deleting several, then which Notes the list shows.
+/// Finding is the Wearer's last priority, so the filter stays out of the
+/// list; a filter that is on names the screen.
+struct NoteListMoreMenu: View {
+  @Binding var filter: NoteFilter
   let select: () -> Void
 
   var body: some View {
     Menu {
-      Picker("Show", selection: $selection) {
+      Button("Select Notes", systemImage: "checkmark.circle", action: select)
+      Picker("Show", selection: $filter) {
         ForEach(NoteFilter.allCases, id: \.self) { filter in
           Text(filter.title).tag(filter)
         }
       }
       .pickerStyle(.inline)
-      Button("Select Notes", systemImage: "checkmark.circle", action: select)
     } label: {
-      Label(
-        "Filter",
-        systemImage: selection == .all
-          ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill")
+      Label("More", systemImage: "ellipsis")
     }
-    .accessibilityValue(Text(selection.title))
+    .accessibilityValue(Text(filter.title))
   }
 }

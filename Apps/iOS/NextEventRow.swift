@@ -5,7 +5,7 @@ import SwiftUI
 
 /// The calendar event starting within the hour, as one row: its title, when
 /// it starts (and the Template its Note will be written with, when not
-/// Default), and Record on Watch trailing, a quiet system button: lime is
+/// Standard), and Record on Watch trailing, a quiet system button: lime is
 /// Record's alone. The row's menu, headed by why, picks another Template for
 /// this event.
 struct NextEventRow: View {
@@ -29,6 +29,7 @@ struct NextEventRow: View {
         Text(eventTitle(event.title))
           .font(.headline)
           .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+          .fixedSize(horizontal: false, vertical: dynamicTypeSize.isAccessibilitySize)
         Label {
           starts(template: predicted.template)
         } icon: {
@@ -37,6 +38,7 @@ struct NextEventRow: View {
         .labelStyle(.tight)
         .font(.subheadline)
         .foregroundStyle(.secondary)
+        .fixedSize(horizontal: false, vertical: dynamicTypeSize.isAccessibilitySize)
       }
       .frame(maxWidth: .infinity, alignment: .leading)
       .accessibilityElement(children: .combine)
@@ -73,10 +75,11 @@ struct NextEventRow: View {
       }
       .labelStyle(.tight)
       .font(.subheadline.weight(.semibold))
-      .fixedSize()
+      // One line beside the event; at accessibility sizes it sits under it
+      // and wraps.
+      .fixedSize(horizontal: !dynamicTypeSize.isAccessibilitySize, vertical: true)
     }
     .buttonStyle(.bordered)
-    .tint(.primary)
     .disabled(promptSent)
   }
 
@@ -85,7 +88,10 @@ struct NextEventRow: View {
     let when =
       event.start <= .now
       ? Text("Happening now")
-      : Text(event.start, format: .relative(presentation: .named))
+      : Text(
+        event.start,
+        format: Date.RelativeFormatStyle(
+          presentation: .named, capitalizationContext: .beginningOfSentence))
     guard template.id != .default else { return when }
     return Text("\(when) · \(template.name)")
   }

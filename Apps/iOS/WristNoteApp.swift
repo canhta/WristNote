@@ -169,7 +169,7 @@ struct WristNoteApp: App {
       switch store {
       case .success(let modelContainer):
         NoteListView()
-          .tint(Palette.accent)
+          .tint(Color.primary)
           .modelContainer(modelContainer)
           .environment(onboarding)
           .environment(engineSetup)
