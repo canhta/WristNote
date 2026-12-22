@@ -173,9 +173,21 @@ public struct ProblemLabel: View {
   extension View {
     /// A sheet's or settings page's title: large, bold and left-aligned, wrapping instead of
     /// being cut short (DESIGN.md, Components: Sheets). The navigation title
-    /// is the same text, for the inline title once the content scrolls.
+    /// is the same text, for the inline title once the content scrolls; at
+    /// accessibility sizes there is no inline title, which the bar's buttons
+    /// would cut to a letter or two.
     public func sheetTitle(_ title: Text) -> some View {
-      navigationTitle(title)
+      modifier(SheetTitle(title: title))
+    }
+  }
+
+  private struct SheetTitle: ViewModifier {
+    let title: Text
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    func body(content: Content) -> some View {
+      content
+        .navigationTitle(dynamicTypeSize.isAccessibilitySize ? Text(verbatim: "") : title)
         .toolbar {
           ToolbarItem(placement: .largeTitle) {
             title

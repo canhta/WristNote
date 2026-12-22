@@ -47,7 +47,7 @@ struct RulesSettingsView: View {
       } footer: {
         VStack(alignment: .leading, spacing: Spacing.s) {
           Text(
-            "Rules match Notes by meeting, Series, Mode or words, then pick their Template or send them on."
+            "Rules match Notes by meeting, Series, Mode or words, then pick their Template or add their to-dos to Reminders."
           )
           // Which one wins only matters once there are several.
           if model.rules.count > 1 {

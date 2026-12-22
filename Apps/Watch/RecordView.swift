@@ -310,8 +310,9 @@ private struct RecordingMessages: View {
   }
 }
 
-/// Shown once, the first time a Recording starts that may capture other
-/// people: the Wearer, not WristNote, must tell them.
+/// Shown once, before the first Recording that may capture other people:
+/// the Wearer, not WristNote, must tell them. The Recording starts on Got it;
+/// closing the sheet starts nothing.
 struct EtiquetteSheet: View {
   let acknowledge: () -> Void
 
@@ -339,7 +340,6 @@ struct EtiquetteSheet: View {
         }
         .scenePadding(.horizontal)
       }
-      // Opaque, so the recording screen's red does not glow through.
       .watchBackdrop(.neutral)
     }
   }
