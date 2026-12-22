@@ -63,8 +63,10 @@ struct NoteRow: View {
         // A quiet system button in the app's tint, the label colour: lime
         // is Record's alone (DESIGN.md, Colour).
         Group {
-          if keyRefused {
+          if keyRefused && engineSetup.hasOpenAIKey {
             Button("Replace Key") { actions.replaceKey() }
+          } else if keyRefused {
+            Button("Add Key") { actions.replaceKey() }
           } else {
             Button("Retry", action: retry)
               .accessibilityIdentifier("Retry \(note.id.uuidString)")
@@ -95,8 +97,10 @@ struct NoteRow: View {
         Button("Rename", systemImage: "pencil") { actions.rename(note) }
       }
       if canPlay { playButton }
-      if keyRefused {
+      if keyRefused && engineSetup.hasOpenAIKey {
         Button("Replace Key", systemImage: "key") { actions.replaceKey() }
+      } else if keyRefused {
+        Button("Add Key", systemImage: "key") { actions.replaceKey() }
       }
       if note.status == .failed {
         Button("Retry", systemImage: "arrow.clockwise", action: retry)
@@ -235,6 +239,7 @@ struct NoteRow: View {
       }
       switch engineSetup.block {
       case .openAIKeyNeeded: return String(localized: "Waiting for your key")
+      case .openAIAgreementNeeded: return String(localized: "Waiting for you to agree")
       case .appleIntelligenceUnavailable:
         return String(localized: "Waiting for Apple Intelligence")
       case .onDeviceTranscriptionUnavailable:

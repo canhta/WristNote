@@ -7,8 +7,9 @@
   /// Receives the Watch's Chunks over WCSession file transfer. Each file is
   /// stored in the inbox before the delegate call returns (the system deletes
   /// it afterwards), receipted to the Watch by `transferUserInfo`, then handed
-  /// on. Takes the Watch's requests to delete, retry or deliver a Note, and
-  /// its questions about a Note, from the same user-info queue.
+  /// on. Takes the Watch's requests to delete, retry or deliver a Note, its
+  /// questions about a Note and the Wearer's etiquette Got it from the same
+  /// user-info queue.
   public final class PhoneChunkLink: NSObject, WCSessionDelegate, Sendable {
     private let receiver: ChunkReceiver
     private let received: @Sendable (Chunk) -> Void
@@ -17,6 +18,7 @@
     private let retryRequested: @Sendable (UUID) -> Void
     private let deliveryRequested: @Sendable (DeliveryRequest) -> Void
     private let questionAsked: @Sendable (Question) -> Void
+    private let etiquetteAcknowledged: @Sendable () -> Void
     private let logger = Logger(category: "PhoneChunkLink")
 
     /// - Parameter received: Called with each newly stored Chunk; duplicates
@@ -29,6 +31,8 @@
     ///   asked for on the Watch.
     /// - Parameter questionAsked: Called with each question the Wearer asked
     ///   about a Note on the Watch.
+    /// - Parameter etiquetteAcknowledged: Called when the Wearer's Got it on
+    ///   the Watch arrives.
     /// - Parameter sessionReady: Called whenever the session can reach a
     ///   Watch app: after activation, and when a Watch app is installed.
     public init(
@@ -38,6 +42,7 @@
       retryRequested: @escaping @Sendable (UUID) -> Void,
       deliveryRequested: @escaping @Sendable (DeliveryRequest) -> Void,
       questionAsked: @escaping @Sendable (Question) -> Void,
+      etiquetteAcknowledged: @escaping @Sendable () -> Void,
       sessionReady: @escaping @Sendable () -> Void
     ) {
       receiver = ChunkReceiver(inbox: inbox, receipts: SessionReceiptChannel())
@@ -47,6 +52,7 @@
       self.retryRequested = retryRequested
       self.deliveryRequested = deliveryRequested
       self.questionAsked = questionAsked
+      self.etiquetteAcknowledged = etiquetteAcknowledged
       super.init()
     }
 
@@ -96,6 +102,10 @@
           "Watch asked question \(question.questionID, privacy: .public) about note \(question.noteID, privacy: .public)"
         )
         questionAsked(question)
+      }
+      if EtiquetteAcknowledgement(userInfo: userInfo) != nil {
+        logger.info("Watch acknowledged the etiquette")
+        etiquetteAcknowledged()
       }
     }
 
@@ -167,12 +177,13 @@
   public struct SessionUserInfoChannel: UserInfoChannel {
     public init() {}
 
-    public func send(_ userInfo: [String: Any]) {
+    @discardableResult public func send(_ userInfo: [String: Any]) -> Bool {
       let session = WCSession.default
       guard WCSession.isSupported(), session.activationState == .activated, session.isPaired,
         session.isWatchAppInstalled
-      else { return }
+      else { return false }
       session.transferUserInfo(userInfo)
+      return true
     }
   }
 

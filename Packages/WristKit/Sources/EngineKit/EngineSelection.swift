@@ -109,6 +109,9 @@ public struct EngineSelection: Sendable {
     /// The stage needs an OpenAI key: the Wearer chose OpenAI, or chose
     /// Automatic where Apple cannot run it.
     case openAIKeyNeeded
+    /// A key is saved, but under an older disclosure: the stage would run on
+    /// OpenAI once the Wearer agrees to the current one.
+    case openAIAgreementNeeded
     /// The Wearer chose Apple for writing, which this iPhone cannot do now.
     case appleIntelligenceUnavailable(AppleIntelligence.Reason)
     /// The Wearer chose on-device transcription, which this iPhone cannot do.
@@ -156,9 +159,13 @@ public struct EngineSelection: Sendable {
     try plans(settings())
   }
 
+  /// A key saved under an older disclosure plans as a key, and every stage
+  /// that would use it waits for the Wearer to agree: running Apple instead
+  /// would quietly change what makes their Notes.
   private func plans(_ settings: EngineSettings) throws -> Plans {
     let device = apple()
-    let hasKey = try openAI.isReady()
+    let hasKey = try openAI.hasKey()
+    let needsAgreement = try openAI.needsAgreement()
     let writingBlock: Block? =
       switch device.writing {
       case .available: nil
@@ -166,13 +173,20 @@ public struct EngineSelection: Sendable {
       }
     let transcriptionBlock: Block? =
       device.transcription ? nil : .onDeviceTranscriptionUnavailable
+    func agreed(_ plan: Plan) -> Plan {
+      guard needsAgreement, case .runs(let engines) = plan, engines.contains(.openAI)
+      else { return plan }
+      return .blocked(.openAIAgreementNeeded)
+    }
     return Plans(
-      transcription: Self.plan(
-        settings.transcription, appleBlock: transcriptionBlock, hasKey: hasKey,
-        automatic: hasKey ? [.openAI] : (transcriptionBlock == nil ? [.apple] : [])),
-      writing: Self.plan(
-        settings.writing, appleBlock: writingBlock, hasKey: hasKey,
-        automatic: (writingBlock == nil ? [.apple] : []) + (hasKey ? [.openAI] : [])))
+      transcription: agreed(
+        Self.plan(
+          settings.transcription, appleBlock: transcriptionBlock, hasKey: hasKey,
+          automatic: hasKey ? [.openAI] : (transcriptionBlock == nil ? [.apple] : []))),
+      writing: agreed(
+        Self.plan(
+          settings.writing, appleBlock: writingBlock, hasKey: hasKey,
+          automatic: (writingBlock == nil ? [.apple] : []) + (hasKey ? [.openAI] : []))))
   }
 
   /// One stage's plan. Automatic transcribes on OpenAI whenever there is a

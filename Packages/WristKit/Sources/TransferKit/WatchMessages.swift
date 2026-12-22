@@ -5,7 +5,8 @@ import NoteKit
 /// `transferUserInfo`: queued, delivered in order, and kept until the Watch is
 /// in range.
 public protocol UserInfoChannel: Sendable {
-  func send(_ userInfo: [String: Any])
+  /// Queues `userInfo`; false when there is no Watch app to queue it for.
+  @discardableResult func send(_ userInfo: [String: Any]) -> Bool
 }
 
 /// The iPhone asking the Watch to offer a Recording: the Wearer tapped the
@@ -23,11 +24,22 @@ public struct RecordPrompt: Codable, Equatable, Sendable {
 
 }
 
-/// The Wearer acknowledged, on the iPhone, that telling people they are
-/// recording is up to them: the Watch takes it as its own, so one Got it
+/// The Wearer acknowledged, on one device, that telling people they are
+/// recording is up to them: the other takes it as its own, so one Got it
 /// covers both devices.
 public struct EtiquetteAcknowledgement: Codable, Equatable, Sendable {
   public init() {}
+
+  /// Whether the Watch holds the acknowledgement: the iPhone queued it, or
+  /// it came from the Watch.
+  static let sharedKey = "etiquetteAcknowledgementShared"
+
+  /// Got it on the Watch reached this iPhone: kept as the Wearer's own, and
+  /// not sent back.
+  public static func receivedFromWatch(in defaults: UserDefaults = .standard) {
+    RecordingNotice.acknowledgeEtiquette(in: defaults)
+    defaults.set(true, forKey: sharedKey)
+  }
 }
 
 /// What the iPhone tells the Watch besides Notes and their statuses: the
@@ -49,11 +61,16 @@ public struct WatchOutbox: Sendable {
   }
 
   /// Sends the etiquette acknowledgement once the Wearer has given it on
-  /// this iPhone: when they give it, and whenever the session can reach a
-  /// Watch app, such as just after it was installed.
+  /// this iPhone, and once only: when they give it, or, while no Watch app
+  /// could take it then, when the session can first reach one. Nothing goes
+  /// when the acknowledgement came from the Watch.
   public func sendEtiquetteAcknowledgement(from defaults: UserDefaults = .standard) {
-    guard RecordingNotice.isEtiquetteAcknowledged(in: defaults) else { return }
-    channel.send(EtiquetteAcknowledgement().userInfo)
+    guard RecordingNotice.isEtiquetteAcknowledged(in: defaults),
+      !defaults.bool(forKey: EtiquetteAcknowledgement.sharedKey)
+    else { return }
+    if channel.send(EtiquetteAcknowledgement().userInfo) {
+      defaults.set(true, forKey: EtiquetteAcknowledgement.sharedKey)
+    }
   }
 }
 

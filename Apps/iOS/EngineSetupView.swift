@@ -22,7 +22,10 @@ struct EngineSetupView: View {
 /// disclosure; Replace Key keeps the status and puts the field in the
 /// actions' place, with Cancel. Saving closes at once (the Notes that waited
 /// are made by the app meanwhile); a key that is not saved stays on the page
-/// with the reason under the field.
+/// with the reason under the field. A key saved under an older disclosure
+/// keeps its status, and the changed disclosure leads with Agree only, as an
+/// update to terms is agreed to: OpenAI shows a key once, so it is not asked
+/// for again.
 struct OpenAIKeySettingsView: View {
   @Environment(EngineSetupModel.self) private var model
   @Environment(\.dismiss) private var dismiss
@@ -64,6 +67,9 @@ struct OpenAIKeySettingsView: View {
     model.cannotReadKey ? model.setupProblem : model.problem
   }
 
+  /// The saved key waits for the Wearer to agree to the changed disclosure.
+  private var isAgreeing: Bool { model.needsAgreement && !isReplacing }
+
   /// Replacing a saved key: the status stays, Cancel goes back to it.
   private var isReplacingSavedKey: Bool { model.hasOpenAIKey && isReplacing }
 
@@ -80,6 +86,12 @@ struct OpenAIKeySettingsView: View {
         dismiss()
       }
     }
+  }
+
+  /// Agrees to the changed disclosure for the saved key, and closes at once
+  /// (the Notes that waited are made by the app meanwhile).
+  private func agree() {
+    if model.agree() { dismiss() }
   }
 
   private func cancelReplacing() {
@@ -105,6 +117,9 @@ struct OpenAIKeySettingsView: View {
         if isReplacingSavedKey {
           keyField
           disclosureSection
+        } else if isAgreeing {
+          disclosureSection
+          actions
         } else if isEnteringKey {
           // The first key: what happens to the audio is read before it is
           // agreed to with the key.
@@ -147,7 +162,11 @@ struct OpenAIKeySettingsView: View {
           Button(role: .close) { dismiss() }
         }
       }
-      if isEnteringKey {
+      if isAgreeing {
+        ToolbarItem(placement: .confirmationAction) {
+          Button("Agree", action: agree)
+        }
+      } else if isEnteringKey {
         // Words, not a bare checkmark: saving also agrees to the disclosure,
         // so the button says so.
         ToolbarItem(placement: .confirmationAction) {
@@ -176,6 +195,10 @@ struct OpenAIKeySettingsView: View {
           Text(fact.text)
         }
         .accessibilityElement(children: .combine)
+      }
+    } header: {
+      if isAgreeing {
+        Text("Updated")
       }
     }
   }

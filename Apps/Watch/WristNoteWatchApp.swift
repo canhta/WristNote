@@ -36,7 +36,8 @@ struct WristNoteWatchApp: App {
       chunks = nil
       Logger(category: "WristNoteWatchApp").error("Chunk store unavailable: \(error)")
     }
-    // Got it on the iPhone reaches the session once it exists.
+    // Got it on the iPhone reaches the session once it exists; Got it here
+    // goes to the iPhone, so it does not ask again.
     let (etiquetteAcknowledgements, acknowledgeEtiquette) = AsyncStream.makeStream(of: Void.self)
     let link = WatchChunkLink(
       files: SessionFileTransfer(),
@@ -62,7 +63,8 @@ struct WristNoteWatchApp: App {
       startSound: WatchRecordingFeedback.startSound,
       battery: WatchBattery(),
       feedback: WatchRecordingFeedback(alerts: alerts, sync: sync),
-      microphoneAllowed: { await AVAudioApplication.requestRecordPermission() }
+      microphoneAllowed: { await AVAudioApplication.requestRecordPermission() },
+      shareEtiquetteAcknowledgement: { requests.send(EtiquetteAcknowledgement().userInfo) }
     )
     Task {
       // Recovered Chunks are handed over before the session can send them.
@@ -70,7 +72,7 @@ struct WristNoteWatchApp: App {
       link.activate()
     }
     Task { [weak recording] in
-      for await _ in etiquetteAcknowledgements { recording?.acknowledgeEtiquette() }
+      for await _ in etiquetteAcknowledgements { recording?.etiquetteAcknowledgedElsewhere() }
     }
     Task { [weak recording] in
       for await command in RecordingCommands.stream {

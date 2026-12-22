@@ -35,6 +35,8 @@
     ///     the pipeline, when the Note or its audio goes.
     ///   - openNote: Opens a Note's link, for a tap on its notification.
     ///   - watchReachable: Called whenever the session can reach a Watch app.
+    ///   - etiquetteAcknowledgedOnWatch: Called when the Wearer's etiquette
+    ///     Got it on the Watch arrives.
     @MainActor public init(
       modelContainer: ModelContainer,
       chunkDirectory: URL,
@@ -45,7 +47,8 @@
       notifier: any NoteNotifier = UserNotificationNotifier(),
       noteDataRemoved: @escaping @Sendable (UUID) throws -> Void,
       openNote: @escaping @MainActor @Sendable (URL) -> Void,
-      watchReachable: @escaping @Sendable () -> Void
+      watchReachable: @escaping @Sendable () -> Void,
+      etiquetteAcknowledgedOnWatch: @escaping @Sendable () -> Void
     ) {
       let inbox = ChunkInbox(directory: chunkDirectory)
       let pipeline = NotePipeline(
@@ -94,6 +97,7 @@
             await WatchAnswers().send(result.reply, clips: result.clipFiles)
           }
         },
+        etiquetteAcknowledged: etiquetteAcknowledgedOnWatch,
         sessionReady: {
           watchReachable()
           Task { await templateNames.resend() }

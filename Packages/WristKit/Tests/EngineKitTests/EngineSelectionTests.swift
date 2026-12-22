@@ -106,6 +106,40 @@ import WristKitTestSupport
     #expect(try Self.selection(writing: .openAI).engine() == nil)
   }
 
+  /// OpenAI shows a key only once: a key saved under an older disclosure is
+  /// kept, its stages wait, and agreeing to the current text runs them with
+  /// the same key.
+  @Test func aKeySavedUnderAnOlderDisclosureWaitsForAgreementAndIsKept() throws {
+    let keyStore = InMemoryKeyStore()
+    let setup = OpenAISetup(keyStore: keyStore)
+    try setup.accept(OpenAIDisclosure.current(), key: "sk-test-not-a-real-key")
+    try keyStore.set(
+      String(OpenAIDisclosure.currentVersion - 1), for: OpenAISetup.disclosureAccount)
+    let selection = EngineSelection(
+      openAI: setup, settings: { EngineSettings() },
+      apple: { AppleCapabilities(transcription: true, writing: .available) })
+
+    #expect(try setup.needsAgreement())
+    #expect(try selection.plans().block == .openAIAgreementNeeded)
+    #expect(try selection.engine() == nil)
+
+    try setup.agree(to: OpenAIDisclosure.current())
+
+    #expect(try !setup.needsAgreement())
+    #expect(try Self.names(selection.engine()) == [[.openAI], [.apple, .openAI]])
+    #expect(try keyStore.value(for: OpenAISetup.keyAccount) == "sk-test-not-a-real-key")
+  }
+
+  @Test func agreeingNeedsASavedKey() throws {
+    let setup = OpenAISetup(keyStore: InMemoryKeyStore())
+
+    #expect(throws: OpenAISetup.SetupError.noKey) {
+      try setup.agree(to: OpenAIDisclosure.current())
+    }
+    #expect(try !setup.needsAgreement())
+    #expect(try !setup.isReady())
+  }
+
   @Test func thePlanFollowsTheDeviceAndTheSettingAsTheyChange() throws {
     let state = Changeable(AppleIntelligence.unavailable(.modelNotReady))
     let setting = Changeable(EngineSettings())

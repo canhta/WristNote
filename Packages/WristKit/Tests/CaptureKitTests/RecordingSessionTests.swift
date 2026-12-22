@@ -235,15 +235,18 @@ struct RecordingSessionTests {
   }
 
   /// Got it on the iPhone, in onboarding or over an iPhone Recording,
-  /// reaches the Watch: its open explanation closes and the next Recording
-  /// shows none.
+  /// reaches the Watch: its open explanation closes, the next Recording
+  /// shows none, and the Watch sends nothing back.
   @Test func gotItOnTheIPhoneCoversTheWatch() async {
-    let watch = session(notice: Self.noticeUnseen())
+    var sentBack = 0
+    let watch = session(notice: Self.noticeUnseen()) { sentBack += 1 }
     let inbox = WatchInbox(
       receiptsArrived: { _ in }, noteArrived: { _ in }, noteDeleted: { _ in },
       settingsArrived: { _ in }, replyArrived: { _ in }, evidenceExpired: { _ in },
       promptArrived: { _ in }, deliveryArrived: { _ in }, templateNamesArrived: { _ in },
-      etiquetteAcknowledged: { MainActor.assumeIsolated { watch.acknowledgeEtiquette() } })
+      etiquetteAcknowledged: {
+        MainActor.assumeIsolated { watch.etiquetteAcknowledgedElsewhere() }
+      })
     let outbox = WatchOutbox(channel: DirectChannel(inbox: inbox))
     let phoneNotice = Self.noticeUnseen()
     let phone = RecordingSession(
@@ -264,10 +267,30 @@ struct RecordingSessionTests {
     await eventually { watch.screen == .ready }
     await watch.start(mode: .lecture)
     #expect(!watch.explainsEtiquette)
+    #expect(sentBack == 0)
     guard case .recording = watch.screen else {
       Issue.record("not recording: \(watch.screen)")
       return
     }
+  }
+
+  /// Got it on the Watch is shared once with the iPhone, which takes it as
+  /// its own and does not send it back to the Watch.
+  @Test func gotItOnTheWatchCoversTheIPhone() async {
+    let phoneNotice = Self.noticeUnseen()
+    let toWatch = CountingChannel()
+    let outbox = WatchOutbox(channel: toWatch)
+    let watch = session(notice: Self.noticeUnseen()) {
+      EtiquetteAcknowledgement.receivedFromWatch(in: phoneNotice)
+      outbox.sendEtiquetteAcknowledgement(from: phoneNotice)
+    }
+
+    await watch.start(mode: .meeting)
+    watch.acknowledgeEtiquette()
+
+    #expect(RecordingNotice.isEtiquetteAcknowledged(in: phoneNotice))
+    #expect(!RecordingNotice.explainsEtiquette(during: .meeting, in: phoneNotice))
+    #expect(toWatch.sent == 0)
   }
 
   @Test func aMemoStartsAtOnceWithoutTheEtiquette() async {
@@ -326,7 +349,19 @@ struct RecordingSessionTests {
 private struct DirectChannel: UserInfoChannel {
   let inbox: WatchInbox
 
-  func send(_ userInfo: [String: Any]) {
+  func send(_ userInfo: [String: Any]) -> Bool {
     inbox.receive(userInfo)
+    return true
+  }
+}
+
+/// Counts what the iPhone queues for the Watch.
+private final class CountingChannel: UserInfoChannel {
+  private let count = Mutex(0)
+  var sent: Int { count.withLock { $0 } }
+
+  func send(_ userInfo: [String: Any]) -> Bool {
+    count.withLock { $0 += 1 }
+    return true
   }
 }

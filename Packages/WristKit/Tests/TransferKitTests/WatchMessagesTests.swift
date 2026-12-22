@@ -46,9 +46,13 @@ import TransferKit
   /// The transport: checks each dictionary could cross WCSession, then delivers it in order.
   struct Link: UserInfoChannel {
     let inbox: WatchInbox
-    func send(_ userInfo: [String: Any]) {
+    /// Whether a Watch app is there to take what is sent.
+    var reachesWatch: @Sendable () -> Bool = { true }
+    func send(_ userInfo: [String: Any]) -> Bool {
       #expect(PropertyListSerialization.propertyList(userInfo, isValidFor: .binary))
+      guard reachesWatch() else { return false }
       inbox.receive(userInfo)
+      return true
     }
   }
 
@@ -71,6 +75,48 @@ import TransferKit
     #expect(watch.seen.etiquetteAcknowledgements == 1)
     #expect(watch.seen.settings.isEmpty)
     #expect(watch.seen.prompts.isEmpty)
+  }
+
+  /// The session reaching a Watch app again, as it does on every launch,
+  /// queues nothing more once the acknowledgement is on its way.
+  @Test func theEtiquetteAcknowledgementIsQueuedOnce() throws {
+    let defaults = try #require(UserDefaults(suiteName: "WatchMessagesTests-\(UUID())"))
+    RecordingNotice.acknowledgeEtiquette(in: defaults)
+
+    outbox.sendEtiquetteAcknowledgement(from: defaults)
+    outbox.sendEtiquetteAcknowledgement(from: defaults)
+    outbox.sendEtiquetteAcknowledgement(from: defaults)
+
+    #expect(watch.seen.etiquetteAcknowledgements == 1)
+  }
+
+  /// Without a Watch app to take it, the acknowledgement goes once one can.
+  @Test func theEtiquetteAcknowledgementWaitsForAWatchApp() throws {
+    let defaults = try #require(UserDefaults(suiteName: "WatchMessagesTests-\(UUID())"))
+    RecordingNotice.acknowledgeEtiquette(in: defaults)
+    let installed = Mutex(false)
+    let outbox = WatchOutbox(
+      channel: Link(inbox: watch.inbox, reachesWatch: { installed.withLock { $0 } }))
+
+    outbox.sendEtiquetteAcknowledgement(from: defaults)
+    #expect(watch.seen.etiquetteAcknowledgements == 0)
+
+    installed.withLock { $0 = true }
+    outbox.sendEtiquetteAcknowledgement(from: defaults)
+    outbox.sendEtiquetteAcknowledgement(from: defaults)
+
+    #expect(watch.seen.etiquetteAcknowledgements == 1)
+  }
+
+  /// Got it from the Watch is the iPhone's own, and is not sent back.
+  @Test func theEtiquetteAcknowledgementFromTheWatchIsNotSentBack() throws {
+    let defaults = try #require(UserDefaults(suiteName: "WatchMessagesTests-\(UUID())"))
+
+    EtiquetteAcknowledgement.receivedFromWatch(in: defaults)
+    outbox.sendEtiquetteAcknowledgement(from: defaults)
+
+    #expect(RecordingNotice.isEtiquetteAcknowledged(in: defaults))
+    #expect(watch.seen.etiquetteAcknowledgements == 0)
   }
 
   @Test func theWatchHearsWhenANotesAudioIsGoneAndNothingElse() {

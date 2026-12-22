@@ -108,7 +108,7 @@ public final class RecordingSession {
   ///   - etiquetteSettings: Where the Wearer's having seen the etiquette
   ///     explanation is kept (`RecordingNotice`).
   ///   - shareEtiquetteAcknowledgement: Called after the Wearer's Got it is
-  ///     kept: the iPhone sends it to the Watch.
+  ///     kept: each device sends it to the other.
   public init<C: Clock<Duration>>(
     source: any AudioSource,
     recordedOn: RecordingSource,
@@ -241,13 +241,18 @@ public final class RecordingSession {
     Task { await feedback.askForNotifications() }
   }
 
-  /// Got it, on this device, in iPhone onboarding or arriving from the
-  /// iPhone: the explanation closes and is not shown again, here or, from
-  /// the iPhone, on the Watch.
+  /// Got it on this device, over a Recording or in iPhone onboarding: the
+  /// explanation closes and is not shown again, here or on the other device.
   public func acknowledgeEtiquette() {
+    etiquetteAcknowledgedElsewhere()
+    shareEtiquetteAcknowledgement?()
+  }
+
+  /// Got it arrived from the other device: the explanation closes and is not
+  /// shown again here, and nothing is sent back.
+  public func etiquetteAcknowledgedElsewhere() {
     explainsEtiquette = false
     RecordingNotice.acknowledgeEtiquette(in: etiquetteSettings)
-    shareEtiquetteAcknowledgement?()
   }
 
   /// The explanation was closed without Got it: the Recording carries on,

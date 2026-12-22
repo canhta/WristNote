@@ -100,7 +100,7 @@ struct NoteListView: View {
     {
     case .onboarding: isOnboarding = true
     case .engineSetup:
-      if engineSetup.block == .openAIKeyNeeded {
+      if engineSetup.block == .openAIKeyNeeded || engineSetup.block == .openAIAgreementNeeded {
         isSettingUpEngine = true
       } else {
         openSettings()
@@ -537,6 +537,8 @@ extension NoteListView {
     switch engineSetup.block {
     case .openAIKeyNeeded:
       setupRow("Add Your OpenAI Key", problem: false) { isSettingUpEngine = true }
+    case .openAIAgreementNeeded:
+      setupRow("Review What’s Sent to OpenAI", problem: false) { isSettingUpEngine = true }
     case .appleIntelligenceUnavailable:
       setupRow("Can’t Write Notes", problem: true) { openSettings() }
     case .onDeviceTranscriptionUnavailable:

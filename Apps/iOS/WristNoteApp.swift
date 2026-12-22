@@ -88,6 +88,8 @@ struct WristNoteApp: App {
     #endif
     let outbox = WatchOutbox(channel: SessionUserInfoChannel())
     let doubleTap = DoubleTapSettingsModel(outbox: outbox)
+    // Got it on the Watch reaches the record screen once it exists.
+    let (etiquetteFromWatch, etiquetteArrived) = AsyncStream.makeStream(of: Void.self)
     let pipeline: PhonePipeline?
     do {
       pipeline = try Self.pipeline(
@@ -98,6 +100,10 @@ struct WristNoteApp: App {
             doubleTap.sendToWatch()
             outbox.sendEtiquetteAcknowledgement()
           }
+        },
+        etiquetteAcknowledgedOnWatch: {
+          EtiquetteAcknowledgement.receivedFromWatch()
+          etiquetteArrived.yield()
         })
     } catch {
       pipeline = nil
@@ -112,9 +118,12 @@ struct WristNoteApp: App {
     #endif
     let nextEvent = NextEventModel(
       calendar: calendar, outbox: outbox, templateNames: pipeline?.templateNames)
-    _recording = State(
-      initialValue: PhoneRecording.session(
-        receive: { try await commands.receive($0) }, watch: outbox))
+    let recording = PhoneRecording.session(
+      receive: { try await commands.receive($0) }, watch: outbox)
+    _recording = State(initialValue: recording)
+    Task { [weak recording] in
+      for await _ in etiquetteFromWatch { recording?.etiquetteAcknowledgedElsewhere() }
+    }
     // While VoiceOver or Switch Control runs, Undo waits for the Wearer's
     // next action rather than a time they may not have.
     _deletions = State(
@@ -155,7 +164,8 @@ struct WristNoteApp: App {
   @MainActor private static func pipeline(
     store: ModelContainer, selection: EngineSelection, reminders: RemindersDestination,
     calendar: CalendarSetup, uploads: BackgroundUploadTransport?,
-    watchReachable: @escaping @Sendable () -> Void
+    watchReachable: @escaping @Sendable () -> Void,
+    etiquetteAcknowledgedOnWatch: @escaping @Sendable () -> Void
   ) throws -> PhonePipeline {
     #if DEBUG
       let engine: @Sendable () throws -> (any Engine)? = {
@@ -180,7 +190,8 @@ struct WristNoteApp: App {
       notifier: notifier,
       noteDataRemoved: { try uploads?.remove(noteID: $0) },
       openNote: { UIApplication.shared.open($0) },
-      watchReachable: watchReachable)
+      watchReachable: watchReachable,
+      etiquetteAcknowledgedOnWatch: etiquetteAcknowledgedOnWatch)
   }
 
   var body: some Scene {

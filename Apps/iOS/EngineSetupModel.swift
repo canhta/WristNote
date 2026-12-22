@@ -28,6 +28,9 @@ final class EngineSetupModel {
   private(set) var block: EngineSelection.Block?
   /// Whether the Wearer saved an OpenAI key.
   private(set) var hasOpenAIKey = false
+  /// Whether the saved key was accepted under an older disclosure: the
+  /// Wearer agrees to the current one and keeps the key.
+  private(set) var needsAgreement = false
   /// Whether the Keychain refused to say if a key is saved. Nothing is known
   /// to run, so Notes wait and Settings says so, until a read succeeds.
   private(set) var cannotReadKey = false
@@ -100,6 +103,22 @@ final class EngineSetupModel {
     return true
   }
 
+  /// Records that the Wearer agreed to the current disclosure for the key
+  /// already saved, and starts the Notes that waited for it. Returns whether
+  /// it was recorded; when not, `problem` says why.
+  func agree() -> Bool {
+    do {
+      try setup.agree(to: OpenAIDisclosure.current())
+    } catch {
+      logger.error("Recording the agreement failed: \(error)")
+      problem = LocalizedStringResource("Couldn’t save your agreement.")
+      return false
+    }
+    problem = nil
+    refresh()
+    return true
+  }
+
   /// Forgets why the last key was not saved: the Wearer is changing it.
   func clearProblem() {
     problem = nil
@@ -121,6 +140,10 @@ final class EngineSetupModel {
     case .openAIKeyNeeded:
       LocalizedStringResource(
         "Until you add your OpenAI key, Recordings wait safely on this iPhone.")
+    case .openAIAgreementNeeded:
+      LocalizedStringResource(
+        "What’s sent to OpenAI has changed. Until you agree, Recordings wait safely on this iPhone."
+      )
     case .appleIntelligenceUnavailable:
       LocalizedStringResource(
         "Apple Intelligence can’t write Notes now. Recordings wait safely until you set Writing to Automatic or OpenAI."
@@ -144,7 +167,8 @@ final class EngineSetupModel {
     isAppleIntelligenceAvailable = device.writing == .available
     canTranscribeOnDevice = device.transcription
     do {
-      hasOpenAIKey = try setup.isReady()
+      hasOpenAIKey = try setup.hasKey()
+      needsAgreement = try setup.needsAgreement()
       let plans = try selection.plans()
       block = plans.block
       if case .runs(let engines) = plans.writing { writers = engines } else { writers = [] }
@@ -156,6 +180,7 @@ final class EngineSetupModel {
     } catch {
       logger.error("Reading the Engine setup failed: \(error)")
       hasOpenAIKey = false
+      needsAgreement = false
       block = nil
       writers = []
       isReady = false

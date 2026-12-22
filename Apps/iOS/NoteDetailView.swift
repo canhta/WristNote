@@ -195,7 +195,11 @@ struct NoteDetailView: View {
       if note.status == .failed {
         // As beside the status: a refused key is replaced, not sent again.
         if note.problem == .keyProblem {
-          Button("Replace Key", systemImage: "key") { actions.replaceKey() }
+          if engineSetup.hasOpenAIKey {
+            Button("Replace Key", systemImage: "key") { actions.replaceKey() }
+          } else {
+            Button("Add Key", systemImage: "key") { actions.replaceKey() }
+          }
         }
         Button("Retry", systemImage: "arrow.clockwise", action: retry)
         Divider()
@@ -311,7 +315,13 @@ struct NoteDetailView: View {
             Text(problem.wearerText())
           }
           Text("The audio is still on this iPhone.")
-          if !engineSetup.hasOpenAIKey {
+          if note.problem == .keyProblem {
+            // The refused key may since have been removed: then a new one is
+            // added, not replaced.
+            if !engineSetup.hasOpenAIKey {
+              Text("Add a key to write this Note.")
+            }
+          } else if !engineSetup.hasOpenAIKey {
             Text("With your OpenAI key, OpenAI takes over when this iPhone can’t.")
           }
         case .ready:
@@ -325,7 +335,11 @@ struct NoteDetailView: View {
         // replaced, not sent again; saving the new one makes the Note.
         Group {
           if note.problem == .keyProblem {
-            Button("Replace Key") { actions.replaceKey() }
+            if engineSetup.hasOpenAIKey {
+              Button("Replace Key") { actions.replaceKey() }
+            } else {
+              Button("Add Key") { actions.replaceKey() }
+            }
           } else {
             Button("Retry", action: retry)
           }
