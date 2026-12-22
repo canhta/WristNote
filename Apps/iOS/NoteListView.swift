@@ -9,7 +9,7 @@ import SwiftUI
 /// (DESIGN.md, iPhone Notes): a setup problem as one row, the calendar event
 /// starting within the hour, and the open to-dos that come up next.
 struct NoteListView: View {
-  @Query(sort: \Note.recordedAt, order: .reverse) private var notes: [Note]
+  @Query(sort: \Note.recordedAt, order: .reverse) private var storedNotes: [Note]
   @State private var player = RecordingPlayer()
   @State private var isOnboarding = false
   @State private var isSettingUpEngine = false
@@ -36,6 +36,7 @@ struct NoteListView: View {
   @State private var now = Date.now
   @Namespace private var zoom
   @Environment(\.motionPolicy) private var motion
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.scenePhase) private var scenePhase
   @Environment(OnboardingModel.self) private var onboarding
   @Environment(EngineSetupModel.self) private var engineSetup
@@ -45,6 +46,7 @@ struct NoteListView: View {
   @Environment(AudioImportModel.self) private var imports
   @State private var isImporting = false
   @Environment(\.noteCommands) private var commands
+  @Environment(NoteDeletions.self) private var deletions
   #if DEBUG
     @Environment(\.modelContext) private var modelContext
   #endif
@@ -105,6 +107,9 @@ struct NoteListView: View {
     case nil: break
     }
   }
+
+  /// The Notes, less those deleted and waiting out their Undo.
+  private var notes: [Note] { storedNotes.filter { !deletions.hidden.contains($0.id) } }
 
   private var search: NoteSearch { NoteSearch(text: searchText, mode: filter.mode) }
 
@@ -173,14 +178,8 @@ struct NoteListView: View {
           ticked: upNextToDos.filter(\.isDone).map(\.persistentModelID),
           shown: $upNextShown, left: $upNextLeft)
       )
+      .onChange(of: deletions.hidden) { _, deleted in forget(deleted) }
       .task {
-        actions.onDelete = { deleted in
-          // A deleted Note's audio stops with it.
-          player.stop(ifPlayingAnyOf: deleted)
-          selection.subtract(deleted)
-          path.removeAll { $0.note.map { deleted.contains($0.id) } ?? false }
-          editMode = .inactive
-        }
         while !Task.isCancelled {
           now = .now
           try? await Task.sleep(for: .seconds(60))
@@ -258,7 +257,8 @@ struct NoteListView: View {
           }
           ToolbarItem(placement: .bottomBar) {
             Button("Delete", role: .destructive) {
-              actions.delete(notes.filter { selection.contains($0.id) }, with: commands)
+              deletions.delete(notes.filter { selection.contains($0.id) }.map(\.id))
+              editMode = .inactive
             }
             .disabled(selection.isEmpty)
           }
@@ -314,17 +314,9 @@ struct NoteListView: View {
       ) {
         PhoneRecordView()
       }
-      .safeAreaInset(edge: .bottom) {
-        if let name = imports.importing {
-          ImportProgressLine(name: name, fraction: imports.fraction) { imports.cancel() }
-            .padding(.horizontal, Spacing.l)
-        } else if let problem = recording.problem ?? player.problem {
-          ProblemLabel(problem)
-            .font(.footnote)
-            .padding(Spacing.l)
-            .glassEffect(.regular, in: .rect(cornerRadius: Radius.card))
-            .padding(.horizontal, Spacing.l)
-        }
+      .safeAreaInset(edge: .bottom) { bottomLines }
+      .sensoryFeedback(Haptic.deleted.feedback, trigger: deletions.offer) { _, offer in
+        offer != nil
       }
       // A filter that is on names the screen, as a mailbox names Mail's: the
       // title keeps its size and place.
@@ -405,6 +397,34 @@ struct NoteListView: View {
         }
       }
     #endif
+  }
+  /// Above the bottom bar: Undo for what was just deleted, then the import
+  /// under way or a problem recording or playing.
+  private var bottomLines: some View {
+    VStack(spacing: Spacing.s) {
+      if let offer = deletions.offer {
+        DeletedNotesBar(count: offer.noteIDs.count) { deletions.undo() }
+          .id(offer.id)
+          .transition(motion.transition)
+      }
+      if let name = imports.importing {
+        ImportProgressLine(name: name, fraction: imports.fraction) { imports.cancel() }
+      } else if let problem = recording.problem ?? player.problem {
+        ProblemLabel(problem)
+          .font(.footnote)
+          .padding(Spacing.l)
+          .glassEffect(.regular, in: .rect(cornerRadius: Radius.card))
+      }
+    }
+    .padding(.horizontal, Spacing.l)
+    .animation(motion.animation(.reveal), value: deletions.offer)
+  }
+
+  /// A deleted Note's audio stops with it, and it is no longer selected; its
+  /// screen closes as `notes` changes.
+  private func forget(_ deleted: Set<UUID>) {
+    player.stop(ifPlayingAnyOf: deleted)
+    selection.subtract(deleted)
   }
 }
 
@@ -540,7 +560,7 @@ extension NoteListView {
     // Record is the bar's alone: the empty state never repeats it.
     if leadsWithKeySetup {
       ContentUnavailableView {
-        Label("No OpenAI Key", systemImage: "key.fill")
+        emptyTitle("No OpenAI Key", systemImage: "key.fill")
       } description: {
         Text("Recordings wait safely on this iPhone.")
       } actions: {
@@ -550,7 +570,7 @@ extension NoteListView {
       }
     } else if notes.isEmpty {
       ContentUnavailableView {
-        Label("No Notes Yet", systemImage: "waveform")
+        emptyTitle("No Notes Yet", systemImage: "waveform")
       } description: {
         Text("Record here or on Apple Watch.")
       } actions: {
@@ -579,6 +599,18 @@ extension NoteListView {
     }
   }
 
+  /// The first empty state's title, under its glyph; at accessibility sizes
+  /// the words alone, so its button stays clear of the bottom bar.
+  @ViewBuilder private func emptyTitle(_ title: LocalizedStringKey, systemImage: String)
+    -> some View
+  {
+    if dynamicTypeSize.isAccessibilitySize {
+      Text(title).bold()
+    } else {
+      Label(title, systemImage: systemImage)
+    }
+  }
+
   @ViewBuilder fileprivate func days(of results: [Note]) -> some View {
     ForEach(NoteTimeline.days(of: results)) { day in
       Section(Self.title(of: day.start)) {
@@ -598,9 +630,10 @@ extension NoteListView {
             Text(eventTitle(group.series.title))
               .font(.headline)
             if let latest = group.notes.first {
-              Text(
-                "\(Text("\(group.notes.count) Notes")) · latest \(latest.recordedAt, format: .dateTime.month().day())"
-              )
+              MetaLine([
+                MetaLine.Part(Text("\(group.notes.count) Notes")),
+                MetaLine.Part(Text("latest \(latest.recordedAt, format: .dateTime.month().day())")),
+              ])
               .font(.subheadline)
               .foregroundStyle(.secondary)
             }

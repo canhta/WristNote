@@ -1,5 +1,6 @@
 import DesignKit
 import NoteKit
+import PipelineKit
 import SwiftData
 import SwiftUI
 
@@ -11,6 +12,7 @@ struct SeriesNotesView: View {
   let player: RecordingPlayer
   @State private var actions = NoteActions()
   @Environment(TemplatesModel.self) private var templates
+  @Environment(NoteDeletions.self) private var deletions
   @Environment(\.modelContext) private var modelContext
 
   var body: some View {
@@ -38,14 +40,14 @@ struct SeriesNotesView: View {
         )
       }
       Section {
-        ForEach(search.results(from: series.orderedNotes)) { note in
+        ForEach(
+          search.results(from: series.orderedNotes.filter { !deletions.hidden.contains($0.id) })
+        ) { note in
           NoteRow(note: note, player: player, actions: actions, showsDate: true)
         }
       }
     }
     .noteActions(actions)
-    // A deleted Note's audio stops with it.
-    .task { actions.onDelete = { [player] in player.stop(ifPlayingAnyOf: $0) } }
     .navigationTitle(eventTitle(series.title))
     .navigationBarTitleDisplayMode(.inline)
   }

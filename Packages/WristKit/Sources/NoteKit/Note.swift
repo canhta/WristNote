@@ -117,7 +117,12 @@ public final class Note {
   /// of one of the Note's to-do kinds, not yet in Reminders. A to-do already
   /// done is offered, never chosen.
   public func choosesForReminders(_ item: Item) -> Bool {
-    item.kind.isToDo && !item.isDone && !item.isInReminders && toDoKinds.contains(item.kind)
+    item.canBeAddedToReminders && !item.isDone && toDoKinds.contains(item.kind)
+  }
+
+  /// Whether Add to Reminders has anything to offer: a to-do not yet there.
+  public var canAddToReminders: Bool {
+    orderedItems.contains(where: \.canBeAddedToReminders)
   }
 }
 
@@ -210,6 +215,9 @@ public final class Item {
 
   /// Whether this to-do is in Reminders already, so it is never added twice.
   public var isInReminders: Bool { deliveredTo.contains(.reminders) }
+
+  /// A to-do not yet in Reminders, which Add to Reminders offers.
+  public var canBeAddedToReminders: Bool { kind.isToDo && !isInReminders }
 
   public var content: ItemContent {
     ItemContent(

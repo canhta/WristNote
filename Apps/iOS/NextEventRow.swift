@@ -57,7 +57,7 @@ struct NextEventRow: View {
         // A menu header shows one Text: the title, then why on its own line,
         // when something chose it.
         if let why = predicted.source.explanation {
-          Text(template: "Write the Note With") + Text(verbatim: "\n") + why
+          Text("\(Text(template: "Write the Note With"))\n\(why)")
         } else {
           Text(template: "Write the Note With")
         }
@@ -88,9 +88,8 @@ struct NextEventRow: View {
     .disabled(promptSent)
   }
 
-  /// When it starts, and "Template: …" when it is not the usual one: on one
-  /// line joined by a dot, or, when that doesn't fit, the Template on a line
-  /// of its own, so no dot is left hanging at a line's end.
+  /// When it starts, and "Template: …" when it is not the usual one, joined
+  /// by a dot that a line break drops.
   @ViewBuilder private func starts(template: Template) -> some View {
     let when =
       event.start <= .now
@@ -102,15 +101,9 @@ struct NextEventRow: View {
     if template.id == .default {
       when
     } else {
-      let named = Text(template: "Template: \(template.name)")
-      ViewThatFits(in: .horizontal) {
-        Text("\(when) · \(named)")
-          .lineLimit(1)
-        VStack(alignment: .leading, spacing: 0) {
-          when
-          named
-        }
-      }
+      MetaLine(
+        [MetaLine.Part(when), MetaLine.Part(Text(template: "Template: \(template.name)"))],
+        wraps: true)
     }
   }
 }

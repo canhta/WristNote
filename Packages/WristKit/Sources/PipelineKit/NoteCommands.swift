@@ -89,6 +89,11 @@ public struct NoteCommands: Sendable {
     }
   }
 
+  /// Removes a wrong to-do from a Note; its reminder, if any, stays.
+  public func deleteToDo(_ position: Int, ofNote noteID: UUID) async {
+    await run("Deleting a to-do of", noteID) { try await $0.deleteToDo(position, ofNote: noteID) }
+  }
+
   /// Adds the to-dos the Wearer chose, as they edited them, to Reminders.
   public func addToReminders(_ toDos: [ToDoEdit], ofNote noteID: UUID) async -> DeliveryOutcome {
     guard let pipeline else { return .failed }
