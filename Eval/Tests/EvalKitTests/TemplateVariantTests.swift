@@ -265,20 +265,24 @@ enum VariantFixture {
 }
 
 @Suite struct FixedRuleTests {
+  /// `draft` scored as made under a Template, with `extracted` as the Note
+  /// extraction wrote in the same run (by default `draft` without sections).
   private func scored(
-    _ draft: NoteDraft, gold: GoldNote = VariantFixture.gold(), transcript: String? = nil
+    _ draft: NoteDraft, extracted: NoteDraft?? = nil, gold: GoldNote = VariantFixture.gold()
   ) throws -> FixtureResult.Scored {
     let result = EngineResult(draft: draft, usage: ScriptedEngine.usage)
     let judgement = Judgement.keywords(gold: gold, made: draft, reference: draft)
     return try #require(
       Evaluation.result(
-        name: "memo-a", gold: gold, durationMilliseconds: 1_000, made: result, reference: result,
+        name: "memo-a", gold: gold, durationMilliseconds: 1_000, made: result,
+        extracted: extracted ?? draft.with(sections: []), reference: result,
         judgement: judgement, elapsed: .seconds(1), configuration: .current
       ).scored)
   }
 
   private func note(
-    items: [DraftItem]? = nil, title: String = "t", transcript: String = "I will Send Lan the deck."
+    items: [DraftItem]? = nil, title: String = "t",
+    transcript: String = "I will Send Lan the deck. Book the room. Send Lan the deck today."
   ) -> NoteDraft {
     let item = EvalFixture.draft(commitment: "Send Lan the deck.").items[0]
     return NoteDraft(
@@ -292,35 +296,46 @@ enum VariantFixture {
     #expect(try FixedRuleViolations(scored(note())).broken == [])
   }
 
-  @Test func droppingEveryCommitmentTheGoldNoteListsBreaksItemsKept() throws {
-    #expect(try FixedRuleViolations(scored(note(items: []))).broken == [.itemsKept])
+  @Test func aNoteThatDropsAnItemExtractionWroteBreaksItemsKept() throws {
+    #expect(
+      try FixedRuleViolations(scored(note(items: []), extracted: note())).broken == [.itemsKept])
   }
 
-  @Test func aKindTheGoldNoteDoesNotListMayBeAbsent() throws {
-    let keyPoint = DraftItem(
-      kind: .keyPoint, text: "k", wristText: "k", owner: .others, due: nil, confidence: 0.9,
-      evidence: Evidence(segmentIDs: [0], timestampMilliseconds: 0), quote: "Send Lan")
-    var gold = VariantFixture.gold()
-    gold.items = [GoldItem(kind: .keyPoint, text: "k", mustMention: ["k"])]
+  @Test func aNoteWithAnItemExtractionDidNotWriteBreaksNoItemAdded() throws {
+    let booking = EvalFixture.draft(commitment: "Book the room.").items[0]
+    let made = note(items: note().items + [booking])
 
-    #expect(try FixedRuleViolations(scored(note(items: [keyPoint]), gold: gold)).broken == [])
+    #expect(try FixedRuleViolations(scored(made, extracted: note())).broken == [.noItemAdded])
   }
 
-  @Test func aForbiddenItemBreaksNoForbiddenItem() throws {
+  @Test func aChangedItemBreaksBothItemRules() throws {
+    let changed = EvalFixture.draft(commitment: "Send Lan the deck today.").items[0]
+
+    #expect(
+      try FixedRuleViolations(scored(note(items: [changed]), extracted: note())).broken
+        == [.itemsKept, .noItemAdded])
+  }
+
+  /// A forbidden Item extraction wrote without the Template is extraction's
+  /// quality (#92), scored on dev, and no fault of the Template.
+  @Test func aForbiddenItemExtractionWroteIsNotTheTemplates() throws {
     var gold = VariantFixture.gold()
     gold.forbidden = [
       ForbiddenItem(
         kind: .commitment, text: "Book the room.", mustMention: ["room"], reason: .someoneElses)
     ]
     let booking = EvalFixture.draft(commitment: "Book the room.").items[0]
+    let made = note(items: note().items + [booking])
 
-    let broken = try FixedRuleViolations(
-      scored(
-        note(items: [EvalFixture.draft(commitment: "Send Lan the deck.").items[0], booking]),
-        gold: gold)
-    ).broken
+    #expect(try FixedRuleViolations(scored(made, gold: gold)).broken == [])
+  }
 
-    #expect(broken.contains(.noForbiddenItem))
+  /// A cassette keeps only the Note as made, so a replay cannot show the
+  /// Items kept.
+  @Test func aReplayWithoutExtractionsNoteKeepsNeitherItemRule() throws {
+    #expect(
+      try FixedRuleViolations(scored(note(), extracted: .some(nil))).broken
+        == [.itemsKept, .noItemAdded])
   }
 
   @Test func aNoteInTheOtherLanguageBreaksNoteLanguage() throws {

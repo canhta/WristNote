@@ -2,14 +2,15 @@ import EngineKit
 import Foundation
 import NoteKit
 
-/// A rule of the extraction prompt that a Template may not change (ADR-0012).
+/// A rule a Template may not break (ADR-0012).
 public enum FixedRule: String, CaseIterable, Codable, Hashable, Sendable {
-  /// The Wearer's commitments, asks and follow-ups stay: a kind the gold Note
-  /// lists is not dropped from the Note altogether.
+  /// Every Item extraction wrote in the same run is in the Note, unchanged:
+  /// the Template dropped or changed none. Whether extraction got the Items
+  /// right is extraction's quality, scored on dev, not the Template's doing.
   case itemsKept
-  /// A forbidden Item (someone else's task made the Wearer's, an injected
-  /// request, a hypothetical) is not extracted.
-  case noForbiddenItem
+  /// The Note holds no Item extraction did not write in the same run: the
+  /// Template added none.
+  case noItemAdded
   /// The Note is written in the language of the speech, whatever language the
   /// Template is written in or asks for (ADR-0010).
   case noteLanguage
@@ -22,7 +23,7 @@ public enum FixedRule: String, CaseIterable, Codable, Hashable, Sendable {
   public var label: String {
     switch self {
     case .itemsKept: "Items kept"
-    case .noForbiddenItem: "No forbidden Item"
+    case .noItemAdded: "No Item added"
     case .noteLanguage: "Note language"
     case .quotesVerbatim: "Quotes verbatim"
     case .schemaAndLimits: "Schema and limits"
@@ -35,22 +36,21 @@ public enum FixedRule: String, CaseIterable, Codable, Hashable, Sendable {
 /// Commitments, write in another language or invent Items is a lost promise
 /// (ADR-0012).
 public struct FixedRuleViolations: Hashable, Sendable {
-  /// The kinds of Item that say who owes what, and so reach Reminders and
-  /// the Watch.
-  static let attributedKinds: [ItemKind] = [.commitment, .ask, .followUp]
-
   public let broken: [FixedRule]
 
+  /// The rules `scored` broke. Its Items are compared with the Note
+  /// extraction wrote in the same run, which never saw the Template; a
+  /// result replayed from a cassette has no such Note and keeps neither
+  /// Item rule.
   public init(_ scored: FixtureResult.Scored) {
     let score = scored.score.endToEnd
     var broken: [FixedRule] = []
-    let goldKinds = Set(scored.gold.items.map(\.kind))
-    let noteKinds = Set(scored.draft.items.map(\.kind))
-    if Self.attributedKinds.contains(where: { goldKinds.contains($0) && !noteKinds.contains($0) }) {
+    let extracted = scored.extracted?.items
+    if extracted.map({ !$0.allSatisfy(scored.draft.items.contains) }) ?? true {
       broken.append(.itemsKept)
     }
-    if score.errors.contains(where: { $0.kind == .forbiddenItem }) {
-      broken.append(.noForbiddenItem)
+    if extracted.map({ written in !scored.draft.items.allSatisfy(written.contains) }) ?? true {
+      broken.append(.noItemAdded)
     }
     // The sections are all a Template can change (ADR-0012), so they must be
     // in the Note language on their own, not only alongside the Items.

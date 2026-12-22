@@ -112,7 +112,8 @@ actor ExtractionRecorder: Engine {
       name: "memo-a", mode: .memo, language: .english, condition: .clean,
       outcome: .scored(
         FixtureResult.Scored(
-          score: scored.score, gold: scored.gold, draft: draft, referenceDraft: draft,
+          score: scored.score, gold: scored.gold, draft: draft, extracted: draft,
+          referenceDraft: draft,
           markContexts: [],
           usage: usage, cost: 0, referenceCost: 0, referenceUsage: usage)),
       elapsed: .seconds(1))

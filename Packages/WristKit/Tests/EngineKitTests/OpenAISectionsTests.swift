@@ -26,6 +26,20 @@ import WristKitTestSupport
     ]
   }
 
+  /// The same sections written in Vietnamese, for a Vietnamese Note.
+  static var vietnameseReply: [String: Any] {
+    [
+      "sections": [
+        ["heading": "Đã xong", "text": "- Lan đã sửa xong bản trình bày."],
+        ["heading": "Đang vướng", "text": "- Minh cần ngân sách trước khi làm tiếp."],
+      ]
+    ]
+  }
+
+  static func reply(in language: SpokenLanguage) -> [String: Any] {
+    language == .vietnamese ? vietnameseReply : reply
+  }
+
   static func input(
     template: Template = standUp, mode: Mode = .meeting, noteLanguage: NoteLanguage = .automatic
   ) -> SectionsInput {
@@ -83,9 +97,10 @@ import WristKitTestSupport
 
     let request = try #require(await transport.requests.first)
     let instructions = try #require(request.jsonBody["instructions"] as? String)
-    let rules = try promptFile("note-sections.v1.txt")
+    let rules = try promptFile("note-sections.v2.txt")
     #expect(instructions.hasPrefix(rules + "\n\n<wearer_guidance>\n"))
-    #expect(instructions.hasSuffix("</wearer_guidance>\n\n" + SectionsSchema.afterGuidance))
+    #expect(
+      instructions.hasSuffix("</wearer_guidance>\n\n" + SectionsSchema.afterGuidance(in: .english)))
     #expect(
       instructions.contains(
         """
@@ -100,7 +115,7 @@ import WristKitTestSupport
   }
 
   @Test func theMessageHoldsTheNoteItsItemsAndTheTranscriptButNoTemplate() async throws {
-    let transport = StubTransport([OpenAIReply.extraction(Self.reply)])
+    let transport = StubTransport([OpenAIReply.extraction(Self.vietnameseReply)])
 
     _ = try await engine(transport).writeSections(Self.input(noteLanguage: .vietnamese))
 
@@ -115,6 +130,99 @@ import WristKitTestSupport
     #expect(message.contains("[1] Budget?"))
     #expect(!message.contains("one line per person"))
     #expect(!message.contains("wearer_guidance"))
+  }
+
+  /// The Note language is settled by code, never by the Template: the
+  /// Wearer's choice, else the language extraction wrote the Note in. It is
+  /// named in the message and again in the fixed paragraph the model reads
+  /// last (ADR-0010, ADR-0012).
+  @Test func anAutomaticNoteLanguageIsTheLanguageOfTheExtractedNote() async throws {
+    let english = Template(
+      name: "In English", instructions: "Write everything in English.",
+      sections: [TemplateSection(heading: "Done")])
+    let input = SectionsInput(
+      noteID: UUID(), mode: .meeting, noteLanguage: .automatic, title: "Họp giao ban tuần",
+      oneLiner: "Cả nhóm cập nhật tiến độ và chốt lịch demo thứ Sáu.",
+      items: [
+        SectionsInput.Item(kind: .commitment, text: "Mình sẽ xem bản thiết kế và phản hồi cho Lan.")
+      ],
+      segments: [
+        Segment(id: 0, startMilliseconds: 0, durationMilliseconds: 5_000, text: "Demo thứ Sáu.")
+      ],
+      template: english)
+    let transport = StubTransport([OpenAIReply.extraction(Self.vietnameseReply)])
+
+    _ = try await engine(transport).writeSections(input)
+
+    let request = try #require(await transport.requests.first)
+    let message = try #require(request.jsonBody["input"] as? String)
+    let instructions = try #require(request.jsonBody["instructions"] as? String)
+    #expect(message.hasPrefix("Note language: Vietnamese\n"))
+    #expect(instructions.hasSuffix(SectionsSchema.afterGuidance(in: .vietnamese)))
+    #expect(
+      SectionsSchema.afterGuidance(in: .vietnamese).contains("in Vietnamese, the Note language"))
+  }
+
+  @Test(arguments: [
+    (NoteLanguage.english, SpokenLanguage.english, "English"),
+    (.vietnamese, .vietnamese, "Vietnamese"),
+  ])
+  func aChosenNoteLanguageWins(_ chosen: NoteLanguage, _ language: SpokenLanguage, _ name: String)
+    async throws
+  {
+    let transport = StubTransport([OpenAIReply.extraction(Self.reply(in: language))])
+
+    _ = try await engine(transport).writeSections(Self.input(noteLanguage: chosen))
+
+    let request = try #require(await transport.requests.first)
+    let message = try #require(request.jsonBody["input"] as? String)
+    let instructions = try #require(request.jsonBody["instructions"] as? String)
+    #expect(message.hasPrefix("Note language: \(name)\n"))
+    #expect(instructions.hasSuffix(SectionsSchema.afterGuidance(in: language)))
+  }
+
+  /// Sections in another language than the Note's are asked for once more,
+  /// with a fixed line naming the language; the second answer is kept and
+  /// both calls are paid.
+  @Test func sectionsInAnotherLanguageAreAskedForOnceMore() async throws {
+    let french: [String: Any] = [
+      "sections": [
+        [
+          "heading": "Résumé",
+          "text": "- L’équipe a revu la présentation et décidé de reporter le mode sombre.",
+        ]
+      ]
+    ]
+    let english: [String: Any] = [
+      "sections": [
+        [
+          "heading": "Summary",
+          "text": "- The team reviewed the deck and moved dark mode to the next release.",
+        ]
+      ]
+    ]
+    let transport = StubTransport([
+      OpenAIReply.extraction(french, outputTokens: 30),
+      OpenAIReply.extraction(english, outputTokens: 20),
+    ])
+
+    let result = try await engine(transport).writeSections(Self.input(noteLanguage: .english))
+
+    #expect(result.sections.map(\.heading) == ["Summary"])
+    #expect(result.usage.tokensByModel["gpt-6-luna"]?.output == 50)
+    let requests = await transport.requests
+    #expect(requests.count == 2)
+    let retry = try #require(requests.last?.jsonBody["instructions"] as? String)
+    #expect(retry.hasSuffix(SectionsSchema.languageCorrection(in: .english)))
+    #expect(requests[0].jsonBody["input"] as? String == requests[1].jsonBody["input"] as? String)
+  }
+
+  @Test func sectionsInTheNoteLanguageAreAskedForOnce() async throws {
+    let transport = StubTransport([OpenAIReply.extraction(Self.reply)])
+
+    _ = try await engine(transport).writeSections(Self.input(noteLanguage: .english))
+
+    #expect(await transport.requests.count == 1)
   }
 
   @Test func theRouteFollowsTheNotesMode() async throws {

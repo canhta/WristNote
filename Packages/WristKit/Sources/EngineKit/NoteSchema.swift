@@ -297,13 +297,15 @@ enum NoteSchema {
 }
 
 extension NoteLanguage {
-  /// The name the extraction and summary prompts read; nil when the speech
-  /// decides.
-  var promptName: String? {
+  /// The language the Wearer chose; nil when the speech decides.
+  var chosen: SpokenLanguage? {
     switch self {
     case .automatic: nil
-    case .english: "English"
-    case .vietnamese: "Vietnamese"
+    case .english: .english
+    case .vietnamese: .vietnamese
     }
   }
+
+  /// The name the extraction prompt reads; nil when the speech decides.
+  var promptName: String? { chosen?.promptName }
 }

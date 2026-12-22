@@ -162,7 +162,8 @@ public struct Evaluation: Sendable {
       let judgement = try await Judgement.live(
         gold: gold, made: result.draft, reference: reference.draft, judge: judge)
       return Self.result(
-        name: name, gold: gold, durationMilliseconds: duration, made: result, reference: reference,
+        name: name, gold: gold, durationMilliseconds: duration, made: result,
+        extracted: extracted.draft, reference: reference,
         judgement: judgement, marks: heard ? marks : [], heardAudio: heard, elapsed: elapsed,
         configuration: configuration)
     } catch {
@@ -192,7 +193,7 @@ public struct Evaluation: Sendable {
   /// scored, and its cost is counted once.
   static func result(
     name: String, gold: GoldNote, durationMilliseconds duration: Int, made result: EngineResult,
-    reference: EngineResult, judgement: Judgement, marks: [MarkContext] = [],
+    extracted: NoteDraft?, reference: EngineResult, judgement: Judgement, marks: [MarkContext] = [],
     heardAudio: Bool = true, elapsed: Duration, configuration: ModelConfiguration
   ) -> FixtureResult {
     let transcript = result.draft.segments.map(\.text).joined(separator: "\n")
@@ -216,7 +217,8 @@ public struct Evaluation: Sendable {
       condition: gold.condition,
       outcome: .scored(
         FixtureResult.Scored(
-          score: score, gold: gold, draft: result.draft, referenceDraft: reference.draft,
+          score: score, gold: gold, draft: result.draft, extracted: extracted,
+          referenceDraft: reference.draft,
           markContexts: marks, usage: result.usage, cost: configuration.cost(of: result.usage),
           referenceCost: configuration.cost(of: referenceUsage),
           referenceUsage: referenceUsage)),
@@ -302,6 +304,11 @@ public struct FixtureResult: Hashable, Sendable {
     public let score: FixtureScore
     public let gold: GoldNote
     public let draft: NoteDraft
+    /// The Note extraction wrote in this run, before the summary pass added
+    /// a Template's sections: the same fixture's Note without the Template
+    /// (ADR-0012). Nil when the result is replayed from a cassette, which
+    /// keeps only the Note as made.
+    public let extracted: NoteDraft?
     /// The Note extracted from the reference transcript.
     public let referenceDraft: NoteDraft
     /// The Marks the Engine was given: those with speech around them.

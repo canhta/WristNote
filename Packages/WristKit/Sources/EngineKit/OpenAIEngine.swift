@@ -54,26 +54,37 @@ public struct OpenAIEngine: Transcriber, NoteWriter {
 
   /// The summary pass: the sections `input.template` asks for, with the
   /// extraction model of the Note's route. A Template that asks for nothing
-  /// is not sent.
+  /// is not sent. Sections that come back in another language than the
+  /// Note's are asked for once more, with a fixed line naming the language;
+  /// a Template can ask for another language, but it never gets one.
   public func writeSections(_ input: SectionsInput) async throws -> SectionsResult {
     let guidance = SectionsSchema.guidance(input.template)
     guard !guidance.isEmpty else { return .none }
     guard let model = extractionModel(for: input.mode) else {
       throw EngineError.noExtractionModel
     }
-    let reply: StructuredReply<SectionsSchema.Reply> = try await respond(
-      model: model,
-      instructions: try Prompt.noteSections.text() + "\n\n" + guidance + "\n\n"
-        + SectionsSchema.afterGuidance,
-      input: SectionsSchema.userMessage(input),
-      schemaName: "sections",
-      schema: SectionsSchema.jsonSchema,
-      reasoningEffort: configuration.extractionReasoningEffort,
-      for: input.noteID
-    )
-    return SectionsResult(
-      sections: reply.value.noteSections,
-      usage: Usage(audioSeconds: 0, tokensByModel: [model.id: reply.tokens]))
+    let instructions =
+      try Prompt.noteSections.text() + "\n\n" + guidance + "\n\n"
+      + SectionsSchema.afterGuidance(in: input.language)
+    func ask(_ instructions: String) async throws -> SectionsResult {
+      let reply: StructuredReply<SectionsSchema.Reply> = try await respond(
+        model: model,
+        instructions: instructions,
+        input: SectionsSchema.userMessage(input),
+        schemaName: "sections",
+        schema: SectionsSchema.jsonSchema,
+        reasoningEffort: configuration.extractionReasoningEffort,
+        for: input.noteID
+      )
+      return SectionsResult(
+        sections: reply.value.noteSections,
+        usage: Usage(audioSeconds: 0, tokensByModel: [model.id: reply.tokens]))
+    }
+    let first = try await ask(instructions)
+    guard !SectionsSchema.isWritten(first.sections, in: input.language) else { return first }
+    let second = try await ask(
+      instructions + "\n\n" + SectionsSchema.languageCorrection(in: input.language))
+    return SectionsResult(sections: second.sections, usage: first.usage.adding(second.usage))
   }
 
   /// Transcribes every Segment with the configured transcription model.

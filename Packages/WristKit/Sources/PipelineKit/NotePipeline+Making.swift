@@ -68,20 +68,23 @@ extension NotePipeline {
         eventTitle: event?.title ?? "",
         noteLanguage: wearer.noteLanguage
       )
+      // Extraction never sees the Template: the Items are the same whatever
+      // Template is resolved (ADR-0012).
       result = try await engine.makeNote(from: input)
       // Once the Mode and the words are known, a Rule or Mode default may
-      // pick another Template. It is resolved and snapshotted on the Note;
-      // until the summary pass passes its gate (ADR-0012, #102), it does not
-      // change the Note.
+      // pick another Template; the summary pass writes the sections it asks
+      // for, and Default asks for none.
+      let mode = recording.mode.resolved(
+        durationMilliseconds: recording.durationMilliseconds,
+        classification: result.draft.mode)
       if let refined = try refinedTemplate(
-        template, draft: result.draft,
-        mode: recording.mode.resolved(
-          durationMilliseconds: recording.durationMilliseconds,
-          classification: result.draft.mode),
-        recording: recording, event: event)
+        template, draft: result.draft, mode: mode, recording: recording, event: event)
       {
         template = refined
       }
+      result = try await engine.addingSections(
+        to: result, noteID: noteID, mode: mode, noteLanguage: wearer.noteLanguage,
+        template: template.template)
     } catch {
       try await engineFailed(note, error)
       return
@@ -233,7 +236,7 @@ extension NotePipeline {
   ) {
     note.title = draft.title
     note.oneLiner = draft.oneLiner
-    note.sections = draft.validatedSections
+    note.sections = draft.sections.validated
     note.segments = draft.segments(mappedThrough: offsetMap)
     note.items = draft.validatedItems(
       mappedThrough: offsetMap, recordedAt: note.recordedAt, timeZone: timeZone

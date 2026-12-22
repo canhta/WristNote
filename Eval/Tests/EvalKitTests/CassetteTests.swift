@@ -444,10 +444,7 @@ import Testing
     try check(Self.cassettes)
   }
 
-  @Test func theCommittedTemplateCassettesScoreAsTheirBaselineSaysOnceTheyAreRecorded() throws {
-    guard FileManager.default.fileExists(atPath: Self.templateCassettes.cassettes.path()) else {
-      return
-    }
+  @Test func theCommittedTemplateCassettesScoreAsTheirBaselineSays() throws {
     try check(Self.templateCassettes)
   }
 
