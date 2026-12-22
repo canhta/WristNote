@@ -13,7 +13,7 @@ public struct OpenAIDisclosure: Hashable, Sendable {
   }
 
   /// Both languages' text is this version.
-  public static let currentVersion = 1
+  public static let currentVersion = 2
 
   public let version: Int
   public let title: String
