@@ -39,7 +39,7 @@ struct WatchNotesTests {
       files: files, chunks: nil, requests: requests, notes: notes,
       answerClips: ClipStore(directory: try TestScratch.directory("AnswerClips")),
       settingsArrived: { _ in }, promptArrived: { _ in }, templateNamesArrived: { _ in },
-      replyArrived: { _ in }, answerClipArrived: { _ in })
+      etiquetteAcknowledged: {}, replyArrived: { _ in }, answerClipArrived: { _ in })
   }
 
   func eventually(_ condition: () -> Bool) async {
@@ -133,7 +133,7 @@ struct WatchNotesTests {
     await eventually { !notes.recent.isEmpty }
 
     #expect(notes.recent.map(\.noteID) == [ready.noteID])
-    #expect(recording.problem?.key == "Can't save Recordings.")
+    #expect(recording.problem?.key == "Can’t save Recordings.")
     await recording.start()
     #expect(recording.screen == .ready)
     #expect(files.transfers.isEmpty)

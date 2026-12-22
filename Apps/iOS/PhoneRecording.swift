@@ -15,10 +15,13 @@ import os
 enum PhoneRecording {
   private static let logger = Logger(category: "PhoneRecording")
 
-  /// - Parameter receive: Hands a closed Chunk to the Note pipeline and
-  ///   returns once it is stored.
+  /// - Parameters:
+  ///   - receive: Hands a closed Chunk to the Note pipeline and returns once
+  ///     it is stored.
+  ///   - watch: Where the Wearer's etiquette Got it goes, so the Watch does
+  ///     not ask again.
   @MainActor static func session(
-    receive: @escaping @Sendable (Chunk) async throws -> Void
+    receive: @escaping @Sendable (Chunk) async throws -> Void, watch: WatchOutbox
   ) -> RecordingSession {
     let store: ChunkStore?
     do {
@@ -44,7 +47,8 @@ enum PhoneRecording {
       alerts: PhoneRecordingAlerts(),
       startSound: startSound,
       feedback: PhoneRecordingFeedback(),
-      microphoneAllowed: { await microphoneAllowed() }
+      microphoneAllowed: { await microphoneAllowed() },
+      shareEtiquetteAcknowledgement: { watch.sendEtiquetteAcknowledgement() }
     )
     Task { [weak session] in
       for await command in PhoneRecordingCommands.stream {

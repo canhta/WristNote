@@ -13,13 +13,13 @@ import WristKitTestSupport
 actor FakeStage: Transcriber, NoteWriter {
   nonisolated let name: EngineName
   private let transcriptionFailure: EngineError?
-  private let writingFailure: EngineError?
+  private let writingFailure: (any Error)?
   private(set) var transcribed = 0
   private(set) var written = 0
 
   init(
     _ name: EngineName, transcriptionFailure: EngineError? = nil,
-    writingFailure: EngineError? = nil
+    writingFailure: (any Error)? = nil
   ) {
     self.name = name
     self.transcriptionFailure = transcriptionFailure
@@ -54,6 +54,9 @@ actor FakeStage: Transcriber, NoteWriter {
 
   func answer(_ input: QuestionInput) async throws -> AnswerResult { throw EngineError.refused }
 }
+
+/// An error of Apple's framework that is not an `EngineError`.
+struct AppleFrameworkError: Error {}
 
 /// The stages of making a Note chosen apart (ADR-0004): each setting, each
 /// reason Apple falls back to OpenAI, a missing key, and where each stage ran.
@@ -173,6 +176,41 @@ actor FakeStage: Transcriber, NoteWriter {
     #expect(note.stages == NoteStages(transcription: .openAI, writing: .openAI))
   }
 
+  /// An error Foundation Models throws of its own, such as one for
+  /// concurrent requests, and a cancellation it raises while the Note's task
+  /// was not cancelled: "any error the Apple stage throws" (ADR-0004).
+  static let errorsOfAppleItself: [any Error] = [AppleFrameworkError(), CancellationError()]
+
+  @Test(arguments: 0..<errorsOfAppleItself.count)
+  @MainActor func anyErrorOfTheAppleWritingRunsAgainOnOpenAI(_ index: Int) async throws {
+    let apple = FakeStage(.apple, writingFailure: Self.errorsOfAppleItself[index])
+    let pipeline = pipeline(
+      apple: apple, openAI: FakeStage(.openAI), key: try Self.key(saved: true))
+
+    let note = try note(try await record(pipeline))
+
+    #expect(note.status == .ready)
+    #expect(note.stages == NoteStages(transcription: .openAI, writing: .openAI))
+  }
+
+  /// Two imports at once: each Note Apple fails to write is written on OpenAI.
+  @Test @MainActor func concurrentNotesEachFallBackToOpenAI() async throws {
+    let apple = FakeStage(.apple, writingFailure: AppleFrameworkError())
+    let openAI = FakeStage(.openAI)
+    let pipeline = pipeline(apple: apple, openAI: openAI, key: try Self.key(saved: true))
+
+    async let first = record(pipeline)
+    async let second = record(pipeline)
+    let noteIDs = try await [first, second]
+
+    for noteID in noteIDs {
+      let note = try note(noteID)
+      #expect(note.status == .ready)
+      #expect(note.stages == NoteStages(transcription: .openAI, writing: .openAI))
+    }
+    #expect(await openAI.written == 2)
+  }
+
   @Test @MainActor func whereAppleIntelligenceCannotRunOpenAIWritesFromTheStart() async throws {
     let apple = FakeStage(.apple)
     let pipeline = pipeline(
@@ -191,7 +229,8 @@ actor FakeStage: Transcriber, NoteWriter {
       apple: FakeStage(.apple, transcriptionFailure: .unsupportedLanguage),
       openAI: FakeStage(.openAI), key: try Self.key(saved: false))
     let notReady = pipeline(
-      apple: FakeStage(.apple, writingFailure: .modelUnavailable), openAI: FakeStage(.openAI),
+      apple: FakeStage(.apple, writingFailure: EngineError.modelUnavailable),
+      openAI: FakeStage(.openAI),
       key: try Self.key(saved: false))
 
     let failed = try note(try await record(unsupported))
@@ -229,7 +268,7 @@ actor FakeStage: Transcriber, NoteWriter {
     let openAI = FakeStage(.openAI)
     let pipeline = pipeline(
       settings: EngineSettings(transcription: .apple, writing: .apple),
-      apple: FakeStage(.apple, writingFailure: .refused), openAI: openAI,
+      apple: FakeStage(.apple, writingFailure: EngineError.refused), openAI: openAI,
       key: try Self.key(saved: true))
 
     let note = try note(try await record(pipeline))

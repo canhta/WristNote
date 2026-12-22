@@ -70,7 +70,7 @@ struct NoteRow: View {
               .accessibilityIdentifier("Retry \(note.id.uuidString)")
           }
         }
-        .buttonStyle(.bordered)
+        .buttonStyle(RowButtonStyle())
       }
     }
     // Swipe actions take the system's colours, never lime (DESIGN.md, Colour).
@@ -276,5 +276,19 @@ extension View {
     } else {
       self
     }
+  }
+}
+
+/// The system's bordered button at its compact size, with a hit area at
+/// least 44 points tall (HIG) around it: a tap just above or below the
+/// capsule still presses it, not the row.
+private struct RowButtonStyle: PrimitiveButtonStyle {
+  func makeBody(configuration: Configuration) -> some View {
+    Button(configuration)
+      .buttonStyle(.bordered)
+      .frame(minHeight: 44)
+      .contentShape(.rect)
+      // The capsule's own press wins over this one, so a tap fires once.
+      .onTapGesture { configuration.trigger() }
   }
 }

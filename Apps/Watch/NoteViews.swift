@@ -426,7 +426,7 @@ private struct RemindersAction: View {
     case .failed:
       VStack(alignment: .leading, spacing: Spacing.xs) {
         ProblemLabel(
-          LocalizedStringResource("Couldn't add. Check iPhone.")
+          LocalizedStringResource("Couldn’t add. Check iPhone.")
         )
         .font(.footnote)
         addButton(LocalizedStringKey("Try Again"))

@@ -23,25 +23,25 @@ import Testing
     #expect(RecordingNotice.playsStartSound(in: defaults))
   }
 
-  @Test func theEtiquetteSheetIsDueUntilTheWearerHasSeenIt() throws {
+  @Test func theEtiquetteSheetIsDueUntilTheWearerAcknowledgesIt() throws {
     let defaults = try defaults()
-    #expect(RecordingNotice.explainsEtiquette(before: .meeting, in: defaults))
+    #expect(RecordingNotice.explainsEtiquette(during: .meeting, in: defaults))
 
     RecordingNotice.acknowledgeEtiquette(in: defaults)
 
     for mode in Mode.allCases {
-      #expect(!RecordingNotice.explainsEtiquette(before: mode, in: defaults))
+      #expect(!RecordingNotice.explainsEtiquette(during: mode, in: defaults))
     }
   }
 
   @Test func aMemoIsTheWearerAloneSoItNeverNeedsTheSheet() throws {
-    #expect(!RecordingNotice.explainsEtiquette(before: .memo, in: try defaults()))
+    #expect(!RecordingNotice.explainsEtiquette(during: .memo, in: try defaults()))
   }
 
   @Test func theSheetIsDueForEveryModeWhereOthersMayBeRecorded() throws {
     let defaults = try defaults()
-    #expect(RecordingNotice.explainsEtiquette(before: .auto, in: defaults))
-    #expect(RecordingNotice.explainsEtiquette(before: .lecture, in: defaults))
+    #expect(RecordingNotice.explainsEtiquette(during: .auto, in: defaults))
+    #expect(RecordingNotice.explainsEtiquette(during: .lecture, in: defaults))
   }
 
   @Test func whatTheWearerSawSurvivesALaterRead() throws {
@@ -51,7 +51,7 @@ import Testing
     RecordingNotice.setPlaysStartSound(false, in: first)
 
     let second = try #require(UserDefaults(suiteName: name))
-    #expect(!RecordingNotice.explainsEtiquette(before: .meeting, in: second))
+    #expect(!RecordingNotice.explainsEtiquette(during: .meeting, in: second))
     #expect(!RecordingNotice.playsStartSound(in: second))
   }
 }

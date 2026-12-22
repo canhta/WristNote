@@ -155,13 +155,13 @@
         }
       }
     },
-    "A Note's to-dos weren't added.": {
+    "A Note’s to-dos weren’t added.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A Note's to-dos weren't added."
+            "value": "A Note’s to-dos weren’t added."
           }
         },
         "vi": {
@@ -206,13 +206,13 @@
         }
       }
     },
-    "Couldn't Add to Reminders": {
+    "Couldn’t Add to Reminders": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couldn't Add to Reminders"
+            "value": "Couldn’t Add to Reminders"
           }
         },
         "vi": {
@@ -376,13 +376,13 @@
         }
       }
     },
-    "The to-dos from a Note aren't in Reminders yet.": {
+    "The to-dos from a Note aren’t in Reminders yet.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The to-dos from a Note aren't in Reminders yet."
+            "value": "The to-dos from a Note aren’t in Reminders yet."
           }
         },
         "vi": {
@@ -393,13 +393,13 @@
         }
       }
     },
-    "The to-dos from “%@” aren't in Reminders yet.": {
+    "The to-dos from “%@” aren’t in Reminders yet.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The to-dos from “%@” aren't in Reminders yet."
+            "value": "The to-dos from “%@” aren’t in Reminders yet."
           }
         },
         "vi": {

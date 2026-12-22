@@ -18,7 +18,7 @@ struct CalendarSettingsView: View {
         )
         .tint(.green)
       } footer: {
-        Text("Notes take the event's title, and its attendees' names help OpenAI spell.")
+        Text("Notes take the event’s title, and its attendees’ names help OpenAI spell.")
       }
       if let problem = model.problem {
         Section { ProblemLabel(problem) }

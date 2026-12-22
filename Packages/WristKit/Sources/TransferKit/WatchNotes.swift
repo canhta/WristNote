@@ -44,7 +44,7 @@ public final class WatchNotes {
     self.requests = requests
     if store == nil {
       problem = LocalizedStringResource(
-        "Can't open Notes.", table: "WatchNotes", bundle: .atURL(Bundle.module.bundleURL))
+        "Can’t open Notes.", table: "WatchNotes", bundle: .atURL(Bundle.module.bundleURL))
     }
     reload()
   }
@@ -147,7 +147,7 @@ public final class WatchNotes {
     } catch {
       logger.error("Note \(noteID, privacy: .public) not deleted: \(error)")
       problem = LocalizedStringResource(
-        "Couldn't delete the Note.", table: "WatchNotes", bundle: .atURL(Bundle.module.bundleURL))
+        "Couldn’t delete the Note.", table: "WatchNotes", bundle: .atURL(Bundle.module.bundleURL))
       return
     }
     do {
@@ -183,7 +183,7 @@ public final class WatchNotes {
     } catch {
       logger.error("Notes unreadable: \(error)")
       problem = LocalizedStringResource(
-        "Can't read Notes.", table: "WatchNotes", bundle: .atURL(Bundle.module.bundleURL))
+        "Can’t read Notes.", table: "WatchNotes", bundle: .atURL(Bundle.module.bundleURL))
     }
   }
 }

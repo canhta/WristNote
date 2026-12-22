@@ -18,13 +18,13 @@
         }
       }
     },
-    "Can't resume during a call.": {
+    "Can’t resume during a call.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Can't resume during a call."
+            "value": "Can’t resume during a call."
           }
         },
         "vi": {
@@ -35,13 +35,13 @@
         }
       }
     },
-    "Can't save Recordings.": {
+    "Can’t save Recordings.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Can't save Recordings."
+            "value": "Can’t save Recordings."
           }
         },
         "vi": {
@@ -52,13 +52,13 @@
         }
       }
     },
-    "Couldn't start recording.": {
+    "Couldn’t start recording.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couldn't start recording."
+            "value": "Couldn’t start recording."
           }
         },
         "vi": {

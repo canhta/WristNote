@@ -207,13 +207,13 @@
         }
       }
     },
-    "Couldn't add. Check iPhone.": {
+    "Couldn’t add. Check iPhone.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couldn't add. Check iPhone."
+            "value": "Couldn’t add. Check iPhone."
           }
         },
         "vi": {
@@ -407,6 +407,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gián đoạn quá lâu. Ghi chú chưa đầy đủ."
+          }
+        }
+      }
+    },
+    "Telling them is up to you. Some places require their consent.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telling them is up to you. Some places require their consent."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bạn có trách nhiệm báo cho họ. Một số nơi luật yêu cầu họ đồng ý."
           }
         }
       }
@@ -921,13 +938,13 @@
         }
       }
     },
-    "Tell people you're recording": {
+    "Tell people you’re recording": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tell people you're recording"
+            "value": "Tell people you’re recording"
           }
         },
         "vi": {
@@ -972,13 +989,13 @@
         }
       }
     },
-    "Can't play this Evidence.": {
+    "Can’t play this Evidence.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Can't play this Evidence."
+            "value": "Can’t play this Evidence."
           }
         },
         "vi": {
@@ -1057,13 +1074,13 @@
         }
       }
     },
-    "Couldn't reach OpenAI.": {
+    "Couldn’t reach OpenAI.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couldn't reach OpenAI."
+            "value": "Couldn’t reach OpenAI."
           }
         },
         "vi": {
@@ -1074,13 +1091,13 @@
         }
       }
     },
-    "This Note isn't ready yet.": {
+    "This Note isn’t ready yet.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This Note isn't ready yet."
+            "value": "This Note isn’t ready yet."
           }
         },
         "vi": {

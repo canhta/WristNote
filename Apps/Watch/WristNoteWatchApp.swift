@@ -36,6 +36,8 @@ struct WristNoteWatchApp: App {
       chunks = nil
       Logger(category: "WristNoteWatchApp").error("Chunk store unavailable: \(error)")
     }
+    // Got it on the iPhone reaches the session once it exists.
+    let (etiquetteAcknowledgements, acknowledgeEtiquette) = AsyncStream.makeStream(of: Void.self)
     let link = WatchChunkLink(
       files: SessionFileTransfer(),
       chunks: chunks,
@@ -45,6 +47,7 @@ struct WristNoteWatchApp: App {
       settingsArrived: { settings in Task { @MainActor in preferences.apply(settings) } },
       promptArrived: { prompt in RecordPromptNotification.post(prompt) },
       templateNamesArrived: { names in Task { @MainActor in templates.apply(names) } },
+      etiquetteAcknowledged: { acknowledgeEtiquette.yield() },
       replyArrived: { reply in Task { @MainActor in questions.replyArrived(reply) } },
       answerClipArrived: { clip in Task { @MainActor in questions.clipArrived(clip) } }
     )
@@ -65,6 +68,9 @@ struct WristNoteWatchApp: App {
       // Recovered Chunks are handed over before the session can send them.
       await recording.prepared()
       link.activate()
+    }
+    Task { [weak recording] in
+      for await _ in etiquetteAcknowledgements { recording?.acknowledgeEtiquette() }
     }
     Task { [weak recording] in
       for await command in RecordingCommands.stream {
@@ -129,7 +135,7 @@ struct WristNoteWatchApp: App {
               get: { recording.explainsEtiquette },
               set: { if !$0 { recording.dismissEtiquette() } })
           ) {
-            EtiquetteSheet { Task { await recording.acknowledgeEtiquette() } }
+            EtiquetteSheet(mode: recording.mode) { recording.acknowledgeEtiquette() }
           }
           .scrollInputBehavior(
             preferences.settings.recording.scrollsHome(during: recording.screen.activity)

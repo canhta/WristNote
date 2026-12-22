@@ -115,7 +115,7 @@ extension TemplateSource {
     switch self {
     case .note: Text(template: "You chose this for this event.")
     case .oneOff: Text(template: "You chose this for this event.")
-    case .series: Text(template: "The default of this event's Series.")
+    case .series: Text(template: "The default of this event’s Series.")
     case .rule: Text(template: "Picked by one of your Rules.")
     case .mode: Text(template: "Your default for Meetings.")
     case .default: nil

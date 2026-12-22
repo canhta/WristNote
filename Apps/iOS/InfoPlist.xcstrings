@@ -7,7 +7,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "WristNote adds an event's title and attendees to Notes recorded during it, and groups a repeating event's Notes into a Series."
+            "value": "WristNote adds an event’s title and attendees to Notes recorded during it, and groups a repeating event’s Notes into a Series."
           }
         },
         "vi": {
@@ -24,7 +24,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "WristNote adds your Notes' to-dos to Reminders, with a link back to the Note."
+            "value": "WristNote adds your Notes’ to-dos to Reminders, with a link back to the Note."
           }
         },
         "vi": {

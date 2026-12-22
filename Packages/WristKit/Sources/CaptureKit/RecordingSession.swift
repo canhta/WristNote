@@ -68,9 +68,11 @@ public final class RecordingSession {
   /// Something the Wearer should know about the Recording that just ended.
   public private(set) var notice: LocalizedStringResource?
   public private(set) var markCount = 0
-  /// The Wearer asked for their first Recording that may hear other people:
-  /// the one-time explanation of their responsibility to say they are
-  /// recording shows first, and the Recording starts on Got it.
+  /// The Recording that just started may hear other people, and the Wearer
+  /// has not yet acknowledged that telling them is up to them: the
+  /// explanation shows over the running Recording until Got it. It never
+  /// holds a start back, so a Recording started from a Control, a
+  /// notification or Siri with the wrist down records all the same.
   public private(set) var explainsEtiquette = false
   /// How loud the microphone hears the Wearer, 0 to 1, while recording; 0
   /// otherwise. The voice ring draws it.
@@ -82,8 +84,8 @@ public final class RecordingSession {
   private let microphoneAllowed: @Sendable () async -> Bool
   /// Where the Wearer's having seen the etiquette explanation is kept.
   private let etiquetteSettings: UserDefaults
-  /// The Mode asked for while the etiquette explanation shows.
-  private var startAfterEtiquette: Mode?
+  /// Shares the Wearer's Got it with their other device.
+  private let shareEtiquetteAcknowledgement: (@MainActor () -> Void)?
   private let now: @Sendable () -> Date
   /// Starts a timer on the session's clock: the function returned waits
   /// until the given time has passed since the timer started.
@@ -105,6 +107,8 @@ public final class RecordingSession {
   ///   - microphoneAllowed: Asks for the microphone; false stops the start.
   ///   - etiquetteSettings: Where the Wearer's having seen the etiquette
   ///     explanation is kept (`RecordingNotice`).
+  ///   - shareEtiquetteAcknowledgement: Called after the Wearer's Got it is
+  ///     kept: the iPhone sends it to the Watch.
   public init<C: Clock<Duration>>(
     source: any AudioSource,
     recordedOn: RecordingSource,
@@ -116,6 +120,7 @@ public final class RecordingSession {
     feedback: (any RecordingFeedback)? = nil,
     microphoneAllowed: @escaping @Sendable () async -> Bool,
     etiquetteSettings: UserDefaults = .standard,
+    shareEtiquetteAcknowledgement: (@MainActor () -> Void)? = nil,
     clock: C = ContinuousClock(),
     now: @escaping @Sendable () -> Date = { .now },
     interruptionTimeout: Duration = .seconds(15 * 60)
@@ -124,6 +129,7 @@ public final class RecordingSession {
     self.battery = battery
     self.microphoneAllowed = microphoneAllowed
     self.etiquetteSettings = etiquetteSettings
+    self.shareEtiquetteAcknowledgement = shareEtiquetteAcknowledgement
     self.now = now
     timer = {
       let start = clock.now
@@ -132,7 +138,7 @@ public final class RecordingSession {
     guard let store else {
       recorder = nil
       problem = LocalizedStringResource(
-        "Can't save Recordings.", table: "Recording", bundle: .atURL(Bundle.module.bundleURL))
+        "Can’t save Recordings.", table: "Recording", bundle: .atURL(Bundle.module.bundleURL))
       return
     }
     let (raisedAlerts, raise) = AsyncStream.makeStream(of: RecordingAlert.self)
@@ -145,7 +151,7 @@ public final class RecordingSession {
       store: store,
       alerts: FollowedAlerts(app: alerts) { raise.yield($0) },
       startSound: startSound,
-      playsStartSound: { RecordingNotice.playsStartSound() },
+      playsStartSound: { RecordingNotice.playsStartSound(during: $0) },
       clock: clock,
       undoWindow: Self.undoWindow,
       interruptionTimeout: interruptionTimeout,
@@ -198,20 +204,9 @@ public final class RecordingSession {
     await preparation?.value
   }
 
-  /// Starts a Recording, or, the first time one may hear other people,
-  /// explains the etiquette first: nothing is recorded until the Wearer
-  /// acknowledges it.
+  /// Starts a Recording at once, whatever started it. The first time one
+  /// may hear other people, the etiquette explanation shows over it.
   public func start(mode: Mode = .auto) async {
-    guard recorder != nil, screen == .ready, !explainsEtiquette else { return }
-    if RecordingNotice.explainsEtiquette(before: mode, in: etiquetteSettings) {
-      startAfterEtiquette = mode
-      explainsEtiquette = true
-      return
-    }
-    await begin(mode: mode)
-  }
-
-  private func begin(mode: Mode) async {
     guard let recorder, screen == .ready else { return }
     await prepared()
     guard await microphoneAllowed() else {
@@ -228,11 +223,12 @@ public final class RecordingSession {
       markCount = 0
       screen = .recording(startedAt: now())
       watchBattery()
+      explainsEtiquette = RecordingNotice.explainsEtiquette(during: mode, in: etiquetteSettings)
       feedback?.acted(.started(noteID: noteID))
       askForNotifications()
     } catch {
       problem = LocalizedStringResource(
-        "Couldn't start recording.", table: "Recording", bundle: .atURL(Bundle.module.bundleURL))
+        "Couldn’t start recording.", table: "Recording", bundle: .atURL(Bundle.module.bundleURL))
     }
   }
 
@@ -245,20 +241,19 @@ public final class RecordingSession {
     Task { await feedback.askForNotifications() }
   }
 
-  /// Got it: the explanation is not shown again, and the Recording the
-  /// Wearer asked for starts.
-  public func acknowledgeEtiquette() async {
-    guard let mode = startAfterEtiquette else { return }
-    startAfterEtiquette = nil
+  /// Got it, on this device, in iPhone onboarding or arriving from the
+  /// iPhone: the explanation closes and is not shown again, here or, from
+  /// the iPhone, on the Watch.
+  public func acknowledgeEtiquette() {
     explainsEtiquette = false
     RecordingNotice.acknowledgeEtiquette(in: etiquetteSettings)
-    await begin(mode: mode)
+    shareEtiquetteAcknowledgement?()
   }
 
-  /// The explanation was closed without Got it: nothing starts, and it shows
-  /// again before the next Recording that may hear other people.
+  /// The explanation was closed without Got it: the Recording carries on,
+  /// and the explanation shows again over the next one that may hear other
+  /// people.
   public func dismissEtiquette() {
-    startAfterEtiquette = nil
     explainsEtiquette = false
   }
 
@@ -338,7 +333,7 @@ public final class RecordingSession {
       }
     } catch {
       problem = LocalizedStringResource(
-        "Can't resume during a call.", table: "Recording", bundle: .atURL(Bundle.module.bundleURL))
+        "Can’t resume during a call.", table: "Recording", bundle: .atURL(Bundle.module.bundleURL))
     }
   }
 

@@ -71,16 +71,18 @@ public struct StagedEngine: Engine {
     try await firstToRun(writing, input.noteID) { try await $0.answer(input) }.0
   }
 
-  /// The result of the first stage in `plan` that runs, and that stage.
+  /// The result of the first stage in `plan` that runs, and that stage. A
+  /// stage that fails for any reason hands over to the next, unless the
+  /// Note's task itself was cancelled.
   private func firstToRun<Stage: Sendable, Result: Sendable>(
     _ plan: [Stage], _ noteID: UUID, _ run: (Stage) async throws -> Result
   ) async throws -> (Result, Stage) {
     for (index, stage) in plan.enumerated() {
       do {
         return (try await run(stage), stage)
-      } catch is CancellationError {
-        throw CancellationError()
-      } catch  where index < plan.count - 1 {
+      } catch  where index < plan.count - 1 && !Task.isCancelled {
+        // Any error, a cancellation the stage raised of its own included:
+        // only a Note whose own task was cancelled stops here.
         log.info(
           "Note \(noteID, privacy: .public): stage \(index) failed (\(String(describing: type(of: error)), privacy: .public)), trying the next"
         )

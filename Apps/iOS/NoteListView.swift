@@ -220,8 +220,6 @@ struct NoteListView: View {
             searchText = ""
           }
         }
-        // The last row scrolls clear of the floating search field.
-        .contentMargins(.bottom, Spacing.xxl * 2, for: .scrollContent)
         .navigationDestination(for: NoteRoute.self) { route in
           // Every screen of the stack shows the Undo bar and the import.
           Group {
@@ -237,7 +235,7 @@ struct NoteListView: View {
               SeriesNotesView(series: series, search: search, player: player)
             }
           }
-          .safeAreaInset(edge: .bottom) { bottomLines }
+          .safeAreaBar(edge: .bottom) { bottomLines }
         }
         .task(id: calendarSetup.isOn) { await nextEvent.refresh() }
         .onChange(of: scenePhase) {
@@ -325,7 +323,7 @@ struct NoteListView: View {
           }
         }
         .alert(
-          "Can't Import This File",
+          "Can’t Import This File",
           isPresented: Binding(
             get: { imports.problem != nil }, set: { if !$0 { imports.dismissProblem() } })
         ) {
@@ -340,7 +338,7 @@ struct NoteListView: View {
         ) {
           PhoneRecordView()
         }
-        .safeAreaInset(edge: .bottom) { bottomLines }
+        .safeAreaBar(edge: .bottom) { bottomLines }
         .sensoryFeedback(Haptic.deleted.feedback, trigger: deletions.offer) { _, offer in
           offer != nil
         }
@@ -502,6 +500,9 @@ extension View {
   ) -> some View {
     if isShown {
       searchable(text: text, prompt: prompt)
+        // The title and its buttons stay while searching, so the list keeps
+        // its top bar and that bar's scroll edge when the search ends.
+        .searchPresentationToolbarBehavior(.avoidHidingContent)
     } else {
       self
     }
@@ -526,7 +527,7 @@ extension NoteListView {
   @ViewBuilder fileprivate var engineAction: some View {
     // The Keychain refused to be read: nothing is known to run.
     if engineSetup.cannotReadKey {
-      setupRow("Couldn't Read Your OpenAI Key", problem: true) { openSettings() }
+      setupRow("Couldn’t Read Your OpenAI Key", problem: true) { openSettings() }
     } else {
       blockAction
     }
@@ -537,9 +538,9 @@ extension NoteListView {
     case .openAIKeyNeeded:
       setupRow("Add Your OpenAI Key", problem: false) { isSettingUpEngine = true }
     case .appleIntelligenceUnavailable:
-      setupRow("Can't Write Notes", problem: true) { openSettings() }
+      setupRow("Can’t Write Notes", problem: true) { openSettings() }
     case .onDeviceTranscriptionUnavailable:
-      setupRow("Can't Transcribe", problem: true) { openSettings() }
+      setupRow("Can’t Transcribe", problem: true) { openSettings() }
     case nil:
       EmptyView()
     }

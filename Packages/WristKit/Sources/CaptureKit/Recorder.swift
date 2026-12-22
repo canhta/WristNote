@@ -91,7 +91,7 @@ public actor Recorder {
   private let store: ChunkStore
   private let alerts: (any RecordingAlerts)?
   private let startSound: (any StartSound)?
-  private let playsStartSound: @Sendable () -> Bool
+  private let playsStartSound: @Sendable (Mode) -> Bool
   private let format: ChunkFormat
   private let startDeadline: @Sendable (Duration) -> Deadline
   private let undoWindow: Duration
@@ -113,7 +113,7 @@ public actor Recorder {
     store: ChunkStore,
     alerts: (any RecordingAlerts)? = nil,
     startSound: (any StartSound)? = nil,
-    playsStartSound: @escaping @Sendable () -> Bool = { true },
+    playsStartSound: @escaping @Sendable (Mode) -> Bool = { $0.givesStartNotice },
     format: ChunkFormat = .standard,
     clock: C = ContinuousClock(),
     undoWindow: Duration = .seconds(3),
@@ -187,7 +187,7 @@ public actor Recorder {
   /// Plays the start sound if this Recording should and can. A sound that
   /// fails never stops the Recording; it just means no notice was given.
   private func giveStartNotice(for mode: Mode) async -> Bool {
-    guard mode.givesStartNotice, let startSound, playsStartSound() else { return false }
+    guard let startSound, playsStartSound(mode) else { return false }
     do {
       try await startSound.play()
       return true

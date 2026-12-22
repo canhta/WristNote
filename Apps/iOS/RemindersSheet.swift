@@ -132,7 +132,7 @@ struct RemindersSheet: View {
     let outcome = await commands.addToReminders(
       drafts.filter(\.isChosen).map(\.edit), ofNote: note.id)
     if outcome == .failed {
-      problem = LocalizedStringResource("Couldn't add to Reminders.")
+      problem = LocalizedStringResource("Couldn’t add to Reminders.")
     } else {
       added = true
       dismiss()

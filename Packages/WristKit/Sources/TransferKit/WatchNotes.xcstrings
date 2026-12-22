@@ -1,13 +1,13 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "Can't open Notes.": {
+    "Can’t open Notes.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Can't open Notes."
+            "value": "Can’t open Notes."
           }
         },
         "vi": {
@@ -18,13 +18,13 @@
         }
       }
     },
-    "Can't read Notes.": {
+    "Can’t read Notes.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Can't read Notes."
+            "value": "Can’t read Notes."
           }
         },
         "vi": {
@@ -35,13 +35,13 @@
         }
       }
     },
-    "Couldn't delete the Note.": {
+    "Couldn’t delete the Note.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couldn't delete the Note."
+            "value": "Couldn’t delete the Note."
           }
         },
         "vi": {
