@@ -123,7 +123,8 @@ struct WristNoteApp: App {
         setup: setup, keyCheck: OpenAIKeyCheck(transport: URLSessionTransport()),
         selection: selection, apple: apple
       ) {
-        await pipeline?.handle(.engineBecameReady)
+        // The app's work, not the key sheet's: the sheet closes at once.
+        Task { await pipeline?.handle(.engineBecameReady) }
       })
     _remindersSetup = State(
       initialValue: RemindersSetupModel(
@@ -190,6 +191,7 @@ struct WristNoteApp: App {
           .environment(imports)
           .environment(deletions)
           .environment(\.noteCommands, commands)
+          .explainsEtiquette(for: recording)
       case .failure:
         ContentUnavailableView(
           "Notes Unavailable",
@@ -208,7 +210,7 @@ struct WristNoteApp: App {
       switch scenePhase {
       case .active:
         Task {
-          await engineSetup.refresh()
+          engineSetup.refresh()
           await pipeline?.handle(.becameActive)
         }
       case .background:

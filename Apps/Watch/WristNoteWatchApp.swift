@@ -127,9 +127,9 @@ struct WristNoteWatchApp: App {
           .sheet(
             isPresented: Binding(
               get: { recording.explainsEtiquette },
-              set: { if !$0 { recording.acknowledgeEtiquette() } })
+              set: { if !$0 { recording.dismissEtiquette() } })
           ) {
-            EtiquetteSheet { recording.acknowledgeEtiquette() }
+            EtiquetteSheet { Task { await recording.acknowledgeEtiquette() } }
           }
           .scrollInputBehavior(
             preferences.settings.recording.scrollsHome(during: recording.screen.activity)

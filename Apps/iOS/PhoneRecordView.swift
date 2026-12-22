@@ -45,16 +45,6 @@ struct PhoneRecordView: View {
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .background(Color(.systemGroupedBackground))
     .animation(motion.animation(.state), value: model.screen)
-    .sheet(
-      isPresented: Binding(
-        get: { model.explainsEtiquette },
-        set: { if !$0 { model.acknowledgeEtiquette() } })
-    ) {
-      EtiquetteSheet { model.acknowledgeEtiquette() }
-        .presentationDetents([.medium])
-        // Opaque: the red Stop must not glow through while this is read.
-        .presentationBackground(Color(.systemBackground))
-    }
   }
 }
 
@@ -63,6 +53,7 @@ private enum PhoneRecordControl {
   static let ring: CGFloat = 220
   static let button: CGFloat = 150
   static let glyph: Font = .system(size: 48, weight: .semibold)
+  static let word: Font = .title.bold()
 }
 
 /// The red dot that says the microphone is on. Steady: the iPhone has
@@ -196,7 +187,8 @@ private struct BreakFace: View {
   }
 }
 
-/// Stop, with a way back: the ring drains over the Undo window around Undo.
+/// Stop, with a way back: the ring drains over the Undo window around the
+/// word Undo.
 private struct StoppedFace: View {
   let undoUntil: Date
   let undo: () -> Void
@@ -238,14 +230,17 @@ private struct StoppedFace: View {
         tint: Palette.accent
       )
       .frame(width: PhoneRecordControl.ring, height: PhoneRecordControl.ring)
+      // The word, not a curved arrow, which reads as Back.
       Button(action: undo) {
-        Image(systemName: "arrow.uturn.backward")
-          .font(PhoneRecordControl.glyph)
+        Text("Undo")
+          .font(PhoneRecordControl.word)
+          .lineLimit(1)
+          .minimumScaleFactor(0.5)
+          .padding(.horizontal, Spacing.m)
           .frame(width: PhoneRecordControl.button, height: PhoneRecordControl.button)
       }
       .buttonStyle(.glass)
       .buttonBorderShape(.circle)
-      .accessibilityLabel("Undo")
     }
     Spacer(minLength: 0)
     // The ring is the time left; the foot only holds the place of the
@@ -258,8 +253,23 @@ private struct StoppedFace: View {
   }
 }
 
-/// Shown once, the first time a Recording starts that may capture other
-/// people: the Wearer, not WristNote, must tell them.
+extension View {
+  /// Before the first Recording that may capture other people, says the
+  /// Wearer, not WristNote, must tell them: a medium sheet over the Notes
+  /// screen, before the microphone opens. Got it starts the Recording;
+  /// swiping it away starts nothing.
+  func explainsEtiquette(for session: RecordingSession) -> some View {
+    sheet(
+      isPresented: Binding(
+        get: { session.explainsEtiquette },
+        set: { if !$0 { session.dismissEtiquette() } })
+    ) {
+      EtiquetteSheet { Task { await session.acknowledgeEtiquette() } }
+        .presentationDetents([.medium])
+    }
+  }
+}
+
 private struct EtiquetteSheet: View {
   let acknowledge: () -> Void
 

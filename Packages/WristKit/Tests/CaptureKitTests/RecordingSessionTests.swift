@@ -31,12 +31,25 @@ struct RecordingSessionTests {
   func session(
     recordedOn: RecordingSource = .watch,
     store: ChunkStore? = ChunkStore(directory: TestScratch.path("Chunks")),
-    microphoneAllowed: Bool = true
+    microphoneAllowed: Bool = true,
+    notice: UserDefaults = Self.noticeSeen()
   ) -> RecordingSession {
     RecordingSession(
       source: source, recordedOn: recordedOn, transport: transport, store: store,
       battery: battery, feedback: feedback, microphoneAllowed: { microphoneAllowed },
-      clock: clock, now: now)
+      etiquetteSettings: notice, clock: clock, now: now)
+  }
+
+  /// Settings where the Wearer has not seen the etiquette explanation yet.
+  static func noticeUnseen() -> UserDefaults {
+    UserDefaults(suiteName: "RecordingSessionTests-\(UUID())") ?? .standard
+  }
+
+  /// Settings where the Wearer has seen it, so a Recording starts at once.
+  static func noticeSeen() -> UserDefaults {
+    let defaults = noticeUnseen()
+    RecordingNotice.acknowledgeEtiquette(in: defaults)
+    return defaults
   }
 
   /// Waits for what the session does on its own, after a timer or an alert.
@@ -164,6 +177,59 @@ struct RecordingSessionTests {
 
     #expect(session.screen == .ready)
     #expect(await transport.finalChunk().metadata.isFinal)
+  }
+
+  @Test(arguments: [Mode.auto, .meeting, .lecture])
+  func theFirstRecordingThatMayHearOthersExplainsEtiquetteBeforeTheMicrophoneOpens(mode: Mode)
+    async
+  {
+    let notice = Self.noticeUnseen()
+    let session = session(notice: notice)
+
+    await session.start(mode: mode)
+
+    #expect(session.explainsEtiquette)
+    #expect(session.screen == .ready)
+    #expect(feedback.actions.isEmpty)
+
+    await session.acknowledgeEtiquette()
+
+    #expect(!session.explainsEtiquette)
+    guard case .recording = session.screen else {
+      Issue.record("not recording after Got it: \(session.screen)")
+      return
+    }
+    #expect(session.mode == mode)
+    #expect(feedback.actions.count == 1)
+    #expect(!RecordingNotice.explainsEtiquette(before: mode, in: notice))
+  }
+
+  @Test func dismissingTheEtiquetteStartsNothingAndExplainsItAgainNextTime() async {
+    let session = session(notice: Self.noticeUnseen())
+
+    await session.start(mode: .meeting)
+    session.dismissEtiquette()
+
+    #expect(!session.explainsEtiquette)
+    #expect(session.screen == .ready)
+    #expect(feedback.actions.isEmpty)
+    await session.acknowledgeEtiquette()
+    #expect(session.screen == .ready)
+
+    await session.start(mode: .meeting)
+    #expect(session.explainsEtiquette)
+  }
+
+  @Test func aMemoStartsAtOnceWithoutTheEtiquette() async {
+    let session = session(notice: Self.noticeUnseen())
+
+    await session.start(mode: .memo)
+
+    #expect(!session.explainsEtiquette)
+    guard case .recording = session.screen else {
+      Issue.record("not recording: \(session.screen)")
+      return
+    }
   }
 
   @Test func aRefusedMicrophoneStartsNothing() async {

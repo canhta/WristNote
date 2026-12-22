@@ -343,23 +343,6 @@
         }
       }
     },
-    "Rules match Notes by meeting, Series, Mode or words, then pick their Template or send them on.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rules match Notes by meeting, Series, Mode or words, then pick their Template or send them on."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quy tắc khớp ghi chú theo cuộc họp, chuỗi, chế độ hoặc từ, rồi chọn mẫu hoặc gửi ghi chú đi."
-          }
-        }
-      }
-    },
     "Add Your OpenAI Key": {
       "extractionState": "manual",
       "localizations": {
@@ -802,23 +785,6 @@
         }
       }
     },
-    "Notifications tell you when a Note is ready, with its to-dos, and when one needs you. They show on your Watch too.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Notifications tell you when a Note is ready, with its to-dos, and when one needs you. They show on your Watch too."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thông báo cho bạn biết khi ghi chú sẵn sàng, kèm việc cần làm, và khi ghi chú cần bạn. Thông báo cũng hiện trên Apple Watch."
-          }
-        }
-      }
-    },
     "OpenAI refused this key.": {
       "extractionState": "manual",
       "localizations": {
@@ -1053,23 +1019,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Không thêm được vào Lời nhắc."
-          }
-        }
-      }
-    },
-    "Create a key at [platform.openai.com](https://platform.openai.com/api-keys).": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Create a key at [platform.openai.com](https://platform.openai.com/api-keys)."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tạo khóa tại [platform.openai.com](https://platform.openai.com/api-keys)."
           }
         }
       }
@@ -3097,23 +3046,6 @@
         }
       }
     },
-    "Welcome to WristNote": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Welcome to WristNote"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chào mừng đến với WristNote"
-          }
-        }
-      }
-    },
     "When a Note": {
       "extractionState": "manual",
       "localizations": {
@@ -4832,6 +4764,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@\n%@"
+          }
+        }
+      }
+    },
+    "Get a key from [OpenAI](https://platform.openai.com/api-keys).": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get a key from [OpenAI](https://platform.openai.com/api-keys)."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lấy khóa từ [OpenAI](https://platform.openai.com/api-keys)."
+          }
+        }
+      }
+    },
+    "Know when a Recording becomes a Note, with its to-dos, and when one needs you. Notifications show on your Watch too.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Know when a Recording becomes a Note, with its to-dos, and when one needs you. Notifications show on your Watch too."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biết khi bản ghi âm thành ghi chú, kèm việc cần làm, và khi ghi chú cần bạn. Thông báo cũng hiện trên Apple Watch."
+          }
+        }
+      }
+    },
+    "Rules match Notes by meeting, Series, Mode or words, then pick their Template or add their to-dos to Reminders.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rules match Notes by meeting, Series, Mode or words, then pick their Template or add their to-dos to Reminders."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quy tắc khớp ghi chú theo cuộc họp, chuỗi, chế độ hoặc từ, rồi chọn mẫu hoặc thêm việc cần làm vào Lời nhắc."
+          }
+        }
+      }
+    },
+    "Apple Intelligence writes your Notes, and OpenAI transcribes them with your own key. Until you add it, Recordings wait safely on this iPhone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence writes your Notes, and OpenAI transcribes them with your own key. Until you add it, Recordings wait safely on this iPhone."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence viết ghi chú, còn OpenAI chép lời bằng khóa của bạn. Khi chưa có khóa, bản ghi âm được giữ an toàn trên iPhone này."
           }
         }
       }

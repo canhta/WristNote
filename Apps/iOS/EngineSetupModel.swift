@@ -19,7 +19,7 @@ final class EngineSetupModel {
       } catch {
         logger.error("Storing the Engine settings failed: \(error)")
       }
-      Task { await refresh() }
+      refresh()
     }
   }
   /// Whether both stages can run: Notes are made.
@@ -44,13 +44,15 @@ final class EngineSetupModel {
   @ObservationIgnored private let keyCheck: OpenAIKeyCheck
   @ObservationIgnored private let selection: EngineSelection
   @ObservationIgnored private let apple: @Sendable () -> AppleCapabilities
-  @ObservationIgnored private let engineBecameReady: @Sendable () async -> Void
+  /// Starts the Notes that waited, in work the app owns: nothing here waits
+  /// for them.
+  @ObservationIgnored private let engineBecameReady: @MainActor () -> Void
   private let logger = Logger(category: "EngineSetup")
 
   init(
     setup: OpenAISetup, keyCheck: OpenAIKeyCheck, selection: EngineSelection,
     apple: @escaping @Sendable () -> AppleCapabilities,
-    engineBecameReady: @escaping @Sendable () async -> Void
+    engineBecameReady: @escaping @MainActor () -> Void
   ) {
     self.setup = setup
     self.keyCheck = keyCheck
@@ -62,19 +64,19 @@ final class EngineSetupModel {
   }
 
   /// Reads the plans again, as Apple Intelligence can become ready (its
-  /// model finished downloading) while the app runs, and processes the Notes
+  /// model finished downloading) while the app runs, and starts the Notes
   /// that waited when both stages became able to run.
-  func refresh() async {
+  func refresh() {
     let wasReady = isReady
     read()
-    if isReady && !wasReady { await engineBecameReady() }
+    if isReady && !wasReady { engineBecameReady() }
   }
 
   /// Asks OpenAI about the key, then records that the Wearer accepted the
-  /// disclosure and saves the key, and processes Notes that were waiting for
-  /// it. A key OpenAI refuses is not saved; one it could not be asked about
-  /// is, and Recordings wait for it as for any key. Returns whether the key
-  /// was saved; when not, `problem` says why.
+  /// disclosure and saves the key, and starts the Notes that were waiting for
+  /// it without waiting for them. A key OpenAI refuses is not saved; one it
+  /// could not be asked about is, and Recordings wait for it as for any key.
+  /// Returns whether the key was saved; when not, `problem` says why.
   func accept(key: String) async -> Bool {
     guard !key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
       problem = LocalizedStringResource("Paste your OpenAI key.")
@@ -94,7 +96,7 @@ final class EngineSetupModel {
     }
     problem = nil
     read()
-    await engineBecameReady()
+    engineBecameReady()
     return true
   }
 

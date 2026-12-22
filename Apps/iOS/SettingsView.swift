@@ -38,7 +38,7 @@ struct SettingsView: View {
           if model.cannotReadKey, let problem = model.setupProblem {
             // The problem, then its action as a whole row led by its glyph.
             ProblemLabel(problem)
-            Button("Try Again", systemImage: "arrow.clockwise") { Task { await model.refresh() } }
+            Button("Try Again", systemImage: "arrow.clockwise") { model.refresh() }
           }
         }
         Section {
@@ -136,23 +136,6 @@ struct SettingsView: View {
     } set: { setting in
       model.settings[keyPath: stage] = setting
       if setting == .openAI && !model.hasOpenAIKey { path.append(.openAIKey) }
-    }
-  }
-}
-
-/// A settings page shown on its own, from onboarding and the Notes screen: in
-/// a stack, with the close button.
-struct SettingsSheet<Page: View>: View {
-  @ViewBuilder let page: Page
-  @Environment(\.dismiss) private var dismiss
-
-  var body: some View {
-    NavigationStack {
-      page.toolbar {
-        ToolbarItem(placement: .cancellationAction) {
-          Button(role: .close) { dismiss() }
-        }
-      }
     }
   }
 }
