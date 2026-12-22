@@ -404,7 +404,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "OpenAI từ chối khóa, hoặc khóa đã hết tín dụng."
+            "value": "OpenAI từ chối khóa, hoặc khóa đã hết số dư."
           }
         }
       }

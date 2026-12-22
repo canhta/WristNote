@@ -65,6 +65,6 @@ private struct NoteActionsModifier: ViewModifier {
         Button("Save") { actions.commitRename(with: commands) }
           .disabled(actions.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
       }
-      .sheet(isPresented: $actions.isReplacingKey) { EngineSetupView() }
+      .sheet(isPresented: $actions.isReplacingKey) { EngineSetupView(isReplacing: true) }
   }
 }

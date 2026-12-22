@@ -52,6 +52,8 @@ struct PhoneRecordView: View {
     ) {
       EtiquetteSheet { model.acknowledgeEtiquette() }
         .presentationDetents([.medium])
+        // Opaque: the red Stop must not glow through while this is read.
+        .presentationBackground(Color(.systemBackground))
     }
   }
 }
@@ -246,10 +248,12 @@ private struct StoppedFace: View {
       .accessibilityLabel("Undo")
     }
     Spacer(minLength: 0)
-    Text("Undo in \(Text(seconds, format: .number).font(Typography.liveNumerals(.body)))")
-      .font(.body)
-      .foregroundStyle(.secondary)
-      .contentTransition(.numericText(countsDown: true))
+    // The ring is the time left; the foot only holds the place of the
+    // other faces' buttons, so the ring does not move.
+    Button("Undo", systemImage: "arrow.uturn.backward") {}
+      .buttonStyle(.glass)
+      .controlSize(.extraLarge)
+      .hidden()
       .accessibilityHidden(true)
   }
 }

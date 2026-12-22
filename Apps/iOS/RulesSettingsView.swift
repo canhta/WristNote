@@ -45,7 +45,15 @@ struct RulesSettingsView: View {
         .onMove { model.move(fromOffsets: $0, toOffset: $1) }
         Button("Add Rule", systemImage: "plus") { isAdding = true }
       } footer: {
-        Text(template: "If several Rules pick a Template, the first one wins.")
+        VStack(alignment: .leading, spacing: Spacing.s) {
+          Text(
+            "Rules match Notes by meeting, Series, Mode or words, then pick their Template or send them on."
+          )
+          // Which one wins only matters once there are several.
+          if model.rules.count > 1 {
+            Text(template: "If several Rules pick a Template, the first one wins.")
+          }
+        }
       }
     }
     .sheetTitle(Text("Rules"))
