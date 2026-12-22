@@ -4903,6 +4903,23 @@
           }
         }
       }
+    },
+    "Not discussed: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not discussed: %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không được nhắc đến: %@"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

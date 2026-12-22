@@ -315,10 +315,14 @@ private struct RecordingMessages: View {
 /// tell them. The Recording runs underneath, so nothing is lost while it
 /// shows; closing it leaves it for the next Recording. Got it waits in the
 /// bottom toolbar, in reach at every size, and the words alone fill the
-/// screen above it: no glyph, so they fit at the default size.
+/// screen above it: no glyph, so they fit at the default size. The toolbar
+/// floats over the words, so they end its height above the screen's foot
+/// and every line scrolls clear of it.
 struct EtiquetteSheet: View {
   let mode: Mode
   let acknowledge: () -> Void
+  /// The height of Got it, which the words keep clear of.
+  @State private var buttonHeight: CGFloat = 0
 
   var body: some View {
     NavigationStack {
@@ -341,6 +345,7 @@ struct EtiquetteSheet: View {
         }
         .scenePadding(.horizontal)
       }
+      .contentMargins(.bottom, buttonHeight, for: .scrollContent)
       .toolbar {
         ToolbarItem(placement: .bottomBar) {
           Button(action: acknowledge) {
@@ -348,6 +353,11 @@ struct EtiquetteSheet: View {
           }
           .buttonStyle(.glassProminent)
           .tint(Palette.accentFill)
+          .onGeometryChange(for: CGFloat.self) {
+            $0.size.height
+          } action: {
+            buttonHeight = $0
+          }
         }
       }
       .watchBackdrop(.neutral)

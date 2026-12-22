@@ -148,7 +148,10 @@
             instructions: "Focus on the budget.")
           meeting.appliedTemplate = ResolvedTemplate(template: written, source: .note).applied
           meeting.sections = [
-            NoteSection(heading: "Budget", text: "- The pricing slide is still open.")
+            NoteSection(heading: "Budget", text: "- The pricing slide is still open."),
+            NoteSection(heading: "Risks", text: pick("- Not discussed.", "- Không được nhắc đến.")),
+            NoteSection(
+              heading: "Blockers", text: pick("- Not discussed.", "- Không được nhắc đến.")),
           ]
         }
       }
