@@ -87,6 +87,21 @@ enum SectionsSchema {
     """
   }
 
+  /// Whether `sections` are written in `language`, as the device recognises
+  /// their headings and lines together, among every language it knows, so a
+  /// third language is caught. No sections are in every language.
+  static func isWritten(_ sections: [NoteSection], in language: SpokenLanguage) -> Bool {
+    let text = sections.flatMap { [$0.heading, $0.text] }.joined(separator: "\n")
+    return text.isEmpty || SpokenLanguage.dominant(in: text) == language
+  }
+
+  /// The fixed line added when sections came back in another language than
+  /// the Note's: the only thing that changes in the second request.
+  static func languageCorrection(in language: SpokenLanguage) -> String {
+    "Your last sections were not in \(language.promptName). "
+      + "Write every heading and every line in \(language.promptName), the Note language."
+  }
+
   /// The Wearer guidance block: the Template's instructions and sections,
   /// between delimiters the Wearer's text cannot close. Empty for a Template
   /// that asks for nothing.

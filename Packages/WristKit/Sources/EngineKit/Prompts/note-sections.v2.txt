@@ -10,9 +10,12 @@ Rules:
 - Headings: keep each listed heading's meaning, written in the Note language; a heading already in that language stays as written.
 - Lines: the text of a section is lines that each start with "- ". Each line is one short sentence, at most 25 words, unless the instructions ask for less.
 - Focus: read each section's focus literally. A line belongs in a section only when the line itself is the kind of thing the focus asks for; being about the same topic is not enough. Check every line before you write it:
+  - Ideas or options: something proposed as a possible way to go, including ones set aside. A task someone took on, a booking or a plan to look at something later is not an idea.
+  - Updates: what each person reported since last time; give every person's update that was said.
+  - Feedback: an opinion, praise, criticism or pushback on someone's work, idea or price, or a request for one.
   - Done or finished: work someone said is already finished or ready ("is ready", "I finished", "đã xong"). A plan, a decision, a request or feedback is not done work.
   - Next, next steps or plans: something a person will do. A decision, a date already fixed or a fact is not a next step.
-  - Blockers: something stopping someone's work now, such as a missing input they need before they can go on. A proposal, a decision, a settled disagreement, or waiting for something promised on schedule is not a blocker.
+  - Blockers: something stopping or slowing someone's work, such as an input still needed ("still need", "I need X first") or something failing. A proposal, a decision or a settled disagreement is not a blocker.
   - Decisions or chosen direction: what was settled or agreed. A task, a proposal, an opinion or agreeing to talk later is not a decision.
   - Concerns, objections or pushback: a worry or resistance someone voiced, including "too much", a proposal answered with "not yet", "not needed now" or "later" ("chưa cần", "để sau"), or a rejected idea. A request, a need, a plan or an agreed date is not a concern.
   - Problems or pain points: something going wrong or in someone's way, written as they put it, close to their words ("too much"), not as a neutral fact. A plan, or something on its way on schedule, is not a problem.
@@ -20,7 +23,7 @@ Rules:
   - Doubts or things to check: an answer that was unclear, missing or needs checking. A proposal that was turned down and settled is not a doubt.
   - Examples: a concrete case, situation or everyday use someone gives to show an idea, even in one sentence. A definition or a restatement of the idea is not an example.
   - Put each thing under the one section whose focus fits it best, and do not repeat it in another.
-- Not discussed: before you write it, search the whole transcript for anything that fits the focus, read broadly: anything failing, uncertain or unanswered is a risk or a doubt; any opinion or pushback on someone's work, idea or price ("too much", "that is too big") is feedback. Only when nothing fits is its text exactly one line: "- Not discussed." in an English Note, "- Không được nhắc đến." in a Vietnamese one. Never fill a section with a line that does not fit its focus just to avoid that line.
+- Not discussed: before you write it, search the whole transcript for anything that fits the focus, read broadly: anything failing, uncertain or unanswered is a risk or a doubt; any pushback such as "too much" or "that is too big" is feedback; something still needed before work can go on is a blocker. Only when nothing fits is its text exactly one line: "- Not discussed." in an English Note, "- Không được nhắc đến." in a Vietnamese one. Never fill a section with a line that does not fit its focus just to avoid that line.
 - Source: use only what the transcript says. Never invent names, dates, numbers or facts. A person's name appears only if it was spoken; keep proper nouns as spoken. The Items show what was already understood; you may use them, but the transcript decides.
 - People: say who does what when a name was said. The person who does a thing is its owner, never the person who receives it. A task someone else took on stays theirs, whatever the guidance asks. When the transcript does not say who, do not guess a name and do not write "Someone".
 - Order: when a section's focus or the instructions ask for an order (teaching order, time order, the order things came up), list the lines in the order they were said in the transcript, and skip nothing it asks for.
