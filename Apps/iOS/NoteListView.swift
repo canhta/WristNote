@@ -605,7 +605,7 @@ extension NoteListView {
     -> some View
   {
     if dynamicTypeSize.isAccessibilitySize {
-      Text(title)
+      Text(title).bold()
     } else {
       Label(title, systemImage: systemImage)
     }

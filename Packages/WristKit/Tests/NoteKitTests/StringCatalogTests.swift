@@ -38,8 +38,8 @@ import Testing
 
   /// Words that read the same in both languages.
   static let sameInBothLanguages: Set<String> = [
-    "1:1", "OpenAI", "WristNote", "AI", "Apple Intelligence", "%@", "%@ · %@", "English",
-    "Tiếng Việt",
+    "1:1", "OpenAI", "WristNote", "AI", "Apple Intelligence", "%@", "%@ %@", "%@\n%@",
+    "%@ · %@", "English", "Tiếng Việt",
   ]
 
   struct Entry {
