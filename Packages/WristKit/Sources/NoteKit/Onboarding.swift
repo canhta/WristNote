@@ -1,9 +1,10 @@
 import Foundation
 
 /// The Wearer's first run on the iPhone: notifications, the Engine, then
-/// Calendar and Reminders, which are optional. Once the last step is done the
-/// Wearer is not shown it again. A Wearer who later has no Engine while Notes
-/// wait for one is asked to set it up again.
+/// Calendar and Reminders. Every step can be passed: the Engine's key can wait
+/// ("Not Now"), and Calendar and Reminders are optional. Once the last step is
+/// done the Wearer is not shown it again. A Wearer who later has no Engine
+/// while Notes wait for one is asked to set it up again.
 public struct Onboarding {
   /// What the iPhone puts in front of the Wearer when it opens.
   public enum Prompt: Sendable {
@@ -17,12 +18,9 @@ public struct Onboarding {
     case engine
     case calendarAndReminders
 
-    /// Whether the Wearer can go on without doing anything here.
-    public var isOptional: Bool { self == .calendarAndReminders }
-
     /// Whether the step's Continue opens a system permission alert. Such a
-    /// step offers no other button (HIG, privacy: pre-alert screens), so the
-    /// Wearer can always go on; the answer to the alert does not matter.
+    /// step offers no other button (HIG, privacy: pre-alert screens); the
+    /// answer to the alert does not matter.
     public var asksPermissionOnContinue: Bool { self == .permissions }
   }
 
@@ -43,11 +41,8 @@ public struct Onboarding {
 
   public var isFinished: Bool { step == nil }
 
-  /// Whether the Wearer may move on from the current step: a step that is
-  /// not optional must be done first, unless its Continue is what asks.
-  public func canAdvance(stepDone: Bool) -> Bool {
-    stepDone || step?.isOptional == true || step?.asksPermissionOnContinue == true
-  }
+  /// Whether the step on screen is the last: its button finishes.
+  public var isOnLastStep: Bool { step == Step.allCases.last }
 
   /// What to show when the app opens: onboarding until it is finished, then
   /// the Engine setup whenever no Engine is ready and Notes wait for one.

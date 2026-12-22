@@ -14,16 +14,20 @@ public struct RecordingStart: Codable, Hashable, Sendable {
   public let startedAt: Date
   /// Where the audio comes from: the Watch, the iPhone or an imported file.
   public let source: RecordingSource
+  /// An imported file's name without its extension, which names the Note
+  /// until the Note is written; nil for a Recording made on a device.
+  public let fileName: String?
 
   public init(
     noteID: UUID, mode: Mode, noticeGiven: Bool = false, startedAt: Date = .now,
-    source: RecordingSource = .watch
+    source: RecordingSource = .watch, fileName: String? = nil
   ) {
     self.noteID = noteID
     self.mode = mode
     self.noticeGiven = noticeGiven
     self.startedAt = startedAt
     self.source = source
+    self.fileName = fileName
   }
 }
 

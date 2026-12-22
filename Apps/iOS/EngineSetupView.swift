@@ -3,38 +3,78 @@ import EngineKit
 import SwiftUI
 
 /// The OpenAI key's page on its own, as a sheet: from the Notes screen and
-/// onboarding.
+/// onboarding, and from a Note whose key OpenAI refused, which opens on the
+/// field for a new key.
 struct EngineSetupView: View {
+  /// Opens on the field, ready to type, even over a saved key.
+  var isReplacing = false
+
   var body: some View {
-    SettingsSheet { OpenAIKeySettingsView() }
+    NavigationStack { OpenAIKeySettingsView(isReplacing: isReplacing, isSheet: true) }
   }
 }
 
 /// The OpenAI Engine's setup: what happens to the Wearer's audio, then their
 /// key, which runs the stages set to OpenAI, and under Automatic transcribes
 /// and writes when Apple can't (ADR-0004). Accepting and saving are one action,
-/// so no audio leaves the iPhone before the disclosure is accepted. Pushed from
-/// Settings; saving goes back.
+/// so no audio leaves the iPhone before the disclosure is accepted. With a key
+/// saved, its status leads, then Replace Key and Remove Key, then the
+/// disclosure; Replace Key keeps the status and puts the field in the
+/// actions' place, with Cancel. Saving closes at once (the Notes that waited
+/// are made by the app meanwhile); a key that is not saved stays on the page
+/// with the reason under the field.
 struct OpenAIKeySettingsView: View {
   @Environment(EngineSetupModel.self) private var model
   @Environment(\.dismiss) private var dismiss
   @State private var key = ""
   @State private var isSaving = false
-  /// Whether the Wearer chose Replace Key: the field shows again over the
-  /// saved key.
-  @State private var isReplacing = false
+  /// Whether the field shows over a saved key: Replace Key.
+  @State private var isReplacing: Bool
+  @State private var isConfirmingRemove = false
   @FocusState private var isKeyFocused: Bool
-  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  /// Shown on its own as a sheet, with the close button, rather than pushed
+  /// from Settings.
+  private let isSheet: Bool
 
   private let disclosure = OpenAIDisclosure.current()
 
-  /// Accepts the disclosure and saves the key in one action.
+  init(isReplacing: Bool = false, isSheet: Bool = false) {
+    _isReplacing = State(initialValue: isReplacing)
+    self.isSheet = isSheet
+  }
+
+  /// "Get a key from OpenAI.", OpenAI an underlined link to its keys page:
+  /// a name, not an address that wraps mid-word at large sizes.
+  private static var createKeyFooter: AttributedString {
+    var text = AttributedString(
+      localized: "Get a key from [OpenAI](https://platform.openai.com/api-keys).")
+    for run in text.runs where run.link != nil {
+      text[run.range].underlineStyle = .single
+    }
+    return text
+  }
+
+  /// What scrolls into view so the field and its footer (a refusal) stay
+  /// above the keyboard.
+  private enum Anchor: Hashable { case keyField }
+
+  private var isEnteringKey: Bool { !model.hasOpenAIKey || isReplacing }
+
+  private var problem: LocalizedStringResource? {
+    model.cannotReadKey ? model.setupProblem : model.problem
+  }
+
+  /// Replacing a saved key: the status stays, Cancel goes back to it.
+  private var isReplacingSavedKey: Bool { model.hasOpenAIKey && isReplacing }
+
+  /// Accepts the disclosure and saves the key in one action, and closes at
+  /// once when it is saved.
   private func save() {
     Task {
       isSaving = true
-      await model.accept(key: key)
+      let saved = await model.accept(key: key)
       isSaving = false
-      if model.hasOpenAIKey {
+      if saved {
         key = ""
         isReplacing = false
         dismiss()
@@ -42,67 +82,156 @@ struct OpenAIKeySettingsView: View {
     }
   }
 
+  private func cancelReplacing() {
+    key = ""
+    isReplacing = false
+    isKeyFocused = false
+    model.clearProblem()
+  }
+
   var body: some View {
-    Form {
-      Section {
-        Text(disclosure.title)
-          .font(.headline)
-        ForEach(disclosure.facts, id: \.title) { fact in
-          VStack(alignment: .leading, spacing: Spacing.xs) {
-            Text(fact.title)
-              .font(.subheadline.weight(.semibold))
-              .foregroundStyle(.secondary)
-            Text(fact.text)
+    ScrollViewReader { proxy in
+      Form {
+        if model.hasOpenAIKey {
+          Section {
+            Label {
+              Text("Your key is saved on this iPhone.")
+            } icon: {
+              Image(systemName: "checkmark.circle.fill")
+                .foregroundStyle(.green)
+            }
           }
-          .accessibilityElement(children: .combine)
+        }
+        if isReplacingSavedKey {
+          keyField
+          disclosureSection
+        } else if isEnteringKey {
+          // The first key: what happens to the audio is read before it is
+          // agreed to with the key.
+          disclosureSection
+          keyField
+        } else {
+          actions
+          disclosureSection
         }
       }
-      if model.hasOpenAIKey && !isReplacing {
-        Section {
-          // Actions in a list are bordered buttons, so they never read as
-          // plain text: Replace in the label colour, Remove in the system red.
-          let layout =
-            dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.s))
-            : AnyLayout(HStackLayout(spacing: Spacing.m))
-          layout {
-            Button("Replace Key") { isReplacing = true }
-            Button("Remove Key", role: .destructive) { model.removeKey() }
-              .tint(.red)
-          }
-          .buttonStyle(.bordered)
-        } footer: {
-          Text("Your key is saved on this iPhone.")
-        }
-      } else {
-        Section {
-          SecureField("OpenAI Key", text: $key)
-            .focused($isKeyFocused)
-            .textContentType(.password)
-            .autocorrectionDisabled()
-            .textInputAutocapitalization(.never)
-            // Replace Key goes straight to typing the new one.
-            .onAppear { if isReplacing { isKeyFocused = true } }
-        } footer: {
-          // The page that makes keys, one tap away: the address is the link,
-          // in the label colour against the quiet footer.
-          Text("Create a key at [platform.openai.com](https://platform.openai.com/api-keys).")
-        }
+      .scrollDismissesKeyboard(.interactively)
+      // Opening on the field (no key yet, or Replace Key) goes straight to
+      // typing; the field and anything said about it stay above the keyboard.
+      .onAppear {
+        model.clearProblem()
+        if isReplacing { isKeyFocused = true }
       }
-      if let problem = model.cannotReadKey ? model.setupProblem : model.problem {
-        Section { ProblemLabel(problem) }
+      .onChange(of: isReplacing) { _, replacing in
+        if replacing { isKeyFocused = true }
       }
+      .onChange(of: isKeyFocused) { _, focused in
+        if focused { scroll(proxy) }
+      }
+      .onChange(of: model.problem) { _, problem in
+        if problem != nil { scroll(proxy) }
+      }
+      // A new key, or an emptied field, is not the one that was refused.
+      .onChange(of: key) { model.clearProblem() }
     }
     .sheetTitle(Text("OpenAI Key"))
+    // Cancel takes Back's place while a saved key is being replaced.
+    .navigationBarBackButtonHidden(isReplacingSavedKey)
     .toolbar {
-      if !model.hasOpenAIKey || isReplacing {
-        // Words, not a bare checkmark: saving also agrees to the disclosure
-        // above, so the button says so.
-        ToolbarItem(placement: .confirmationAction) {
-          Button("Agree and Save Key", action: save)
-            .disabled(key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || isSaving)
+      if isReplacingSavedKey {
+        ToolbarItem(placement: .cancellationAction) {
+          Button("Cancel", action: cancelReplacing)
+        }
+      } else if isSheet {
+        ToolbarItem(placement: .cancellationAction) {
+          Button(role: .close) { dismiss() }
         }
       }
+      if isEnteringKey {
+        // Words, not a bare checkmark: saving also agrees to the disclosure,
+        // so the button says so.
+        ToolbarItem(placement: .confirmationAction) {
+          // OpenAI is asked about the key first, a moment at most.
+          if isSaving {
+            ProgressView()
+          } else {
+            Button("Agree and Save Key", action: save)
+              .disabled(key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+          }
+        }
+      }
+    }
+  }
+
+  /// What happens to the Wearer's audio with their key.
+  private var disclosureSection: some View {
+    Section {
+      Text(disclosure.title)
+        .font(.headline)
+      ForEach(disclosure.facts, id: \.title) { fact in
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+          Text(fact.title)
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(.secondary)
+          Text(fact.text)
+        }
+        .accessibilityElement(children: .combine)
+      }
+    }
+  }
+
+  private var keyField: some View {
+    Section {
+      SecureField("OpenAI Key", text: $key)
+        .focused($isKeyFocused)
+        .textContentType(.password)
+        .autocorrectionDisabled()
+        .textInputAutocapitalization(.never)
+        .onSubmit(save)
+        .id(Anchor.keyField)
+    } footer: {
+      // Why the last key was not saved, then where keys are made, one tap
+      // away: the link underlined so it reads as one in the label colour.
+      VStack(alignment: .leading, spacing: Spacing.s) {
+        if let problem {
+          ProblemLabel(problem)
+        }
+        Text(Self.createKeyFooter)
+      }
+    }
+  }
+
+  /// Actions in a list are whole rows led by their glyph, as in Settings;
+  /// Remove in the system red, asked first.
+  private var actions: some View {
+    Section {
+      Button("Replace Key", systemImage: "arrow.triangle.2.circlepath") {
+        isReplacing = true
+      }
+      Button("Remove Key", systemImage: "trash", role: .destructive) {
+        isConfirmingRemove = true
+      }
+      .confirmationDialog(
+        "Remove your OpenAI key?", isPresented: $isConfirmingRemove,
+        titleVisibility: .visible
+      ) {
+        Button("Remove Key", role: .destructive) { model.removeKey() }
+      } message: {
+        Text("Recordings that need OpenAI wait until you add a key again.")
+      }
+    } footer: {
+      if let problem {
+        ProblemLabel(problem)
+      }
+    }
+  }
+
+  /// Brings the field to the middle of what the keyboard leaves, its footer
+  /// under it, once the keyboard has risen.
+  private func scroll(_ proxy: ScrollViewProxy) {
+    Task {
+      try? await Task.sleep(for: .milliseconds(350))
+      withAnimation { proxy.scrollTo(Anchor.keyField, anchor: .center) }
     }
   }
 }

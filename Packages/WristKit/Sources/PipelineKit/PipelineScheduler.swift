@@ -99,8 +99,8 @@ public actor PipelineScheduler {
       // at the next launch.
       await Task { await self.networkReturned() }.value
     case .engineBecameReady:
-      await run("Processing queued Notes") {
-        try await $0.processQueuedNotes()
+      await run("Processing Notes waiting for an Engine") {
+        try await $0.engineBecameReady()
       }
     }
   }

@@ -25,6 +25,9 @@ final class AudioImportModel {
   /// or before reading starts.
   private(set) var fraction: Double?
   private(set) var problem: LocalizedStringResource?
+  /// The Note the last finished import became, for the list to scroll to:
+  /// it is filed under the file's own date, which may be far down.
+  private(set) var imported: UUID?
 
   private let store: ChunkStore?
   private let transport: LocalChunkTransport?
@@ -133,6 +136,7 @@ final class AudioImportModel {
         guard progress.total > Self.determinateAfter else { return }
         Task { @MainActor [weak self] in self?.show(progress.fraction) }
       }
+      imported = noteID
       Self.logger.notice("Imported a file as note \(noteID, privacy: .public)")
     } catch AudioFileImport.ImportError.cancelled(let noteID) {
       await delete(noteID)

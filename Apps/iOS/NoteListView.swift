@@ -9,7 +9,7 @@ import SwiftUI
 /// (DESIGN.md, iPhone Notes): a setup problem as one row, the calendar event
 /// starting within the hour, and the open to-dos that come up next.
 struct NoteListView: View {
-  @Query(sort: \Note.recordedAt, order: .reverse) private var notes: [Note]
+  @Query(sort: \Note.recordedAt, order: .reverse) private var storedNotes: [Note]
   @State private var player = RecordingPlayer()
   @State private var isOnboarding = false
   @State private var isSettingUpEngine = false
@@ -36,6 +36,7 @@ struct NoteListView: View {
   @State private var now = Date.now
   @Namespace private var zoom
   @Environment(\.motionPolicy) private var motion
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.scenePhase) private var scenePhase
   @Environment(OnboardingModel.self) private var onboarding
   @Environment(EngineSetupModel.self) private var engineSetup
@@ -45,6 +46,8 @@ struct NoteListView: View {
   @Environment(AudioImportModel.self) private var imports
   @State private var isImporting = false
   @Environment(\.noteCommands) private var commands
+  @Environment(Deletions.self) private var deletions
+  @Environment(\.undoManager) private var undoManager
   #if DEBUG
     @Environment(\.modelContext) private var modelContext
   #endif
@@ -106,6 +109,9 @@ struct NoteListView: View {
     }
   }
 
+  /// The Notes, less those deleted and waiting out their Undo.
+  private var notes: [Note] { storedNotes.filter { !deletions.isHidden($0) } }
+
   private var search: NoteSearch { NoteSearch(text: searchText, mode: filter.mode) }
 
   var body: some View {
@@ -115,228 +121,241 @@ struct NoteListView: View {
       (search.isEmpty || $0.status == .ready) && !$0.heardNothing
     }
     let upNextToDos = ToDoOrder.upNext(
-      in: notes, keeping: Set(upNextShown).subtracting(upNextLeft))
+      in: notes, keeping: Set(upNextShown).subtracting(upNextLeft)
+    ).filter { !deletions.isHidden($0) }
     NavigationStack(path: $path) {
-      List(selection: $selection) {
-        // Before the first Note, the empty state asks for the key itself.
-        if search.isEmpty && (engineSetup.cannotReadKey || engineSetup.block != nil)
-          && !leadsWithKeySetup
-        {
-          Section { engineAction }
-        }
-        // Hidden while selecting, so no tick looks like a selection circle.
-        if search.isEmpty, !editMode.isEditing, let event = nextEvent.event,
-          event.start <= now.addingTimeInterval(NextEventRow.lead)
-        {
-          Section {
-            NextEventRow(event: event, promptSent: nextEvent.promptSent) {
-              nextEvent.recordOnWatch()
-            }
-            .selectionDisabled()
+      ScrollViewReader { proxy in
+        List(selection: $selection) {
+          // Before the first Note, the empty state asks for the key itself.
+          if search.isEmpty && (engineSetup.cannotReadKey || engineSetup.block != nil)
+            && !leadsWithKeySetup
+          {
+            Section { engineAction }
           }
-        }
-        if search.isEmpty && filter == .all && !editMode.isEditing {
-          upNext(upNextToDos)
-        }
-        if filter == .series {
-          seriesGroups(of: results)
-        } else {
-          days(of: results)
-        }
-        // In the list, not over it, so it never covers the rows above it.
-        Section {
-          emptyState(results: results)
-            // A row would otherwise cut the title to one line at large sizes.
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity)
-            .onGeometryChange(for: CGFloat.self) {
-              $0.size.height
-            } action: {
-              emptyHeight = $0
+          // Hidden while selecting, so no tick looks like a selection circle.
+          if search.isEmpty, !editMode.isEditing, let event = nextEvent.event,
+            event.start <= now.addingTimeInterval(NextEventRow.lead)
+          {
+            Section {
+              NextEventRow(event: event, promptSent: nextEvent.promptSent) {
+                nextEvent.recordOnWatch()
+              }
+              .selectionDisabled()
             }
-            // Before the first Note it has the screen: centred, a little high.
-            .padding(.vertical, notes.isEmpty ? max(0, listHeight * 0.62 - emptyHeight) / 2 : 0)
+          }
+          if search.isEmpty && filter == .all && !editMode.isEditing {
+            upNext(upNextToDos)
+          }
+          if filter == .series {
+            seriesGroups(of: results)
+          } else {
+            days(of: results)
+          }
+          // In the list, not over it, so it never covers the rows above it.
+          Section {
+            emptyState(results: results)
+              // A row would otherwise cut the title to one line at large sizes.
+              .fixedSize(horizontal: false, vertical: true)
+              .frame(maxWidth: .infinity)
+              .onGeometryChange(for: CGFloat.self) {
+                $0.size.height
+              } action: {
+                emptyHeight = $0
+              }
+              // Before the first Note it has the screen: centred, a little high.
+              .padding(.vertical, notes.isEmpty ? max(0, listHeight * 0.62 - emptyHeight) / 2 : 0)
+          }
+          .listRowBackground(Color.clear)
+          .selectionDisabled()
         }
-        .listRowBackground(Color.clear)
-        .selectionDisabled()
-      }
-      .environment(\.editMode, $editMode)
-      .onGeometryChange(for: CGFloat.self) {
-        $0.size.height
-      } action: {
-        listHeight = $0
-      }
-      .noteActions(actions)
-      .modifier(
-        UpNextLinger(
-          toDos: upNextToDos.map(\.persistentModelID),
-          ticked: upNextToDos.filter(\.isDone).map(\.persistentModelID),
-          shown: $upNextShown, left: $upNextLeft)
-      )
-      .task {
-        actions.onDelete = { deleted in
-          // A deleted Note's audio stops with it.
-          player.stop(ifPlayingAnyOf: deleted)
-          selection.subtract(deleted)
-          path.removeAll { $0.note.map { deleted.contains($0.id) } ?? false }
-          editMode = .inactive
+        .environment(\.editMode, $editMode)
+        .onGeometryChange(for: CGFloat.self) {
+          $0.size.height
+        } action: {
+          listHeight = $0
         }
-        while !Task.isCancelled {
-          now = .now
-          try? await Task.sleep(for: .seconds(60))
-        }
-      }
-      .animation(motion.animation(.reveal), value: notes.map(\.statusName))
-      .searchableOnceThereAreNotes(!notes.isEmpty, text: $searchText, prompt: "Search")
-      // A Note deleted elsewhere, such as from the Watch, leaves the screen
-      // it was open on. Compared by persistent ID, which a deleted model
-      // still has.
-      .onChange(of: notes.map(\.persistentModelID)) { _, ids in
-        let stored = Set(ids)
-        path.removeAll { $0.note.map { !stored.contains($0.persistentModelID) } ?? false }
-      }
-      .onChange(of: notes.isEmpty) {
-        if notes.isEmpty {
+        .noteActions(actions)
+        .modifier(
+          UpNextLinger(
+            toDos: upNextToDos.map(\.persistentModelID),
+            ticked: upNextToDos.filter(\.isDone).map(\.persistentModelID),
+            shown: $upNextShown, left: $upNextLeft)
+        )
+        .onChange(of: deletions.hidden) { _, deleted in forget(deleted) }
+        // An imported file is filed under its own date, maybe far down: the
+        // list goes to it.
+        .task(id: imports.imported) {
+          guard let noteID = imports.imported else { return }
           filter = .all
           searchText = ""
-        }
-      }
-      // The last row scrolls clear of the floating search field.
-      .contentMargins(.bottom, Spacing.xxl * 2, for: .scrollContent)
-      .navigationDestination(for: NoteRoute.self) { route in
-        switch route {
-        case .note(let note):
-          if motion.zoomsIntoNotes {
-            NoteDetailView(note: note, player: player)
-              .navigationTransition(.zoom(sourceID: note.id, in: zoom))
-          } else {
-            NoteDetailView(note: note, player: player)
+          // The list shows the new Note a moment after the import ends.
+          for _ in 0..<20 where !notes.contains(where: { $0.id == noteID }) {
+            guard (try? await Task.sleep(for: .milliseconds(100))) != nil else { return }
           }
-        case .series(let series):
-          SeriesNotesView(series: series, search: search, player: player)
+          withAnimation(motion.animation(.reveal)) { proxy.scrollTo(noteID, anchor: .center) }
         }
-      }
-      .task(id: calendarSetup.isOn) { await nextEvent.refresh() }
-      .onChange(of: scenePhase) {
-        if scenePhase == .active {
-          Task { await nextEvent.refresh() }
-          showPrompt()
+        // Opening a screen is the Wearer's next action, which closes an Undo
+        // kept open for VoiceOver or Switch Control.
+        .onChange(of: path.count) { old, new in
+          if new > old { deletions.wearerMovedOn() }
         }
-      }
-      .sheet(isPresented: $isOnboarding) {
-        OnboardingView()
-      }
-      .sheet(isPresented: $isShowingSettings) {
-        SettingsView(path: $settingsPath)
-      }
-      .sheet(isPresented: $isSettingUpEngine) {
-        EngineSetupView()
-      }
-      .onOpenURL { url in
-        // An audio file shared into WristNote, from Voice Memos or Files.
-        if url.isFileURL {
-          imports.importShared(url)
-        } else if let noteID = NoteLink.noteID(in: url),
-          let note = notes.first(where: { $0.id == noteID })
-        {
-          path = [.note(note)]
+        .task {
+          while !Task.isCancelled {
+            now = .now
+            try? await Task.sleep(for: .seconds(60))
+          }
         }
-      }
-      #if DEBUG
-        .sheet(isPresented: $isShowingTemplateEditor) {
-          TemplateEditorView(template: FixtureTemplates.client, isNew: false)
+        .animation(motion.animation(.reveal), value: notes.map(\.statusName))
+        .searchableOnceThereAreNotes(!notes.isEmpty, text: $searchText, prompt: "Search")
+        // A Note deleted elsewhere, such as from the Watch, leaves the screen
+        // it was open on. Compared by persistent ID, which a deleted model
+        // still has.
+        .onChange(of: notes.map(\.persistentModelID)) { _, ids in
+          let stored = Set(ids)
+          path.removeAll { $0.note.map { !stored.contains($0.persistentModelID) } ?? false }
         }
-      #endif
-      .task { showPrompt() }
-      .toolbar {
-        if editMode.isEditing {
-          ToolbarItem(placement: .confirmationAction) {
-            Button("Done") {
-              editMode = .inactive
-              selection = []
+        .onChange(of: notes.isEmpty) {
+          if notes.isEmpty {
+            filter = .all
+            searchText = ""
+          }
+        }
+        // The last row scrolls clear of the floating search field.
+        .contentMargins(.bottom, Spacing.xxl * 2, for: .scrollContent)
+        .navigationDestination(for: NoteRoute.self) { route in
+          // Every screen of the stack shows the Undo bar and the import.
+          Group {
+            switch route {
+            case .note(let note):
+              if motion.zoomsIntoNotes {
+                NoteDetailView(note: note, player: player)
+                  .navigationTransition(.zoom(sourceID: note.id, in: zoom))
+              } else {
+                NoteDetailView(note: note, player: player)
+              }
+            case .series(let series):
+              SeriesNotesView(series: series, search: search, player: player)
             }
           }
-          ToolbarItem(placement: .bottomBar) {
-            Button("Delete", role: .destructive) {
-              actions.delete(notes.filter { selection.contains($0.id) }, with: commands)
-            }
-            .disabled(selection.isEmpty)
+          .safeAreaInset(edge: .bottom) { bottomLines }
+        }
+        .task(id: calendarSetup.isOn) { await nextEvent.refresh() }
+        .onChange(of: scenePhase) {
+          if scenePhase == .active {
+            Task { await nextEvent.refresh() }
+            showPrompt()
           }
-        } else {
-          // More and Settings take the app's tint, the label colour: lime is
-          // Record's alone (DESIGN.md, Colour).
-          if !notes.isEmpty {
-            ToolbarItem(placement: .topBarTrailing) {
-              NoteListMoreMenu(filter: $filter) {
-                withAnimation { editMode = .active }
+        }
+        .sheet(isPresented: $isOnboarding) {
+          OnboardingView()
+        }
+        .sheet(isPresented: $isShowingSettings) {
+          SettingsView(path: $settingsPath)
+        }
+        .sheet(isPresented: $isSettingUpEngine) {
+          EngineSetupView()
+        }
+        .onOpenURL { url in
+          // An audio file shared into WristNote, from Voice Memos or Files.
+          if url.isFileURL {
+            imports.importShared(url)
+          } else if let noteID = NoteLink.noteID(in: url),
+            let note = notes.first(where: { $0.id == noteID })
+          {
+            path = [.note(note)]
+          }
+        }
+        #if DEBUG
+          .sheet(isPresented: $isShowingTemplateEditor) {
+            TemplateEditorView(template: FixtureTemplates.client, isNew: false)
+          }
+        #endif
+        .task { showPrompt() }
+        .toolbar {
+          if editMode.isEditing {
+            ToolbarItem(placement: .confirmationAction) {
+              Button("Done") {
+                editMode = .inactive
+                selection = []
               }
             }
-          }
-          // One Settings screen instead of a button per page (HIG, designing
-          // for iOS: limit onscreen controls).
-          ToolbarItem(placement: .topBarTrailing) {
-            Button("Settings", systemImage: "gearshape") { openSettings() }
-          }
-          // The search field leads the bottom bar and Record trails it, where
-          // Notes puts Compose.
-          if notes.isEmpty {
-            ToolbarSpacer(.flexible, placement: .bottomBar)
+            ToolbarItem(placement: .bottomBar) {
+              Button("Delete", role: .destructive) {
+                deletions.delete(
+                  notes: notes.filter { selection.contains($0.id) }.map(\.id),
+                  undoManager: undoManager)
+                editMode = .inactive
+              }
+              .disabled(selection.isEmpty)
+            }
           } else {
-            DefaultToolbarItem(kind: .search, placement: .bottomBar)
+            // More and Settings take the app's tint, the label colour: lime is
+            // Record's alone (DESIGN.md, Colour).
+            if !notes.isEmpty {
+              ToolbarItem(placement: .topBarTrailing) {
+                NoteListMoreMenu(filter: $filter) {
+                  withAnimation { editMode = .active }
+                }
+              }
+            }
+            // One Settings screen instead of a button per page (HIG, designing
+            // for iOS: limit onscreen controls).
+            ToolbarItem(placement: .topBarTrailing) {
+              Button("Settings", systemImage: "gearshape") { openSettings() }
+            }
+            // The search field leads the bottom bar and Record trails it, where
+            // Notes puts Compose.
+            if notes.isEmpty {
+              ToolbarSpacer(.flexible, placement: .bottomBar)
+            } else {
+              DefaultToolbarItem(kind: .search, placement: .bottomBar)
+            }
+            ToolbarItem(placement: .bottomBar) {
+              RecordMenu { isImporting = true }
+            }
           }
-          ToolbarItem(placement: .bottomBar) {
-            RecordMenu { isImporting = true }
+        }
+        .fileImporter(
+          isPresented: $isImporting, allowedContentTypes: AudioImportModel.contentTypes,
+          allowsMultipleSelection: false
+        ) { result in
+          switch result {
+          case .success(let urls): urls.forEach(imports.importPicked)
+          case .failure: imports.pickerFailed()
           }
         }
-      }
-      .fileImporter(
-        isPresented: $isImporting, allowedContentTypes: AudioImportModel.contentTypes,
-        allowsMultipleSelection: false
-      ) { result in
-        switch result {
-        case .success(let urls): urls.forEach(imports.importPicked)
-        case .failure: imports.pickerFailed()
+        .alert(
+          "Can't Import This File",
+          isPresented: Binding(
+            get: { imports.problem != nil }, set: { if !$0 { imports.dismissProblem() } })
+        ) {
+          // No actions: the system's own OK, in the interface language.
+        } message: {
+          if let problem = imports.problem { Text(problem) }
         }
-      }
-      .alert(
-        "Can't Import This File",
-        isPresented: Binding(
-          get: { imports.problem != nil }, set: { if !$0 { imports.dismissProblem() } })
-      ) {
-        // No actions: the system's own OK, in the interface language.
-      } message: {
-        if let problem = imports.problem { Text(problem) }
-      }
-      // The record screen stays up through the Undo window too, not only
-      // while the Recording is open.
-      .fullScreenCover(
-        isPresented: Binding(get: { recording.screen != .ready }, set: { _ in })
-      ) {
-        PhoneRecordView()
-      }
-      .safeAreaInset(edge: .bottom) {
-        if let name = imports.importing {
-          ImportProgressLine(name: name, fraction: imports.fraction) { imports.cancel() }
-            .padding(.horizontal, Spacing.l)
-        } else if let problem = recording.problem ?? player.problem {
-          ProblemLabel(problem)
-            .font(.footnote)
-            .padding(Spacing.l)
-            .glassEffect(.regular, in: .rect(cornerRadius: Radius.card))
-            .padding(.horizontal, Spacing.l)
+        // The record screen stays up through the Undo window too, not only
+        // while the Recording is open.
+        .fullScreenCover(
+          isPresented: Binding(get: { recording.screen != .ready }, set: { _ in })
+        ) {
+          PhoneRecordView()
         }
-      }
-      // A filter that is on names the screen, as a mailbox names Mail's: the
-      // title keeps its size and place.
-      .navigationTitle(filter == .all ? Text("Notes") : Text(filter.title))
-      // The title shares the row with Filter and Settings, like Mail: the
-      // first screen goes to Up Next and the Notes, not to a word.
-      .toolbarTitleDisplayMode(.inlineLarge)
-      #if DEBUG
-        .toolbar {
-          if FixtureRecording.showsButton { FixtureRecordingButton() }
+        .safeAreaInset(edge: .bottom) { bottomLines }
+        .sensoryFeedback(Haptic.deleted.feedback, trigger: deletions.offer) { _, offer in
+          offer != nil
         }
-      #endif
+        // A filter that is on names the screen, as a mailbox names Mail's: the
+        // title keeps its size and place.
+        .navigationTitle(filter == .all ? Text("Notes") : Text(filter.title))
+        // The title shares the row with Filter and Settings, like Mail: the
+        // first screen goes to Up Next and the Notes, not to a word.
+        .toolbarTitleDisplayMode(.inlineLarge)
+        #if DEBUG
+          .toolbar {
+            if FixtureRecording.showsButton { FixtureRecordingButton() }
+          }
+        #endif
+      }
     }
     #if DEBUG
       .task { await FixtureShortcuts.run() }
@@ -405,6 +424,37 @@ struct NoteListView: View {
         }
       }
     #endif
+  }
+  /// Above the bottom bar of every screen in the stack: Undo for what was
+  /// just deleted, then the import under way or a problem recording or
+  /// playing.
+  private var bottomLines: some View {
+    VStack(spacing: Spacing.s) {
+      if let offer = deletions.offer {
+        DeletionUndoBar(offer: offer) { deletions.undo() }
+          .id(offer.id)
+          .transition(motion.transition)
+      }
+      if let name = imports.importing {
+        ImportProgressLine(name: name, fraction: imports.fraction) { imports.cancel() }
+      } else if let problem = recording.problem ?? player.problem {
+        ProblemLabel(problem)
+          .font(.footnote)
+          .padding(Spacing.l)
+          .glassEffect(.regular, in: .rect(cornerRadius: Radius.card))
+      }
+    }
+    .padding(.horizontal, Spacing.l)
+    .animation(motion.animation(.reveal), value: deletions.offer)
+  }
+
+  /// A deleted Note's audio stops with it, and it is no longer selected; its
+  /// screen closes as `notes` changes.
+  private func forget(_ deleted: Set<Deletions.Deleted>) {
+    let noteIDs = Set(
+      deleted.compactMap { if case .note(let noteID) = $0 { noteID } else { nil } })
+    player.stop(ifPlayingAnyOf: noteIDs)
+    selection.subtract(noteIDs)
   }
 }
 
@@ -540,9 +590,9 @@ extension NoteListView {
     // Record is the bar's alone: the empty state never repeats it.
     if leadsWithKeySetup {
       ContentUnavailableView {
-        Label("Add Your OpenAI Key", systemImage: "key.fill")
+        emptyTitle("No OpenAI Key", systemImage: "key.fill")
       } description: {
-        if let blockText = engineSetup.blockText { Text(blockText) }
+        Text("Recordings wait safely on this iPhone.")
       } actions: {
         Button("Add Key") { isSettingUpEngine = true }
           .buttonStyle(.bordered)
@@ -550,7 +600,7 @@ extension NoteListView {
       }
     } else if notes.isEmpty {
       ContentUnavailableView {
-        Label("No Notes Yet", systemImage: "waveform")
+        emptyTitle("No Notes Yet", systemImage: "waveform")
       } description: {
         Text("Record here or on Apple Watch.")
       } actions: {
@@ -579,12 +629,25 @@ extension NoteListView {
     }
   }
 
+  /// The first empty state's title, under its glyph; at accessibility sizes
+  /// the words alone, so its button stays clear of the bottom bar.
+  @ViewBuilder private func emptyTitle(_ title: LocalizedStringKey, systemImage: String)
+    -> some View
+  {
+    if dynamicTypeSize.isAccessibilitySize {
+      Text(title).bold()
+    } else {
+      Label(title, systemImage: systemImage)
+    }
+  }
+
   @ViewBuilder fileprivate func days(of results: [Note]) -> some View {
     ForEach(NoteTimeline.days(of: results)) { day in
       Section(Self.title(of: day.start)) {
         ForEach(day.notes) { note in
           NoteRow(note: note, player: player, actions: actions, zoom: zoom)
             .tag(note.id)
+            .id(note.id)
         }
       }
     }
@@ -598,9 +661,10 @@ extension NoteListView {
             Text(eventTitle(group.series.title))
               .font(.headline)
             if let latest = group.notes.first {
-              Text(
-                "\(Text("\(group.notes.count) Notes")) · latest \(latest.recordedAt, format: .dateTime.month().day())"
-              )
+              MetaLine([
+                MetaLine.Part(Text("\(group.notes.count) Notes")),
+                MetaLine.Part(Text("latest \(latest.recordedAt, format: .dateTime.month().day())")),
+              ])
               .font(.subheadline)
               .foregroundStyle(.secondary)
             }

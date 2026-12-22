@@ -13,6 +13,7 @@ struct RemindersSheet: View {
   let note: Note
   @Environment(\.noteCommands) private var commands
   @Environment(RemindersSetupModel.self) private var reminders
+  @Environment(Deletions.self) private var deletions
   @Environment(\.dismiss) private var dismiss
   @State private var drafts: [Draft]
   @State private var isAdding = false
@@ -36,7 +37,7 @@ struct RemindersSheet: View {
     self.note = note
     _drafts = State(
       initialValue: note.orderedItems
-        .filter { $0.kind.isToDo && !$0.isInReminders }
+        .filter(\.canBeAddedToReminders)
         .map { item in
           Draft(
             edit: ToDoEdit(item), kind: item.kind, isDone: item.isDone,
@@ -61,7 +62,7 @@ struct RemindersSheet: View {
                 ChoiceRow(draft: $drafts[index]) { editing = drafts[index].id }
               }
             } header: {
-              KindHeader(Text(kind.heading()), systemImage: kind.systemImage, tint: .secondary)
+              SectionHeading(Text(kind.heading()))
             }
           }
         }
@@ -94,6 +95,12 @@ struct RemindersSheet: View {
         }
       }
       .sensoryFeedback(.success, trigger: added)
+      // A to-do deleted and waiting out its Undo is not offered.
+      .onAppear {
+        drafts.removeAll {
+          deletions.hidden.contains(.toDo($0.kind, position: $0.id, noteID: note.id))
+        }
+      }
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
           Button("Cancel") { dismiss() }
@@ -133,22 +140,29 @@ struct RemindersSheet: View {
   }
 }
 
-/// A to-do to choose: its title and meta line beside a switch, so choosing
-/// never looks like ticking it done. The row's menu and leading swipe open
-/// its editor.
+/// A to-do to choose: its title, details (up to two lines, all of them at
+/// accessibility sizes) and meta line beside a switch, so choosing never
+/// looks like ticking it done. The row's menu and leading swipe open its
+/// editor.
 private struct ChoiceRow: View {
   @Binding var draft: RemindersSheet.Draft
   let edit: () -> Void
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   var body: some View {
     Toggle(isOn: $draft.isChosen) {
       VStack(alignment: .leading, spacing: Spacing.xxs) {
         Text(draft.edit.title)
-        if let meta = MetaLine.text(parts) {
-          meta
+        if !draft.edit.details.isEmpty {
+          Text(draft.edit.details)
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
+            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+        }
+        if !parts.isEmpty {
+          MetaLine(parts, wraps: true)
             .font(.footnote)
             .foregroundStyle(.secondary)
-            .accessibilityLabel(MetaLine.accessibilityLabel(parts: parts))
         }
       }
     }

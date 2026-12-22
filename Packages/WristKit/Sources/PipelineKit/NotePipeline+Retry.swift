@@ -15,6 +15,16 @@ extension NotePipeline {
     }
   }
 
+  /// Once the Wearer has saved a key or a stage has become able to run:
+  /// makes again every failed Note whose key OpenAI refused, since the key
+  /// may be new, then the queued Notes.
+  public func engineBecameReady() async throws {
+    for note in try failedNotes() where note.problem == .keyProblem {
+      try await retry(noteID: note.id)
+    }
+    try await processQueuedNotes()
+  }
+
   /// Runs the Engine on every queued Note that waits for the network now
   /// that it is back, without waiting out their backoff, and on every other
   /// queued Note that is due. A Note queued for a busy service keeps its
@@ -68,11 +78,15 @@ extension NotePipeline {
     }
   }
 
-  func queuedNotes() throws -> [Note] {
-    let queued = NoteStatus.queued.rawValue
+  func queuedNotes() throws -> [Note] { try notes(.queued) }
+
+  private func failedNotes() throws -> [Note] { try notes(.failed) }
+
+  private func notes(_ status: NoteStatus) throws -> [Note] {
+    let name = status.rawValue
     return try modelContext.fetch(
       FetchDescriptor<Note>(
-        predicate: #Predicate { $0.statusName == queued },
+        predicate: #Predicate { $0.statusName == name },
         sortBy: [SortDescriptor(\.recordedAt)]
       ))
   }

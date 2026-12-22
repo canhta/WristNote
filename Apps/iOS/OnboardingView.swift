@@ -4,8 +4,9 @@ import SwiftUI
 
 /// First run: notifications, the Engine (its OpenAI key), then the optional Calendar and
 /// Reminders, each the Settings page it is also reachable from. One page at a
-/// time (DESIGN.md, Components): the voice ring fills a step at a time around the step's
-/// glyph, a large left-aligned title, one or two sentences, and one action at the bottom.
+/// time (DESIGN.md, Components): the step's glyph, a large left-aligned title, one or two
+/// sentences in secondary, and one action at the bottom (with Not Now under it while the
+/// key is missing). The last page is a grouped list whose rows push Calendar and Reminders.
 struct OnboardingView: View {
   @Environment(OnboardingModel.self) private var model
   @Environment(EngineSetupModel.self) private var engineSetup
@@ -13,52 +14,56 @@ struct OnboardingView: View {
   @Environment(RemindersSetupModel.self) private var remindersSetup
   @Environment(\.motionPolicy) private var motion
   @Environment(\.dismiss) private var dismiss
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @State private var isSettingUpEngine = false
-  @State private var isChoosingCalendar = false
-  @State private var isChoosingReminders = false
+  /// The height the page can fill above the bottom bar.
+  @State private var visibleHeight: CGFloat = 0
+  /// Whether the page is taller than that, and scrolls under the bar.
+  @State private var overflows = false
+  @ScaledMetric(relativeTo: .largeTitle) private var glyphSize: CGFloat = 52
 
   var body: some View {
     NavigationStack {
-      GeometryReader { proxy in
-        ScrollView {
-          // The page's block sits a little above the middle, its optical
-          // centre: two parts of the free space above it, three below. When
-          // it is taller than the screen it simply scrolls.
-          VStack(alignment: .leading, spacing: 0) {
-            Spacer(minLength: Spacing.xl)
-            Spacer(minLength: 0)
-            page
-            Spacer(minLength: Spacing.xl)
-            Spacer(minLength: 0)
-            Spacer(minLength: 0)
-          }
-          .frame(maxWidth: .infinity, minHeight: proxy.size.height, alignment: .leading)
-          .padding(.horizontal, Spacing.xl)
-          .id(model.step)
-          .transition(motion.transition)
+      Group {
+        if model.step == .calendarAndReminders {
+          choicesPage
+        } else {
+          textPage
         }
-        .scrollBounceBehavior(.basedOnSize)
       }
-      // One prominent action, in a bar the content never scrolls under: on
-      // the key's page, until an Engine is ready, adding the key is the step;
-      // then Continue.
+      // A page taller than the screen gets a hard edge, so its words never
+      // read through the action; one that fits shows no edge at all.
+      .scrollEdgeEffectStyle(overflows ? .hard : .soft, for: .bottom)
+      .onScrollGeometryChange(for: Fit.self) { geometry in
+        Fit(
+          visibleHeight: geometry.containerSize.height - geometry.contentInsets.top
+            - geometry.contentInsets.bottom,
+          contentHeight: geometry.contentSize.height)
+      } action: { _, fit in
+        visibleHeight = max(fit.visibleHeight, 0)
+        overflows = fit.contentHeight > fit.visibleHeight + 1
+      }
+      .id(model.step)
+      .transition(motion.transition)
+      // One prominent action: on the key's page, until an Engine is ready,
+      // adding the key is the step, and Not Now leaves it for later
+      // (Recordings wait, and the Notes screen offers the key); then Continue.
       .safeAreaBar(edge: .bottom) {
-        Button {
+        VStack(spacing: Spacing.xs) {
           if needsKey {
-            isSettingUpEngine = true
+            ProminentButton("Add Key") { isSettingUpEngine = true }
+            Button {
+              Task { await advance() }
+            } label: {
+              Text("Not Now")
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .contentShape(.rect)
+            }
+            .buttonStyle(.borderless)
           } else {
-            Task { await advance() }
+            ProminentButton(advanceTitle) { Task { await advance() } }
           }
-        } label: {
-          Text(needsKey ? LocalizedStringKey("Add Your OpenAI Key") : advanceTitle)
-            .frame(maxWidth: .infinity)
         }
-        // Glass in the label colour: lime is Record's alone (DESIGN.md,
-        // Colour).
-        .buttonStyle(.glassProminent)
-        .tint(Color.primary)
-        .controlSize(.large)
-        .disabled(!needsKey && !model.canAdvance(engineReady: engineSetup.isReady))
         .padding(.horizontal, Spacing.xl)
         .padding(.bottom, Spacing.s)
       }
@@ -66,35 +71,127 @@ struct OnboardingView: View {
     }
     .interactiveDismissDisabled()
     .sheet(isPresented: $isSettingUpEngine) { EngineSetupView() }
-    .sheet(isPresented: $isChoosingCalendar) { SettingsSheet { CalendarSettingsView() } }
-    .sheet(isPresented: $isChoosingReminders) { SettingsSheet { RemindersSettingsView() } }
   }
 
-  /// The step's ring, title and words.
-  private var page: some View {
-    VStack(alignment: .leading, spacing: Spacing.l) {
-      OnboardingRing(progress: progress, systemImage: systemImage)
-      Text(title)
-        .font(.largeTitle.bold())
-        .accessibilityAddTraits(.isHeader)
-      switch model.step {
-      case .permissions, nil: permissions
-      case .engine: engine
-      case .calendarAndReminders: calendarAndReminders
+  /// A page of words: its block sits a little above the middle, its optical
+  /// centre: two parts of the free space above it, three below. When it is
+  /// taller than the screen it scrolls under the bottom bar, behind its
+  /// scroll edge.
+  private var textPage: some View {
+    ScrollView {
+      VStack(alignment: .leading, spacing: 0) {
+        Spacer(minLength: Spacing.xl)
+        Spacer(minLength: 0)
+        VStack(alignment: .leading, spacing: Spacing.l) {
+          header
+          switch model.step {
+          case .permissions, nil: permissions
+          case .engine: engine
+          case .calendarAndReminders: EmptyView()
+          }
+        }
+        Spacer(minLength: Spacing.xl)
+        Spacer(minLength: 0)
+        Spacer(minLength: 0)
+      }
+      .frame(maxWidth: .infinity, minHeight: visibleHeight, alignment: .leading)
+      .padding(.horizontal, Spacing.xl)
+    }
+    .scrollBounceBehavior(.basedOnSize)
+    // The grouped background of the last page's list, on every page.
+    .background(Color(.systemGroupedBackground))
+  }
+
+  /// The last page: the optional settings as a grouped list under the
+  /// step's header, each row pushing its Settings page.
+  private var choicesPage: some View {
+    Form {
+      Section {
+        VStack(alignment: .leading, spacing: Spacing.l) {
+          header
+          Text("Both are optional.")
+            .foregroundStyle(.secondary)
+        }
+        .listRowBackground(Color.clear)
+      }
+      Section {
+        NavigationLink {
+          CalendarSettingsView()
+        } label: {
+          choice(
+            "Calendar", detail: "Names Notes after your meetings.", systemImage: "calendar",
+            isOn: calendarSetup.isOn)
+        }
+        NavigationLink {
+          RemindersSettingsView()
+        } label: {
+          choice(
+            "Reminders", detail: "Adds your to-dos.", systemImage: "checklist",
+            isOn: remindersSetup.isOn)
+        }
       }
     }
+  }
+
+  /// An optional setting's row: its name and what it does, then On or Off,
+  /// trailing, or under them at accessibility sizes so no word breaks.
+  @ViewBuilder private func choice(
+    _ title: LocalizedStringKey, detail: LocalizedStringKey, systemImage: String, isOn: Bool
+  ) -> some View {
+    let state = isOn ? Text("On") : Text("Off")
+    let name = VStack(alignment: .leading, spacing: Spacing.xs) {
+      Text(title)
+      Text(detail)
+        .font(.subheadline)
+        .foregroundStyle(.secondary)
+      if dynamicTypeSize.isAccessibilitySize {
+        state.foregroundStyle(.secondary)
+      }
+    }
+    if dynamicTypeSize.isAccessibilitySize {
+      name
+    } else {
+      LabeledContent {
+        state
+      } label: {
+        Label {
+          name
+        } icon: {
+          Image(systemName: systemImage)
+        }
+      }
+    }
+  }
+
+  /// How the page sits in the scroll view.
+  private struct Fit: Equatable {
+    let visibleHeight: CGFloat
+    let contentHeight: CGFloat
+  }
+
+  /// The step's glyph and title.
+  @ViewBuilder private var header: some View {
+    Image(systemName: systemImage)
+      .font(.system(size: glyphSize))
+      .symbolRenderingMode(.hierarchical)
+      .foregroundStyle(.primary)
+      .accessibilityHidden(true)
+    Text(title)
+      .font(.largeTitle.bold())
+      .foregroundStyle(.primary)
+      .accessibilityAddTraits(.isHeader)
   }
 
   /// The key's page with no Engine ready: nothing else lets the Wearer on.
   private var needsKey: Bool { model.step == .engine && !engineSetup.isReady }
 
   private var advanceTitle: LocalizedStringKey {
-    model.step?.isOptional == true ? "Done" : "Continue"
+    model.isOnLastStep ? "Done" : "Continue"
   }
 
   private var title: LocalizedStringKey {
     switch model.step {
-    case .permissions, nil: "Welcome to WristNote"
+    case .permissions, nil: "Notifications"
     case .engine: "Your OpenAI Key"
     case .calendarAndReminders: "Calendar & Reminders"
     }
@@ -102,17 +199,10 @@ struct OnboardingView: View {
 
   private var systemImage: String {
     switch model.step {
-    case .permissions, nil: "bell.badge"
-    case .engine: "key"
+    case .permissions, nil: "bell.badge.fill"
+    case .engine: "key.fill"
     case .calendarAndReminders: "calendar"
     }
-  }
-
-  /// How much of onboarding is done once this step is: the ring fills a third at a time.
-  private var progress: Double {
-    let steps = Onboarding.Step.allCases
-    guard let step = model.step, let index = steps.firstIndex(of: step) else { return 1 }
-    return Double(index + 1) / Double(steps.count)
   }
 
   private func advance() async {
@@ -121,98 +211,55 @@ struct OnboardingView: View {
   }
 
   @ViewBuilder private var permissions: some View {
-    Text("The ring on your Watch moves with your voice.")
     Text(
-      "A notification tells you when a Note is ready, on iPhone and Watch. The Watch asks for the microphone when you first record."
+      "Know when a Recording becomes a Note, with its to-dos, and when one needs you. Notifications show on your Watch too."
     )
     .foregroundStyle(.secondary)
   }
 
   @ViewBuilder private var engine: some View {
-    if engineSetup.isReady && !engineSetup.hasOpenAIKey {
-      Text(
+    engineText
+      .foregroundStyle(.secondary)
+    if engineSetup.hasOpenAIKey {
+      // A status, not an action: the key is changed in Settings.
+      Label("Your key is saved on this iPhone.", systemImage: "checkmark.circle.fill")
+    } else if engineSetup.isReady {
+      // Optional here, so quieter than the bottom action.
+      Button("Add Key", systemImage: "key.fill") { isSettingUpEngine = true }
+        .buttonStyle(.bordered)
+    }
+  }
+
+  /// What makes Notes on this iPhone now, as EngineSelection plans both
+  /// stages (ADR-0004): while one can't run, that Recordings wait comes
+  /// first; once both can, who writes them.
+  private var engineText: Text {
+    let appleWrites = engineSetup.writers.first == .apple
+    guard engineSetup.isReady else {
+      if engineSetup.block != .openAIKeyNeeded, let problem = engineSetup.setupProblem {
+        return Text(problem)
+      }
+      return appleWrites
+        ? Text(
+          "Apple Intelligence writes your Notes, and OpenAI transcribes them with your own key. Until you add it, Recordings wait safely on this iPhone."
+        )
+        : Text(
+          "OpenAI writes your Notes with your own key. Until you add it, Recordings wait safely on this iPhone."
+        )
+    }
+    switch (appleWrites, engineSetup.hasOpenAIKey) {
+    case (true, false):
+      return Text(
         "Apple Intelligence writes your Notes on this iPhone. With your OpenAI key, OpenAI transcribes, and writes when this iPhone can't."
       )
-      .foregroundStyle(.secondary)
-      // Optional here, so neutral: lime is the bottom action's.
-      Button("Add Your OpenAI Key", systemImage: "key") { isSettingUpEngine = true }
-        .buttonStyle(.bordered)
-        .tint(.primary)
-    } else {
-      openAIEngine
+    case (true, true):
+      return engineSetup.writers.contains(.openAI)
+        ? Text(
+          "Apple Intelligence writes your Notes on this iPhone, and OpenAI with your key when it can't."
+        )
+        : Text("Apple Intelligence writes your Notes on this iPhone.")
+    case (false, _):
+      return Text("OpenAI writes your Notes with your own key.")
     }
-  }
-
-  @ViewBuilder private var openAIEngine: some View {
-    Text(
-      "OpenAI writes your Notes with your own key. Until you add it, Recordings wait safely on this iPhone."
-    )
-    .foregroundStyle(.secondary)
-    if engineSetup.hasOpenAIKey {
-      Button("Key Saved", systemImage: "checkmark.circle.fill") { isSettingUpEngine = true }
-        .buttonStyle(.bordered)
-        .tint(.primary)
-    }
-  }
-
-  @ViewBuilder private var calendarAndReminders: some View {
-    Text("Both are optional.")
-      .foregroundStyle(.secondary)
-    VStack(spacing: 0) {
-      OnboardingChoice(
-        title: LocalizedStringKey("Calendar"), systemImage: "calendar", isOn: calendarSetup.isOn
-      ) { isChoosingCalendar = true }
-      Divider().padding(.leading, Spacing.l)
-      OnboardingChoice(
-        title: LocalizedStringKey("Reminders"), systemImage: "checklist", isOn: remindersSetup.isOn
-      ) { isChoosingReminders = true }
-    }
-    .background(.background.secondary, in: .rect(cornerRadius: Radius.card))
-  }
-}
-
-/// The onboarding illustration: the voice ring, in lime, filling a step at a time
-/// around the step's glyph.
-private struct OnboardingRing: View {
-  let progress: Double
-  let systemImage: String
-  @ScaledMetric(relativeTo: .largeTitle) private var size: CGFloat = 72
-
-  var body: some View {
-    ZStack {
-      VoiceRing(.progress(progress), tint: Palette.accent, presentation: .resting)
-      Image(systemName: systemImage)
-        .font(.title.weight(.semibold))
-        .foregroundStyle(Palette.accent)
-    }
-    .frame(width: size, height: size)
-    .accessibilityHidden(true)
-  }
-}
-
-/// An optional setting on the last onboarding page: its name, On or Off, and a
-/// tap that opens its sheet.
-private struct OnboardingChoice: View {
-  let title: LocalizedStringKey
-  let systemImage: String
-  let isOn: Bool
-  let action: () -> Void
-
-  var body: some View {
-    Button(action: action) {
-      HStack {
-        Label(title, systemImage: systemImage)
-          .foregroundStyle(.primary)
-        Spacer()
-        Text(isOn ? LocalizedStringKey("On") : LocalizedStringKey("Off"))
-          .foregroundStyle(.secondary)
-        Image(systemName: "chevron.right")
-          .font(.footnote.weight(.semibold))
-          .foregroundStyle(.tertiary)
-      }
-      .padding(Spacing.l)
-      .contentShape(.rect)
-    }
-    .buttonStyle(.plain)
   }
 }

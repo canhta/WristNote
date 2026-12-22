@@ -32,7 +32,8 @@ public enum AudioFileImport {
   }
 
   /// Records `file` into a new Recording and returns the ID of the Note it
-  /// becomes, once every Chunk is closed. Throws `ImportError` before any
+  /// becomes, named by the file until it is written, once every Chunk is
+  /// closed. Throws `ImportError` before any
   /// Recording exists when the file cannot become one, and `cancelled` when
   /// the task is cancelled while it reads.
   public static func record(
@@ -43,7 +44,8 @@ public enum AudioFileImport {
     let recorder = Recorder(
       source: source, recordedOn: .imported, transport: transport, store: store,
       undoWindow: .zero)
-    let noteID = try await recorder.start(mode: .auto, startedAt: recordedAt)
+    let noteID = try await recorder.start(
+      mode: .auto, startedAt: recordedAt, fileName: file.deletingPathExtension().lastPathComponent)
     await withTaskCancellationHandler {
       await source.delivered()
     } onCancel: {

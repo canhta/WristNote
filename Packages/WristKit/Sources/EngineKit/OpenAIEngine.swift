@@ -11,7 +11,7 @@ public struct OpenAIEngine: Transcriber, NoteWriter {
   /// The most characters of the previous Segment's transcript in a prompt.
   static let promptTailLimit = 200
 
-  private static let baseURL = URL(string: "https://api.openai.com/v1/")
+  static let baseURL = URL(string: "https://api.openai.com/v1/")
 
   private let apiKey: String
   private let configuration: ModelConfiguration

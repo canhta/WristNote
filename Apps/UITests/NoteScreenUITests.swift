@@ -63,13 +63,13 @@ final class NoteScreenUITests: XCTestCase {
     row.tap()
     app.buttons["More"].tap()
     app.buttons["Delete"].tap()
-    // The Recording goes too, so the deletion is confirmed first.
-    let confirm = app.buttons.matching(identifier: "Delete").allElementsBoundByIndex.last
-    XCTAssertNotNil(confirm)
-    confirm?.tap()
 
+    // Deleted at once, back on the list with Undo, as Mail deletes.
     XCTAssertTrue(app.navigationBars["Notes"].waitForExistence(timeout: 5))
     XCTAssertTrue(noteRow.waitForNonExistence(timeout: 5), "The Note is still listed.")
+    XCTAssertTrue(app.buttons["Undo"].waitForExistence(timeout: 2), "No Undo was offered.")
+    app.buttons["Undo"].tap()
+    XCTAssertTrue(noteRow.waitForExistence(timeout: 5), "Undo did not bring the Note back.")
     XCTAssertEqual(app.state, .runningForeground)
   }
 

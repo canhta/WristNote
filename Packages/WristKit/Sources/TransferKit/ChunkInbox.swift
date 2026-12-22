@@ -16,6 +16,8 @@ public struct ChunkInbox: Sendable {
     public let startedAt: Date
     /// Where the Recording was made.
     public let source: RecordingSource
+    /// The imported file's name without its extension, if it was imported.
+    public let fileName: String?
 
     /// True once the final Chunk and every Chunk before it have arrived.
     public var isComplete: Bool {
@@ -72,7 +74,8 @@ public struct ChunkInbox: Sendable {
       receivedSequences: stored.map(\.sequence),
       finalSequence: stored.first(where: \.isFinal)?.sequence,
       startedAt: stored.map(\.recording.startedAt).min() ?? first.recording.startedAt,
-      source: first.recording.source
+      source: first.recording.source,
+      fileName: first.recording.fileName
     )
   }
 

@@ -19,7 +19,7 @@ final class EngineSetupModel {
       } catch {
         logger.error("Storing the Engine settings failed: \(error)")
       }
-      Task { await refresh() }
+      refresh()
     }
   }
   /// Whether both stages can run: Notes are made.
@@ -36,19 +36,26 @@ final class EngineSetupModel {
   /// Whether this iPhone transcribes on device.
   private(set) var canTranscribeOnDevice = false
   private(set) var problem: LocalizedStringResource?
+  /// The Engines that write Notes on this iPhone, in the order they are
+  /// tried (EngineSelection); empty while writing cannot run.
+  private(set) var writers: [EngineName] = []
 
   @ObservationIgnored private let setup: OpenAISetup
+  @ObservationIgnored private let keyCheck: OpenAIKeyCheck
   @ObservationIgnored private let selection: EngineSelection
   @ObservationIgnored private let apple: @Sendable () -> AppleCapabilities
-  @ObservationIgnored private let engineBecameReady: @Sendable () async -> Void
+  /// Starts the Notes that waited, in work the app owns: nothing here waits
+  /// for them.
+  @ObservationIgnored private let engineBecameReady: @MainActor () -> Void
   private let logger = Logger(category: "EngineSetup")
 
   init(
-    setup: OpenAISetup, selection: EngineSelection,
+    setup: OpenAISetup, keyCheck: OpenAIKeyCheck, selection: EngineSelection,
     apple: @escaping @Sendable () -> AppleCapabilities,
-    engineBecameReady: @escaping @Sendable () async -> Void
+    engineBecameReady: @escaping @MainActor () -> Void
   ) {
     self.setup = setup
+    self.keyCheck = keyCheck
     self.selection = selection
     self.apple = apple
     self.engineBecameReady = engineBecameReady
@@ -57,30 +64,45 @@ final class EngineSetupModel {
   }
 
   /// Reads the plans again, as Apple Intelligence can become ready (its
-  /// model finished downloading) while the app runs, and processes the Notes
+  /// model finished downloading) while the app runs, and starts the Notes
   /// that waited when both stages became able to run.
-  func refresh() async {
+  func refresh() {
     let wasReady = isReady
     read()
-    if isReady && !wasReady { await engineBecameReady() }
+    if isReady && !wasReady { engineBecameReady() }
   }
 
-  /// Records that the Wearer accepted the disclosure and saves their key,
-  /// then processes Notes that were waiting for it.
-  func accept(key: String) async {
+  /// Asks OpenAI about the key, then records that the Wearer accepted the
+  /// disclosure and saves the key, and starts the Notes that were waiting for
+  /// it without waiting for them. A key OpenAI refuses is not saved; one it
+  /// could not be asked about is, and Recordings wait for it as for any key.
+  /// Returns whether the key was saved; when not, `problem` says why.
+  func accept(key: String) async -> Bool {
+    guard !key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+      problem = LocalizedStringResource("Paste your OpenAI key.")
+      return false
+    }
+    if await keyCheck.check(key) == .refused {
+      logger.info("OpenAI refused the key; not saved")
+      problem = LocalizedStringResource("OpenAI refused this key.")
+      return false
+    }
     do {
       try setup.accept(OpenAIDisclosure.current(), key: key)
-    } catch OpenAISetup.SetupError.emptyKey {
-      problem = LocalizedStringResource("Paste your OpenAI key.")
-      return
     } catch {
       logger.error("Saving the key failed: \(error)")
       problem = LocalizedStringResource("Couldn't save the key.")
-      return
+      return false
     }
     problem = nil
     read()
-    await engineBecameReady()
+    engineBecameReady()
+    return true
+  }
+
+  /// Forgets why the last key was not saved: the Wearer is changing it.
+  func clearProblem() {
+    problem = nil
   }
 
   func removeKey() {
@@ -123,7 +145,9 @@ final class EngineSetupModel {
     canTranscribeOnDevice = device.transcription
     do {
       hasOpenAIKey = try setup.isReady()
-      block = try selection.plans().block
+      let plans = try selection.plans()
+      block = plans.block
+      if case .runs(let engines) = plans.writing { writers = engines } else { writers = [] }
       isReady = block == nil
       cannotReadKey = false
       if let block {
@@ -133,6 +157,7 @@ final class EngineSetupModel {
       logger.error("Reading the Engine setup failed: \(error)")
       hasOpenAIKey = false
       block = nil
+      writers = []
       isReady = false
       cannotReadKey = true
     }

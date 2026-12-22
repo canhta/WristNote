@@ -120,6 +120,20 @@ extension NotePipeline {
     }
   }
 
+  /// Removes a to-do the Engine got wrong from a ready Note, and shows the
+  /// Note without it on the Watch, its Evidence clips sent again since they
+  /// go by the Item's place. A reminder it was added as stays in Reminders.
+  public func deleteToDo(_ position: Int, ofNote noteID: UUID) async throws {
+    guard let note = try note(noteID), note.status == .ready,
+      let item = note.orderedItems.first(where: { $0.position == position }), item.kind.isToDo
+    else { return }
+    note.items?.removeAll { $0.position == position }
+    modelContext.delete(item)
+    try modelContext.save()
+    await watch?.send(Delivery(note, audioDirectory: audioDirectory))
+    log.info("Deleted a to-do of note \(noteID, privacy: .public)")
+  }
+
   /// Gives a ready Note the title the Wearer typed, and shows it so on the
   /// Watch. A title of only spaces changes nothing.
   public func rename(noteID: UUID, to title: String) throws {

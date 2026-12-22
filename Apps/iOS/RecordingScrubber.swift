@@ -55,7 +55,8 @@ struct RecordingScrubber: View {
             value: Binding(get: { position }, set: { dragPosition = $0 }),
             in: 0...max(duration, 0.1)
           ) {
-            Text("Play Recording")
+            // Not the play button's name: VoiceOver hears one Play Recording.
+            Text("Playback Position")
           } onEditingChanged: { isEditing in
             guard !isEditing, let dragPosition else { return }
             restingPosition = dragPosition
@@ -63,7 +64,7 @@ struct RecordingScrubber: View {
             self.dragPosition = nil
           }
           .tint(Color.secondary)
-          .accessibilityValue(Text(Self.time(position)))
+          .accessibilityValue(Text("\(Self.time(position)) of \(Self.time(duration))"))
           if let problem {
             ProblemLabel(problem)
               .font(.caption)

@@ -30,6 +30,7 @@ struct WristNoteApp: App {
   @State private var templates: TemplatesModel
   @State private var recording: RecordingSession
   @State private var imports: AudioImportModel
+  @State private var deletions: Deletions
   @Environment(\.scenePhase) private var scenePhase
 
   init() {
@@ -107,6 +108,13 @@ struct WristNoteApp: App {
       calendar: calendar, outbox: outbox, templateNames: pipeline?.templateNames)
     _recording = State(
       initialValue: PhoneRecording.session(receive: { try await commands.receive($0) }))
+    // While VoiceOver or Switch Control runs, Undo waits for the Wearer's
+    // next action rather than a time they may not have.
+    _deletions = State(
+      initialValue: Deletions(
+        commands: commands,
+        keepsOpen: { UIAccessibility.isVoiceOverRunning || UIAccessibility.isSwitchControlRunning })
+    )
     _imports = State(
       initialValue: AudioImportModel(
         receive: { try await commands.receive($0) }, delete: { await commands.delete(noteID: $0) }))
@@ -117,8 +125,12 @@ struct WristNoteApp: App {
     _rulesSettings = State(initialValue: RulesSettingsModel(destinations: [reminders]))
     _templates = State(initialValue: TemplatesModel(container: try? store.get()))
     _engineSetup = State(
-      initialValue: EngineSetupModel(setup: setup, selection: selection, apple: apple) {
-        await pipeline?.handle(.engineBecameReady)
+      initialValue: EngineSetupModel(
+        setup: setup, keyCheck: OpenAIKeyCheck(transport: URLSessionTransport()),
+        selection: selection, apple: apple
+      ) {
+        // The app's work, not the key sheet's: the sheet closes at once.
+        Task { await pipeline?.handle(.engineBecameReady) }
       })
     _remindersSetup = State(
       initialValue: RemindersSetupModel(
@@ -183,7 +195,9 @@ struct WristNoteApp: App {
           .environment(doubleTap)
           .environment(recording)
           .environment(imports)
+          .environment(deletions)
           .environment(\.noteCommands, commands)
+          .explainsEtiquette(for: recording)
       case .failure:
         ContentUnavailableView(
           "Notes Unavailable",
@@ -202,10 +216,18 @@ struct WristNoteApp: App {
       switch scenePhase {
       case .active:
         Task {
-          await engineSetup.refresh()
+          engineSetup.refresh()
           await pipeline?.handle(.becameActive)
         }
-      case .background: Task { await pipeline?.handle(.wentToBackground) }
+      case .background:
+        // What waits out its Undo is deleted for good before the app
+        // can be suspended.
+        let task = UIApplication.shared.beginBackgroundTask()
+        Task {
+          await deletions.commit()
+          await pipeline?.handle(.wentToBackground)
+          UIApplication.shared.endBackgroundTask(task)
+        }
       default: break
       }
     }

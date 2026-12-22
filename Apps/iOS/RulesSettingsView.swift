@@ -44,10 +44,16 @@ struct RulesSettingsView: View {
         .onDelete { model.remove(atOffsets: $0) }
         .onMove { model.move(fromOffsets: $0, toOffset: $1) }
         Button("Add Rule", systemImage: "plus") { isAdding = true }
-          .labelStyle(.tight)
-          .buttonStyle(.bordered)
       } footer: {
-        Text(template: "The first Rule that matches picks the Template.")
+        VStack(alignment: .leading, spacing: Spacing.s) {
+          Text(
+            "Rules match Notes by meeting, Series, Mode or words, then pick their Template or add their to-dos to Reminders."
+          )
+          // Which one wins only matters once there are several.
+          if model.rules.count > 1 {
+            Text(template: "If several Rules pick a Template, the first one wins.")
+          }
+        }
       }
     }
     .sheetTitle(Text("Rules"))

@@ -45,14 +45,6 @@ struct PhoneRecordView: View {
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .background(Color(.systemGroupedBackground))
     .animation(motion.animation(.state), value: model.screen)
-    .sheet(
-      isPresented: Binding(
-        get: { model.explainsEtiquette },
-        set: { if !$0 { model.acknowledgeEtiquette() } })
-    ) {
-      EtiquetteSheet { model.acknowledgeEtiquette() }
-        .presentationDetents([.medium])
-    }
   }
 }
 
@@ -61,6 +53,7 @@ private enum PhoneRecordControl {
   static let ring: CGFloat = 220
   static let button: CGFloat = 150
   static let glyph: Font = .system(size: 48, weight: .semibold)
+  static let word: Font = .title.bold()
 }
 
 /// The red dot that says the microphone is on. Steady: the iPhone has
@@ -194,7 +187,8 @@ private struct BreakFace: View {
   }
 }
 
-/// Stop, with a way back: the ring drains over the Undo window around Undo.
+/// Stop, with a way back: the ring drains over the Undo window around the
+/// word Undo.
 private struct StoppedFace: View {
   let undoUntil: Date
   let undo: () -> Void
@@ -236,55 +230,75 @@ private struct StoppedFace: View {
         tint: Palette.accent
       )
       .frame(width: PhoneRecordControl.ring, height: PhoneRecordControl.ring)
+      // The word, not a curved arrow, which reads as Back.
       Button(action: undo) {
-        Image(systemName: "arrow.uturn.backward")
-          .font(PhoneRecordControl.glyph)
+        Text("Undo")
+          .font(PhoneRecordControl.word)
+          .lineLimit(1)
+          .minimumScaleFactor(0.5)
+          .padding(.horizontal, Spacing.m)
           .frame(width: PhoneRecordControl.button, height: PhoneRecordControl.button)
       }
       .buttonStyle(.glass)
       .buttonBorderShape(.circle)
-      .accessibilityLabel("Undo")
     }
     Spacer(minLength: 0)
-    Text("Undo in \(Text(seconds, format: .number).font(Typography.liveNumerals(.body)))")
-      .font(.body)
-      .foregroundStyle(.secondary)
-      .contentTransition(.numericText(countsDown: true))
+    // The ring is the time left; the foot only holds the place of the
+    // other faces' buttons, so the ring does not move.
+    Button("Undo", systemImage: "arrow.uturn.backward") {}
+      .buttonStyle(.glass)
+      .controlSize(.extraLarge)
+      .hidden()
       .accessibilityHidden(true)
   }
 }
 
-/// Shown once, the first time a Recording starts that may capture other
-/// people: the Wearer, not WristNote, must tell them.
+extension View {
+  /// Before the first Recording that may capture other people, says the
+  /// Wearer, not WristNote, must tell them: a medium sheet over the Notes
+  /// screen, before the microphone opens. Got it starts the Recording;
+  /// swiping it away starts nothing.
+  func explainsEtiquette(for session: RecordingSession) -> some View {
+    sheet(
+      isPresented: Binding(
+        get: { session.explainsEtiquette },
+        set: { if !$0 { session.dismissEtiquette() } })
+    ) {
+      EtiquetteSheet { Task { await session.acknowledgeEtiquette() } }
+    }
+  }
+}
+
+/// Medium, or large and scrolling at accessibility sizes, so the words are
+/// never cut.
 private struct EtiquetteSheet: View {
   let acknowledge: () -> Void
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   var body: some View {
-    VStack(alignment: .leading, spacing: Spacing.m) {
-      Image(systemName: "person.2.wave.2.fill")
-        .font(.largeTitle)
-        .foregroundStyle(.secondary)
-        .accessibilityHidden(true)
-      Text("Tell people you're recording")
-        .font(.title2.bold())
-        .accessibilityAddTraits(.isHeader)
-      Text(
-        "Telling them is up to you. Some places require their consent. Meetings play a start sound."
-      )
-      Spacer(minLength: 0)
-    }
-    .padding(Spacing.xl)
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .safeAreaBar(edge: .bottom) {
-      // Glass in the label colour: lime is Record's alone (DESIGN.md, Colour).
-      Button(action: acknowledge) {
-        Text("Got it")
-          .frame(maxWidth: .infinity)
+    ScrollView {
+      VStack(alignment: .leading, spacing: Spacing.m) {
+        Image(systemName: "person.2.wave.2.fill")
+          .font(.largeTitle)
+          .foregroundStyle(.secondary)
+          .accessibilityHidden(true)
+        Text("Tell people you're recording")
+          .font(.title2.bold())
+          .accessibilityAddTraits(.isHeader)
+        Text(
+          "Telling them is up to you. Some places require their consent. Meetings play a start sound."
+        )
       }
-      .buttonStyle(.glassProminent)
-      .controlSize(.large)
-      .tint(Color.primary)
       .padding(Spacing.xl)
+      .frame(maxWidth: .infinity, alignment: .leading)
     }
+    .scrollBounceBehavior(.basedOnSize)
+    // Words that scroll under Got it never read through it.
+    .scrollEdgeEffectStyle(.hard, for: .bottom)
+    .safeAreaBar(edge: .bottom) {
+      ProminentButton("Got it", action: acknowledge)
+        .padding(Spacing.xl)
+    }
+    .presentationDetents(dynamicTypeSize.isAccessibilitySize ? [.large] : [.medium])
   }
 }

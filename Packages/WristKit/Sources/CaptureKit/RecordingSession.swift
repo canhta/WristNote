@@ -68,8 +68,9 @@ public final class RecordingSession {
   /// Something the Wearer should know about the Recording that just ended.
   public private(set) var notice: LocalizedStringResource?
   public private(set) var markCount = 0
-  /// The Wearer is owed the one-time explanation of their responsibility to
-  /// say they are recording.
+  /// The Wearer asked for their first Recording that may hear other people:
+  /// the one-time explanation of their responsibility to say they are
+  /// recording shows first, and the Recording starts on Got it.
   public private(set) var explainsEtiquette = false
   /// How loud the microphone hears the Wearer, 0 to 1, while recording; 0
   /// otherwise. The voice ring draws it.
@@ -79,6 +80,10 @@ public final class RecordingSession {
   private let feedback: (any RecordingFeedback)?
   private let battery: (any BatteryGauge)?
   private let microphoneAllowed: @Sendable () async -> Bool
+  /// Where the Wearer's having seen the etiquette explanation is kept.
+  private let etiquetteSettings: UserDefaults
+  /// The Mode asked for while the etiquette explanation shows.
+  private var startAfterEtiquette: Mode?
   private let now: @Sendable () -> Date
   /// Starts a timer on the session's clock: the function returned waits
   /// until the given time has passed since the timer started.
@@ -98,6 +103,8 @@ public final class RecordingSession {
   ///   - battery: Looked at while a Recording is open; when it is
   ///     critical, the Recording ends with what was captured.
   ///   - microphoneAllowed: Asks for the microphone; false stops the start.
+  ///   - etiquetteSettings: Where the Wearer's having seen the etiquette
+  ///     explanation is kept (`RecordingNotice`).
   public init<C: Clock<Duration>>(
     source: any AudioSource,
     recordedOn: RecordingSource,
@@ -108,6 +115,7 @@ public final class RecordingSession {
     battery: (any BatteryGauge)? = nil,
     feedback: (any RecordingFeedback)? = nil,
     microphoneAllowed: @escaping @Sendable () async -> Bool,
+    etiquetteSettings: UserDefaults = .standard,
     clock: C = ContinuousClock(),
     now: @escaping @Sendable () -> Date = { .now },
     interruptionTimeout: Duration = .seconds(15 * 60)
@@ -115,6 +123,7 @@ public final class RecordingSession {
     self.feedback = feedback
     self.battery = battery
     self.microphoneAllowed = microphoneAllowed
+    self.etiquetteSettings = etiquetteSettings
     self.now = now
     timer = {
       let start = clock.now
@@ -189,7 +198,20 @@ public final class RecordingSession {
     await preparation?.value
   }
 
+  /// Starts a Recording, or, the first time one may hear other people,
+  /// explains the etiquette first: nothing is recorded until the Wearer
+  /// acknowledges it.
   public func start(mode: Mode = .auto) async {
+    guard recorder != nil, screen == .ready, !explainsEtiquette else { return }
+    if RecordingNotice.explainsEtiquette(before: mode, in: etiquetteSettings) {
+      startAfterEtiquette = mode
+      explainsEtiquette = true
+      return
+    }
+    await begin(mode: mode)
+  }
+
+  private func begin(mode: Mode) async {
     guard let recorder, screen == .ready else { return }
     await prepared()
     guard await microphoneAllowed() else {
@@ -204,7 +226,6 @@ public final class RecordingSession {
       problem = nil
       notice = nil
       markCount = 0
-      explainsEtiquette = RecordingNotice.explainsEtiquette(before: mode)
       screen = .recording(startedAt: now())
       watchBattery()
       feedback?.acted(.started(noteID: noteID))
@@ -224,11 +245,21 @@ public final class RecordingSession {
     Task { await feedback.askForNotifications() }
   }
 
-  /// The Wearer has seen the explanation, however they dismissed it: it is
-  /// not shown again.
-  public func acknowledgeEtiquette() {
+  /// Got it: the explanation is not shown again, and the Recording the
+  /// Wearer asked for starts.
+  public func acknowledgeEtiquette() async {
+    guard let mode = startAfterEtiquette else { return }
+    startAfterEtiquette = nil
     explainsEtiquette = false
-    RecordingNotice.acknowledgeEtiquette()
+    RecordingNotice.acknowledgeEtiquette(in: etiquetteSettings)
+    await begin(mode: mode)
+  }
+
+  /// The explanation was closed without Got it: nothing starts, and it shows
+  /// again before the next Recording that may hear other people.
+  public func dismissEtiquette() {
+    startAfterEtiquette = nil
+    explainsEtiquette = false
   }
 
   /// Stops the Recording. While recording, Undo is offered for

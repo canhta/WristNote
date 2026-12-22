@@ -18,40 +18,6 @@
         }
       }
     },
-    "%@ · %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ · %@"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ · %@"
-          }
-        }
-      }
-    },
-    "%@ · latest %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ · latest %@"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ · mới nhất %@"
-          }
-        }
-      }
-    },
     "%@, %@ priority": {
       "extractionState": "manual",
       "localizations": {
@@ -121,19 +87,19 @@
         }
       }
     },
-    "A notification tells you when a Note is ready, on iPhone and Watch. The Watch asks for the microphone when you first record.": {
+    "Adds your to-dos.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A notification tells you when a Note is ready, on iPhone and Watch. The Watch asks for the microphone when you first record."
+            "value": "Adds your to-dos."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Thông báo cho bạn biết khi ghi chú sẵn sàng, trên iPhone và Watch. Lần đầu ghi âm, Apple Watch xin quyền dùng micro."
+            "value": "Thêm việc cần làm của bạn."
           }
         }
       }
@@ -151,6 +117,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yêu cầu"
+          }
+        }
+      }
+    },
+    "Ask Deleted": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask Deleted"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã xóa yêu cầu"
           }
         }
       }
@@ -206,6 +189,23 @@
         }
       }
     },
+    "Commitment Deleted": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commitment Deleted"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã xóa cam kết"
+          }
+        }
+      }
+    },
     "Copy": {
       "extractionState": "manual",
       "localizations": {
@@ -253,58 +253,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Xóa"
-          }
-        }
-      }
-    },
-    "Delete %lld Notes?": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Delete %lld Note?"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Delete %lld Notes?"
-                }
-              }
-            }
-          }
-        },
-        "vi": {
-          "variations": {
-            "plural": {
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Xóa %lld ghi chú?"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "Delete Note?": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Delete Note?"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Xóa ghi chú?"
           }
         }
       }
@@ -820,6 +768,125 @@
         }
       }
     },
+    "Names Notes after your meetings.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Names Notes after your meetings."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đặt tên ghi chú theo cuộc họp."
+          }
+        }
+      }
+    },
+    "No OpenAI Key": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No OpenAI Key"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa có khóa OpenAI"
+          }
+        }
+      }
+    },
+    "Not Now": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not Now"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Để sau"
+          }
+        }
+      }
+    },
+    "OpenAI refused this key.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI refused this key."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI từ chối khóa này."
+          }
+        }
+      }
+    },
+    "OpenAI writes your Notes with your own key.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI writes your Notes with your own key."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI viết ghi chú bằng khóa của bạn."
+          }
+        }
+      }
+    },
+    "Apple Intelligence writes your Notes on this iPhone, and OpenAI with your key when it can't.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence writes your Notes on this iPhone, and OpenAI with your key when it can't."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence viết ghi chú ngay trên iPhone này, và OpenAI viết bằng khóa của bạn khi iPhone không làm được."
+          }
+        }
+      }
+    },
+    "Apple Intelligence writes your Notes on this iPhone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence writes your Notes on this iPhone."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence viết ghi chú ngay trên iPhone này."
+          }
+        }
+      }
+    },
     "Play Evidence": {
       "extractionState": "manual",
       "localizations": {
@@ -833,6 +900,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nghe lại đoạn này"
+          }
+        }
+      }
+    },
+    "Recordings wait safely on this iPhone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recordings wait safely on this iPhone."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bản ghi âm được giữ an toàn trên iPhone này."
           }
         }
       }
@@ -922,36 +1006,19 @@
         }
       }
     },
-    "The Recording is deleted too, here and on Apple Watch.": {
+    "Task Deleted": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The Recording is deleted too, here and on Apple Watch."
+            "value": "Task Deleted"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bản ghi âm cũng bị xóa, trên iPhone này và Apple Watch."
-          }
-        }
-      }
-    },
-    "The Recordings are deleted too, here and on Apple Watch.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The Recordings are deleted too, here and on Apple Watch."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Các bản ghi âm cũng bị xóa, trên iPhone này và Apple Watch."
+            "value": "Đã xóa việc cần làm"
           }
         }
       }
@@ -1003,23 +1070,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Không thêm được vào Lời nhắc."
-          }
-        }
-      }
-    },
-    "Create a key at [platform.openai.com](https://platform.openai.com/api-keys).": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Create a key at [platform.openai.com](https://platform.openai.com/api-keys)."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tạo khóa tại [platform.openai.com](https://platform.openai.com/api-keys)."
           }
         }
       }
@@ -1462,23 +1512,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Giữ âm thanh"
-          }
-        }
-      }
-    },
-    "Key Saved": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Key Saved"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đã lưu khóa"
           }
         }
       }
@@ -2333,6 +2366,40 @@
         }
       }
     },
+    "Remove your OpenAI key?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove your OpenAI key?"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xóa khóa OpenAI?"
+          }
+        }
+      }
+    },
+    "Recordings that need OpenAI wait until you add a key again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recordings that need OpenAI wait until you add a key again."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bản ghi âm cần OpenAI sẽ chờ đến khi bạn thêm lại khóa."
+          }
+        }
+      }
+    },
     "Retry": {
       "extractionState": "manual",
       "localizations": {
@@ -3030,23 +3097,6 @@
         }
       }
     },
-    "Welcome to WristNote": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Welcome to WristNote"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chào mừng đến với WristNote"
-          }
-        }
-      }
-    },
     "When a Note": {
       "extractionState": "manual",
       "localizations": {
@@ -3162,23 +3212,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Khi đang ghi âm"
-          }
-        }
-      }
-    },
-    "The ring on your Watch moves with your voice.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The ring on your Watch moves with your voice."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vòng tròn trên Apple Watch chuyển động theo giọng nói của bạn."
           }
         }
       }
@@ -3708,23 +3741,6 @@
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "Undo in %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Undo in %@"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hoàn tác sau %@"
           }
         }
       }
@@ -4662,6 +4678,211 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "%lld Notes Deleted": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Note Deleted"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Notes Deleted"
+                }
+              }
+            }
+          }
+        },
+        "vi": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Đã xóa %lld ghi chú"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Note Deleted": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Note Deleted"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã xóa ghi chú"
+          }
+        }
+      }
+    },
+    "Playback Position": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Playback Position"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vị trí phát"
+          }
+        }
+      }
+    },
+    "%@ of %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ of %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ trên %@"
+          }
+        }
+      }
+    },
+    "latest %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "latest %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mới nhất %@"
+          }
+        }
+      }
+    },
+    "%@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@"
+          }
+        }
+      }
+    },
+    "%@\n%@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@\n%@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@\n%@"
+          }
+        }
+      }
+    },
+    "Get a key from [OpenAI](https://platform.openai.com/api-keys).": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get a key from [OpenAI](https://platform.openai.com/api-keys)."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lấy khóa từ [OpenAI](https://platform.openai.com/api-keys)."
+          }
+        }
+      }
+    },
+    "Know when a Recording becomes a Note, with its to-dos, and when one needs you. Notifications show on your Watch too.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Know when a Recording becomes a Note, with its to-dos, and when one needs you. Notifications show on your Watch too."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biết khi bản ghi âm thành ghi chú, kèm việc cần làm, và khi ghi chú cần bạn. Thông báo cũng hiện trên Apple Watch."
+          }
+        }
+      }
+    },
+    "Rules match Notes by meeting, Series, Mode or words, then pick their Template or add their to-dos to Reminders.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rules match Notes by meeting, Series, Mode or words, then pick their Template or add their to-dos to Reminders."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quy tắc khớp ghi chú theo cuộc họp, chuỗi, chế độ hoặc từ, rồi chọn mẫu hoặc thêm việc cần làm vào Lời nhắc."
+          }
+        }
+      }
+    },
+    "Apple Intelligence writes your Notes, and OpenAI transcribes them with your own key. Until you add it, Recordings wait safely on this iPhone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence writes your Notes, and OpenAI transcribes them with your own key. Until you add it, Recordings wait safely on this iPhone."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence viết ghi chú, còn OpenAI chép lời bằng khóa của bạn. Khi chưa có khóa, bản ghi âm được giữ an toàn trên iPhone này."
           }
         }
       }
