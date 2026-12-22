@@ -36,7 +36,7 @@ struct RemindersSheet: View {
     self.note = note
     _drafts = State(
       initialValue: note.orderedItems
-        .filter { $0.kind.isToDo && !$0.isInReminders }
+        .filter(\.canBeAddedToReminders)
         .map { item in
           Draft(
             edit: ToDoEdit(item), kind: item.kind, isDone: item.isDone,
@@ -61,7 +61,7 @@ struct RemindersSheet: View {
                 ChoiceRow(draft: $drafts[index]) { editing = drafts[index].id }
               }
             } header: {
-              KindHeader(Text(kind.heading()), systemImage: kind.systemImage, tint: .secondary)
+              SectionHeading(Text(kind.heading()))
             }
           }
         }
@@ -144,11 +144,10 @@ private struct ChoiceRow: View {
     Toggle(isOn: $draft.isChosen) {
       VStack(alignment: .leading, spacing: Spacing.xxs) {
         Text(draft.edit.title)
-        if let meta = MetaLine.text(parts) {
-          meta
+        if !parts.isEmpty {
+          MetaLine(parts, wraps: true)
             .font(.footnote)
             .foregroundStyle(.secondary)
-            .accessibilityLabel(MetaLine.accessibilityLabel(parts: parts))
         }
       }
     }

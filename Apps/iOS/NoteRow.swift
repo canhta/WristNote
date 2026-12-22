@@ -11,7 +11,7 @@ import SwiftUI
 /// the title, else the Mode; a Note not ready says where it stands and why
 /// instead, and a Note with open to-dos ends it with how many, in words.
 /// Play leads the swipes; Delete and Retry trail; the context menu holds the
-/// rest. A failed row trails Retry, or Replace Key when OpenAI refused the
+/// rest. Delete hides the Note at once and offers Undo (`NoteDeletions`). A failed row trails Retry, or Replace Key when OpenAI refused the
 /// key, since sending the same key again would fail the same way. A Note in which nothing was heard is never listed (`heardNothing`).
 struct NoteRow: View {
   let note: Note
@@ -22,6 +22,7 @@ struct NoteRow: View {
   /// The date beside the time, where no day header above says it.
   var showsDate = false
   @Environment(\.noteCommands) private var commands
+  @Environment(NoteDeletions.self) private var deletions
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.editMode) private var editMode
   @Environment(EngineSetupModel.self) private var engineSetup
@@ -75,7 +76,7 @@ struct NoteRow: View {
     }
     .swipeActions(edge: .trailing) {
       Button("Delete", systemImage: "trash", role: .destructive) {
-        actions.delete([note], with: commands)
+        deletions.delete([note.id])
       }
       .tint(.red)
       if note.status == .failed {
@@ -99,7 +100,7 @@ struct NoteRow: View {
       }
       Divider()
       Button("Delete", systemImage: "trash", role: .destructive) {
-        actions.delete([note], with: commands)
+        deletions.delete([note.id])
       }
     }
   }
@@ -148,8 +149,9 @@ struct NoteRow: View {
       : note.recordedAt.formatted(date: .omitted, time: .shortened)
   }
 
-  /// One line that truncates (a status, two); at accessibility sizes it
-  /// wraps, and the to-do count goes under it.
+  /// One line that truncates; a status wraps rather than cut the reason
+  /// (Vietnamese runs long), and every line wraps at accessibility sizes,
+  /// where the to-do count goes under it.
   private var secondLine: some View {
     let isLarge = dynamicTypeSize.isAccessibilitySize
     let layout =
@@ -158,31 +160,14 @@ struct NoteRow: View {
       : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: Spacing.s))
     return layout {
       if let status {
-        // Where it stands and why, in its tone, then how long it is: one
-        // sentence that wraps to a second line rather than cut the reason
-        // (Vietnamese runs long), and freely at accessibility sizes.
-        let reason = reason(status)
-        Label {
-          Text(statusLine(reason))
-        } icon: {
-          Image(systemName: status.systemImage)
-        }
-        .labelStyle(.tight)
-        .font(.subheadline.weight(.semibold))
-        .foregroundStyle(status.tone.style)
-        .lineLimit(isLarge ? nil : 2)
-        .fixedSize(horizontal: false, vertical: true)
-        // VoiceOver reads the words, not the separator.
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel([reason, duration].compactMap { $0 }.joined(separator: ", "))
-      } else {
-        Text(facts.joined(separator: " · "))
+        // Where it stands and why, in its tone, then how long it is, quiet.
+        MetaLine(statusParts(status), wraps: true)
           .font(.subheadline)
           .foregroundStyle(.secondary)
-          .lineLimit(isLarge ? nil : 1)
-          .fixedSize(horizontal: false, vertical: isLarge)
-          // VoiceOver reads the facts apart, not the separators.
-          .accessibilityLabel(facts.joined(separator: ", "))
+      } else {
+        MetaLine(facts.map { MetaLine.Part(Text($0)) })
+          .font(.subheadline)
+          .foregroundStyle(.secondary)
       }
       if !isLarge { Spacer(minLength: 0) }
       if openToDos > 0 {
@@ -194,17 +179,14 @@ struct NoteRow: View {
     }
   }
 
-  /// Why, in its tone, then ` · ` and the duration, quiet: one run of
-  /// text, so it wraps as a sentence.
-  private func statusLine(_ reason: String) -> AttributedString {
-    var line = AttributedString(reason)
-    if let duration {
-      var tail = AttributedString(" · \(duration)")
-      tail.foregroundColor = .secondary
-      tail.font = .subheadline
-      line += tail
-    }
-    return line
+  /// The state's glyph and why, semibold in its tone; then the duration.
+  private func statusParts(_ status: StatusIndicator) -> [MetaLine.Part] {
+    let reason = reason(status)
+    let head = Text("\(Text(Image(systemName: status.systemImage))) \(reason)")
+      .fontWeight(.semibold)
+      .foregroundStyle(status.tone.style)
+    return [MetaLine.Part(head, spoken: Text(reason))]
+      + (duration.map { [MetaLine.Part(Text($0))] } ?? [])
   }
 
   private var openToDos: Int {

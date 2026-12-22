@@ -184,6 +184,27 @@ import WristKitTestSupport
     #expect(try storedNote(noteID)?.orderedItems[1].isDone == false)
   }
 
+  @Test @MainActor func aWrongToDoIsRemovedFromTheNoteAndTheWatchButItsReminderStays()
+    async throws
+  {
+    settings.isEnabled = true
+    let watch = FakeWatch()
+    let pipeline = pipeline(watch: watch)
+    let noteID = try await readyNote(through: pipeline)
+    #expect(store.added.map(\.reminder.title) == ["Send Lan the revised deck", "Book the room."])
+
+    try await pipeline.deleteToDo(1, ofNote: noteID)
+    // A key point is not a to-do and stays.
+    try await pipeline.deleteToDo(3, ofNote: noteID)
+
+    let note = try #require(try storedNote(noteID))
+    #expect(
+      note.orderedItems.map(\.text) == [Self.deck.text, Self.items[2].text, Self.items[3].text])
+    #expect(try ModelContext(container).fetchCount(FetchDescriptor<Item>()) == 3)
+    #expect(watch.notes.last?.items.map(\.text) == note.orderedItems.map(\.text))
+    #expect(store.added.map(\.reminder.title) == ["Send Lan the revised deck", "Book the room."])
+  }
+
   @Test @MainActor func aSpokenTimeOfDayIsKeptWithTheDueDay() async throws {
     let noteID = try await readyNote(through: pipeline())
 
