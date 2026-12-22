@@ -113,7 +113,7 @@ private struct NoteActionsModifier: ViewModifier {
           Text("The Recordings are deleted too, here and on Apple Watch.")
         }
       }
-      .sheet(isPresented: $actions.isReplacingKey) { EngineSetupView() }
+      .sheet(isPresented: $actions.isReplacingKey) { EngineSetupView(isReplacing: true) }
       .sensoryFeedback(Haptic.deleted.feedback, trigger: actions.deletions)
   }
 }

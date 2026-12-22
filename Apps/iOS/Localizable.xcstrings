@@ -429,6 +429,23 @@
         }
       }
     },
+    "Rules match Notes by meeting, Series, Mode or words, then pick their Template or send them on.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rules match Notes by meeting, Series, Mode or words, then pick their Template or send them on."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quy tắc khớp ghi chú theo cuộc họp, chuỗi, chế độ hoặc từ, rồi chọn mẫu hoặc gửi ghi chú đi."
+          }
+        }
+      }
+    },
     "Add Your OpenAI Key": {
       "extractionState": "manual",
       "localizations": {
@@ -871,19 +888,19 @@
         }
       }
     },
-    "Notifications tell you when a Note is ready, with its to-dos, and when one needs you.": {
+    "Notifications tell you when a Note is ready, with its to-dos, and when one needs you. They show on your Watch too.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Notifications tell you when a Note is ready, with its to-dos, and when one needs you."
+            "value": "Notifications tell you when a Note is ready, with its to-dos, and when one needs you. They show on your Watch too."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Thông báo cho bạn biết khi ghi chú sẵn sàng, kèm việc cần làm, và khi ghi chú cần bạn."
+            "value": "Thông báo cho bạn biết khi ghi chú sẵn sàng, kèm việc cần làm, và khi ghi chú cần bạn. Thông báo cũng hiện trên Apple Watch."
           }
         }
       }
@@ -918,6 +935,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "OpenAI viết ghi chú bằng khóa của bạn."
+          }
+        }
+      }
+    },
+    "Apple Intelligence writes your Notes on this iPhone, and OpenAI with your key when it can't.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence writes your Notes on this iPhone, and OpenAI with your key when it can't."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence viết ghi chú ngay trên iPhone này, và OpenAI viết bằng khóa của bạn khi iPhone không làm được."
+          }
+        }
+      }
+    },
+    "Apple Intelligence writes your Notes on this iPhone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence writes your Notes on this iPhone."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence viết ghi chú ngay trên iPhone này."
           }
         }
       }
@@ -1071,23 +1122,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Các bản ghi âm cũng bị xóa, trên iPhone này và Apple Watch."
-          }
-        }
-      }
-    },
-    "They show on your Watch too. The Watch asks for the microphone when you first record.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "They show on your Watch too. The Watch asks for the microphone when you first record."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thông báo cũng hiện trên Apple Watch. Lần đầu ghi âm, Apple Watch xin quyền dùng micro."
           }
         }
       }
@@ -2452,6 +2486,40 @@
         }
       }
     },
+    "Remove your OpenAI key?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove your OpenAI key?"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xóa khóa OpenAI?"
+          }
+        }
+      }
+    },
+    "Recordings that need OpenAI wait until you add a key again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recordings that need OpenAI wait until you add a key again."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bản ghi âm cần OpenAI sẽ chờ đến khi bạn thêm lại khóa."
+          }
+        }
+      }
+    },
     "Retry": {
       "extractionState": "manual",
       "localizations": {
@@ -3810,23 +3878,6 @@
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "Undo in %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Undo in %@"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hoàn tác sau %@"
           }
         }
       }
