@@ -92,7 +92,13 @@ struct WristNoteApp: App {
     do {
       pipeline = try Self.pipeline(
         store: store.get(), selection: selection, reminders: reminders, calendar: calendar,
-        uploads: uploads, watchReachable: { Task { @MainActor in doubleTap.sendToWatch() } })
+        uploads: uploads,
+        watchReachable: {
+          Task { @MainActor in
+            doubleTap.sendToWatch()
+            outbox.sendEtiquetteAcknowledgement()
+          }
+        })
     } catch {
       pipeline = nil
       Logger(category: "app").error("Chunks from the Watch can't be received: \(error)")
@@ -107,7 +113,8 @@ struct WristNoteApp: App {
     let nextEvent = NextEventModel(
       calendar: calendar, outbox: outbox, templateNames: pipeline?.templateNames)
     _recording = State(
-      initialValue: PhoneRecording.session(receive: { try await commands.receive($0) }))
+      initialValue: PhoneRecording.session(
+        receive: { try await commands.receive($0) }, watch: outbox))
     // While VoiceOver or Switch Control runs, Undo waits for the Wearer's
     // next action rather than a time they may not have.
     _deletions = State(
@@ -197,12 +204,11 @@ struct WristNoteApp: App {
           .environment(imports)
           .environment(deletions)
           .environment(\.noteCommands, commands)
-          .explainsEtiquette(for: recording)
       case .failure:
         ContentUnavailableView(
           "Notes Unavailable",
           systemImage: "exclamationmark.triangle",
-          description: Text("Can't open your Notes.")
+          description: Text("Can’t open your Notes.")
         )
       }
     }

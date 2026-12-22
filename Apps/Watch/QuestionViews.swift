@@ -136,11 +136,11 @@ extension QuestionFailure {
   /// What the Wearer reads on the wrist when a question got no answer.
   var wristText: LocalizedStringResource {
     switch self {
-    case .noteNotReady: LocalizedStringResource("This Note isn't ready yet.")
+    case .noteNotReady: LocalizedStringResource("This Note isn’t ready yet.")
     case .noEngine:
       LocalizedStringResource("Add your OpenAI key on iPhone.")
     case .offline:
-      LocalizedStringResource("Couldn't reach OpenAI.")
+      LocalizedStringResource("Couldn’t reach OpenAI.")
     case .failed: LocalizedStringResource("No answer.")
     }
   }

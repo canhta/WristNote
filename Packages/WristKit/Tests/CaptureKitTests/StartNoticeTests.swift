@@ -1,7 +1,6 @@
 import CaptureKit
 import Foundation
 import NoteKit
-import Synchronization
 import TestScratch
 import Testing
 import TransferKit
@@ -17,12 +16,23 @@ struct StartNoticeTests {
   let store = ChunkStore(
     directory: TestScratch.path("StartNoticeTests"))
 
-  func recorder(
-    sound: (any StartSound)?, plays: @escaping @Sendable () -> Bool = { true }
-  ) -> Recorder {
+  /// The Wearer's settings, with the start sound on or off: the name of
+  /// their suite, which the Recorder opens at each start as the app does.
+  static func settings(soundOn: Bool = true) -> String {
+    let name = "StartNoticeTests-\(UUID())"
+    RecordingNotice.setPlaysStartSound(soundOn, in: defaults(name))
+    return name
+  }
+
+  static func defaults(_ name: String) -> UserDefaults {
+    UserDefaults(suiteName: name) ?? .standard
+  }
+
+  func recorder(sound: (any StartSound)?, settings: String = Self.settings()) -> Recorder {
     Recorder(
       source: source, transport: transport, store: store, startSound: sound,
-      playsStartSound: plays, clock: clock)
+      playsStartSound: { RecordingNotice.playsStartSound(during: $0, in: Self.defaults(settings)) },
+      clock: clock)
   }
 
   func record(_ recorder: Recorder, mode: Mode, seconds: Double = 65) async throws -> [Chunk] {
@@ -59,7 +69,7 @@ struct StartNoticeTests {
     let sound = ScriptedStartSound(source: source)
 
     let chunks = try await record(
-      recorder(sound: sound, plays: { false }), mode: .meeting, seconds: 5)
+      recorder(sound: sound, settings: Self.settings(soundOn: false)), mode: .meeting, seconds: 5)
 
     #expect(await sound.plays == 0)
     #expect(chunks.allSatisfy { !$0.metadata.recording.noticeGiven })
@@ -67,12 +77,12 @@ struct StartNoticeTests {
 
   @Test func theSettingIsReadAtEachStart() async throws {
     let sound = ScriptedStartSound(source: source)
-    let on = Mutable(false)
-    let recorder = recorder(sound: sound, plays: { on.value })
+    let settings = Self.settings(soundOn: false)
+    let recorder = recorder(sound: sound, settings: settings)
 
     _ = try await record(recorder, mode: .meeting, seconds: 1)
     #expect(await sound.plays == 0)
-    on.value = true
+    RecordingNotice.setPlaysStartSound(true, in: Self.defaults(settings))
     _ = try await record(recorder, mode: .meeting, seconds: 1)
     #expect(await sound.plays == 1)
   }
@@ -125,14 +135,5 @@ struct StartNoticeTests {
     await sound.finish()
     let noteID = try await first.value
     #expect(await recorder.phase == .recording(noteID: noteID))
-  }
-}
-
-final class Mutable: Sendable {
-  private let storage: Mutex<Bool>
-  init(_ value: Bool) { storage = Mutex(value) }
-  var value: Bool {
-    get { storage.withLock { $0 } }
-    set { storage.withLock { $0 = newValue } }
   }
 }

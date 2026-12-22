@@ -32,12 +32,14 @@ struct RecordingSessionTests {
     recordedOn: RecordingSource = .watch,
     store: ChunkStore? = ChunkStore(directory: TestScratch.path("Chunks")),
     microphoneAllowed: Bool = true,
-    notice: UserDefaults = Self.noticeSeen()
+    notice: UserDefaults = Self.noticeSeen(),
+    shareEtiquetteAcknowledgement: (@MainActor () -> Void)? = nil
   ) -> RecordingSession {
     RecordingSession(
       source: source, recordedOn: recordedOn, transport: transport, store: store,
       battery: battery, feedback: feedback, microphoneAllowed: { microphoneAllowed },
-      etiquetteSettings: notice, clock: clock, now: now)
+      etiquetteSettings: notice, shareEtiquetteAcknowledgement: shareEtiquetteAcknowledgement,
+      clock: clock, now: now)
   }
 
   /// Settings where the Wearer has not seen the etiquette explanation yet.
@@ -125,7 +127,7 @@ struct RecordingSessionTests {
     await session.resume()
 
     #expect(session.screen == .interrupted(elapsed: 0))
-    #expect(session.problem?.key == "Can't resume during a call.")
+    #expect(session.problem?.key == "Can’t resume during a call.")
   }
 
   @Test func anInterruptionLeftTooLongEndsAsAPartialNoteWithANotice() async throws {
@@ -179,45 +181,93 @@ struct RecordingSessionTests {
     #expect(await transport.finalChunk().metadata.isFinal)
   }
 
+  /// A Control, the Smart Stack, a complication, the iPhone's Record on
+  /// Watch notification and Siri all start through `start`, often with the
+  /// wrist down: nothing holds the Recording back, and the explanation shows
+  /// over it.
   @Test(arguments: [Mode.auto, .meeting, .lecture])
-  func theFirstRecordingThatMayHearOthersExplainsEtiquetteBeforeTheMicrophoneOpens(mode: Mode)
-    async
-  {
+  func theFirstRecordingThatMayHearOthersRecordsAtOnceUnderTheEtiquette(mode: Mode) async {
     let notice = Self.noticeUnseen()
     let session = session(notice: notice)
 
     await session.start(mode: mode)
+    await source.emit(seconds: 2)
 
+    guard case .recording = session.screen else {
+      Issue.record("not recording while the etiquette shows: \(session.screen)")
+      return
+    }
     #expect(session.explainsEtiquette)
-    #expect(session.screen == .ready)
-    #expect(feedback.actions.isEmpty)
+    #expect(session.mode == mode)
+    #expect(feedback.actions.count == 1)
 
-    await session.acknowledgeEtiquette()
+    session.acknowledgeEtiquette()
 
     #expect(!session.explainsEtiquette)
     guard case .recording = session.screen else {
-      Issue.record("not recording after Got it: \(session.screen)")
+      Issue.record("Got it changed the Recording: \(session.screen)")
       return
     }
-    #expect(session.mode == mode)
-    #expect(feedback.actions.count == 1)
-    #expect(!RecordingNotice.explainsEtiquette(before: mode, in: notice))
+    #expect(!RecordingNotice.explainsEtiquette(during: mode, in: notice))
+    await session.stop()
+    clock.advance(by: .seconds(5))
+    await eventually { session.screen == .ready }
+    #expect(await transport.finalChunk().metadata.isFinal)
   }
 
-  @Test func dismissingTheEtiquetteStartsNothingAndExplainsItAgainNextTime() async {
+  @Test func dismissingTheEtiquetteKeepsRecordingAndExplainsItAgainNextTime() async {
     let session = session(notice: Self.noticeUnseen())
 
     await session.start(mode: .meeting)
     session.dismissEtiquette()
 
     #expect(!session.explainsEtiquette)
-    #expect(session.screen == .ready)
-    #expect(feedback.actions.isEmpty)
-    await session.acknowledgeEtiquette()
-    #expect(session.screen == .ready)
+    guard case .recording = session.screen else {
+      Issue.record("not recording after the etiquette closed: \(session.screen)")
+      return
+    }
+    await session.stop()
+    clock.advance(by: .seconds(5))
+    await eventually { session.screen == .ready }
 
     await session.start(mode: .meeting)
     #expect(session.explainsEtiquette)
+  }
+
+  /// Got it on the iPhone, in onboarding or over an iPhone Recording,
+  /// reaches the Watch: its open explanation closes and the next Recording
+  /// shows none.
+  @Test func gotItOnTheIPhoneCoversTheWatch() async {
+    let watch = session(notice: Self.noticeUnseen())
+    let inbox = WatchInbox(
+      receiptsArrived: { _ in }, noteArrived: { _ in }, noteDeleted: { _ in },
+      settingsArrived: { _ in }, replyArrived: { _ in }, evidenceExpired: { _ in },
+      promptArrived: { _ in }, deliveryArrived: { _ in }, templateNamesArrived: { _ in },
+      etiquetteAcknowledged: { MainActor.assumeIsolated { watch.acknowledgeEtiquette() } })
+    let outbox = WatchOutbox(channel: DirectChannel(inbox: inbox))
+    let phoneNotice = Self.noticeUnseen()
+    let phone = RecordingSession(
+      source: ScriptedAudioSource(), recordedOn: .iPhone, transport: InMemoryTransport(),
+      store: ChunkStore(directory: TestScratch.path("PhoneChunks")),
+      microphoneAllowed: { true }, etiquetteSettings: phoneNotice,
+      shareEtiquetteAcknowledgement: { outbox.sendEtiquetteAcknowledgement(from: phoneNotice) },
+      clock: clock, now: now)
+
+    await watch.start(mode: .meeting)
+    #expect(watch.explainsEtiquette)
+
+    phone.acknowledgeEtiquette()
+
+    #expect(!watch.explainsEtiquette)
+    await watch.stop()
+    clock.advance(by: .seconds(5))
+    await eventually { watch.screen == .ready }
+    await watch.start(mode: .lecture)
+    #expect(!watch.explainsEtiquette)
+    guard case .recording = watch.screen else {
+      Issue.record("not recording: \(watch.screen)")
+      return
+    }
   }
 
   @Test func aMemoStartsAtOnceWithoutTheEtiquette() async {
@@ -248,7 +298,7 @@ struct RecordingSessionTests {
     await session.start()
 
     #expect(session.screen == .ready)
-    #expect(session.problem?.key == "Can't save Recordings.")
+    #expect(session.problem?.key == "Can’t save Recordings.")
   }
 }
 
@@ -270,4 +320,13 @@ struct RecordingSessionTests {
   ) {}
 
   func askForNotifications() async {}
+}
+
+/// The iPhone's user-info queue straight into the Watch's inbox.
+private struct DirectChannel: UserInfoChannel {
+  let inbox: WatchInbox
+
+  func send(_ userInfo: [String: Any]) {
+    inbox.receive(userInfo)
+  }
 }

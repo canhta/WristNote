@@ -55,11 +55,11 @@
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<false/>
 	<key>NSCalendarsFullAccessUsageDescription</key>
-	<string>WristNote adds an event's title and attendees to Notes recorded during it, and groups a repeating event's Notes into a Series.</string>
+	<string>WristNote adds an event’s title and attendees to Notes recorded during it, and groups a repeating event’s Notes into a Series.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>WristNote records what you say to write your Notes.</string>
 	<key>NSRemindersFullAccessUsageDescription</key>
-	<string>WristNote adds your Notes' to-dos to Reminders, with a link back to the Note.</string>
+	<string>WristNote adds your Notes’ to-dos to Reminders, with a link back to the Note.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>UIBackgroundModes</key>

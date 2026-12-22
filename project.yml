@@ -49,8 +49,8 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-        NSRemindersFullAccessUsageDescription: WristNote adds your Notes' to-dos to Reminders, with a link back to the Note.
-        NSCalendarsFullAccessUsageDescription: WristNote adds an event's title and attendees to Notes recorded during it, and groups a repeating event's Notes into a Series.
+        NSRemindersFullAccessUsageDescription: WristNote adds your Notes’ to-dos to Reminders, with a link back to the Note.
+        NSCalendarsFullAccessUsageDescription: WristNote adds an event’s title and attendees to Notes recorded during it, and groups a repeating event’s Notes into a Series.
         NSMicrophoneUsageDescription: WristNote records what you say to write your Notes.
         NSSupportsLiveActivities: true
         UIBackgroundModes: [audio, processing]

@@ -178,7 +178,7 @@ private struct RewriteConsequences: View {
   var body: some View {
     Text(
       template:
-        "The title, summary, sections and unsent Items are rewritten from the transcript. Items already sent stay and aren't sent again. Uses your OpenAI key."
+        "The title, summary, sections and unsent Items are rewritten from the transcript. Items already sent stay and aren’t sent again. Uses your OpenAI key."
     )
   }
 }

@@ -88,7 +88,7 @@ final class AudioImportModel {
   }
 
   func pickerFailed() {
-    problem = LocalizedStringResource("That file couldn't be opened.")
+    problem = LocalizedStringResource("That file couldn’t be opened.")
   }
 
   /// Stops the file being imported and removes what it had become; files
@@ -117,7 +117,7 @@ final class AudioImportModel {
 
   private func run(_ url: URL, isOurCopy: Bool) async {
     guard let store, let transport else {
-      problem = LocalizedStringResource("Can't save Recordings.")
+      problem = LocalizedStringResource("Can’t save Recordings.")
       return
     }
     importing = url.lastPathComponent
@@ -148,7 +148,7 @@ final class AudioImportModel {
         "Try an m4a, mp3 or wav file.")
     } catch {
       Self.logger.error("Import failed: \(error)")
-      problem = LocalizedStringResource("That file couldn't be opened.")
+      problem = LocalizedStringResource("That file couldn’t be opened.")
     }
   }
 

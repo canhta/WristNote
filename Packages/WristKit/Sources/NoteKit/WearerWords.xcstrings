@@ -18,13 +18,13 @@
         }
       }
     },
-    "Apple Intelligence isn't ready yet.": {
+    "Apple Intelligence isn’t ready yet.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apple Intelligence isn't ready yet."
+            "value": "Apple Intelligence isn’t ready yet."
           }
         },
         "vi": {
@@ -86,13 +86,13 @@
         }
       }
     },
-    "Couldn't write the Note": {
+    "Couldn’t write the Note": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couldn't write the Note"
+            "value": "Couldn’t write the Note"
           }
         },
         "vi": {
@@ -392,13 +392,13 @@
         }
       }
     },
-    "OpenAI refused your key, or it's out of credit.": {
+    "OpenAI refused your key, or it’s out of credit.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "OpenAI refused your key, or it's out of credit."
+            "value": "OpenAI refused your key, or it’s out of credit."
           }
         },
         "vi": {
@@ -562,13 +562,13 @@
         }
       }
     },
-    "That isn't in this Note.": {
+    "That isn’t in this Note.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "That isn't in this Note."
+            "value": "That isn’t in this Note."
           }
         },
         "vi": {
@@ -647,13 +647,13 @@
         }
       }
     },
-    "This iPhone can't transcribe this language.": {
+    "This iPhone can’t transcribe this language.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This iPhone can't transcribe this language."
+            "value": "This iPhone can’t transcribe this language."
           }
         },
         "vi": {

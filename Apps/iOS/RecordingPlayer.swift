@@ -111,7 +111,7 @@ final class RecordingPlayer: NSObject, AVAudioPlayerDelegate {
     } catch {
       Logger(category: "RecordingPlayer").error(
         "Recording for note \(note.id, privacy: .public) did not play: \(error)")
-      problem = LocalizedStringResource("This Recording can't be played.")
+      problem = LocalizedStringResource("This Recording can’t be played.")
       failedPlayback = playback
     }
   }

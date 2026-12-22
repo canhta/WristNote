@@ -128,7 +128,7 @@ struct NoteDetailView: View {
       CorrectWordView(note: note) { heard, meant in correct(heard, as: meant) }
     }
     .alert(
-      Text("This Recording can't be played."),
+      Text("This Recording can’t be played."),
       isPresented: Binding(
         get: { failedRowPlayback }, set: { if !$0 { player.stop() } })
     ) {}
@@ -312,7 +312,7 @@ struct NoteDetailView: View {
           }
           Text("The audio is still on this iPhone.")
           if !engineSetup.hasOpenAIKey {
-            Text("With your OpenAI key, OpenAI takes over when this iPhone can't.")
+            Text("With your OpenAI key, OpenAI takes over when this iPhone can’t.")
           }
         case .ready:
           EmptyView()

@@ -91,7 +91,7 @@ final class EngineSetupModel {
       try setup.accept(OpenAIDisclosure.current(), key: key)
     } catch {
       logger.error("Saving the key failed: \(error)")
-      problem = LocalizedStringResource("Couldn't save the key.")
+      problem = LocalizedStringResource("Couldn’t save the key.")
       return false
     }
     problem = nil
@@ -111,7 +111,7 @@ final class EngineSetupModel {
       read()
     } catch {
       logger.error("Removing the key failed: \(error)")
-      problem = LocalizedStringResource("Couldn't remove the key.")
+      problem = LocalizedStringResource("Couldn’t remove the key.")
     }
   }
 
@@ -123,11 +123,11 @@ final class EngineSetupModel {
         "Until you add your OpenAI key, Recordings wait safely on this iPhone.")
     case .appleIntelligenceUnavailable:
       LocalizedStringResource(
-        "Apple Intelligence can't write Notes now. Recordings wait safely until you set Writing to Automatic or OpenAI."
+        "Apple Intelligence can’t write Notes now. Recordings wait safely until you set Writing to Automatic or OpenAI."
       )
     case .onDeviceTranscriptionUnavailable:
       LocalizedStringResource(
-        "This iPhone can't transcribe on its own. Recordings wait safely until you set Transcription to Automatic or OpenAI."
+        "This iPhone can’t transcribe on its own. Recordings wait safely until you set Transcription to Automatic or OpenAI."
       )
     case nil: nil
     }
@@ -136,7 +136,7 @@ final class EngineSetupModel {
   /// What Settings shows while Notes can't be made: the Keychain refused to
   /// be read, or a stage cannot run.
   var setupProblem: LocalizedStringResource? {
-    cannotReadKey ? LocalizedStringResource("Couldn't read your OpenAI key.") : blockText
+    cannotReadKey ? LocalizedStringResource("Couldn’t read your OpenAI key.") : blockText
   }
 
   private func read() {

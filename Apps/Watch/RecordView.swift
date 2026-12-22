@@ -310,35 +310,45 @@ private struct RecordingMessages: View {
   }
 }
 
-/// Shown once, before the first Recording that may capture other people:
-/// the Wearer, not WristNote, must tell them. The Recording starts on Got it;
-/// closing the sheet starts nothing.
+/// Over the first Recordings that may capture other people, until the
+/// Wearer's Got it (here or on the iPhone): the Wearer, not WristNote, must
+/// tell them. The Recording runs underneath, so nothing is lost while it
+/// shows; closing it leaves it for the next Recording. Got it waits in the
+/// bottom toolbar, in reach at every size, and the words alone fill the
+/// screen above it: no glyph, so they fit at the default size.
 struct EtiquetteSheet: View {
+  let mode: Mode
   let acknowledge: () -> Void
 
   var body: some View {
     NavigationStack {
       ScrollView {
         VStack(spacing: Spacing.s) {
-          Image(systemName: "person.2.wave.2.fill")
-            .font(.title2)
-            .foregroundStyle(Palette.accent)
-            .accessibilityHidden(true)
-          Text("Tell people you're recording")
+          Text("Tell people you’re recording")
             .font(.headline)
             .multilineTextAlignment(.center)
             .accessibilityAddTraits(.isHeader)
-          Text(
-            "Telling them is up to you. Some places require their consent. Meetings play a start sound."
-          )
+          Group {
+            if RecordingNotice.playsStartSound(during: mode) {
+              Text(
+                "Telling them is up to you. Some places require their consent. Meetings play a start sound."
+              )
+            } else {
+              Text("Telling them is up to you. Some places require their consent.")
+            }
+          }
           .font(.footnote)
+        }
+        .scenePadding(.horizontal)
+      }
+      .toolbar {
+        ToolbarItem(placement: .bottomBar) {
           Button(action: acknowledge) {
             Text("Got it").foregroundStyle(Palette.onAccent)
           }
           .buttonStyle(.glassProminent)
           .tint(Palette.accentFill)
         }
-        .scenePadding(.horizontal)
       }
       .watchBackdrop(.neutral)
     }

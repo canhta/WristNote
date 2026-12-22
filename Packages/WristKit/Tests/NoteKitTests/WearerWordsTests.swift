@@ -98,7 +98,7 @@ import Testing
   }
 
   @Test func theFallbackAnswerIsInTheLanguageAsked() {
-    #expect(Answer.notInTranscriptText(in: Self.english) == "That isn't in this Note.")
+    #expect(Answer.notInTranscriptText(in: Self.english) == "That isn’t in this Note.")
     #expect(Answer.notInTranscriptText(in: Self.vietnamese) == "Điều này không có trong ghi chú.")
   }
 }

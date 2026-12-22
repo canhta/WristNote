@@ -53,7 +53,7 @@ struct TemplateLibraryView: View {
       } footer: {
         Text(
           template:
-            "Changing or deleting a Template doesn't change Notes already written."
+            "Changing or deleting a Template doesn’t change Notes already written."
         )
       }
     }
