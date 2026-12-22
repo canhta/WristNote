@@ -265,33 +265,40 @@ extension View {
         set: { if !$0 { session.dismissEtiquette() } })
     ) {
       EtiquetteSheet { Task { await session.acknowledgeEtiquette() } }
-        .presentationDetents([.medium])
     }
   }
 }
 
+/// Medium, or large and scrolling at accessibility sizes, so the words are
+/// never cut.
 private struct EtiquetteSheet: View {
   let acknowledge: () -> Void
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   var body: some View {
-    VStack(alignment: .leading, spacing: Spacing.m) {
-      Image(systemName: "person.2.wave.2.fill")
-        .font(.largeTitle)
-        .foregroundStyle(.secondary)
-        .accessibilityHidden(true)
-      Text("Tell people you're recording")
-        .font(.title2.bold())
-        .accessibilityAddTraits(.isHeader)
-      Text(
-        "Telling them is up to you. Some places require their consent. Meetings play a start sound."
-      )
-      Spacer(minLength: 0)
+    ScrollView {
+      VStack(alignment: .leading, spacing: Spacing.m) {
+        Image(systemName: "person.2.wave.2.fill")
+          .font(.largeTitle)
+          .foregroundStyle(.secondary)
+          .accessibilityHidden(true)
+        Text("Tell people you're recording")
+          .font(.title2.bold())
+          .accessibilityAddTraits(.isHeader)
+        Text(
+          "Telling them is up to you. Some places require their consent. Meetings play a start sound."
+        )
+      }
+      .padding(Spacing.xl)
+      .frame(maxWidth: .infinity, alignment: .leading)
     }
-    .padding(Spacing.xl)
-    .frame(maxWidth: .infinity, alignment: .leading)
+    .scrollBounceBehavior(.basedOnSize)
+    // Words that scroll under Got it never read through it.
+    .scrollEdgeEffectStyle(.hard, for: .bottom)
     .safeAreaBar(edge: .bottom) {
       ProminentButton("Got it", action: acknowledge)
         .padding(Spacing.xl)
     }
+    .presentationDetents(dynamicTypeSize.isAccessibilitySize ? [.large] : [.medium])
   }
 }

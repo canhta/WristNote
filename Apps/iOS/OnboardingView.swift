@@ -14,6 +14,7 @@ struct OnboardingView: View {
   @Environment(RemindersSetupModel.self) private var remindersSetup
   @Environment(\.motionPolicy) private var motion
   @Environment(\.dismiss) private var dismiss
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @State private var isSettingUpEngine = false
   /// The height the page can fill above the bottom bar.
   @State private var visibleHeight: CGFloat = 0
@@ -29,6 +30,18 @@ struct OnboardingView: View {
         } else {
           textPage
         }
+      }
+      // A page taller than the screen gets a hard edge, so its words never
+      // read through the action; one that fits shows no edge at all.
+      .scrollEdgeEffectStyle(overflows ? .hard : .soft, for: .bottom)
+      .onScrollGeometryChange(for: Fit.self) { geometry in
+        Fit(
+          visibleHeight: geometry.containerSize.height - geometry.contentInsets.top
+            - geometry.contentInsets.bottom,
+          contentHeight: geometry.contentSize.height)
+      } action: { _, fit in
+        visibleHeight = max(fit.visibleHeight, 0)
+        overflows = fit.contentHeight > fit.visibleHeight + 1
       }
       .id(model.step)
       .transition(motion.transition)
@@ -85,18 +98,8 @@ struct OnboardingView: View {
       .padding(.horizontal, Spacing.xl)
     }
     .scrollBounceBehavior(.basedOnSize)
-    // A page taller than the screen gets a hard edge, so its words never
-    // read through the action; one that fits shows no edge at all.
-    .scrollEdgeEffectStyle(overflows ? .hard : .soft, for: .bottom)
-    .onScrollGeometryChange(for: Fit.self) { geometry in
-      Fit(
-        visibleHeight: geometry.containerSize.height - geometry.contentInsets.top
-          - geometry.contentInsets.bottom,
-        contentHeight: geometry.contentSize.height)
-    } action: { _, fit in
-      visibleHeight = max(fit.visibleHeight, 0)
-      overflows = fit.contentHeight > fit.visibleHeight + 1
-    }
+    // The grouped background of the last page's list, on every page.
+    .background(Color(.systemGroupedBackground))
   }
 
   /// The last page: the optional settings as a grouped list under the
@@ -110,7 +113,6 @@ struct OnboardingView: View {
             .foregroundStyle(.secondary)
         }
         .listRowBackground(Color.clear)
-        .listRowInsets(EdgeInsets())
       }
       Section {
         NavigationLink {
@@ -131,22 +133,32 @@ struct OnboardingView: View {
     }
   }
 
-  /// An optional setting's row: its name and what it does, then On or Off.
-  private func choice(
+  /// An optional setting's row: its name and what it does, then On or Off,
+  /// trailing, or under them at accessibility sizes so no word breaks.
+  @ViewBuilder private func choice(
     _ title: LocalizedStringKey, detail: LocalizedStringKey, systemImage: String, isOn: Bool
   ) -> some View {
-    LabeledContent {
-      isOn ? Text("On") : Text("Off")
-    } label: {
-      Label {
-        VStack(alignment: .leading, spacing: Spacing.xs) {
-          Text(title)
-          Text(detail)
-            .font(.subheadline)
-            .foregroundStyle(.secondary)
+    let state = isOn ? Text("On") : Text("Off")
+    let name = VStack(alignment: .leading, spacing: Spacing.xs) {
+      Text(title)
+      Text(detail)
+        .font(.subheadline)
+        .foregroundStyle(.secondary)
+      if dynamicTypeSize.isAccessibilitySize {
+        state.foregroundStyle(.secondary)
+      }
+    }
+    if dynamicTypeSize.isAccessibilitySize {
+      name
+    } else {
+      LabeledContent {
+        state
+      } label: {
+        Label {
+          name
+        } icon: {
+          Image(systemName: systemImage)
         }
-      } icon: {
-        Image(systemName: systemImage)
       }
     }
   }
@@ -166,6 +178,7 @@ struct OnboardingView: View {
       .accessibilityHidden(true)
     Text(title)
       .font(.largeTitle.bold())
+      .foregroundStyle(.primary)
       .accessibilityAddTraits(.isHeader)
   }
 
