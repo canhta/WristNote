@@ -145,13 +145,40 @@ private struct RecordingFace: View {
       .accessibilityLabel("Stop")
     }
     Spacer(minLength: 0)
-    HStack(spacing: Spacing.l) {
-      Button("Mark", systemImage: "flag.fill", action: mark)
-      Button("Pause", systemImage: "pause.fill", action: pause)
+    MarkAndPause(mark: mark, pause: pause)
+  }
+}
+
+/// Mark and Pause, side by side; at accessibility sizes one above the other,
+/// full width, so no word breaks.
+private struct MarkAndPause: View {
+  let mark: () -> Void
+  let pause: () -> Void
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+  var body: some View {
+    let stacked = dynamicTypeSize.isAccessibilitySize
+    let layout =
+      stacked
+      ? AnyLayout(VStackLayout(spacing: Spacing.m))
+      : AnyLayout(HStackLayout(spacing: Spacing.l))
+    layout {
+      button("Mark", systemImage: "flag.fill", fills: stacked, action: mark)
+      button("Pause", systemImage: "pause.fill", fills: stacked, action: pause)
     }
     .buttonStyle(.glass)
     .controlSize(.extraLarge)
-    .labelStyle(.titleAndIcon)
+  }
+
+  private func button(
+    _ title: LocalizedStringKey, systemImage: String, fills: Bool, action: @escaping () -> Void
+  ) -> some View {
+    Button(action: action) {
+      Label(title, systemImage: systemImage)
+        .labelStyle(.titleAndIcon)
+        .lineLimit(1)
+        .frame(maxWidth: fills ? .infinity : nil)
+    }
   }
 }
 
@@ -250,11 +277,9 @@ private struct StoppedFace: View {
       .buttonBorderShape(.circle)
     }
     Spacer(minLength: 0)
-    // The ring is the time left; the foot only holds the place of the
-    // other faces' buttons, so the ring does not move.
-    Button("Undo", systemImage: "arrow.uturn.backward") {}
-      .buttonStyle(.glass)
-      .controlSize(.extraLarge)
+    // The ring is the time left; the foot only holds the place of Mark and
+    // Pause, so the ring does not move.
+    MarkAndPause(mark: {}, pause: {})
       .hidden()
       .accessibilityHidden(true)
   }
@@ -265,7 +290,7 @@ private struct StoppedFace: View {
 /// Wearer, not WristNote, must tell them. The Recording runs underneath, so
 /// nothing is lost while it shows. Medium, or large and scrolling at
 /// accessibility sizes, so the words are never cut; Close leaves it for the
-/// next Recording.
+/// next Recording. Opaque, so the red Stop does not glow through it.
 private struct EtiquetteSheet: View {
   let mode: Mode
   let acknowledge: () -> Void
@@ -290,12 +315,18 @@ private struct EtiquetteSheet: View {
         .frame(maxWidth: .infinity, alignment: .leading)
       }
       .scrollBounceBehavior(.basedOnSize)
-      // At accessibility sizes the words scroll under Got it and never read
-      // through it; otherwise they fit, and the sheet stays one piece of glass.
-      .scrollEdgeEffectStyle(dynamicTypeSize.isAccessibilitySize ? .hard : .soft, for: .bottom)
+      // At accessibility sizes the words scroll under the close button and
+      // Got it, behind hard edges, and the bar is opaque to the screen's
+      // foot, so nothing reads through or under it; otherwise they fit.
+      .scrollEdgeEffectStyle(dynamicTypeSize.isAccessibilitySize ? .hard : .soft, for: .all)
       .safeAreaBar(edge: .bottom) {
         ProminentButton("Got it", action: acknowledge)
           .padding(Spacing.xl)
+          .background {
+            if dynamicTypeSize.isAccessibilitySize {
+              Rectangle().fill(.background).ignoresSafeArea(edges: .bottom)
+            }
+          }
       }
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
@@ -304,6 +335,7 @@ private struct EtiquetteSheet: View {
       }
     }
     .presentationDetents(dynamicTypeSize.isAccessibilitySize ? [.large] : [.medium])
+    .presentationBackground(.background)
   }
 }
 

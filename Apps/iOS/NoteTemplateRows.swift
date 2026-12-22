@@ -5,18 +5,27 @@ import SwiftUI
 
 /// Writing a ready Note again, with another Template or an instruction for
 /// this Note alone: chosen from the Note's More menu or the Details row that
-/// says its Template changed, and confirmed first, saying what changes.
+/// says its Template changed, and confirmed first where it was chosen.
 @MainActor @Observable
 final class NoteRewrite {
+  /// Where a re-write was chosen, which its confirmation points at.
+  enum Source {
+    case details
+    case menu
+  }
+
   /// A re-write the Wearer has chosen and not yet confirmed.
   struct Pending: Identifiable {
     let id = UUID()
     let rewrite: TemplateRewrite
     let name: String
+    let source: Source
   }
 
   var pending: Pending?
   var isGivingInstruction = false
+  /// Whether the OpenAI key's page is open, for a re-write that needs it.
+  var isAddingKey = false
   private(set) var isWriting = false
   private(set) var failure: (any Error)?
 
@@ -68,12 +77,14 @@ struct NoteTemplateRows: View {
           .foregroundStyle(.secondary)
           .frame(maxWidth: .infinity, alignment: .leading)
         Button {
-          rewrite.pending = .init(rewrite: .template(id), name: templates.name(of: id))
+          rewrite.pending = .init(
+            rewrite: .template(id), name: templates.name(of: id), source: .details)
         } label: {
           Text(template: "Write Again")
         }
         .buttonStyle(.bordered)
         .disabled(rewrite.isWriting)
+        .rewriteConfirmation(rewrite, of: note, from: .details)
       }
     }
     if rewrite.isWriting {
@@ -87,6 +98,9 @@ struct NoteTemplateRows: View {
     if let failure = rewrite.failure {
       ProblemLabel(failure.templateProblem)
         .font(.subheadline)
+      if failure as? RewriteError == .noEngine {
+        Button("Add Key", systemImage: "key") { rewrite.isAddingKey = true }
+      }
     }
   }
 }
@@ -102,7 +116,8 @@ struct RewriteMenu: View {
     Menu {
       ForEach(templates.all) { template in
         Button {
-          rewrite.pending = .init(rewrite: .template(template.id), name: template.name)
+          rewrite.pending = .init(
+            rewrite: .template(template.id), name: template.name, source: .menu)
         } label: {
           if note.appliedTemplate?.id == template.id {
             Label(template.name, systemImage: "checkmark")
@@ -133,9 +148,16 @@ struct RewriteMenu: View {
 }
 
 extension View {
-  /// The confirmation before a re-write, and the instruction sheet.
+  /// The instruction sheet, and the key's page for a re-write that needs it.
   func noteRewrite(_ rewrite: NoteRewrite, of note: Note) -> some View {
     modifier(NoteRewriteModifier(rewrite: rewrite, note: note))
+  }
+
+  /// The confirmation of a re-write chosen from `source`, pointing at it.
+  func rewriteConfirmation(
+    _ rewrite: NoteRewrite, of note: Note, from source: NoteRewrite.Source
+  ) -> some View {
+    modifier(RewriteConfirmation(rewrite: rewrite, note: note, source: source))
   }
 }
 
@@ -146,40 +168,62 @@ private struct NoteRewriteModifier: ViewModifier {
 
   func body(content: Content) -> some View {
     content
+      .sheet(isPresented: $rewrite.isGivingInstruction) {
+        InstructionSheet { instruction in
+          rewrite.write(.oneOff(instruction), of: note.id, with: commands)
+        }
+      }
+      .sheet(isPresented: $rewrite.isAddingKey) { EngineSetupView() }
+  }
+}
+
+/// Before a re-write: Write Again, or, with no OpenAI key and nothing else
+/// that writes, Add Key, since it would only fail.
+private struct RewriteConfirmation: ViewModifier {
+  let rewrite: NoteRewrite
+  let note: Note
+  let source: NoteRewrite.Source
+  @Environment(\.noteCommands) private var commands
+  @Environment(EngineSetupModel.self) private var engineSetup
+
+  private var needsKey: Bool { !engineSetup.isReady && !engineSetup.hasOpenAIKey }
+
+  func body(content: Content) -> some View {
+    content
       .confirmationDialog(
         Text(template: "Write this Note again with \(rewrite.pending?.name ?? "")?"),
         isPresented: Binding(
-          get: { rewrite.pending != nil }, set: { if !$0 { rewrite.pending = nil } }),
+          get: { rewrite.pending?.source == source },
+          set: { if !$0 { rewrite.pending = nil } }),
         titleVisibility: .visible, presenting: rewrite.pending
       ) { pending in
-        Button {
-          rewrite.write(pending.rewrite, of: note.id, with: commands)
-        } label: {
-          Text(template: "Write Again")
+        if needsKey {
+          Button("Add Key") { rewrite.isAddingKey = true }
+        } else {
+          Button {
+            rewrite.write(pending.rewrite, of: note.id, with: commands)
+          } label: {
+            Text(template: "Write Again")
+          }
         }
         Button(role: .cancel) {
         } label: {
           Text(template: "Cancel")
         }
       } message: { _ in
-        RewriteConsequences()
-      }
-      .sheet(isPresented: $rewrite.isGivingInstruction) {
-        InstructionSheet { instruction in
-          rewrite.write(.oneOff(instruction), of: note.id, with: commands)
+        if needsKey {
+          Text(template: "Needs your OpenAI key.")
+        } else {
+          RewriteConsequences()
         }
       }
   }
 }
 
-/// What writing a Note again changes and what it leaves alone, said before it
-/// happens.
+/// What writing a Note again leaves alone, said before it happens.
 private struct RewriteConsequences: View {
   var body: some View {
-    Text(
-      template:
-        "The title, summary, sections and unsent Items are rewritten from the transcript. Items already sent stay and aren’t sent again. Uses your OpenAI key."
-    )
+    Text(template: "Items already sent stay as they are.")
   }
 }
 

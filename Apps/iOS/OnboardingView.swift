@@ -7,7 +7,8 @@ import SwiftUI
 /// Reminders, each the Settings page it is also reachable from. One page at a
 /// time (DESIGN.md, Components): the step's glyph, a large left-aligned title, one or two
 /// sentences in secondary, and one action at the bottom (with Not Now under it while the
-/// key is missing). The last page is a grouped list whose rows push Calendar and Reminders.
+/// key is missing). Every page is a grouped list led by that header, so it stays in place
+/// from page to page; the last page's rows push Calendar and Reminders.
 struct OnboardingView: View {
   @Environment(OnboardingModel.self) private var model
   @Environment(EngineSetupModel.self) private var engineSetup
@@ -19,107 +20,79 @@ struct OnboardingView: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @State private var isSettingUpEngine = false
-  /// The height the page can fill above the bottom bar.
-  @State private var visibleHeight: CGFloat = 0
-  /// Whether the page is taller than that, and scrolls under the bar.
+  /// Whether the page is taller than the space above the bottom bar, and
+  /// scrolls under it.
   @State private var overflows = false
-  /// How far the last page's header sits in from the list's edge.
+  /// How far the header sits in from the list's edge.
   @State private var headerLead: CGFloat = 0
   @ScaledMetric(relativeTo: .largeTitle) private var glyphSize: CGFloat = 52
 
   var body: some View {
     NavigationStack {
-      Group {
-        if model.step == .calendarAndReminders {
-          choicesPage
-        } else {
-          textPage
+      page
+        // A page taller than the screen gets a hard edge and an opaque bar,
+        // so its words never read through or under the action; one that fits
+        // shows no edge at all.
+        .scrollEdgeEffectStyle(overflows ? .hard : .soft, for: .bottom)
+        .onScrollGeometryChange(for: Bool.self) { geometry in
+          geometry.contentSize.height
+            > geometry.containerSize.height - geometry.contentInsets.top
+            - geometry.contentInsets.bottom + 1
+        } action: { _, overflowing in
+          overflows = overflowing
         }
-      }
-      // A page taller than the screen gets a hard edge, so its words never
-      // read through the action; one that fits shows no edge at all.
-      .scrollEdgeEffectStyle(overflows ? .hard : .soft, for: .bottom)
-      .onScrollGeometryChange(for: Fit.self) { geometry in
-        Fit(
-          visibleHeight: geometry.containerSize.height - geometry.contentInsets.top
-            - geometry.contentInsets.bottom,
-          contentHeight: geometry.contentSize.height)
-      } action: { _, fit in
-        visibleHeight = max(fit.visibleHeight, 0)
-        overflows = fit.contentHeight > fit.visibleHeight + 1
-      }
-      .id(model.step)
-      .transition(motion.transition)
-      // One prominent action: on the key's page, until an Engine is ready,
-      // adding the key is the step, and Not Now leaves it for later
-      // (Recordings wait, and the Notes screen offers the key); then Continue.
-      .safeAreaBar(edge: .bottom) {
-        VStack(spacing: Spacing.xs) {
-          if needsKey {
-            ProminentButton("Add Key") { isSettingUpEngine = true }
-            Button {
-              Task { await advance() }
-            } label: {
-              Text("Not Now")
-                .frame(maxWidth: .infinity, minHeight: 44)
-                .contentShape(.rect)
+        .id(model.step)
+        .transition(motion.transition)
+        // One prominent action: on the key's page, until an Engine is ready,
+        // adding the key is the step, and Not Now leaves it for later
+        // (Recordings wait, and the Notes screen offers the key); then Continue.
+        .safeAreaBar(edge: .bottom) {
+          VStack(spacing: Spacing.xs) {
+            if needsKey {
+              ProminentButton("Add Key") { isSettingUpEngine = true }
+              Button {
+                Task { await advance() }
+              } label: {
+                Text("Not Now")
+                  .frame(maxWidth: .infinity, minHeight: 44)
+                  .contentShape(.rect)
+              }
+              .buttonStyle(.borderless)
+            } else {
+              ProminentButton(advanceTitle) { Task { await advance() } }
             }
-            .buttonStyle(.borderless)
-          } else {
-            ProminentButton(advanceTitle) { Task { await advance() } }
+          }
+          .padding(.horizontal, Spacing.xl)
+          .padding(.bottom, Spacing.s)
+          .background {
+            if overflows {
+              Rectangle().fill(Color(.systemGroupedBackground)).ignoresSafeArea(edges: .bottom)
+            }
           }
         }
-        .padding(.horizontal, Spacing.xl)
-        .padding(.bottom, Spacing.s)
-      }
-      .animation(motion.animation(.reveal), value: model.step)
+        .animation(motion.animation(.reveal), value: model.step)
     }
     .interactiveDismissDisabled()
     .sheet(isPresented: $isSettingUpEngine) { EngineSetupView() }
   }
 
-  /// A page of words: its block sits a little above the middle, its optical
-  /// centre: two parts of the free space above it, three below. When it is
-  /// taller than the screen it scrolls under the bottom bar, behind its
-  /// scroll edge.
-  private var textPage: some View {
-    ScrollView {
-      VStack(alignment: .leading, spacing: 0) {
-        Spacer(minLength: Spacing.xl)
-        Spacer(minLength: 0)
+  /// The step's page: its header, the same on every page, then the last
+  /// page's choices. The header starts where a row's words do, whatever
+  /// margin the list keeps on this iPhone.
+  private var page: some View {
+    Form {
+      Section {
         VStack(alignment: .leading, spacing: Spacing.l) {
           header
           switch model.step {
           case .permissions, nil: permissions
           case .engine: engine
-          case .calendarAndReminders: EmptyView()
+          case .calendarAndReminders:
+            Text("Both are optional.")
+              .foregroundStyle(.secondary)
           }
         }
-        Spacer(minLength: Spacing.xl)
-        Spacer(minLength: 0)
-        Spacer(minLength: 0)
-      }
-      .frame(maxWidth: .infinity, minHeight: visibleHeight, alignment: .leading)
-      .padding(.horizontal, Spacing.xl)
-    }
-    .scrollBounceBehavior(.basedOnSize)
-    // The grouped background of the last page's list, on every page.
-    .background(Color(.systemGroupedBackground))
-  }
-
-  /// The last page: the optional settings as a grouped list under the
-  /// step's header, each row pushing its Settings page, then the one-time
-  /// word on telling people, whose Got it counts on the Watch too. The
-  /// header starts where the other pages' words do, whatever margin the
-  /// list keeps on this iPhone.
-  private var choicesPage: some View {
-    Form {
-      Section {
-        VStack(alignment: .leading, spacing: Spacing.l) {
-          header
-          Text("Both are optional.")
-            .foregroundStyle(.secondary)
-        }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.leading, headerLead)
         .onGeometryChange(for: CGFloat.self) {
           $0.frame(in: .global).minX
@@ -129,45 +102,57 @@ struct OnboardingView: View {
         .listRowInsets(EdgeInsets())
         .listRowBackground(Color.clear)
       }
-      Section {
-        NavigationLink {
-          CalendarSettingsView()
-        } label: {
-          choice(
-            "Calendar", detail: "Names Notes after your meetings.", systemImage: "calendar",
-            isOn: calendarSetup.isOn)
-        }
-        NavigationLink {
-          RemindersSettingsView()
-        } label: {
-          choice(
-            "Reminders", detail: "Adds your to-dos.", systemImage: "checklist",
-            isOn: remindersSetup.isOn)
+      if model.step == .calendarAndReminders {
+        choices
+      }
+    }
+  }
+
+  /// The last page's choices: the optional settings, each row pushing its
+  /// Settings page, then the one-time word on telling people, whose Got it
+  /// counts on the Watch too.
+  @ViewBuilder private var choices: some View {
+    Section {
+      NavigationLink {
+        CalendarSettingsView()
+      } label: {
+        choice(
+          "Calendar", detail: "Names Notes after your meetings.", systemImage: "calendar",
+          isOn: calendarSetup.isOn)
+      }
+      NavigationLink {
+        RemindersSettingsView()
+      } label: {
+        choice(
+          "Reminders", detail: "Adds your to-dos.", systemImage: "checklist",
+          isOn: remindersSetup.isOn)
+      }
+    }
+    Section {
+      let etiquette = VStack(alignment: .leading, spacing: Spacing.xs) {
+        Text("Tell people you’re recording")
+        EtiquetteText(mode: nil)
+          .font(.subheadline)
+          .foregroundStyle(.secondary)
+      }
+      // Without its glyph at accessibility sizes, as the rows above.
+      if dynamicTypeSize.isAccessibilitySize {
+        etiquette
+      } else {
+        Label {
+          etiquette
+        } icon: {
+          Image(systemName: "person.2.wave.2")
         }
       }
-      Section {
-        let etiquette = VStack(alignment: .leading, spacing: Spacing.xs) {
-          Text("Tell people you’re recording")
-          EtiquetteText(mode: nil)
-            .font(.subheadline)
-            .foregroundStyle(.secondary)
-        }
-        // Without its glyph at accessibility sizes, as the rows above.
-        if dynamicTypeSize.isAccessibilitySize {
-          etiquette
-        } else {
-          Label {
-            etiquette
-          } icon: {
-            Image(systemName: "person.2.wave.2")
-          }
-        }
-        if !etiquetteAcknowledged {
-          Button("Got it") { recording.acknowledgeEtiquette() }
+      // An action row led by its glyph, as in Settings, so it never reads
+      // as one more line of the words above.
+      if !etiquetteAcknowledged {
+        Button("Got it", systemImage: "hand.thumbsup") {
+          withAnimation(motion.animation(.reveal)) { recording.acknowledgeEtiquette() }
         }
       }
     }
-    .animation(motion.animation(.reveal), value: etiquetteAcknowledged)
   }
 
   /// An optional setting's row: its name and what it does, then On or Off,
@@ -200,18 +185,15 @@ struct OnboardingView: View {
     }
   }
 
-  /// How the page sits in the scroll view.
-  private struct Fit: Equatable {
-    let visibleHeight: CGFloat
-    let contentHeight: CGFloat
-  }
-
   /// The step's glyph and title.
   @ViewBuilder private var header: some View {
+    // In a box of one height, so the title sits in the same place on
+    // every page, however tall the step's glyph is.
     Image(systemName: systemImage)
       .font(.system(size: glyphSize))
       .symbolRenderingMode(.hierarchical)
       .foregroundStyle(.primary)
+      .frame(height: glyphSize * 1.4, alignment: .bottom)
       .accessibilityHidden(true)
     Text(title)
       .font(.largeTitle.bold())

@@ -280,6 +280,14 @@ import Testing
     #expect(!applied.isOutdated(comparedWith: applied.template))
   }
 
+  @Test func aSectionSayingOnlyNotDiscussedIsToldApartInBothLanguages() {
+    #expect(NoteSection(heading: "Risks", text: "- Not discussed.").isNotDiscussed)
+    #expect(NoteSection(heading: "Rủi ro", text: "- Không được nhắc đến.").isNotDiscussed)
+    #expect(
+      !NoteSection(heading: "Risks", text: "- Not discussed.\n- Budget slips.").isNotDiscussed)
+    #expect(!NoteSection(heading: "Risks", text: "- Not discussed with Legal yet.").isNotDiscussed)
+  }
+
   @Test func aOneOffInstructionKeepsNoTemplateID() {
     let oneOff = Template(name: "One-off", instructions: "Only the numbers.")
     let applied = ResolvedTemplate(template: oneOff, source: .oneOff).applied

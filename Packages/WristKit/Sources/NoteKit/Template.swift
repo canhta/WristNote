@@ -178,6 +178,19 @@ public struct NoteSection: Codable, Hashable, Sendable {
       return row.isEmpty ? nil : row
     }
   }
+
+  /// Whether the section says only that the Recording never touched it: the
+  /// one line the summary pass writes then, in either Note language
+  /// (`note-sections`).
+  public var isNotDiscussed: Bool {
+    guard lines.count == 1, let line = lines.first else { return false }
+    let said = line.trimmingCharacters(in: CharacterSet(charactersIn: ". ")).folded
+    return Self.notDiscussed.contains(said)
+  }
+
+  private static let notDiscussed: Set<String> = [
+    "Not discussed".folded, "Không được nhắc đến".folded,
+  ]
 }
 
 /// What a Note keeps of the Template it was written with: the ID it came

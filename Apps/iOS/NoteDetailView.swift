@@ -119,6 +119,7 @@ struct NoteDetailView: View {
       }
       ToolbarItem(placement: .topBarTrailing) {
         moreMenu
+          .rewriteConfirmation(rewrite, of: note, from: .menu)
       }
     }
     .sheet(isPresented: $isAddingToReminders) {
@@ -406,6 +407,17 @@ struct NoteDetailView: View {
         SectionHeading(Text(section.heading))
       }
     }
+    // The sections the Recording never touched, named on one quiet line
+    // instead of cards as loud as the ones with something to say.
+    let untouched = notDiscussedHeadings
+    if !untouched.isEmpty {
+      Section {
+        Text("Not discussed: \(untouched.formatted(.list(type: .and)))")
+          .font(.subheadline)
+          .foregroundStyle(.secondary)
+          .listRowBackground(Color.clear)
+      }
+    }
     let groups = otherGroups
     let singles = groups.filter { $0.rows.count == 1 }.flatMap(\.rows)
     ForEach(groups) { group in
@@ -435,14 +447,21 @@ struct NoteDetailView: View {
   private var hasWords: Bool { note.segments.contains { !$0.text.isEmpty } }
 
   /// The Template's sections, without the lines that only say again part of
-  /// the one-liner shown above them; a section left empty goes.
+  /// the one-liner shown above them; a section left empty goes, and so does
+  /// one that was not discussed.
   private var sections: [(heading: String, lines: [String])] {
     note.sections.compactMap { section in
+      guard !section.isNotDiscussed else { return nil }
       let lines = section.lines.filter {
         !(showsOneLiner && Restatement.repeatsAnyClause($0, of: note.oneLiner))
       }
       return lines.isEmpty ? nil : (section.heading, lines)
     }
+  }
+
+  /// The headings of the Template's sections the Recording never touched.
+  private var notDiscussedHeadings: [String] {
+    note.sections.filter(\.isNotDiscussed).map(\.heading)
   }
 
   /// The Items that are not to-dos and the Flagged Marks, by kind: Follow-ups

@@ -817,23 +817,6 @@
         }
       }
     },
-    "The title, summary, sections and unsent Items are rewritten from the transcript. Items already sent stay and aren’t sent again. Uses your OpenAI key.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The title, summary, sections and unsent Items are rewritten from the transcript. Items already sent stay and aren’t sent again. Uses your OpenAI key."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tiêu đề, tóm tắt, các phần và những mục chưa gửi được viết lại từ bản chép lời. Mục đã gửi giữ nguyên và không gửi lại. Dùng khóa OpenAI của bạn."
-          }
-        }
-      }
-    },
     "Then": {
       "extractionState": "manual",
       "localizations": {
@@ -1340,6 +1323,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mẫu đã thay đổi."
+          }
+        }
+      }
+    },
+    "Items already sent stay as they are.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Items already sent stay as they are."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Các mục đã gửi giữ nguyên."
+          }
+        }
+      }
+    },
+    "Needs your OpenAI key.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Needs your OpenAI key."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cần khóa OpenAI của bạn."
           }
         }
       }
