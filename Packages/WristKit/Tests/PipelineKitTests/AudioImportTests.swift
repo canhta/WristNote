@@ -100,6 +100,39 @@ import WristKitTestSupport
     }
   }
 
+  /// The Wearer finds the file they imported by its name: it names the Note
+  /// until the Note is written, which then gives its own title.
+  @Test @MainActor func anImportedNoteIsNamedByItsFileUntilItIsWritten() async throws {
+    let waiting = NotePipeline(
+      modelContainer: container,
+      inbox: ChunkInbox(directory: directory.appending(path: "waiting")),
+      audioDirectory: directory.appending(path: "audio"),
+      engine: { nil },
+      destinations: []
+    )
+    let transport = LocalChunkTransport(
+      receive: { try await waiting.receive($0) }, acknowledge: { try store.acknowledge($0) })
+    let file = try writeWAV(seconds: 2, name: "Board review.wav")
+
+    _ = try await AudioFileImport.record(
+      file, recordedAt: nil, transport: transport, store: store)
+
+    try await waitUntil { (try? notes())?.first?.status == .queued }
+    let note = try #require(try notes().first)
+    #expect(note.title.hasSuffix("Board review"))
+    #expect(!note.title.hasSuffix(".wav"))
+  }
+
+  @Test @MainActor func aWrittenImportedNoteHasItsOwnTitle() async throws {
+    let file = try writeWAV(seconds: 2, name: "Board review.wav")
+
+    _ = try await AudioFileImport.record(
+      file, recordedAt: nil, transport: transport, store: store)
+
+    try await waitUntil { (try? notes())?.first?.status == .ready }
+    #expect(try notes().first?.title == Fixture.draft().title)
+  }
+
   /// Voice Memos and most call apps write AAC in an .m4a file.
   @Test @MainActor func anAACFileImportsToo() async throws {
     let file = directory.appending(path: "\(UUID().uuidString)-memo.m4a")

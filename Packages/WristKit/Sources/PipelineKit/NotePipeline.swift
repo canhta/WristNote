@@ -148,7 +148,9 @@ public actor NotePipeline: ModelActor {
     guard let progress = try inbox.progress(noteID: noteID) else { return }
     let note =
       try note(noteID)
-      ?? insertNote(noteID, recordedAt: progress.startedAt, source: progress.source)
+      ?? insertNote(
+        noteID, recordedAt: progress.startedAt, source: progress.source,
+        title: progress.fileName ?? "")
     try reopenIfMoreArrived(note, progress)
     guard note.status == .syncing else { return }
     if progress.isComplete {
@@ -238,9 +240,14 @@ public actor NotePipeline: ModelActor {
     try modelContext.fetch(FetchDescriptor<Note>(predicate: #Predicate { $0.id == noteID })).first
   }
 
-  func insertNote(_ noteID: UUID, recordedAt: Date, source: RecordingSource) throws -> Note {
+  /// A new Note for a Recording whose first Chunk arrived; an imported one is
+  /// named by its file (`title`) until it is written.
+  func insertNote(_ noteID: UUID, recordedAt: Date, source: RecordingSource, title: String) throws
+    -> Note
+  {
     let note = Note(id: noteID, recordedAt: recordedAt)
     note.source = source
+    note.title = title
     note.lastChunkAt = now()
     modelContext.insert(note)
     try modelContext.save()
