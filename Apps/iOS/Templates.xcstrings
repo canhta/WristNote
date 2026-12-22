@@ -579,13 +579,13 @@
         }
       }
     },
-    "Changing or deleting a Template doesn't change Notes already written.": {
+    "Changing or deleting a Template doesn’t change Notes already written.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Changing or deleting a Template doesn't change Notes already written."
+            "value": "Changing or deleting a Template doesn’t change Notes already written."
           }
         },
         "vi": {
@@ -783,13 +783,13 @@
         }
       }
     },
-    "Couldn't connect. Nothing was changed.": {
+    "Couldn’t connect. Nothing was changed.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couldn't connect. Nothing was changed."
+            "value": "Couldn’t connect. Nothing was changed."
           }
         },
         "vi": {
@@ -800,13 +800,13 @@
         }
       }
     },
-    "The default of this event's Series.": {
+    "The default of this event’s Series.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The default of this event's Series."
+            "value": "The default of this event’s Series."
           }
         },
         "vi": {
@@ -817,13 +817,13 @@
         }
       }
     },
-    "The title, summary, sections and unsent Items are rewritten from the transcript. Items already sent stay and aren't sent again. Uses your OpenAI key.": {
+    "The title, summary, sections and unsent Items are rewritten from the transcript. Items already sent stay and aren’t sent again. Uses your OpenAI key.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The title, summary, sections and unsent Items are rewritten from the transcript. Items already sent stay and aren't sent again. Uses your OpenAI key."
+            "value": "The title, summary, sections and unsent Items are rewritten from the transcript. Items already sent stay and aren’t sent again. Uses your OpenAI key."
           }
         },
         "vi": {
@@ -851,13 +851,13 @@
         }
       }
     },
-    "This Note isn't ready yet. Nothing was changed.": {
+    "This Note isn’t ready yet. Nothing was changed.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This Note isn't ready yet. Nothing was changed."
+            "value": "This Note isn’t ready yet. Nothing was changed."
           }
         },
         "vi": {
@@ -885,13 +885,13 @@
         }
       }
     },
-    "This Template can't be used. Nothing was changed.": {
+    "This Template can’t be used. Nothing was changed.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This Template can't be used. Nothing was changed."
+            "value": "This Template can’t be used. Nothing was changed."
           }
         },
         "vi": {
@@ -987,13 +987,13 @@
         }
       }
     },
-    "What it's for": {
+    "What it’s for": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "What it's for"
+            "value": "What it’s for"
           }
         },
         "vi": {

@@ -18,6 +18,7 @@ import TransferKit
     var prompts: [RecordPrompt] = []
     var deliveries: [DeliveryResult] = []
     var templateNames: [WatchTemplateNames] = []
+    var etiquetteAcknowledgements = 0
   }
 
   /// The Watch's side: records what its inbox hands on.
@@ -35,7 +36,9 @@ import TransferKit
         evidenceExpired: { noteID in self.received.withLock { $0.expiries.append(noteID) } },
         promptArrived: { prompt in self.received.withLock { $0.prompts.append(prompt) } },
         deliveryArrived: { result in self.received.withLock { $0.deliveries.append(result) } },
-        templateNamesArrived: { names in self.received.withLock { $0.templateNames.append(names) } }
+        templateNamesArrived: { names in self.received.withLock { $0.templateNames.append(names) }
+        },
+        etiquetteAcknowledged: { self.received.withLock { $0.etiquetteAcknowledgements += 1 } }
       )
     }
   }
@@ -54,6 +57,20 @@ import TransferKit
 
   init() {
     outbox = WatchOutbox(channel: Link(inbox: watch.inbox))
+  }
+
+  @Test func theWatchHearsTheEtiquetteAcknowledgementOnlyOnceTheWearerGaveIt() throws {
+    let defaults = try #require(UserDefaults(suiteName: "WatchMessagesTests-\(UUID())"))
+
+    outbox.sendEtiquetteAcknowledgement(from: defaults)
+    #expect(watch.seen.etiquetteAcknowledgements == 0)
+
+    RecordingNotice.acknowledgeEtiquette(in: defaults)
+    outbox.sendEtiquetteAcknowledgement(from: defaults)
+
+    #expect(watch.seen.etiquetteAcknowledgements == 1)
+    #expect(watch.seen.settings.isEmpty)
+    #expect(watch.seen.prompts.isEmpty)
   }
 
   @Test func theWatchHearsWhenANotesAudioIsGoneAndNothingElse() {

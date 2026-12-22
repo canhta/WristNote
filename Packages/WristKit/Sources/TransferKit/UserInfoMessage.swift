@@ -48,3 +48,7 @@ extension RecordPrompt: UserInfoMessage {
 extension DeliveryResult: UserInfoMessage {
   public static let userInfoField = "deliveryResult"
 }
+
+extension EtiquetteAcknowledgement: UserInfoMessage {
+  public static let userInfoField = "etiquetteAcknowledgement"
+}

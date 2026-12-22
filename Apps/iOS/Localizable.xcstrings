@@ -138,13 +138,13 @@
         }
       }
     },
-    "Can't Transcribe": {
+    "Can’t Transcribe": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Can't Transcribe"
+            "value": "Can’t Transcribe"
           }
         },
         "vi": {
@@ -155,13 +155,13 @@
         }
       }
     },
-    "Can't Write Notes": {
+    "Can’t Write Notes": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Can't Write Notes"
+            "value": "Can’t Write Notes"
           }
         },
         "vi": {
@@ -223,13 +223,13 @@
         }
       }
     },
-    "Couldn't Read Your OpenAI Key": {
+    "Couldn’t Read Your OpenAI Key": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couldn't Read Your OpenAI Key"
+            "value": "Couldn’t Read Your OpenAI Key"
           }
         },
         "vi": {
@@ -530,13 +530,13 @@
         }
       }
     },
-    "Apple Intelligence can't write Notes now. Recordings wait safely until you set Writing to Automatic or OpenAI.": {
+    "Apple Intelligence can’t write Notes now. Recordings wait safely until you set Writing to Automatic or OpenAI.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apple Intelligence can't write Notes now. Recordings wait safely until you set Writing to Automatic or OpenAI."
+            "value": "Apple Intelligence can’t write Notes now. Recordings wait safely until you set Writing to Automatic or OpenAI."
           }
         },
         "vi": {
@@ -547,13 +547,13 @@
         }
       }
     },
-    "Apple Intelligence writes your Notes on this iPhone. With your OpenAI key, OpenAI transcribes, and writes when this iPhone can't.": {
+    "Apple Intelligence writes your Notes on this iPhone. With your OpenAI key, OpenAI transcribes, and writes when this iPhone can’t.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apple Intelligence writes your Notes on this iPhone. With your OpenAI key, OpenAI transcribes, and writes when this iPhone can't."
+            "value": "Apple Intelligence writes your Notes on this iPhone. With your OpenAI key, OpenAI transcribes, and writes when this iPhone can’t."
           }
         },
         "vi": {
@@ -853,13 +853,13 @@
         }
       }
     },
-    "Apple Intelligence writes your Notes on this iPhone, and OpenAI with your key when it can't.": {
+    "Apple Intelligence writes your Notes on this iPhone, and OpenAI with your key when it can’t.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apple Intelligence writes your Notes on this iPhone, and OpenAI with your key when it can't."
+            "value": "Apple Intelligence writes your Notes on this iPhone, and OpenAI with your key when it can’t."
           }
         },
         "vi": {
@@ -1057,13 +1057,13 @@
         }
       }
     },
-    "Couldn't add to Reminders.": {
+    "Couldn’t add to Reminders.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couldn't add to Reminders."
+            "value": "Couldn’t add to Reminders."
           }
         },
         "vi": {
@@ -2774,13 +2774,13 @@
         }
       }
     },
-    "Couldn't remove the key.": {
+    "Couldn’t remove the key.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couldn't remove the key."
+            "value": "Couldn’t remove the key."
           }
         },
         "vi": {
@@ -2791,13 +2791,13 @@
         }
       }
     },
-    "Couldn't save the key.": {
+    "Couldn’t save the key.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couldn't save the key."
+            "value": "Couldn’t save the key."
           }
         },
         "vi": {
@@ -2808,13 +2808,13 @@
         }
       }
     },
-    "This Recording can't be played.": {
+    "This Recording can’t be played.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This Recording can't be played."
+            "value": "This Recording can’t be played."
           }
         },
         "vi": {
@@ -2859,13 +2859,13 @@
         }
       }
     },
-    "This iPhone can't transcribe on its own. Recordings wait safely until you set Transcription to Automatic or OpenAI.": {
+    "This iPhone can’t transcribe on its own. Recordings wait safely until you set Transcription to Automatic or OpenAI.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This iPhone can't transcribe on its own. Recordings wait safely until you set Transcription to Automatic or OpenAI."
+            "value": "This iPhone can’t transcribe on its own. Recordings wait safely until you set Transcription to Automatic or OpenAI."
           }
         },
         "vi": {
@@ -3216,13 +3216,13 @@
         }
       }
     },
-    "With your OpenAI key, OpenAI takes over when this iPhone can't.": {
+    "With your OpenAI key, OpenAI takes over when this iPhone can’t.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "With your OpenAI key, OpenAI takes over when this iPhone can't."
+            "value": "With your OpenAI key, OpenAI takes over when this iPhone can’t."
           }
         },
         "vi": {
@@ -3267,13 +3267,13 @@
         }
       }
     },
-    "Can't open your Notes.": {
+    "Can’t open your Notes.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Can't open your Notes."
+            "value": "Can’t open your Notes."
           }
         },
         "vi": {
@@ -3607,13 +3607,13 @@
         }
       }
     },
-    "Can't save Recordings.": {
+    "Can’t save Recordings.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Can't save Recordings."
+            "value": "Can’t save Recordings."
           }
         },
         "vi": {
@@ -3624,19 +3624,36 @@
         }
       }
     },
-    "Tell people you're recording": {
+    "Tell people you’re recording": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tell people you're recording"
+            "value": "Tell people you’re recording"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Báo cho mọi người biết bạn đang ghi âm"
+          }
+        }
+      }
+    },
+    "Telling them is up to you. Some places require their consent.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telling them is up to you. Some places require their consent."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bạn có trách nhiệm báo cho họ. Một số nơi luật yêu cầu họ đồng ý."
           }
         }
       }
@@ -3830,13 +3847,13 @@
         }
       }
     },
-    "Can't Import This File": {
+    "Can’t Import This File": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Can't Import This File"
+            "value": "Can’t Import This File"
           }
         },
         "vi": {
@@ -3847,13 +3864,13 @@
         }
       }
     },
-    "That file couldn't be opened.": {
+    "That file couldn’t be opened.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "That file couldn't be opened."
+            "value": "That file couldn’t be opened."
           }
         },
         "vi": {
@@ -4051,13 +4068,13 @@
         }
       }
     },
-    "Couldn't read your OpenAI key.": {
+    "Couldn’t read your OpenAI key.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couldn't read your OpenAI key."
+            "value": "Couldn’t read your OpenAI key."
           }
         },
         "vi": {
@@ -4119,13 +4136,13 @@
         }
       }
     },
-    "A Recording that didn't become a Note is always kept.": {
+    "A Recording that didn’t become a Note is always kept.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A Recording that didn't become a Note is always kept."
+            "value": "A Recording that didn’t become a Note is always kept."
           }
         },
         "vi": {
@@ -4221,13 +4238,13 @@
         }
       }
     },
-    "Notes take the event's title, and its attendees' names help OpenAI spell.": {
+    "Notes take the event’s title, and its attendees’ names help OpenAI spell.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Notes take the event's title, and its attendees' names help OpenAI spell."
+            "value": "Notes take the event’s title, and its attendees’ names help OpenAI spell."
           }
         },
         "vi": {
@@ -4870,19 +4887,19 @@
         }
       }
     },
-    "Apple Intelligence writes your Notes, and OpenAI transcribes them with your own key. Until you add it, Recordings wait safely on this iPhone.": {
+    "Apple Intelligence writes your Notes, and OpenAI transcribes your Recordings with your own key. Until you add it, they wait safely on this iPhone.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apple Intelligence writes your Notes, and OpenAI transcribes them with your own key. Until you add it, Recordings wait safely on this iPhone."
+            "value": "Apple Intelligence writes your Notes, and OpenAI transcribes your Recordings with your own key. Until you add it, they wait safely on this iPhone."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apple Intelligence viết ghi chú, còn OpenAI chép lời bằng khóa của bạn. Khi chưa có khóa, bản ghi âm được giữ an toàn trên iPhone này."
+            "value": "Apple Intelligence viết ghi chú, còn OpenAI chép lời bản ghi âm bằng khóa của bạn. Khi chưa có khóa, bản ghi âm được giữ an toàn trên iPhone này."
           }
         }
       }

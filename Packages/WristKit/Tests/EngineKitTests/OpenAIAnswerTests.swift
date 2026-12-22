@@ -95,13 +95,13 @@ import WristKitTestSupport
 
   @Test func reportsWhenTheTranscriptDoesNotHoldTheAnswer() async throws {
     let transport = StubTransport([
-      Self.reply(inTranscript: false, answer: "That isn't in this Note.", segmentIDs: [])
+      Self.reply(inTranscript: false, answer: "That isn’t in this Note.", segmentIDs: [])
     ])
     let result = try await engine(transport).answer(Self.input(question: "Who won the match?"))
 
     #expect(
       result.draft
-        == AnswerDraft(text: "That isn't in this Note.", isInTranscript: false, segmentIDs: []))
+        == AnswerDraft(text: "That isn’t in this Note.", isInTranscript: false, segmentIDs: []))
   }
 
   @Test func failuresAreEngineErrors() async throws {

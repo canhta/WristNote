@@ -7,13 +7,13 @@ extension Error {
   var templateProblem: Text {
     switch self as? RewriteError {
     case .noEngine: Text(template: "Add your OpenAI key to try this.")
-    case .noteNotReady: Text(template: "This Note isn't ready yet. Nothing was changed.")
+    case .noteNotReady: Text(template: "This Note isn’t ready yet. Nothing was changed.")
     case .templateNotFound:
-      Text(template: "This Template can't be used. Nothing was changed.")
+      Text(template: "This Template can’t be used. Nothing was changed.")
     case .emptyInstructions:
       Text(template: "Write an instruction first.")
     case nil:
-      Text(template: "Couldn't connect. Nothing was changed.")
+      Text(template: "Couldn’t connect. Nothing was changed.")
     }
   }
 }

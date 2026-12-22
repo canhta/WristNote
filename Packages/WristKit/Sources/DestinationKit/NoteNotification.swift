@@ -78,7 +78,7 @@ public enum NoteNotification {
         category(waitingCategory, [retry], hidden: words("A Note is waiting.", locale)),
         category(needsKeyCategory, [addKey], hidden: words("A Note is waiting.", locale)),
         category(
-          deliveryFailedCategory, tryAgain, hidden: words("A Note's to-dos weren't added.", locale)),
+          deliveryFailedCategory, tryAgain, hidden: words("A Note’s to-dos weren’t added.", locale)),
       ]
     }
 
@@ -225,11 +225,11 @@ public struct NoteNotificationContent: Hashable, Sendable {
   ) -> NoteNotificationContent {
     let body =
       showsNoteText && !note.title.isEmpty
-      ? words("The to-dos from “\(note.title)” aren't in Reminders yet.", locale)
-      : words("The to-dos from a Note aren't in Reminders yet.", locale)
+      ? words("The to-dos from “\(note.title)” aren’t in Reminders yet.", locale)
+      : words("The to-dos from a Note aren’t in Reminders yet.", locale)
     return NoteNotificationContent(
       identifier: deliveryFailedIdentifier(note.noteID), noteID: note.noteID,
-      title: words("Couldn't Add to Reminders", locale),
+      title: words("Couldn’t Add to Reminders", locale),
       subtitle: subtitle(note.mode, note.recordedAt, now: now, calendar: calendar, locale: locale),
       body: body, categoryIdentifier: NoteNotification.deliveryFailedCategory,
       relevanceScore: 0.8)

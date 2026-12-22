@@ -47,6 +47,7 @@ public final class WatchChunkLink: NSObject, Sendable {
     settingsArrived: @escaping @Sendable (DoubleTapSettings) -> Void,
     promptArrived: @escaping @Sendable (RecordPrompt) -> Void,
     templateNamesArrived: @escaping @Sendable (WatchTemplateNames) -> Void,
+    etiquetteAcknowledged: @escaping @Sendable () -> Void,
     replyArrived: @escaping @Sendable (QuestionReply) -> Void,
     answerClipArrived: @escaping @Sendable (AnswerClipMetadata) -> Void
   ) {
@@ -76,7 +77,8 @@ public final class WatchChunkLink: NSObject, Sendable {
       },
       promptArrived: promptArrived,
       deliveryArrived: { result in Task { @MainActor in notes.deliveryArrived(result) } },
-      templateNamesArrived: templateNamesArrived
+      templateNamesArrived: templateNamesArrived,
+      etiquetteAcknowledged: etiquetteAcknowledged
     )
     super.init()
   }

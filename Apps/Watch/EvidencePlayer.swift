@@ -38,7 +38,7 @@ final class EvidencePlayer: NSObject, AVAudioPlayerDelegate {
       problem = nil
     } catch {
       logger.error("Evidence clip did not play: \(error)")
-      problem = LocalizedStringResource("Can't play this Evidence.")
+      problem = LocalizedStringResource("Can’t play this Evidence.")
     }
   }
 

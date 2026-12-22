@@ -23,7 +23,7 @@ struct PrivacySettingsView: View {
       } header: {
         Text("Audio")
       } footer: {
-        Text("A Recording that didn't become a Note is always kept.")
+        Text("A Recording that didn’t become a Note is always kept.")
       }
       Section {
         Toggle("Show Note Text in Notifications", isOn: $settings.showsNoteTextInNotifications)

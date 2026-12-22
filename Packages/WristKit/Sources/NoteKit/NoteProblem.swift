@@ -25,7 +25,7 @@ public enum NoteProblem: String, CaseIterable, Codable, Hashable, Sendable {
     switch self {
     case .languageNotSupported:
       localized(
-        "This iPhone can't transcribe this language.",
+        "This iPhone can’t transcribe this language.",
         table: "WearerWords", in: locale)
     case .tooLong:
       localized(
@@ -33,7 +33,7 @@ public enum NoteProblem: String, CaseIterable, Codable, Hashable, Sendable {
         in: locale)
     case .modelNotReady:
       localized(
-        "Apple Intelligence isn't ready yet.", table: "WearerWords",
+        "Apple Intelligence isn’t ready yet.", table: "WearerWords",
         in: locale)
     case .refused:
       localized("The model declined to write this Note.", table: "WearerWords", in: locale)
@@ -43,7 +43,7 @@ public enum NoteProblem: String, CaseIterable, Codable, Hashable, Sendable {
       localized("OpenAI is busy or not responding.", table: "WearerWords", in: locale)
     case .keyProblem:
       localized(
-        "OpenAI refused your key, or it's out of credit.", table: "WearerWords", in: locale)
+        "OpenAI refused your key, or it’s out of credit.", table: "WearerWords", in: locale)
     case .other:
       localized("Something went wrong writing this Note.", table: "WearerWords", in: locale)
     }
@@ -62,7 +62,7 @@ public enum NoteProblem: String, CaseIterable, Codable, Hashable, Sendable {
     case .noConnection: localized("No connection", table: "WearerWords", in: locale)
     case .serviceBusy: localized("OpenAI not responding", table: "WearerWords", in: locale)
     case .keyProblem: localized("Key refused", table: "WearerWords", in: locale)
-    case .other: localized("Couldn't write the Note", table: "WearerWords", in: locale)
+    case .other: localized("Couldn’t write the Note", table: "WearerWords", in: locale)
     }
   }
 }

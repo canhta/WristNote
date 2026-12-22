@@ -23,8 +23,16 @@ public struct RecordPrompt: Codable, Equatable, Sendable {
 
 }
 
+/// The Wearer acknowledged, on the iPhone, that telling people they are
+/// recording is up to them: the Watch takes it as its own, so one Got it
+/// covers both devices.
+public struct EtiquetteAcknowledgement: Codable, Equatable, Sendable {
+  public init() {}
+}
+
 /// What the iPhone tells the Watch besides Notes and their statuses: the
-/// Wearer's Double Tap settings and prompts to record.
+/// Wearer's Double Tap settings, their etiquette acknowledgement and prompts
+/// to record.
 public struct WatchOutbox: Sendable {
   private let channel: any UserInfoChannel
 
@@ -38,6 +46,14 @@ public struct WatchOutbox: Sendable {
 
   public func send(_ prompt: RecordPrompt) {
     channel.send(prompt.userInfo)
+  }
+
+  /// Sends the etiquette acknowledgement once the Wearer has given it on
+  /// this iPhone: when they give it, and whenever the session can reach a
+  /// Watch app, such as just after it was installed.
+  public func sendEtiquetteAcknowledgement(from defaults: UserDefaults = .standard) {
+    guard RecordingNotice.isEtiquetteAcknowledged(in: defaults) else { return }
+    channel.send(EtiquetteAcknowledgement().userInfo)
   }
 }
 
@@ -54,6 +70,7 @@ public struct WatchInbox: Sendable {
   private let promptArrived: @Sendable (RecordPrompt) -> Void
   private let deliveryArrived: @Sendable (DeliveryResult) -> Void
   private let templateNamesArrived: @Sendable (WatchTemplateNames) -> Void
+  private let etiquetteAcknowledged: @Sendable () -> Void
 
   public init(
     receiptsArrived: @escaping @Sendable ([ChunkKey]) -> Void,
@@ -64,7 +81,8 @@ public struct WatchInbox: Sendable {
     evidenceExpired: @escaping @Sendable (UUID) -> Void,
     promptArrived: @escaping @Sendable (RecordPrompt) -> Void,
     deliveryArrived: @escaping @Sendable (DeliveryResult) -> Void,
-    templateNamesArrived: @escaping @Sendable (WatchTemplateNames) -> Void
+    templateNamesArrived: @escaping @Sendable (WatchTemplateNames) -> Void,
+    etiquetteAcknowledged: @escaping @Sendable () -> Void
   ) {
     self.receiptsArrived = receiptsArrived
     self.noteArrived = noteArrived
@@ -75,6 +93,7 @@ public struct WatchInbox: Sendable {
     self.promptArrived = promptArrived
     self.deliveryArrived = deliveryArrived
     self.templateNamesArrived = templateNamesArrived
+    self.etiquetteAcknowledged = etiquetteAcknowledged
   }
 
   public func receive(_ userInfo: [String: Any]) {
@@ -87,6 +106,7 @@ public struct WatchInbox: Sendable {
     if let noteID = EvidenceClipKey.expiry(in: userInfo) { evidenceExpired(noteID) }
     if let prompt = RecordPrompt(userInfo: userInfo) { promptArrived(prompt) }
     if let result = DeliveryResult(userInfo: userInfo) { deliveryArrived(result) }
+    if EtiquetteAcknowledgement(userInfo: userInfo) != nil { etiquetteAcknowledged() }
   }
 
   /// Takes the iPhone's latest application context, which holds the Template

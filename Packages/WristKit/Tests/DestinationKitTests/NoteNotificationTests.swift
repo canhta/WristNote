@@ -197,12 +197,12 @@ import UserNotifications
     let note = note()
     let shown = NoteNotificationContent.deliveryFailed(
       note, showsNoteText: true, now: Self.now, calendar: Self.calendar, locale: Self.english)
-    #expect(shown.title == "Couldn't Add to Reminders")
-    #expect(shown.body == "The to-dos from “Deck for Lan” aren't in Reminders yet.")
+    #expect(shown.title == "Couldn’t Add to Reminders")
+    #expect(shown.body == "The to-dos from “Deck for Lan” aren’t in Reminders yet.")
     #expect(shown.categoryIdentifier == NoteNotification.deliveryFailedCategory)
     #expect(shown.identifier == NoteNotificationContent.deliveryFailedIdentifier(note.noteID))
     let hidden = NoteNotificationContent.deliveryFailed(
       note, showsNoteText: false, now: Self.now, calendar: Self.calendar, locale: Self.english)
-    #expect(hidden.body == "The to-dos from a Note aren't in Reminders yet.")
+    #expect(hidden.body == "The to-dos from a Note aren’t in Reminders yet.")
   }
 }

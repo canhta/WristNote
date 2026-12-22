@@ -65,7 +65,7 @@ struct TemplateEditorView: View {
         Section {
           TextField(text: $summary) { Text(template: "Optional") }
         } header: {
-          Text(template: "What it's for")
+          Text(template: "What it’s for")
         }
         Section {
           TextField(text: $instructions, axis: .vertical) {

@@ -41,7 +41,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your key stays in this iPhone's Keychain and is never synced or shown again."
+            "value": "Your key stays in this iPhone’s Keychain and is never synced or shown again."
           }
         },
         "vi": {
@@ -75,7 +75,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "With your own OpenAI key, every Recording's audio is sent from this iPhone to OpenAI to be transcribed, and its transcript is sent to OpenAI to write the Note."
+            "value": "With your own OpenAI key, every Recording’s audio is sent from this iPhone to OpenAI to be transcribed, and its transcript is sent to OpenAI to write the Note."
           }
         },
         "vi": {

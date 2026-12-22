@@ -10,11 +10,11 @@ import Testing
 
   /// The wording the Wearer accepts. Splitting it into facts must not change it.
   static let acceptedWording = """
-    With your own OpenAI key, every Recording's audio is sent from this iPhone \
+    With your own OpenAI key, every Recording’s audio is sent from this iPhone \
     to OpenAI to be transcribed, and its transcript is sent to OpenAI to write \
     the Note. OpenAI bills your key for this. WristNote has no server and \
     never sees your audio, your transcripts or your key. Your key stays in this \
-    iPhone's Keychain and is never synced or shown again.
+    iPhone’s Keychain and is never synced or shown again.
     """
 
   @Test func theDisclosureIsThreeFactsAboutWhatIsSentWhoBillsAndWhereTheKeyLives() {
@@ -58,8 +58,8 @@ import Testing
     let digest = SHA256.hash(data: Data(words.joined(separator: "\n").utf8))
       .map { String(format: "%02x", $0) }.joined()
     #expect(
-      OpenAIDisclosure.currentVersion == 1
-        && digest == "7fcc9b05c88b3830ec69a7ef23d7aa7df9bf9fd3cadcfe8e312c444127e25138",
+      OpenAIDisclosure.currentVersion == 2
+        && digest == "edc1eddae68111fb3008dd70536be7b33b96fcf8ced309e59f8d5b1c40ab632e",
       "the disclosure changed (\(digest)): bump OpenAIDisclosure.currentVersion")
   }
 }

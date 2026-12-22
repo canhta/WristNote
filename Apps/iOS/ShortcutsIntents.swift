@@ -114,7 +114,7 @@ enum ShortcutsError: Error, CustomLocalizedStringResourceConvertible {
   var localizedStringResource: LocalizedStringResource {
     switch self {
     case .noNote: LocalizedStringResource("You have no Notes yet.")
-    case .storeUnavailable: LocalizedStringResource("Can't open your Notes.")
+    case .storeUnavailable: LocalizedStringResource("Can’t open your Notes.")
     }
   }
 }

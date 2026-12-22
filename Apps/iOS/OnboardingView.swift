@@ -1,3 +1,4 @@
+import CaptureKit
 import DesignKit
 import NoteKit
 import SwiftUI
@@ -12,6 +13,8 @@ struct OnboardingView: View {
   @Environment(EngineSetupModel.self) private var engineSetup
   @Environment(CalendarSetupModel.self) private var calendarSetup
   @Environment(RemindersSetupModel.self) private var remindersSetup
+  @Environment(RecordingSession.self) private var recording
+  @AppStorage(RecordingNotice.etiquetteKey) private var etiquetteAcknowledged = false
   @Environment(\.motionPolicy) private var motion
   @Environment(\.dismiss) private var dismiss
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -20,6 +23,8 @@ struct OnboardingView: View {
   @State private var visibleHeight: CGFloat = 0
   /// Whether the page is taller than that, and scrolls under the bar.
   @State private var overflows = false
+  /// How far the last page's header sits in from the list's edge.
+  @State private var headerLead: CGFloat = 0
   @ScaledMetric(relativeTo: .largeTitle) private var glyphSize: CGFloat = 52
 
   var body: some View {
@@ -103,7 +108,10 @@ struct OnboardingView: View {
   }
 
   /// The last page: the optional settings as a grouped list under the
-  /// step's header, each row pushing its Settings page.
+  /// step's header, each row pushing its Settings page, then the one-time
+  /// word on telling people, whose Got it counts on the Watch too. The
+  /// header starts where the other pages' words do, whatever margin the
+  /// list keeps on this iPhone.
   private var choicesPage: some View {
     Form {
       Section {
@@ -112,6 +120,13 @@ struct OnboardingView: View {
           Text("Both are optional.")
             .foregroundStyle(.secondary)
         }
+        .padding(.leading, headerLead)
+        .onGeometryChange(for: CGFloat.self) {
+          $0.frame(in: .global).minX
+        } action: {
+          headerLead = max(0, Spacing.xl - $0)
+        }
+        .listRowInsets(EdgeInsets())
         .listRowBackground(Color.clear)
       }
       Section {
@@ -130,7 +145,29 @@ struct OnboardingView: View {
             isOn: remindersSetup.isOn)
         }
       }
+      Section {
+        let etiquette = VStack(alignment: .leading, spacing: Spacing.xs) {
+          Text("Tell people you’re recording")
+          EtiquetteText(mode: nil)
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
+        }
+        // Without its glyph at accessibility sizes, as the rows above.
+        if dynamicTypeSize.isAccessibilitySize {
+          etiquette
+        } else {
+          Label {
+            etiquette
+          } icon: {
+            Image(systemName: "person.2.wave.2")
+          }
+        }
+        if !etiquetteAcknowledged {
+          Button("Got it") { recording.acknowledgeEtiquette() }
+        }
+      }
     }
+    .animation(motion.animation(.reveal), value: etiquetteAcknowledged)
   }
 
   /// An optional setting's row: its name and what it does, then On or Off,
@@ -241,7 +278,7 @@ struct OnboardingView: View {
       }
       return appleWrites
         ? Text(
-          "Apple Intelligence writes your Notes, and OpenAI transcribes them with your own key. Until you add it, Recordings wait safely on this iPhone."
+          "Apple Intelligence writes your Notes, and OpenAI transcribes your Recordings with your own key. Until you add it, they wait safely on this iPhone."
         )
         : Text(
           "OpenAI writes your Notes with your own key. Until you add it, Recordings wait safely on this iPhone."
@@ -250,12 +287,12 @@ struct OnboardingView: View {
     switch (appleWrites, engineSetup.hasOpenAIKey) {
     case (true, false):
       return Text(
-        "Apple Intelligence writes your Notes on this iPhone. With your OpenAI key, OpenAI transcribes, and writes when this iPhone can't."
+        "Apple Intelligence writes your Notes on this iPhone. With your OpenAI key, OpenAI transcribes, and writes when this iPhone can’t."
       )
     case (true, true):
       return engineSetup.writers.contains(.openAI)
         ? Text(
-          "Apple Intelligence writes your Notes on this iPhone, and OpenAI with your key when it can't."
+          "Apple Intelligence writes your Notes on this iPhone, and OpenAI with your key when it can’t."
         )
         : Text("Apple Intelligence writes your Notes on this iPhone.")
     case (false, _):

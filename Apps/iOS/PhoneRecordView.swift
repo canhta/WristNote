@@ -45,6 +45,13 @@ struct PhoneRecordView: View {
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .background(Color(.systemGroupedBackground))
     .animation(motion.animation(.state), value: model.screen)
+    .sheet(
+      isPresented: Binding(
+        get: { model.explainsEtiquette },
+        set: { if !$0 { model.dismissEtiquette() } })
+    ) {
+      EtiquetteSheet(mode: model.mode) { model.acknowledgeEtiquette() }
+    }
   }
 }
 
@@ -253,52 +260,66 @@ private struct StoppedFace: View {
   }
 }
 
-extension View {
-  /// Before the first Recording that may capture other people, says the
-  /// Wearer, not WristNote, must tell them: a medium sheet over the Notes
-  /// screen, before the microphone opens. Got it starts the Recording;
-  /// swiping it away starts nothing.
-  func explainsEtiquette(for session: RecordingSession) -> some View {
-    sheet(
-      isPresented: Binding(
-        get: { session.explainsEtiquette },
-        set: { if !$0 { session.dismissEtiquette() } })
-    ) {
-      EtiquetteSheet { Task { await session.acknowledgeEtiquette() } }
+/// Over the first Recordings that may capture other people, until the
+/// Wearer's Got it (here, in onboarding or on the Watch's iPhone): the
+/// Wearer, not WristNote, must tell them. The Recording runs underneath, so
+/// nothing is lost while it shows. Medium, or large and scrolling at
+/// accessibility sizes, so the words are never cut; Close leaves it for the
+/// next Recording.
+private struct EtiquetteSheet: View {
+  let mode: Mode
+  let acknowledge: () -> Void
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @Environment(\.dismiss) private var dismiss
+
+  var body: some View {
+    NavigationStack {
+      ScrollView {
+        VStack(alignment: .leading, spacing: Spacing.m) {
+          Image(systemName: "person.2.wave.2.fill")
+            .font(.largeTitle)
+            .foregroundStyle(.secondary)
+            .accessibilityHidden(true)
+          Text("Tell people you’re recording")
+            .font(.title2.bold())
+            .accessibilityAddTraits(.isHeader)
+          EtiquetteText(mode: mode)
+        }
+        .padding(.horizontal, Spacing.xl)
+        .padding(.top, Spacing.s)
+        .frame(maxWidth: .infinity, alignment: .leading)
+      }
+      .scrollBounceBehavior(.basedOnSize)
+      // At accessibility sizes the words scroll under Got it and never read
+      // through it; otherwise they fit, and the sheet stays one piece of glass.
+      .scrollEdgeEffectStyle(dynamicTypeSize.isAccessibilitySize ? .hard : .soft, for: .bottom)
+      .safeAreaBar(edge: .bottom) {
+        ProminentButton("Got it", action: acknowledge)
+          .padding(Spacing.xl)
+      }
+      .toolbar {
+        ToolbarItem(placement: .cancellationAction) {
+          Button(role: .close) { dismiss() }
+        }
+      }
     }
+    .presentationDetents(dynamicTypeSize.isAccessibilitySize ? [.large] : [.medium])
   }
 }
 
-/// Medium, or large and scrolling at accessibility sizes, so the words are
-/// never cut.
-private struct EtiquetteSheet: View {
-  let acknowledge: () -> Void
-  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+/// Why the Wearer tells people: the start sound is named only when this
+/// Recording plays it.
+struct EtiquetteText: View {
+  /// Nil before any Recording, in onboarding.
+  let mode: Mode?
 
   var body: some View {
-    ScrollView {
-      VStack(alignment: .leading, spacing: Spacing.m) {
-        Image(systemName: "person.2.wave.2.fill")
-          .font(.largeTitle)
-          .foregroundStyle(.secondary)
-          .accessibilityHidden(true)
-        Text("Tell people you're recording")
-          .font(.title2.bold())
-          .accessibilityAddTraits(.isHeader)
-        Text(
-          "Telling them is up to you. Some places require their consent. Meetings play a start sound."
-        )
-      }
-      .padding(Spacing.xl)
-      .frame(maxWidth: .infinity, alignment: .leading)
+    if let mode, RecordingNotice.playsStartSound(during: mode) {
+      Text(
+        "Telling them is up to you. Some places require their consent. Meetings play a start sound."
+      )
+    } else {
+      Text("Telling them is up to you. Some places require their consent.")
     }
-    .scrollBounceBehavior(.basedOnSize)
-    // Words that scroll under Got it never read through it.
-    .scrollEdgeEffectStyle(.hard, for: .bottom)
-    .safeAreaBar(edge: .bottom) {
-      ProminentButton("Got it", action: acknowledge)
-        .padding(Spacing.xl)
-    }
-    .presentationDetents(dynamicTypeSize.isAccessibilitySize ? [.large] : [.medium])
   }
 }
