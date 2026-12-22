@@ -37,7 +37,8 @@ enum StatFixture {
       name: name, mode: mode, language: language, condition: condition,
       outcome: .scored(
         FixtureResult.Scored(
-          score: score, gold: gold, draft: draft, referenceDraft: draft, markContexts: [],
+          score: score, gold: gold, draft: draft, extracted: draft, referenceDraft: draft,
+          markContexts: [],
           usage: usage, cost: 0,
           referenceCost: 0, referenceUsage: usage)),
       elapsed: elapsed)

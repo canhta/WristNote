@@ -103,7 +103,7 @@ public struct Cassette: Codable, Hashable, Sendable {
         let referenceDraft = referenced.draft.withSegments(reference)
         return Evaluation.result(
           name: fixture, gold: gold, durationMilliseconds: durationMilliseconds,
-          made: EngineResult(draft: made.draft, usage: made.usage),
+          made: EngineResult(draft: made.draft, usage: made.usage), extracted: nil,
           reference: EngineResult(draft: referenceDraft, usage: referenced.usage),
           judgement: try Judgement.recorded(
             gold: gold, made: made.draft, reference: referenceDraft, book: verdicts),
