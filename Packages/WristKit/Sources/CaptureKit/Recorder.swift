@@ -145,8 +145,11 @@ public actor Recorder {
   /// Starts a new Recording and returns the ID of the Note it becomes. A
   /// Recording in a Mode that gives notice plays the start sound first, when
   /// the Wearer has not turned it off; the Recording carries whether it did.
-  /// `startedAt` overrides the clock, for an imported file made earlier.
-  public func start(mode: Mode = .auto, startedAt: Date? = nil) async throws -> UUID {
+  /// `startedAt` overrides the clock, for an imported file made earlier, and
+  /// `fileName` names that file (`RecordingStart.fileName`).
+  public func start(mode: Mode = .auto, startedAt: Date? = nil, fileName: String? = nil)
+    async throws -> UUID
+  {
     guard phase == .idle, !isStarting else { throw RecorderError.alreadyRecording }
     isStarting = true
     defer { isStarting = false }
@@ -156,7 +159,7 @@ public actor Recorder {
       journal: RecordingJournal(
         recording: RecordingStart(
           noteID: noteID, mode: mode, noticeGiven: noticeGiven, startedAt: startedAt ?? now(),
-          source: recordedOn)))
+          source: recordedOn, fileName: fileName)))
     new.chunk = try openChunk(in: new)
     session = new
     phase = .recording(noteID: noteID)

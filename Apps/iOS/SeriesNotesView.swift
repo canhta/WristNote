@@ -12,7 +12,7 @@ struct SeriesNotesView: View {
   let player: RecordingPlayer
   @State private var actions = NoteActions()
   @Environment(TemplatesModel.self) private var templates
-  @Environment(NoteDeletions.self) private var deletions
+  @Environment(Deletions.self) private var deletions
   @Environment(\.modelContext) private var modelContext
 
   var body: some View {
@@ -41,7 +41,7 @@ struct SeriesNotesView: View {
       }
       Section {
         ForEach(
-          search.results(from: series.orderedNotes.filter { !deletions.hidden.contains($0.id) })
+          search.results(from: series.orderedNotes.filter { !deletions.isHidden($0) })
         ) { note in
           NoteRow(note: note, player: player, actions: actions, showsDate: true)
         }

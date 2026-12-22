@@ -30,7 +30,7 @@ struct WristNoteApp: App {
   @State private var templates: TemplatesModel
   @State private var recording: RecordingSession
   @State private var imports: AudioImportModel
-  @State private var deletions: NoteDeletions
+  @State private var deletions: Deletions
   @Environment(\.scenePhase) private var scenePhase
 
   init() {
@@ -108,7 +108,13 @@ struct WristNoteApp: App {
       calendar: calendar, outbox: outbox, templateNames: pipeline?.templateNames)
     _recording = State(
       initialValue: PhoneRecording.session(receive: { try await commands.receive($0) }))
-    _deletions = State(initialValue: NoteDeletions(commands: commands))
+    // While VoiceOver or Switch Control runs, Undo waits for the Wearer's
+    // next action rather than a time they may not have.
+    _deletions = State(
+      initialValue: Deletions(
+        commands: commands,
+        keepsOpen: { UIAccessibility.isVoiceOverRunning || UIAccessibility.isSwitchControlRunning })
+    )
     _imports = State(
       initialValue: AudioImportModel(
         receive: { try await commands.receive($0) }, delete: { await commands.delete(noteID: $0) }))
@@ -212,7 +218,7 @@ struct WristNoteApp: App {
           await pipeline?.handle(.becameActive)
         }
       case .background:
-        // Notes waiting out their Undo are deleted for good before the app
+        // What waits out its Undo is deleted for good before the app
         // can be suspended.
         let task = UIApplication.shared.beginBackgroundTask()
         Task {

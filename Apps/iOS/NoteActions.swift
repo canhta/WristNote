@@ -6,7 +6,7 @@ import UIKit
 
 /// What the Wearer does to whole Notes, from a row's swipe and context menu
 /// or from the Note's More menu: rename and copy; and, for a Note whose key
-/// OpenAI refused, replace the key. Deleting goes through `NoteDeletions`,
+/// OpenAI refused, replace the key. Deleting goes through `Deletions`,
 /// which hides a Note at once and offers Undo.
 @MainActor @Observable
 final class NoteActions {

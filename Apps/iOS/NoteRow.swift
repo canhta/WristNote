@@ -11,8 +11,10 @@ import SwiftUI
 /// the title, else the Mode; a Note not ready says where it stands and why
 /// instead, and a Note with open to-dos ends it with how many, in words.
 /// Play leads the swipes; Delete and Retry trail; the context menu holds the
-/// rest. Delete hides the Note at once and offers Undo (`NoteDeletions`). A failed row trails Retry, or Replace Key when OpenAI refused the
-/// key, since sending the same key again would fail the same way. A Note in which nothing was heard is never listed (`heardNothing`).
+/// rest. Delete hides the Note at once and offers Undo (`Deletions`). A
+/// failed row trails Retry, or Replace Key when OpenAI refused the key, since
+/// sending the same key again would fail the same way. A Note in which
+/// nothing was heard is never listed (`heardNothing`).
 struct NoteRow: View {
   let note: Note
   let player: RecordingPlayer
@@ -22,7 +24,8 @@ struct NoteRow: View {
   /// The date beside the time, where no day header above says it.
   var showsDate = false
   @Environment(\.noteCommands) private var commands
-  @Environment(NoteDeletions.self) private var deletions
+  @Environment(Deletions.self) private var deletions
+  @Environment(\.undoManager) private var undoManager
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.editMode) private var editMode
   @Environment(EngineSetupModel.self) private var engineSetup
@@ -76,7 +79,7 @@ struct NoteRow: View {
     }
     .swipeActions(edge: .trailing) {
       Button("Delete", systemImage: "trash", role: .destructive) {
-        deletions.delete([note.id])
+        deletions.delete(notes: [note.id], undoManager: undoManager)
       }
       .tint(.red)
       if note.status == .failed {
@@ -100,7 +103,7 @@ struct NoteRow: View {
       }
       Divider()
       Button("Delete", systemImage: "trash", role: .destructive) {
-        deletions.delete([note.id])
+        deletions.delete(notes: [note.id], undoManager: undoManager)
       }
     }
   }
@@ -179,18 +182,22 @@ struct NoteRow: View {
     }
   }
 
-  /// The state's glyph and why, semibold in its tone; then the duration.
+  /// The state's glyph and why, semibold in its tone; then the duration. A
+  /// waiting tone is the line's own secondary, applied once: secondary on
+  /// secondary would be too faint to read.
   private func statusParts(_ status: StatusIndicator) -> [MetaLine.Part] {
     let reason = reason(status)
-    let head = Text("\(Text(Image(systemName: status.systemImage))) \(reason)")
+    let words = Text("\(Text(Image(systemName: status.systemImage))) \(reason)")
       .fontWeight(.semibold)
-      .foregroundStyle(status.tone.style)
+    let head = status.tone == .waiting ? words : words.foregroundStyle(status.tone.style)
     return [MetaLine.Part(head, spoken: Text(reason))]
       + (duration.map { [MetaLine.Part(Text($0))] } ?? [])
   }
 
   private var openToDos: Int {
-    note.status == .ready ? note.orderedItems.filter { $0.kind.isToDo && !$0.isDone }.count : 0
+    note.status == .ready
+      ? note.orderedItems.filter { $0.kind.isToDo && !$0.isDone && !deletions.isHidden($0) }.count
+      : 0
   }
 
   private var duration: String? {

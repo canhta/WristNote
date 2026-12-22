@@ -14,7 +14,7 @@ struct NoteDetailView: View {
   let note: Note
   let player: RecordingPlayer
   @Environment(\.noteCommands) private var commands
-  @Environment(NoteDeletions.self) private var deletions
+  @Environment(Deletions.self) private var deletions
   @Environment(EngineSetupModel.self) private var engineSetup
   @Environment(\.motionPolicy) private var motion
   @State private var tab = Tab.note
@@ -181,7 +181,8 @@ struct NoteDetailView: View {
             isCorrectingAWord = true
           }
         }
-        if note.canAddToReminders {
+        if note.orderedItems.contains(where: { $0.canBeAddedToReminders && !deletions.isHidden($0) }
+        ) {
           Button("Add to Reminders", systemImage: "checklist") { isAddingToReminders = true }
         }
         Button("Rename", systemImage: "pencil") { actions.rename(note) }
@@ -200,7 +201,7 @@ struct NoteDetailView: View {
         Divider()
       }
       Button("Delete", systemImage: "trash", role: .destructive) {
-        deletions.delete([note.id])
+        deletions.delete(notes: [note.id], undoManager: undoManager)
       }
     }
   }
@@ -240,11 +241,13 @@ struct NoteDetailView: View {
     return [.queued, .processing, .ready, .failed].contains(note.status)
   }
 
-  /// The one-liner shows unless it and the title say the same: one that
-  /// adds to the title, as a to-do's when or why, stays.
+  /// The one-liner shows unless it says again what the screen already says:
+  /// the same as the title, or a to-do listed under it. One that adds, as a
+  /// to-do's when or why, stays.
   private var showsOneLiner: Bool {
     !note.oneLiner.isEmpty
       && !(Restatement.repeats(note.oneLiner, title) && Restatement.repeats(title, note.oneLiner))
+      && !toDos.contains { Restatement.repeats(note.oneLiner, $0.text) }
   }
 
   /// The Mode, when it was recorded, how long (unless the player under it
@@ -352,8 +355,11 @@ struct NoteDetailView: View {
     }
   }
 
-  /// The Note's to-dos, open first, then by due date and priority.
-  private var toDos: [Item] { ToDoOrder.sorted(note.orderedItems) }
+  /// The Note's to-dos, open first, then by due date and priority, less one
+  /// deleted and waiting out its Undo.
+  private var toDos: [Item] {
+    ToDoOrder.sorted(note.orderedItems).filter { !deletions.isHidden($0) }
+  }
 
   /// The to-dos in one list, what the Wearer acts on; then the Template's
   /// sections, less what the one-liner already says; then, quieter, the
@@ -689,7 +695,7 @@ private struct TranscriptRow: View {
   var body: some View {
     let playback = RecordingPlayer.Playback.segment(note.id, segment: segment.id)
     let isPlaying = player.playing == playback
-    VStack(alignment: .leading, spacing: Spacing.xs) {
+    VStack(alignment: .leading, spacing: 0) {
       Button {
         player.toggle(
           playback, of: note,
@@ -704,10 +710,13 @@ private struct TranscriptRow: View {
         .labelStyle(.tight)
         .font(Typography.liveNumerals(.footnote))
         .foregroundStyle(.secondary)
+        // Quiet, never the tint; a 44 pt target around the small time,
+        // which pulls into the row's top margin rather than over the words.
+        .frame(minWidth: 44, minHeight: 44, alignment: .leading)
+        .contentShape(.rect)
       }
-      // Quiet, never the tint; a 44 pt target around the small time.
       .buttonStyle(.plain)
-      .contentShape(Rectangle().inset(by: -13))
+      .padding(.top, -Spacing.s)
       .disabled(!canReplay)
       .accessibilityLabel(isPlaying ? Text("Stop") : Text("Play from here"))
       Group {

@@ -121,6 +121,23 @@
         }
       }
     },
+    "Ask Deleted": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask Deleted"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã xóa yêu cầu"
+          }
+        }
+      }
+    },
     "Can't Transcribe": {
       "extractionState": "manual",
       "localizations": {
@@ -168,6 +185,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cam kết"
+          }
+        }
+      }
+    },
+    "Commitment Deleted": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commitment Deleted"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã xóa cam kết"
           }
         }
       }
@@ -1002,6 +1036,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Việc cần làm"
+          }
+        }
+      }
+    },
+    "Task Deleted": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Task Deleted"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã xóa việc cần làm"
           }
         }
       }

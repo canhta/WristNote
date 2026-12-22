@@ -25,6 +25,8 @@ struct ToDoRow: View {
   /// Corrects a word everywhere in the Note, with Undo; nil on Up Next.
   var correct: ((_ heard: String, _ meant: String) -> Void)?
   @Environment(\.noteCommands) private var commands
+  @Environment(Deletions.self) private var deletions
+  @Environment(\.undoManager) private var undoManager
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @ScaledMetric(relativeTo: .body) private var tickWidth: CGFloat = 24
   @State private var showsAllDetails = false
@@ -32,7 +34,13 @@ struct ToDoRow: View {
   @State private var isCorrecting = false
 
   var body: some View {
-    HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
+    // At accessibility sizes the tick sits above the words, which take the
+    // full width, so a word as long as "Commitment" never breaks.
+    let layout =
+      dynamicTypeSize.isAccessibilitySize
+      ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.xs))
+      : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: Spacing.s))
+    layout {
       tick
       if showsNote {
         NavigationLink(value: NoteRoute.note(note)) { content }
@@ -63,7 +71,7 @@ struct ToDoRow: View {
         Button("Add to Reminders", systemImage: "checklist") { isAddingToReminders = true }
       }
       Button("Copy", systemImage: "doc.on.doc") {
-        UIPasteboard.general.string = item.content.toDoTitle
+        UIPasteboard.general.string = wordsToCorrect
       }
       if let replay { playButton(replay) }
       if correct != nil, !CorrectWordView.correctableWords(in: wordsToCorrect, of: note).isEmpty {
@@ -87,7 +95,8 @@ struct ToDoRow: View {
     }
   }
 
-  /// What Correct a Word picks from: the title, then the details.
+  /// What Copy copies and Correct a Word picks from: the title, then the
+  /// details.
   private var wordsToCorrect: String {
     [item.content.toDoTitle, item.details].filter { !$0.isEmpty }.joined(separator: "\n")
   }
@@ -153,20 +162,25 @@ struct ToDoRow: View {
         item.priority.map { Text("\(words), \($0.name()) priority") } ?? Text(words))
   }
 
-  /// Up to two lines; a tap shows the rest.
-  private var details: some View {
-    Button {
-      showsAllDetails.toggle()
-    } label: {
-      Text(item.details)
-        .font(.subheadline)
-        .foregroundStyle(.secondary)
-        .lineLimit(showsAllDetails ? nil : 2)
-        .multilineTextAlignment(.leading)
-        .frame(maxWidth: .infinity, alignment: .leading)
+  /// Up to two lines, a tap shows the rest; never cut at accessibility
+  /// sizes, where two lines hold a few words.
+  @ViewBuilder private var details: some View {
+    let text = Text(item.details)
+      .font(.subheadline)
+      .foregroundStyle(.secondary)
+      .multilineTextAlignment(.leading)
+      .frame(maxWidth: .infinity, alignment: .leading)
+    if dynamicTypeSize.isAccessibilitySize {
+      text
+    } else {
+      Button {
+        showsAllDetails.toggle()
+      } label: {
+        text.lineLimit(showsAllDetails ? nil : 2)
+      }
+      .buttonStyle(.plain)
+      .accessibilityHint(showsAllDetails ? Text("Shows less") : Text("Shows more"))
     }
-    .buttonStyle(.plain)
-    .accessibilityHint(showsAllDetails ? Text("Shows less") : Text("Shows more"))
   }
 
   /// Who (when not the Wearer and not named in the title), whether the
@@ -216,11 +230,10 @@ struct ToDoRow: View {
     }
   }
 
-  /// Removes a wrong to-do from the Note; a reminder made of it stays.
+  /// Removes a wrong to-do from the Note, with Undo; a reminder made of it
+  /// stays.
   private func delete() {
-    let noteID = note.id
-    let position = item.position
-    Task { await commands.deleteToDo(position, ofNote: noteID) }
+    deletions.delete(toDo: item, undoManager: undoManager)
   }
 
   private func toggleDone() {
