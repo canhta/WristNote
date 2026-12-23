@@ -82,12 +82,16 @@ struct WristNoteApp: App {
     let doubleTap = DoubleTapSettingsModel(outbox: outbox)
     // Got it on the Watch reaches the record screen once it exists.
     let (etiquetteFromWatch, etiquetteArrived) = AsyncStream.makeStream(of: Void.self)
+    // Whether a Watch app is reached goes to the next event's card.
+    let (reachChanges, reachChanged) = AsyncStream.makeStream(of: Void.self)
     let pipeline: PhonePipeline?
     do {
       pipeline = try Self.pipeline(
         store: store.get(), selection: selection, reminders: reminders, calendar: calendar,
         uploads: uploads,
-        watchReachable: {
+        watchReachChanged: { reachesWatch in
+          reachChanged.yield()
+          guard reachesWatch else { return }
           Task { @MainActor in
             doubleTap.sendToWatch()
             outbox.sendEtiquetteAcknowledgement()
@@ -110,6 +114,9 @@ struct WristNoteApp: App {
     #endif
     let nextEvent = NextEventModel(
       calendar: calendar, outbox: outbox, templateNames: pipeline?.templateNames)
+    Task { [weak nextEvent] in
+      for await _ in reachChanges { nextEvent?.watchReachChanged() }
+    }
     let player = RecordingPlayer()
     _player = State(initialValue: player)
     let recording = PhoneRecording.session(
@@ -158,7 +165,7 @@ struct WristNoteApp: App {
   @MainActor private static func pipeline(
     store: ModelContainer, selection: EngineSelection, reminders: RemindersDestination,
     calendar: CalendarSetup, uploads: BackgroundUploadTransport?,
-    watchReachable: @escaping @Sendable () -> Void,
+    watchReachChanged: @escaping @Sendable (Bool) -> Void,
     etiquetteAcknowledgedOnWatch: @escaping @Sendable () -> Void
   ) throws -> PhonePipeline {
     #if DEBUG
@@ -188,7 +195,7 @@ struct WristNoteApp: App {
       notifier: notifier,
       noteDataRemoved: { try uploads?.remove(noteID: $0) },
       openNote: { UIApplication.shared.open($0) },
-      watchReachable: watchReachable,
+      watchReachChanged: watchReachChanged,
       etiquetteAcknowledgedOnWatch: etiquetteAcknowledgedOnWatch)
   }
 

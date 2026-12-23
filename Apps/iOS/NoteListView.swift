@@ -95,9 +95,10 @@ struct NoteListView: View {
             event.start <= now.addingTimeInterval(NextEventRow.lead)
           {
             Section {
-              NextEventRow(event: event, promptSent: nextEvent.promptSent) {
-                nextEvent.recordOnWatch()
-              }
+              NextEventRow(
+                event: event, promptSent: nextEvent.promptSent,
+                record: nextEvent.reachesWatch ? { nextEvent.recordOnWatch() } : nil
+              )
               .selectionDisabled()
             }
           }

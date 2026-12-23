@@ -8,6 +8,8 @@ import TransferKit
 final class NextEventModel {
   private(set) var event: CalendarEvent?
   private(set) var promptSent = false
+  /// Whether there is a Watch app to offer the Recording on.
+  private(set) var reachesWatch: Bool
 
   @ObservationIgnored private let calendar: CalendarSetup
   @ObservationIgnored private let outbox: WatchOutbox
@@ -21,6 +23,7 @@ final class NextEventModel {
     self.calendar = calendar
     self.outbox = outbox
     self.templateNames = templateNames
+    reachesWatch = outbox.reachesWatch
   }
 
   /// Looks the next event up again. Nothing shows while calendar context is
@@ -32,8 +35,12 @@ final class NextEventModel {
     await templateNames?.nextEventChanged(next)
   }
 
-  /// Asks the Watch to offer a meeting Recording named after the event. With
-  /// no Watch app to ask, the button stays as it was.
+  /// The session activated, or a Watch app was installed or removed.
+  func watchReachChanged() {
+    reachesWatch = outbox.reachesWatch
+  }
+
+  /// Asks the Watch to offer a meeting Recording named after the event.
   func recordOnWatch() {
     guard let event else { return }
     promptSent = outbox.send(RecordPrompt(eventTitle: event.title, mode: .meeting))

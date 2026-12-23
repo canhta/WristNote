@@ -34,7 +34,8 @@
     ///   - noteDataRemoved: Removes what the Engine keeps for a Note outside
     ///     the pipeline, when the Note or its audio goes.
     ///   - openNote: Opens a Note's link, for a tap on its notification.
-    ///   - watchReachable: Called whenever the session can reach a Watch app.
+    ///   - watchReachChanged: Called with whether the session reaches a Watch
+    ///     app, whenever that may have changed.
     ///   - etiquetteAcknowledgedOnWatch: Called when the Wearer's etiquette
     ///     Got it on the Watch arrives.
     @MainActor public init(
@@ -47,7 +48,7 @@
       notifier: any NoteNotifier = UserNotificationNotifier(),
       noteDataRemoved: @escaping @Sendable (UUID) throws -> Void,
       openNote: @escaping @MainActor @Sendable (URL) -> Void,
-      watchReachable: @escaping @Sendable () -> Void,
+      watchReachChanged: @escaping @Sendable (Bool) -> Void,
       etiquetteAcknowledgedOnWatch: @escaping @Sendable () -> Void
     ) {
       let inbox = ChunkInbox(directory: chunkDirectory)
@@ -100,9 +101,9 @@
           }
         },
         etiquetteAcknowledged: etiquetteAcknowledgedOnWatch,
-        watchReachable: {
-          watchReachable()
-          Task { await templateNames.resend() }
+        watchReachChanged: { reachesWatch in
+          watchReachChanged(reachesWatch)
+          if reachesWatch { Task { await templateNames.resend() } }
         }
       )
       responses = NotificationResponses(commands: commands, openNote: openNote)

@@ -20,7 +20,7 @@ public final class PhoneChunkLink: NSObject, Sendable {
   private let deliveryRequested: @Sendable (DeliveryRequest) -> Void
   private let questionAsked: @Sendable (Question) -> Void
   private let etiquetteAcknowledged: @Sendable () -> Void
-  private let watchReachable: @Sendable () -> Void
+  private let watchReachChanged: @Sendable (Bool) -> Void
   private let logger = Logger(category: "PhoneChunkLink")
 
   /// - Parameters:
@@ -38,8 +38,8 @@ public final class PhoneChunkLink: NSObject, Sendable {
   ///     Note on the Watch.
   ///   - etiquetteAcknowledged: Called when the Wearer's Got it on the Watch
   ///     arrives.
-  ///   - watchReachable: Called whenever the session can reach a Watch app:
-  ///     after activation, and when a Watch app is installed.
+  ///   - watchReachChanged: Called with whether the session reaches a Watch app:
+  ///     after activation, and when a Watch app is installed or removed.
   public init(
     receiver: ChunkReceiver,
     outbox: WatchOutbox,
@@ -49,7 +49,7 @@ public final class PhoneChunkLink: NSObject, Sendable {
     deliveryRequested: @escaping @Sendable (DeliveryRequest) -> Void,
     questionAsked: @escaping @Sendable (Question) -> Void,
     etiquetteAcknowledged: @escaping @Sendable () -> Void,
-    watchReachable: @escaping @Sendable () -> Void
+    watchReachChanged: @escaping @Sendable (Bool) -> Void
   ) {
     self.receiver = receiver
     self.outbox = outbox
@@ -59,7 +59,7 @@ public final class PhoneChunkLink: NSObject, Sendable {
     self.deliveryRequested = deliveryRequested
     self.questionAsked = questionAsked
     self.etiquetteAcknowledged = etiquetteAcknowledged
-    self.watchReachable = watchReachable
+    self.watchReachChanged = watchReachChanged
     super.init()
   }
 
@@ -71,7 +71,7 @@ public final class PhoneChunkLink: NSObject, Sendable {
 
   /// A Watch was paired or its app installed, or the reverse.
   public func watchStateChanged() {
-    if outbox.reachesWatch { watchReachable() }
+    watchReachChanged(outbox.reachesWatch)
   }
 
   /// A Chunk from the Watch. It is stored before this returns.

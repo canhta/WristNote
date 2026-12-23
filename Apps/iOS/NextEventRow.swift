@@ -5,13 +5,14 @@ import SwiftUI
 
 /// The calendar event starting within the hour, as one row: its title, when
 /// it starts (and "Template: …", the one its Note will be written with, when
-/// not Standard), and Record on Watch trailing, a quiet system button: lime is
-/// Record's alone. The row's menu, headed by why, picks another Template for
+/// not Standard), and Record on Watch trailing while there is a Watch app to ask,
+/// a quiet system button: lime is Record's alone. The row's menu, headed by why, picks another Template for
 /// this event.
 struct NextEventRow: View {
   let event: CalendarEvent
   let promptSent: Bool
-  let record: () -> Void
+  /// Offers the Recording on the Watch; nil with no Watch app to ask.
+  let record: (() -> Void)?
   @Environment(TemplatesModel.self) private var templates
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -42,7 +43,7 @@ struct NextEventRow: View {
       }
       .frame(maxWidth: .infinity, alignment: .leading)
       .accessibilityElement(children: .combine)
-      recordButton
+      if let record { recordButton(record) }
     }
     .contextMenu {
       Section {
@@ -65,10 +66,8 @@ struct NextEventRow: View {
     }
   }
 
-  private var recordButton: some View {
-    Button {
-      record()
-    } label: {
+  private func recordButton(_ record: @escaping () -> Void) -> some View {
+    Button(action: record) {
       Label {
         if promptSent {
           Text("Sent to Your Watch")

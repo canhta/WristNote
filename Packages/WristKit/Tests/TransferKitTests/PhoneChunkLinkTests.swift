@@ -16,7 +16,7 @@ import WristKitTestSupport
     case deliver(DeliveryRequest)
     case answer(Question)
     case etiquetteAcknowledged
-    case watchReachable
+    case reachesWatch(Bool)
   }
 
   final class Commands: Sendable {
@@ -50,7 +50,7 @@ import WristKitTestSupport
       deliveryRequested: { commands.add(.deliver($0)) },
       questionAsked: { commands.add(.answer($0)) },
       etiquetteAcknowledged: { commands.add(.etiquetteAcknowledged) },
-      watchReachable: { commands.add(.watchReachable) })
+      watchReachChanged: { commands.add(.reachesWatch($0)) })
   }
 
   @Test func eachRequestOfTheWatchReachesItsCommandAndNoOther() {
@@ -92,23 +92,26 @@ import WristKitTestSupport
     session.reach = .notActivated
     outbox.sendDeletion(of: noteID)
     link.watchStateChanged()
-    #expect(commands.all.isEmpty)
+    #expect(commands.all == [.reachesWatch(false)])
 
     session.reach = .watchApp
     link.sessionActivated()
 
     #expect(session.queued.compactMap(WatchNote.deletion(in:)) == [noteID])
-    #expect(commands.all == [.watchReachable])
+    #expect(commands.all == [.reachesWatch(false), .reachesWatch(true)])
   }
 
-  @Test func withoutAWatchAppNothingIsSaidToBeReachableUntilOneIsInstalled() {
+  @Test func saysWhetherAWatchAppIsReachedAsItIsInstalledAndRemoved() {
     session.reach = .noWatchApp
     link.sessionActivated()
-    #expect(commands.all.isEmpty)
+    #expect(commands.all == [.reachesWatch(false)])
 
     session.reach = .watchApp
     link.watchStateChanged()
-    #expect(commands.all == [.watchReachable])
+    session.reach = .noWatchApp
+    link.watchStateChanged()
+
+    #expect(commands.all == [.reachesWatch(false), .reachesWatch(true), .reachesWatch(false)])
   }
 
   @Test func aClipIsRemovedOnceItsTransferEndsButAnotherFileIsNot() throws {
