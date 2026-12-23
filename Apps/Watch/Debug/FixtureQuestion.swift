@@ -6,7 +6,8 @@
 
   /// The simulator cannot run `transferUserInfo` or `transferFile`, so
   /// launching with `-askFixture` answers every question on the Watch itself,
-  /// after a second, with an answer citing two Segments and their clips:
+  /// after a second, with an answer citing two Segments and their clips. Both
+  /// come in through the Watch's link, as the iPhone's do:
   /// `xcrun simctl launch <device> com.canhta.wristnote.watchkitapp -seedFixtureNotes -askFixture`.
   /// `-askQuestion "text"` stands in for dictation, which the simulator lacks;
   /// `-askFixtureOutcome notInTranscript|offline` picks another outcome.
@@ -16,46 +17,69 @@
     /// The question launch arguments stand in for dictating.
     static var dictatedQuestion: String? { UserDefaults.standard.string(forKey: "askQuestion") }
 
-    @MainActor static func installIfAsked(into questions: QuestionModel) {
-      guard isAsked else { return }
-      questions.sendQuestion = { question in
-        Task { @MainActor in
+    /// Takes the Watch's requests in place of WCSession when asked for.
+    static let session: Session? = isAsked ? Session() : nil
+
+    static func answerIfAsked(through link: WatchChunkLink) {
+      guard let session else { return }
+      Task {
+        for await question in session.questions {
           try? await Task.sleep(for: .seconds(1))
-          let evidence = [
-            EvidenceSegment(segmentID: 0, startMilliseconds: 22_000, durationMilliseconds: 2_000),
-            EvidenceSegment(segmentID: 1, startMilliseconds: 42_000, durationMilliseconds: 2_000),
-          ]
-          let outcome: QuestionOutcome
-          switch UserDefaults.standard.string(forKey: "askFixtureOutcome") {
-          case "notInTranscript":
-            outcome = .answered(
-              Answer(text: Answer.notInTranscriptText(), isFromTranscript: false, evidence: []))
-          case "offline":
-            outcome = .failed(.offline)
-          default:
-            outcome = .answered(
-              Answer(
-                text: FixtureLanguage.pick(
-                  "Minh asked for the Q1 budget numbers by Thursday.",
-                  "Minh xin số liệu ngân sách quý một trước thứ Năm."),
-                isFromTranscript: true, evidence: evidence))
-            for segment in evidence {
-              if let file = try? writeTone(), let clips = Optional(questions.clips) {
-                try? clips.save(
-                  moving: file,
-                  as: AnswerClipMetadata(
-                    questionID: question.questionID, segmentID: segment.segmentID))
-                questions.clipArrived(
-                  AnswerClipMetadata(
-                    questionID: question.questionID, segmentID: segment.segmentID))
-              }
-            }
-          }
-          questions.replyArrived(
-            QuestionReply(
-              questionID: question.questionID, noteID: question.noteID, outcome: outcome))
+          answer(question, through: link)
         }
-        return true
+      }
+    }
+
+    private static func answer(_ question: Question, through link: WatchChunkLink) {
+      let evidence = [
+        EvidenceSegment(segmentID: 0, startMilliseconds: 22_000, durationMilliseconds: 2_000),
+        EvidenceSegment(segmentID: 1, startMilliseconds: 42_000, durationMilliseconds: 2_000),
+      ]
+      let outcome: QuestionOutcome
+      switch UserDefaults.standard.string(forKey: "askFixtureOutcome") {
+      case "notInTranscript":
+        outcome = .answered(
+          Answer(text: Answer.notInTranscriptText(), isFromTranscript: false, evidence: []))
+      case "offline":
+        outcome = .failed(.offline)
+      default:
+        outcome = .answered(
+          Answer(
+            text: FixtureLanguage.pick(
+              "Minh asked for the Q1 budget numbers by Thursday.",
+              "Minh xin số liệu ngân sách quý một trước thứ Năm."),
+            isFromTranscript: true, evidence: evidence))
+        for segment in evidence {
+          guard let file = try? writeTone() else { continue }
+          let clip = AnswerClipMetadata(
+            questionID: question.questionID, segmentID: segment.segmentID)
+          link.receive(file: file, metadata: clip.transferMetadata)
+        }
+      }
+      link.receive(
+        userInfo: QuestionReply(
+          questionID: question.questionID, noteID: question.noteID, outcome: outcome
+        ).userInfo)
+    }
+
+    /// Hands questions to the fixture, and everything else to WCSession.
+    struct Session: UserInfoSession {
+      let questions: AsyncStream<Question>
+      private let asked: AsyncStream<Question>.Continuation
+      private let iPhone = DefaultUserInfoSession()
+
+      init() {
+        (questions, asked) = AsyncStream.makeStream(of: Question.self)
+      }
+
+      var isActivated: Bool { true }
+
+      func transferUserInfo(_ userInfo: [String: Any]) {
+        if let question = Question(userInfo: userInfo) {
+          asked.yield(question)
+        } else if iPhone.isActivated {
+          iPhone.transferUserInfo(userInfo)
+        }
       }
     }
 

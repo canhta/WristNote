@@ -10,8 +10,7 @@ import os
 struct WristNoteWatchApp: App {
   @State private var notes: WatchNotes
   @State private var recording: RecordingSession
-  @State private var sync: RecordingSync
-  @State private var questions: QuestionModel
+  @State private var questions: WatchQuestions
   @State private var evidencePlayer: EvidencePlayer
   @State private var preferences: DoubleTapPreferences
   @State private var templates = WatchTemplates()
@@ -24,10 +23,15 @@ struct WristNoteWatchApp: App {
   private let link: WatchChunkLink
 
   init() {
-    let requests = UserInfoOutbox(session: DefaultUserInfoSession(), key: "pendingWatchRequests")
+    #if DEBUG
+      let session: any UserInfoSession = FixtureQuestion.session ?? DefaultUserInfoSession()
+    #else
+      let session = DefaultUserInfoSession()
+    #endif
+    let requests = UserInfoOutbox(session: session, key: "pendingWatchRequests")
     let notes = WatchNotes(requests: requests)
     let preferences = DoubleTapPreferences()
-    let questions = QuestionModel()
+    let questions = WatchQuestions(requests: requests)
     let templates = WatchTemplates()
     let chunks: ChunkStore?
     do {
@@ -44,15 +48,12 @@ struct WristNoteWatchApp: App {
       chunks: chunks,
       requests: requests,
       notes: notes,
-      answerClips: questions.clips,
+      questions: questions,
       settingsArrived: { settings in Task { @MainActor in preferences.apply(settings) } },
       promptArrived: { prompt in RecordPromptNotification.post(prompt) },
       templateNamesArrived: { names in Task { @MainActor in templates.apply(names) } },
-      etiquetteAcknowledged: { acknowledgeEtiquette.yield() },
-      replyArrived: { reply in Task { @MainActor in questions.replyArrived(reply) } },
-      answerClipArrived: { clip in Task { @MainActor in questions.clipArrived(clip) } }
+      etiquetteAcknowledged: { acknowledgeEtiquette.yield() }
     )
-    let sync = RecordingSync(sender: link.sender)
     let alerts = WatchRecordingAlerts()
     let evidencePlayer = EvidencePlayer()
     let recording = RecordingSession(
@@ -64,7 +65,7 @@ struct WristNoteWatchApp: App {
       startSound: WatchRecordingFeedback.startSound,
       playback: evidencePlayer,
       battery: WatchBattery(),
-      feedback: WatchRecordingFeedback(alerts: alerts, sync: sync),
+      feedback: WatchRecordingFeedback(alerts: alerts, sync: link.sync),
       microphoneAllowed: { await AVAudioApplication.requestRecordPermission() },
       shareEtiquetteAcknowledgement: { requests.send(EtiquetteAcknowledgement().userInfo) }
     )
@@ -84,12 +85,10 @@ struct WristNoteWatchApp: App {
         }
       }
     }
-    questions.sendQuestion = { link.sendQuestion($0) }
     notificationResponder = NotificationResponder(notes: notes)
     self.link = link
     _notes = State(initialValue: notes)
     _recording = State(initialValue: recording)
-    _sync = State(initialValue: sync)
     _questions = State(initialValue: questions)
     _evidencePlayer = State(initialValue: evidencePlayer)
     _preferences = State(initialValue: preferences)
@@ -97,7 +96,7 @@ struct WristNoteWatchApp: App {
     #if DEBUG
       FixtureNotes.seedIfAsked(into: notes)
       FixtureTemplateName.installIfAsked(into: templates)
-      FixtureQuestion.installIfAsked(into: questions)
+      FixtureQuestion.answerIfAsked(through: link)
       FixtureIntents.performIfAsked(recording: recording)
     #endif
   }
@@ -106,7 +105,7 @@ struct WristNoteWatchApp: App {
   /// its Undo window, or still on its way to the iPhone.
   private var showsSettings: Bool {
     guard case .ready = recording.screen else { return false }
-    return sync.latest?.isComplete ?? true
+    return link.sync.latest?.isComplete ?? true
   }
 
   /// Shows the Note the Wearer opened from a notification, once it is here.
@@ -157,7 +156,7 @@ struct WristNoteWatchApp: App {
       }
       .environment(notes)
       .environment(recording)
-      .environment(sync)
+      .environment(link.sync)
       .environment(questions)
       .environment(evidencePlayer)
       .environment(preferences)

@@ -37,9 +37,10 @@ struct WatchNotesTests {
   {
     WatchChunkLink(
       files: files, chunks: nil, requests: requests, notes: notes,
-      answerClips: ClipStore(directory: try TestScratch.directory("AnswerClips")),
+      questions: WatchQuestions(
+        clips: ClipStore(directory: TestScratch.path("AnswerClips")), requests: requests),
       settingsArrived: { _ in }, promptArrived: { _ in }, templateNamesArrived: { _ in },
-      etiquetteAcknowledged: {}, replyArrived: { _ in }, answerClipArrived: { _ in })
+      etiquetteAcknowledged: {})
   }
 
   func eventually(_ condition: () -> Bool) async {

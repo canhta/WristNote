@@ -2,7 +2,6 @@ import AVFAudio
 import CaptureKit
 import Foundation
 import NoteKit
-import Observation
 import TransferKit
 import WatchKit
 
@@ -74,34 +73,5 @@ import WatchKit
     let device = WKInterfaceDevice.current()
     let level = device.batteryLevel
     return device.batteryState == .unplugged && level >= 0 && level <= Self.criticalLevel
-  }
-}
-
-/// How far the latest Recording has got to the iPhone: the one started last,
-/// or at launch the first one still on its way.
-@MainActor @Observable
-final class RecordingSync {
-  private(set) var latest: SyncProgress?
-  @ObservationIgnored private var noteID: UUID?
-  @ObservationIgnored private let sender: ChunkSender
-
-  init(sender: ChunkSender) {
-    self.sender = sender
-    Task { [weak self] in
-      for await progress in sender.progressUpdates {
-        self?.show(progress)
-      }
-    }
-  }
-
-  func follow(noteID: UUID) {
-    self.noteID = noteID
-    latest = sender.progress(noteID: noteID)
-  }
-
-  private func show(_ progress: SyncProgress) {
-    if noteID == nil { noteID = progress.noteID }
-    guard progress.noteID == noteID else { return }
-    latest = progress
   }
 }
