@@ -6,6 +6,8 @@ import Foundation
 public struct RecordingGlance: Codable, Hashable, Sendable {
   public enum Phase: String, Codable, Hashable, Sendable {
     case recording
+    /// The microphone is on, but its audio cannot be written.
+    case notSaving
     case paused
     /// A call or Siri took the microphone; the Wearer resumes by hand.
     case interrupted

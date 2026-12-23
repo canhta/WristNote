@@ -35,6 +35,23 @@
         }
       }
     },
+    "Not Saving": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not Saving"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không lưu được"
+          }
+        }
+      }
+    },
     "Interrupted": {
       "extractionState": "manual",
       "localizations": {

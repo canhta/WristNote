@@ -363,8 +363,17 @@ public final class RecordingSession {
         await showWhetherSaving()
       }
     } catch {
-      problem = LocalizedStringResource(
-        "Can’t resume during a call.", table: "Recording", bundle: .atURL(Bundle.module.bundleURL))
+      // Only a new Chunk can fail after a pause: the microphone stayed on.
+      problem =
+        if case .paused = screen {
+          LocalizedStringResource(
+            "Not saving. Free up storage.", table: "Recording",
+            bundle: .atURL(Bundle.module.bundleURL))
+        } else {
+          LocalizedStringResource(
+            "Can’t resume during a call.", table: "Recording",
+            bundle: .atURL(Bundle.module.bundleURL))
+        }
     }
   }
 

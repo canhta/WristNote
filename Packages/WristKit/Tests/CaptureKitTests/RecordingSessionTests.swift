@@ -100,6 +100,34 @@ struct RecordingSessionTests {
     #expect(session.screen == .ready)
   }
 
+  /// Storage fills up during a pause: Resume says why it cannot go on, and
+  /// works once there is room.
+  @Test func resumingWithStorageFullSaysSo() async throws {
+    let store = ChunkStore(directory: TestScratch.path("Chunks"))
+    let session = session(store: store)
+    await session.start(mode: .memo)
+    guard case .started(let noteID) = feedback.actions.first else {
+      Issue.record("not started")
+      return
+    }
+    await source.emit(seconds: 1)
+    await session.pause()
+    let paused = session.screen
+    let blocked = try BlockedPath(
+      store.directory.appending(path: noteID.uuidString).appending(path: "1.caf"))
+    await session.resume()
+    #expect(session.screen == paused)
+    #expect(session.problem?.key == "Not saving. Free up storage.")
+
+    try blocked.clear()
+    await session.resume()
+    #expect(session.problem == nil)
+    guard case .recording = session.screen else {
+      Issue.record("not recording")
+      return
+    }
+  }
+
   /// Storage fills up at the second Chunk: the screen says nothing is being
   /// saved, its time stands still, and both come back with the storage.
   @Test func aRecordingThatCannotBeSavedSaysSoUntilItIsAgain() async throws {

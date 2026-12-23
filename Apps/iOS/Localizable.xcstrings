@@ -4000,6 +4000,23 @@
         }
       }
     },
+    "A Recording that didn’t become a Note is always kept. An incomplete one is kept for up to 30 days.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Recording that didn’t become a Note is always kept. An incomplete one is kept for up to 30 days."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bản ghi âm chưa thành ghi chú luôn được giữ lại. Bản chưa đầy đủ được giữ tối đa 30 ngày."
+          }
+        }
+      }
+    },
     "Also on Apple Watch.": {
       "extractionState": "manual",
       "localizations": {

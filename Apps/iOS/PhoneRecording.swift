@@ -119,8 +119,7 @@ enum PhoneRecording {
     case .recording(let startedAt):
       RecordingGlance(phase: .recording, timerStart: startedAt)
     case .notSaving(let elapsed):
-      // The microphone is on, but no timer runs.
-      RecordingGlance(phase: .recording, recordedMilliseconds: Int(elapsed * 1000))
+      RecordingGlance(phase: .notSaving, recordedMilliseconds: Int(elapsed * 1000))
     case .paused(let elapsed):
       RecordingGlance(phase: .paused, recordedMilliseconds: Int(elapsed * 1000))
     case .interrupted(let elapsed):

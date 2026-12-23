@@ -100,7 +100,7 @@ private struct PhaseGlyph: View {
       Image(systemName: "mic.fill").foregroundStyle(Palette.live)
     case .paused:
       Image(systemName: "pause.fill").foregroundStyle(Palette.accent)
-    case .interrupted:
+    case .notSaving, .interrupted:
       Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Palette.attention)
     case .processing:
       Image(systemName: "circle.dotted").foregroundStyle(.secondary)
@@ -114,6 +114,7 @@ private struct PhaseTitle: View {
   var body: some View {
     switch glance.phase {
     case .recording: Text("Recording")
+    case .notSaving: Text("Not Saving")
     case .paused: Text("Paused")
     case .interrupted: Text("Interrupted")
     case .processing: Text("Processing")
@@ -153,7 +154,7 @@ private struct Controls: View {
   var body: some View {
     HStack(spacing: Spacing.m) {
       switch glance.phase {
-      case .recording:
+      case .recording, .notSaving:
         Button(intent: PauseRecordingIntent()) {
           Label("Pause", systemImage: "pause.fill")
             .frame(maxWidth: .infinity)

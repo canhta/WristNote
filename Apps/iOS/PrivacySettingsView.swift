@@ -23,7 +23,13 @@ struct PrivacySettingsView: View {
       } header: {
         Text("Audio")
       } footer: {
-        Text("A Recording that didn’t become a Note is always kept.")
+        if settings.retention == .keep {
+          Text("A Recording that didn’t become a Note is always kept.")
+        } else {
+          Text(
+            "A Recording that didn’t become a Note is always kept. An incomplete one is kept for up to 30 days."
+          )
+        }
       }
       Section {
         Toggle("Show Note Text in Notifications", isOn: $settings.showsNoteTextInNotifications)
