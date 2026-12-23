@@ -5,8 +5,9 @@ import SwiftUI
 
 /// The calendar event starting within the hour, as one row: its title, when
 /// it starts (and "Template: …", the one its Note will be written with, when
-/// not Standard), and Record on Watch trailing while there is a Watch app to ask,
-/// a quiet system button: lime is Record's alone. The row's menu, headed by why, picks another Template for
+/// not Standard), and under them, so they keep the row's width, Record on
+/// Watch while there is a Watch app to ask, a quiet system button: lime is
+/// Record's alone. The row's menu, headed by why, picks another Template for
 /// this event.
 struct NextEventRow: View {
   let event: CalendarEvent
@@ -21,11 +22,7 @@ struct NextEventRow: View {
 
   var body: some View {
     let predicted = templates.predicted(for: event)
-    let layout =
-      dynamicTypeSize.isAccessibilitySize
-      ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.s))
-      : AnyLayout(HStackLayout(alignment: .center, spacing: Spacing.m))
-    layout {
+    VStack(alignment: .leading, spacing: Spacing.s) {
       VStack(alignment: .leading, spacing: Spacing.xxs) {
         Text(eventTitle(event.title))
           .font(.headline)
@@ -79,9 +76,7 @@ struct NextEventRow: View {
       }
       .labelStyle(.tight)
       .font(.subheadline.weight(.semibold))
-      // One line beside the event; at accessibility sizes it sits under it
-      // and wraps.
-      .fixedSize(horizontal: !dynamicTypeSize.isAccessibilitySize, vertical: true)
+      .fixedSize(horizontal: false, vertical: true)
     }
     .buttonStyle(.bordered)
     .disabled(promptSent)

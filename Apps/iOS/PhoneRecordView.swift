@@ -13,7 +13,7 @@ struct PhoneRecordView: View {
   @Environment(\.motionPolicy) private var motion
 
   var body: some View {
-    VStack(spacing: Spacing.xl) {
+    Group {
       switch model.screen {
       case .ready:
         // The cover is going away.
@@ -32,10 +32,6 @@ struct PhoneRecordView: View {
         BreakFace(
           title: LocalizedStringKey("Interrupted"), elapsed: elapsed,
           resume: { Task { await model.resume() } }, stop: { Task { await model.stop() } })
-      }
-      if let problem = model.problem {
-        ProblemLabel(problem)
-          .font(.footnote)
       }
     }
     .padding(Spacing.xl)
@@ -68,6 +64,56 @@ private enum PhoneRecordControl {
   static let word: Font = .title.bold()
 }
 
+/// Every face's layout: the time and state over the ring, the controls under
+/// it, each in a slot as tall in one state as in the next, so the ring stays
+/// where it is. A problem has its line in the header; at accessibility sizes
+/// it takes the room it needs, its words no larger than what leaves Stop and
+/// Pause on screen.
+private struct FaceLayout<Header: View, Ring: View, Foot: View>: View {
+  @ViewBuilder let header: Header
+  @ViewBuilder let ring: Ring
+  @ViewBuilder let foot: Foot
+  @Environment(RecordingSession.self) private var model
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+  var body: some View {
+    VStack(spacing: dynamicTypeSize.isAccessibilitySize ? Spacing.s : Spacing.xl) {
+      ZStack(alignment: .top) {
+        VStack(spacing: Spacing.s) {
+          Text(verbatim: "0:00")
+            .font(Typography.liveNumerals(.largeTitle))
+          Text(verbatim: "0")
+            .font(.headline)
+          if !dynamicTypeSize.isAccessibilitySize {
+            Text(verbatim: "0")
+              .font(.footnote)
+          }
+        }
+        .hidden()
+        .accessibilityHidden(true)
+        VStack(spacing: Spacing.s) {
+          header
+          if let problem = model.problem {
+            ProblemLabel(problem)
+              .font(.footnote)
+              .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+          }
+        }
+      }
+      Spacer(minLength: 0)
+      ring
+        .frame(width: PhoneRecordControl.ring, height: PhoneRecordControl.ring)
+      Spacer(minLength: 0)
+      ZStack(alignment: .top) {
+        MarkAndPause(mark: {}, pause: {})
+          .hidden()
+          .accessibilityHidden(true)
+        foot
+      }
+    }
+  }
+}
+
 /// The red dot that says the microphone is on. Steady: the iPhone has
 /// nothing that loops (DESIGN.md, Motion).
 private struct LiveDot: View {
@@ -96,12 +142,13 @@ private struct RecordingFace: View {
   let stop: () -> Void
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.motionPolicy) private var motion
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   private var canMark: Bool { if case .running = time { true } else { false } }
 
   var body: some View {
     let presentation = LevelPresentation(reduceMotion: reduceMotion, luminanceReduced: false)
-    VStack(spacing: Spacing.s) {
+    FaceLayout {
       HStack(spacing: Spacing.s) {
         switch time {
         case .running(let startedAt):
@@ -130,7 +177,8 @@ private struct RecordingFace: View {
         }
       }
       HStack(spacing: Spacing.m) {
-        if let name = mode.wearerName() {
+        // At accessibility sizes why it isn't saving needs the room.
+        if canMark || !dynamicTypeSize.isAccessibilitySize, let name = mode.wearerName() {
           Label(name, systemImage: mode.systemImage)
         }
         if markCount > 0 {
@@ -149,24 +197,23 @@ private struct RecordingFace: View {
       .font(.subheadline.weight(.semibold))
       .foregroundStyle(.secondary)
       .animation(motion.animation(.feedback), value: markCount)
-    }
-    Spacer(minLength: 0)
-    ZStack {
-      VoiceRing(.level(level), tint: Palette.live, presentation: presentation)
-        .frame(width: PhoneRecordControl.ring, height: PhoneRecordControl.ring)
-        .animation(motion.animation(.level), value: level)
-      Button(action: stop) {
-        Image(systemName: "stop.fill")
-          .font(PhoneRecordControl.glyph)
-          .frame(width: PhoneRecordControl.button, height: PhoneRecordControl.button)
+    } ring: {
+      ZStack {
+        VoiceRing(.level(level), tint: Palette.live, presentation: presentation)
+          .animation(motion.animation(.level), value: level)
+        Button(action: stop) {
+          Image(systemName: "stop.fill")
+            .font(PhoneRecordControl.glyph)
+            .frame(width: PhoneRecordControl.button, height: PhoneRecordControl.button)
+        }
+        .buttonStyle(.glassProminent)
+        .buttonBorderShape(.circle)
+        .tint(Palette.live)
+        .accessibilityLabel("Stop")
       }
-      .buttonStyle(.glassProminent)
-      .buttonBorderShape(.circle)
-      .tint(Palette.live)
-      .accessibilityLabel("Stop")
+    } foot: {
+      MarkAndPause(canMark: canMark, mark: mark, pause: pause)
     }
-    Spacer(minLength: 0)
-    MarkAndPause(canMark: canMark, mark: mark, pause: pause)
   }
 }
 
@@ -200,6 +247,7 @@ private struct MarkAndPause: View {
       Label(title, systemImage: systemImage)
         .labelStyle(.titleAndIcon)
         .lineLimit(1)
+        .fixedSize(horizontal: !fills, vertical: false)
         .frame(maxWidth: fills ? .infinity : nil)
     }
   }
@@ -214,33 +262,36 @@ private struct BreakFace: View {
   let stop: () -> Void
 
   var body: some View {
-    VStack(spacing: Spacing.s) {
-      Text(ElapsedTime.text(seconds: Int(elapsed), luminanceReduced: false))
-        .font(Typography.liveNumerals(.largeTitle))
-        .foregroundStyle(.secondary)
-      Text(title)
-        .font(.headline)
-    }
-    .accessibilityElement(children: .combine)
-    Spacer(minLength: 0)
-    ZStack {
-      VoiceRing(.level(0), tint: Palette.accent, presentation: .resting)
-        .frame(width: PhoneRecordControl.ring, height: PhoneRecordControl.ring)
-      Button(action: resume) {
-        Image(systemName: "play.fill")
-          .font(PhoneRecordControl.glyph)
-          .foregroundStyle(Palette.accent)
-          .frame(width: PhoneRecordControl.button, height: PhoneRecordControl.button)
+    FaceLayout {
+      VStack(spacing: Spacing.s) {
+        Text(ElapsedTime.text(seconds: Int(elapsed), luminanceReduced: false))
+          .font(Typography.liveNumerals(.largeTitle))
+          .foregroundStyle(.secondary)
+        Text(title)
+          .font(.headline)
       }
-      .buttonStyle(.glass)
-      .buttonBorderShape(.circle)
-      .accessibilityLabel("Resume")
+      .accessibilityElement(children: .combine)
+    } ring: {
+      ZStack {
+        VoiceRing(.level(0), tint: Palette.accent, presentation: .resting)
+        Button(action: resume) {
+          Image(systemName: "play.fill")
+            .font(PhoneRecordControl.glyph)
+            .foregroundStyle(Palette.accent)
+            .frame(width: PhoneRecordControl.button, height: PhoneRecordControl.button)
+        }
+        .buttonStyle(.glass)
+        .buttonBorderShape(.circle)
+        .accessibilityLabel("Resume")
+      }
+    } foot: {
+      // At accessibility sizes where Mark was, not Pause: a second tap on
+      // Pause must not stop the Recording.
+      Button("Stop", systemImage: "stop.fill", action: stop)
+        .buttonStyle(.glass)
+        .controlSize(.extraLarge)
+        .labelStyle(.titleAndIcon)
     }
-    Spacer(minLength: 0)
-    Button("Stop", systemImage: "stop.fill", action: stop)
-      .buttonStyle(.glass)
-      .controlSize(.extraLarge)
-      .labelStyle(.titleAndIcon)
   }
 }
 
@@ -270,41 +321,40 @@ private struct StoppedFace: View {
 
   @ViewBuilder private func content(at now: Date) -> some View {
     let seconds = drain.secondsLeft(at: now)
-    VStack(spacing: Spacing.s) {
-      Text(verbatim: "0:00")
-        .font(Typography.liveNumerals(.largeTitle))
-        .hidden()
-      Text("Stopped")
-        .font(.headline)
-    }
-    .accessibilityElement(children: .ignore)
-    .accessibilityLabel("Stopped")
-    .accessibilityValue("\(seconds) seconds to undo")
-    Spacer(minLength: 0)
-    ZStack {
-      VoiceRing(
-        .progress(motion.reduceMotion ? Double(seconds) / drain.window : drain.remaining(at: now)),
-        tint: Palette.accent
-      )
-      .frame(width: PhoneRecordControl.ring, height: PhoneRecordControl.ring)
-      // The word, not a curved arrow, which reads as Back.
-      Button(action: undo) {
-        Text("Undo")
-          .font(PhoneRecordControl.word)
-          .lineLimit(1)
-          .minimumScaleFactor(0.5)
-          .padding(.horizontal, Spacing.m)
-          .frame(width: PhoneRecordControl.button, height: PhoneRecordControl.button)
+    FaceLayout {
+      VStack(spacing: Spacing.s) {
+        Text(verbatim: "0:00")
+          .font(Typography.liveNumerals(.largeTitle))
+          .hidden()
+        Text("Stopped")
+          .font(.headline)
       }
-      .buttonStyle(.glass)
-      .buttonBorderShape(.circle)
+      .accessibilityElement(children: .ignore)
+      .accessibilityLabel("Stopped")
+      .accessibilityValue("\(seconds) seconds to undo")
+    } ring: {
+      ZStack {
+        VoiceRing(
+          .progress(
+            motion.reduceMotion ? Double(seconds) / drain.window : drain.remaining(at: now)),
+          tint: Palette.accent
+        )
+        // The word, not a curved arrow, which reads as Back.
+        Button(action: undo) {
+          Text("Undo")
+            .font(PhoneRecordControl.word)
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
+            .padding(.horizontal, Spacing.m)
+            .frame(width: PhoneRecordControl.button, height: PhoneRecordControl.button)
+        }
+        .buttonStyle(.glass)
+        .buttonBorderShape(.circle)
+      }
+    } foot: {
+      // The ring is the time left: nothing under it.
+      EmptyView()
     }
-    Spacer(minLength: 0)
-    // The ring is the time left; the foot only holds the place of Mark and
-    // Pause, so the ring does not move.
-    MarkAndPause(mark: {}, pause: {})
-      .hidden()
-      .accessibilityHidden(true)
   }
 }
 

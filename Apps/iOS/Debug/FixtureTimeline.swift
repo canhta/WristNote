@@ -66,7 +66,8 @@
           "Tôi sẽ gửi Lan bản trình bày đã sửa trước buổi xem xét thiết kế thứ Sáu."))
       seedItems(of: deck, calendar: calendar, in: context)
       let silent = make(
-        pick("Empty Recording", "Bản ghi trống"), "", .memo, daysAgo: 0, hour: 8, said: "")
+        pick("Empty Recording", "Bản ghi trống"), "", .meeting, daysAgo: 0, hour: 8,
+        series: designSync, said: "")
       silent.recording?.durationMilliseconds = 6_000
       make(
         pick("Pricing slide decision", "Quyết định về trang giá"),

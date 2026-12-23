@@ -65,19 +65,43 @@ import Testing
       Onboarding.Step.allCases.filter(\.asksPermissionOnContinue) == [.permissions])
   }
 
-  @Test func aNewWearerIsShownOnboarding() throws {
-    let onboarding = Onboarding(in: try defaults())
-
-    #expect(onboarding.prompt(engineReady: false, hasQueuedNotes: false) == .onboarding)
-    #expect(onboarding.prompt(engineReady: true, hasQueuedNotes: true) == .onboarding)
+  func finished(in defaults: UserDefaults) -> Onboarding {
+    var onboarding = Onboarding(in: defaults)
+    for _ in Onboarding.Step.allCases { onboarding.advance() }
+    return onboarding
   }
 
-  @Test func afterOnboardingAWearerWithoutAnEngineIsAskedAgainOnlyWhileNotesWait() throws {
-    var onboarding = Onboarding(in: try defaults())
-    for _ in Onboarding.Step.allCases { onboarding.advance() }
+  @Test func aProblemIsAskedAboutOnceEvenAcrossLaunches() throws {
+    let defaults = try defaults()
+    let onboarding = finished(in: defaults)
+    #expect(onboarding.asksForSetup(of: "key", mayAsk: true))
+    #expect(!onboarding.asksForSetup(of: "key", mayAsk: true))
 
-    #expect(onboarding.prompt(engineReady: false, hasQueuedNotes: true) == .engineSetup)
-    #expect(onboarding.prompt(engineReady: false, hasQueuedNotes: false) == nil)
-    #expect(onboarding.prompt(engineReady: true, hasQueuedNotes: true) == nil)
+    let relaunched = Onboarding(in: defaults)
+    #expect(!relaunched.asksForSetup(of: "key", mayAsk: true))
+    // Another problem asks once too, and the first stays asked about.
+    #expect(relaunched.asksForSetup(of: "agreement", mayAsk: true))
+    #expect(!relaunched.asksForSetup(of: "agreement", mayAsk: true))
+    #expect(!relaunched.asksForSetup(of: "key", mayAsk: true))
+  }
+
+  @Test func aProblemThatWasPutRightAndComesBackIsNew() throws {
+    let onboarding = finished(in: try defaults())
+    #expect(onboarding.asksForSetup(of: "key", mayAsk: true))
+
+    #expect(!onboarding.asksForSetup(of: nil, mayAsk: false))
+    #expect(onboarding.asksForSetup(of: "key", mayAsk: true))
+  }
+
+  @Test func aProblemThatCouldNotBeAskedAboutIsAskedAboutLater() throws {
+    let onboarding = finished(in: try defaults())
+
+    #expect(!onboarding.asksForSetup(of: "key", mayAsk: false))
+    #expect(onboarding.asksForSetup(of: "key", mayAsk: true))
+  }
+
+  @Test func nothingIsAskedDuringOnboarding() throws {
+    let onboarding = Onboarding(in: try defaults())
+    #expect(!onboarding.asksForSetup(of: "key", mayAsk: true))
   }
 }

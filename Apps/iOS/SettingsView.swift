@@ -28,6 +28,9 @@ struct SettingsView: View {
             LabeledContent("OpenAI Key") {
               if model.block == .openAIKeyUnreadable {
                 EmptyView()
+              } else if model.needsAgreement {
+                // Saved, but not used until the Wearer agrees again.
+                Text(SetupRemedy.review.title())
               } else if model.hasOpenAIKey {
                 Text("Saved")
               } else {
@@ -75,16 +78,15 @@ struct SettingsView: View {
             Text("Templates need OpenAI.")
           }
         }
-        // What can't run, under the stages that say where it runs; one the
-        // key's page resolves opens it.
+        // What can't run, under the stages that say where it runs; a step of
+        // setup, not a problem, opens the key's page and is said plainly, as
+        // on the Notes list.
         if let block = model.block, block != .openAIKeyUnreadable {
           Section {
-            if block.remedy == .openSettings {
+            if block.isProblem {
               ProblemLabel(Text(block.explanation()))
             } else {
-              NavigationLink(value: SettingsPage.openAIKey) {
-                ProblemLabel(Text(block.explanation()))
-              }
+              NavigationLink(block.explanation(), value: SettingsPage.openAIKey)
             }
           }
         }

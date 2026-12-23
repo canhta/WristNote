@@ -79,13 +79,12 @@ public final class Deletions {
   }
 
   /// The Notes of `notes` a screen lists for `search`, in the order given:
-  /// none that is deleted, none in which nothing was heard, and while the
-  /// Wearer searches only ready ones, since a search looks in what the Notes
-  /// say.
+  /// none that is deleted, and while the Wearer searches only ready ones in
+  /// which something was heard, since a search looks in what the Notes say.
   public func listed(_ notes: [Note], for search: NoteSearch = NoteSearch()) -> [Note] {
     search.results(
       from: notes.filter {
-        !isHidden($0) && !$0.heardNothing && (search.isEmpty || $0.status == .ready)
+        !isHidden($0) && (search.isEmpty || ($0.status == .ready && !$0.heardNothing))
       })
   }
 

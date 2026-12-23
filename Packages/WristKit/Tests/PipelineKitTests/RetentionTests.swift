@@ -137,6 +137,26 @@ import WristKitTestSupport
     #expect(note.recording?.hasAudio == false)
   }
 
+  /// The transcriber may have been wrong, and the audio is then all there is.
+  @Test @MainActor func aRecordingInWhichNothingWasHeardKeepsItsAudioUntilItIsDeleted()
+    async throws
+  {
+    let suite = try RetentionTests(retention: .deleteAfterProcessing)
+    let pipeline = suite.pipeline(
+      ScriptedEngine(draft: Fixture.draft(segments: [Fixture.segment(0, " ")])))
+    let noteID = try await suite.record(pipeline)
+    #expect(try suite.note(noteID).heardNothing)
+
+    suite.clock.current = Self.start.addingTimeInterval(1000 * Self.day)
+    try await pipeline.enforceRetention()
+    #expect(suite.exists(suite.audioFile(noteID)))
+    #expect(try suite.note(noteID).recording?.hasAudio == true)
+
+    try await pipeline.delete(noteID: noteID)
+    #expect(!suite.exists(suite.audioFile(noteID)))
+    #expect(!suite.exists(suite.chunkFolder(noteID)))
+  }
+
   @Test @MainActor func keepNeverDeletesAudio() async throws {
     let suite = try RetentionTests(retention: .keep)
     let pipeline = suite.pipeline(suite.readyEngine())

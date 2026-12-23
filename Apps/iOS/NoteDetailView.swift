@@ -80,7 +80,7 @@ struct NoteDetailView: View {
             .padding(.top, Spacing.s)
             .id(Self.rewriteID)
         }
-        if !note.segments.isEmpty {
+        if !note.segments.isEmpty && !note.heardNothing {
           Picker("Show", selection: $tab) {
             Text("Note").tag(Tab.note)
             Text("Transcript").tag(Tab.transcript)
@@ -91,9 +91,13 @@ struct NoteDetailView: View {
         }
       }
       .listRowSeparator(.hidden)
-      switch tab {
-      case .note: items
-      case .transcript: transcript
+      // Where nothing was heard, the title says so and the player is all
+      // there is.
+      if !note.heardNothing {
+        switch tab {
+        case .note: items
+        case .transcript: transcript
+        }
       }
       if tab == .note {
         details
@@ -124,7 +128,7 @@ struct NoteDetailView: View {
           .animation(motion.animation(.state), value: isTitleUnderToolbar)
           .accessibilityHidden(!isTitleUnderToolbar)
       }
-      if note.status == .ready {
+      if note.status == .ready && !note.heardNothing {
         ToolbarItem(placement: .topBarTrailing) {
           ShareLink(
             item: ShareText.format(Delivery(note)),
@@ -172,7 +176,7 @@ struct NoteDetailView: View {
   }
 
   private var title: String {
-    note.status.title(for: note.title, mode: note.mode, recordedAt: note.recordedAt)
+    note.wearerTitle()
   }
 
   /// How far the content scrolls before the header's title is under the
@@ -185,7 +189,7 @@ struct NoteDetailView: View {
   /// and offers Undo on the Notes list.
   private var moreMenu: some View {
     Menu("More", systemImage: "ellipsis") {
-      if note.status == .ready {
+      if note.status == .ready && !note.heardNothing {
         if let lastCorrection {
           Button("Undo Correction", systemImage: "arrow.uturn.backward") {
             undo(lastCorrection)
@@ -227,6 +231,7 @@ struct NoteDetailView: View {
         // Never cut, at any size (DESIGN.md, Layout).
         Text(title)
           .font(.title.bold())
+          .foregroundStyle(note.heardNothing ? .secondary : .primary)
           .fixedSize(horizontal: false, vertical: true)
           .accessibilityAddTraits(.isHeader)
         MetaLine(facts.map { MetaLine.Part(Text($0)) }, wraps: true)
@@ -257,7 +262,7 @@ struct NoteDetailView: View {
   /// the same as the title, or a to-do listed under it. One that adds, as a
   /// to-do's when or why, stays.
   private var showsOneLiner: Bool {
-    !note.oneLiner.isEmpty
+    !note.oneLiner.isEmpty && !note.heardNothing
       && !(Restatement.repeats(note.oneLiner, title) && Restatement.repeats(title, note.oneLiner))
       && !toDos.contains { Restatement.repeats(note.oneLiner, $0.text) }
   }
@@ -376,9 +381,6 @@ struct NoteDetailView: View {
         }
       }
     }
-    if note.status == .ready && note.orderedItems.isEmpty && sections.isEmpty && !hasWords {
-      Section { Text("No words heard.").foregroundStyle(.secondary) }
-    }
   }
 
   /// Whether the transcript holds any words.
@@ -468,7 +470,7 @@ struct NoteDetailView: View {
   @ViewBuilder private var details: some View {
     // Default says nothing: the row shows only a Template the Wearer chose.
     let writtenWithTemplate =
-      note.status == .ready && !note.segments.isEmpty
+      note.status == .ready && !note.segments.isEmpty && !note.heardNothing
       && note.appliedTemplate.map { $0.id != .default } == true
     let stages = note.status == .ready ? note.stages : nil
     let attendees = note.calendarEvent?.attendees ?? []

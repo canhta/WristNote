@@ -204,7 +204,7 @@ import WristKitTestSupport
     context.insert(series)
     let budget = store("Budget", saying: "The budget slips to May.", in: context)
     let deleted = store("Old budget", saying: "The budget holds.", in: context)
-    let silent = store("Silence", saying: " ", in: context)
+    let silent = store("Budget silence", saying: " ", in: context)
     // Written once, waiting to be made again: its words are not searched.
     let waiting = store("Next budget", saying: "The budget again.", in: context)
     waiting.status = .queued
@@ -213,7 +213,9 @@ import WristKitTestSupport
     deletions.delete([.note(deleted.id)], undoManager: nil, actionName: "Delete")
 
     #expect(
-      Set(deletions.listed(series.orderedNotes).map(\.title)) == ["Budget", "Next budget"])
+      Set(deletions.listed(series.orderedNotes).map(\.title))
+        == ["Budget", "Budget silence", "Next budget"])
+    // One in which nothing was heard says nothing to find.
     #expect(
       deletions.listed(series.orderedNotes, for: NoteSearch(text: "budget")).map(\.title)
         == ["Budget"])

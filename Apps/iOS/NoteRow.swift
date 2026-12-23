@@ -15,7 +15,7 @@ import SwiftUI
 /// rest. Delete hides the Note at once and offers Undo (`Deletions`). A
 /// failed row trails Retry, or Replace Key when OpenAI refused the key, since
 /// sending the same key again would fail the same way. A Note in which
-/// nothing was heard is never listed (`Deletions.listed`).
+/// nothing was heard says so quietly, with Play and Delete alone.
 struct NoteRow: View {
   let note: Note
   let player: RecordingPlayer
@@ -85,7 +85,7 @@ struct NoteRow: View {
     }
     .contextMenu {
       // Share and Copy only where there is something to share.
-      if note.status == .ready {
+      if note.status == .ready && !note.heardNothing {
         ShareLink(item: ShareText.format(Delivery(note)), subject: Text(title))
         Button("Copy", systemImage: "doc.on.doc") { NoteActions.copy(note) }
         Button("Rename", systemImage: "pencil") { actions.rename(note) }
@@ -105,7 +105,7 @@ struct NoteRow: View {
     if note.title.isEmpty && note.status != .ready {
       return note.mode.wearerName() ?? String(localized: "New Recording")
     }
-    return note.status.title(for: note.title, mode: note.mode, recordedAt: note.recordedAt)
+    return note.wearerTitle()
   }
 
   private var content: some View {
@@ -126,6 +126,7 @@ struct NoteRow: View {
     return layout {
       Text(title)
         .font(.headline)
+        .foregroundStyle(note.heardNothing ? .secondary : .primary)
         .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
         // Never cut at accessibility sizes: the row grows instead.
         .fixedSize(horizontal: false, vertical: dynamicTypeSize.isAccessibilitySize)
@@ -133,7 +134,7 @@ struct NoteRow: View {
       Text(when)
         .font(.subheadline)
         .foregroundStyle(.secondary)
-        .fixedSize()
+        .fixedSize(horizontal: !dynamicTypeSize.isAccessibilitySize, vertical: true)
     }
   }
 
@@ -168,7 +169,7 @@ struct NoteRow: View {
         Text("\(openToDos) to-dos")
           .font(.footnote)
           .foregroundStyle(.secondary)
-          .fixedSize()
+          .fixedSize(horizontal: !isLarge, vertical: true)
       }
     }
   }
@@ -198,11 +199,12 @@ struct NoteRow: View {
   }
 
   /// A ready Note's facts: always the duration first, then the one-liner
-  /// when it says more than the title, else the Mode.
+  /// when it says more than the title, else the Mode. What was written where
+  /// nothing was heard says nothing.
   private var facts: [String] {
     var parts: [String] = []
     if let duration { parts.append(duration) }
-    if !Restatement.repeats(note.oneLiner, note.title) {
+    if !note.heardNothing, !Restatement.repeats(note.oneLiner, note.title) {
       parts.append(note.oneLiner)
     } else if let mode = note.mode.wearerName() {
       parts.append(mode)

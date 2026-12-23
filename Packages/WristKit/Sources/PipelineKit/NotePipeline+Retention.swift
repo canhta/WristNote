@@ -20,7 +20,7 @@ extension NotePipeline {
     let ready = NoteStatus.ready.rawValue
     let notes = try modelContext.fetch(
       FetchDescriptor<Note>(predicate: #Predicate { $0.statusName == ready }))
-    for note in notes where !note.isDeliveryPending {
+    for note in notes where !note.isDeliveryPending && !note.heardNothing {
       guard let processedAt = note.processedAt,
         policy.isExpired(processedAt: processedAt, now: now)
       else { continue }

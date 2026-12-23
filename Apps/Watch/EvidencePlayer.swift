@@ -11,7 +11,9 @@ import os
 @MainActor @Observable
 final class EvidencePlayer: NSObject, Playback, AVAudioPlayerDelegate {
   private(set) var playing: URL?
+  /// Why `problemClip`, the last clip asked for, does not play.
   private(set) var problem: LocalizedStringResource?
+  private(set) var problemClip: URL?
   @ObservationIgnored private var player: AVAudioPlayer?
   /// The clip waiting for the audio session to activate; nil once it plays,
   /// or was stopped before it could.
@@ -25,6 +27,8 @@ final class EvidencePlayer: NSObject, Playback, AVAudioPlayerDelegate {
       return
     }
     stop()
+    problem = nil
+    problemClip = clip
     guard !isHeld else {
       problem = LocalizedStringResource("Stop recording to replay.")
       return
@@ -50,7 +54,6 @@ final class EvidencePlayer: NSObject, Playback, AVAudioPlayerDelegate {
       guard player.play() else { throw CocoaError(.fileReadCorruptFile) }
       self.player = player
       playing = clip
-      problem = nil
     } catch {
       logger.error("Evidence clip did not play: \(error)")
       guard starting == start else { return }

@@ -45,3 +45,14 @@ extension NoteStatus {
     return localized("\(name) · \(time)", table: "WearerWords", in: locale)
   }
 }
+
+extension Note {
+  /// What the Note is called on the iPhone: "No Speech Heard" when nothing
+  /// was, whatever title it was given, else its title or what stands in for
+  /// one.
+  public func wearerTitle(in locale: Locale = .current) -> String {
+    heardNothing
+      ? localized("No Speech Heard", table: "WearerWords", in: locale)
+      : status.title(for: title, mode: mode, recordedAt: recordedAt, in: locale)
+  }
+}

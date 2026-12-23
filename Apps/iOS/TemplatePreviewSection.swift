@@ -36,7 +36,9 @@ struct TemplatePreviewSection: View {
   }
 
   private var candidates: [Note] {
-    deletions.listed(notes).filter { $0.status == .ready && !$0.segments.isEmpty }
+    deletions.listed(notes).filter {
+      $0.status == .ready && !$0.segments.isEmpty && !$0.heardNothing
+    }
   }
 
   private var selected: Note? {
