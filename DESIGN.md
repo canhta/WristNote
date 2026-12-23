@@ -100,7 +100,7 @@ System text styles only (Dynamic Type, Vietnamese diacritics). Titles `title.bol
 
 ## Shape and glass
 
-Buttons are capsules; cards use `Radius.card` and nest with `Radius.concentric`. Glass is for controls (Watch record control, toolbars, search, the bar's Record); content stays on solid surfaces; the only tinted glass is Stop while recording.
+Buttons are capsules; cards use `Radius.card`. Glass is for controls (Watch record control, toolbars, search, the bar's Record); content stays on solid surfaces; the only tinted glass is Stop while recording.
 
 ## Motion and haptics
 
