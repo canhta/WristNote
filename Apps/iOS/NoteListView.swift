@@ -212,7 +212,7 @@ struct NoteListView: View {
         .onOpenURL { url in
           // An audio file shared into WristNote, from Voice Memos or Files.
           if url.isFileURL {
-            imports.importShared(url)
+            imports.add(url)
           } else if let noteID = NoteLink.noteID(in: url),
             let note = openable.first(where: { $0.id == noteID })
           {
@@ -271,12 +271,12 @@ struct NoteListView: View {
           allowsMultipleSelection: false
         ) { result in
           switch result {
-          case .success(let urls): urls.forEach(imports.importPicked)
+          case .success(let urls): urls.forEach(imports.add)
           case .failure: imports.pickerFailed()
           }
         }
         .alert(
-          "Can’t Import This File",
+          Text(imports.queue.problem?.title ?? "Can’t Import This File"),
           isPresented: Binding(
             get: { imports.queue.problem != nil }, set: { if !$0 { imports.queue.problem = nil } })
         ) {

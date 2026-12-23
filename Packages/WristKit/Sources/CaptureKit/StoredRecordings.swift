@@ -22,9 +22,12 @@ struct StoredRecordings: Sendable {
   /// Chunk, seals every closed Chunk whose audio is still only PCM, then
   /// sends every Chunk the iPhone has not acknowledged. The iPhone stores a
   /// Chunk it already has once, so resending is safe. Never while a Recording
-  /// is being made into the store: it would be ended too.
-  func recover(sendingTo transport: any ChunkTransport) throws {
-    for var journal in try store.journals() {
+  /// is being made into the store: it would be ended too. One that
+  /// `isResumed` says will be carried on is left open.
+  func recover(
+    sendingTo transport: any ChunkTransport, isResumed: (RecordingJournal) -> Bool = { _ in false }
+  ) throws {
+    for var journal in try store.journals() where journal.isFinished || !isResumed(journal) {
       if !journal.isFinished {
         endOpenChunk(of: &journal)
         logger.notice(

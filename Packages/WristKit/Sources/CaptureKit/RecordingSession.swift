@@ -22,6 +22,9 @@ public final class RecordingSession {
     case ready
     /// `startedAt` is moved forward by every pause, so a live timer shows recorded time only.
     case recording(startedAt: Date)
+    /// The Recording is open and the microphone on, but the audio cannot be
+    /// written, as when storage is full: the recorded time stands still.
+    case notSaving(elapsed: TimeInterval)
     case stopped(startedAt: Date, undoUntil: Date)
     case paused(elapsed: TimeInterval)
     case interrupted(elapsed: TimeInterval)
@@ -30,7 +33,7 @@ public final class RecordingSession {
     public var activity: RecordingActivity {
       switch self {
       case .ready: .ready
-      case .recording: .recording
+      case .recording, .notSaving: .recording
       case .stopped: .undoing
       case .paused: .paused
       case .interrupted: .interrupted
@@ -62,6 +65,7 @@ public final class RecordingSession {
       // The microphone stays open through the Undo window, so playback waits
       // for the screen to be ready, not only for the Stop.
       if screen == .ready { playback?.endHold() }
+      if case .notSaving = oldValue { problem = nil }
       feedback?.screenChanged(from: oldValue, to: screen, mode: mode)
     }
   }
@@ -184,7 +188,7 @@ public final class RecordingSession {
         for await level in levels { self?.inputLevel = level }
       },
       Task { [weak self] in
-        for await alert in raisedAlerts { self?.follow(alert) }
+        for await alert in raisedAlerts { await self?.follow(alert) }
       },
     ]
     #if os(iOS) || os(watchOS)
@@ -242,6 +246,7 @@ public final class RecordingSession {
       explainsEtiquette = RecordingNotice.explainsEtiquette(during: mode, in: etiquetteSettings)
       feedback?.acted(.started(noteID: noteID))
       askForNotifications()
+      await showWhetherSaving()
     } catch {
       playback?.endHold()
       problem = LocalizedStringResource(
@@ -285,7 +290,8 @@ public final class RecordingSession {
   public func stop() async {
     guard let recorder else { return }
     switch screen {
-    case .recording(let startedAt):
+    case .recording, .notSaving:
+      let startedAt = now().addingTimeInterval(-recordedTime)
       await recorder.stop()
       let undoUntil = now().addingTimeInterval(Self.undoSeconds)
       let stopped = Screen.stopped(startedAt: startedAt, undoUntil: undoUntil)
@@ -319,6 +325,7 @@ public final class RecordingSession {
     if await recorder.undo() {
       screen = .recording(startedAt: startedAt)
       feedback?.acted(.undone)
+      await showWhetherSaving()
     } else {
       showReady()
     }
@@ -331,9 +338,10 @@ public final class RecordingSession {
   }
 
   public func pause() async {
-    guard let recorder, case .recording(let startedAt) = screen else { return }
+    guard let recorder, screen.activity == .recording else { return }
+    let elapsed = recordedTime
     await recorder.pause()
-    screen = .paused(elapsed: now().timeIntervalSince(startedAt))
+    screen = .paused(elapsed: elapsed)
     feedback?.acted(.paused)
   }
 
@@ -352,6 +360,7 @@ public final class RecordingSession {
         problem = nil
         screen = .recording(startedAt: now().addingTimeInterval(-elapsed))
         feedback?.acted(.resumed)
+        await showWhetherSaving()
       }
     } catch {
       problem = LocalizedStringResource(
@@ -375,15 +384,40 @@ public final class RecordingSession {
     }
   #endif
 
+  /// The time recorded so far in the open Recording.
+  private var recordedTime: TimeInterval {
+    switch screen {
+    case .recording(let startedAt), .stopped(let startedAt, _): now().timeIntervalSince(startedAt)
+    case .notSaving(let elapsed), .paused(let elapsed), .interrupted(let elapsed): elapsed
+    case .ready: 0
+    }
+  }
+
+  /// Shows whether the open Recording's audio is being written. It asks the
+  /// Recorder, so an alert that arrives before the screen shows the Recording
+  /// is not lost.
+  private func showWhetherSaving() async {
+    guard let isSaving = await recorder?.isSaving else { return }
+    switch screen {
+    case .recording where !isSaving:
+      screen = .notSaving(elapsed: recordedTime)
+      problem = LocalizedStringResource(
+        "Not saving. Free up storage.", table: "Recording",
+        bundle: .atURL(Bundle.module.bundleURL))
+    case .notSaving where isSaving:
+      screen = .recording(startedAt: now().addingTimeInterval(-recordedTime))
+    default:
+      break
+    }
+  }
+
   /// Brings the screen in line with what the Recorder did by itself.
-  private func follow(_ alert: RecordingAlert) {
+  private func follow(_ alert: RecordingAlert) async {
     switch alert {
     case .interrupted:
       switch screen {
-      case .recording(let startedAt):
-        screen = .interrupted(elapsed: now().timeIntervalSince(startedAt))
-      case .paused(let elapsed):
-        screen = .interrupted(elapsed: elapsed)
+      case .recording, .notSaving, .paused:
+        screen = .interrupted(elapsed: recordedTime)
       default:
         break
       }
@@ -391,7 +425,9 @@ public final class RecordingSession {
       if case .interrupted(let elapsed) = screen {
         screen = .recording(startedAt: now().addingTimeInterval(-elapsed))
       }
-    case .endedPartial:
+    case .notSaving, .savingAgain:
+      await showWhetherSaving()
+    case .endedPartial, .endedMissingAudio:
       notice = LocalizedStringResource(
         "Saved as a partial Note.", table: "Recording", bundle: .atURL(Bundle.module.bundleURL))
       showReady()

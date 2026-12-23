@@ -9,8 +9,8 @@ import os
 /// Notes, their statuses, delivery results, deletions, expired Evidence,
 /// answers and clips go to the session at once while it reaches a Watch app.
 /// Before the session activates, and while it is inactive, they wait, across
-/// relaunches, and go in order once it activates. They are dropped only when
-/// there is no Watch app. A record prompt, the etiquette acknowledgement and
+/// relaunches, and go in order once it activates, before anything newer. They
+/// are dropped only when there is no Watch app. A record prompt, the etiquette acknowledgement and
 /// the Template names go now or not at all: the first is worth nothing
 /// later, and the other two are sent again when a Watch app can be reached.
 ///
@@ -148,25 +148,14 @@ public final class WatchOutbox: Sendable {
   /// there is no Watch app.
   public func sessionActivated() {
     lock.withLock { _ in
-      let reach = session.reach
-      guard reach != .notActivated else { return }
-      let waiting = waiting()
-      guard !waiting.isEmpty else { return }
-      if reach == .watchApp {
-        for item in waiting {
-          switch item {
-          case .message(let userInfo): transfer(userInfo)
-          case .clip(let name, let metadata):
-            let file = directory.appending(path: name)
-            guard FileManager.default.fileExists(atPath: file.path(percentEncoded: false)) else {
-              logger.error("A clip that waited for the Watch is gone")
-              continue
-            }
-            session.transferFile(file, metadata: metadata)
-          }
-        }
-        keep([])
-      } else {
+      switch session.reach {
+      case .notActivated:
+        return
+      case .watchApp:
+        transferWaiting()
+      case .noWatchApp:
+        let waiting = waiting()
+        guard !waiting.isEmpty else { return }
         logger.error("\(waiting.count) messages dropped: no Watch app to send to")
         do {
           try FileManager.default.removeItem(at: directory)
@@ -177,12 +166,35 @@ public final class WatchOutbox: Sendable {
     }
   }
 
+  /// Hands what waited to the session, in order, less what `newer` makes
+  /// pointless. Called with the lock held. The session activates before
+  /// `sessionActivated` is called, so every send does this first: what waits
+  /// is older.
+  private func transferWaiting(before newer: [String: Any] = [:]) {
+    let waiting = waiting()
+    guard !waiting.isEmpty else { return }
+    for item in waiting where !isSuperseded(item, by: newer) {
+      switch item {
+      case .message(let userInfo): transfer(userInfo)
+      case .clip(let name, let metadata):
+        let file = directory.appending(path: name)
+        guard FileManager.default.fileExists(atPath: file.path(percentEncoded: false)) else {
+          logger.error("A clip that waited for the Watch is gone")
+          continue
+        }
+        session.transferFile(file, metadata: metadata)
+      }
+    }
+    keep([])
+  }
+
   /// Sends or keeps a message; false when there is no Watch app. `name` is
   /// for the log: IDs only.
   @discardableResult private func send(_ userInfo: [String: Any], _ name: String) -> Bool {
     lock.withLock { _ in
       switch session.reach {
       case .watchApp:
+        transferWaiting(before: userInfo)
         transfer(userInfo)
       case .notActivated:
         keep(waiting().filter { !isSuperseded($0, by: userInfo) } + [.message(userInfo)])
@@ -212,6 +224,7 @@ public final class WatchOutbox: Sendable {
       do {
         switch session.reach {
         case .watchApp:
+          transferWaiting()
           session.transferFile(file, metadata: metadata)
         case .notActivated:
           // Into the outbox's folder: the system may empty the temporary one

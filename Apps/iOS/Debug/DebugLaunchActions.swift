@@ -40,7 +40,7 @@
         if launch.printsReminders { await RemindersReadback.printAll() }
       }
       if let opening = launch.opening { open(opening, fixtureNoteID: fixtureNoteID) }
-      if let file = launch.importedFile { imports.importShared(file) }
+      if let file = launch.importedFile { imports.add(file) }
       if let phone = launch.phoneRecording {
         await recording.start(mode: phone.mode)
         try? await Task.sleep(for: .seconds(2))

@@ -21,9 +21,9 @@ import WristKitTestSupport
     store = ChunkStore(directory: directory.appending(path: "imports"))
   }
 
-  func queue() -> AudioImportQueue {
+  func queue(sharedFiles: URL? = nil) -> AudioImportQueue {
     AudioImportQueue(
-      store: store,
+      store: store, sharedFiles: sharedFiles,
       receive: { [received] chunk in received.current.append(chunk.metadata) },
       delete: { [deleted] noteID in deleted.current.append(noteID) })
   }
@@ -122,5 +122,165 @@ import WristKitTestSupport
     #expect(finals.map(\.isPartial) == [true, false])
     #expect(finals.first?.recording.noteID == cutShort)
     #expect(received.current.first?.durationMilliseconds == 30_000)
+  }
+
+  // MARK: - A file that stops being readable
+
+  @Test func aFileThatStopsReadingIsKeptAsPartialAndSaid() async throws {
+    let shared = try sharedFolder()
+    let file = shared.appending(path: "damaged.m4a")
+    _ = try ChunkEncoding.encode(
+      try writeAudio("long.wav", seconds: 95), to: file,
+      format: ChunkFormat(
+        durationMilliseconds: 0, sampleRate: 8_000, channelCount: 1, bitRate: 16_000))
+    // It opens as 95 s of audio, with a stretch in the middle that is not.
+    let handle = try FileHandle(forWritingTo: file)
+    try handle.seek(toOffset: handle.seekToEnd() / 2)
+    try handle.write(contentsOf: Data(repeating: 0xFF, count: 10_000))
+    try handle.close()
+    let queue = queue(sharedFiles: shared)
+    queue.add(file)
+
+    try await waitUntil { finals.count == 1 && queue.importing == nil }
+
+    #expect(finals.first?.isPartial == true)
+    #expect(received.current.map(\.durationMilliseconds).reduce(0, +) > 30_000)
+    #expect(queue.imported == finals.first?.recording.noteID)
+    #expect(queue.problem == .cutShort)
+    // Read again at every launch, it would fail the same way every time.
+    #expect(!exists(file))
+  }
+
+  // MARK: - Shared files the app's death left
+
+  func sharedFolder() throws -> URL {
+    let folder = directory.appending(path: "shared")
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    return folder
+  }
+
+  func exists(_ file: URL) -> Bool {
+    FileManager.default.fileExists(atPath: file.path(percentEncoded: false))
+  }
+
+  /// Imports `file` as an app that is killed once it has read `seconds` of it
+  /// does: nothing it had open is closed.
+  func importKilled(_ file: URL, afterReading seconds: Double) async throws -> UUID {
+    let source = ScriptedAudioSource()
+    let received = received
+    let store = store
+    let killed = Recorder(
+      source: source, recordedOn: .imported,
+      transport: LocalChunkTransport(
+        receive: { received.current.append($0.metadata) },
+        acknowledge: { try store.acknowledge($0) }),
+      store: store)
+    let noteID = try await killed.start(
+      mode: .auto, startedAt: nil, fileName: file.deletingPathExtension().lastPathComponent,
+      sharedFile: AudioFileImport.fileNumber(file))
+    await source.emit(seconds: seconds)
+    return noteID
+  }
+
+  @Test func sharedFilesStillWaitingAtTheLastLaunchAreImportedOnce() async throws {
+    let shared = try sharedFolder()
+    let first = try writeAudio("shared/first.wav", seconds: 2)
+    let second = try writeAudio("shared/second.wav", seconds: 2)
+
+    let queue = queue(sharedFiles: shared)
+    // The system hands over the file that launched the app, found already.
+    var handedOver = 0
+    queue.add(second) { handedOver += 1 }
+    try await waitUntil { finals.count == 2 && queue.importing == nil }
+    queue.add(first) { handedOver += 1 }
+
+    try await waitUntil { handedOver == 2 && queue.importing == nil }
+    #expect(finals.map(\.recording.fileName) == ["first", "second"])
+    #expect(!exists(first) && !exists(second))
+    #expect(queue.problem == nil)
+  }
+
+  /// The import cut short is not imported a second time, nor left partial: it
+  /// reads on into the same Recording, and no audio is there twice.
+  @Test func anImportCutShortReadsOnIntoTheSameRecording() async throws {
+    let shared = try sharedFolder()
+    let file = try writeAudio("shared/long.wav", seconds: 95)
+    let noteID = try await importKilled(file, afterReading: 40)
+
+    let queue = queue(sharedFiles: shared)
+    try await waitUntil { finals.count == 1 && queue.importing == nil }
+
+    #expect(Set(received.current.map(\.recording.noteID)) == [noteID])
+    #expect(received.current.map(\.sequence) == [0, 1, 2, 3])
+    #expect(received.current.map(\.startMilliseconds) == [0, 30_000, 60_000, 90_000])
+    #expect(received.current.map(\.durationMilliseconds) == [30_000, 30_000, 30_000, 5_000])
+    #expect(finals.first?.isPartial == false)
+    #expect(!exists(file))
+  }
+
+  /// The app died between saving the last Chunk and removing the file.
+  @Test func aSharedFileWhoseRecordingIsCompleteIsNotImportedAgain() async throws {
+    let shared = try sharedFolder()
+    let file = try writeAudio("shared/memo.wav", seconds: 2)
+    let source = ScriptedAudioSource()
+    let killed = Recorder(
+      source: source, recordedOn: .imported,
+      transport: LocalChunkTransport(receive: { _ in throw CancellationError() }) { _ in },
+      store: store)
+    _ = try await killed.start(
+      mode: .auto, startedAt: nil, fileName: "memo", sharedFile: AudioFileImport.fileNumber(file))
+    await source.emit(seconds: 2)
+    await killed.finish()
+
+    let queue = queue(sharedFiles: shared)
+    try await waitUntil { finals.count == 1 && !exists(file) }
+    queue.add(try writeAudio("next.wav", seconds: 1))
+    try await waitUntil { finals.count == 2 && queue.importing == nil }
+
+    #expect(finals.map(\.recording.fileName) == ["memo", "next"])
+  }
+
+  /// A file that ends the app each time it is read is given up after a few
+  /// launches, with what was read kept as partial.
+  @Test func aSharedFileThatNeverGetsFurtherIsKeptAsPartial() async throws {
+    let shared = try sharedFolder()
+    let file = try writeAudio("shared/long.wav", seconds: 95)
+    let noteID = try await importKilled(file, afterReading: 40)
+    for _ in 0..<AudioImportQueue.maximumResumes {
+      let journal = try #require(try store.journal(noteID: noteID))
+      _ = try await Recorder(
+        source: ScriptedAudioSource(), transport: LocalChunkTransport(receive: { _ in }) { _ in },
+        store: store
+      ).resume(journal)
+    }
+
+    let queue = queue(sharedFiles: shared)
+    try await waitUntil { finals.count == 1 && queue.importing == nil }
+
+    #expect(finals.first?.recording.noteID == noteID)
+    #expect(finals.first?.isPartial == true)
+    #expect(received.current.map(\.durationMilliseconds) == [30_000, 10_000])
+    #expect(!exists(file))
+  }
+
+  /// With no room for its audio, a shared file waits for the next launch.
+  @Test func aSharedFileThatCannotBeSavedIsImportedAtTheNextLaunch() async throws {
+    let shared = try sharedFolder()
+    let file = try writeAudio("shared/memo.wav", seconds: 2)
+    let blocked = try BlockedPath(store.directory)
+    try FileManager.default.setAttributes(
+      [.posixPermissions: 0o500], ofItemAtPath: store.directory.path)
+    let full = queue(sharedFiles: shared)
+    try await waitUntil { full.problem == .cannotSave && full.importing == nil }
+    #expect(exists(file))
+
+    try FileManager.default.setAttributes(
+      [.posixPermissions: 0o700], ofItemAtPath: store.directory.path)
+    try blocked.clear()
+    let queue = queue(sharedFiles: shared)
+    try await waitUntil { finals.count == 1 && queue.importing == nil }
+
+    #expect(finals.first?.isPartial == false)
+    #expect(!exists(file))
   }
 }

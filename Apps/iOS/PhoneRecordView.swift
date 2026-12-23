@@ -19,12 +19,9 @@ struct PhoneRecordView: View {
         // The cover is going away.
         EmptyView()
       case .recording(let startedAt):
-        RecordingFace(
-          startedAt: startedAt, mode: model.mode, markCount: model.markCount,
-          level: model.inputLevel,
-          mark: { Task { await model.mark() } },
-          pause: { Task { await model.pause() } },
-          stop: { Task { await model.stop() } })
+        recordingFace(.running(from: startedAt))
+      case .notSaving(let elapsed):
+        recordingFace(.held(at: elapsed))
       case .stopped(_, let undoUntil):
         StoppedFace(undoUntil: undoUntil) { Task { await model.undo() } }
       case .paused(let elapsed):
@@ -53,6 +50,14 @@ struct PhoneRecordView: View {
       EtiquetteSheet(mode: model.mode) { model.acknowledgeEtiquette() }
     }
   }
+
+  private func recordingFace(_ time: RecordingFace.Time) -> RecordingFace {
+    RecordingFace(
+      time: time, mode: model.mode, markCount: model.markCount, level: model.inputLevel,
+      mark: { Task { await model.mark() } },
+      pause: { Task { await model.pause() } },
+      stop: { Task { await model.stop() } })
+  }
 }
 
 /// Sizes of the record screen's central control.
@@ -75,7 +80,14 @@ private struct LiveDot: View {
 }
 
 private struct RecordingFace: View {
-  let startedAt: Date
+  enum Time: Equatable {
+    case running(from: Date)
+    /// The audio isn't being saved: the time stands still, without the red
+    /// dot, and there is no moment to Mark.
+    case held(at: TimeInterval)
+  }
+
+  let time: Time
   let mode: Mode
   let markCount: Int
   let level: Double
@@ -85,22 +97,31 @@ private struct RecordingFace: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.motionPolicy) private var motion
 
+  private var canMark: Bool { if case .running = time { true } else { false } }
+
   var body: some View {
     let presentation = LevelPresentation(reduceMotion: reduceMotion, luminanceReduced: false)
     VStack(spacing: Spacing.s) {
       HStack(spacing: Spacing.s) {
-        LiveDot()
-        TimelineView(.periodic(from: startedAt, by: 1)) { context in
-          let seconds = Int(context.date.timeIntervalSince(startedAt))
-          Text(ElapsedTime.text(seconds: seconds, luminanceReduced: false))
+        switch time {
+        case .running(let startedAt):
+          LiveDot()
+          TimelineView(.periodic(from: startedAt, by: 1)) { context in
+            let seconds = Int(context.date.timeIntervalSince(startedAt))
+            Text(ElapsedTime.text(seconds: seconds, luminanceReduced: false))
+              .font(Typography.liveNumerals(.largeTitle))
+              .contentTransition(.numericText())
+              .animation(motion.animation(.feedback), value: seconds)
+              .accessibilityLabel(
+                mode.wearerName().map { Text("Recording a \($0)") } ?? Text("Recording")
+              )
+              .accessibilityValue(
+                Duration.seconds(seconds).formatted(.units(allowed: [.hours, .minutes, .seconds])))
+          }
+        case .held(let elapsed):
+          Text(ElapsedTime.text(seconds: Int(elapsed), luminanceReduced: false))
             .font(Typography.liveNumerals(.largeTitle))
-            .contentTransition(.numericText())
-            .animation(motion.animation(.feedback), value: seconds)
-            .accessibilityLabel(
-              mode.wearerName().map { Text("Recording a \($0)") } ?? Text("Recording")
-            )
-            .accessibilityValue(
-              Duration.seconds(seconds).formatted(.units(allowed: [.hours, .minutes, .seconds])))
+            .foregroundStyle(.secondary)
         }
         if presentation == .stepped {
           Image(systemName: "waveform", variableValue: VoiceRing.steppedLevel(level))
@@ -145,13 +166,14 @@ private struct RecordingFace: View {
       .accessibilityLabel("Stop")
     }
     Spacer(minLength: 0)
-    MarkAndPause(mark: mark, pause: pause)
+    MarkAndPause(canMark: canMark, mark: mark, pause: pause)
   }
 }
 
 /// Mark and Pause, side by side; at accessibility sizes one above the other,
 /// full width, so no word breaks.
 private struct MarkAndPause: View {
+  var canMark = true
   let mark: () -> Void
   let pause: () -> Void
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -164,6 +186,7 @@ private struct MarkAndPause: View {
       : AnyLayout(HStackLayout(spacing: Spacing.l))
     layout {
       button("Mark", systemImage: "flag.fill", fills: stacked, action: mark)
+        .disabled(!canMark)
       button("Pause", systemImage: "pause.fill", fills: stacked, action: pause)
     }
     .buttonStyle(.glass)
