@@ -23,14 +23,16 @@ extension NotePipeline {
       else { continue }
       do {
         let received = try inbox.progress(noteID: note.id)?.receivedSequences ?? []
-        guard Set(received).isSubset(of: note.recording?.chunkSequences ?? []) else {
+        let inNote = note.recording?.chunkSequences ?? []
+        guard Set(received).isSubset(of: inNote) else {
           log.notice("Audio of note \(note.id, privacy: .public) kept: a Chunk is not in the Note")
           continue
         }
         let hadAudio = note.recording?.hasAudio == true
         try removeAudio(of: note)
-        try inbox.remove(noteID: note.id)
         try noteDataRemoved(note.id)
+        // By sequence: the transport may store another Chunk at any moment.
+        try inbox.remove(inNote, ofNote: note.id)
         if hadAudio { audioRemoved(note.id) }
       } catch {
         // The audio stays, and the next sweep tries again.

@@ -58,6 +58,8 @@ public actor NotePipeline: ModelActor {
   let noteDataRemoved: @Sendable (UUID) throws -> Void
   /// The deliveries under way, each with the calls waiting for it to end.
   var deliveriesUnderWay: [DeliveryClaim: [CheckedContinuation<Void, Never>]] = [:]
+  /// The Notes the Engine is working on in this run of the app.
+  var beingMade: Set<UUID> = []
   let segmenter = Segmenter()
   let log = Logger(category: "pipeline")
 
@@ -126,12 +128,12 @@ public actor NotePipeline: ModelActor {
   /// transport just before the app was suspended or quit: each gets its Note,
   /// and complete ones are processed. Call it once at launch: a Note still
   /// processing then lost its Engine call when the app quit, so it is queued
-  /// again.
+  /// again, unless it is being made since the launch.
   public func resumeStoredRecordings() async throws {
     let processing = NoteStatus.processing.rawValue
     for note in try modelContext.fetch(
       FetchDescriptor<Note>(predicate: #Predicate { $0.statusName == processing }))
-    {
+    where !beingMade.contains(note.id) {
       note.status = .queued
     }
     try modelContext.save()

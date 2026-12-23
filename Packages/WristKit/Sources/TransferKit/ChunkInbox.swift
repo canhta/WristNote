@@ -114,6 +114,25 @@ public struct ChunkInbox: Sendable {
     try FileManager.default.removeItem(at: folder)
   }
 
+  /// Removes the stored Chunks with these sequences, for a Note that holds
+  /// them and whose audio is no longer kept, and the Recording's folder once
+  /// it is empty. Any other Chunk stays, even one stored while this runs.
+  public func remove(_ sequences: [Int], ofNote noteID: UUID) throws {
+    let folder = folder(for: noteID)
+    for sequence in sequences {
+      // The metadata goes last: until then `store` takes the Chunk as stored
+      // and writes nothing this could remove.
+      for file in ["\(sequence).m4a", "\(sequence).json"].map({ folder.appending(path: $0) })
+      where FileManager.default.fileExists(atPath: file.path(percentEncoded: false)) {
+        try FileManager.default.removeItem(at: file)
+      }
+    }
+    // `rmdir` refuses a folder that holds anything; `removeItem` would not.
+    guard rmdir(folder.path(percentEncoded: false)) != 0, ![ENOTEMPTY, ENOENT].contains(errno)
+    else { return }
+    throw CocoaError(.fileWriteUnknown)
+  }
+
   /// Where the stored audio of a Chunk lives.
   public func audioFile(for key: ChunkKey) -> URL {
     folder(for: key.noteID).appending(path: "\(key.sequence).m4a")

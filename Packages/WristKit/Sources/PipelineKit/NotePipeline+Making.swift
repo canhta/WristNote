@@ -29,7 +29,9 @@ extension NotePipeline {
     report(note)
 
     let run = try await awaiting(noteID, in: .processing) {
-      try await write(noteID, with: engine)
+      beingMade.insert(noteID)
+      defer { beingMade.remove(noteID) }
+      return try await write(noteID, with: engine)
     }
     guard let run else { return }
     switch run.outcome {

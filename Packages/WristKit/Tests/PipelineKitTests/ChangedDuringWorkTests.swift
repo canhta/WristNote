@@ -24,6 +24,8 @@ import WristKitTestSupport
   let retention = Changeable(AudioRetention.keep)
   let isEngineSetUp = Changeable(true)
   let dataRemoved = Changeable<[UUID]>([])
+  /// A Chunk the transport stores while retention is deleting a Note's audio.
+  let storedDuringRetention = Changeable<Chunk?>(nil)
   let watch = FakeWatch()
   let notifier = FakeNotifier()
   let gate = Gate()
@@ -37,7 +39,7 @@ import WristKitTestSupport
 
   func pipeline(_ engine: ScriptedEngine, destinations: [any Destination] = []) -> NotePipeline {
     let (clock, retention, isEngineSetUp) = (clock, retention, isEngineSetUp)
-    let dataRemoved = dataRemoved
+    let (dataRemoved, storedDuringRetention, inbox) = (dataRemoved, storedDuringRetention, inbox)
     return NotePipeline(
       modelContainer: container,
       inbox: inbox,
@@ -49,7 +51,10 @@ import WristKitTestSupport
       now: { clock.current },
       watch: watch,
       notifier: notifier,
-      noteDataRemoved: { dataRemoved.current.append($0) }
+      noteDataRemoved: {
+        dataRemoved.current.append($0)
+        if let chunk = storedDuringRetention.current { try inbox.store(chunk) }
+      }
     )
   }
 
@@ -244,6 +249,50 @@ import WristKitTestSupport
     try await pipeline.receive(chunks[1])
     try expectWhole(noteID)
     #expect(try inbox.progress(noteID: noteID) == nil)
+  }
+
+  @Test func aChunkStoredWhileRetentionDeletesTheRestSurvives() async throws {
+    let pipeline = pipeline(engine())
+    let chunks = try Fixture.chunks(count: 3)
+    let noteID = chunks[0].metadata.recording.noteID
+    try await receiveAllButTheMiddle(of: chunks, through: pipeline)
+    try await pipeline.finishStalledRecordings()
+
+    retention.current = .deleteAfterProcessing
+    storedDuringRetention.current = chunks[1]
+    try await pipeline.enforceRetention()
+
+    #expect(try inbox.progress(noteID: noteID)?.receivedSequences == [1])
+    let audio = inbox.audioFile(for: chunks[1].metadata.key)
+    #expect(try Data(contentsOf: audio) == Data(contentsOf: chunks[1].file))
+  }
+
+  // MARK: - Resumed at launch
+
+  /// The link takes Chunks before the launch resumes what was stored.
+  @Test func aNoteBeingMadeWhenTheLaunchResumesIsMadeOnce() async throws {
+    let engine = engine()
+    await engine.hold(at: gate)
+    let pipeline = pipeline(engine)
+    let chunks = try Fixture.chunks(count: 1)
+
+    async let run: Void = pipeline.receive(chunks[0])
+    await gate.reached()
+    try await pipeline.resumeStoredRecordings()
+    // The first run stays held until the launch has nothing left to make, or
+    // has reached the Engine a second time.
+    let isDone = Changeable(false)
+    let launch = Task {
+      try await pipeline.processQueuedNotes()
+      isDone.current = true
+    }
+    while !isDone.current, await engine.inputs.count < 2 { await Task.yield() }
+    await gate.release()
+    try await launch.value
+    try await run
+
+    #expect(await engine.inputs.count == 1)
+    #expect(try storedNote(chunks[0].metadata.recording.noteID)?.status == .ready)
   }
 
   // MARK: - Two deliveries at once
