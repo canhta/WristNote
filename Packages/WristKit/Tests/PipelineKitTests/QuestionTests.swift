@@ -31,6 +31,7 @@ import Testing
     status: NoteStatus = .ready,
     segments: [Segment] = QuestionTests.transcript,
     withAudio: Bool = true,
+    block: EngineSelection.Block = .openAIKeyNeeded,
     now: @escaping @Sendable () -> Date = { .now }
   ) throws -> Setup {
     let container = try Fixture.container()
@@ -50,7 +51,11 @@ import Testing
     context.insert(note)
     try context.save()
     let answerer = QuestionAnswerer(
-      modelContainer: container, audioDirectory: audioDirectory, engine: orNeedsKey { engine },
+      modelContainer: container, audioDirectory: audioDirectory,
+      engine: { () throws(EngineSelection.Block) in
+        guard let engine else { throw block }
+        return engine
+      },
       now: now)
     return Setup(
       answerer: answerer, container: container, noteID: noteID, audioDirectory: audioDirectory)
@@ -276,12 +281,23 @@ import Testing
     #expect(await engine.questions.isEmpty)
   }
 
-  @Test func withoutAnEngineTheQuestionFailsAsNoEngine() async throws {
-    let setup = try setup(engine: nil)
+  /// The Watch says what to do on the iPhone, so it is told which it is: a
+  /// key waiting for agreement asked the Wearer to add a key.
+  @Test(arguments: [
+    (EngineSelection.Block.openAIKeyNeeded, QuestionFailure.keyNeeded),
+    (.openAIAgreementNeeded, .agreementNeeded),
+    (.openAIKeyUnreadable, .keyUnreadable),
+    (.appleIntelligenceUnavailable(.modelNotReady), .appleIntelligenceUnavailable),
+    (.onDeviceTranscriptionUnavailable, .transcriptionUnavailable),
+  ])
+  func aBlockedEngineSaysWhichBlock(
+    _ block: EngineSelection.Block, _ expected: QuestionFailure
+  ) async throws {
+    let setup = try setup(engine: nil, block: block)
 
     let result = await setup.answerer.answer(Question(noteID: setup.noteID, text: "Anything?"))
 
-    #expect(failure(result) == .noEngine)
+    #expect(failure(result) == expected)
   }
 
   @Test func aNetworkFailureIsReportedAsOffline() async throws {
@@ -298,6 +314,17 @@ import Testing
       let result = await setup.answerer.answer(Question(noteID: setup.noteID, text: "Anything?"))
       #expect(failure(result) == .failed, "\(error)")
     }
+  }
+
+  @Test func aNoteInWhichNothingWasHeardAnswersWithoutTheEngine() async throws {
+    let engine = engine(AnswerDraft(text: "Yes.", isInTranscript: true, segmentIDs: [0]))
+    let silence = [Segment(id: 0, startMilliseconds: 0, durationMilliseconds: 4_000, text: "…")]
+    let setup = try setup(engine: engine, segments: silence)
+
+    let result = await setup.answerer.answer(Question(noteID: setup.noteID, text: "Anything?"))
+
+    #expect(try !answer(result).isFromTranscript)
+    #expect(await engine.questions.isEmpty)
   }
 
   @Test func aBlankQuestionIsNotSentToTheEngine() async throws {

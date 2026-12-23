@@ -355,39 +355,3 @@ struct SplitMix64: RandomNumberGenerator {
     return z ^ (z >> 31)
   }
 }
-
-/// A writing stage that writes sections, or fails.
-struct SectionsStage: Transcriber, NoteWriter {
-  let name: EngineName
-  let fails: Bool
-
-  func transcribe(_ input: EngineInput) async throws -> Transcription {
-    Transcription(segments: [], usage: .none)
-  }
-  func checkCanWrite(_ input: EngineInput) throws {}
-  func extractNote(from transcript: [Segment], input: EngineInput) async throws -> EngineResult {
-    throw EngineError.refused
-  }
-  func writeSections(_ input: SectionsInput) async throws -> SectionsResult {
-    if fails { throw EngineError.modelUnavailable }
-    return SectionsResult(
-      sections: [NoteSection(heading: "By", text: "- \(name.rawValue)")], usage: .none)
-  }
-  func answer(_ input: QuestionInput) async throws -> AnswerResult { throw EngineError.refused }
-}
-
-@Suite struct StagedSectionsTests {
-  @Test func theFirstWritingStageThatRunsWritesTheSectionsAndIsNamed() async throws {
-    let engine = StagedEngine(
-      transcription: [SectionsStage(name: .apple, fails: false)],
-      writing: [
-        SectionsStage(name: .apple, fails: true), SectionsStage(name: .openAI, fails: false),
-      ]
-    )
-
-    let result = try await engine.writeSections(OpenAISectionsTests.input())
-
-    #expect(result.sections == [NoteSection(heading: "By", text: "- openAI")])
-    #expect(result.writing == .openAI)
-  }
-}

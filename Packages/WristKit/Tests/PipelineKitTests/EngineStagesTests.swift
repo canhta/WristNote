@@ -1,3 +1,4 @@
+import DestinationKit
 import EngineKit
 import Foundation
 import NoteKit
@@ -10,18 +11,22 @@ import WristKitTestSupport
 
 /// One Engine's stages, scripted: each stage hears or writes, or fails with
 /// the error it is given.
-actor FakeStage: Transcriber, NoteWriter {
+actor FakeStage: Transcriber, NoteWriter, SectionsWriter {
   nonisolated let name: EngineName
   private let transcriptionFailure: EngineError?
   private let writingFailure: (any Error)?
+  /// What it hears in every Segment; nil when it returns no Segment.
+  private let heard: String?
   private(set) var transcribed = 0
   private(set) var written = 0
+  private(set) var sectionsWritten = 0
 
   init(
-    _ name: EngineName, transcriptionFailure: EngineError? = nil,
-    writingFailure: (any Error)? = nil
+    _ name: EngineName, hearing heard: String? = "Send the deck.",
+    transcriptionFailure: EngineError? = nil, writingFailure: (any Error)? = nil
   ) {
     self.name = name
+    self.heard = heard
     self.transcriptionFailure = transcriptionFailure
     self.writingFailure = writingFailure
   }
@@ -30,10 +35,12 @@ actor FakeStage: Transcriber, NoteWriter {
     transcribed += 1
     if let transcriptionFailure { throw transcriptionFailure }
     return Transcription(
-      segments: input.segments.map {
-        Segment(
-          id: $0.id, startMilliseconds: $0.startMilliseconds,
-          durationMilliseconds: $0.durationMilliseconds, text: "Send the deck.")
+      segments: input.segments.compactMap { segment in
+        heard.map {
+          Segment(
+            id: segment.id, startMilliseconds: segment.startMilliseconds,
+            durationMilliseconds: segment.durationMilliseconds, text: $0)
+        }
       },
       usage: Usage(audioSeconds: name == .openAI ? 1 : 0, tokensByModel: [:]))
   }
@@ -50,7 +57,13 @@ actor FakeStage: Transcriber, NoteWriter {
       usage: .none)
   }
 
-  func writeSections(_ input: SectionsInput) async throws -> SectionsResult { .none }
+  func writeSections(_ input: SectionsInput) async throws -> SectionsResult {
+    sectionsWritten += 1
+    return SectionsResult(
+      sections: input.template.sections.map {
+        NoteSection(heading: $0.heading, text: "- About \($0.heading).")
+      }, usage: .none)
+  }
 
   func answer(_ input: QuestionInput) async throws -> AnswerResult { throw EngineError.refused }
 }
@@ -74,7 +87,9 @@ struct AppleFrameworkError: Error {}
   func pipeline(
     settings: EngineSettings = EngineSettings(), apple: FakeStage, openAI: FakeStage,
     key: OpenAISetup, device: Changeable<AppleCapabilities> = Changeable(.everything),
-    heard: Changeable<[SpokenLanguage]> = Changeable([])
+    heard: Changeable<[SpokenLanguage]> = Changeable([]),
+    templates: TemplateSettings = TemplateSettings(), destinations: [any Destination] = [],
+    watch: FakeWatch? = nil, notifier: FakeNotifier? = nil
   ) -> NotePipeline {
     let selection = EngineSelection(
       openAI: key, settings: { settings }, apple: { device.current },
@@ -88,7 +103,8 @@ struct AppleFrameworkError: Error {}
       inbox: ChunkInbox(directory: directory.appending(path: "chunks")),
       audioDirectory: directory.appending(path: "audio"),
       engine: { () throws(EngineSelection.Block) in try selection.engine() },
-      destinations: [])
+      destinations: destinations, templates: { templates }, interfaceLanguage: { .english },
+      watch: watch, notifier: notifier)
   }
 
   static func key(saved: Bool) throws -> OpenAISetup {
@@ -309,6 +325,118 @@ struct AppleFrameworkError: Error {}
     #expect(note.status == .queued)
     #expect(note.recording?.hasAudio == true)
     #expect(await apple.transcribed == 0)
+  }
+
+  // MARK: - A Template's sections (#96)
+
+  static let withStandUp = TemplateSettings(modeDefaults: [.memo: .standUp])
+
+  @Test @MainActor func aReWriteIsWrittenByOpenAIWhereAppleWritesTheNote() async throws {
+    let apple = FakeStage(.apple)
+    let openAI = FakeStage(.openAI)
+    let pipeline = pipeline(
+      apple: apple, openAI: openAI, key: try Self.key(saved: true), templates: Self.withStandUp)
+    let noteID = try await record(pipeline)
+    #expect(try !note(noteID).sections.isEmpty)
+
+    try await pipeline.rewrite(noteID: noteID, with: .template(.brainstorm))
+
+    let note = try note(noteID)
+    #expect(
+      note.sections.map(\.heading)
+        == Template.builtIn(.brainstorm, in: .english)?.sections.map(\.heading))
+    #expect(note.title == "Written by apple")
+    #expect(note.stages?.writing == .apple)
+    #expect(note.stages?.sections == .openAI)
+    #expect(await openAI.sectionsWritten == 2)
+    #expect(await apple.sectionsWritten == 0)
+  }
+
+  /// What keeps OpenAI from writing a Template's sections: the setting, no
+  /// key, or a key waiting for agreement.
+  static let sectionsStopped: [(StageSetting, key: Bool, agreed: Bool, SectionsBlock)] = [
+    (.apple, true, true, .writingIsApple),
+    (.automatic, false, false, .engine(.openAIKeyNeeded)),
+    (.automatic, true, false, .engine(.openAIAgreementNeeded)),
+  ]
+
+  @Test(arguments: 0..<sectionsStopped.count)
+  @MainActor func aReWriteOpenAIMayNotWriteSaysWhyAndKeepsTheSections(_ index: Int) async throws {
+    let (writing, hasKey, agreed, block) = Self.sectionsStopped[index]
+    let openAI = FakeStage(.openAI)
+    let noteID = try await record(
+      pipeline(
+        apple: FakeStage(.apple), openAI: openAI, key: try Self.key(saved: true),
+        templates: Self.withStandUp))
+    let sections = try note(noteID).sections
+    let keys = InMemoryKeyStore()
+    let setup = OpenAISetup(keyStore: keys)
+    if hasKey { try setup.accept(OpenAIDisclosure.current(), key: "sk-test-not-a-real-key") }
+    if hasKey && !agreed { try keys.set("0", for: "openai.disclosure") }
+    let brainstorm = try #require(Template.builtIn(.brainstorm, in: .english))
+    let stopped = pipeline(
+      settings: EngineSettings(transcription: .apple, writing: writing),
+      apple: FakeStage(.apple), openAI: openAI, key: setup)
+
+    await #expect(throws: RewriteError.blocked(block)) {
+      try await stopped.rewrite(noteID: noteID, with: .template(.brainstorm))
+    }
+    await #expect(throws: RewriteError.blocked(block)) {
+      try await stopped.preview(noteID: noteID, template: brainstorm)
+    }
+
+    let note = try note(noteID)
+    #expect(!sections.isEmpty)
+    #expect(note.sections == sections)
+    #expect(note.appliedTemplate?.id == .standUp)
+    #expect(await openAI.sectionsWritten == 1, "only the first Note's")
+  }
+
+  @Test(arguments: [(StageSetting.automatic, false), (.apple, true)])
+  @MainActor func aNoteOpenAIMayNotWriteSectionsForIsMadeWithoutThem(
+    _ writing: StageSetting, _ hasKey: Bool
+  ) async throws {
+    let openAI = FakeStage(.openAI)
+    let pipeline = pipeline(
+      settings: EngineSettings(transcription: .apple, writing: writing),
+      apple: FakeStage(.apple), openAI: openAI, key: try Self.key(saved: hasKey),
+      templates: Self.withStandUp)
+
+    let note = try note(try await record(pipeline))
+
+    #expect(note.status == .ready)
+    #expect(note.items?.count == 1)
+    #expect(note.lacksSections)
+    #expect(note.appliedTemplate?.id == .standUp)
+    #expect(note.stages?.sections == nil)
+    #expect(await openAI.sectionsWritten == 0)
+  }
+
+  // MARK: - No words (#123)
+
+  @Test(arguments: ["", " \n ", "…", ". - ,", nil])
+  @MainActor func aTranscriptWithoutWordsIsNeverWritten(_ heard: String?) async throws {
+    let apple = FakeStage(.apple, hearing: heard)
+    let openAI = FakeStage(.openAI, hearing: heard)
+    let notion = ScriptedDestination("notion")
+    let watch = FakeWatch()
+    let notifier = FakeNotifier()
+    let pipeline = pipeline(
+      apple: apple, openAI: openAI, key: try Self.key(saved: true), templates: Self.withStandUp,
+      destinations: [notion], watch: watch, notifier: notifier)
+
+    let note = try note(try await record(pipeline))
+
+    #expect(note.heardNothing)
+    #expect(note.title == "")
+    #expect(note.items?.isEmpty == true)
+    #expect(await apple.written + openAI.written == 0)
+    #expect(await apple.sectionsWritten + openAI.sectionsWritten == 0)
+    #expect(notion.deliveries.isEmpty)
+    #expect(notifier.posted.isEmpty)
+    #expect(watch.notes.count == 1, "the Watch hears that it is done")
+    #expect(!note.isDeliveryPending)
+    #expect(note.recording?.hasAudio == true)
   }
 }
 

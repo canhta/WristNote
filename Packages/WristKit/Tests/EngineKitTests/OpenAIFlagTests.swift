@@ -101,18 +101,12 @@ import WristKitTestSupport
   }
 
   @Test func theModelIsNotAskedForAMarkWithNoSpeechAfterTranscription() async throws {
-    let transport = StubTransport([
-      OpenAIReply.transcription("   "),
-      OpenAIReply.extraction(OpenAIReply.memoNote),
-    ])
+    let transport = StubTransport([OpenAIReply.extraction(OpenAIReply.memoNote)])
     let engine = OpenAIEngine(apiKey: "sk-test-not-a-real-key", transport: transport)
-    _ = try await engine.makeNote(
-      from: EngineFixture.input(
-        segments: [
-          SegmentAudio(
-            id: 0, audio: try EngineFixture.audioFile(), startMilliseconds: 0,
-            durationMilliseconds: 21_000)
-        ], marks: [MarkContext(index: 0, milliseconds: 10_000, segmentIDs: [0])]))
+    _ = try await engine.extractNote(
+      from: Self.transcript,
+      input: EngineFixture.input(
+        segments: [], marks: [MarkContext(index: 0, milliseconds: 5_000, segmentIDs: [0])]))
 
     let request = try #require(await transport.requests.last)
     let input = try #require(request.jsonBody["input"] as? String)

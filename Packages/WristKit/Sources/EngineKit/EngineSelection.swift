@@ -130,6 +130,25 @@ public struct EngineSelection: Sendable {
   public struct Plans: Hashable, Sendable {
     public let transcription: Plan
     public let writing: Plan
+    /// Why the setting or the key keeps OpenAI from writing a Template's
+    /// sections; nil when it may.
+    fileprivate let openAISections: SectionsBlock?
+
+    /// Both stages, and with them a Template's sections, stopped by `block`.
+    init(blockedBy block: Block) {
+      self.init(
+        transcription: .blocked(block), writing: .blocked(block), openAISections: .engine(block))
+    }
+
+    fileprivate init(transcription: Plan, writing: Plan, openAISections: SectionsBlock?) {
+      self.transcription = transcription
+      self.writing = writing
+      self.openAISections = openAISections
+    }
+
+    /// Why nothing can write a Template's sections now, if so: a stage that
+    /// cannot run, then OpenAI kept from them.
+    public var sectionsBlock: SectionsBlock? { block.map(SectionsBlock.engine) ?? openAISections }
 
     /// The first stage that cannot run, if any.
     public var block: Block? {
@@ -144,7 +163,8 @@ public struct EngineSelection: Sendable {
   private let settings: @Sendable () -> EngineSettings
   private let apple: @Sendable () -> AppleCapabilities
   private let appleEngine: @Sendable (SpokenLanguage) -> any Transcriber & NoteWriter
-  private let openAIEngine: @Sendable (OpenAISetup) throws -> (any Transcriber & NoteWriter)?
+  private let openAIEngine:
+    @Sendable (OpenAISetup) throws -> (any Transcriber & NoteWriter & SectionsWriter)?
 
   public init(
     openAI: OpenAISetup,
@@ -153,9 +173,9 @@ public struct EngineSelection: Sendable {
     appleEngine: @escaping @Sendable (SpokenLanguage) -> any Transcriber & NoteWriter = {
       AppleEngine(spokenLanguage: $0)
     },
-    openAIEngine: @escaping @Sendable (OpenAISetup) throws -> (any Transcriber & NoteWriter)? = {
-      try $0.engine()
-    }
+    openAIEngine:
+      @escaping @Sendable (OpenAISetup) throws -> (any Transcriber & NoteWriter & SectionsWriter)? =
+      { try $0.engine() }
   ) {
     self.openAI = openAI
     self.settings = settings
@@ -201,7 +221,19 @@ public struct EngineSelection: Sendable {
       writing: agreed(
         Self.plan(
           settings.writing, appleBlock: writingBlock, hasKey: hasKey,
-          automatic: (writingBlock == nil ? [.apple] : []) + (hasKey ? [.openAI] : []))))
+          automatic: (writingBlock == nil ? [.apple] : []) + (hasKey ? [.openAI] : []))),
+      openAISections: Self.sectionsBlock(
+        settings.writing, hasKey: hasKey, needsAgreement: needsAgreement))
+  }
+
+  /// OpenAI alone writes a Template's sections, and only where the Wearer
+  /// lets it write: never with Writing set to Apple, whatever key is saved.
+  private static func sectionsBlock(
+    _ writing: StageSetting, hasKey: Bool, needsAgreement: Bool
+  ) -> SectionsBlock? {
+    if writing == .apple { return .writingIsApple }
+    if !hasKey { return .engine(.openAIKeyNeeded) }
+    return needsAgreement ? .engine(.openAIAgreementNeeded) : nil
   }
 
   /// One stage's plan. Automatic transcribes on OpenAI whenever there is a
@@ -232,10 +264,10 @@ public struct EngineSelection: Sendable {
     let apple =
       transcription.contains(.apple) || writing.contains(.apple)
       ? appleEngine(settings.spokenLanguage) : nil
-    let openAI: (any Transcriber & NoteWriter)?
+    let openAI: (any Transcriber & NoteWriter & SectionsWriter)?
     do {
       openAI =
-        transcription.contains(.openAI) || writing.contains(.openAI)
+        transcription.contains(.openAI) || writing.contains(.openAI) || plans.sectionsBlock == nil
         ? try openAIEngine(self.openAI) : nil
     } catch {
       throw .openAIKeyUnreadable
@@ -250,6 +282,14 @@ public struct EngineSelection: Sendable {
     let writers: [any NoteWriter] = writing.compactMap(stage)
     // The key went after the plan was made.
     guard !transcribers.isEmpty, !writers.isEmpty else { throw .openAIKeyNeeded }
-    return StagedEngine(transcription: transcribers, writing: writers)
+    let sections: Result<any SectionsWriter, SectionsBlock> =
+      if let block = plans.sectionsBlock {
+        .failure(block)
+      } else if let openAI {
+        .success(openAI)
+      } else {
+        .failure(.engine(.openAIKeyNeeded))
+      }
+    return StagedEngine(transcription: transcribers, writing: writers, sections: sections)
   }
 }

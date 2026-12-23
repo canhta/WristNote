@@ -253,17 +253,22 @@ import WristKitTestSupport
       ])
   }
 
-  @Test @MainActor func aFailedSummaryPassFailsTheNoteLikeExtraction() async throws {
+  /// The Items are written and paid for by then: a Note without its sections
+  /// says so and offers Write Again, rather than being made again from its
+  /// audio.
+  @Test @MainActor func aFailedSummaryPassLeavesANoteThatSaysItLacksSections() async throws {
     settings.current = TemplateSettings(modeDefaults: [.meeting: .standUp])
     let watch = FakeWatch()
     let engine = engine(sections: [.failure])
     let noteID = try await record(through: pipeline(engine: engine, watch: watch))
 
     let note = try storedNote(noteID)
-    #expect(note.status == .failed)
-    #expect(note.orderedItems.isEmpty)
-    #expect(note.failedAttempts == 1)
-    #expect(watch.notes.isEmpty)
+    #expect(note.status == .ready)
+    #expect(note.orderedItems.count == 2)
+    #expect(note.lacksSections)
+    #expect(note.problem == .other)
+    #expect(note.usage == Self.extractionUsage)
+    #expect(watch.notes.count == 1)
   }
 
   // MARK: - Snapshot
@@ -358,6 +363,33 @@ import WristKitTestSupport
     #expect(note.appliedTemplate == applied)
   }
 
+  /// An empty result is no success: it replaced a Note's sections with
+  /// nothing and said "Written with Client check-in". Its cost is kept.
+  @Test @MainActor func aReWriteThatWritesNothingFailsAndKeepsTheSections() async throws {
+    settings.current = TemplateSettings(modeDefaults: [.meeting: .standUp])
+    let nothing = SectionsResult(
+      sections: [NoteSection(heading: "Ideas", text: " ")], usage: ScriptedEngine.sectionsUsage)
+    let written = SectionsResult(
+      sections: [NoteSection(heading: "Done", text: "- The deck.")], usage: .none)
+    let engine = engine(sections: [.result(written), .result(nothing), .result(nothing)])
+    let pipeline = pipeline(engine: engine)
+    let noteID = try await record(through: pipeline)
+    let brainstorm = try #require(Template.builtIn(.brainstorm, in: .english))
+
+    await #expect(throws: RewriteError.nothingWritten) {
+      try await pipeline.rewrite(noteID: noteID, with: .template(.brainstorm))
+    }
+    await #expect(throws: RewriteError.nothingWritten) {
+      try await pipeline.preview(noteID: noteID, template: brainstorm)
+    }
+
+    let note = try storedNote(noteID)
+    #expect(note.sections == written.sections)
+    #expect(note.appliedTemplate?.id == .standUp)
+    let spent = ScriptedEngine.sectionsUsage
+    #expect(note.usage == Self.extractionUsage.adding(spent).adding(spent))
+  }
+
   @Test @MainActor func aOneOffInstructionShapesTheSectionsAndNeverTheItems() async throws {
     let engine = engine()
     let pipeline = pipeline(engine: engine)
@@ -388,7 +420,7 @@ import WristKitTestSupport
       engine: needsKey,
       destinations: [])
 
-    await #expect(throws: RewriteError.blocked(.openAIKeyNeeded)) {
+    await #expect(throws: RewriteError.blocked(.engine(.openAIKeyNeeded))) {
       try await without.rewrite(noteID: noteID, with: .template(.brainstorm))
     }
     #expect(try storedNote(noteID).appliedTemplate?.id == .default)

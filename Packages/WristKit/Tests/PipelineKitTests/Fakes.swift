@@ -22,7 +22,8 @@ actor ScriptedEngine: Engine {
   private let script: Script
   private let answerScript: AnswerScript
   /// What each `writeSections` call returns in turn; once it runs out, one
-  /// line under each heading the Template asks for.
+  /// line under each heading the Template asks for, or under one of its own
+  /// for a Template of instructions alone.
   private var sectionScripts: [SectionsScript]
   private(set) var inputs: [EngineInput] = []
   private(set) var questions: [QuestionInput] = []
@@ -94,9 +95,10 @@ actor ScriptedEngine: Engine {
     sectionInputs.append(input)
     await gate?.pass()
     guard !sectionScripts.isEmpty else {
+      let headings = input.template.sections.map(\.heading)
       return SectionsResult(
-        sections: input.template.sections.map {
-          NoteSection(heading: $0.heading, text: "- About \($0.heading).")
+        sections: (headings.isEmpty ? ["Summary"] : headings).map {
+          NoteSection(heading: $0, text: "- About \($0).")
         },
         usage: Self.sectionsUsage)
     }

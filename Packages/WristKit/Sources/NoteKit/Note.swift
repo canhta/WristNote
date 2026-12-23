@@ -46,7 +46,8 @@ public final class Note {
   public var usage = Usage.none
   /// Where each stage of making the Note ran; `nil` until it is made.
   public var stages: NoteStages?
-  /// Why the last attempt to make the Note failed; `nil` once it is made.
+  /// Why the last attempt to make the Note failed, or, on a ready one, the
+  /// attempt to write its sections (`lacksSections`); else `nil`.
   public var problem: NoteProblem?
   /// How many times the Engine has failed to make this Note since it was
   /// last queued or retried.
@@ -113,8 +114,15 @@ public final class Note {
   /// its audio is kept, since a transcriber that wrongly heard nothing must
   /// not cost the Recording.
   public var heardNothing: Bool {
-    status == .ready && orderedItems.isEmpty
-      && segments.allSatisfy { $0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+    status == .ready && orderedItems.isEmpty && !segments.hasWords
+  }
+
+  /// Whether the Note was made without the sections its Template asks for:
+  /// only OpenAI writes them, and it could not when the Note was made
+  /// (ADR-0012). Its screen says so.
+  public var lacksSections: Bool {
+    status == .ready && sections.isEmpty && segments.hasWords
+      && appliedTemplate?.template.asksForSections == true
   }
 
   /// Whether Add to Reminders has `item` chosen when it opens: an open to-do

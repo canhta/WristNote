@@ -13,3 +13,11 @@ public struct Segment: Codable, Hashable, Sendable, Identifiable {
     self.text = text
   }
 }
+
+extension [Segment] {
+  /// Whether anything was said: a letter or a number somewhere. Without one
+  /// there is nothing to write a Note from, whichever Engine writes (#123).
+  public var hasWords: Bool {
+    contains { $0.text.contains { $0.isLetter || $0.isNumber } }
+  }
+}

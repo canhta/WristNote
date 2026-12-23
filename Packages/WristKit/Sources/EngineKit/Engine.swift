@@ -14,7 +14,8 @@ public protocol Engine: Sendable {
   func extractNote(from transcript: [Segment], input: EngineInput) async throws -> EngineResult
 
   /// The summary pass (ADR-0012): the sections `input.template` asks for,
-  /// written from a Note already made. It never returns Items.
+  /// written from a Note already made. It never returns Items. Throws the
+  /// `SectionsBlock` when nothing may write them.
   func writeSections(_ input: SectionsInput) async throws -> SectionsResult
 
   /// Answers a question about one Note from its transcript alone.
@@ -38,9 +39,14 @@ public protocol NoteWriter: Sendable {
   /// The Note from `transcript`. `input.segments` may be empty; the
   /// transcript's times are the ones the draft's Evidence is on.
   func extractNote(from transcript: [Segment], input: EngineInput) async throws -> EngineResult
-  /// The sections `input.template` asks for, from a Note already made.
-  func writeSections(_ input: SectionsInput) async throws -> SectionsResult
   func answer(_ input: QuestionInput) async throws -> AnswerResult
+}
+
+/// The summary pass of an Engine: the sections `input.template` asks for,
+/// from a Note already made. OpenAI alone writes them (ADR-0012).
+public protocol SectionsWriter: Sendable {
+  var name: EngineName { get }
+  func writeSections(_ input: SectionsInput) async throws -> SectionsResult
 }
 
 /// What a transcription stage returns: every Segment with the text heard in

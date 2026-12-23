@@ -114,6 +114,24 @@ struct WatchLinkTests {
     #expect(questions.clip(segmentID: 2) == nil)
   }
 
+  @Test func aQuestionThatFailedIsAskedAgainInTheSameWords() async throws {
+    questions.ask(noteID: noteID, text: "When?")
+    let first = try asked()
+    reply(to: first, .failed(.offline))
+    await eventually { questions.state == .failed(question: "When?", .offline) }
+
+    questions.askAgain()
+
+    #expect(questions.state == .waiting(question: "When?"))
+    let second = try asked()
+    #expect(second.noteID == noteID && second.text == "When?")
+    #expect(second.questionID != first.questionID, "a late reply to the first is ignored")
+    reply(to: second)
+    await eventually { questions.state == .answered(question: "When?", Self.answer) }
+    questions.askAgain()
+    #expect(questions.state == .answered(question: "When?", Self.answer))
+  }
+
   /// A question is worth nothing later, so it is not kept for the session.
   @Test func aQuestionAskedWhileTheSessionIsInactiveFailsAtOnceAndIsNeverSent() {
     userInfo.isActivated = false

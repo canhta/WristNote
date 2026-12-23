@@ -19,6 +19,10 @@ The setting, per stage, is **Automatic** (the default), **Apple** (called On-dev
 - **OpenAI** needs the key; the app asks for it once when the **Wearer** picks it.
 - A stage with nothing to run on (Apple cannot run it and there is no key) has no plan: the pipeline keeps the **Recording** queued with the problem in the **Wearer**'s words, and makes the **Note** once a stage can run. A failure of the last stage in a plan is the pipeline's to keep and retry, as before. A **Recording** is never lost to a missing stage.
 
+A transcript without words (nothing transcribed, or only spaces and punctuation) is given to no writing stage: a model asked to write from nothing invents a **Note** (#123). `StagedEngine` returns an empty draft instead, at no cost, and the **Note** is one in which nothing was heard: no title, no **Items**, nothing delivered.
+
+A **Template**'s sections are written by OpenAI alone, where the setting and the key let it write (ADR-0012).
+
 Every **Note** records where each stage ran, so a **Wearer** can see that a **Note** was transcribed or written by OpenAI after a fallback.
 
 A **Destination** has one interface too (a **Note** or selected **Items** in, delivery status out), and **Rules** target a **Destination** by identity rather than by hard-coded behaviour.

@@ -35,11 +35,19 @@ public enum QuestionOutcome: Codable, Hashable, Sendable {
 }
 
 /// Why a question got no answer.
-public enum QuestionFailure: String, Codable, Hashable, Sendable {
-  /// The Note is unknown to the iPhone or has no transcript yet.
+public enum QuestionFailure: String, CaseIterable, Codable, Hashable, Sendable {
+  /// The Note is unknown to the iPhone or not made yet.
   case noteNotReady
-  /// No Engine is set up on the iPhone.
-  case noEngine
+  /// Nothing can write the answer until the Wearer saves an OpenAI key.
+  case keyNeeded
+  /// The saved key waits for the Wearer to agree to what is sent now.
+  case agreementNeeded
+  /// The iPhone could not read the saved key.
+  case keyUnreadable
+  /// The Wearer chose Apple Intelligence, which can't write now.
+  case appleIntelligenceUnavailable
+  /// The Wearer chose on-device transcription, which the iPhone can't do.
+  case transcriptionUnavailable
   /// The Engine could not be reached; asking again later may work.
   case offline
   case failed

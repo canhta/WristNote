@@ -323,6 +323,40 @@
           }
         }
       }
+    },
+    "Writing with a Template needs your OpenAI key.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Writing with a Template needs your OpenAI key."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viết bằng mẫu cần khóa OpenAI của bạn."
+          }
+        }
+      }
+    },
+    "Writing with a Template needs OpenAI. Set Writing to Automatic or OpenAI.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Writing with a Template needs OpenAI. Set Writing to Automatic or OpenAI."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viết bằng mẫu cần OpenAI. Đặt Viết thành Tự động hoặc OpenAI."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

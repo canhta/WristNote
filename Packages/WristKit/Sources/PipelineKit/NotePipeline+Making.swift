@@ -64,7 +64,7 @@ extension NotePipeline {
     note.processedAt = now()
     note.usage = result.usage
     note.stages = result.stages
-    note.problem = nil
+    note.problem = written.sectionsProblem
     note.status = .ready
     note.isDeliveryPending = true
     note.notifiedWaiting = false
@@ -97,6 +97,8 @@ extension NotePipeline {
     var offsetMap: OffsetMap
     var marks: [MarkContext]
     var timeZone: TimeZone
+    /// Why the summary pass failed; the Note goes without its sections.
+    var sectionsProblem: NoteProblem?
   }
 
   /// Runs the Engine on a processing Note's Recording. Stores nothing, and
@@ -154,12 +156,22 @@ extension NotePipeline {
     if let refined = try refinedTemplate(template, draft: result.draft, mode: mode, event: event) {
       template = refined
     }
-    result = try await engine.addingSections(
-      to: result, noteID: noteID, mode: mode, noteLanguage: wearer.noteLanguage,
-      template: template.template)
+    // A Note without them is worth more than none, made again from the audio.
+    var sectionsProblem: NoteProblem?
+    do {
+      result = try await engine.addingSections(
+        to: result, noteID: noteID, mode: mode, noteLanguage: wearer.noteLanguage,
+        template: template.template)
+    } catch  where !Task.isCancelled {
+      sectionsProblem = error.noteProblem
+      log.error(
+        "Note \(noteID, privacy: .public) has no sections: \(String(describing: type(of: error)), privacy: .public)"
+      )
+    }
     return WrittenNote(
       result: result, mode: mode, template: template, event: event,
-      offsetMap: segmented.offsetMap, marks: marks, timeZone: input.timeZone)
+      offsetMap: segmented.offsetMap, marks: marks, timeZone: input.timeZone,
+      sectionsProblem: sectionsProblem)
   }
 
   /// A Note the Engine is working on, with its Recording, as they are now.
@@ -288,7 +300,9 @@ extension NotePipeline {
     marks: [MarkContext],
     in note: Note
   ) {
-    note.title = draft.title
+    // With no words heard there is no title: an imported Note keeps its
+    // file's name.
+    if draft.segments.hasWords { note.title = draft.title }
     note.oneLiner = draft.oneLiner
     note.sections = draft.sections.validated
     note.segments = draft.segments(mappedThrough: offsetMap)

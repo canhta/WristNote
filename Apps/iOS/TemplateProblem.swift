@@ -10,6 +10,9 @@ extension Error {
     switch self as? RewriteError {
     case .blocked(let block): Text(block.reason())
     case .noteNotReady: Text(template: "This Note isn’t ready yet. Nothing was changed.")
+    case .nothingHeard: Text("No words heard.")
+    case .nothingWritten:
+      Text(template: "No sections were written. Nothing was changed.")
     case .templateNotFound:
       Text(template: "This Template can’t be used. Nothing was changed.")
     case .emptyInstructions:

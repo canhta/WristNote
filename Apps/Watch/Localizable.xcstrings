@@ -1141,6 +1141,74 @@
           }
         }
       }
+    },
+    "On iPhone, review what’s sent to OpenAI.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On iPhone, review what’s sent to OpenAI."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xem lại những gì gửi đến OpenAI trên iPhone."
+          }
+        }
+      }
+    },
+    "iPhone couldn’t read your OpenAI key.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone couldn’t read your OpenAI key."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone không đọc được khóa OpenAI."
+          }
+        }
+      }
+    },
+    "Apple Intelligence can’t answer now.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence can’t answer now."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence hiện không trả lời được."
+          }
+        }
+      }
+    },
+    "Your iPhone can’t transcribe. Check Settings there.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your iPhone can’t transcribe. Check Settings there."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone không chép lời được. Kiểm tra Cài đặt trên đó."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

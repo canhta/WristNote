@@ -26,8 +26,12 @@ public struct NotePreview: Hashable, Sendable {
 public enum RewriteError: Error, Hashable, Sendable {
   /// Only a ready Note can be re-written.
   case noteNotReady
-  /// The Engine can't run now, and why.
-  case blocked(EngineSelection.Block)
+  /// Nothing can write the sections now, and why.
+  case blocked(SectionsBlock)
+  /// The Note's Recording holds no words to write from.
+  case nothingHeard
+  /// The Engine wrote no sections though the Template asks for some.
+  case nothingWritten
   /// The app has no pipeline to ask.
   case unavailable
   /// The Template is not among the Wearer's.
@@ -107,7 +111,8 @@ extension NotePipeline {
     let (note, written) = try await sections(of: noteID, with: resolved.template)
     note.sections = written.sections.validated
     note.appliedTemplate = resolved.applied
-    note.usage = note.usage.adding(written.usage)
+    note.stages?.sections = written.writing
+    note.problem = nil
     try modelContext.save()
     log.info("Note \(noteID, privacy: .public) given another Template")
     let delivery = Delivery(note, audioDirectory: audioDirectory)
@@ -121,15 +126,15 @@ extension NotePipeline {
   /// can preview a Template it has not saved.
   public func preview(noteID: UUID, template: Template) async throws -> NotePreview {
     let (note, written) = try await sections(of: noteID, with: template.limited())
-    note.usage = note.usage.adding(written.usage)
     try modelContext.save()
     log.info("Note \(noteID, privacy: .public) previewed")
     return NotePreview(
       title: note.title, oneLiner: note.oneLiner, sections: written.sections.validated)
   }
 
-  /// The summary pass on a ready Note, and the Note as it is after it; no
-  /// call for a Template that asks for nothing.
+  /// The summary pass on a ready Note, and the Note as it is after it, with
+  /// what the call cost added; no call for a Template that asks for nothing.
+  /// A pass that wrote nothing the Note can hold is a failure.
   private func sections(of noteID: UUID, with template: Template) async throws
     -> (note: Note, written: SectionsResult)
   {
@@ -137,11 +142,12 @@ extension NotePipeline {
       throw RewriteError.noteNotReady
     }
     guard template.asksForSections else { return (note, .none) }
+    guard note.segments.hasWords else { throw RewriteError.nothingHeard }
     let engine: any Engine
     do {
       engine = try self.engine()
     } catch {
-      throw RewriteError.blocked(error)
+      throw RewriteError.blocked(.engine(error))
     }
     let input = SectionsInput(
       noteID: noteID, mode: note.mode, noteLanguage: profile().noteLanguage,
@@ -154,7 +160,18 @@ extension NotePipeline {
       let run = try await awaiting(noteID, in: .ready, { try await engine.writeSections(input) }),
       run.note.processedAt == madeAt
     else { throw RewriteError.noteNotReady }
-    return (run.note, try run.outcome.get())
+    let written: SectionsResult
+    do {
+      written = try run.outcome.get()
+    } catch let block as SectionsBlock {
+      throw RewriteError.blocked(block)
+    }
+    run.note.usage = run.note.usage.adding(written.usage)
+    guard !written.sections.validated.isEmpty else {
+      try modelContext.save()
+      throw RewriteError.nothingWritten
+    }
+    return (run.note, written)
   }
 
   /// The Template a re-write asks for, in the Wearer's language.

@@ -202,21 +202,31 @@ extension Engine {
   /// The Note `result` holds, with the sections `template` asks for written
   /// by the summary pass and its usage added. Its title, one-liner, Items and
   /// flags are `result`'s, unchanged. A Template that asks for nothing,
-  /// Default above all, makes no call and returns `result` as it is.
+  /// Default above all, and a transcript without words make no call and
+  /// return `result` as it is; so does a setup in which nothing may write
+  /// sections, since the Note is worth having without them
+  /// (`Note.lacksSections`).
   public func addingSections(
     to result: EngineResult, noteID: UUID, mode: Mode, noteLanguage: NoteLanguage,
     template: Template
   ) async throws -> EngineResult {
-    guard template.asksForSections else { return result }
     let draft = result.draft
-    let written = try await writeSections(
-      SectionsInput(
-        noteID: noteID, mode: mode, noteLanguage: noteLanguage, title: draft.title,
-        oneLiner: draft.oneLiner,
-        items: draft.items.map { SectionsInput.Item(kind: $0.kind, text: $0.text) },
-        segments: draft.segments, template: template))
+    guard template.asksForSections, draft.segments.hasWords else { return result }
+    let written: SectionsResult
+    do {
+      written = try await writeSections(
+        SectionsInput(
+          noteID: noteID, mode: mode, noteLanguage: noteLanguage, title: draft.title,
+          oneLiner: draft.oneLiner,
+          items: draft.items.map { SectionsInput.Item(kind: $0.kind, text: $0.text) },
+          segments: draft.segments, template: template))
+    } catch is SectionsBlock {
+      return result
+    }
+    var stages = result.stages
+    stages?.sections = written.sections.isEmpty ? nil : written.writing
     return EngineResult(
       draft: draft.with(sections: written.sections), usage: result.usage.adding(written.usage),
-      stages: result.stages)
+      stages: stages)
   }
 }
