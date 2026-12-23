@@ -61,17 +61,7 @@ struct WristNoteApp: App {
     }
     self.uploads = uploads
     #if DEBUG
-      let arguments = ProcessInfo.processInfo.arguments
-      let keyStore: any KeyStore =
-        if arguments.contains(NoKeyStore.launchArgument) {
-          NoKeyStore()
-        } else if arguments.contains(UnreadableKeyStore.launchArgument) {
-          UnreadableKeyStore()
-        } else if arguments.contains(OlderDisclosureKeyStore.launchArgument) {
-          OlderDisclosureKeyStore()
-        } else {
-          KeychainKeyStore()
-        }
+      let keyStore = DebugLaunch.current.keyStore ?? KeychainKeyStore()
     #else
       let keyStore = KeychainKeyStore()
     #endif

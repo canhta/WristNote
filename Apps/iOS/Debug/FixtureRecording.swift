@@ -17,16 +17,16 @@
   /// calendar and the notifier. Nil keeps the app's own.
   enum FixtureSwaps {
     static func engine() -> (any Engine)? {
-      if RefusingEngine.isAsked { return RefusingEngine() }
+      if DebugLaunch.current.refusesNotes { return RefusingEngine() }
       return FixtureRecording.usesFixtureEngine.withLock { $0 } ? FixtureEngine() : nil
     }
 
     static func calendar() -> (any CalendarSource)? {
-      FixtureRecording.usesFixtureCalendar ? FixtureCalendar() : nil
+      DebugLaunch.current.usesFixtureCalendar ? FixtureCalendar() : nil
     }
 
     static func notifier() -> (any NoteNotifier)? {
-      FixtureRecording.notificationDelay.map(FixtureRecording.DelayedNotifier.init)
+      DebugLaunch.current.notificationDelay.map(FixtureRecording.DelayedNotifier.init)
     }
   }
 
@@ -58,57 +58,10 @@
   }
 
   enum FixtureRecording {
-    /// Launching with this argument runs one fixture Recording at start, for
-    /// simulator checks without a tap:
-    /// `xcrun simctl launch <device> com.canhta.wristnote -runFixtureRecording`.
-    static let launchArgument = "-runFixtureRecording"
     /// Whether the app's pipeline makes Notes with `FixtureEngine`: from
-    /// launch with the argument, or from the first fixture Recording on.
-    static let usesFixtureEngine = Mutex(
-      ProcessInfo.processInfo.arguments.contains(launchArgument))
-    /// With the fixture argument, also opens the newest Note for a screenshot.
-    /// Opens the first Note on its Transcript tab.
-    static var showsTranscript: Bool {
-      ProcessInfo.processInfo.arguments.contains("-showTranscript")
-    }
-
-    /// Shows the Run Fixture Recording button in the Notes toolbar.
-    static var showsButton: Bool {
-      ProcessInfo.processInfo.arguments.contains("-fixtureButton")
-    }
-
-    static var opensFirstNote: Bool {
-      ProcessInfo.processInfo.arguments.contains("-openFirstNote")
-    }
-    /// Opens the Note scrolled to its end, for a screenshot of its Details.
-    static var scrollsToEnd: Bool {
-      ProcessInfo.processInfo.arguments.contains("-scrollToEnd")
-    }
-    /// Opens the Add to Reminders sheet on the Note.
-    static var addsToReminders: Bool {
-      ProcessInfo.processInfo.arguments.contains("-addToReminders")
-    }
-    /// Opens Correct a Word from the Note's Transcript.
-    static var correctsAWord: Bool {
-      ProcessInfo.processInfo.arguments.contains("-correctWord")
-    }
-    /// Ticks the fixture's second to-do off once the Note is made.
-    static var ticksAToDo: Bool {
-      ProcessInfo.processInfo.arguments.contains("-tickToDo")
-    }
-    /// Posts the Note's notification this many seconds later, so it arrives
-    /// with the app in the background: `-notifyIn 8`.
-    static var notificationDelay: TimeInterval? {
-      let arguments = ProcessInfo.processInfo.arguments
-      guard let index = arguments.firstIndex(of: "-notifyIn"), index + 1 < arguments.count else {
-        return nil
-      }
-      return TimeInterval(arguments[index + 1])
-    }
-    /// Makes the fixture Recording happen during a recurring "Design sync".
-    static var usesFixtureCalendar: Bool {
-      ProcessInfo.processInfo.arguments.contains("-fixtureCalendar")
-    }
+    /// launch with `-runFixtureRecording`, or from the first fixture Recording
+    /// on.
+    static let usesFixtureEngine = Mutex(DebugLaunch.current.runsFixtureRecording)
 
     /// A minute and a half in three Chunks, long enough for the Items to cite
     /// moments spread through it.
@@ -117,7 +70,7 @@
     /// The Wearer's Mark, while saying when Lan's deck is due.
     static let markMilliseconds = 6_000
 
-    /// Posts the pipeline's notifications after `notificationDelay`.
+    /// Posts the pipeline's notifications after `DebugLaunch.notificationDelay`.
     struct DelayedNotifier: NoteNotifier {
       let seconds: TimeInterval
 
@@ -140,8 +93,10 @@
 
     /// Writes tone Chunks for a new Recording and delivers them to the app's
     /// pipeline out of order, with a duplicate, as WatchConnectivity might.
-    /// From here on the pipeline makes Notes with `FixtureEngine`.
-    static func run(with commands: NoteCommands) async throws {
+    /// From here on the pipeline makes Notes with `FixtureEngine`. Returns
+    /// the Note's ID.
+    @discardableResult
+    static func run(with commands: NoteCommands) async throws -> UUID {
       usesFixtureEngine.withLock { $0 = true }
       let noteID = UUID()
       let chunks = try writeChunks(noteID: noteID)
@@ -149,9 +104,10 @@
       for index in [2, 0, 0, 1] {
         try await commands.receive(chunks[index])
       }
-      if ticksAToDo {
+      if DebugLaunch.current.ticksAToDo {
         await commands.markDone(true, item: 1, ofNote: noteID)
       }
+      return noteID
     }
 
     private static func writeChunks(noteID: UUID) throws -> [Chunk] {
@@ -376,8 +332,6 @@
   /// Launching with `-printReminders` prints every reminder WristNote can read
   /// back, to check what the Reminders Destination created on a simulator.
   enum RemindersReadback {
-    static let launchArgument = "-printReminders"
-
     static func printAll() async {
       let store = EKEventStore()
       let reminders = await withCheckedContinuation { continuation in

@@ -17,8 +17,6 @@
   /// a Rule that picks a Template, and gives the meeting Note a section and a
   /// Template that has changed since.
   enum FixtureTimeline {
-    static let launchArgument = "-seedTimelineNotes"
-
     private static func pick(_ english: String, _ vietnamese: String) -> String {
       FixtureLanguage.pick(english, vietnamese)
     }
@@ -116,7 +114,7 @@
         daysAgo: 8, hour: 9, series: standup,
         said: pick(
           "Hoa is still waiting on the room booking.", "Hoa vẫn đang chờ đặt phòng họp."))
-      if ProcessInfo.processInfo.arguments.contains("-seedStatusNotes") {
+      if DebugLaunch.current.seedsStatusNotes {
         for (status, hour) in [(NoteStatus.queued, 8), (.processing, 7), (.failed, 6)] {
           let note = Note(
             id: UUID(),
@@ -138,7 +136,7 @@
               EngineKit.ModelConfiguration.current.answer.id: TokenUsage(
                 input: 700, cachedInput: 0, output: 60)
             ])))
-      if ProcessInfo.processInfo.arguments.contains("-seedTemplates") {
+      if DebugLaunch.current.seedsTemplates {
         let notes = (try? context.fetch(FetchDescriptor<Note>())) ?? []
         if let meeting = notes.first(where: {
           $0.title == pick("Pricing slide decision", "Quyết định về trang giá")
@@ -219,7 +217,7 @@
     }
 
     static func seedOrphanRule() {
-      guard ProcessInfo.processInfo.arguments.contains("-seedOrphanRule") else { return }
+      guard DebugLaunch.current.seedsOrphanRule else { return }
       Rule.store([
         Rule(when: .mode(.meeting), sendTo: .reminders),
         Rule(when: .series(UUID()), sendTo: .reminders),
@@ -231,7 +229,7 @@
   /// that is already switched on, for a screenshot of the Notes' top card.
   enum FixtureNextEvent {
     static func setup() -> CalendarSetup? {
-      guard ProcessInfo.processInfo.arguments.contains("-fixtureNextEvent") else { return nil }
+      guard DebugLaunch.current.hasNextEvent else { return nil }
       let settings = CalendarSettings(suiteName: "fixtureNextEvent")
       settings.isEnabled = true
       return CalendarSetup(source: UpcomingEventCalendar(), settings: settings)
@@ -264,7 +262,7 @@
       ])
 
     static func seedIfAsked() {
-      guard ProcessInfo.processInfo.arguments.contains("-seedTemplates") else { return }
+      guard DebugLaunch.current.seedsTemplates else { return }
       var settings = TemplateSettings()
       settings.save(client)
       settings.modeDefaults[.meeting] = .oneOnOne

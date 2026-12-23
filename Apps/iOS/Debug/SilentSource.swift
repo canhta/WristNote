@@ -8,9 +8,6 @@
   /// Adding `-murmur` records a soft tone that rises and falls like speech
   /// instead, so the voice ring has a level to show in screenshots.
   actor SilentSource: AudioSource {
-    static var isAsked: Bool { ProcessInfo.processInfo.arguments.contains("-silentMicrophone") }
-    static var murmurs: Bool { ProcessInfo.processInfo.arguments.contains("-murmur") }
-
     private var feed: Task<Void, Never>?
 
     func start(
@@ -19,7 +16,7 @@
     ) async throws {
       let frames = Int(format.sampleRate / 10)
       let rate = format.sampleRate
-      let murmurs = Self.murmurs
+      let murmurs = DebugLaunch.current.murmurs
       feed = Task {
         var buffer = 0
         while !Task.isCancelled {

@@ -48,7 +48,7 @@ struct NoteDetailView: View {
         }
         #if DEBUG
           .task {
-            guard FixtureRecording.scrollsToEnd else { return }
+            guard DebugLaunch.current.scrollsToEnd else { return }
             try? await Task.sleep(for: .seconds(1))
             proxy.scrollTo(Self.endID, anchor: .bottom)
           }
@@ -99,7 +99,7 @@ struct NoteDetailView: View {
         details
       }
       #if DEBUG
-        if FixtureRecording.scrollsToEnd {
+        if DebugLaunch.current.scrollsToEnd {
           Color.clear.frame(height: 1).listRowBackground(Color.clear).id(Self.endID)
         }
       #endif
@@ -152,10 +152,10 @@ struct NoteDetailView: View {
     .noteRewrite(rewrite, of: note)
     .onDisappear { player.stop() }
     #if DEBUG
-      .task { if FixtureRecording.showsTranscript { tab = .transcript } }
-      .task { if FixtureRecording.addsToReminders { isAddingToReminders = true } }
+      .task { if DebugLaunch.current.showsTranscript { tab = .transcript } }
+      .task { if DebugLaunch.current.addsToReminders { isAddingToReminders = true } }
       .task {
-        if FixtureRecording.correctsAWord {
+        if DebugLaunch.current.correctsAWord {
           tab = .transcript
           isCorrectingAWord = true
         }

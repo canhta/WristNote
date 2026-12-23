@@ -7,14 +7,8 @@
   ///     xcrun simctl launch --console <device> com.canhta.wristnote \
   ///       -performShortcut get-latest-note,get-notes-in-series
   enum FixtureShortcuts {
-    static let launchArgument = "-performShortcut"
-
-    static func run() async {
-      let arguments = ProcessInfo.processInfo.arguments
-      guard let flag = arguments.firstIndex(of: launchArgument), flag + 1 < arguments.count else {
-        return
-      }
-      for name in arguments[flag + 1].split(separator: ",") {
+    static func run(_ names: [String]) async {
+      for name in names {
         do {
           switch name {
           case "get-latest-note":

@@ -8,8 +8,6 @@
   /// Chunks and Recording audio (file names only, never content).
   /// `-reportFileProtection`, then read the "ProtectionReport" log lines.
   enum ProtectionReport {
-    static let launchArgument = "-reportFileProtection"
-
     static func run() {
       let logger = Logger(category: "ProtectionReport")
       do {

@@ -15,9 +15,6 @@ struct NoteListView: View {
   @State private var isOnboarding = false
   @State private var isShowingSettings = false
   @State private var settingsPath: [SettingsPage] = []
-  #if DEBUG
-    @State private var isShowingTemplateEditor = false
-  #endif
   /// The visible height of the list, which centres the first empty state.
   @State private var listHeight: CGFloat = 0
   @State private var emptyHeight: CGFloat = 0
@@ -47,27 +44,13 @@ struct NoteListView: View {
   @State private var isImporting = false
   /// The remedy whose screen is open over the Notes.
   @State private var openRemedy: SetupRemedy?
-  @Environment(\.noteCommands) private var commands
   @Environment(Deletions.self) private var deletions
   @Environment(\.undoManager) private var undoManager
-  #if DEBUG
-    @Environment(\.modelContext) private var modelContext
-  #endif
 
   #if DEBUG
     init() {
-      let arguments = ProcessInfo.processInfo.arguments
-      func value(after flag: String) -> String? {
-        arguments.firstIndex(of: flag).flatMap { index in
-          arguments.indices.contains(index + 1) ? arguments[index + 1] : nil
-        }
-      }
-      _searchText = State(initialValue: value(after: "-searchNotes") ?? "")
-      _filter = State(
-        initialValue: NoteFilter.allCases.first {
-          $0.debugName == value(after: "-noteFilter")
-        }
-          ?? .all)
+      _searchText = State(initialValue: DebugLaunch.current.search)
+      _filter = State(initialValue: DebugLaunch.current.filter)
     }
   #endif
 
@@ -75,27 +58,7 @@ struct NoteListView: View {
   /// Engine that can't run, unless Settings, which holds it too, is open.
   private func showPrompt() {
     #if DEBUG
-      if FixtureRecording.opensFirstNote
-        || ProcessInfo.processInfo.arguments.contains(FixtureTimeline.launchArgument)
-        || ProcessInfo.processInfo.arguments.contains("-openPrivacy")
-        || ProcessInfo.processInfo.arguments.contains("-openProfile")
-        || ProcessInfo.processInfo.arguments.contains("-openRules")
-        || ProcessInfo.processInfo.arguments.contains("-openEngineSetup")
-        || ProcessInfo.processInfo.arguments.contains("-openEngineSettings")
-        || ProcessInfo.processInfo.arguments.contains("-openReminders")
-        || ProcessInfo.processInfo.arguments.contains("-openCalendar")
-        || ProcessInfo.processInfo.arguments.contains("-openDoubleTap")
-        || ProcessInfo.processInfo.arguments.contains("-openOnboarding")
-        || ProcessInfo.processInfo.arguments.contains("-openTemplates")
-        || ProcessInfo.processInfo.arguments.contains("-openTemplateEditor")
-        || ProcessInfo.processInfo.arguments.contains("-openNote")
-        || ProcessInfo.processInfo.arguments.contains("-fixtureNextEvent")
-        || ProcessInfo.processInfo.arguments.contains(SpokenRecording.launchArgument)
-        || ProcessInfo.processInfo.arguments.contains("-recordOnPhone")
-        || ProcessInfo.processInfo.arguments.contains("-importFile")
-      {
-        return
-      }
+      if DebugLaunch.current.suppressesPrompts { return }
     #endif
     switch onboarding.prompt(
       engineReady: engineSetup.isReady, hasQueuedNotes: notes.contains { $0.status == .queued })
@@ -257,11 +220,6 @@ struct NoteListView: View {
             if let remedy = NoteLink.remedy(in: url) { openRemedy = remedy }
           }
         }
-        #if DEBUG
-          .sheet(isPresented: $isShowingTemplateEditor) {
-            TemplateEditorView(template: FixtureTemplates.client, isNew: false)
-          }
-        #endif
         .task { showPrompt() }
         .toolbar {
           if editMode.isEditing {
@@ -344,7 +302,7 @@ struct NoteListView: View {
         .toolbarTitleDisplayMode(.inlineLarge)
         #if DEBUG
           .toolbar {
-            if FixtureRecording.showsButton { FixtureRecordingButton() }
+            if DebugLaunch.current.showsFixtureButton { FixtureRecordingButton() }
           }
         #endif
       }
@@ -352,71 +310,10 @@ struct NoteListView: View {
     .remedySheet($openRemedy)
     .environment(\.openRemedy, $openRemedy)
     #if DEBUG
-      .task { await FixtureShortcuts.run() }
-      .task {
-        let arguments = ProcessInfo.processInfo.arguments
-        if arguments.contains(ProtectionReport.launchArgument) { ProtectionReport.run() }
-        if arguments.contains("-openPrivacy") { openSettings(.privacy) }
-        if arguments.contains("-openProfile") { openSettings(.profile) }
-        if arguments.contains("-openRules") { openSettings(.rules) }
-        if arguments.contains("-openEngineSetup") { openRemedy = .addKey }
-        if arguments.contains("-openEngineSettings") { openSettings() }
-        if arguments.contains("-openReminders") { openSettings(.reminders) }
-        if arguments.contains("-openCalendar") { openSettings(.calendar) }
-        if arguments.contains("-openDoubleTap") { openSettings(.doubleTap) }
-        if arguments.contains("-openOnboarding") { isOnboarding = true }
-        if arguments.contains("-openTemplates") { openSettings(.templates) }
-        if arguments.contains("-openTemplateEditor") { isShowingTemplateEditor = true }
-        // `-importFile <path>` imports a file as if shared into WristNote.
-        if let path = arguments.firstIndex(of: "-importFile").flatMap({
-          arguments.indices.contains($0 + 1) ? arguments[$0 + 1] : nil
-        }) {
-          imports.importShared(URL(filePath: path))
-        }
-        // `-recordOnPhone <mode>` (with `-silentMicrophone`) records on this
-        // iPhone at launch; `-thenPause` or `-thenStop` two seconds later.
-        if let mode = arguments.firstIndex(of: "-recordOnPhone").flatMap({
-          arguments.indices.contains($0 + 1) ? Mode(rawValue: arguments[$0 + 1]) : nil
-        }) {
-          await recording.start(mode: mode)
-          try? await Task.sleep(for: .seconds(2))
-          if arguments.contains("-thenPause") { await recording.pause() }
-          if arguments.contains("-thenStop") { await recording.stop() }
-        }
-        if arguments.contains(FixtureTimeline.launchArgument) {
-          FixtureTimeline.seed(in: modelContext)
-        }
-        // With `-seedStatusNotes`, opens the failed Note, for a screenshot of
-        // its status block.
-        if arguments.contains("-openFailedNote"),
-          let note = try? modelContext.fetch(FetchDescriptor<Note>()).first(where: {
-            $0.status == .failed
-          })
-        {
-          path = [.note(note)]
-        }
-        if let title = arguments.firstIndex(of: "-openNote").flatMap({
-          arguments.indices.contains($0 + 1) ? arguments[$0 + 1] : nil
-        }),
-          let note = try? modelContext.fetch(FetchDescriptor<Note>()).first(where: {
-            $0.title == title
-          })
-        {
-          path = [.note(note)]
-        }
-        guard arguments.contains(FixtureRecording.launchArgument) else {
-          return
-        }
-        do {
-          try await FixtureRecording.run(with: commands)
-          if FixtureRecording.opensFirstNote, let note = notes.first { path = [.note(note)] }
-          if ProcessInfo.processInfo.arguments.contains(RemindersReadback.launchArgument) {
-            await RemindersReadback.printAll()
-          }
-        } catch {
-          print("Fixture Recording failed: \(error)")
-        }
-      }
+      .modifier(
+        DebugLaunchActions(
+          path: $path, remedy: $openRemedy, isOnboarding: $isOnboarding,
+          openSettings: openSettings))
     #endif
   }
   /// Above the bottom bar of every screen in the stack: Undo for what was

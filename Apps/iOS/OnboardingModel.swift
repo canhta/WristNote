@@ -11,14 +11,11 @@ final class OnboardingModel {
   private let logger = Logger(category: "Onboarding")
 
   #if DEBUG
-    /// `-onboardingStep <1|2>` opens onboarding on its second or third page,
-    /// for screenshots.
+    /// Opens on a later page, for screenshots.
     init() {
-      let arguments = ProcessInfo.processInfo.arguments
-      guard let flag = arguments.firstIndex(of: "-onboardingStep"),
-        arguments.indices.contains(flag + 1), let skipped = Int(arguments[flag + 1])
-      else { return }
-      for _ in 0..<min(skipped, Onboarding.Step.allCases.count - 1) { onboarding.advance() }
+      let skipped = min(
+        DebugLaunch.current.skippedOnboardingSteps, Onboarding.Step.allCases.count - 1)
+      for _ in 0..<skipped { onboarding.advance() }
     }
   #endif
 

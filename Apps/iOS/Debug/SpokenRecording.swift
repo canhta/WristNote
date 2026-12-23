@@ -10,17 +10,6 @@
   /// makes its Note: what the UI tests drive without a Watch.
   /// `-recordSpokenNote <UUID>` names the Note's ID.
   enum SpokenRecording {
-    static let launchArgument = "-recordSpokenNote"
-
-    /// The Note ID the launch arguments ask for, if any.
-    static var requestedNoteID: UUID? {
-      let arguments = ProcessInfo.processInfo.arguments
-      guard let index = arguments.firstIndex(of: launchArgument),
-        arguments.indices.contains(index + 1)
-      else { return nil }
-      return UUID(uuidString: arguments[index + 1])
-    }
-
     static let text =
       "Remind me to send Lan the revised deck before Friday's design review. I also need to book the review room."
 
@@ -28,7 +17,7 @@
     @MainActor static func runIfAsked(
       receive: @escaping @Sendable (Chunk) async throws -> Void
     ) {
-      guard let noteID = requestedNoteID else { return }
+      guard let noteID = DebugLaunch.current.spokenNoteID else { return }
       let logger = Logger(category: "SpokenRecording")
       Task { @MainActor in
         do {

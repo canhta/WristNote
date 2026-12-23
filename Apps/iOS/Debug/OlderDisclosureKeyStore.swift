@@ -6,8 +6,6 @@
   /// the current one, so Notes wait until the Wearer agrees again. Kept in
   /// memory with a key OpenAI refuses; the Keychain is left alone.
   final class OlderDisclosureKeyStore: KeyStore {
-    static let launchArgument = "-olderDisclosure"
-
     private let entries = Mutex([
       "openai.key": "sk-not-a-real-key",
       "openai.disclosure": String(OpenAIDisclosure.currentVersion - 1),

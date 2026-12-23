@@ -33,7 +33,7 @@ enum PhoneRecording {
       logger.error("iPhone Recordings can't be saved: \(error)")
     }
     #if DEBUG
-      let silent = SilentSource.isAsked
+      let silent = DebugLaunch.current.isMicrophoneSilent
       let source: any AudioSource = silent ? SilentSource() : MicrophoneSource()
       let startSound: (any StartSound)? = silent ? nil : AudibleStartSound()
     #else
@@ -70,7 +70,7 @@ enum PhoneRecording {
     #if DEBUG
       // The silent source never opens the microphone, and the permission
       // alert would cover the screen in simulator runs.
-      if SilentSource.isAsked { return true }
+      if DebugLaunch.current.isMicrophoneSilent { return true }
     #endif
     return await AVAudioApplication.requestRecordPermission()
   }
@@ -102,7 +102,7 @@ enum PhoneRecording {
   /// An interruption tells the Wearer with a notification.
   func askForNotifications() async {
     #if DEBUG
-      if SilentSource.isAsked { return }
+      if DebugLaunch.current.isMicrophoneSilent { return }
     #endif
     do {
       _ = try await UNUserNotificationCenter.current().requestAuthorization(options: [

@@ -7,8 +7,6 @@
   struct UnreadableKeyStore: KeyStore {
     struct Refused: Error {}
 
-    static let launchArgument = "-keychainUnreadable"
-
     func value(for account: String) throws -> String? {
       throw Refused()
     }
