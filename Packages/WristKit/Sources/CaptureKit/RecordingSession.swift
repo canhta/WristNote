@@ -103,6 +103,8 @@ public final class RecordingSession {
   /// ignored.
   private var isStarting = false
   private var notificationsAsked = false
+  /// The Recordings that ended with audio still to be saved.
+  private var waitingToSave: Set<UUID> = []
   private var preparation: Task<Void, Never>?
   private var undoTimer: Task<Void, Never>?
   private var batteryWatch: Task<Void, Never>?
@@ -444,7 +446,35 @@ public final class RecordingSession {
       notice = LocalizedStringResource(
         "Saved. Battery low.", table: "Recording", bundle: .atURL(Bundle.module.bundleURL))
       showReady()
+    case .waitingToSave(let noteID):
+      waitingToSave.insert(noteID)
+      notice = nil
+      showWhetherWaitingToSave()
+    case .savedAfterWaiting(let noteID, let isPartial):
+      waitingToSave.remove(noteID)
+      showWhetherWaitingToSave()
+      if isPartial, screen == .ready {
+        notice = LocalizedStringResource(
+          "Saved as a partial Note.", table: "Recording", bundle: .atURL(Bundle.module.bundleURL))
+      }
     }
+  }
+
+  /// The Wearer has had time to read the notice.
+  public func dismissNotice() {
+    notice = nil
+  }
+
+  /// Between Recordings, says that an ended one still needs room, or that
+  /// nothing is wrong any more.
+  private func showWhetherWaitingToSave() {
+    guard screen == .ready else { return }
+    problem =
+      waitingToSave.isEmpty
+      ? nil
+      : LocalizedStringResource(
+        "Free up storage to finish saving.", table: "Recording",
+        bundle: .atURL(Bundle.module.bundleURL))
   }
 
   private func showReady() {
@@ -453,6 +483,7 @@ public final class RecordingSession {
     batteryWatch?.cancel()
     batteryWatch = nil
     screen = .ready
+    showWhetherWaitingToSave()
   }
 
   /// Looks at the battery every `batteryCheckInterval` from the start, while

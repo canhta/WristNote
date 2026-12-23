@@ -22,8 +22,9 @@ import os
 /// Recording's partial final Chunk and resends every Chunk the iPhone has not
 /// acknowledged. A closed Chunk's PCM file goes only once its encoded audio
 /// is saved with the journal; a Chunk that cannot be encoded or saved keeps
-/// its sequence and its PCM file, and is tried again at the next Chunk and
-/// after a relaunch (ADR-0007).
+/// its sequence and its PCM file, and is tried again at the next Chunk, every
+/// `savingRetryInterval` once the Recording has ended, and after a relaunch
+/// (ADR-0007).
 ///
 /// While audio cannot be written at all, as when storage is full, the
 /// Recording stays open and says so (`RecordingAlert.notSaving`), a new Chunk
@@ -74,6 +75,14 @@ public actor Recorder {
     }
   }
 
+  /// An ended Recording that is not wholly saved yet.
+  private struct Unsaved {
+    var journal: RecordingJournal
+    let isPartial: Bool
+
+    var isSaved: Bool { journal.isFinished && journal.pendingChunks.isEmpty }
+  }
+
   /// A moment fixed in advance: something to wait for it, and a way to ask
   /// whether it has passed, for when the app was suspended past it.
   private struct Deadline: Sendable {
@@ -111,12 +120,17 @@ public actor Recorder {
   private var isStarting = false
   /// Set while the audio cannot be written: when to try again.
   private var savingRetry: Deadline?
+  /// Ended Recordings with audio still to be saved, each tried again until
+  /// it is.
+  private var unsaved: [Unsaved] = []
+  private var unsavedTimer: Task<Void, Never>?
   private var undoTimer: Task<Void, Never>?
   private var interruptionTimer: Task<Void, Never>?
   private var interruptionDeadline: Deadline?
   private let logger = Logger(category: "Recorder")
 
-  /// How often a new Chunk is tried while the audio cannot be written.
+  /// How often a new Chunk is tried while the audio cannot be written, and
+  /// what an ended Recording still has to save.
   static let savingRetryInterval: Duration = .seconds(2)
 
   public init<C: Clock<Duration>>(
@@ -480,18 +494,22 @@ public actor Recorder {
     session = nil
     phase = .idle
     let isPartial = isPartial || current.isMissingAudio
-    if current.chunk != nil {
-      closeOpenChunk(in: &current, isFinal: true, isPartial: isPartial)
-    } else {
-      sealEmptyFinalChunk(in: &current, isPartial: isPartial)
-    }
+    closeOpenChunk(in: &current, isFinal: true, isPartial: isPartial)
+    var ended = Unsaved(journal: current.journal, isPartial: isPartial)
+    if !ended.journal.isFinished { saveRest(of: &ended) }
+    current.journal = ended.journal
     // Alert in the same actor step that sealed the final Chunk: `source.stop()`
     // suspends, and the actor is reentrant, so an alert raised after it could
     // land behind another Recording's events.
     if let alert {
       alerts?.raise(alert)
-    } else if current.isMissingAudio {
+    } else if current.isMissingAudio, ended.isSaved {
       alerts?.raise(.endedMissingAudio(noteID: current.noteID))
+    }
+    if !ended.isSaved {
+      unsaved.append(ended)
+      alerts?.raise(.waitingToSave(noteID: current.noteID))
+      retryUnsaved()
     }
     logger.notice(
       "Recording \(current.noteID, privacy: .public) finished with \(current.journal.nextSequence) Chunks, \(current.journal.endMilliseconds) ms of audio"
@@ -608,15 +626,54 @@ public actor Recorder {
     }
   }
 
-  /// Ends a Recording that has no open Chunk with a Chunk of no audio, which
-  /// only carries the final and partial flags.
-  private func sealEmptyFinalChunk(in session: inout Session, isPartial: Bool) {
-    let noteID = session.noteID
+  /// Seals and sends what an ended Recording still has waiting. One with no
+  /// final Chunk, because a pause or an interruption left none open, ends
+  /// with a Chunk of no audio, which only carries the final and partial flags.
+  private func saveRest(of ended: inout Unsaved) {
+    for sealed in stored.sealPending(in: &ended.journal) {
+      transport.send(sealed)
+    }
+    guard !ended.journal.isFinished else { return }
     do {
-      transport.send(try stored.emptyFinalChunk(of: &session.journal, isPartial: isPartial))
+      transport.send(
+        try stored.emptyFinalChunk(of: &ended.journal, isPartial: ended.isPartial))
     } catch {
+      let noteID = ended.journal.recording.noteID
       logger.fault(
         "Recording \(noteID, privacy: .public) could not write its final Chunk: \(error)")
     }
+  }
+
+  /// Tries the unsaved Recordings again after `savingRetryInterval`, and so
+  /// on until none is left. A suspended app carries on when it is back. The
+  /// task keeps the Recorder: an import lets go of its own at the end.
+  private func retryUnsaved() {
+    guard unsavedTimer == nil, !unsaved.isEmpty else { return }
+    let deadline = startDeadline(Self.savingRetryInterval)
+    unsavedTimer = Task {
+      do {
+        try await deadline.wait()
+      } catch {
+        return
+      }
+      self.saveUnsaved()
+    }
+  }
+
+  private func saveUnsaved() {
+    unsavedTimer = nil
+    var left: [Unsaved] = []
+    for var ended in unsaved {
+      saveRest(of: &ended)
+      if ended.isSaved {
+        let noteID = ended.journal.recording.noteID
+        logger.notice("Recording \(noteID, privacy: .public) is saved after waiting")
+        alerts?.raise(.savedAfterWaiting(noteID: noteID, isPartial: ended.isPartial))
+      } else {
+        left.append(ended)
+      }
+    }
+    unsaved = left
+    retryUnsaved()
   }
 }

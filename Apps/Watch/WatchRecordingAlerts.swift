@@ -28,8 +28,10 @@ struct WatchRecordingAlerts: RecordingAlerts {
     case .savingAgain(let noteID):
       RecordingHaptic.start.play()
       remove(id: noteID)
-    case .endedMissingAudio(let noteID):
+    case .endedMissingAudio(let noteID), .savedAfterWaiting(let noteID, _):
       remove(id: noteID)
+    case .waitingToSave:
+      break
     case .endedPartial(let noteID):
       RecordingHaptic.stop.play()
       remove(id: noteID)

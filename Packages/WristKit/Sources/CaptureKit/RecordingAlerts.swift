@@ -20,6 +20,11 @@ public enum RecordingAlert: Hashable, Sendable {
   case endedPartial(noteID: UUID)
   /// The battery was critically low, so the Recording finished by itself.
   case endedOnLowBattery(noteID: UUID)
+  /// The Recording ended with audio this device has no room to finish saving.
+  /// It is kept, and the Recorder keeps trying.
+  case waitingToSave(noteID: UUID)
+  /// What waited is saved, whole or as a partial Note.
+  case savedAfterWaiting(noteID: UUID, isPartial: Bool)
 }
 
 public protocol RecordingAlerts: Sendable {

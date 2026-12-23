@@ -337,8 +337,8 @@ struct NoteListView: View {
     #endif
   }
   /// Above the bottom bar of every screen in the stack: Undo for what was
-  /// just deleted, then the import under way or a problem recording or
-  /// playing.
+  /// just deleted, then the import under way, a problem recording or
+  /// playing, or for 6 seconds what became of the Recording that just ended.
   private var bottomLines: some View {
     VStack(spacing: Spacing.s) {
       if let offer = deletions.offer {
@@ -353,6 +353,17 @@ struct NoteListView: View {
           .font(.footnote)
           .padding(Spacing.l)
           .glassEffect(.regular, in: .rect(cornerRadius: Radius.card))
+      } else if let notice = recording.notice {
+        Text(notice)
+          .font(.footnote)
+          .padding(Spacing.l)
+          .glassEffect(.regular, in: .rect(cornerRadius: Radius.card))
+          .task(id: scenePhase) {
+            guard scenePhase == .active else { return }
+            AccessibilityNotification.Announcement(String(localized: notice)).post()
+            guard (try? await Task.sleep(for: .seconds(6))) != nil else { return }
+            recording.dismissNotice()
+          }
       }
     }
     .padding(.horizontal, Spacing.l)

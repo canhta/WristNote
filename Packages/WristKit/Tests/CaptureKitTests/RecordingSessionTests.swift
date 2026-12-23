@@ -168,6 +168,50 @@ struct RecordingSessionTests {
     #expect(session.notice != nil)
   }
 
+  /// Storage is still full at Stop, for a Recording that was running or
+  /// paused: the screen says what it waits for, and with room the Recording
+  /// is saved without a relaunch.
+  @Test(arguments: [false, true])
+  func aRecordingStoppedWithStorageFullIsSavedOnceThereIsRoom(paused: Bool) async throws {
+    let store = ChunkStore(directory: TestScratch.path("Chunks"))
+    let session = session(store: store)
+    await session.start(mode: .memo)
+    guard case .started(let noteID) = feedback.actions.first else {
+      Issue.record("not started")
+      return
+    }
+    let folder = store.directory.appending(path: noteID.uuidString)
+    await source.emit(seconds: 5)
+    let blocked =
+      try [BlockedPath(folder.appending(path: "0.m4a"))]
+      + (paused
+        ? [
+          BlockedPath(folder.appending(path: "1.caf")),
+          BlockedPath(folder.appending(path: "1.m4a")),
+        ] : [])
+    if paused {
+      await session.pause()
+      await session.resume()
+      #expect(session.problem?.key == "Not saving. Free up storage.")
+    }
+    await session.stop()
+    if !paused { clock.advance(by: .seconds(3)) }
+    await eventually { session.problem?.key == "Free up storage to finish saving." }
+
+    #expect(session.screen == .ready)
+    #expect(session.problem?.key == "Free up storage to finish saving.")
+    #expect(transport.sent.isEmpty)
+
+    for path in blocked { try path.clear() }
+    clock.advance(by: .seconds(2))
+    #expect(await transport.finalChunk().metadata.isPartial == false)
+    await eventually { session.problem == nil }
+
+    #expect(session.problem == nil)
+    #expect(transport.sent.map(\.metadata.sequence) == (paused ? [0, 1] : [0]))
+    #expect(transport.sent.map(\.metadata.durationMilliseconds) == (paused ? [5_000, 0] : [5_000]))
+  }
+
   @Test func resumingAfterAnInterruptionKeepsTheRecordedTime() async throws {
     let session = session()
     await session.start(mode: .meeting)

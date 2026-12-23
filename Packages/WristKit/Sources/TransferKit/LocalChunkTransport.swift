@@ -5,16 +5,20 @@ import os
 /// Moves Chunks recorded on the iPhone (or cut from an imported file) to the
 /// iPhone's own pipeline, the way Watch Chunks reach it, in the order they
 /// close. A Chunk is acknowledged to the Recorder's store only once the
-/// pipeline has stored it; one the pipeline fails to take stays in the store
-/// and is sent again by `Recorder.recoverStoredRecordings()` at the next launch.
+/// pipeline has stored it; one the pipeline fails to take, as when storage is
+/// full, stays in the store and is handed over again every `retryDelay`, and by
+/// `Recorder.recoverStoredRecordings()` at the next launch.
 public final class LocalChunkTransport: ChunkTransport {
   private let chunks: AsyncStream<Chunk>.Continuation
 
   /// - Parameters:
   ///   - receive: Hands a Chunk to the pipeline; returns once it is stored.
+  ///   - retryDelay: How long a Chunk the pipeline failed to take waits;
+  ///     those after it go ahead.
   ///   - acknowledge: Lets the Recorder's store delete the Chunk.
   public init(
     receive: @escaping @Sendable (Chunk) async throws -> Void,
+    retryDelay: Duration = .seconds(5),
     acknowledge: @escaping @Sendable (ChunkKey) throws -> Void
   ) {
     let (stream, continuation) = AsyncStream.makeStream(of: Chunk.self)
@@ -28,8 +32,14 @@ public final class LocalChunkTransport: ChunkTransport {
           try acknowledge(key)
         } catch {
           logger.error(
-            "Chunk \(key.noteID, privacy: .public)/\(key.sequence) stays for the next launch: \(error)"
-          )
+            "Chunk \(key.noteID, privacy: .public)/\(key.sequence) was not taken yet: \(error)")
+          Task {
+            guard (try? await Task.sleep(for: retryDelay)) != nil else { return }
+            // A cancelled import takes its Chunks away.
+            guard FileManager.default.fileExists(atPath: chunk.file.path(percentEncoded: false))
+            else { return }
+            continuation.yield(chunk)
+          }
         }
       }
     }

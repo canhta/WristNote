@@ -2,6 +2,7 @@ import CaptureKit
 import Foundation
 import NoteKit
 import SwiftData
+import Synchronization
 import Testing
 import TransferKit
 import WristKitTestSupport
@@ -120,6 +121,35 @@ import WristKitTestSupport
 
     try await waitUntil { (try? storedNote(noteID))?.status == .ready }
     #expect(try storedNote(noteID)?.noticeGiven == true)
+  }
+
+  /// The pipeline has no room for the Chunks at first: they reach the Note
+  /// without a relaunch.
+  @Test @MainActor func aChunkThePipelineCannotTakeIsHandedOverAgain() async throws {
+    let source = ScriptedAudioSource()
+    let store = store
+    let pipeline = pipeline
+    let refusals = Mutex(2)
+    let recorder = Recorder(
+      source: source, recordedOn: .iPhone,
+      transport: LocalChunkTransport(
+        receive: { chunk in
+          let refuses = refusals.withLock { left in
+            defer { left = max(0, left - 1) }
+            return left > 0
+          }
+          if refuses { throw CocoaError(.fileWriteOutOfSpace) }
+          try await pipeline.receive(chunk)
+        }, retryDelay: .milliseconds(10), acknowledge: { try store.acknowledge($0) }),
+      store: store, undoWindow: .milliseconds(10))
+
+    let noteID = try await recorder.start()
+    await source.emit(seconds: 35)
+    await recorder.stop()
+
+    try await waitUntil { (try? storedNote(noteID))?.status == .ready }
+    #expect(try storedNote(noteID)?.recording?.chunkSequences == [0, 1])
+    try await waitUntil { keptFiles(noteID).isEmpty }
   }
 
   /// The app was killed mid-Recording: at the next launch, what reached disk

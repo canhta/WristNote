@@ -146,7 +146,8 @@ struct PhoneRecordingAlerts: RecordingAlerts {
       post(
         id: noteID, title: String(localized: "Recording isn’t saving"),
         body: String(localized: "Free up storage on your iPhone."))
-    case .resumed(let noteID), .savingAgain(let noteID), .endedMissingAudio(let noteID):
+    case .resumed(let noteID), .savingAgain(let noteID), .endedMissingAudio(let noteID),
+      .savedAfterWaiting(let noteID, _):
       UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [
         noteID.uuidString
       ])
@@ -154,7 +155,7 @@ struct PhoneRecordingAlerts: RecordingAlerts {
       post(
         id: noteID, title: String(localized: "Recording saved"),
         body: String(localized: "Interrupted too long. The Note is partial."))
-    case .endedOnLowBattery:
+    case .endedOnLowBattery, .waitingToSave:
       break
     }
   }

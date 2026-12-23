@@ -119,6 +119,23 @@
           }
         }
       }
+    },
+    "Free up storage to finish saving.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Free up storage to finish saving."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giải phóng dung lượng để lưu xong."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
