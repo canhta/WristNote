@@ -211,5 +211,5 @@ public actor RecordingJudge: Judge {
     return verdict
   }
 
-  public func tokens() async -> TokenUsage { await judge.tokens() }
+  public func cost() async -> Decimal { await judge.cost() }
 }

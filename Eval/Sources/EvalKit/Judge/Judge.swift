@@ -44,8 +44,9 @@ public protocol Judge: Sendable {
   /// Whether `check`'s requested section is in its Note and follows the focus
   /// and the Template's instructions.
   func adheres(_ check: AdherenceCheck) async throws -> AdherenceVerdict
-  /// The tokens every verdict so far took.
-  func tokens() async -> TokenUsage
+  /// What every verdict so far cost in dollars, at the prices of the model
+  /// that gave it.
+  func cost() async -> Decimal
 }
 
 /// The judge on `ModelConfiguration.judge` through the Responses API with a
@@ -109,7 +110,7 @@ public actor OpenAIJudge: Judge {
     return verdict
   }
 
-  public func tokens() -> TokenUsage { spent }
+  public func cost() -> Decimal { textModel.cost(of: spent) }
 
   /// `input` is what the model reads; `pair` is what the verdict is a verdict
   /// on, which the cache keys on in place of the order the pair was shown in.

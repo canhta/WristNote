@@ -164,6 +164,35 @@ import Testing
     #expect(!FileManager.default.fileExists(atPath: cassettes.path()))
   }
 
+  @Test func theReportOfARecordingNamesTheLanguageAppleTranscribedIn() async throws {
+    let root = try devRoot(["memo-a"])
+    let results = scratch()
+    let options = try EvalOptions([
+      "--transcribe-with", "apple", "--spoken-language", "vi", "--fixtures", root.path(),
+      "--cassettes", scratch().path(), "--results", results.path(),
+    ])
+    let engine = ScriptedEngine(drafts: [
+      "memo-a": EvalFixture.draft(commitment: "Send Lan the deck.")
+    ])
+
+    let exit = await RecordCommand(
+      options: options, engine: "Scripted", configuration: try options.configuration()
+    ).run(
+      makeEngine: { engine }, makeJudge: { KnownJudge() }, print: { _ in }, fail: { _ in })
+
+    #expect(exit == 0)
+    let folder = results.appending(path: "dev")
+    let file = try #require(
+      try FileManager.default.contentsOfDirectory(atPath: folder.path()).first {
+        $0.hasSuffix(".json")
+      })
+    let decoder = JSONDecoder()
+    decoder.dateDecodingStrategy = .iso8601
+    let record = try decoder.decode(
+      RunRecord.self, from: Data(contentsOf: folder.appending(path: file)))
+    #expect(record.description.languages == ["vi"])
+  }
+
   @Test func aCassetteCarriesTheGoldNoteItWasScoredAgainstSoEditingAFixtureDoesNotMoveIt()
     async throws
   {
@@ -192,7 +221,7 @@ import Testing
     func adheres(_ check: AdherenceCheck) -> AdherenceVerdict {
       AdherenceVerdict(reason: "present", present: true, pass: true)
     }
-    func tokens() -> TokenUsage { TokenUsage(input: 0, cachedInput: 0, output: 0) }
+    func cost() -> Decimal { 0 }
   }
 
   @Test func aCassetteKeepsTheJudgesVerdictsAndReplaysJudgedMatchingOffline() async throws {
