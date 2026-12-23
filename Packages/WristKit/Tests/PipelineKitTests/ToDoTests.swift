@@ -184,6 +184,16 @@ import WristKitTestSupport
     #expect(try storedNote(noteID)?.orderedItems[1].isDone == false)
   }
 
+  @Test @MainActor func aToDoAlreadyDoneIsNotAddedToReminders() async throws {
+    let pipeline = pipeline()
+    let noteID = try await readyNote(through: pipeline)
+    try await pipeline.markDone(true, item: 1, ofNote: noteID)
+
+    try await pipeline.deliver(noteID: noteID, to: .reminders)
+
+    #expect(store.added.map(\.reminder.title) == ["Send Lan the revised deck"])
+  }
+
   @Test @MainActor func aWrongToDoIsRemovedFromTheNoteAndTheWatchButItsReminderStays()
     async throws
   {

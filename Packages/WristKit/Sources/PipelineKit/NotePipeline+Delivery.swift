@@ -184,8 +184,8 @@ extension NotePipeline {
 
   /// Delivers what a Destination takes of a ready Note, and stores how it
   /// went. A Destination that takes to-dos gets those the Wearer chose
-  /// (`toDos`), or else the Note's to-dos of its Template's kinds, less those
-  /// it already has; each it receives is marked, so a re-write keeps it as it
+  /// (`toDos`), or else the Note's open to-dos of its Template's kinds, less
+  /// those it already has; each it receives is marked, so a re-write keeps it as it
   /// is (ADR-0012) and it is never sent there twice (ADR-0013). Any other
   /// Destination gets the whole Note, once. `asked` says the Wearer asked for
   /// it now, rather than the Note having become ready.
@@ -214,7 +214,7 @@ extension NotePipeline {
           }
           try modelContext.save()
         } else {
-          sent = sent.filter { note.toDoKinds.contains($0.kind) }
+          sent = sent.filter { note.toDoKinds.contains($0.kind) && !$0.isDone }
         }
         // Nothing new to send: its to-dos are there already, or it has none.
         guard !sent.isEmpty else { return hasSome ? .delivered : .nothingToAdd }
