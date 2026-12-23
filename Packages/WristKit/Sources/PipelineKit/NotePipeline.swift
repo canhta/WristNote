@@ -29,7 +29,7 @@ public actor NotePipeline: ModelActor {
 
   let inbox: ChunkInbox
   let audioDirectory: URL
-  let engine: @Sendable () throws -> (any Engine)?
+  let engine: @Sendable () throws(EngineSelection.Block) -> any Engine
   let destinations: [any Destination]
   let backoff: BackoffSchedule
   let syncTimeout: SyncTimeout
@@ -62,7 +62,7 @@ public actor NotePipeline: ModelActor {
     modelContainer: ModelContainer,
     inbox: ChunkInbox,
     audioDirectory: URL,
-    engine: @escaping @Sendable () throws -> (any Engine)?,
+    engine: @escaping @Sendable () throws(EngineSelection.Block) -> any Engine,
     destinations: [any Destination],
     backoff: BackoffSchedule = .standard,
     syncTimeout: SyncTimeout = .standard,

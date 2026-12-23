@@ -281,10 +281,10 @@ import TransferKit
   @MainActor func storedNote(in status: NoteStatus, destination: ScriptedDestination) async throws
     -> UUID
   {
-    let engine: @Sendable () -> (any Engine)? =
+    let engine: @Sendable () throws(EngineSelection.Block) -> any Engine =
       switch status {
       case .failed: { ScriptedEngine(.failure) }
-      case .queued: { nil }
+      case .queued: needsKey
       default: { ScriptedEngine(draft: Fixture.draft(items: Self.items)) }
       }
     let pipeline = NotePipeline(
@@ -319,7 +319,7 @@ import TransferKit
       modelContainer: container,
       inbox: ChunkInbox(directory: directory.appending(path: "chunks")),
       audioDirectory: directory.appending(path: "audio"),
-      engine: { nil },
+      engine: needsKey,
       destinations: [files]
     )
     try await pipeline.deliver(noteID: noteID, to: DestinationID("files"))

@@ -87,7 +87,7 @@ struct AppleFrameworkError: Error {}
       modelContainer: container,
       inbox: ChunkInbox(directory: directory.appending(path: "chunks")),
       audioDirectory: directory.appending(path: "audio"),
-      engine: { try selection.engine() },
+      engine: { () throws(EngineSelection.Block) in try selection.engine() },
       destinations: [])
   }
 

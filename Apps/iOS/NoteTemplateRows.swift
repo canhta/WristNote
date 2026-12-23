@@ -1,4 +1,5 @@
 import DesignKit
+import EngineKit
 import NoteKit
 import PipelineKit
 import SwiftUI
@@ -20,23 +21,45 @@ final class NoteRewrite {
     let rewrite: TemplateRewrite
     let name: String
     let source: Source
+    /// Whether the Engine writes it: a Template that asks for nothing, such as
+    /// Standard, needs none.
+    var needsEngine = true
+  }
+
+  /// A re-write that did not work; the Note is unchanged.
+  struct Failure {
+    let error: any Error
+    let rewrite: TemplateRewrite
   }
 
   var pending: Pending?
   var isGivingInstruction = false
-  /// Whether the OpenAI key's page is open, for a re-write that needs it.
-  var isAddingKey = false
   private(set) var isWriting = false
-  private(set) var failure: (any Error)?
+  private(set) var failure: Failure?
+  /// Where the re-write under way, or the last one, was started: its progress
+  /// and what went wrong show there.
+  private(set) var source = Source.menu
 
-  func write(_ rewrite: TemplateRewrite, of noteID: UUID, with commands: NoteCommands) {
+  /// Whether there is something to say where `source` is.
+  func hasStatus(at source: Source) -> Bool {
+    self.source == source && (isWriting || failure != nil)
+  }
+
+  func clearFailure() {
+    failure = nil
+  }
+
+  func write(
+    _ rewrite: TemplateRewrite, of noteID: UUID, from source: Source, with commands: NoteCommands
+  ) {
+    self.source = source
     isWriting = true
     failure = nil
     Task {
       do {
         try await commands.rewrite(noteID: noteID, with: rewrite)
       } catch {
-        failure = error
+        failure = Failure(error: error, rewrite: rewrite)
       }
       isWriting = false
     }
@@ -78,7 +101,8 @@ struct NoteTemplateRows: View {
           .frame(maxWidth: .infinity, alignment: .leading)
         Button {
           rewrite.pending = .init(
-            rewrite: .template(id), name: templates.name(of: id), source: .details)
+            rewrite: .template(id), name: templates.name(of: id), source: .details,
+            needsEngine: templates.template(id)?.asksForSections ?? true)
         } label: {
           Text(template: "Write Again")
         }
@@ -87,6 +111,21 @@ struct NoteTemplateRows: View {
         .rewriteConfirmation(rewrite, of: note, from: .details)
       }
     }
+    if rewrite.hasStatus(at: .details) {
+      RewriteStatus(note: note, rewrite: rewrite)
+    }
+  }
+}
+
+/// A re-write under way, or what went wrong and what the Wearer does about it:
+/// its remedy, or Write Again.
+struct RewriteStatus: View {
+  let note: Note
+  let rewrite: NoteRewrite
+  @Environment(\.noteCommands) private var commands
+  @Environment(EngineSetupModel.self) private var engineSetup
+
+  var body: some View {
     if rewrite.isWriting {
       HStack(spacing: Spacing.s) {
         ProgressView()
@@ -94,13 +133,26 @@ struct NoteTemplateRows: View {
       }
       .foregroundStyle(.secondary)
       .accessibilityElement(children: .combine)
-    }
-    if let failure = rewrite.failure {
-      ProblemLabel(failure.templateProblem)
-        .font(.subheadline)
-      if failure as? RewriteError == .noEngine {
-        Button("Add Key", systemImage: "key") { rewrite.isAddingKey = true }
+    } else if let failure = rewrite.failure {
+      VStack(alignment: .leading, spacing: Spacing.s) {
+        ProblemLabel(failure.error.templateProblem)
+        Group {
+          if let remedy = failure.error.templateRemedy(keySaved: engineSetup.hasOpenAIKey) {
+            Button(remedy.title()) {
+              rewrite.clearFailure()
+              engineSetup.openRemedy = remedy
+            }
+          } else {
+            Button {
+              rewrite.write(failure.rewrite, of: note.id, from: rewrite.source, with: commands)
+            } label: {
+              Text(template: "Write Again")
+            }
+          }
+        }
+        .buttonStyle(.bordered)
       }
+      .frame(maxWidth: .infinity, alignment: .leading)
     }
   }
 }
@@ -117,7 +169,8 @@ struct RewriteMenu: View {
       ForEach(templates.all) { template in
         Button {
           rewrite.pending = .init(
-            rewrite: .template(template.id), name: template.name, source: .menu)
+            rewrite: .template(template.id), name: template.name, source: .menu,
+            needsEngine: template.asksForSections)
         } label: {
           if note.appliedTemplate?.id == template.id {
             Label(template.name, systemImage: "checkmark")
@@ -148,7 +201,7 @@ struct RewriteMenu: View {
 }
 
 extension View {
-  /// The instruction sheet, and the key's page for a re-write that needs it.
+  /// The instruction sheet.
   func noteRewrite(_ rewrite: NoteRewrite, of note: Note) -> some View {
     modifier(NoteRewriteModifier(rewrite: rewrite, note: note))
   }
@@ -170,15 +223,14 @@ private struct NoteRewriteModifier: ViewModifier {
     content
       .sheet(isPresented: $rewrite.isGivingInstruction) {
         InstructionSheet { instruction in
-          rewrite.write(.oneOff(instruction), of: note.id, with: commands)
+          rewrite.write(.oneOff(instruction), of: note.id, from: .menu, with: commands)
         }
       }
-      .sheet(isPresented: $rewrite.isAddingKey) { EngineSetupView() }
   }
 }
 
-/// Before a re-write: Write Again, or, with no OpenAI key and nothing else
-/// that writes, Add Key, since it would only fail.
+/// Before a re-write: Write Again, or, while the Engine it needs can't run, why
+/// and its remedy, since it would only fail.
 private struct RewriteConfirmation: ViewModifier {
   let rewrite: NoteRewrite
   let note: Note
@@ -186,7 +238,9 @@ private struct RewriteConfirmation: ViewModifier {
   @Environment(\.noteCommands) private var commands
   @Environment(EngineSetupModel.self) private var engineSetup
 
-  private var needsKey: Bool { !engineSetup.isReady && !engineSetup.hasOpenAIKey }
+  private var block: EngineSelection.Block? {
+    rewrite.pending?.needsEngine == true ? engineSetup.block : nil
+  }
 
   func body(content: Content) -> some View {
     content
@@ -197,11 +251,11 @@ private struct RewriteConfirmation: ViewModifier {
           set: { if !$0 { rewrite.pending = nil } }),
         titleVisibility: .visible, presenting: rewrite.pending
       ) { pending in
-        if needsKey {
-          Button("Add Key") { rewrite.isAddingKey = true }
+        if let remedy = block?.remedy {
+          Button(remedy.title()) { engineSetup.openRemedy = remedy }
         } else {
           Button {
-            rewrite.write(pending.rewrite, of: note.id, with: commands)
+            rewrite.write(pending.rewrite, of: note.id, from: pending.source, with: commands)
           } label: {
             Text(template: "Write Again")
           }
@@ -211,8 +265,8 @@ private struct RewriteConfirmation: ViewModifier {
           Text(template: "Cancel")
         }
       } message: { _ in
-        if needsKey {
-          Text(template: "Needs your OpenAI key.")
+        if let block {
+          Text(block.reason())
         } else {
           RewriteConsequences()
         }
@@ -232,7 +286,9 @@ private struct RewriteConsequences: View {
 private struct InstructionSheet: View {
   let write: (String) -> Void
   @Environment(\.dismiss) private var dismiss
+  @Environment(EngineSetupModel.self) private var engineSetup
   @State private var instruction = ""
+  @State private var remedy: SetupRemedy?
 
   private var trimmed: String { instruction.trimmingCharacters(in: .whitespacesAndNewlines) }
 
@@ -256,10 +312,19 @@ private struct InstructionSheet: View {
           )
         }
         Section {
-          RewriteConsequences()
-            .foregroundStyle(.secondary)
+          // What stops it is said before the words are sent, not after.
+          if let block = engineSetup.block {
+            ProblemLabel(Text(block.reason()))
+            Button(block.remedy.fullTitle(), systemImage: block.remedy.systemImage) {
+              remedy = block.remedy
+            }
+          } else {
+            RewriteConsequences()
+              .foregroundStyle(.secondary)
+          }
         }
       }
+      .remedySheet($remedy)
       .navigationTitle(Text(template: "Instruction for This Note"))
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
@@ -277,7 +342,7 @@ private struct InstructionSheet: View {
           } label: {
             Text(template: "Write Again")
           }
-          .disabled(trimmed.isEmpty)
+          .disabled(trimmed.isEmpty || !engineSetup.isReady)
         }
       }
     }

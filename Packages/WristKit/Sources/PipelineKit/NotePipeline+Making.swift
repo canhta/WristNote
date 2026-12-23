@@ -10,15 +10,20 @@ import os
 /// validated and stored, and the Watch told where the Note stands.
 extension NotePipeline {
   /// Turns a queued Note's reassembled Recording into its content with the
-  /// Engine, or leaves it queued while no Engine is set up.
+  /// Engine, or leaves it queued, and says why, while no Engine can run.
   func makeNote(_ noteID: UUID) async throws {
     guard let note = try note(noteID), note.status == .queued, let recording = note.recording
     else { return }
 
-    guard let engine = try engine() else {
-      log.info("Note \(noteID, privacy: .public) queued until an Engine is set up")
+    let engine: any Engine
+    do {
+      engine = try self.engine()
+    } catch {
+      log.info(
+        "Note \(noteID, privacy: .public) queued, the Engine can't run: \(String(describing: error), privacy: .public)"
+      )
       report(note)
-      try await notifyWaiting(note, because: .needsKey)
+      try await notifyWaiting(note, because: .blocked(error.reason(), remedy: error.remedy))
       return
     }
     // Set before the first suspension, so a second call finds it taken.

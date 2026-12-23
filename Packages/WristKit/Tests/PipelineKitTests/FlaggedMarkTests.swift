@@ -27,7 +27,9 @@ import WristKitTestSupport
     directory = try Fixture.directory()
   }
 
-  func pipeline(engine: @escaping @Sendable () throws -> (any Engine)?) -> NotePipeline {
+  func pipeline(engine: @escaping @Sendable () throws(EngineSelection.Block) -> any Engine)
+    -> NotePipeline
+  {
     NotePipeline(
       modelContainer: container,
       inbox: ChunkInbox(directory: directory.appending(path: "chunks")),
@@ -215,7 +217,7 @@ import WristKitTestSupport
   @Test @MainActor func aNoteWaitingForAnEngineStillFlagsItsMarksWhenItRuns() async throws {
     let engine = ScriptedEngine(draft: draft(flags: [DraftFlag(markIndex: 0, summary: "Kept.")]))
     let ready = Changeable(false)
-    let pipeline = pipeline { ready.current ? engine : nil }
+    let pipeline = pipeline(engine: orNeedsKey { ready.current ? engine : nil })
     let chunks = try chunks()
     for chunk in chunks { try await pipeline.receive(chunk) }
     #expect(try storedNote(chunks[0].metadata.recording.noteID)?.status == .queued)

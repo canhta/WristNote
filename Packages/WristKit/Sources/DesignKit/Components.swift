@@ -187,8 +187,15 @@ public struct ProblemLabel: View {
 
     func body(content: Content) -> some View {
       content
-        .navigationTitle(dynamicTypeSize.isAccessibilitySize ? Text(verbatim: "") : title)
+        .navigationTitle(title)
         .toolbar {
+          // Takes the inline title's place. An empty navigation title would
+          // drop the large one too.
+          if dynamicTypeSize.isAccessibilitySize {
+            ToolbarItem(placement: .principal) {
+              Color.clear.frame(width: 1, height: 1).accessibilityHidden(true)
+            }
+          }
           ToolbarItem(placement: .largeTitle) {
             title
               .font(.largeTitle.bold())

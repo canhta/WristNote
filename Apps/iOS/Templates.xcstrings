@@ -103,23 +103,6 @@
         }
       }
     },
-    "Add your OpenAI key to try this.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add your OpenAI key to try this."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thêm khóa OpenAI để thử."
-          }
-        }
-      }
-    },
     "Auto": {
       "extractionState": "manual",
       "localizations": {
@@ -783,23 +766,6 @@
         }
       }
     },
-    "Couldn’t connect. Nothing was changed.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Couldn’t connect. Nothing was changed."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không kết nối được. Không có gì thay đổi."
-          }
-        }
-      }
-    },
     "The default of this event’s Series.": {
       "extractionState": "manual",
       "localizations": {
@@ -1340,23 +1306,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Các mục đã gửi giữ nguyên."
-          }
-        }
-      }
-    },
-    "Needs your OpenAI key.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Needs your OpenAI key."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cần khóa OpenAI của bạn."
           }
         }
       }

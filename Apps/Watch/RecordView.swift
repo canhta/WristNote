@@ -327,10 +327,9 @@ struct EtiquetteSheet: View {
   var body: some View {
     NavigationStack {
       ScrollView {
-        VStack(spacing: Spacing.s) {
+        VStack(alignment: .leading, spacing: Spacing.s) {
           Text("Tell people you’re recording")
             .font(.headline)
-            .multilineTextAlignment(.center)
             .accessibilityAddTraits(.isHeader)
           Group {
             if RecordingNotice.playsStartSound(during: mode) {
@@ -343,6 +342,7 @@ struct EtiquetteSheet: View {
           }
           .font(.footnote)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .scenePadding(.horizontal)
       }
       .contentMargins(.bottom, buttonHeight, for: .scrollContent)

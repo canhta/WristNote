@@ -51,7 +51,7 @@ import TransferKit
       modelContainer: try Fixture.container(),
       inbox: ChunkInbox(directory: directory.appending(path: "chunks")),
       audioDirectory: directory.appending(path: "audio"),
-      engine: { engine },
+      engine: orNeedsKey { engine },
       destinations: [ScriptedDestination("files")],
       retention: { .deleteAfterProcessing }
     )

@@ -102,16 +102,29 @@ public struct EngineSelection: Sendable {
     case runs([EngineName])
     /// Nothing can run the stage until the Wearer acts.
     case blocked(Block)
+
+    fileprivate var engines: [EngineName] {
+      get throws(Block) {
+        switch self {
+        case .runs(let engines): return engines
+        case .blocked(let block): throw block
+        }
+      }
+    }
   }
 
-  /// Why a stage has nothing to run on.
-  public enum Block: Hashable, Sendable {
+  /// Why a stage has nothing to run on; its words and its remedy are in
+  /// `EngineBlock.swift`. Thrown when an Engine is asked for meanwhile.
+  public enum Block: Error, Hashable, Sendable {
     /// The stage needs an OpenAI key: the Wearer chose OpenAI, or chose
     /// Automatic where Apple cannot run it.
     case openAIKeyNeeded
     /// A key is saved, but under an older disclosure: the stage would run on
     /// OpenAI once the Wearer agrees to the current one.
     case openAIAgreementNeeded
+    /// The Keychain refused to say whether a key is saved, so nothing is known
+    /// to run until a read succeeds.
+    case openAIKeyUnreadable
     /// The Wearer chose Apple for writing, which this iPhone cannot do now.
     case appleIntelligenceUnavailable(AppleIntelligence.Reason)
     /// The Wearer chose on-device transcription, which this iPhone cannot do.
@@ -155,17 +168,23 @@ public struct EngineSelection: Sendable {
     self.openAIEngine = openAIEngine
   }
 
-  public func plans() throws -> Plans {
+  public func plans() throws(Block) -> Plans {
     try plans(settings())
   }
 
   /// A key saved under an older disclosure plans as a key, and every stage
   /// that would use it waits for the Wearer to agree: running Apple instead
   /// would quietly change what makes their Notes.
-  private func plans(_ settings: EngineSettings) throws -> Plans {
+  private func plans(_ settings: EngineSettings) throws(Block) -> Plans {
     let device = apple()
-    let hasKey = try openAI.hasKey()
-    let needsAgreement = try openAI.needsAgreement()
+    let hasKey: Bool
+    let needsAgreement: Bool
+    do {
+      hasKey = try openAI.hasKey()
+      needsAgreement = try openAI.needsAgreement()
+    } catch {
+      throw .openAIKeyUnreadable
+    }
     let writingBlock: Block? =
       switch device.writing {
       case .available: nil
@@ -207,19 +226,23 @@ public struct EngineSelection: Sendable {
     }
   }
 
-  /// The Engine the plans make, or nil while a stage is blocked.
-  public func engine() throws -> StagedEngine? {
+  /// The Engine the plans make; while a stage is blocked, throws why.
+  public func engine() throws(Block) -> StagedEngine {
     let settings = settings()
     let plans = try plans(settings)
-    guard case .runs(let transcription) = plans.transcription,
-      case .runs(let writing) = plans.writing
-    else { return nil }
+    let transcription = try plans.transcription.engines
+    let writing = try plans.writing.engines
     let apple =
       transcription.contains(.apple) || writing.contains(.apple)
       ? appleEngine(settings.spokenLanguage) : nil
-    let openAI =
-      transcription.contains(.openAI) || writing.contains(.openAI)
-      ? try openAIEngine(openAI) : nil
+    let openAI: (any Transcriber & NoteWriter)?
+    do {
+      openAI =
+        transcription.contains(.openAI) || writing.contains(.openAI)
+        ? try openAIEngine(self.openAI) : nil
+    } catch {
+      throw .openAIKeyUnreadable
+    }
     func stage(_ name: EngineName) -> (any Transcriber & NoteWriter)? {
       switch name {
       case .apple: apple
@@ -228,7 +251,8 @@ public struct EngineSelection: Sendable {
     }
     let transcribers: [any Transcriber] = transcription.compactMap(stage)
     let writers: [any NoteWriter] = writing.compactMap(stage)
-    guard !transcribers.isEmpty, !writers.isEmpty else { return nil }
+    // The key went after the plan was made.
+    guard !transcribers.isEmpty, !writers.isEmpty else { throw .openAIKeyNeeded }
     return StagedEngine(transcription: transcribers, writing: writers)
   }
 }

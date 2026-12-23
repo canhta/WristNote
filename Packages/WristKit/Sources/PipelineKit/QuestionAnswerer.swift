@@ -18,14 +18,14 @@ public actor QuestionAnswerer: ModelActor {
   public nonisolated let modelExecutor: any ModelExecutor
 
   private let audioDirectory: URL
-  private let engine: @Sendable () throws -> (any Engine)?
+  private let engine: @Sendable () throws(EngineSelection.Block) -> any Engine
   private let now: @Sendable () -> Date
   private let log = Logger(category: "questions")
 
   public init(
     modelContainer: ModelContainer,
     audioDirectory: URL,
-    engine: @escaping @Sendable () throws -> (any Engine)?,
+    engine: @escaping @Sendable () throws(EngineSelection.Block) -> any Engine,
     now: @escaping @Sendable () -> Date = { .now }
   ) {
     self.modelContainer = modelContainer
@@ -67,10 +67,11 @@ public actor QuestionAnswerer: ModelActor {
 
     let engine: any Engine
     do {
-      guard let configured = try self.engine() else { return reply(.failed(.noEngine)) }
-      engine = configured
+      engine = try self.engine()
     } catch {
-      log.error("Question \(question.questionID, privacy: .public): the Engine is not available")
+      log.info(
+        "Question \(question.questionID, privacy: .public): the Engine can't run: \(String(describing: error), privacy: .public)"
+      )
       return reply(.failed(.noEngine))
     }
 

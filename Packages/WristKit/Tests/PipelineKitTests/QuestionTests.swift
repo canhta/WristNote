@@ -50,7 +50,8 @@ import Testing
     context.insert(note)
     try context.save()
     let answerer = QuestionAnswerer(
-      modelContainer: container, audioDirectory: audioDirectory, engine: { engine }, now: now)
+      modelContainer: container, audioDirectory: audioDirectory, engine: orNeedsKey { engine },
+      now: now)
     return Setup(
       answerer: answerer, container: container, noteID: noteID, audioDirectory: audioDirectory)
   }

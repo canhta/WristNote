@@ -12,6 +12,16 @@ import Testing
     #expect(NoteLink.noteID(in: url) == noteID)
   }
 
+  @Test(arguments: SetupRemedy.allCases)
+  func aNoteLinkCanOpenARemedyOverItsNote(_ remedy: SetupRemedy) throws {
+    let noteID = UUID()
+    let url = try #require(NoteLink.url(for: noteID, opening: remedy))
+
+    #expect(NoteLink.noteID(in: url) == noteID)
+    #expect(NoteLink.remedy(in: url) == remedy)
+    #expect(NoteLink.remedy(in: try #require(NoteLink.url(for: noteID))) == nil)
+  }
+
   @Test func otherURLsAreNotNoteLinks() throws {
     let other = [
       "https://example.com/note/\(UUID().uuidString)",
