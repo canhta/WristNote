@@ -179,8 +179,8 @@ struct NoteListView: View {
         .onChange(of: deletions.hidden) { _, deleted in forget(deleted) }
         // An imported file is filed under its own date, maybe far down: the
         // list goes to it.
-        .task(id: imports.imported) {
-          guard let noteID = imports.imported else { return }
+        .task(id: imports.queue.imported) {
+          guard let noteID = imports.queue.imported else { return }
           filter = .all
           searchText = ""
           // The list shows the new Note a moment after the import ends.
@@ -319,11 +319,11 @@ struct NoteListView: View {
         .alert(
           "Can’t Import This File",
           isPresented: Binding(
-            get: { imports.problem != nil }, set: { if !$0 { imports.dismissProblem() } })
+            get: { imports.queue.problem != nil }, set: { if !$0 { imports.queue.problem = nil } })
         ) {
           // No actions: the system's own OK, in the interface language.
         } message: {
-          if let problem = imports.problem { Text(problem) }
+          if let problem = imports.queue.problem { Text(problem.words) }
         }
         // The record screen stays up through the Undo window too, not only
         // while the Recording is open.
@@ -429,8 +429,8 @@ struct NoteListView: View {
           .id(offer.id)
           .transition(motion.transition)
       }
-      if let name = imports.importing {
-        ImportProgressLine(name: name, fraction: imports.fraction) { imports.cancel() }
+      if let name = imports.queue.importing {
+        ImportProgressLine(name: name, fraction: imports.queue.fraction) { imports.queue.cancel() }
       } else if let problem = recording.problem ?? player.problem {
         ProblemLabel(problem)
           .font(.footnote)

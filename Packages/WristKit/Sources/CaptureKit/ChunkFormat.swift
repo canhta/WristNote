@@ -12,4 +12,9 @@ public struct ChunkFormat: Hashable, Sendable {
     channelCount: 1,
     bitRate: 32_000
   )
+
+  /// How long `frames` samples last, rounded down.
+  func milliseconds(frames: Int) -> Int {
+    Int((Double(frames) * 1_000 / sampleRate).rounded(.down))
+  }
 }
