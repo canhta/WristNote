@@ -201,6 +201,9 @@ public struct ProblemLabel: View {
               .font(.largeTitle.bold())
               .fixedSize(horizontal: false, vertical: true)
               .frame(maxWidth: .infinity, alignment: .leading)
+              // The bar clips to the line, which cuts Vietnamese accents (Ề) at
+              // the largest sizes.
+              .padding(.top, dynamicTypeSize.isAccessibilitySize ? Spacing.m : 0)
               .accessibilityAddTraits(.isHeader)
           }
         }

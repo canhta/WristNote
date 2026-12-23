@@ -477,19 +477,19 @@
         }
       }
     },
-    "Recording · %@": {
+    "New Recording · %@": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recording · %@"
+            "value": "New Recording · %@"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bản ghi âm · %@"
+            "value": "Bản ghi âm mới · %@"
           }
         }
       }

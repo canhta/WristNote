@@ -73,11 +73,14 @@ public final class AudioImportQueue {
   ///     in. They are the app's to remove once imported.
   ///   - receive: Hands a closed Chunk to the Note pipeline and returns once
   ///     it is stored.
+  ///   - waiting: Called when the pipeline has no room for an import's
+  ///     Chunks, and when it has taken them (`LocalChunkTransport`).
   ///   - delete: Deletes the Note a cancelled import had begun.
   public init(
     store: ChunkStore?,
     sharedFiles: URL? = nil,
     receive: @escaping @Sendable (Chunk) async throws -> Void,
+    waiting: @escaping @Sendable (UUID, Bool) -> Void = { _, _ in },
     delete: @escaping @Sendable (UUID) async -> Void
   ) {
     self.delete = delete
@@ -86,7 +89,7 @@ public final class AudioImportQueue {
       Destination(
         store: store,
         transport: LocalChunkTransport(
-          receive: receive, acknowledge: { try store.acknowledge($0) }))
+          receive: receive, waiting: waiting, acknowledge: { try store.acknowledge($0) }))
     }
     // Before any file: recovery ends every Recording it finds open in the
     // store, which one being imported would be.

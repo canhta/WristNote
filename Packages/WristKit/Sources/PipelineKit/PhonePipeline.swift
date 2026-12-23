@@ -33,6 +33,8 @@
     ///     context is off.
     ///   - noteDataRemoved: Removes what the Engine keeps for a Note outside
     ///     the pipeline, when the Note or its audio goes.
+    ///   - noteDeleted: Called with each Note the Wearer deletes, on either
+    ///     device.
     ///   - openNote: Opens a Note's link, for a tap on its notification.
     ///   - watchReachChanged: Called with whether the session reaches a Watch
     ///     app, whenever that may have changed.
@@ -47,6 +49,7 @@
       calendar: @escaping @Sendable () -> (any CalendarSource)?,
       notifier: any NoteNotifier = UserNotificationNotifier(),
       noteDataRemoved: @escaping @Sendable (UUID) throws -> Void,
+      noteDeleted: @escaping @Sendable (UUID) -> Void,
       openNote: @escaping @MainActor @Sendable (URL) -> Void,
       watchReachChanged: @escaping @Sendable (Bool) -> Void,
       etiquetteAcknowledgedOnWatch: @escaping @Sendable () -> Void
@@ -68,7 +71,8 @@
         watch: outbox,
         notifier: notifier,
         showsNoteText: { NotificationSettings().showsNoteText },
-        noteDataRemoved: noteDataRemoved
+        noteDataRemoved: noteDataRemoved,
+        noteDeleted: noteDeleted
       )
       let scheduler = PipelineScheduler(
         pipeline: pipeline, network: NetworkPathMonitor(),

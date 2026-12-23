@@ -22,6 +22,7 @@ extension NotePipeline {
     blockedReports[noteID] = nil
     try inbox.remove(noteID: noteID)
     try noteDataRemoved(noteID)
+    noteDeleted(noteID)
     watch?.reportDeleted(noteID)
     log.info("Deleted note \(noteID, privacy: .public)")
   }

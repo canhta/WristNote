@@ -200,20 +200,34 @@ private struct StageHeader: View {
     case .notSaving:
       // In place of the red dot and the running time, which would say the
       // audio is being kept.
-      if let problem = model.problem {
-        ProblemLabel(problem)
-          .font(.footnote)
-          .minimumScaleFactor(0.8)
-          .transition(.opacity)
-      }
+      problem
     case .paused(let elapsed):
-      BreakHeader(title: LocalizedStringKey("Paused"), elapsed: elapsed)
-        .transition(.opacity)
+      // Why Resume did not work takes the state's place; the foot still
+      // offers Resume and Stop.
+      if model.problem == nil {
+        BreakHeader(title: LocalizedStringKey("Paused"), elapsed: elapsed)
+          .transition(.opacity)
+      } else {
+        problem
+      }
     case .interrupted(let elapsed):
-      BreakHeader(title: LocalizedStringKey("Interrupted"), elapsed: elapsed)
-        .transition(.opacity)
+      if model.problem == nil {
+        BreakHeader(title: LocalizedStringKey("Interrupted"), elapsed: elapsed)
+          .transition(.opacity)
+      } else {
+        problem
+      }
     case .stopped(_, let undoUntil):
       StoppedHeader(undoUntil: undoUntil)
+        .transition(.opacity)
+    }
+  }
+
+  @ViewBuilder private var problem: some View {
+    if let problem = model.problem {
+      ProblemLabel(problem)
+        .font(.footnote)
+        .minimumScaleFactor(0.8)
         .transition(.opacity)
     }
   }

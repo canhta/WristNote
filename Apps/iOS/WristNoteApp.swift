@@ -82,6 +82,8 @@ struct WristNoteApp: App {
     let doubleTap = DoubleTapSettingsModel(outbox: outbox)
     // Got it on the Watch reaches the record screen once it exists.
     let (etiquetteFromWatch, etiquetteArrived) = AsyncStream.makeStream(of: Void.self)
+    // A deleted Note takes what is left of its Recording with it.
+    let (deletedNotes, noteDeleted) = AsyncStream.makeStream(of: UUID.self)
     // Whether a Watch app is reached goes to the next event's card.
     let (reachChanges, reachChanged) = AsyncStream.makeStream(of: Void.self)
     let pipeline: PhonePipeline?
@@ -89,6 +91,7 @@ struct WristNoteApp: App {
       pipeline = try Self.pipeline(
         store: store.get(), selection: selection, reminders: reminders, calendar: calendar,
         uploads: uploads,
+        noteDeleted: { noteDeleted.yield($0) },
         watchReachChanged: { reachesWatch in
           reachChanged.yield()
           guard reachesWatch else { return }
@@ -119,11 +122,23 @@ struct WristNoteApp: App {
     }
     let player = RecordingPlayer()
     _player = State(initialValue: player)
+    // Recordings and imported files wait for room alike.
+    let (handOvers, handOver) = AsyncStream.makeStream(of: (noteID: UUID, isWaiting: Bool).self)
+    let waiting: @Sendable (UUID, Bool) -> Void = { handOver.yield((noteID: $0, isWaiting: $1)) }
     let recording = PhoneRecording.session(
-      receive: { try await commands.receive($0) }, playback: player, watch: outbox)
+      receive: { try await commands.receive($0) }, waiting: waiting, playback: player,
+      watch: outbox)
     _recording = State(initialValue: recording)
     Task { [weak recording] in
       for await _ in etiquetteFromWatch { recording?.etiquetteAcknowledgedElsewhere() }
+    }
+    Task { [weak recording] in
+      for await (noteID, isWaiting) in handOvers {
+        recording?.handOver(of: noteID, isWaiting: isWaiting)
+      }
+    }
+    Task { [weak recording] in
+      for await noteID in deletedNotes { await recording?.noteDeleted(noteID) }
     }
     // While VoiceOver or Switch Control runs, Undo waits for the Wearer's
     // next action rather than a time they may not have.
@@ -134,7 +149,8 @@ struct WristNoteApp: App {
     )
     _imports = State(
       initialValue: AudioImportModel(
-        receive: { try await commands.receive($0) }, delete: { await commands.delete(noteID: $0) }))
+        receive: { try await commands.receive($0) }, waiting: waiting,
+        delete: { await commands.delete(noteID: $0) }))
     _doubleTap = State(initialValue: doubleTap)
     #if DEBUG
       FixtureTimeline.seedOrphanRule()
@@ -165,6 +181,7 @@ struct WristNoteApp: App {
   @MainActor private static func pipeline(
     store: ModelContainer, selection: EngineSelection, reminders: RemindersDestination,
     calendar: CalendarSetup, uploads: BackgroundUploadTransport?,
+    noteDeleted: @escaping @Sendable (UUID) -> Void,
     watchReachChanged: @escaping @Sendable (Bool) -> Void,
     etiquetteAcknowledgedOnWatch: @escaping @Sendable () -> Void
   ) throws -> PhonePipeline {
@@ -194,6 +211,7 @@ struct WristNoteApp: App {
       calendar: calendarSource,
       notifier: notifier,
       noteDataRemoved: { try uploads?.remove(noteID: $0) },
+      noteDeleted: noteDeleted,
       openNote: { UIApplication.shared.open($0) },
       watchReachChanged: watchReachChanged,
       etiquetteAcknowledgedOnWatch: etiquetteAcknowledgedOnWatch)

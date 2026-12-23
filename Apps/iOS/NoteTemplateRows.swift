@@ -328,16 +328,24 @@ private struct RewriteConfirmation: ViewModifier {
         if let block {
           Text(block.reason())
         } else {
-          RewriteConsequences()
+          RewriteConsequences(
+            removesSections: rewrite.pending?.needsEngine == false && !note.sections.isEmpty)
         }
       }
   }
 }
 
-/// What writing a Note again leaves alone, said before it happens.
+/// What writing a Note again removes and leaves alone, said before it happens.
 private struct RewriteConsequences: View {
+  /// The Template asks for no sections, and the Note has some.
+  var removesSections = false
+
   var body: some View {
-    Text(template: "Items already sent stay as they are.")
+    if removesSections {
+      Text(template: "The Note’s sections are removed. Items already sent stay as they are.")
+    } else {
+      Text(template: "Items already sent stay as they are.")
+    }
   }
 }
 
@@ -363,8 +371,6 @@ private struct InstructionSheet: View {
           .onChange(of: instruction) {
             instruction = String(instruction.prefix(Template.instructionLimit))
           }
-        } header: {
-          Text(template: "Instruction")
         } footer: {
           Text(
             template:
@@ -385,7 +391,7 @@ private struct InstructionSheet: View {
         }
       }
       .remedySheet($remedy)
-      .navigationTitle(Text(template: "Instruction for This Note"))
+      .navigationTitle(Text(template: "Instruction"))
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {

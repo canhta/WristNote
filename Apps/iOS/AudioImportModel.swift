@@ -21,9 +21,12 @@ final class AudioImportModel {
   /// - Parameters:
   ///   - receive: Hands a closed Chunk to the Note pipeline and returns once
   ///     it is stored.
+  ///   - waiting: Called when the pipeline has no room for an import's
+  ///     Chunks, and when it has taken them (`LocalChunkTransport`).
   ///   - delete: Deletes the Note a cancelled import had begun.
   init(
     receive: @escaping @Sendable (Chunk) async throws -> Void,
+    waiting: @escaping @Sendable (UUID, Bool) -> Void,
     delete: @escaping @Sendable (UUID) async -> Void
   ) {
     let store: ChunkStore?
@@ -34,7 +37,8 @@ final class AudioImportModel {
       store = nil
     }
     queue = AudioImportQueue(
-      store: store, sharedFiles: Self.sharedFiles, receive: receive, delete: delete)
+      store: store, sharedFiles: Self.sharedFiles, receive: receive, waiting: waiting,
+      delete: delete)
   }
 
   /// Where the system puts its copy of a file shared into WristNote (the app
@@ -61,7 +65,7 @@ extension AudioImportQueue.Problem {
     switch self {
     case .cannotSave: "Can’t save Recordings."
     case .empty: "This file has no audio."
-    case .unreadable: "Try an m4a, mp3 or wav file."
+    case .unreadable: "It’s damaged or not an audio format iPhone can read."
     case .notOpened: "That file couldn’t be opened."
     case .cutShort: "The rest couldn’t be read."
     }

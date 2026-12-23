@@ -59,10 +59,10 @@ import Testing
   @Test func aRecordingWhoseModeIsNotKnownYetIsCalledARecording() {
     #expect(
       Self.title(.syncing, "", .auto, in: Self.english)
-        == "Recording · \(Self.time(Self.english))")
+        == "New Recording · \(Self.time(Self.english))")
     #expect(
       Self.title(.syncing, "", .auto, in: Self.vietnamese)
-        == "Bản ghi âm · \(Self.time(Self.vietnamese))")
+        == "Bản ghi âm mới · \(Self.time(Self.vietnamese))")
   }
 
   @Test func aNoteInWhichNothingWasHeardSaysSo() {

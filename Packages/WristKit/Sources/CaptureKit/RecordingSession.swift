@@ -105,6 +105,8 @@ public final class RecordingSession {
   private var notificationsAsked = false
   /// The Recordings that ended with audio still to be saved.
   private var waitingToSave: Set<UUID> = []
+  /// The Recordings with Chunks the iPhone's pipeline has no room to take.
+  private var waitingToHandOver: Set<UUID> = []
   private var preparation: Task<Void, Never>?
   private var undoTimer: Task<Void, Never>?
   private var batteryWatch: Task<Void, Never>?
@@ -364,18 +366,14 @@ public final class RecordingSession {
         feedback?.acted(.resumed)
         await showWhetherSaving()
       }
+    } catch Recorder.RecorderError.microphoneUnavailable {
+      problem = LocalizedStringResource(
+        "Can’t resume during a call.", table: "Recording",
+        bundle: .atURL(Bundle.module.bundleURL))
     } catch {
-      // Only a new Chunk can fail after a pause: the microphone stayed on.
-      problem =
-        if case .paused = screen {
-          LocalizedStringResource(
-            "Not saving. Free up storage.", table: "Recording",
-            bundle: .atURL(Bundle.module.bundleURL))
-        } else {
-          LocalizedStringResource(
-            "Can’t resume during a call.", table: "Recording",
-            bundle: .atURL(Bundle.module.bundleURL))
-        }
+      problem = LocalizedStringResource(
+        "Not saving. Free up storage.", table: "Recording",
+        bundle: .atURL(Bundle.module.bundleURL))
     }
   }
 
@@ -460,6 +458,26 @@ public final class RecordingSession {
     }
   }
 
+  /// Whether the iPhone's own pipeline could not take a Chunk of the Recording
+  /// yet, as with storage full (`LocalChunkTransport`).
+  public func handOver(of noteID: UUID, isWaiting: Bool) {
+    if isWaiting {
+      waitingToHandOver.insert(noteID)
+    } else if waitingToHandOver.remove(noteID) == nil {
+      return
+    }
+    showWhetherWaitingToSave()
+  }
+
+  /// The Note was deleted: what is left of its Recording goes, and nothing
+  /// waits for it any more.
+  public func noteDeleted(_ noteID: UUID) async {
+    await recorder?.forget(noteID: noteID)
+    let wasSaving = waitingToSave.remove(noteID) != nil
+    let wasHandingOver = waitingToHandOver.remove(noteID) != nil
+    if wasSaving || wasHandingOver { showWhetherWaitingToSave() }
+  }
+
   /// The Wearer has had time to read the notice.
   public func dismissNotice() {
     notice = nil
@@ -470,7 +488,7 @@ public final class RecordingSession {
   private func showWhetherWaitingToSave() {
     guard screen == .ready else { return }
     problem =
-      waitingToSave.isEmpty
+      waitingToSave.isEmpty && waitingToHandOver.isEmpty
       ? nil
       : LocalizedStringResource(
         "Free up storage to finish saving.", table: "Recording",

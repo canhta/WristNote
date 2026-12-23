@@ -44,6 +44,8 @@ public actor Recorder {
 
   public enum RecorderError: Error {
     case alreadyRecording
+    /// The microphone could not start again, as during a call.
+    case microphoneUnavailable
   }
 
   private struct OpenChunk {
@@ -113,6 +115,8 @@ public actor Recorder {
   /// Set while the audio cannot be written: when to try again.
   private var savingRetry: Deadline?
   private var undoTimer: Task<Void, Never>?
+  /// The ended Recordings being tried until there is room for them.
+  private var waiting: [UUID: Task<Void, Never>] = [:]
   private var interruptionTimer: Task<Void, Never>?
   private var interruptionDeadline: Deadline?
   private let logger = Logger(category: "Recorder")
@@ -335,7 +339,8 @@ public actor Recorder {
   /// Carries on after a pause or an interruption, in the same Recording.
   /// Returns false when there is nothing to resume, or when an interruption
   /// had already run out and the Recording ended as partial. Throws, staying
-  /// interrupted, when the microphone cannot start again.
+  /// paused or interrupted: `microphoneUnavailable` when the microphone cannot
+  /// start again, any other error when no Chunk can be written.
   @discardableResult
   public func resume() async throws -> Bool {
     switch phase {
@@ -366,7 +371,8 @@ public actor Recorder {
           session = failed
         }
         phase = .interrupted(noteID: noteID)
-        throw error
+        logger.error("Recording \(noteID, privacy: .public) has no microphone: \(error)")
+        throw RecorderError.microphoneUnavailable
       }
       interruptionTimer?.cancel()
       interruptionTimer = nil
@@ -458,6 +464,22 @@ public actor Recorder {
   public func recoverStoredRecordings() throws {
     guard phase == .idle else { return }
     try stored.recover(sendingTo: transport).forEach(keepSaving)
+  }
+
+  /// The Wearer deleted the Note of an ended Recording: what this device still
+  /// keeps of it goes, and it no longer waits for room.
+  func forget(noteID: UUID) async {
+    guard session?.noteID != noteID else { return }
+    if let saving = waiting.removeValue(forKey: noteID) {
+      // A try under way would write the folder again after it is removed.
+      saving.cancel()
+      await saving.value
+    }
+    do {
+      try store.discard(noteID: noteID)
+    } catch {
+      logger.error("Deleted Recording \(noteID, privacy: .public) left files: \(error)")
+    }
   }
 
   private func interruptionTimedOut(noteID: UUID) async {
@@ -616,7 +638,7 @@ public actor Recorder {
   /// it is back. The task needs no Recorder, so an import may let go of its own.
   private func keepSaving(_ ended: UnsavedRecording) {
     alerts?.raise(.waitingToSave(noteID: ended.noteID))
-    Task { [stored, transport, alerts, startDeadline] in
+    waiting[ended.noteID] = Task { [stored, transport, alerts, startDeadline] in
       let isSaved = await stored.save(ended, sendingTo: transport) {
         try await startDeadline(Self.savingRetryInterval).wait()
       }

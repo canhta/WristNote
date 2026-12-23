@@ -3762,19 +3762,19 @@
         }
       }
     },
-    "Try an m4a, mp3 or wav file.": {
+    "It’s damaged or not an audio format iPhone can read.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Try an m4a, mp3 or wav file."
+            "value": "It’s damaged or not an audio format iPhone can read."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Thử tệp m4a, mp3 hoặc wav."
+            "value": "Tệp bị hỏng hoặc iPhone không đọc được định dạng này."
           }
         }
       }

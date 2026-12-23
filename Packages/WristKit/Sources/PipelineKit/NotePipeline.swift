@@ -58,6 +58,8 @@ public actor NotePipeline: ModelActor {
   /// replies kept for a rerun) goes too. The pipeline does not know what that
   /// is (ADR-0004).
   let noteDataRemoved: @Sendable (UUID) throws -> Void
+  /// Told each Note the Wearer deletes, on either device.
+  let noteDeleted: @Sendable (UUID) -> Void
   /// The deliveries under way, each with the calls waiting for it to end.
   var deliveriesUnderWay: [DeliveryClaim: [CheckedContinuation<Void, Never>]] = [:]
   /// The Notes the Engine is working on in this run of the app.
@@ -91,7 +93,8 @@ public actor NotePipeline: ModelActor {
     watch: (any WatchDelivery)? = nil,
     notifier: (any NoteNotifier)? = nil,
     showsNoteText: @escaping @Sendable () -> Bool = { true },
-    noteDataRemoved: @escaping @Sendable (UUID) throws -> Void = { _ in }
+    noteDataRemoved: @escaping @Sendable (UUID) throws -> Void = { _ in },
+    noteDeleted: @escaping @Sendable (UUID) -> Void = { _ in }
   ) {
     self.modelContainer = modelContainer
     self.modelExecutor = DefaultSerialModelExecutor(modelContext: ModelContext(modelContainer))
@@ -114,6 +117,7 @@ public actor NotePipeline: ModelActor {
     self.notifier = notifier
     self.showsNoteText = showsNoteText
     self.noteDataRemoved = noteDataRemoved
+    self.noteDeleted = noteDeleted
   }
 
   /// Takes one Chunk as delivered by the transport, in any order and any

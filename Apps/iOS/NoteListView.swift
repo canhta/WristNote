@@ -74,7 +74,7 @@ struct NoteListView: View {
     let block = engineSetup.block
     let isFree =
       !openedByLink && path.isEmpty && !isShowingSettings && !isOnboarding && openRemedy == nil
-      && !editMode.isEditing && recording.screen == .ready
+      && !editMode.isEditing && recording.screen == .ready && recording.problem == nil
     if onboarding.asksForSetup(
       of: block, mayAsk: isFree && notes.contains { $0.status == .queued })
     {
@@ -209,7 +209,7 @@ struct NoteListView: View {
               SeriesNotesView(series: series, search: search, player: player)
             }
           }
-          .safeAreaBar(edge: .bottom) { bottomLines }
+          .safeAreaBar(edge: .bottom) { bottomLines(saysPlayback: route.note == nil) }
         }
         .task(id: calendarSetup.isOn) { await nextEvent.refresh() }
         .onChange(of: scenePhase) {
@@ -310,7 +310,7 @@ struct NoteListView: View {
         ) {
           PhoneRecordView()
         }
-        .safeAreaBar(edge: .bottom) { bottomLines }
+        .safeAreaBar(edge: .bottom) { bottomLines(saysPlayback: true) }
         .sensoryFeedback(Haptic.deleted.feedback, trigger: deletions.offer) { _, offer in
           offer != nil
         }
@@ -339,7 +339,8 @@ struct NoteListView: View {
   /// Above the bottom bar of every screen in the stack: Undo for what was
   /// just deleted, then the import under way, a problem recording or
   /// playing, or for 6 seconds what became of the Recording that just ended.
-  private var bottomLines: some View {
+  /// A Note's screen says itself why its Recording can't play.
+  private func bottomLines(saysPlayback: Bool) -> some View {
     VStack(spacing: Spacing.s) {
       if let offer = deletions.offer {
         DeletionUndoBar(offer: offer) { deletions.undo() }
@@ -348,7 +349,7 @@ struct NoteListView: View {
       }
       if let name = imports.queue.importing {
         ImportProgressLine(name: name, fraction: imports.queue.fraction) { imports.queue.cancel() }
-      } else if let problem = recording.problem ?? player.problem {
+      } else if let problem = recording.problem ?? (saysPlayback ? player.problem : nil) {
         ProblemLabel(problem)
           .font(.footnote)
           .padding(Spacing.l)

@@ -111,7 +111,7 @@ struct ResilienceTests {
     await recorder.interrupt()
     await source.failNextStart()
 
-    await #expect(throws: ScriptedAudioSource.StartFailure.self) {
+    await #expect(throws: Recorder.RecorderError.microphoneUnavailable) {
       try await recorder.resume()
     }
     #expect(await recorder.phase == .interrupted(noteID: noteID))

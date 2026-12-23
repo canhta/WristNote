@@ -29,7 +29,7 @@ extension NoteStatus {
   }
 
   /// What a Note titled `title` is called: its title, or until it has one,
-  /// its Mode and when it was recorded ("Memo · 08:05", "Recording · 08:05"
+  /// its Mode and when it was recorded ("Memo · 08:05", "New Recording · 08:05"
   /// while the Mode is not known), which the status pill beside it explains.
   /// A ready Note without a title is "Untitled Note".
   fileprivate func title(
@@ -41,7 +41,7 @@ extension NoteStatus {
     let time = recordedAt.formatted(
       Date.FormatStyle(date: .omitted, time: .shortened, locale: locale))
     guard let name = mode.wearerName(in: locale) else {
-      return localized("Recording · \(time)", table: "WearerWords", in: locale)
+      return localized("New Recording · \(time)", table: "WearerWords", in: locale)
     }
     return localized("\(name) · \(time)", table: "WearerWords", in: locale)
   }

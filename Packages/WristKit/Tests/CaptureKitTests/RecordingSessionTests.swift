@@ -247,6 +247,71 @@ struct RecordingSessionTests {
     #expect(final.metadata.isPartial == !stopped)
   }
 
+  /// The Wearer deletes the Note of a Recording that waits for room: nothing
+  /// waits any more, and nothing of it is kept or sent.
+  @Test func aDeletedNoteNoLongerWaitsForRoom() async throws {
+    let store = ChunkStore(directory: TestScratch.path("Chunks"))
+    let session = session(store: store)
+    await session.start(mode: .memo)
+    guard case .started(let noteID) = feedback.actions.first else {
+      Issue.record("not started")
+      return
+    }
+    let folder = store.directory.appending(path: noteID.uuidString)
+    await source.emit(seconds: 5)
+    let blocked = try BlockedPath(folder.appending(path: "0.m4a"))
+    await session.stop()
+    clock.advance(by: .seconds(3))
+    await eventually { session.problem?.key == "Free up storage to finish saving." }
+    #expect(session.problem?.key == "Free up storage to finish saving.")
+
+    // Room comes back, but the Note goes before the next try.
+    try blocked.clear()
+    await session.noteDeleted(noteID)
+
+    #expect(session.problem == nil)
+    #expect(!FileManager.default.fileExists(atPath: folder.path(percentEncoded: false)))
+    clock.advance(by: .seconds(10))
+    try await Task.sleep(for: .milliseconds(20))
+    #expect(transport.sent.isEmpty)
+  }
+
+  /// The iPhone's pipeline has no room for a Recording's Chunks: the screen
+  /// says so until it takes them.
+  @Test func chunksThePipelineCannotTakeAreSaid() async {
+    let session = session(recordedOn: .iPhone)
+    let noteID = UUID()
+    session.handOver(of: noteID, isWaiting: true)
+    #expect(session.problem?.key == "Free up storage to finish saving.")
+    session.handOver(of: noteID, isWaiting: false)
+    #expect(session.problem == nil)
+  }
+
+  /// Storage fills up while a call holds the Recording: Resume blames the
+  /// storage, not the call.
+  @Test func resumingAnInterruptedRecordingWithStorageFullSaysSo() async throws {
+    let store = ChunkStore(directory: TestScratch.path("Chunks"))
+    let session = session(store: store)
+    await session.start(mode: .memo)
+    guard case .started(let noteID) = feedback.actions.first else {
+      Issue.record("not started")
+      return
+    }
+    await source.emit(seconds: 5)
+    await session.interrupt()
+    await eventually { if case .interrupted = session.screen { true } else { false } }
+    let blocked = try BlockedPath(
+      store.directory.appending(path: noteID.uuidString).appending(path: "1.caf"))
+
+    await session.resume()
+    #expect(session.problem?.key == "Not saving. Free up storage.")
+
+    try blocked.clear()
+    await session.resume()
+    #expect(session.problem == nil)
+    #expect(session.screen.activity == .recording)
+  }
+
   @Test func resumingAfterAnInterruptionKeepsTheRecordedTime() async throws {
     let session = session()
     await session.start(mode: .meeting)

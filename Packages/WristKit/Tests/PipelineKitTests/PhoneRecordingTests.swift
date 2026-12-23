@@ -130,6 +130,7 @@ import WristKitTestSupport
     let store = store
     let pipeline = pipeline
     let refusals = Mutex(2)
+    let waits = Mutex<[Bool]>([])
     let recorder = Recorder(
       source: source, recordedOn: .iPhone,
       transport: LocalChunkTransport(
@@ -140,7 +141,9 @@ import WristKitTestSupport
           }
           if refuses { throw CocoaError(.fileWriteOutOfSpace) }
           try await pipeline.receive(chunk)
-        }, retryDelay: .milliseconds(10), acknowledge: { try store.acknowledge($0) }),
+        }, retryDelay: .milliseconds(10),
+        waiting: { _, isWaiting in waits.withLock { $0.append(isWaiting) } },
+        acknowledge: { try store.acknowledge($0) }),
       store: store, undoWindow: .milliseconds(10))
 
     let noteID = try await recorder.start()
@@ -150,6 +153,8 @@ import WristKitTestSupport
     try await waitUntil { (try? storedNote(noteID))?.status == .ready }
     #expect(try storedNote(noteID)?.recording?.chunkSequences == [0, 1])
     try await waitUntil { keptFiles(noteID).isEmpty }
+    #expect(waits.withLock { $0.first } == true)
+    #expect(waits.withLock { $0.last } == false)
   }
 
   /// The app was killed mid-Recording: at the next launch, what reached disk

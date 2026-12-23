@@ -15,29 +15,46 @@ public final class LocalChunkTransport: ChunkTransport {
   ///   - receive: Hands a Chunk to the pipeline; returns once it is stored.
   ///   - retryDelay: How long a Chunk the pipeline failed to take waits;
   ///     those after it go ahead.
+  ///   - waiting: Called with true when the pipeline first fails to take a
+  ///     Chunk of a Recording, and with false once none of it waits.
   ///   - acknowledge: Lets the Recorder's store delete the Chunk.
   public init(
     receive: @escaping @Sendable (Chunk) async throws -> Void,
     retryDelay: Duration = .seconds(5),
+    waiting: @escaping @Sendable (UUID, Bool) -> Void = { _, _ in },
     acknowledge: @escaping @Sendable (ChunkKey) throws -> Void
   ) {
     let (stream, continuation) = AsyncStream.makeStream(of: Chunk.self)
     chunks = continuation
     let logger = Logger(category: "LocalChunkTransport")
     Task {
+      var refused: Set<ChunkKey> = []
+      func settle(_ key: ChunkKey) {
+        guard refused.remove(key) != nil, !refused.contains(where: { $0.noteID == key.noteID })
+        else { return }
+        waiting(key.noteID, false)
+      }
       for await chunk in stream {
         let key = chunk.metadata.key
+        // A cancelled import or a deleted Note takes its Chunks away.
+        if refused.contains(key),
+          !FileManager.default.fileExists(atPath: chunk.file.path(percentEncoded: false))
+        {
+          settle(key)
+          continue
+        }
         do {
           try await receive(chunk)
+          settle(key)
           try acknowledge(key)
         } catch {
+          let isFirst = !refused.contains { $0.noteID == key.noteID }
+          refused.insert(key)
+          if isFirst { waiting(key.noteID, true) }
           logger.error(
             "Chunk \(key.noteID, privacy: .public)/\(key.sequence) was not taken yet: \(error)")
           Task {
             guard (try? await Task.sleep(for: retryDelay)) != nil else { return }
-            // A cancelled import takes its Chunks away.
-            guard FileManager.default.fileExists(atPath: chunk.file.path(percentEncoded: false))
-            else { return }
             continuation.yield(chunk)
           }
         }

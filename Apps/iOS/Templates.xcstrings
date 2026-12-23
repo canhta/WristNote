@@ -358,23 +358,6 @@
         }
       }
     },
-    "Instruction for This Note": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Instruction for This Note"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hướng dẫn cho ghi chú này"
-          }
-        }
-      }
-    },
     "Instruction for This Note…": {
       "extractionState": "manual",
       "localizations": {
@@ -1357,6 +1340,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Không viết được phần nào. Không có gì thay đổi."
+          }
+        }
+      }
+    },
+    "The Note’s sections are removed. Items already sent stay as they are.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Note’s sections are removed. Items already sent stay as they are."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Các phần của ghi chú sẽ bị xoá. Các mục đã gửi giữ nguyên."
           }
         }
       }

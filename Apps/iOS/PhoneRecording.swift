@@ -18,11 +18,14 @@ enum PhoneRecording {
   /// - Parameters:
   ///   - receive: Hands a closed Chunk to the Note pipeline and returns once
   ///     it is stored.
+  ///   - waiting: Called when the pipeline has no room for a Recording's
+  ///     Chunks, and when it has taken them (`LocalChunkTransport`).
   ///   - playback: The player of Recordings, silent while one is made.
   ///   - watch: Where the Wearer's etiquette Got it goes, so the Watch does
   ///     not ask again.
   @MainActor static func session(
-    receive: @escaping @Sendable (Chunk) async throws -> Void, playback: any Playback,
+    receive: @escaping @Sendable (Chunk) async throws -> Void,
+    waiting: @escaping @Sendable (UUID, Bool) -> Void, playback: any Playback,
     watch: WatchOutbox
   ) -> RecordingSession {
     let store: ChunkStore?
@@ -44,7 +47,7 @@ enum PhoneRecording {
       source: source,
       recordedOn: .iPhone,
       transport: LocalChunkTransport(
-        receive: receive, acknowledge: { try store?.acknowledge($0) }),
+        receive: receive, waiting: waiting, acknowledge: { try store?.acknowledge($0) }),
       store: store,
       alerts: PhoneRecordingAlerts(),
       startSound: startSound,
