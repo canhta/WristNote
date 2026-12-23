@@ -23,9 +23,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Offline queue and Retry ([#25](https://github.com/canhta/WristNote/issues/25), [#34](https://github.com/canhta/WristNote/issues/34)).
 - Three-step onboarding ([#39](https://github.com/canhta/WristNote/issues/39)).
 - Eval tool with dev and golden sets ([#8](https://github.com/canhta/WristNote/issues/8), [#37](https://github.com/canhta/WristNote/issues/37), [ADR-0008](docs/adr/0008-eval-dev-set-and-golden-set.md)).
-- Templates: built-in and your own, chosen per Note, Series, Rule or Mode, with a preview and re-writing a Note; the Watch shows the Template's name while recording. Notes are written with them once the Templates gate in Eval passes ([#75](https://github.com/canhta/WristNote/issues/75), [#76](https://github.com/canhta/WristNote/issues/76), [ADR-0012](docs/adr/0012-templates-shape-the-summary-never-the-items.md)).
-- A new look on both devices: the ink accent, the voice ring, Liquid Glass controls, motion and the app icon ([#52](https://github.com/canhta/WristNote/issues/52), [#69](https://github.com/canhta/WristNote/issues/69), [DESIGN.md](DESIGN.md)).
+- Templates: built-in and your own, chosen per Note, Series, Rule or Mode, with a preview and re-writing a Note; the Watch shows the Template's name while recording. OpenAI writes a Template's sections; its to-dos never change with it ([#102](https://github.com/canhta/WristNote/issues/102), [#75](https://github.com/canhta/WristNote/issues/75), [#76](https://github.com/canhta/WristNote/issues/76), [ADR-0012](docs/adr/0012-templates-shape-the-summary-never-the-items.md)).
+- A new look on both devices: the lime accent, the voice ring, Liquid Glass controls, motion and the app icon ([#52](https://github.com/canhta/WristNote/issues/52), [#69](https://github.com/canhta/WristNote/issues/69), [DESIGN.md](DESIGN.md)).
 - Eval scores each stage with a calibrated judge, confidence intervals and paired comparisons, on synthetic and real-speech fixtures, with recorded cassettes checked offline in CI ([#55](https://github.com/canhta/WristNote/issues/55), [#56](https://github.com/canhta/WristNote/issues/56), [#57](https://github.com/canhta/WristNote/issues/57), [#58](https://github.com/canhta/WristNote/issues/58), [#59](https://github.com/canhta/WristNote/issues/59), [#60](https://github.com/canhta/WristNote/issues/60), [#61](https://github.com/canhta/WristNote/issues/61), [#67](https://github.com/canhta/WristNote/issues/67), [#68](https://github.com/canhta/WristNote/issues/68), [ADR-0009](docs/adr/0009-eval-methodology.md)).
+- Record on the iPhone, with a Live Activity, and import audio files or share them from Voice Memos and Files ([#109](https://github.com/canhta/WristNote/issues/109)).
+- To-dos with a title, details, date, time and urgency: Up Next on the iPhone, tick off, edit, delete with Undo, and choose which go to Reminders ([#112](https://github.com/canhta/WristNote/issues/112), [#120](https://github.com/canhta/WristNote/issues/120)).
+- Recording styles for the Watch, chosen in Settings.
 - Release workflow: a `v*` tag uploads a build to TestFlight and publishes a GitHub Release ([#65](https://github.com/canhta/WristNote/issues/65), [ADR-0011](docs/adr/0011-release-signing-and-secrets.md)).
 - CI on every push, a docs check (links, spelling, workflows) and CodeQL for the workflows ([#2](https://github.com/canhta/WristNote/issues/2), [#29](https://github.com/canhta/WristNote/issues/29), [#62](https://github.com/canhta/WristNote/issues/62), [#63](https://github.com/canhta/WristNote/issues/63), [#64](https://github.com/canhta/WristNote/issues/64)).
 - TestFlight builds declare export compliance, so they skip the encryption question ([#66](https://github.com/canhta/WristNote/issues/66)).
@@ -44,5 +47,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A late OpenAI reply is reused instead of reprocessing ([#49](https://github.com/canhta/WristNote/issues/49)).
 - An OpenAI account with no credit is reported as out of credit, not as rate limited ([#71](https://github.com/canhta/WristNote/issues/71)).
 - Recent Notes on the Watch are hidden while a Recording is open ([#87](https://github.com/canhta/WristNote/issues/87)).
+- With storage full, a Recording says it isn't saving, and what it holds is saved once there is room.
+- A Recording with no speech is listed as "No Speech Heard" and never gets invented to-dos.
+- To-dos already done are not sent to Reminders automatically ([#122](https://github.com/canhta/WristNote/issues/122)).
 
 [Unreleased]: https://github.com/canhta/WristNote/commits/main

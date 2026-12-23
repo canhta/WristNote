@@ -87,7 +87,7 @@ WristNote recap: Watch-first, one tap, relays audio through the iPhone, writes t
   - Wrist-tap timestamps; reminders and calendar drafts.
   - Label says "Data Not Collected".
   - $0.99/mo, $6.99/yr, or $24.99 lifetime.
-- **Chirp Notes:** on-device Whisper, English only, $2.99. v1.4 *removed* AI summaries and BYOK. https://apps.apple.com/us/app/chirp-notes/id6756493835
+- **Chirp Notes:** on-device Whisper, English only, $2.99. v1.4 *removed* AI summaries and BYOK. Its US App Store page (id6756493835) returned 404 on 2026-12-23.
 - **"AI Notes for Watch - WristNote":** see §0.
 
 ### In-person and wearable recorders
