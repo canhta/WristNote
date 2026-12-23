@@ -4,6 +4,7 @@ name: Docs
 # and weekly because external links rot without a commit.
 on:
   push:
+    branches: ['**']
     paths:
       - '**.md'
       - '.github/workflows/**'

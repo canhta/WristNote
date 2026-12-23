@@ -1,7 +1,7 @@
 name: Release
 
 # A v* tag archives both apps, uploads the build to TestFlight and publishes a GitHub Release
-# with that version's CHANGELOG section. Signing is manual: provision-signing.sh keeps the
+# with that version's CHANGELOG section, only for a commit whose CI passed on main. Signing is manual: provision-signing.sh keeps the
 # certificate and App Store profiles in the secrets below (ADR-0011).
 on:
   push:
@@ -12,6 +12,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
+  actions: read
   contents: write
 
 defaults:
@@ -42,6 +43,17 @@ jobs:
             echo "PRERELEASE=$([[ "$version" == *-* ]] && echo true || echo false)"
             echo "CHANGELOG_VERSION=$version"
           } >>"$GITHUB_ENV"
+
+      - name: CI passed on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          result=$(gh run list --workflow ci.yml --branch main --commit "$GITHUB_SHA" \
+            --limit 1 --json status,conclusion --jq '.[0] | "\(.status) \(.conclusion)"')
+          if [ "$result" != "completed success" ]; then
+            echo "::error::CI on main for $GITHUB_SHA is '${result:-missing}'. Rerun this job once it is green."
+            exit 1
+          fi
 
       - name: Release notes from CHANGELOG
         run: |

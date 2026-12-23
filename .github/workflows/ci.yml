@@ -2,8 +2,10 @@ name: CI
 
 # One run per commit: pushes to this repo's branches (their checks show on any PR
 # from that branch), plus pull requests from forks, which never push here.
+# Tags are release.yml's: their commit already ran here on main.
 on:
   push:
+    branches: ['**']
   pull_request:
 
 # Other refs cancel their superseded runs. Every main commit gets its own group and
