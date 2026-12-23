@@ -1,5 +1,6 @@
 import CaptureKit
 import DesignKit
+import EngineKit
 import NoteKit
 import SwiftUI
 
@@ -11,7 +12,7 @@ import SwiftUI
 /// from page to page; the last page's rows push Calendar and Reminders.
 struct OnboardingView: View {
   @Environment(OnboardingModel.self) private var model
-  @Environment(EngineSetupModel.self) private var engineSetup
+  @Environment(EngineSetup.self) private var engineSetup
   @Environment(CalendarSetupModel.self) private var calendarSetup
   @Environment(RemindersSetupModel.self) private var remindersSetup
   @Environment(RecordingSession.self) private var recording
@@ -252,7 +253,8 @@ struct OnboardingView: View {
   /// stages (ADR-0004): while one can't run, that Recordings wait comes
   /// first; once both can, who writes them.
   private var engineText: Text {
-    let appleWrites = engineSetup.writers.first == .apple
+    let writers = engineSetup.plans.writing.engines
+    let appleWrites = writers.first == .apple
     if let block = engineSetup.block {
       if block != .openAIKeyNeeded { return Text(block.explanation()) }
       return appleWrites
@@ -269,7 +271,7 @@ struct OnboardingView: View {
         "Apple Intelligence writes your Notes on this iPhone. With your OpenAI key, OpenAI transcribes, and writes when this iPhone can’t."
       )
     case (true, true):
-      return engineSetup.writers.contains(.openAI)
+      return writers.contains(.openAI)
         ? Text(
           "Apple Intelligence writes your Notes on this iPhone, and OpenAI with your key when it can’t."
         )

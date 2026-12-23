@@ -13,7 +13,7 @@ enum SettingsPage: Hashable {
 /// runs (ADR-0004), then a row per page.
 struct SettingsView: View {
   @Binding var path: [SettingsPage]
-  @Environment(EngineSetupModel.self) private var model
+  @Environment(EngineSetup.self) private var model
   @Environment(\.dismiss) private var dismiss
   @AppStorage(RecordingNotice.startSoundKey) private var playsStartSound = true
 
@@ -48,7 +48,9 @@ struct SettingsView: View {
             Text("OpenAI").tag(StageSetting.openAI)
           }
           .tint(.secondary)
-          if hearsOnDevice {
+          // While this iPhone transcribes: it hears one language, the
+          // Wearer's choice, never the interface's (#107).
+          if model.plans.transcription.engines == [.apple] {
             Picker("Spoken Language", selection: $model.settings.spokenLanguage) {
               Text("English").tag(SpokenLanguage.english)
               Text("Tiếng Việt").tag(SpokenLanguage.vietnamese)
@@ -122,17 +124,6 @@ struct SettingsView: View {
         case .privacy: PrivacySettingsView()
         }
       }
-    }
-  }
-
-  /// Whether this iPhone transcribes under the setting (ADR-0004): On This
-  /// iPhone, or Automatic without a key. Its transcriber hears one language,
-  /// the Wearer's choice next to it, never the interface's (#107).
-  private var hearsOnDevice: Bool {
-    switch model.settings.transcription {
-    case .apple: true
-    case .automatic: !model.hasOpenAIKey
-    case .openAI: false
     }
   }
 

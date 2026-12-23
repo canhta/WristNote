@@ -3,7 +3,7 @@ import NoteKit
 import PipelineKit
 import SwiftUI
 
-extension EngineSetupModel {
+extension EngineSetup {
   /// Where a Note stands with the Engine as it is now.
   func standing(of note: Note) -> NoteStanding {
     NoteStanding(note, block: block, keySaved: hasOpenAIKey)
@@ -47,7 +47,7 @@ struct NoteFixButton: View {
   /// Whether the button names what is reviewed: not on a row, which is narrow.
   var isFull = true
   @Environment(\.noteCommands) private var commands
-  @Environment(EngineSetupModel.self) private var engineSetup
+  @Environment(\.openRemedy) private var openRemedy
 
   var body: some View {
     switch fix {
@@ -60,7 +60,7 @@ struct NoteFixButton: View {
     case .setup(let remedy):
       Button(
         isFull ? remedy.fullTitle() : remedy.title(), systemImage: remedy.systemImage
-      ) { engineSetup.openRemedy = remedy }
+      ) { openRemedy.wrappedValue = remedy }
     }
   }
 }
@@ -74,6 +74,12 @@ extension SetupRemedy {
     case .openSettings: "gearshape"
     }
   }
+}
+
+extension EnvironmentValues {
+  /// The remedy whose screen is open over the Notes, shown once at their root
+  /// whichever screen asked for it, so two never open at once.
+  @Entry var openRemedy: Binding<SetupRemedy?> = .constant(nil)
 }
 
 extension View {

@@ -103,13 +103,9 @@ public struct EngineSelection: Sendable {
     /// Nothing can run the stage until the Wearer acts.
     case blocked(Block)
 
-    fileprivate var engines: [EngineName] {
-      get throws(Block) {
-        switch self {
-        case .runs(let engines): return engines
-        case .blocked(let block): throw block
-        }
-      }
+    /// The Engines to try, in order; none while the stage is blocked.
+    public var engines: [EngineName] {
+      if case .runs(let engines) = self { engines } else { [] }
     }
   }
 
@@ -230,8 +226,9 @@ public struct EngineSelection: Sendable {
   public func engine() throws(Block) -> StagedEngine {
     let settings = settings()
     let plans = try plans(settings)
-    let transcription = try plans.transcription.engines
-    let writing = try plans.writing.engines
+    if let block = plans.block { throw block }
+    let transcription = plans.transcription.engines
+    let writing = plans.writing.engines
     let apple =
       transcription.contains(.apple) || writing.contains(.apple)
       ? appleEngine(settings.spokenLanguage) : nil

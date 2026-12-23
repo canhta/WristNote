@@ -1,4 +1,5 @@
 import DesignKit
+import EngineKit
 import NoteKit
 import PipelineKit
 import SwiftData
@@ -23,7 +24,7 @@ struct TemplatePreviewSection: View {
   @State private var noteID: UUID?
   @State private var phase = Phase.idle
   @State private var remedy: SetupRemedy?
-  @Environment(EngineSetupModel.self) private var engineSetup
+  @Environment(EngineSetup.self) private var engineSetup
   @Environment(Deletions.self) private var deletions
 
   private enum Phase {

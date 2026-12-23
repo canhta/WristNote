@@ -1,5 +1,6 @@
 import DesignKit
 import DestinationKit
+import EngineKit
 import NoteKit
 import PipelineKit
 import SwiftUI
@@ -27,7 +28,7 @@ struct NoteRow: View {
   @Environment(\.undoManager) private var undoManager
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.editMode) private var editMode
-  @Environment(EngineSetupModel.self) private var engineSetup
+  @Environment(EngineSetup.self) private var engineSetup
 
   private var isPlaying: Bool { player.playingNoteID == note.id }
   private var canPlay: Bool { note.recording?.hasAudio == true }

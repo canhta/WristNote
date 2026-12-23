@@ -27,7 +27,7 @@ struct EngineSetupView: View {
 /// page, with Agree only, as an update to terms is agreed to: OpenAI shows a
 /// key once, so it is not asked for again.
 struct OpenAIKeySettingsView: View {
-  @Environment(EngineSetupModel.self) private var model
+  @Environment(EngineSetup.self) private var model
   @Environment(\.dismiss) private var dismiss
   @State private var key = ""
   @State private var isSaving = false
@@ -65,7 +65,7 @@ struct OpenAIKeySettingsView: View {
 
   private var problem: Text? {
     if let block = model.block, block == .openAIKeyUnreadable { return Text(block.reason()) }
-    return model.problem.map { Text($0) }
+    return model.problem.map { Text($0.words) }
   }
 
   /// The saved key waits for the Wearer to agree to the changed disclosure.
@@ -276,6 +276,19 @@ struct KeySavedLabel: View {
     } icon: {
       Image(systemName: "checkmark.circle.fill")
         .foregroundStyle(.green)
+    }
+  }
+}
+
+extension EngineSetup.Problem {
+  /// Why the key or the agreement was not saved, or the key not removed.
+  fileprivate var words: LocalizedStringResource {
+    switch self {
+    case .keyMissing: "Paste your OpenAI key."
+    case .keyRefused: "OpenAI refused this key."
+    case .keyNotSaved: "Couldn’t save the key."
+    case .agreementNotSaved: "Couldn’t save your agreement."
+    case .keyNotRemoved: "Couldn’t remove the key."
     }
   }
 }

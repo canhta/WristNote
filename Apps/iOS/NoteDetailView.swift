@@ -1,5 +1,6 @@
 import DesignKit
 import DestinationKit
+import EngineKit
 import NoteKit
 import PipelineKit
 import SwiftUI
@@ -15,7 +16,7 @@ struct NoteDetailView: View {
   let player: RecordingPlayer
   @Environment(\.noteCommands) private var commands
   @Environment(Deletions.self) private var deletions
-  @Environment(EngineSetupModel.self) private var engineSetup
+  @Environment(EngineSetup.self) private var engineSetup
   @Environment(\.motionPolicy) private var motion
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @State private var tab = Tab.note

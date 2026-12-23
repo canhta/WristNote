@@ -19,7 +19,7 @@ struct WristNoteApp: App {
   /// Shows on screen what the pipeline saves to Notes already shown.
   private let refresher: MainContextRefresher?
   @State private var onboarding = OnboardingModel()
-  @State private var engineSetup: EngineSetupModel
+  @State private var engineSetup: EngineSetup
   @State private var remindersSetup: RemindersSetupModel
   @State private var calendarSetup: CalendarSetupModel
   @State private var nextEvent: NextEventModel
@@ -76,8 +76,7 @@ struct WristNoteApp: App {
       let keyStore = KeychainKeyStore()
     #endif
     let setup = OpenAISetup(keyStore: keyStore, transport: uploads ?? URLSessionTransport())
-    let apple: @Sendable () -> AppleCapabilities = { .current() }
-    let selection = EngineSelection(openAI: setup, apple: apple)
+    let selection = EngineSelection(openAI: setup)
     let reminderStore = EventKitReminderStore()
     let reminderSettings = RemindersSettings()
     let reminders = RemindersDestination(store: reminderStore, settings: reminderSettings)
@@ -146,9 +145,9 @@ struct WristNoteApp: App {
     _rulesSettings = State(initialValue: RulesSettingsModel(destinations: [reminders]))
     _templates = State(initialValue: TemplatesModel(container: try? store.get()))
     _engineSetup = State(
-      initialValue: EngineSetupModel(
+      initialValue: EngineSetup(
         setup: setup, keyCheck: OpenAIKeyCheck(transport: URLSessionTransport()),
-        selection: selection, apple: apple
+        selection: selection
       ) {
         // The app's work, not the key sheet's: the sheet closes at once.
         Task { await pipeline?.handle(.engineBecameReady) }

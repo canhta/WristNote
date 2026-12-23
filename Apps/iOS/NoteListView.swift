@@ -39,12 +39,14 @@ struct NoteListView: View {
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.scenePhase) private var scenePhase
   @Environment(OnboardingModel.self) private var onboarding
-  @Environment(EngineSetupModel.self) private var engineSetup
+  @Environment(EngineSetup.self) private var engineSetup
   @Environment(CalendarSetupModel.self) private var calendarSetup
   @Environment(NextEventModel.self) private var nextEvent
   @Environment(RecordingSession.self) private var recording
   @Environment(AudioImportModel.self) private var imports
   @State private var isImporting = false
+  /// The remedy whose screen is open over the Notes.
+  @State private var openRemedy: SetupRemedy?
   @Environment(\.noteCommands) private var commands
   @Environment(Deletions.self) private var deletions
   @Environment(\.undoManager) private var undoManager
@@ -100,7 +102,7 @@ struct NoteListView: View {
     {
     case .onboarding: isOnboarding = true
     case .engineSetup:
-      if !isShowingSettings { engineSetup.openRemedy = engineSetup.block?.remedy }
+      if !isShowingSettings { openRemedy = engineSetup.block?.remedy }
     case nil: break
     }
   }
@@ -252,7 +254,7 @@ struct NoteListView: View {
           {
             isShowingSettings = false
             path = [.note(note)]
-            if let remedy = NoteLink.remedy(in: url) { engineSetup.openRemedy = remedy }
+            if let remedy = NoteLink.remedy(in: url) { openRemedy = remedy }
           }
         }
         #if DEBUG
@@ -347,7 +349,8 @@ struct NoteListView: View {
         #endif
       }
     }
-    .remedySheet(Bindable(engineSetup).openRemedy)
+    .remedySheet($openRemedy)
+    .environment(\.openRemedy, $openRemedy)
     #if DEBUG
       .task { await FixtureShortcuts.run() }
       .task {
@@ -356,7 +359,7 @@ struct NoteListView: View {
         if arguments.contains("-openPrivacy") { openSettings(.privacy) }
         if arguments.contains("-openProfile") { openSettings(.profile) }
         if arguments.contains("-openRules") { openSettings(.rules) }
-        if arguments.contains("-openEngineSetup") { engineSetup.openRemedy = .addKey }
+        if arguments.contains("-openEngineSetup") { openRemedy = .addKey }
         if arguments.contains("-openEngineSettings") { openSettings() }
         if arguments.contains("-openReminders") { openSettings(.reminders) }
         if arguments.contains("-openCalendar") { openSettings(.calendar) }
@@ -521,7 +524,7 @@ extension NoteListView {
   /// colour.
   fileprivate func setupRow(_ block: EngineSelection.Block) -> some View {
     Button {
-      engineSetup.openRemedy = block.remedy
+      openRemedy = block.remedy
     } label: {
       HStack(spacing: Spacing.s) {
         let label = Label(
@@ -578,7 +581,7 @@ extension NoteListView {
       } description: {
         Text("Recordings wait safely on this iPhone.")
       } actions: {
-        Button(SetupRemedy.addKey.title()) { engineSetup.openRemedy = .addKey }
+        Button(SetupRemedy.addKey.title()) { openRemedy = .addKey }
           .buttonStyle(.bordered)
           .controlSize(.large)
       }

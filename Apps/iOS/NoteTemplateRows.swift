@@ -123,7 +123,8 @@ struct RewriteStatus: View {
   let note: Note
   let rewrite: NoteRewrite
   @Environment(\.noteCommands) private var commands
-  @Environment(EngineSetupModel.self) private var engineSetup
+  @Environment(\.openRemedy) private var openRemedy
+  @Environment(EngineSetup.self) private var engineSetup
 
   var body: some View {
     if rewrite.isWriting {
@@ -140,7 +141,7 @@ struct RewriteStatus: View {
           if let remedy = failure.error.templateRemedy(keySaved: engineSetup.hasOpenAIKey) {
             Button(remedy.title()) {
               rewrite.clearFailure()
-              engineSetup.openRemedy = remedy
+              openRemedy.wrappedValue = remedy
             }
           } else {
             Button {
@@ -236,7 +237,8 @@ private struct RewriteConfirmation: ViewModifier {
   let note: Note
   let source: NoteRewrite.Source
   @Environment(\.noteCommands) private var commands
-  @Environment(EngineSetupModel.self) private var engineSetup
+  @Environment(\.openRemedy) private var openRemedy
+  @Environment(EngineSetup.self) private var engineSetup
 
   private var block: EngineSelection.Block? {
     rewrite.pending?.needsEngine == true ? engineSetup.block : nil
@@ -252,7 +254,7 @@ private struct RewriteConfirmation: ViewModifier {
         titleVisibility: .visible, presenting: rewrite.pending
       ) { pending in
         if let remedy = block?.remedy {
-          Button(remedy.title()) { engineSetup.openRemedy = remedy }
+          Button(remedy.title()) { openRemedy.wrappedValue = remedy }
         } else {
           Button {
             rewrite.write(pending.rewrite, of: note.id, from: pending.source, with: commands)
@@ -286,7 +288,7 @@ private struct RewriteConsequences: View {
 private struct InstructionSheet: View {
   let write: (String) -> Void
   @Environment(\.dismiss) private var dismiss
-  @Environment(EngineSetupModel.self) private var engineSetup
+  @Environment(EngineSetup.self) private var engineSetup
   @State private var instruction = ""
   @State private var remedy: SetupRemedy?
 
