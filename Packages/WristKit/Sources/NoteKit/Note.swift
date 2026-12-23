@@ -119,11 +119,6 @@ public final class Note {
   public func choosesForReminders(_ item: Item) -> Bool {
     item.canBeAddedToReminders && !item.isDone && toDoKinds.contains(item.kind)
   }
-
-  /// Whether Add to Reminders has anything to offer: a to-do not yet there.
-  public var canAddToReminders: Bool {
-    orderedItems.contains(where: \.canBeAddedToReminders)
-  }
 }
 
 /// One continuous capture session, on the Watch or the iPhone, or one

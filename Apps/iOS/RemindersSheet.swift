@@ -97,9 +97,8 @@ struct RemindersSheet: View {
       .sensoryFeedback(.success, trigger: added)
       // A to-do deleted and waiting out its Undo is not offered.
       .onAppear {
-        drafts.removeAll {
-          deletions.hidden.contains(.toDo($0.kind, position: $0.id, noteID: note.id))
-        }
+        let shown = Set(deletions.toDos(of: note).map(\.position))
+        drafts.removeAll { !shown.contains($0.id) }
       }
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {

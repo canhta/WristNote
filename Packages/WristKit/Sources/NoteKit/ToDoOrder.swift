@@ -17,14 +17,16 @@ public enum ToDoOrder {
   /// The open to-dos of the ready Notes that come up next, at most `count`:
   /// due soonest first, then by priority, then from the newest Note. A to-do
   /// in `keeping` holds its place though it is ticked, as a ticked reminder
-  /// stays a moment before it leaves.
+  /// stays a moment before it leaves. A to-do `isHidden` says is hidden takes
+  /// no place.
   public static func upNext(
-    in notes: [Note], count: Int = 3, keeping: Set<PersistentIdentifier> = []
+    in notes: [Note], count: Int = 3, keeping: Set<PersistentIdentifier> = [],
+    leavingOut isHidden: (Item) -> Bool = { _ in false }
   ) -> [Item] {
     let open = notes.filter { $0.status == .ready }
       .flatMap { note in
         note.orderedItems.filter {
-          $0.kind.isToDo && (!$0.isDone || keeping.contains($0.persistentModelID))
+          $0.kind.isToDo && (!$0.isDone || keeping.contains($0.persistentModelID)) && !isHidden($0)
         }
       }
     let sorted = open.sorted { lhs, rhs in

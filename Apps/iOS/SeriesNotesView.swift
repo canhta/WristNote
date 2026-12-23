@@ -40,9 +40,7 @@ struct SeriesNotesView: View {
         )
       }
       Section {
-        ForEach(
-          search.results(from: series.orderedNotes.filter { !deletions.isHidden($0) })
-        ) { note in
+        ForEach(deletions.listed(series.orderedNotes, for: search)) { note in
           NoteRow(note: note, player: player, actions: actions, showsDate: true)
         }
       }

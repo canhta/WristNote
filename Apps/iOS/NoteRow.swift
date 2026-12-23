@@ -14,7 +14,7 @@ import SwiftUI
 /// rest. Delete hides the Note at once and offers Undo (`Deletions`). A
 /// failed row trails Retry, or Replace Key when OpenAI refused the key, since
 /// sending the same key again would fail the same way. A Note in which
-/// nothing was heard is never listed (`heardNothing`).
+/// nothing was heard is never listed (`Deletions.listed`).
 struct NoteRow: View {
   let note: Note
   let player: RecordingPlayer
@@ -84,7 +84,7 @@ struct NoteRow: View {
     }
     .contextMenu {
       // Share and Copy only where there is something to share.
-      if note.status == .ready && !note.heardNothing {
+      if note.status == .ready {
         ShareLink(item: ShareText.format(Delivery(note)), subject: Text(title))
         Button("Copy", systemImage: "doc.on.doc") { NoteActions.copy(note) }
         Button("Rename", systemImage: "pencil") { actions.rename(note) }
@@ -185,9 +185,7 @@ struct NoteRow: View {
   }
 
   private var openToDos: Int {
-    note.status == .ready
-      ? note.orderedItems.filter { $0.kind.isToDo && !$0.isDone && !deletions.isHidden($0) }.count
-      : 0
+    note.status == .ready ? deletions.toDos(of: note).count { !$0.isDone } : 0
   }
 
   private var duration: String? {

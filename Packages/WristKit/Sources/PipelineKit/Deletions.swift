@@ -1,6 +1,7 @@
 import Foundation
 import NoteKit
 import Observation
+import SwiftData
 
 /// What the Wearer deleted on this iPhone, as Mail deletes: Notes, and wrong
 /// to-dos of a Note, hidden at once with an Undo, and deleted for good only
@@ -71,10 +72,33 @@ public final class Deletions {
   }
 
   /// Whether `item`, a to-do, is deleted, or its Note is.
-  public func isHidden(_ item: Item) -> Bool {
+  func isHidden(_ item: Item) -> Bool {
     guard let note = item.note else { return false }
     return isHidden(note)
       || hidden.contains(.toDo(item.kind, position: item.position, noteID: note.id))
+  }
+
+  /// The Notes of `notes` a screen lists for `search`, in the order given:
+  /// none that is deleted, none in which nothing was heard, and while the
+  /// Wearer searches only ready ones, since a search looks in what the Notes
+  /// say.
+  public func listed(_ notes: [Note], for search: NoteSearch = NoteSearch()) -> [Note] {
+    search.results(
+      from: notes.filter {
+        !isHidden($0) && !$0.heardNothing && (search.isEmpty || $0.status == .ready)
+      })
+  }
+
+  /// The to-dos a screen shows for `note`: open first, then by due date and
+  /// priority, less those deleted.
+  public func toDos(of note: Note) -> [Item] {
+    ToDoOrder.sorted(note.orderedItems).filter { !isHidden($0) }
+  }
+
+  /// Up Next across `notes`, less what is deleted, so the next to-do takes a
+  /// deleted one's place. A to-do in `keeping` stays though it is ticked.
+  public func upNext(in notes: [Note], keeping: Set<PersistentIdentifier> = []) -> [Item] {
+    ToDoOrder.upNext(in: notes, keeping: keeping, leavingOut: isHidden)
   }
 
   /// Hides `deleted` and offers Undo for it, on the bar and as `undoManager`'s

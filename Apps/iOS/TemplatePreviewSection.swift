@@ -24,6 +24,7 @@ struct TemplatePreviewSection: View {
   @State private var phase = Phase.idle
   @State private var remedy: SetupRemedy?
   @Environment(EngineSetupModel.self) private var engineSetup
+  @Environment(Deletions.self) private var deletions
 
   private enum Phase {
     case idle
@@ -34,7 +35,7 @@ struct TemplatePreviewSection: View {
   }
 
   private var candidates: [Note] {
-    notes.filter { $0.status == .ready && !$0.segments.isEmpty }
+    deletions.listed(notes).filter { $0.status == .ready && !$0.segments.isEmpty }
   }
 
   private var selected: Note? {

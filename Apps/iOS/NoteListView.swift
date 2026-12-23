@@ -105,20 +105,19 @@ struct NoteListView: View {
     }
   }
 
-  /// The Notes, less those deleted and waiting out their Undo.
-  private var notes: [Note] { storedNotes.filter { !deletions.isHidden($0) } }
+  /// Every Note the screen can list, before a search or filter.
+  private var notes: [Note] { deletions.listed(storedNotes) }
+
+  /// The Notes whose screen can be open: any not deleted. One in which
+  /// nothing was heard is not listed, but its notification still opens it.
+  private var openable: [Note] { storedNotes.filter { !deletions.isHidden($0) } }
 
   private var search: NoteSearch { NoteSearch(text: searchText, mode: filter.mode) }
 
   var body: some View {
-    // A search looks in what the Notes say, so it finds ready Notes only. A
-    // Note in which nothing was heard is not listed; it is being deleted.
-    let results = search.results(from: notes).filter {
-      (search.isEmpty || $0.status == .ready) && !$0.heardNothing
-    }
-    let upNextToDos = ToDoOrder.upNext(
-      in: notes, keeping: Set(upNextShown).subtracting(upNextLeft)
-    ).filter { !deletions.isHidden($0) }
+    let results = deletions.listed(storedNotes, for: search)
+    let upNextToDos = deletions.upNext(
+      in: storedNotes, keeping: Set(upNextShown).subtracting(upNextLeft))
     NavigationStack(path: $path) {
       ScrollViewReader { proxy in
         List(selection: $selection) {
@@ -204,7 +203,7 @@ struct NoteListView: View {
         // A Note deleted elsewhere, such as from the Watch, leaves the screen
         // it was open on. Compared by persistent ID, which a deleted model
         // still has.
-        .onChange(of: notes.map(\.persistentModelID)) { _, ids in
+        .onChange(of: openable.map(\.persistentModelID)) { _, ids in
           let stored = Set(ids)
           path.removeAll { $0.note.map { !stored.contains($0.persistentModelID) } ?? false }
         }
@@ -249,7 +248,7 @@ struct NoteListView: View {
           if url.isFileURL {
             imports.importShared(url)
           } else if let noteID = NoteLink.noteID(in: url),
-            let note = notes.first(where: { $0.id == noteID })
+            let note = openable.first(where: { $0.id == noteID })
           {
             isShowingSettings = false
             path = [.note(note)]
@@ -441,7 +440,7 @@ struct NoteListView: View {
   }
 
   /// A deleted Note's audio stops with it, and it is no longer selected; its
-  /// screen closes as `notes` changes.
+  /// screen closes as `openable` changes.
   private func forget(_ deleted: Set<Deletions.Deleted>) {
     let noteIDs = Set(
       deleted.compactMap { if case .note(let noteID) = $0 { noteID } else { nil } })

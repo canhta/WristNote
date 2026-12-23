@@ -196,8 +196,7 @@ struct NoteDetailView: View {
             isCorrectingAWord = true
           }
         }
-        if note.orderedItems.contains(where: { $0.canBeAddedToReminders && !deletions.isHidden($0) }
-        ) {
+        if toDos.contains(where: \.canBeAddedToReminders) {
           Button("Add to Reminders", systemImage: "checklist") { isAddingToReminders = true }
         }
         Button("Rename", systemImage: "pencil") { actions.rename(note) }
@@ -312,11 +311,7 @@ struct NoteDetailView: View {
     .frame(maxWidth: .infinity, alignment: .leading)
   }
 
-  /// The Note's to-dos, open first, then by due date and priority, less one
-  /// deleted and waiting out its Undo.
-  private var toDos: [Item] {
-    ToDoOrder.sorted(note.orderedItems).filter { !deletions.isHidden($0) }
-  }
+  private var toDos: [Item] { deletions.toDos(of: note) }
 
   /// The to-dos in one list, what the Wearer acts on; then the Template's
   /// sections, less what the one-liner already says; then, quieter, the

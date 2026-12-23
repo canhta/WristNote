@@ -175,6 +175,63 @@ import WristKitTestSupport
     #expect(try storedNote(noteID) != nil)
   }
 
+  /// Stores a ready Note that says `transcript`, with `toDos`, soonest due
+  /// first.
+  @MainActor func store(
+    _ title: String, saying transcript: String = "", toDos: [String] = [], in context: ModelContext
+  ) -> Note {
+    let note = Note(id: UUID())
+    context.insert(note)
+    note.title = title
+    note.status = .ready
+    note.segments = [
+      Segment(id: 0, startMilliseconds: 0, durationMilliseconds: 1_000, text: transcript)
+    ]
+    note.items = toDos.enumerated().map { position, toDo in
+      Item(
+        position: position,
+        content: ItemContent(
+          kind: .task, text: toDo, title: toDo, wristText: toDo, owner: .me,
+          due: Date(timeIntervalSince1970: Double(position) * 86_400), confidence: 1,
+          evidence: Evidence(segmentIDs: [], timestampMilliseconds: 0)))
+    }
+    return note
+  }
+
+  @Test @MainActor func aSeriesListsAndSearchesItsNotesAsTheNotesListDoes() throws {
+    let context = ModelContext(container)
+    let series = Series(eventID: "sync", title: "Design sync")
+    context.insert(series)
+    let budget = store("Budget", saying: "The budget slips to May.", in: context)
+    let deleted = store("Old budget", saying: "The budget holds.", in: context)
+    let silent = store("Silence", saying: " ", in: context)
+    // Written once, waiting to be made again: its words are not searched.
+    let waiting = store("Next budget", saying: "The budget again.", in: context)
+    waiting.status = .queued
+    for note in [budget, deleted, silent, waiting] { note.series = series }
+    let deletions = Deletions(commands: commands, sleep: Self.neverCloses)
+    deletions.delete([.note(deleted.id)], undoManager: nil, actionName: "Delete")
+
+    #expect(
+      Set(deletions.listed(series.orderedNotes).map(\.title)) == ["Budget", "Next budget"])
+    #expect(
+      deletions.listed(series.orderedNotes, for: NoteSearch(text: "budget")).map(\.title)
+        == ["Budget"])
+  }
+
+  @Test @MainActor func upNextRefillsWhenAToDoIsDeleted() throws {
+    let context = ModelContext(container)
+    let note = store("Launch", toDos: ["one", "two", "three", "four"], in: context)
+    let deletions = Deletions(commands: commands, sleep: Self.neverCloses)
+    #expect(deletions.upNext(in: [note]).map(\.title) == ["one", "two", "three"])
+
+    deletions.delete(
+      [.toDo(.task, position: 1, noteID: note.id)], undoManager: nil, actionName: "Delete")
+
+    #expect(deletions.upNext(in: [note]).map(\.title) == ["one", "three", "four"])
+    #expect(deletions.toDos(of: note).map(\.title) == ["one", "three", "four"])
+  }
+
   @Test @MainActor func theWindowsUndoTakesTheDeletionBack() async throws {
     let noteID = try await readyNote()
     let toDo = try toDo(of: noteID)
