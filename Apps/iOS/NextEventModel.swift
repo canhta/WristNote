@@ -32,10 +32,10 @@ final class NextEventModel {
     await templateNames?.nextEventChanged(next)
   }
 
-  /// Asks the Watch to offer a meeting Recording named after the event.
+  /// Asks the Watch to offer a meeting Recording named after the event. With
+  /// no Watch app to ask, the button stays as it was.
   func recordOnWatch() {
     guard let event else { return }
-    outbox.send(RecordPrompt(eventTitle: event.title, mode: .meeting))
-    promptSent = true
+    promptSent = outbox.send(RecordPrompt(eventTitle: event.title, mode: .meeting))
   }
 }

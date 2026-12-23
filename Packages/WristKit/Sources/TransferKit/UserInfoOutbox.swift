@@ -1,7 +1,7 @@
 import Foundation
 import Synchronization
 
-/// A WCSession's user-info queue, or a stand-in for it in tests.
+/// The Watch's side of a WCSession's user-info queue, or a stand-in for it in tests.
 public protocol UserInfoSession: Sendable {
   /// Whether sending is allowed: WCSession forbids it before activation
   /// completes and while the session is inactive.
@@ -9,9 +9,9 @@ public protocol UserInfoSession: Sendable {
   func transferUserInfo(_ userInfo: [String: Any])
 }
 
-/// Messages that must reach the counterpart even when the session cannot
-/// send yet, such as the Wearer's requests from the Watch to delete, retry or
-/// deliver a Note. Each goes to the user-info queue at once while the session
+/// The Wearer's requests from the Watch, which must reach the iPhone even when
+/// the session cannot send yet: to delete, retry or deliver a Note. They hold
+/// IDs only. Each goes to the user-info queue at once while the session
 /// is activated; otherwise it waits in the app's defaults, across relaunches,
 /// and goes in order once activation completes.
 public final class UserInfoOutbox: Sendable {
@@ -66,7 +66,7 @@ public final class UserInfoOutbox: Sendable {
   }
 }
 
-#if os(iOS) || os(watchOS)
+#if os(watchOS)
   import WatchConnectivity
 
   /// `UserInfoSession` over the default WCSession.

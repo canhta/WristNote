@@ -21,7 +21,7 @@ public actor WatchTemplateNamesPublisher: ModelActor {
 
   /// - Parameters:
   ///   - templates: The Wearer's Templates as they stand.
-  ///   - send: Hands the names to the Watch, such as `WatchContextOutbox`.
+  ///   - send: Hands the names to the Watch, such as `WatchOutbox`.
   public init(
     modelContainer: ModelContainer,
     templates: @escaping @Sendable () -> WearerTemplates = { .stored() },

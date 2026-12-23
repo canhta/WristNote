@@ -87,7 +87,7 @@ struct WristNoteApp: App {
     #else
       let calendar = CalendarSetup(source: EventKitCalendarSource(), settings: CalendarSettings())
     #endif
-    let outbox = WatchOutbox(channel: SessionUserInfoChannel())
+    let outbox = WatchOutbox.default
     let doubleTap = DoubleTapSettingsModel(outbox: outbox)
     // Got it on the Watch reaches the record screen once it exists.
     let (etiquetteFromWatch, etiquetteArrived) = AsyncStream.makeStream(of: Void.self)

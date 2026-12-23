@@ -173,8 +173,7 @@ public actor QuestionAnswerer: ModelActor {
     }
   }
 
-  /// Where clips wait until their transfer finishes; `PhoneChunkLink`
-  /// deletes each one then.
+  /// Where clips are written; the `WatchOutbox` they are handed to removes them.
   static let outgoingClips = FileManager.default.temporaryDirectory
     .appending(path: "AnswerClips", directoryHint: .isDirectory)
 
@@ -184,8 +183,7 @@ public actor QuestionAnswerer: ModelActor {
 }
 
 /// The iPhone's answer to a question: the reply for the Watch and the audio
-/// clips of the Segments it cites. The caller sends the clips, then deletes
-/// them.
+/// clips of the Segments it cites, which are the receiver's to remove.
 public struct QuestionResult: Sendable {
   public let reply: QuestionReply
   public let clips: [AnswerClip]

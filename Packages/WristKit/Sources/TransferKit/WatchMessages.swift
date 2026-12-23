@@ -1,14 +1,6 @@
 import Foundation
 import NoteKit
 
-/// The iPhone's way to the Watch for small messages, such as WCSession
-/// `transferUserInfo`: queued, delivered in order, and kept until the Watch is
-/// in range.
-public protocol UserInfoChannel: Sendable {
-  /// Queues `userInfo`; false when there is no Watch app to queue it for.
-  @discardableResult func send(_ userInfo: [String: Any]) -> Bool
-}
-
 /// The iPhone asking the Watch to offer a Recording: the Wearer tapped the
 /// record shortcut on the next event's card. The Watch shows a notification;
 /// tapping it starts the Recording, because only the Watch app in the
@@ -39,38 +31,6 @@ public struct EtiquetteAcknowledgement: Codable, Equatable, Sendable {
   public static func receivedFromWatch(in defaults: UserDefaults = .standard) {
     RecordingNotice.acknowledgeEtiquette(in: defaults)
     defaults.set(true, forKey: sharedKey)
-  }
-}
-
-/// What the iPhone tells the Watch besides Notes and their statuses: the
-/// Wearer's Double Tap settings, their etiquette acknowledgement and prompts
-/// to record.
-public struct WatchOutbox: Sendable {
-  private let channel: any UserInfoChannel
-
-  public init(channel: any UserInfoChannel) {
-    self.channel = channel
-  }
-
-  public func send(_ settings: DoubleTapSettings) {
-    channel.send(settings.userInfo)
-  }
-
-  public func send(_ prompt: RecordPrompt) {
-    channel.send(prompt.userInfo)
-  }
-
-  /// Sends the etiquette acknowledgement once the Wearer has given it on
-  /// this iPhone, and once only: when they give it, or, while no Watch app
-  /// could take it then, when the session can first reach one. Nothing goes
-  /// when the acknowledgement came from the Watch.
-  public func sendEtiquetteAcknowledgement(from defaults: UserDefaults = .standard) {
-    guard RecordingNotice.isEtiquetteAcknowledged(in: defaults),
-      !defaults.bool(forKey: EtiquetteAcknowledgement.sharedKey)
-    else { return }
-    if channel.send(EtiquetteAcknowledgement().userInfo) {
-      defaults.set(true, forKey: EtiquetteAcknowledgement.sharedKey)
-    }
   }
 }
 
