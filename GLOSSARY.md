@@ -31,7 +31,7 @@ _Avoid_: Utterance (a smaller unit inside a Segment), chunk
 ## Result
 
 **Note**:
-What the **Wearer** gets back from exactly one **Recording**: title, summary and **Items**, with the transcript behind them.
+What the **Wearer** gets back from exactly one **Recording**: title, summary and **Items**, with the transcript behind them. **Chunks** that arrive after the **Recording**'s audio was deleted become a second, partial **Note**.
 _Avoid_: Memo (that is a **Mode**), summary, result
 
 **Item**:

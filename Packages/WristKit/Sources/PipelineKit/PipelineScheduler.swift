@@ -109,12 +109,11 @@ public actor PipelineScheduler {
     network.start { [weak self] isSatisfied in
       await self?.handle(.networkPathChanged(isSatisfied: isSatisfied))
     }
-    await run("Resuming stored Recordings") { pipeline in
-      try await pipeline.resumeStoredRecordings()
-      try await pipeline.finishStalledRecordings()
-      try await pipeline.processQueuedNotes()
-      try await pipeline.enforceRetention()
-    }
+    // Each on its own, so one that fails does not cost the launch the rest.
+    await run("Resuming stored Recordings") { try await $0.resumeStoredRecordings() }
+    await run("Finishing stalled Recordings") { try await $0.finishStalledRecordings() }
+    await run("Processing queued Notes") { try await $0.processQueuedNotes() }
+    await run("Enforcing audio retention") { try await $0.enforceRetention() }
     guard retryLoop == nil else { return }
     let clock = clock
     retryLoop = Task { [weak self] in

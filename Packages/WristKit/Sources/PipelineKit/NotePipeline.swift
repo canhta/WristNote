@@ -1,3 +1,4 @@
+import CryptoKit
 import DestinationKit
 import EngineKit
 import Foundation
@@ -15,7 +16,8 @@ import os
 /// delivers it to each Destination. While no Engine is set up, a reassembled Recording waits as a
 /// queued Note until `processQueuedNotes()`. A Recording that stops arriving
 /// before it is complete is finished as a partial Note after a `SyncTimeout`,
-/// and made again if the rest turns up. When the Engine fails for lack of
+/// and made again if the rest turns up; the rest becomes a Note of its own
+/// when the first one's audio is deleted by then. When the Engine fails for lack of
 /// a network, the Note stays queued and is tried again on a `BackoffSchedule`;
 /// when it fails for good, the Note is failed until the Wearer calls `retry`.
 ///
@@ -60,6 +62,10 @@ public actor NotePipeline: ModelActor {
   var deliveriesUnderWay: [DeliveryClaim: [CheckedContinuation<Void, Never>]] = [:]
   /// The Notes the Engine is working on in this run of the app.
   var beingMade: Set<UUID> = []
+  /// The ready Notes this run of the app is delivering.
+  var beingDelivered: Set<UUID> = []
+  /// What the Watch was last told of each blocked Note, and the block then.
+  var blockedReports: [UUID: BlockedReport] = [:]
   let segmenter = Segmenter()
   let log = Logger(category: "pipeline")
 
@@ -128,7 +134,9 @@ public actor NotePipeline: ModelActor {
   /// transport just before the app was suspended or quit: each gets its Note,
   /// and complete ones are processed. Call it once at launch: a Note still
   /// processing then lost its Engine call when the app quit, so it is queued
-  /// again, unless it is being made since the launch.
+  /// again, unless it is being made since the launch, and a ready Note whose
+  /// delivery the app was killed in is delivered. A Recording that fails, such
+  /// as one whose files cannot be read, holds up no other and is kept.
   public func resumeStoredRecordings() async throws {
     let processing = NoteStatus.processing.rawValue
     for note in try modelContext.fetch(
@@ -137,8 +145,21 @@ public actor NotePipeline: ModelActor {
       note.status = .queued
     }
     try modelContext.save()
-    for noteID in try inbox.noteIDs() {
-      try await advance(noteID)
+    await forEach(try inbox.noteIDs(), "Resuming") { try await advance($0) }
+    try await resumeDeliveries()
+  }
+
+  /// Runs `work` for each Note in turn. One that fails is logged, by its ID
+  /// only, and the rest go on.
+  func forEach(_ noteIDs: [UUID], _ what: String, _ work: (UUID) async throws -> Void) async {
+    for noteID in noteIDs {
+      do {
+        try await work(noteID)
+      } catch {
+        log.error(
+          "\(what, privacy: .public) note \(noteID, privacy: .public) failed: \(String(describing: type(of: error)), privacy: .public)"
+        )
+      }
     }
   }
 
@@ -156,11 +177,36 @@ public actor NotePipeline: ModelActor {
       ?? insertNote(
         noteID, recordedAt: progress.startedAt, source: progress.source,
         title: progress.fileName ?? "")
+    if let lateID = try separateLateChunks(from: note, progress) {
+      try await advance(lateID)
+      return
+    }
     try reopenIfMoreArrived(note, progress)
     guard note.status == .syncing else { return }
     if progress.isComplete {
       try await process(noteID)
     }
+  }
+
+  /// Hands the Chunks that arrived after a Note's audio was deleted to a Note
+  /// of their own, which waits for more of them like any other. Its ID comes
+  /// from this Note's, so however often a Chunk is stored or this is cut
+  /// short, it is in that one Note. Returns the ID when there were any.
+  private func separateLateChunks(from note: Note, _ progress: ChunkInbox.Progress) throws -> UUID?
+  {
+    guard let recording = note.recording, !recording.hasAudio else { return nil }
+    let late = Set(progress.receivedSequences).subtracting(recording.chunkSequences)
+    guard !late.isEmpty else { return nil }
+    let lateID = note.id.ofLateChunks
+    try inbox.move(late.sorted(), ofNote: note.id, to: lateID)
+    if let lateNote = try self.note(lateID) {
+      lateNote.lastChunkAt = now()
+      try modelContext.save()
+    }
+    log.notice(
+      "\(late.count) Chunks of note \(note.id, privacy: .public) came after its audio was deleted; they are note \(lateID, privacy: .public)"
+    )
+    return lateID
   }
 
   /// A partial Note whose Recording has gained Chunks since it was
@@ -171,7 +217,7 @@ public actor NotePipeline: ModelActor {
   @discardableResult
   func reopenIfMoreArrived(_ note: Note, _ progress: ChunkInbox.Progress) throws -> Bool {
     guard [.ready, .failed, .queued].contains(note.status), note.isPartial,
-      let recording = note.recording,
+      let recording = note.recording, recording.hasAudio,
       Set(progress.receivedSequences).isStrictSuperset(of: recording.chunkSequences)
     else { return false }
     note.status = .syncing
@@ -201,12 +247,12 @@ public actor NotePipeline: ModelActor {
     let noteIDs = try modelContext.fetch(
       FetchDescriptor<Note>(predicate: #Predicate { $0.statusName == syncing })
     ).map(\.id)
-    for noteID in noteIDs {
+    await forEach(noteIDs, "Finishing stalled") { noteID in
       // Read again: making the one before took a while.
       guard let note = try note(noteID), note.status == .syncing,
         let progress = try inbox.progress(noteID: noteID),
         syncTimeout.hasStalled(progress, lastChunkAt: note.lastChunkAt ?? now, now: now)
-      else { continue }
+      else { return }
       log.info(
         "Note \(noteID, privacy: .public) stalled with \(progress.receivedSequences.count) chunks, final \(progress.finalSequence != nil); finishing it as partial"
       )
@@ -216,12 +262,11 @@ public actor NotePipeline: ModelActor {
 
   /// Reassembles a syncing Recording into a queued Note, then makes the Note,
   /// unless it was waiting out a backoff when more of it arrived.
-  /// Reassembly does not suspend, so no other call sees the Note half-done.
+  /// Reassembly does not suspend, so no other call sees the Note half-done,
+  /// and nothing is stored until it is done: a kill leaves the Note syncing,
+  /// which the next launch resumes.
   func process(_ noteID: UUID) async throws {
     guard let note = try note(noteID), note.status == .syncing else { return }
-
-    note.status = .queued
-    try modelContext.save()
 
     let audioFileName = "\(noteID.uuidString).m4a"
     let recording: ReassembledRecording
@@ -241,6 +286,7 @@ public actor NotePipeline: ModelActor {
     log.notice(
       "Reassembled note \(noteID, privacy: .public) from \(recording.sequences.count) Chunks, \(recording.missingSequences.count) missing, \(recording.durationMilliseconds) ms, partial \(recording.isPartial)"
     )
+    note.status = .queued
     note.isPartial = recording.isPartial
     note.noticeGiven = recording.noticeGiven
     note.mode = recording.mode
@@ -250,7 +296,8 @@ public actor NotePipeline: ModelActor {
       audioFileName: audioFileName,
       startedAt: recording.startedAt,
       markMilliseconds: recording.marks,
-      chunkSequences: recording.sequences
+      chunkSequences: recording.sequences,
+      isIncomplete: recording.isIncomplete
     )
     try modelContext.save()
     if let retryAt = note.retryAt, retryAt > now() {
@@ -276,5 +323,20 @@ public actor NotePipeline: ModelActor {
     modelContext.insert(note)
     try modelContext.save()
     return note
+  }
+}
+
+extension UUID {
+  /// The ID of the Note made of the Chunks that arrived after the audio of
+  /// the Note with this ID was deleted: always the same for the same Note.
+  var ofLateChunks: UUID {
+    var hash = SHA256()
+    withUnsafeBytes(of: uuid) { hash.update(bufferPointer: $0) }
+    hash.update(data: Data("late Chunks".utf8))
+    var bytes = Array(hash.finalize().prefix(16))
+    // Version 8 (made from a hash), RFC 9562 variant.
+    bytes[6] = bytes[6] & 0x0F | 0x80
+    bytes[8] = bytes[8] & 0x3F | 0x80
+    return bytes.withUnsafeBytes { UUID(uuid: $0.loadUnaligned(as: uuid_t.self)) }
   }
 }

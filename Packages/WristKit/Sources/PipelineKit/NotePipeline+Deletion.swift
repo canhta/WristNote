@@ -19,6 +19,7 @@ extension NotePipeline {
       modelContext.insert(DeletedNote(noteID: noteID, deletedAt: now()))
     }
     try modelContext.save()
+    blockedReports[noteID] = nil
     try inbox.remove(noteID: noteID)
     try noteDataRemoved(noteID)
     watch?.reportDeleted(noteID)

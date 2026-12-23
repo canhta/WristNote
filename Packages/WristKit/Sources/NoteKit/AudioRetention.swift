@@ -1,6 +1,9 @@
 import Foundation
 
-/// How long the iPhone keeps a Recording's audio once its Note is made.
+/// How long the iPhone keeps a Recording's audio once its Note is made. The
+/// audio of a Recording that is still missing Chunks is kept at least until
+/// `incompleteRecordingPeriod` after it was recorded, whatever the choice, so
+/// the Note can be made whole when they arrive.
 public enum AudioRetention: String, CaseIterable, Codable, Hashable, Sendable {
   case deleteAfterProcessing
   case sevenDays
@@ -8,6 +11,8 @@ public enum AudioRetention: String, CaseIterable, Codable, Hashable, Sendable {
 
   public static let `default` = AudioRetention.sevenDays
   public static let defaultsKey = "audioRetention"
+  /// 30 days.
+  public static let incompleteRecordingPeriod: TimeInterval = 30 * 24 * 60 * 60
 
   /// The Wearer's choice, or the default before they make one.
   public static func stored(in defaults: UserDefaults = .standard) -> AudioRetention {

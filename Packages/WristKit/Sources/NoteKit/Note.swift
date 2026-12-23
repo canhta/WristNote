@@ -35,6 +35,10 @@ public final class Note {
   /// placed.
   public var flaggedMarks: [FlaggedMark] = []
   public var deliveries: [DeliveryRecord] = []
+  /// Whether a ready Note has still to reach the Watch, the Wearer's
+  /// notifications and its automatic Destinations; the next launch finishes
+  /// what the app was killed in. Its audio is kept until then.
+  public var isDeliveryPending = false
   /// When the Engine finished this Note; nil until then. The audio retention
   /// period and the usage month both count from here.
   public var processedAt: Date?
@@ -134,8 +138,13 @@ public final class Recording {
   /// When the Wearer started recording, on the Watch's clock.
   public var startedAt = Date.now
   /// The sequences of the Chunks the audio was joined from; a Chunk outside
-  /// them that arrives later makes the Note again.
+  /// them that arrives later makes the Note again, or a Note of its own once
+  /// this audio is deleted.
   public var chunkSequences: [Int] = []
+  /// Whether the final Chunk or one before it had not arrived when the audio
+  /// was joined, so the rest may still come. A Recording the Watch cut short
+  /// is not incomplete once all its Chunks are here.
+  public var isIncomplete = false
   public var note: Note?
 
   /// False once audio retention has deleted the audio.
@@ -143,10 +152,11 @@ public final class Recording {
 
   public init(
     mode: Mode, durationMilliseconds: Int, audioFileName: String, startedAt: Date = .now,
-    markMilliseconds: [Int] = [], chunkSequences: [Int] = []
+    markMilliseconds: [Int] = [], chunkSequences: [Int] = [], isIncomplete: Bool = false
   ) {
     self.startedAt = startedAt
     self.chunkSequences = chunkSequences
+    self.isIncomplete = isIncomplete
     self.modeName = mode.rawValue
     self.durationMilliseconds = durationMilliseconds
     self.audioFileName = audioFileName

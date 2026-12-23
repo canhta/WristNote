@@ -286,6 +286,37 @@ actor FlakyEngine: Engine {
     #expect(try note(noteID, in: container).status == .ready)
   }
 
+  /// The clock looks at queued Notes every minute; each report is a transfer
+  /// to the Watch.
+  @Test @MainActor func aBlockedNoteIsReportedOnlyWhenItsBlockChanges() async throws {
+    let block = Changeable<EngineSelection.Block?>(.openAIKeyNeeded)
+    let engine = FlakyEngine(failures: [EngineError.invalidKey], draft: Self.draft())
+    let pipeline = NotePipeline(
+      modelContainer: try container(),
+      inbox: ChunkInbox(directory: directory.appending(path: "chunks")),
+      audioDirectory: directory.appending(path: "audio"),
+      engine: { () throws(EngineSelection.Block) in
+        if let block = block.current { throw block }
+        return engine
+      },
+      destinations: [],
+      watch: reported
+    )
+    let noteID = try await record(pipeline)
+    for _ in 0..<3 { try await pipeline.processQueuedNotes() }
+    #expect(reported.statuses == [.queued])
+
+    block.current = .openAIAgreementNeeded
+    for _ in 0..<3 { try await pipeline.processQueuedNotes() }
+    #expect(reported.statuses == [.queued, .queued])
+
+    block.current = nil
+    try await pipeline.processQueuedNotes()
+    block.current = .openAIAgreementNeeded
+    try await pipeline.retry(noteID: noteID)
+    #expect(reported.statuses == [.queued, .queued, .processing, .failed, .queued])
+  }
+
   @Test @MainActor func aNoteThatFailedForAnotherReasonWaitsForRetry() async throws {
     let container = try container()
     let engine = FlakyEngine(failures: [EngineError.refused], draft: Self.draft())

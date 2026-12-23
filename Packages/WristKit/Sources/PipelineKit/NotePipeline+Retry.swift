@@ -11,7 +11,7 @@ extension NotePipeline {
   public func processQueuedNotes() async throws {
     let now = now()
     let due = try queuedNotes().filter { $0.retryAt.map { $0 <= now } ?? true }.map(\.id)
-    for noteID in due { try await makeNote(noteID) }
+    await forEach(due, "Making queued") { try await makeNote($0) }
   }
 
   /// Once the Wearer has saved a key or a stage has become able to run:
@@ -19,7 +19,7 @@ extension NotePipeline {
   /// may be new, then the queued Notes.
   public func engineBecameReady() async throws {
     let refused = try failedNotes().filter { $0.problem == .keyProblem }.map(\.id)
-    for noteID in refused { try await retry(noteID: noteID) }
+    await forEach(refused, "Retrying") { try await retry(noteID: $0) }
     try await processQueuedNotes()
   }
 
@@ -32,7 +32,7 @@ extension NotePipeline {
     let due = try queuedNotes().filter {
       $0.waitsForNetwork || ($0.retryAt.map { $0 <= now } ?? true)
     }.map(\.id)
-    for noteID in due { try await makeNote(noteID) }
+    await forEach(due, "Making queued") { try await makeNote($0) }
   }
 
   /// When a background task that runs only with a network should next try
