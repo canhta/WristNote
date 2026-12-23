@@ -22,7 +22,8 @@ import os
 /// This file takes Chunks in; the rest lives beside it by concern:
 /// `NotePipeline+Making` (Engine run), `+Retry` (queued and failed Notes),
 /// `+Delivery`, `+Templates` (resolving and re-writing), `+Retention`,
-/// `+Correction` and `+Deletion`.
+/// `+Correction`, `+Deletion` and `+Suspending` (waiting on an Engine or a
+/// Destination while the Note may change).
 public actor NotePipeline: ModelActor {
   public nonisolated let modelContainer: ModelContainer
   public nonisolated let modelExecutor: any ModelExecutor
@@ -55,6 +56,8 @@ public actor NotePipeline: ModelActor {
   /// replies kept for a rerun) goes too. The pipeline does not know what that
   /// is (ADR-0004).
   let noteDataRemoved: @Sendable (UUID) throws -> Void
+  /// The deliveries under way, each with the calls waiting for it to end.
+  var deliveriesUnderWay: [DeliveryClaim: [CheckedContinuation<Void, Never>]] = [:]
   let segmenter = Segmenter()
   let log = Logger(category: "pipeline")
 
@@ -158,17 +161,32 @@ public actor NotePipeline: ModelActor {
     }
   }
 
-  /// A partial Note whose Recording has gained Chunks since it was made,
-  /// such as a missing Chunk that turned up after the `SyncTimeout`, goes
-  /// back to syncing so it is made again from everything that arrived.
-  func reopenIfMoreArrived(_ note: Note, _ progress: ChunkInbox.Progress) throws {
-    guard note.status == .ready || note.status == .failed, note.isPartial,
+  /// A partial Note whose Recording has gained Chunks since it was
+  /// reassembled, such as a missing Chunk that turned up after the
+  /// `SyncTimeout`, goes back to syncing so it is made from everything that
+  /// arrived. One the Engine is working on is left until that run ends
+  /// (`makeAgainIfMoreArrived`). Returns whether the Note went back.
+  @discardableResult
+  func reopenIfMoreArrived(_ note: Note, _ progress: ChunkInbox.Progress) throws -> Bool {
+    guard [.ready, .failed, .queued].contains(note.status), note.isPartial,
       let recording = note.recording,
       Set(progress.receivedSequences).isStrictSuperset(of: recording.chunkSequences)
-    else { return }
+    else { return false }
     note.status = .syncing
     try modelContext.save()
     log.info("More of note \(note.id, privacy: .public) arrived; it is made again")
+    return true
+  }
+
+  /// After an Engine run: makes the Note again when Chunks arrived during it,
+  /// and tells the Watch it is not finished. Returns whether they did.
+  func makeAgainIfMoreArrived(_ noteID: UUID) async throws -> Bool {
+    guard let note = try note(noteID), let progress = try inbox.progress(noteID: noteID),
+      try reopenIfMoreArrived(note, progress)
+    else { return false }
+    report(note)
+    try await advance(noteID)
+    return true
   }
 
   /// Finishes, as partial Notes, the Recordings that stopped arriving before
@@ -178,11 +196,13 @@ public actor NotePipeline: ModelActor {
   public func finishStalledRecordings() async throws {
     let syncing = NoteStatus.syncing.rawValue
     let now = now()
-    for note in try modelContext.fetch(
-      FetchDescriptor<Note>(predicate: #Predicate { $0.statusName == syncing }))
-    {
-      let noteID = note.id
-      guard let progress = try inbox.progress(noteID: noteID),
+    let noteIDs = try modelContext.fetch(
+      FetchDescriptor<Note>(predicate: #Predicate { $0.statusName == syncing })
+    ).map(\.id)
+    for noteID in noteIDs {
+      // Read again: making the one before took a while.
+      guard let note = try note(noteID), note.status == .syncing,
+        let progress = try inbox.progress(noteID: noteID),
         syncTimeout.hasStalled(progress, lastChunkAt: note.lastChunkAt ?? now, now: now)
       else { continue }
       log.info(
@@ -192,7 +212,8 @@ public actor NotePipeline: ModelActor {
     }
   }
 
-  /// Reassembles a syncing Recording into a queued Note, then makes the Note.
+  /// Reassembles a syncing Recording into a queued Note, then makes the Note,
+  /// unless it was waiting out a backoff when more of it arrived.
   /// Reassembly does not suspend, so no other call sees the Note half-done.
   func process(_ noteID: UUID) async throws {
     guard let note = try note(noteID), note.status == .syncing else { return }
@@ -230,9 +251,10 @@ public actor NotePipeline: ModelActor {
       chunkSequences: recording.sequences
     )
     try modelContext.save()
-    log.info(
-      "Reassembled note \(noteID, privacy: .public), \(recording.durationMilliseconds) ms, partial \(recording.isPartial)"
-    )
+    if let retryAt = note.retryAt, retryAt > now() {
+      report(note)
+      return
+    }
     try await makeNote(noteID)
   }
 

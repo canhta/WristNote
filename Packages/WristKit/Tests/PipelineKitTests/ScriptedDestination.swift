@@ -15,6 +15,7 @@ final class ScriptedDestination: Destination {
     var isEnabled: Bool
     var status: DeliveryStatus
     var deliveries: [Delivery] = []
+    var gate: Gate?
   }
 
   init(
@@ -38,14 +39,22 @@ final class ScriptedDestination: Destination {
     state.withLock { $0.status = succeeds ? .delivered : .failed }
   }
 
+  /// Holds every later delivery at `gate`; its outcome is what the test has
+  /// set by the time it is released.
+  func hold(at gate: Gate) {
+    state.withLock { $0.gate = gate }
+  }
+
   func isEnabled() async -> Bool {
     state.withLock { $0.isEnabled }
   }
 
   func deliver(_ delivery: Delivery) async -> DeliveryStatus {
-    state.withLock {
+    let gate = state.withLock {
       $0.deliveries.append(delivery)
-      return $0.status
+      return $0.gate
     }
+    await gate?.pass()
+    return state.withLock { $0.status }
   }
 }

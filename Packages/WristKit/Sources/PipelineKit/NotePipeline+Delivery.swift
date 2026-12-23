@@ -9,32 +9,42 @@ import os
 extension NotePipeline {
   /// Sends a Note that just became ready to the Watch, notifies the Wearer,
   /// and sends it to every Destination that is on and every Destination a
-  /// matching Rule names. A to-do Destination that fails says so once.
-  func deliverReadyNote(_ note: Note) async throws {
-    let ready = Delivery(note, audioDirectory: audioDirectory)
-    await watch?.send(ready)
-    await notifier?.post(
-      .ready(ready, showsNoteText: showsNoteText(), now: now(), calendar: wearerCalendar))
+  /// matching Rule names. A to-do Destination that fails says so once. Stops
+  /// where it is once the Note is deleted or made again, which delivers it.
+  func deliverReadyNote(_ noteID: UUID) async throws {
+    guard let note = try note(noteID), note.status == .ready else { return }
     // A Note made again keeps the deliveries that already succeeded, and is
     // not sent to those Destinations twice.
-    var records = note.deliveries.filter(\.succeeded)
-    for destination in destinations
-    where !records.contains(where: { $0.destination == destination.id }) {
-      guard await destination.isEnabled() else { continue }
-      if let record = await deliver(note, to: destination) {
-        records.append(record)
-      }
-    }
-    for destination in ruleTargets(of: note)
-    where !records.contains(where: { $0.destination == destination.id }) {
-      if let record = await deliver(note, to: destination) {
-        records.append(record)
-      }
-    }
-    note.deliveries = records
+    note.deliveries.removeAll { !$0.succeeded }
     try modelContext.save()
-    let toDosFailed = records.contains { record in
-      !record.succeeded && destinations.contains { $0.id == record.destination && $0.takesToDos }
+    let delivered = Set(note.deliveries.map(\.destination))
+    let ready = Delivery(note, audioDirectory: audioDirectory)
+    guard try await awaiting(noteID, in: .ready, { await watch?.send(ready) }) != nil else {
+      return
+    }
+    let told = try await awaiting(noteID, in: .ready) {
+      await notifier?.post(
+        .ready(ready, showsNoteText: showsNoteText(), now: now(), calendar: wearerCalendar))
+      var enabled: [any Destination] = []
+      for destination in destinations where !delivered.contains(destination.id) {
+        if await destination.isEnabled() { enabled.append(destination) }
+      }
+      return enabled
+    }
+    guard let told else { return }
+    var targets = try told.outcome.get()
+    for destination in ruleTargets(of: told.note)
+    where !delivered.contains(destination.id)
+      && !targets.contains(where: { $0.id == destination.id })
+    {
+      targets.append(destination)
+    }
+    for destination in targets {
+      _ = try await deliver(noteID, to: destination, asked: false)
+    }
+    guard let note = try self.note(noteID), note.status == .ready else { return }
+    let toDosFailed = note.deliveries.contains { record in
+      !record.succeeded && targets.contains { $0.id == record.destination && $0.takesToDos }
     }
     if toDosFailed {
       await notifyDeliveryFailed(note)
@@ -74,7 +84,11 @@ extension NotePipeline {
   ) async throws {
     let outcome: DeliveryOutcome
     do {
-      outcome = try await deliverOnRequest(noteID: noteID, to: destinationID, chosen: nil)
+      if let destination = destinations.first(where: { $0.id == destinationID }) {
+        outcome = try await deliver(noteID, to: destination, asked: true)
+      } else {
+        outcome = .failed
+      }
     } catch {
       watch?.report(DeliveryResult(noteID: noteID, destination: destinationID, outcome: .failed))
       throw error
@@ -93,18 +107,10 @@ extension NotePipeline {
   public func deliver(_ toDos: [ToDoEdit], ofNote noteID: UUID, to destinationID: DestinationID)
     async throws -> DeliveryOutcome
   {
-    guard let note = try note(noteID), note.status == .ready else { return .failed }
-    let items = note.orderedItems
-    var chosen: [Item] = []
-    for edit in toDos {
-      guard let item = items.first(where: { $0.position == edit.position }), item.kind.isToDo,
-        !item.deliveredTo.contains(destinationID)
-      else { continue }
-      edit.apply(to: item)
-      chosen.append(item)
+    guard let destination = destinations.first(where: { $0.id == destinationID }) else {
+      return .failed
     }
-    try modelContext.save()
-    return try await deliverOnRequest(noteID: noteID, to: destinationID, chosen: chosen)
+    return try await deliver(noteID, to: destination, asked: true, toDos: toDos)
   }
 
   /// Ticks a to-do off, or back on, and shows it so on the Watch.
@@ -130,7 +136,8 @@ extension NotePipeline {
     note.items?.removeAll { $0.position == position }
     modelContext.delete(item)
     try modelContext.save()
-    await watch?.send(Delivery(note, audioDirectory: audioDirectory))
+    let delivery = Delivery(note, audioDirectory: audioDirectory)
+    await watch?.send(delivery)
     log.info("Deleted a to-do of note \(noteID, privacy: .public)")
   }
 
@@ -145,58 +152,70 @@ extension NotePipeline {
     watch?.report(WatchNote(Delivery(note)))
   }
 
-  private func deliverOnRequest(noteID: UUID, to destinationID: DestinationID, chosen: [Item]?)
-    async throws -> DeliveryOutcome
-  {
-    guard let destination = destinations.first(where: { $0.id == destinationID }),
-      let note = try note(noteID), note.status == .ready
-    else { return .failed }
-    if !destination.takesToDos,
-      note.deliveries.contains(where: { $0.destination == destinationID && $0.succeeded })
-    {
-      return .delivered
-    }
-    guard let record = await deliver(note, to: destination, chosen: chosen) else {
-      // Nothing new to send: its to-dos are there already, or it has none.
-      return note.orderedItems.contains { $0.deliveredTo.contains(destinationID) }
-        ? .delivered : .nothingToAdd
-    }
-    note.deliveries =
-      note.deliveries.filter { $0.destination != record.destination } + [record]
-    try modelContext.save()
-    if record.succeeded {
-      await notifier?.remove([NoteNotificationContent.deliveryFailedIdentifier(note.id)])
-    }
-    return record.succeeded ? .delivered : .failed
-  }
-
-  /// The record of delivering what the Destination takes of a Note; nil when
-  /// there is nothing to send. A Destination that takes to-dos gets the
-  /// Items given, or else the Note's to-dos of its Template's kinds, less
-  /// those it already has; each it receives is marked so it is never sent
-  /// there twice.
-  func deliver(_ note: Note, to destination: any Destination, chosen: [Item]? = nil) async
-    -> DeliveryRecord?
-  {
-    var delivery = Delivery(note, audioDirectory: audioDirectory)
-    var sent = note.orderedItems
-    if destination.takesToDos {
-      sent = (chosen ?? sent.filter { note.toDoKinds.contains($0.kind) })
-        .filter { $0.kind.isToDo && !$0.deliveredTo.contains(destination.id) }
-      guard !sent.isEmpty else { return nil }
-      delivery = delivery.keeping(sent.map(\.content))
-    }
-    let status = await destination.deliver(delivery)
-    if status == .delivered {
-      // Recorded on each Item, so a re-write keeps it as it is (ADR-0012).
-      for item in sent where !item.deliveredTo.contains(destination.id) {
-        item.deliveredTo.append(destination.id)
+  /// Delivers what a Destination takes of a ready Note, and stores how it
+  /// went. A Destination that takes to-dos gets those the Wearer chose
+  /// (`toDos`), or else the Note's to-dos of its Template's kinds, less those
+  /// it already has; each it receives is marked, so a re-write keeps it as it
+  /// is (ADR-0012) and it is never sent there twice (ADR-0013). Any other
+  /// Destination gets the whole Note, once. `asked` says the Wearer asked for
+  /// it now, rather than the Note having become ready.
+  private func deliver(
+    _ noteID: UUID, to destination: any Destination, asked: Bool, toDos: [ToDoEdit]? = nil
+  ) async throws -> DeliveryOutcome {
+    try await delivering(noteID, to: destination.id) {
+      guard let note = try note(noteID), note.status == .ready else { return .failed }
+      var sent = note.orderedItems
+      let hasSome = sent.contains { $0.deliveredTo.contains(destination.id) }
+      // Its to-dos may have gone before the Note was made again, which leaves
+      // only the record to say so.
+      if note.deliveries.contains(where: { $0.destination == destination.id && $0.succeeded }),
+        !destination.takesToDos || (!asked && !hasSome)
+      {
+        return .delivered
       }
+      var delivery = Delivery(note, audioDirectory: audioDirectory)
+      if destination.takesToDos {
+        sent = sent.filter { $0.kind.isToDo && !$0.deliveredTo.contains(destination.id) }
+        if let toDos {
+          sent = toDos.compactMap { edit in
+            guard let item = sent.first(where: { $0.position == edit.position }) else { return nil }
+            edit.apply(to: item)
+            return item
+          }
+          try modelContext.save()
+        } else {
+          sent = sent.filter { note.toDoKinds.contains($0.kind) }
+        }
+        // Nothing new to send: its to-dos are there already, or it has none.
+        guard !sent.isEmpty else { return hasSome ? .delivered : .nothingToAdd }
+        delivery = delivery.keeping(sent.map(\.content))
+      }
+      let sentIDs = Set(sent.map(\.persistentModelID))
+
+      let run = try await awaiting(noteID, in: nil) { await destination.deliver(delivery) }
+      // Stored even when the Note is being made again: it is there by now.
+      guard let run else { return .failed }
+      let succeeded = try run.outcome.get() == .delivered
+      if succeeded {
+        for item in run.note.items ?? []
+        where sentIDs.contains(item.persistentModelID)
+          && !item.deliveredTo.contains(destination.id)
+        {
+          item.deliveredTo.append(destination.id)
+        }
+      }
+      run.note.deliveries.removeAll { $0.destination == destination.id }
+      run.note.deliveries.append(
+        DeliveryRecord(destination: destination.id, succeeded: succeeded))
+      try modelContext.save()
+      log.info(
+        "Note \(noteID, privacy: .public) to \(destination.id.rawValue, privacy: .public): \(succeeded ? "delivered" : "failed", privacy: .public)"
+      )
+      if succeeded {
+        await notifier?.remove([NoteNotificationContent.deliveryFailedIdentifier(noteID)])
+      }
+      return succeeded ? .delivered : .failed
     }
-    log.info(
-      "Note \(delivery.noteID, privacy: .public) to \(destination.id.rawValue, privacy: .public): \(String(describing: status), privacy: .public)"
-    )
-    return DeliveryRecord(destination: destination.id, succeeded: status == .delivered)
   }
 }
 

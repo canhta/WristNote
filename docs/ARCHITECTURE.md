@@ -28,9 +28,9 @@ The app targets in `Apps/` hold screens and wiring. All logic is in the Swift pa
 
 `TransferKit` moves Chunks to the iPhone and messages back. A Chunk is deleted on the Watch only after the iPhone acknowledges it.
 
-`EngineKit` has the `Engine` protocol and the OpenAI Engine; the Apple Engine is [#21](https://github.com/canhta/WristNote/issues/21). Model IDs and prices live only in `ModelConfiguration`.
+`EngineKit` has the `Engine` protocol and its two adapters, the Apple Engine and the OpenAI Engine; transcription and writing each run on either. Model IDs and prices live only in `ModelConfiguration`.
 
-`DestinationKit` has the `Destination` protocol, Reminders, share text and Shortcuts.
+`DestinationKit` has the `Destination` protocol, Reminders, share text and Shortcuts. A to-do reaches a Destination once ([ADR-0013](adr/0013-to-dos-are-items-the-wearer-ticks-and-sends-once.md)).
 
 `PipelineKit` is the iPhone pipeline. It reassembles audio, cuts long silences, calls the Engine, checks the draft, stores the Note, tells the Watch and runs the Rules.
 
@@ -52,5 +52,6 @@ A new Engine or Destination is one adapter behind its protocol ([ADR-0004](adr/0
 - [0010](adr/0010-note-language-follows-the-speech.md): a Note is written in the language the Wearer mostly spoke
 - [0011](adr/0011-release-signing-and-secrets.md): release signing and secrets
 - [0012](adr/0012-templates-shape-the-summary-never-the-items.md): Templates shape the summary, never the Items
+- [0013](adr/0013-to-dos-are-items-the-wearer-ticks-and-sends-once.md): to-dos are ticked off, and sent to Reminders once
 
 Cited research is in [docs/research/](research/).

@@ -14,30 +14,12 @@ public enum FlaggedMarks {
     segments: [SegmentAudio],
     mappedThrough offsetMap: OffsetMap
   ) -> [MarkContext] {
-    contexts(
-      marks: marks,
-      spoken: segments.map { segment in
-        let start = offsetMap.originalMilliseconds(segment.startMilliseconds)
-        return (id: segment.id, range: start..<start + segment.durationMilliseconds)
-      })
-  }
-
-  /// The same for a stored transcript, whose Segments are already on the
-  /// original Recording's timeline: a Note being re-written.
-  static func contexts(marks: [Int], segments: [Segment]) -> [MarkContext] {
-    contexts(
-      marks: marks,
-      spoken: segments.map {
-        (id: $0.id, range: $0.startMilliseconds..<$0.startMilliseconds + $0.durationMilliseconds)
-      })
-  }
-
-  private static func contexts(marks: [Int], spoken: [(id: Int, range: Range<Int>)])
-    -> [MarkContext]
-  {
     marks.sorted().enumerated().compactMap { index, mark in
       let window = (mark - FlaggedMark.windowMilliseconds)...(mark + FlaggedMark.windowMilliseconds)
-      let nearby = spoken.filter { $0.range.overlaps(window) }.map(\.id)
+      let nearby = segments.filter { segment in
+        let start = offsetMap.originalMilliseconds(segment.startMilliseconds)
+        return (start..<start + segment.durationMilliseconds).overlaps(window)
+      }.map(\.id)
       return nearby.isEmpty
         ? nil : MarkContext(index: index, milliseconds: mark, segmentIDs: nearby)
     }
