@@ -187,7 +187,8 @@ enum NoteSchema {
       let urgent: Bool
       let wristText: String
       let owner: Owner
-      let due: Due
+      /// Absent from what the Apple Engine asks for, which reads it itself.
+      let due: Due?
       let confidence: Double
       let segmentIDs: [Int]
       let quote: String
@@ -216,8 +217,8 @@ enum NoteSchema {
             details: item.toDoDetails,
             wristText: item.wristText,
             owner: owner,
-            due: NoteSchema.spokenDate(item.due),
-            dueTime: NoteSchema.spokenTime(item.due),
+            due: item.due.flatMap(NoteSchema.spokenDate),
+            dueTime: item.due.flatMap(NoteSchema.spokenTime),
             priority: item.urgent ? .high : nil,
             confidence: item.confidence,
             evidence: Evidence(
@@ -292,12 +293,18 @@ enum NoteSchema {
       + Int((fraction * Double(segment.durationMilliseconds)).rounded())
   }
 
-  /// Whether `quote` was said in `segments`: its words, in order, whatever
-  /// their case and punctuation.
-  static func wasSaid(_ quote: String, in segments: [Segment]) -> Bool {
+  /// The sentence of `segments` that holds `quote`; nil when none holds it
+  /// whole.
+  static func sentence(saying quote: String, in segments: [Segment]) -> String? {
+    segments.lazy.flatMap { $0.text.split { ".?!\n".contains($0) } }.map(String.init)
+      .first { wasSaid(quote, in: $0) }
+  }
+
+  /// Whether `quote` was said in `text`: its words, in order, whatever their
+  /// case and punctuation.
+  static func wasSaid(_ quote: String, in text: String) -> Bool {
     let wanted = searchable(quote)
-    let said = searchable(segments.map(\.text).joined(separator: " "))
-    return !wanted.isEmpty && " \(said) ".contains(" \(wanted) ")
+    return !wanted.isEmpty && " \(searchable(text)) ".contains(" \(wanted) ")
   }
 
   /// Lowercased words separated by single spaces, without punctuation.

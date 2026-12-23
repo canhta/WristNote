@@ -34,9 +34,10 @@ enum AppleSchema {
 
   /// An Item starts with the words it is drawn from: properties are generated
   /// in order, so what follows is written from speech already found (#123).
+  /// It has no due date: `SpokenDue` reads that from the same speech.
   @Generable
   struct Item {
-    @Guide(description: "The first 3 to 8 words of where it was said, copied exactly.")
+    @Guide(description: "Only the first 3 to 8 words of where it was said, copied exactly.")
     var quote: String
     @Guide(.anyOf(ItemKind.allCases.map(\.rawValue)))
     var kind: String
@@ -48,10 +49,9 @@ enum AppleSchema {
     var toDoDetails: String
     @Guide(description: "True only when the speech says it is urgent.")
     var urgent: Bool
-    @Guide(description: "The same Item in at most 8 words.")
+    @Guide(description: "A headline of the Item: 3 to 8 words, shorter than text.")
     var wristText: String
     var owner: Owner
-    var due: Due
     @Guide(.range(0...1))
     var confidence: Double
     @Guide(
@@ -66,22 +66,6 @@ enum AppleSchema {
     var kind: String
     @Guide(description: "The spoken name, only when kind is named.")
     var name: String?
-  }
-
-  @Generable
-  struct Due {
-    @Guide(.anyOf(["none", "date", "daysAfterRecording", "weekday", "ambiguous"]))
-    var kind: String
-    var year: Int?
-    var month: Int?
-    var day: Int?
-    var days: Int?
-    @Guide(.anyOf(NoteSchema.weekdays))
-    var weekday: String?
-    var weeksAhead: Int?
-    @Guide(description: "The hour, 0 to 23, only when a time of day was said.")
-    var hour: Int?
-    var minute: Int?
   }
 
   @Generable

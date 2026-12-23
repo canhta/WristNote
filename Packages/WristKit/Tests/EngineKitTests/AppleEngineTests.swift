@@ -16,7 +16,6 @@ import WristKitTestSupport
       "toDoDetails": "",
       "urgent": false,
       "owner": ["kind": "me", "name": NSNull()],
-      "due": OpenAIReply.spokenDate("none"),
       "confidence": 0.9,
       "segmentIDs": [segment],
       "quote": quote,
@@ -122,13 +121,15 @@ import WristKitTestSupport
     let segments = [
       Segment(
         id: 0, startMilliseconds: 0, durationMilliseconds: 4_000,
-        text: "Um. Okay. Never mind, I'll call Lan.")
+        text: "Um. Okay. Never mind, I'll call Lan by 3 pm on Friday.")
     ]
 
     let result = try await Self.engine(model).extractNote(
       from: segments, input: EngineFixture.input(segments: []))
 
     #expect(result.draft.items.map(\.text) == ["Call Lan"])
+    #expect(result.draft.items.first?.due == .weekday(6, weeksAhead: 0))
+    #expect(result.draft.items.first?.dueTime == SpokenTime(hour: 15, minute: 0))
   }
 
   @Test func aTranscriptLongerThanTheContextIsSplitIntoWindowsAndMergedIntoOneNote() async throws {

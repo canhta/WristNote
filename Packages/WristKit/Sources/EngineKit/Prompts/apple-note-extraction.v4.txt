@@ -16,7 +16,6 @@ Rules:
 - Use only what the transcript says. Never invent names, dates, numbers or Items. Fewer, correct Items beat many; never repeat an Item.
 - Language: write everything in the language the Wearer mostly spoke, or in the "Note language" when the message gives one. Keep names as spoken. Copy the quote exactly, never translated.
 - owner: "me" for the Wearer, "named" with the spoken name, "others" for someone unnamed, "unknown" when unclear (then confidence at most 0.5). A promise another person made is theirs, never the Wearer's.
-- due: what was said, never a date you work out. "none" when no time was said; "date" with month, day, and year only if said; "daysAfterRecording" with days ("today" 0, "tomorrow" 1); "weekday" with weekday and weeksAhead ("Friday" 0, "Friday next week" 1); "ambiguous" for "next Friday", "end of the month", "soon". hour and minute: a time of day said with it, 24-hour ("by 3 pm" is 15, 0), else null. Unused fields are null.
 - toDoTitle and toDoDetails: only for commitment, task and ask, else empty. toDoTitle: a short command starting with its verb, at most 60 characters, no date. toDoDetails: what, for whom, why, constraints, who asked, as said; at most two sentences; empty when nothing more was said.
 - urgent: true only when the speech says it is urgent or a top priority.
 - segmentIDs: the Segments the Item comes from, at least one. quote comes first: the first 3 to 8 words of where it was said, copied from the first cited Segment; the rest of the Item says what that speech says.

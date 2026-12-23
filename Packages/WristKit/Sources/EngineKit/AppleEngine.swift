@@ -77,12 +77,26 @@ public struct AppleEngine: Transcriber, NoteWriter {
       return EngineResult(
         draft: NoteDraft(
           title: overview.title, oneLiner: overview.oneLiner, mode: overview.mode,
-          items: parts.flatMap(\.items).filter {
-            // With little said, the on-device model writes Items nobody
-            // spoke, and words to go with them (#123).
-            NoteSchema.wasSaid($0.quote, in: transcript)
-          }, segments: transcript, flags: parts.flatMap(\.flags)),
+          items: Self.grounded(parts.flatMap(\.items), in: transcript),
+          segments: transcript, flags: parts.flatMap(\.flags)),
         usage: usage)
+    }
+  }
+
+  /// The `items` whose quote was said in `transcript`, each due when that
+  /// sentence, or the Item's own, says. With little said, the on-device model
+  /// writes Items nobody spoke, and words to go with them (#123).
+  private static func grounded(_ items: [DraftItem], in transcript: [Segment]) -> [DraftItem] {
+    let said = transcript.map(\.text).joined(separator: " ")
+    return items.filter { NoteSchema.wasSaid($0.quote, in: said) }.map { item in
+      guard item.kind.isToDo || item.kind == .followUp else { return item }
+      let due =
+        NoteSchema.sentence(saying: item.quote, in: transcript).flatMap(SpokenDue.init(in:))
+        ?? SpokenDue(in: item.text)
+      var item = item
+      item.due = due?.date
+      item.dueTime = due?.time
+      return item
     }
   }
 
