@@ -107,7 +107,10 @@ public struct InferenceSetup: Sendable {
       case .openAI: openAI
       }
     }
-    let engine = StagedEngine(transcription: [stage(transcription)], writing: [stage(writing)])
+    // As with the app's setting: an Apple-written Note never goes to OpenAI.
+    let engine = StagedEngine(
+      transcription: [stage(transcription)], writing: [stage(writing)],
+      sections: writing == .openAI ? .success(openAI) : .failure(.writingIsApple))
     guard let replayed else { return engine }
     return ReplayEngine(inner: engine, transcripts: replayed)
   }

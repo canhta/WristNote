@@ -46,6 +46,9 @@ public final class EngineSetup {
   /// Why a stage cannot run, while one cannot; its words and what the Wearer
   /// does about it come with it (`EngineBlock.swift`).
   public var block: EngineSelection.Block? { plans.block }
+  /// Why a Template's sections can't be written now, for a re-write and a
+  /// preview.
+  public var sectionsBlock: SectionsBlock? { plans.sectionsBlock }
   /// Whether both stages can run: Notes are made.
   public var isReady: Bool { block == nil }
 
@@ -164,7 +167,7 @@ public final class EngineSetup {
     do {
       return try selection.plans()
     } catch {
-      return EngineSelection.Plans(transcription: .blocked(error), writing: .blocked(error))
+      return EngineSelection.Plans(blockedBy: error)
     }
   }
 }

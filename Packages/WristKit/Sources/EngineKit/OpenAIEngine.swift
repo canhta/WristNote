@@ -5,7 +5,7 @@ import NoteKit
 /// (ADR-0004): `gpt-transcribe` for each Segment, and a text model through
 /// the Responses API with JSON-schema structured output for the Note. Request shapes follow
 /// docs/research/openai-audio-models.md and the OpenAI API reference.
-public struct OpenAIEngine: Transcriber, NoteWriter {
+public struct OpenAIEngine: Transcriber, NoteWriter, SectionsWriter {
   /// The most Segments transcribed at once.
   static let maxConcurrentTranscriptions = 4
   /// The most characters of the previous Segment's transcript in a prompt.

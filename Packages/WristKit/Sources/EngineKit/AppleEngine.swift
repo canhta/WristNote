@@ -31,11 +31,6 @@ public struct AppleEngine: Transcriber, NoteWriter {
   /// only when it is asked.
   public func checkCanWrite(_ input: EngineInput) throws {}
 
-  /// The Apple Engine writes no sections yet (#96): a Note it writes keeps
-  /// its Template's snapshot and has no sections, and nothing is asked of
-  /// the model.
-  public func writeSections(_ input: SectionsInput) async throws -> SectionsResult { .none }
-
   /// - Parameter spokenLanguage: what the Wearer speaks, from their
   ///   Transcription settings (`EngineSettings.spokenLanguage`).
   public init(

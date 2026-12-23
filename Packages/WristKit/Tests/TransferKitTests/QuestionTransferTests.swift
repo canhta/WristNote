@@ -41,7 +41,7 @@ import TransferKit
   }
 
   @Test func everyFailureSurvivesTheUserInfoDictionary() {
-    for failure in [QuestionFailure.noteNotReady, .noEngine, .offline, .failed] {
+    for failure in QuestionFailure.allCases {
       let reply = QuestionReply(
         questionID: UUID(), noteID: UUID(), outcome: .failed(failure))
       #expect(QuestionReply(userInfo: reply.userInfo) == reply)

@@ -10,7 +10,8 @@
   /// come in through the Watch's link, as the iPhone's do:
   /// `xcrun simctl launch <device> com.canhta.wristnote.watchkitapp -seedFixtureNotes -askFixture`.
   /// `-askQuestion "text"` stands in for dictation, which the simulator lacks;
-  /// `-askFixtureOutcome notInTranscript|offline` picks another outcome.
+  /// `-askFixtureOutcome notInTranscript`, or a `QuestionFailure`'s name,
+  /// picks another outcome.
   enum FixtureQuestion {
     static var isAsked: Bool { ProcessInfo.processInfo.arguments.contains("-askFixture") }
 
@@ -36,13 +37,13 @@
         EvidenceSegment(segmentID: 1, startMilliseconds: 42_000, durationMilliseconds: 2_000),
       ]
       let outcome: QuestionOutcome
-      switch UserDefaults.standard.string(forKey: "askFixtureOutcome") {
-      case "notInTranscript":
+      let asked = UserDefaults.standard.string(forKey: "askFixtureOutcome")
+      if let failure = asked.flatMap(QuestionFailure.init) {
+        outcome = .failed(failure)
+      } else if asked == "notInTranscript" {
         outcome = .answered(
           Answer(text: Answer.notInTranscriptText(), isFromTranscript: false, evidence: []))
-      case "offline":
-        outcome = .failed(.offline)
-      default:
+      } else {
         outcome = .answered(
           Answer(
             text: FixtureLanguage.pick(

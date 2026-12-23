@@ -80,7 +80,7 @@ struct NoteDetailView: View {
             .padding(.top, Spacing.s)
             .id(Self.rewriteID)
         }
-        if !note.segments.isEmpty {
+        if hasWords {
           Picker("Show", selection: $tab) {
             Text("Note").tag(Tab.note)
             Text("Transcript").tag(Tab.transcript)
@@ -201,7 +201,7 @@ struct NoteDetailView: View {
           Button("Add to Reminders", systemImage: "checklist") { isAddingToReminders = true }
         }
         Button("Rename", systemImage: "pencil") { actions.rename(note) }
-        if !note.segments.isEmpty {
+        if hasWords {
           RewriteMenu(note: note, rewrite: rewrite)
         }
         Button("Copy", systemImage: "doc.on.doc") { NoteActions.copy(note) }
@@ -336,6 +336,9 @@ struct NoteDetailView: View {
         }
       }
     }
+    if note.lacksSections {
+      Section { MissingSections(note: note, rewrite: rewrite) }
+    }
     ForEach(sections, id: \.heading) { section in
       Section {
         ForEach(Array(section.lines.enumerated()), id: \.offset) { _, line in
@@ -382,7 +385,7 @@ struct NoteDetailView: View {
   }
 
   /// Whether the transcript holds any words.
-  private var hasWords: Bool { note.segments.contains { !$0.text.isEmpty } }
+  private var hasWords: Bool { note.segments.hasWords }
 
   /// The Template's sections, without the lines that only say again part of
   /// the one-liner shown above them; a section left empty goes, and so does
@@ -466,9 +469,10 @@ struct NoteDetailView: View {
   /// and wrote it, its deliveries, its Series and the start sound. Quiet, and
   /// last.
   @ViewBuilder private var details: some View {
-    // Default says nothing: the row shows only a Template the Wearer chose.
+    // Default says nothing: the row shows only a Template the Wearer chose,
+    // and only once the Note is written with it.
     let writtenWithTemplate =
-      note.status == .ready && !note.segments.isEmpty
+      note.status == .ready && hasWords && !note.lacksSections
       && note.appliedTemplate.map { $0.id != .default } == true
     let stages = note.status == .ready ? note.stages : nil
     let attendees = note.calendarEvent?.attendees ?? []
@@ -486,7 +490,17 @@ struct NoteDetailView: View {
           if let transcription = stages.transcription {
             LabeledContent("Transcription") { Text(transcription.transcriberName) }
           }
-          LabeledContent("Writing") { Text(stages.writing.writerName) }
+          if let writing = stages.writing {
+            LabeledContent("Writing") { Text(writing.writerName) }
+          }
+          // Said only where it is not who wrote the rest.
+          if let sections = stages.sections, sections != stages.writing {
+            LabeledContent {
+              Text(sections.writerName)
+            } label: {
+              Text(template: "Sections")
+            }
+          }
         }
         ForEach(note.deliveries, id: \.destination) { record in
           LabeledContent {

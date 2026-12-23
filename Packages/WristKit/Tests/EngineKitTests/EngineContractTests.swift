@@ -271,7 +271,9 @@ final class AppleHarness: EngineHarness {
     let scripted = ScriptedTranscriber(
       speech: Dictionary(uniqueKeysWithValues: zip(input.segments.map(\.audio), speech)))
     transcriber.withLock { $0 = scripted }
-    return StagedEngine(appleEngine(scripted, replies: replies))
+    let apple = appleEngine(scripted, replies: replies)
+    return StagedEngine(
+      transcription: [apple], writing: [apple], sections: .failure(.writingIsApple))
   }
 
   private func appleEngine(_ scripted: ScriptedTranscriber, replies: [ContractReply])

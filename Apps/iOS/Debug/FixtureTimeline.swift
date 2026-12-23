@@ -152,6 +152,11 @@
               heading: "Blockers", text: pick("- Not discussed.", "- Không được nhắc đến.")),
           ]
         }
+        // Made while OpenAI could not write its sections.
+        notes.first { $0.title == pick("Hero image review", "Xem lại ảnh chính") }?
+          .appliedTemplate =
+          ResolvedTemplate(template: FixtureTemplates.client, source: .rule)
+          .applied
       }
       try? context.save()
     }

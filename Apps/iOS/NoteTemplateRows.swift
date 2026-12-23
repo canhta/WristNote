@@ -13,6 +13,8 @@ final class NoteRewrite {
   enum Source {
     case details
     case menu
+    /// Where the sections the Note was made without would be.
+    case sections
   }
 
   /// A re-write the Wearer has chosen and not yet confirmed.
@@ -113,6 +115,62 @@ struct NoteTemplateRows: View {
     }
     if rewrite.hasStatus(at: .details) {
       RewriteStatus(note: note, rewrite: rewrite)
+    }
+  }
+}
+
+/// In place of the sections a Note was made without: that its Template was
+/// not used, why, and what the Wearer does about it, Write Again once nothing
+/// stops it.
+struct MissingSections: View {
+  let note: Note
+  let rewrite: NoteRewrite
+  @Environment(\.noteCommands) private var commands
+  @Environment(\.openRemedy) private var openRemedy
+  @Environment(EngineSetup.self) private var engineSetup
+
+  private var block: SectionsBlock? { engineSetup.sectionsBlock }
+
+  /// What stops the sections now, or what went wrong when the Note was made.
+  private var reason: String? { block?.reason() ?? note.problem?.wearerText() }
+
+  private var remedy: SetupRemedy? {
+    block?.remedy ?? note.problem?.remedy(keySaved: engineSetup.hasOpenAIKey)
+  }
+
+  var body: some View {
+    if let applied = note.appliedTemplate {
+      VStack(alignment: .leading, spacing: Spacing.s) {
+        if applied.id == nil {
+          Text(template: "Your instruction wasn’t used.")
+        } else {
+          Text(template: "Not written with “\(applied.name)”.")
+        }
+        if rewrite.hasStatus(at: .sections) {
+          RewriteStatus(note: note, rewrite: rewrite)
+        } else {
+          if let reason {
+            Text(reason)
+              .foregroundStyle(.secondary)
+          }
+          Group {
+            if let remedy {
+              Button(remedy.title()) { openRemedy.wrappedValue = remedy }
+            } else {
+              Button {
+                rewrite.write(
+                  applied.id.map(TemplateRewrite.template) ?? .oneOff(applied.instructions),
+                  of: note.id, from: .sections, with: commands)
+              } label: {
+                Text(template: "Write Again")
+              }
+              .disabled(rewrite.isWriting)
+            }
+          }
+          .buttonStyle(.bordered)
+        }
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
     }
   }
 }
@@ -240,8 +298,8 @@ private struct RewriteConfirmation: ViewModifier {
   @Environment(\.openRemedy) private var openRemedy
   @Environment(EngineSetup.self) private var engineSetup
 
-  private var block: EngineSelection.Block? {
-    rewrite.pending?.needsEngine == true ? engineSetup.block : nil
+  private var block: SectionsBlock? {
+    rewrite.pending?.needsEngine == true ? engineSetup.sectionsBlock : nil
   }
 
   func body(content: Content) -> some View {
@@ -315,7 +373,7 @@ private struct InstructionSheet: View {
         }
         Section {
           // What stops it is said before the words are sent, not after.
-          if let block = engineSetup.block {
+          if let block = engineSetup.sectionsBlock {
             ProblemLabel(Text(block.reason()))
             Button(block.remedy.fullTitle(), systemImage: block.remedy.systemImage) {
               remedy = block.remedy
@@ -344,7 +402,7 @@ private struct InstructionSheet: View {
           } label: {
             Text(template: "Write Again")
           }
-          .disabled(trimmed.isEmpty || !engineSetup.isReady)
+          .disabled(trimmed.isEmpty || engineSetup.sectionsBlock != nil)
         }
       }
     }

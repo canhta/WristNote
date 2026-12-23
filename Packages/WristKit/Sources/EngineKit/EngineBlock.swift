@@ -89,3 +89,35 @@ extension EngineSelection.Block {
     }
   }
 }
+
+/// Why a Template's sections can't be written now. OpenAI alone writes them,
+/// and only where the Wearer lets it write (ADR-0012), so a Note Apple
+/// Intelligence writes can lack them. Thrown when they are asked for
+/// meanwhile.
+public enum SectionsBlock: Error, Hashable, Sendable {
+  /// What keeps the Engine, or OpenAI, from running.
+  case engine(EngineSelection.Block)
+  /// Writing is set to Apple Intelligence, so nothing goes to OpenAI.
+  case writingIsApple
+
+  /// What the Wearer does about it.
+  public var remedy: SetupRemedy {
+    switch self {
+    case .engine(let block): block.remedy
+    case .writingIsApple: .openSettings
+    }
+  }
+
+  /// Why, in a sentence or two, where the remedy is the button beside it.
+  public func reason(in locale: Locale = .current) -> String {
+    switch self {
+    case .engine(.openAIKeyNeeded):
+      localized("Writing with a Template needs your OpenAI key.", table: "EngineBlock", in: locale)
+    case .engine(let block): block.reason(in: locale)
+    case .writingIsApple:
+      localized(
+        "Writing with a Template needs OpenAI. Set Writing to Automatic or OpenAI.",
+        table: "EngineBlock", in: locale)
+    }
+  }
+}

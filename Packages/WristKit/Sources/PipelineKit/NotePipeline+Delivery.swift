@@ -9,7 +9,8 @@ import os
 extension NotePipeline {
   /// Sends a Note that just became ready to the Watch, notifies the Wearer,
   /// and sends it to every Destination that is on and every Destination a
-  /// matching Rule names. A to-do Destination that fails says so once. Stops
+  /// matching Rule names. A Note in which nothing was heard goes to the Watch
+  /// alone, which shows it as done. A to-do Destination that fails says so once. Stops
   /// where it is once the Note is deleted or made again, which delivers it.
   /// The Note stays `isDeliveryPending` until all of it is done, so a launch
   /// after a kill does it again, less the Destinations that have the Note.
@@ -23,6 +24,12 @@ extension NotePipeline {
     let delivered = Set(note.deliveries.map(\.destination))
     let ready = Delivery(note, audioDirectory: audioDirectory)
     guard try await awaiting(noteID, in: .ready, { await watch?.send(ready) }) != nil else {
+      return
+    }
+    // Nothing to tell the Wearer or send on; the Notes list leaves it out.
+    if note.heardNothing {
+      note.isDeliveryPending = false
+      try modelContext.save()
       return
     }
     let told = try await awaiting(noteID, in: .ready) {

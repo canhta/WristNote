@@ -166,6 +166,45 @@ import WristKitTestSupport
     #expect(agreement.waitingText(in: vietnamese) == "Chờ bạn đồng ý dùng OpenAI")
   }
 
+  /// A Template's sections go to OpenAI only where the Wearer lets it write
+  /// (ADR-0012), and the reason they don't is the one the Wearer can act on.
+  @Test func openAIWritesSectionsOnlyWhereTheSettingAndTheKeyAllowIt() throws {
+    func block(_ writing: StageSetting, key: Bool) throws -> SectionsBlock? {
+      let selection = try Self.selection(
+        transcription: .apple, writing: writing, openAIKey: key)
+      let block = try selection.plans().sectionsBlock
+      switch try? selection.engine().sections {
+      case .success(let writer):
+        #expect(writer.name == .openAI)
+        #expect(block == nil)
+      case .failure(let thrown): #expect(thrown == block)
+      case nil: #expect(block != nil)
+      }
+      return block
+    }
+
+    #expect(try block(.automatic, key: true) == nil)
+    #expect(try block(.openAI, key: true) == nil)
+    #expect(try block(.automatic, key: false) == .engine(.openAIKeyNeeded))
+    #expect(try block(.openAI, key: false) == .engine(.openAIKeyNeeded))
+    #expect(try block(.apple, key: true) == .writingIsApple)
+    #expect(try block(.apple, key: false) == .writingIsApple)
+  }
+
+  @Test func whatStopsATemplateSaysWhyAndOffersItsRemedy() {
+    let english = Locale(identifier: "en_US")
+    let key = SectionsBlock.engine(.openAIKeyNeeded)
+    let agreement = SectionsBlock.engine(.openAIAgreementNeeded)
+    let setting = SectionsBlock.writingIsApple
+
+    #expect(key.reason(in: english) == "Writing with a Template needs your OpenAI key.")
+    #expect(agreement.reason(in: english) == "What’s sent to OpenAI has changed.")
+    #expect(
+      setting.reason(in: english)
+        == "Writing with a Template needs OpenAI. Set Writing to Automatic or OpenAI.")
+    #expect([key, agreement, setting].map(\.remedy) == [.addKey, .review, .openSettings])
+  }
+
   @Test func agreeingNeedsASavedKey() throws {
     let setup = OpenAISetup(keyStore: InMemoryKeyStore())
 

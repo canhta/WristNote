@@ -69,6 +69,12 @@ public final class WatchQuestions {
     state = .waiting(question: text)
   }
 
+  /// Asks the question that got no answer once more.
+  public func askAgain() {
+    guard let current, case .failed = state else { return }
+    ask(noteID: current.noteID, text: current.text)
+  }
+
   /// Drops the question being asked or answered.
   public func cancel() {
     reset()

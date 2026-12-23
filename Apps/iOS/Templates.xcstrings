@@ -1309,6 +1309,57 @@
           }
         }
       }
+    },
+    "Not written with “%@”.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not written with “%@”."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa viết bằng mẫu “%@”."
+          }
+        }
+      }
+    },
+    "Your instruction wasn’t used.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your instruction wasn’t used."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa dùng hướng dẫn của bạn."
+          }
+        }
+      }
+    },
+    "No sections were written. Nothing was changed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No sections were written. Nothing was changed."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không viết được phần nào. Không có gì thay đổi."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

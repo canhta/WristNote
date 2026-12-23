@@ -189,12 +189,14 @@
         usage: .none)
     }
 
-    /// Each section the Template asks for, holding the fixture's first Item.
+    /// Each section the Template asks for, or one of its own for an
+    /// instruction, holding the fixture's first Item.
     func writeSections(_ input: SectionsInput) async throws -> SectionsResult {
       let line = "- \(input.items.first?.text ?? input.oneLiner)"
+      let headings = input.template.limited().sections.map(\.heading)
       return SectionsResult(
-        sections: input.template.limited().sections.map {
-          NoteSection(heading: $0.heading, text: line)
+        sections: (headings.isEmpty ? [pick("Summary", "Tóm tắt")] : headings).map {
+          NoteSection(heading: $0, text: line)
         },
         usage: .none)
     }

@@ -401,17 +401,6 @@ import WristKitTestSupport
     }
   }
 
-  // MARK: - Sections (#96)
-
-  @Test func theAppleEngineWritesNoSectionsYetAndAsksTheModelNothing() async throws {
-    let model = ScriptedLanguageModel([])
-
-    let result = try await Self.engine(model).writeSections(OpenAISectionsTests.input())
-
-    #expect(result.sections.isEmpty)
-    #expect(result.usage == .none)
-  }
-
   // MARK: - Answers (#43)
 
   private static func question(_ segments: [Segment]) -> QuestionInput {

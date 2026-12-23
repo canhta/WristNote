@@ -50,6 +50,7 @@ struct AnswerView: View {
         case .failed(let question, let failure):
           Question(text: question)
           ProblemLabel(failure.wristText)
+          Button("Try Again") { questions.askAgain() }
         }
       }
       .frame(maxWidth: .infinity, alignment: .leading)
@@ -136,8 +137,13 @@ extension QuestionFailure {
   var wristText: LocalizedStringResource {
     switch self {
     case .noteNotReady: LocalizedStringResource("This Note isn’t ready yet.")
-    case .noEngine:
-      LocalizedStringResource("Add your OpenAI key on iPhone.")
+    case .keyNeeded: LocalizedStringResource("Add your OpenAI key on iPhone.")
+    case .agreementNeeded: LocalizedStringResource("On iPhone, review what’s sent to OpenAI.")
+    case .keyUnreadable: LocalizedStringResource("iPhone couldn’t read your OpenAI key.")
+    case .appleIntelligenceUnavailable:
+      LocalizedStringResource("Apple Intelligence can’t answer now.")
+    case .transcriptionUnavailable:
+      LocalizedStringResource("Your iPhone can’t transcribe. Check Settings there.")
     case .offline:
       LocalizedStringResource("Couldn’t reach OpenAI.")
     case .failed: LocalizedStringResource("No answer.")

@@ -47,7 +47,7 @@ enum ExtractionUnchanged {
         let openAI = OpenAIEngine(
           apiKey: "offline", configuration: configuration, transport: transport,
           retryPolicy: RetryPolicy(maxRetries: 0, baseDelay: .zero, jitter: { 0 }, sleep: { _ in }))
-        let engine = StagedEngine(transcription: [openAI], writing: [openAI])
+        let engine = StagedEngine(openAI)
         let extracted = try await engine.extractNote(from: transcript, input: input)
         let made = try await engine.addingSections(
           to: extracted, noteID: input.noteID,
@@ -57,8 +57,11 @@ enum ExtractionUnchanged {
       }
 
       let plain = try await written(with: .default(in: language))
-      guard plain.requests.count == 1, plain.made == plain.extracted else {
-        problems.append("\(name): Default sent \(plain.requests.count) requests, 1 expected")
+      // A transcript without words is sent to no model (#123).
+      let calls = transcript.hasWords ? 1 : 0
+      guard plain.requests.count == calls, plain.made == plain.extracted else {
+        problems.append(
+          "\(name): Default sent \(plain.requests.count) requests, \(calls) expected")
         continue
       }
       for template in Template.builtIns(in: language) where !template.isDefault {
@@ -69,9 +72,10 @@ enum ExtractionUnchanged {
         } else if shaped.made.draft.with(sections: []) != plain.made.draft {
           problems.append(
             "\(name), \(template.id.rawValue): the Note differs from Default's beyond its sections")
-        } else if shaped.requests.count != 2 {
+        } else if shaped.requests.count != 2 * calls {
           problems.append(
-            "\(name), \(template.id.rawValue): \(shaped.requests.count) requests, 2 expected")
+            "\(name), \(template.id.rawValue): \(shaped.requests.count) requests, \(2 * calls) expected"
+          )
         } else {
           passes += 1
         }

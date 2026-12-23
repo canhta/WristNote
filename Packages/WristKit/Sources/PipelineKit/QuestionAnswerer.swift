@@ -57,9 +57,15 @@ public actor QuestionAnswerer: ModelActor {
       )
       return reply(.failed(.failed))
     }
-    guard let note = stored, note.status == .ready, !note.segments.isEmpty
+    guard let note = stored, note.status == .ready
     else { return reply(.failed(.noteNotReady)) }
     let transcript = note.segments
+    // No Engine is asked to answer from nothing (#123).
+    guard transcript.hasWords else {
+      return reply(
+        .answered(Answer(text: Answer.notInTranscriptText(), isFromTranscript: false, evidence: []))
+      )
+    }
     let recordedAt = note.recordedAt
     let recordingMilliseconds = note.recording?.durationMilliseconds ?? 0
     let audio = note.recording.flatMap { $0.hasAudio ? $0.audioFileName : nil }
@@ -72,7 +78,7 @@ public actor QuestionAnswerer: ModelActor {
       log.info(
         "Question \(question.questionID, privacy: .public): the Engine can't run: \(String(describing: error), privacy: .public)"
       )
-      return reply(.failed(.noEngine))
+      return reply(.failed(error.questionFailure))
     }
 
     let result: AnswerResult
@@ -180,6 +186,19 @@ public actor QuestionAnswerer: ModelActor {
 
   private func note(_ noteID: UUID) throws -> Note? {
     try modelContext.fetch(FetchDescriptor<Note>(predicate: #Predicate { $0.id == noteID })).first
+  }
+}
+
+extension EngineSelection.Block {
+  /// The reason as the Watch is told it, which has the words.
+  fileprivate var questionFailure: QuestionFailure {
+    switch self {
+    case .openAIKeyNeeded: .keyNeeded
+    case .openAIAgreementNeeded: .agreementNeeded
+    case .openAIKeyUnreadable: .keyUnreadable
+    case .appleIntelligenceUnavailable: .appleIntelligenceUnavailable
+    case .onDeviceTranscriptionUnavailable: .transcriptionUnavailable
+    }
   }
 }
 

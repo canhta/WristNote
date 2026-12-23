@@ -36,11 +36,16 @@ struct TemplatePreviewSection: View {
   }
 
   private var candidates: [Note] {
-    deletions.listed(notes).filter { $0.status == .ready && !$0.segments.isEmpty }
+    deletions.listed(notes).filter { $0.status == .ready && $0.segments.hasWords }
   }
 
   private var selected: Note? {
     candidates.first { $0.id == noteID } ?? candidates.first
+  }
+
+  /// Why the Template can't be previewed now, said before it is tried.
+  private var block: SectionsBlock? {
+    template.asksForSections ? engineSetup.sectionsBlock : nil
   }
 
   private var isWorking: Bool {
@@ -66,62 +71,10 @@ struct TemplatePreviewSection: View {
           Text(template: "Try it on")
         }
         .tint(.secondary)
-        Button {
-          guard let note = selected else { return }
-          preview(note)
-        } label: {
-          Label {
-            Text(template: "Preview")
-          } icon: {
-            Image(systemName: "eye")
-          }
-        }
-        .disabled(!isReady || isWorking)
-        switch phase {
-        case .idle:
-          EmptyView()
-        case .working, .applying:
-          HStack(spacing: Spacing.s) {
-            ProgressView()
-            if case .applying = phase {
-              Text(template: "Writing the Note again…")
-            } else {
-              Text(template: "Writing a preview…")
-            }
-          }
-          .foregroundStyle(.secondary)
-          .accessibilityElement(children: .combine)
-        case .failed(let error):
-          ProblemLabel(error.templateProblem)
-            .font(.subheadline)
-          if let remedy = error.templateRemedy(keySaved: engineSetup.hasOpenAIKey) {
-            Button(remedy.fullTitle(), systemImage: remedy.systemImage) {
-              phase = .idle
-              self.remedy = remedy
-            }
-          }
-        case .showing(let result, let noteID, let mode):
-          PreviewResult(result: result, template: template)
-          Button {
-            Task { await use(on: noteID) }
-          } label: {
-            Label {
-              Text(template: "Use for This Note")
-            } icon: {
-              Image(systemName: "checkmark.circle")
-            }
-          }
-          if mode != .auto {
-            Button {
-              makeDefault(mode)
-            } label: {
-              Label {
-                Text(template: "Make Default for \(mode.templateName)")
-              } icon: {
-                Image(systemName: "star")
-              }
-            }
-          }
+        if let block {
+          problem(Text(block.reason()), remedy: block.remedy)
+        } else {
+          previewRows
         }
       }
     } header: {
@@ -134,6 +87,74 @@ struct TemplatePreviewSection: View {
     }
     .remedySheet($remedy)
     .onChange(of: template) { phase = .idle }
+  }
+
+  /// Why there is no preview, and the row that does something about it.
+  @ViewBuilder private func problem(_ why: Text, remedy: SetupRemedy?) -> some View {
+    ProblemLabel(why)
+      .font(.subheadline)
+    if let remedy {
+      Button(remedy.fullTitle(), systemImage: remedy.systemImage) {
+        phase = .idle
+        self.remedy = remedy
+      }
+    }
+  }
+
+  /// Preview, then what it made of the Note and what to do with it.
+  @ViewBuilder private var previewRows: some View {
+    Button {
+      guard let note = selected else { return }
+      preview(note)
+    } label: {
+      Label {
+        Text(template: "Preview")
+      } icon: {
+        Image(systemName: "eye")
+      }
+    }
+    .disabled(!isReady || isWorking)
+    switch phase {
+    case .idle:
+      EmptyView()
+    case .working, .applying:
+      HStack(spacing: Spacing.s) {
+        ProgressView()
+        if case .applying = phase {
+          Text(template: "Writing the Note again…")
+        } else {
+          Text(template: "Writing a preview…")
+        }
+      }
+      .foregroundStyle(.secondary)
+      .accessibilityElement(children: .combine)
+    case .failed(let error):
+      problem(
+        error.templateProblem,
+        remedy: error.templateRemedy(keySaved: engineSetup.hasOpenAIKey))
+    case .showing(let result, let noteID, let mode):
+      PreviewResult(result: result, template: template)
+      Button {
+        Task { await use(on: noteID) }
+      } label: {
+        Label {
+          Text(template: "Use for This Note")
+        } icon: {
+          Image(systemName: "checkmark.circle")
+        }
+      }
+      if mode != .auto {
+        Button {
+          makeDefault(mode)
+        } label: {
+          Label {
+            Text(template: "Make Default for \(mode.templateName)")
+          } icon: {
+            Image(systemName: "star")
+          }
+        }
+      }
+    }
   }
 
   private func preview(_ note: Note) {
