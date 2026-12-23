@@ -53,8 +53,7 @@ public struct CassetteFolder: Sendable {
 /// Note.
 public struct RecordCommand: Sendable {
   public let options: EvalOptions
-  public let configuration: ModelConfiguration
-  let description: RunDescription
+  let system: RunSession.System
   let now: @Sendable () -> Date
 
   public init(
@@ -62,12 +61,8 @@ public struct RecordCommand: Sendable {
     now: @escaping @Sendable () -> Date = { Date() }
   ) {
     self.options = options
-    self.configuration = configuration
     self.now = now
-    description = RunDescription(
-      engine: engine, configuration: configuration, keywords: options.keywords, runs: options.runs,
-      template: options.template,
-      transcription: options.transcription)
+    system = RunSession.System(options: options, engine: engine, configuration: configuration)
   }
 
   /// Runs and returns the exit code: 0 when every fixture was recorded, 1
@@ -93,22 +88,14 @@ public struct RecordCommand: Sendable {
       )
       return 2
     }
-    let evaluation = Evaluation(
-      fixtures: options.fixtures, configuration: configuration, keywords: options.keywords,
-      runs: options.runs, filter: options.filter, sample: options.sample,
-      builtInTemplate: options.template)
+    let session = RunSession(options: options)
     let folder = CassetteFolder(root: options.cassettes, set: options.fixtureSet)
     do {
-      let count = try evaluation.fixtureNames().count
+      let count = try session.admit(system)
       let engine = try makeEngine()
       let judge = options.judge ? RecordingJudge(try makeJudge()) : nil
-      var calibration: Calibration?
-      if let judge {
-        let calibrated = try await CalibrationSplit.heldOut.calibrate(judge)
-        EvalCommand.calibrationLines(calibrated).forEach(print)
-        calibration = calibrated
-      }
-      let report = try await evaluation.run(engine, judge: judge)
+      let calibrated = try await session.calibrate(judge, print: print)
+      let report = try await system.evaluation.run(engine, judge: judge)
       let book = await judge?.book
       var recorded = 0
       var unrecorded: [String] = []
@@ -131,24 +118,17 @@ public struct RecordCommand: Sendable {
       print(
         "Recorded \(recorded) of \(count) fixtures in \(folder.cassettes.path()); baseline rewritten from every cassette there. Cost \(EvalCommand.dollars(report.totalCost))"
       )
-      var judgeRecord: JudgeRecord?
-      if let judge, let calibration {
-        let cost = ModelConfiguration.judge.cost(of: await judge.tokens())
+      let judgeRecord = await calibrated?.record()
+      if let judgeRecord {
         print(
-          "Judge cost \(EvalCommand.dollars(cost)) (\(judge.model): calibration, matching and questions)"
+          "Judge cost \(EvalCommand.dollars(judgeRecord.cost)) (\(judgeRecord.model): calibration, matching and questions)"
         )
-        judgeRecord = JudgeRecord(model: judge.model, calibration: calibration, cost: cost)
       }
       print("Runtime \(EvalCommand.minutes(report.totalSeconds))")
-      let record = RunRecord(
-        date: now(), set: options.fixtureSet, description: description, report: report,
-        judge: judgeRecord, spend: await spend())
-      if let results = options.results {
-        let file = try record.write(under: results)
-        print(
-          "Report \(file.lastPathComponent) and its Markdown report in \(record.folder(under: results).path())"
-        )
-      }
+      try session.write(
+        session.record(
+          system, report: report, judge: judgeRecord, spend: await spend(), date: now()),
+        verb: "Report", print: print)
       for name in unrecorded { print("\(name)  FAILED in every take, no cassette written") }
       return unrecorded.isEmpty ? 0 : 1
     } catch {

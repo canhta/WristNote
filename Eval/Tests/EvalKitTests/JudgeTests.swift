@@ -72,7 +72,7 @@ actor KnownJudge: Judge {
     return AdherenceVerdict(reason: "fake", present: present, pass: present)
   }
 
-  func tokens() -> TokenUsage { TokenUsage(input: 1_000_000, cachedInput: 0, output: 0) }
+  func cost() -> Decimal { Decimal(1) / 10 }
 }
 
 @Suite struct JudgeGateTests {
@@ -294,7 +294,7 @@ actor KnownJudge: Judge {
       func adheres(_ check: AdherenceCheck) -> AdherenceVerdict {
         AdherenceVerdict(reason: "", present: false, pass: false)
       }
-      func tokens() -> TokenUsage { TokenUsage(input: 0, cachedInput: 0, output: 0) }
+      func cost() -> Decimal { 0 }
     }
     let gold = Self.gold([
       GoldItem(kind: .commitment, text: "Send Lan the deck.", mustMention: ["lan", "deck"])
@@ -319,7 +319,7 @@ actor KnownJudge: Judge {
       func adheres(_ check: AdherenceCheck) -> AdherenceVerdict {
         AdherenceVerdict(reason: "", present: true, pass: true)
       }
-      func tokens() -> TokenUsage { TokenUsage(input: 0, cachedInput: 0, output: 0) }
+      func cost() -> Decimal { 0 }
     }
     let gold = Self.gold([
       GoldItem(kind: .commitment, text: "Call the dentist tomorrow.", mustMention: ["dentist"])
@@ -524,15 +524,30 @@ actor ResponsesTransport: HTTPTransport {
       GoldQuestion(question: "What?", answer: "The deck."), in: "- Send the deck.")
 
     #expect(await transport.requests.count == 2)
-    let tokens = await judge.tokens()
-    #expect(tokens.input == 2_000_000)
     // 2M input tokens at gpt-6-luna's $0.10 per million.
-    #expect(ModelConfiguration.judge.cost(of: tokens) == Decimal(string: "0.2"))
+    #expect(await judge.cost() == Decimal(string: "0.2"))
     let answer = try #require(try await inputs(transport).last)
     #expect(answer["instructions"] as? String == (try JudgePrompt.answer.text()))
     #expect(
       answer["input"] as? String
         == "Question: What?\nReference answer: The deck.\n\nNote:\n- Send the deck.")
+  }
+
+  @Test func aJudgeOnAnotherModelIsPricedAtThatModel() async throws {
+    let transport = verdictTransport(pass: true)
+    let judge = try InferenceSetup(
+      key: "test", transport: transport, judgeModel: "gpt-5.4-mini"
+    ).judge()
+    var lines: [String] = []
+
+    let exit = await (try CalibrateCommand(["--split", "tuning"])).run(
+      makeJudge: { judge }, print: { lines.append($0) }, fail: { Issue.record("\($0)") })
+
+    #expect(exit == 0)
+    // 1M input tokens a request at gpt-5.4-mini's $0.75 per million.
+    let cost = Decimal(await transport.requests.count) * Decimal(75) / 100
+    #expect(await judge.cost() == cost)
+    #expect(lines.last == "Judge cost          \(EvalCommand.dollars(cost))")
   }
 
   @Test func theAdherenceJudgeAnswersEachStepAndThePassFollowsFromThem() async throws {

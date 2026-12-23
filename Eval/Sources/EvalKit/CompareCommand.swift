@@ -137,7 +137,7 @@ public struct CompareOptions: Sendable {
 /// paired comparison, as JSON and as a Markdown report. A golden comparison
 /// holds aggregates only: no fixture name, transcript or Item (ADR-0008); a
 /// dev one keeps the dev detail of each run, in `Eval/Results/dev`.
-public struct ComparisonRecord: Codable, Hashable, Sendable {
+public struct ComparisonRecord: ResultRecord, Codable, Hashable, Sendable {
   public let date: Date
   /// The two systems as written on the command line.
   public let systems: [String]
@@ -150,20 +150,7 @@ public struct ComparisonRecord: Codable, Hashable, Sendable {
     "\(a.set)-compare-" + a.baseName.dropFirst("\(a.set)-".count)
   }
 
-  public var fileName: String { "\(baseName).json" }
-
-  @discardableResult
-  public func write(under results: URL) throws -> URL {
-    let folder = a.folder(under: results)
-    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-    let encoder = JSONEncoder()
-    encoder.dateEncodingStrategy = .iso8601
-    encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-    let file = folder.appending(path: fileName)
-    try encoder.encode(self).write(to: file, options: .atomic)
-    try Data(markdown.utf8).write(to: folder.appending(path: "\(baseName).md"), options: .atomic)
-    return file
-  }
+  public func folder(under results: URL) -> URL { a.folder(under: results) }
 }
 
 /// `eval compare`: runs two systems over the same fixtures, `runs` times
@@ -195,85 +182,44 @@ public struct CompareCommand: Sendable {
     fail: (String) -> Void
   ) async -> Int32 {
     let shared = options.shared
+    let session = RunSession(options: shared)
     do {
-      let sides = [options.options(of: .a), options.options(of: .b)]
-      let configurations = try sides.map { try $0.configuration() }
-      let evaluations = zip(sides, configurations).map { side, configuration in
-        Evaluation(
-          fixtures: shared.fixtures, configuration: configuration, keywords: side.keywords,
-          runs: shared.runs, filter: shared.filter, sample: shared.sample,
-          builtInTemplate: side.template, transcription: shared.transcription)
+      let systems = try [options.options(of: .a), options.options(of: .b)].map {
+        RunSession.System(
+          options: $0, engine: $0.stages.name, configuration: try $0.configuration())
       }
-      let count: Int
-      do {
-        count = try evaluations[0].fixtureNames().count
-      } catch is NoFixtures {
-        fail(
-          "eval compare: no fixtures (folders with a gold.json or variant.json) in \(shared.fixtures.path())"
-        )
-        return 2
-      }
-      if shared.fixtureSet == .golden {
-        let unreviewed = try evaluations[0].unreviewedFixtureCount()
-        guard unreviewed == 0 else {
-          fail(
-            "eval compare: \(unreviewed) of \(count) gold Notes in the golden set are not reviewed (\"reviewed\": false)"
-          )
-          return 2
-        }
-      }
+      let count = try session.admit(systems[0])
       let judge = shared.judge ? try makeJudge() : nil
-      if let judge, let refusal = Self.judgeRefusal(judge.model, configurations: configurations) {
+      if let judge,
+        let refusal = Self.judgeRefusal(judge.model, configurations: systems.map(\.configuration))
+      {
         fail("eval compare: \(refusal)")
         return 2
       }
-      var calibration: Calibration?
-      if let judge {
-        let calibrated = try await CalibrationSplit.heldOut.calibrate(judge)
-        EvalCommand.calibrationLines(calibrated).forEach(print)
-        if shared.fixtureSet == .golden && !calibrated.agreement.passesGate {
-          fail("eval compare: " + EvalCommand.gateMessage(calibrated.agreement, model: judge.model))
-          return 2
-        }
-        calibration = calibrated
-      }
+      let calibrated = try await session.calibrate(judge, print: print)
       var reports: [EvalReport] = []
-      for (evaluation, configuration) in zip(evaluations, configurations) {
-        reports.append(try await evaluation.run(try makeEngine(configuration), judge: judge))
+      for system in systems {
+        reports.append(
+          try await system.evaluation.run(try makeEngine(system.configuration), judge: judge))
       }
       let comparison = try reports[0].compare(to: reports[1])
       printComparison(comparison, fixtures: count, print)
-      var judgeRecord: JudgeRecord?
-      if let judge, let calibration {
-        let cost = ModelConfiguration.judge.cost(of: await judge.tokens())
+      let judgeRecord = await calibrated?.record()
+      if let judgeRecord {
         print(
-          "Judge cost          \(EvalCommand.dollars(cost))  (\(judge.model): calibration, matching and questions, both systems)"
+          "Judge cost          \(EvalCommand.dollars(judgeRecord.cost))  (\(judgeRecord.model): calibration, matching and questions, both systems)"
         )
-        judgeRecord = JudgeRecord(model: judge.model, calibration: calibration, cost: cost)
       }
-      if shared.fixtureSet.isTunable || judgeRecord != nil {
-        let date = now()
-        let spent = await spend()
-        let records = (0..<2).map { index in
-          RunRecord(
-            date: date, set: shared.fixtureSet,
-            description: RunDescription(
-              engine: sides[index].stages.name, configuration: configurations[index],
-              keywords: sides[index].keywords, runs: shared.runs, template: sides[index].template,
-              transcription: shared.transcription,
-              spokenLanguage: shared.spokenLanguage),
-            report: reports[index], judge: judgeRecord, spend: spent)
-        }
-        let record = ComparisonRecord(
+      let date = now()
+      let spent = await spend()
+      let records = zip(systems, reports).map { system, report in
+        session.record(system, report: report, judge: judgeRecord, spend: spent, date: date)
+      }
+      try session.write(
+        ComparisonRecord(
           date: date, systems: [options.a.text, options.b.text], a: records[0], b: records[1],
-          comparison: comparison)
-        if let results = shared.results {
-          let file = try record.write(under: results)
-          print(
-            "Recorded \(file.lastPathComponent) and its Markdown report in \(records[0].folder(under: results).path())"
-          )
-        }
-      }
+          comparison: comparison),
+        print: print)
       return reports.allSatisfy { $0.failures == 0 } ? 0 : 1
     } catch {
       fail("eval compare: \(error)")

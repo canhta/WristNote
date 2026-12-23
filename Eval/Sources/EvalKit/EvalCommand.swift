@@ -10,8 +10,7 @@ import Foundation
 /// edit (ADR-0008).
 public struct EvalCommand: Sendable {
   public let options: EvalOptions
-  public let configuration: ModelConfiguration
-  let description: RunDescription
+  let system: RunSession.System
   let now: @Sendable () -> Date
 
   public init(
@@ -19,13 +18,8 @@ public struct EvalCommand: Sendable {
     now: @escaping @Sendable () -> Date = { Date() }
   ) {
     self.options = options
-    self.configuration = configuration
     self.now = now
-    description = RunDescription(
-      engine: engine, configuration: configuration, keywords: options.keywords, runs: options.runs,
-      template: options.template,
-      transcription: options.transcription,
-      spokenLanguage: options.stages.transcription == .apple ? options.spokenLanguage : nil)
+    system = RunSession.System(options: options, engine: engine, configuration: configuration)
   }
 
   /// Runs and returns the exit code: 0 when every fixture scored, 1 when
@@ -40,63 +34,38 @@ public struct EvalCommand: Sendable {
     print: (String) -> Void,
     fail: (String) -> Void
   ) async -> Int32 {
-    let fixtures = options.fixtures
-    let evaluation = Evaluation(
-      fixtures: fixtures, configuration: configuration, keywords: options.keywords,
-      runs: options.runs, filter: options.filter, sample: options.sample,
-      builtInTemplate: options.template, transcription: options.transcription)
+    let session = RunSession(options: options)
     do {
-      let count: Int
-      do {
-        count = try evaluation.fixtureNames().count
-      } catch is NoFixtures {
-        fail(emptyMessage(fixtures))
-        return 2
-      }
-      if options.fixtureSet == .golden {
-        let unreviewed = try evaluation.unreviewedFixtureCount()
-        guard unreviewed == 0 else {
-          fail(unreviewedMessage(unreviewed, of: count))
-          return 2
-        }
-      }
+      let count = try session.admit(system)
       let engine = try makeEngine()
       let judge = options.judge ? try makeJudge() : nil
-      printHeader(fixtures: count, folder: fixtures, judge: judge, print)
-      var calibration: Calibration?
-      if let judge {
-        let calibrated = try await CalibrationSplit.heldOut.calibrate(judge)
-        Self.calibrationLines(calibrated).forEach(print)
-        if options.fixtureSet == .golden && !calibrated.agreement.passesGate {
-          fail("eval: " + Self.gateMessage(calibrated.agreement, model: judge.model))
-          return 2
-        }
-        calibration = calibrated
-      }
-      let report = try await evaluation.run(engine, judge: judge)
+      printHeader(fixtures: count, folder: options.fixtures, judge: judge, print)
+      let calibrated = try await session.calibrate(judge, print: print)
+      let report = try await system.evaluation.run(engine, judge: judge)
       switch options.fixtureSet {
       case .dev, .templates: printDev(report, print)
       case .golden: printGolden(report, print)
       }
       printSummary(report, print)
-      var judgeRecord: JudgeRecord?
-      if let judge, let calibration {
-        let cost = ModelConfiguration.judge.cost(of: await judge.tokens())
+      let judgeRecord = await calibrated?.record()
+      if let judgeRecord {
         print(
-          "Judge cost          \(Self.dollars(cost))  (\(judge.model): calibration, matching and questions)"
-        )
-        judgeRecord = JudgeRecord(model: judge.model, calibration: calibration, cost: cost)
-      }
-      let record = RunRecord(
-        date: now(), set: options.fixtureSet, description: description, report: report,
-        judge: judgeRecord, spend: await spend())
-      if let results = options.results {
-        let file = try record.write(under: results)
-        print(
-          "Recorded \(file.lastPathComponent) and its Markdown report in \(record.folder(under: results).path())"
+          "Judge cost          \(Self.dollars(judgeRecord.cost))  (\(judgeRecord.model): calibration, matching and questions)"
         )
       }
+      try session.write(
+        session.record(
+          system, report: report, judge: judgeRecord, spend: await spend(), date: now()),
+        print: print)
       return report.failures == 0 ? 0 : 1
+    } catch is NoFixtures {
+      fail(emptyMessage(options.fixtures))
+      return 2
+    } catch let error as RunSession.Unreviewed {
+      fail(
+        "eval: \(error). A golden run scores against reviewed gold Notes only: someone who did not write a gold Note checks it against its transcript with the checklist in Eval/Fixtures/GOLD.md, then sets \"reviewed\": true (#9)"
+      )
+      return 2
     } catch {
       fail("eval: \(error)")
       return 2
@@ -112,16 +81,6 @@ public struct EvalCommand: Sendable {
     case .golden:
       "eval: the golden set is empty: no fixture folder with a gold.json in \(fixtures.path()). It holds real recordings others published openly, with reviewed gold Notes (#9, ADR-0008)"
     }
-  }
-
-  /// Names no fixture: a golden fixture stays unnamed in every output.
-  private func unreviewedMessage(_ unreviewed: Int, of count: Int) -> String {
-    "eval: \(unreviewed) of \(count) gold Notes in the golden set are not reviewed (\"reviewed\": false). A golden run scores against reviewed gold Notes only: someone who did not write a gold Note checks it against its transcript with the checklist in Eval/Fixtures/GOLD.md, then sets \"reviewed\": true (#9)"
-  }
-
-  /// Why a golden run refuses the judge.
-  static func gateMessage(_ agreement: Agreement, model: String) -> String {
-    "the judge \(model) agrees with \(percent(agreement.accuracy)) of the held-out calibration pairs, kappa \(String(format: "%.3f", agreement.kappa)); a golden run needs at least \(percent(Agreement.minimumAccuracy)) and \(String(format: "%.1f", Agreement.minimumKappa)) (ADR-0009). Tune the judge prompt on the tuning split only (`eval calibrate --split tuning`), or choose another judge model."
   }
 
   /// The judge's agreement with a calibration split: the gate's numbers,
@@ -192,6 +151,7 @@ public struct EvalCommand: Sendable {
   private func printHeader(
     fixtures: Int, folder: URL, judge: (any Judge)?, _ print: (String) -> Void
   ) {
+    let description = system.description
     print("Engine: \(description.engine)")
     print(
       "  transcription \(description.transcriptionModel), languages \(description.languages.isEmpty ? "none" : description.languages.joined(separator: "+")), keywords \(description.keywords ? "on" : "off")"

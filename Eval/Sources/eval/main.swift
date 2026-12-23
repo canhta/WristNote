@@ -42,136 +42,115 @@ import Foundation
 /// that no Template reaches extraction; the judge's held-out agreement on template adherence, each
 /// built-in Template's adherence, and the fixed rules under adversarial Templates. `--check` runs
 /// only the offline checks.
-/// What the run spent on OpenAI, and what its caches saved.
-func printUsage(of setup: InferenceSetup?) async {
-  guard let setup else { return }
-  for line in await setup.costSummary().lines() { print(line) }
+
+/// The one `InferenceSetup` of a run, made when its first Engine or judge is
+/// asked for, so a command that refuses to start never reads the key and all
+/// a run's calls are counted in one place.
+final class RunSetup {
+  private let options: EvalOptions
+  private var made: InferenceSetup?
+
+  init(options: EvalOptions) { self.options = options }
+
+  private func setup() throws -> InferenceSetup {
+    let setup = try made ?? InferenceSetup(options: options)
+    made = setup
+    return setup
+  }
+
+  func engine(_ configuration: ModelConfiguration) throws -> any Engine {
+    try setup().engine(configuration: configuration)
+  }
+
+  func judge() throws -> any Judge { try setup().judge() }
+
+  /// What the run spent on OpenAI, and what its caches saved; `nil` when it
+  /// asked for no Engine or judge.
+  func spend() async -> CostSummary? { await made?.costSummary() }
 }
 
-func run() async -> Int32 {
-  let arguments = Array(CommandLine.arguments.dropFirst())
-  if arguments.first == "record" { return await record(Array(arguments.dropFirst())) }
-  if arguments.first == "baseline" { return baseline(Array(arguments.dropFirst())) }
-  if arguments.first == "compare" { return await compare(Array(arguments.dropFirst())) }
-  if arguments.first == "calibrate" { return await calibrate(Array(arguments.dropFirst())) }
-  if arguments.first == "gate" { return await gate(Array(arguments.dropFirst())) }
+func say(_ line: String) { print(line) }
+
+func complain(_ line: String) { FileHandle.standardError.write(Data("\(line)\n".utf8)) }
+
+/// Runs one command and returns its exit code: 2, with the error under the
+/// command's `name`, when its command line is refused.
+func perform(_ name: String, _ command: () async throws -> Int32) async -> Int32 {
   do {
-    let options = try EvalOptions.commandLine(arguments)
-    let configuration = try options.configuration()
-    var setup: InferenceSetup?
-    let exit = await EvalCommand(
-      options: options, engine: options.stages.name, configuration: configuration
-    ).run(
-      makeEngine: {
-        let made = try InferenceSetup(options: options)
-        setup = made
-        return try made.engine(configuration: configuration)
-      },
-      makeJudge: { try (setup ?? InferenceSetup(options: options)).judge() },
-      spend: { await setup?.costSummary() },
-      print: { print($0) },
-      fail: { FileHandle.standardError.write(Data("\($0)\n".utf8)) })
-    await printUsage(of: setup)
-    return exit
+    return try await command()
   } catch {
-    FileHandle.standardError.write(Data("eval: \(error)\n".utf8))
+    complain("\(name): \(error)")
     return 2
   }
 }
 
-func compare(_ arguments: [String]) async -> Int32 {
-  do {
-    let options = try CompareOptions.commandLine(arguments)
-    var setup: InferenceSetup?
-    let exit = await CompareCommand(options: options).run(
-      makeEngine: { configuration in
-        let made = try setup ?? InferenceSetup(options: options.shared)
-        setup = made
-        return try made.engine(configuration: configuration)
-      },
-      makeJudge: { try (setup ?? InferenceSetup(options: options.shared)).judge() },
-      spend: { await setup?.costSummary() },
-      print: { print($0) },
-      fail: { FileHandle.standardError.write(Data("\($0)\n".utf8)) })
-    await printUsage(of: setup)
-    return exit
-  } catch {
-    FileHandle.standardError.write(Data("eval compare: \(error)\n".utf8))
-    return 2
+/// Runs `command` with the setup `options` ask for, then prints what it spent.
+func spending(_ options: EvalOptions, _ command: (RunSetup) async -> Int32) async -> Int32 {
+  let setup = RunSetup(options: options)
+  let exit = await command(setup)
+  await setup.spend()?.lines().forEach(say)
+  return exit
+}
+
+func run(_ arguments: [String]) async -> Int32 {
+  let rest = Array(arguments.dropFirst())
+  switch arguments.first {
+  case "record":
+    return await perform("eval record") {
+      let options = try EvalOptions.commandLine(rest)
+      let configuration = try options.configuration()
+      return await spending(options) { setup in
+        await RecordCommand(
+          options: options, engine: options.stages.name, configuration: configuration
+        ).run(
+          makeEngine: { try setup.engine(configuration) }, makeJudge: setup.judge,
+          spend: setup.spend, print: say, fail: complain)
+      }
+    }
+  case "baseline":
+    return await perform("eval baseline") {
+      let options = try EvalOptions.commandLine(rest)
+      let folder = CassetteFolder(root: options.cassettes, set: options.fixtureSet)
+      let baseline = try folder.rewriteBaseline()
+      say("Rewrote \(folder.baseline.path()) from \(baseline.fixtures.count) cassettes")
+      return 0
+    }
+  case "compare":
+    return await perform("eval compare") {
+      let options = try CompareOptions.commandLine(rest)
+      return await spending(options.shared) { setup in
+        await CompareCommand(options: options).run(
+          makeEngine: setup.engine, makeJudge: setup.judge, spend: setup.spend, print: say,
+          fail: complain)
+      }
+    }
+  case "calibrate":
+    return await perform("eval calibrate") {
+      let command = try CalibrateCommand(rest)
+      return await command.run(
+        makeJudge: RunSetup(options: command.options).judge, print: say, fail: complain)
+    }
+  case "gate":
+    return await perform("eval gate") {
+      let options = try GateOptions.commandLine(rest)
+      return await spending(try options.evaluation) { setup in
+        await TemplatesGate(options: options).run(
+          makeEngine: setup.engine, makeJudge: setup.judge, print: say, fail: complain)
+      }
+    }
+  default:
+    return await perform("eval") {
+      let options = try EvalOptions.commandLine(arguments)
+      let configuration = try options.configuration()
+      return await spending(options) { setup in
+        await EvalCommand(
+          options: options, engine: options.stages.name, configuration: configuration
+        ).run(
+          makeEngine: { try setup.engine(configuration) }, makeJudge: setup.judge,
+          spend: setup.spend, print: say, fail: complain)
+      }
+    }
   }
 }
 
-func gate(_ arguments: [String]) async -> Int32 {
-  do {
-    let options = try GateOptions.commandLine(arguments)
-    let evaluation = try options.evaluation
-    var setup: InferenceSetup?
-    let exit = await TemplatesGate(options: options).run(
-      makeEngine: { configuration in
-        let made = try setup ?? InferenceSetup(options: evaluation)
-        setup = made
-        return try made.engine(configuration: configuration)
-      },
-      makeJudge: { try (setup ?? InferenceSetup(options: evaluation)).judge() },
-      print: { print($0) },
-      fail: { FileHandle.standardError.write(Data("\($0)\n".utf8)) })
-    await printUsage(of: setup)
-    return exit
-  } catch {
-    FileHandle.standardError.write(Data("eval gate: \(error)\n".utf8))
-    return 2
-  }
-}
-
-func record(_ arguments: [String]) async -> Int32 {
-  do {
-    let options = try EvalOptions.commandLine(arguments)
-    let configuration = try options.configuration()
-    var setup: InferenceSetup?
-    let exit = await RecordCommand(
-      options: options, engine: options.stages.name, configuration: configuration
-    ).run(
-      makeEngine: {
-        let made = try InferenceSetup(options: options)
-        setup = made
-        return try made.engine(configuration: configuration)
-      },
-      makeJudge: { try (setup ?? InferenceSetup(options: options)).judge() },
-      spend: { await setup?.costSummary() },
-      print: { print($0) },
-      fail: { FileHandle.standardError.write(Data("\($0)\n".utf8)) })
-    await printUsage(of: setup)
-    return exit
-  } catch {
-    FileHandle.standardError.write(Data("eval record: \(error)\n".utf8))
-    return 2
-  }
-}
-
-func baseline(_ arguments: [String]) -> Int32 {
-  do {
-    let options = try EvalOptions.commandLine(arguments)
-    let folder = CassetteFolder(root: options.cassettes, set: options.fixtureSet)
-    let baseline = try folder.rewriteBaseline()
-    print("Rewrote \(folder.baseline.path()) from \(baseline.fixtures.count) cassettes")
-    return 0
-  } catch {
-    FileHandle.standardError.write(Data("eval baseline: \(error)\n".utf8))
-    return 2
-  }
-}
-
-func calibrate(_ arguments: [String]) async -> Int32 {
-  do {
-    let command = try CalibrateCommand(arguments)
-    return await command.run(
-      makeJudge: { try InferenceSetup(options: command.options).judge() },
-      print: { print($0) },
-      fail: { FileHandle.standardError.write(Data("\($0)\n".utf8)) })
-  } catch {
-    FileHandle.standardError.write(Data("eval calibrate: \(error)\n".utf8))
-    return 2
-  }
-}
-
-exit(await run())
+exit(await run(Array(CommandLine.arguments.dropFirst())))

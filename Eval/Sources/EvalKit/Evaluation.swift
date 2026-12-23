@@ -437,11 +437,6 @@ public struct RunTotals: Codable, Hashable, Sendable {
   public var criticalErrorsPerHour: Double {
     recordingHours == 0 ? 0 : Double(endToEnd.criticalErrors) / recordingHours
   }
-
-  /// Severity-weighted errors per hour of Recording, end to end.
-  public var weightedErrorsPerHour: Double {
-    recordingHours == 0 ? 0 : Double(endToEnd.weightedErrors) / recordingHours
-  }
 }
 
 /// Extraction scores pooled over fixtures.
