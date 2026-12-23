@@ -12,7 +12,7 @@ struct WristNoteWatchApp: App {
   @State private var recording: RecordingSession
   @State private var sync: RecordingSync
   @State private var questions: QuestionModel
-  @State private var evidencePlayer = EvidencePlayer()
+  @State private var evidencePlayer: EvidencePlayer
   @State private var preferences: DoubleTapPreferences
   @State private var templates = WatchTemplates()
   @State private var path: [WatchNote] = []
@@ -54,6 +54,7 @@ struct WristNoteWatchApp: App {
     )
     let sync = RecordingSync(sender: link.sender)
     let alerts = WatchRecordingAlerts()
+    let evidencePlayer = EvidencePlayer()
     let recording = RecordingSession(
       source: WatchRecordingFeedback.source,
       recordedOn: .watch,
@@ -61,6 +62,7 @@ struct WristNoteWatchApp: App {
       store: chunks,
       alerts: alerts,
       startSound: WatchRecordingFeedback.startSound,
+      playback: evidencePlayer,
       battery: WatchBattery(),
       feedback: WatchRecordingFeedback(alerts: alerts, sync: sync),
       microphoneAllowed: { await AVAudioApplication.requestRecordPermission() },
@@ -89,6 +91,7 @@ struct WristNoteWatchApp: App {
     _recording = State(initialValue: recording)
     _sync = State(initialValue: sync)
     _questions = State(initialValue: questions)
+    _evidencePlayer = State(initialValue: evidencePlayer)
     _preferences = State(initialValue: preferences)
     _templates = State(initialValue: templates)
     #if DEBUG

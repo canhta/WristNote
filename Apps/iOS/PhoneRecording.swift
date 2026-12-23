@@ -18,10 +18,12 @@ enum PhoneRecording {
   /// - Parameters:
   ///   - receive: Hands a closed Chunk to the Note pipeline and returns once
   ///     it is stored.
+  ///   - playback: The player of Recordings, silent while one is made.
   ///   - watch: Where the Wearer's etiquette Got it goes, so the Watch does
   ///     not ask again.
   @MainActor static func session(
-    receive: @escaping @Sendable (Chunk) async throws -> Void, watch: WatchOutbox
+    receive: @escaping @Sendable (Chunk) async throws -> Void, playback: any Playback,
+    watch: WatchOutbox
   ) -> RecordingSession {
     let store: ChunkStore?
     do {
@@ -46,6 +48,7 @@ enum PhoneRecording {
       store: store,
       alerts: PhoneRecordingAlerts(),
       startSound: startSound,
+      playback: playback,
       feedback: PhoneRecordingFeedback(),
       microphoneAllowed: { await microphoneAllowed() },
       shareEtiquetteAcknowledgement: { watch.sendEtiquetteAcknowledgement() }

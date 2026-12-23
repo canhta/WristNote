@@ -1,4 +1,3 @@
-import CaptureKit
 import DesignKit
 import Foundation
 import NoteKit
@@ -106,7 +105,6 @@ private struct EvidenceList: View {
   let evidence: [EvidenceSegment]
   @Environment(QuestionModel.self) private var questions
   @Environment(EvidencePlayer.self) private var player
-  @Environment(RecordingSession.self) private var recording
 
   var body: some View {
     VStack(alignment: .leading, spacing: Spacing.xs) {
@@ -120,7 +118,7 @@ private struct EvidenceList: View {
           isPlaying: clip != nil && player.playing == clip
         ) {
           guard let clip else { return }
-          Task { await player.toggle(clip, isRecordingOpen: recording.screen.isRecordingOpen) }
+          Task { await player.toggle(clip) }
         }
         .disabled(clip == nil)
       }

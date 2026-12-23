@@ -1,4 +1,5 @@
 import AVFoundation
+import CaptureKit
 import NoteKit
 import Observation
 import os
@@ -6,9 +7,10 @@ import os
 /// Plays a Note's reassembled Recording audio: all of it, or the stretch
 /// that replays an Item's Evidence or a Segment of the transcript. The whole
 /// Recording can pause where it is and move to another moment, for the
-/// Note screen's player.
+/// Note screen's player. Nothing plays while the `RecordingSession` holds
+/// playback.
 @MainActor @Observable
-final class RecordingPlayer: NSObject, AVAudioPlayerDelegate {
+final class RecordingPlayer: NSObject, CaptureKit.Playback, AVAudioPlayerDelegate {
   /// What is playing: a Note's whole Recording, or one stretch of it.
   enum Playback: Hashable {
     case recording(UUID)
@@ -35,6 +37,7 @@ final class RecordingPlayer: NSObject, AVAudioPlayerDelegate {
   private(set) var failedPlayback: Playback?
   @ObservationIgnored private var player: AVAudioPlayer?
   @ObservationIgnored private var stopTask: Task<Void, Never>?
+  @ObservationIgnored private var isHeld = false
 
   var playingNoteID: UUID? {
     if case .recording(let noteID) = playing { noteID } else { nil }
@@ -88,7 +91,9 @@ final class RecordingPlayer: NSObject, AVAudioPlayerDelegate {
       return
     }
     stop()
-    guard let recording = note.recording, recording.hasAudio else { return }
+    // The record screen covers every play button while a Recording is open,
+    // so refusing here needs no words.
+    guard !isHeld, let recording = note.recording, recording.hasAudio else { return }
     do {
       try AVAudioSession.sharedInstance().setCategory(.playback)
       try AVAudioSession.sharedInstance().setActive(true)
@@ -135,7 +140,23 @@ final class RecordingPlayer: NSObject, AVAudioPlayerDelegate {
     failedPlayback = nil
   }
 
+  /// A Recording takes the audio session, which this player never
+  /// deactivates.
+  func hold() {
+    isHeld = true
+    stop()
+  }
+
+  func endHold() {
+    isHeld = false
+  }
+
   nonisolated func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
-    Task { @MainActor in self.stop() }
+    let finished = ObjectIdentifier(player)
+    Task { @MainActor in
+      // Something else may have started since.
+      guard let current = self.player, ObjectIdentifier(current) == finished else { return }
+      self.stop()
+    }
   }
 }

@@ -1,4 +1,3 @@
-import CaptureKit
 import DesignKit
 import NoteKit
 import SwiftUI
@@ -313,11 +312,10 @@ private struct EvidencePlayControl: View {
   let clip: URL
   let startMilliseconds: Int
   @Environment(EvidencePlayer.self) private var player
-  @Environment(RecordingSession.self) private var recording
 
   var body: some View {
     EvidenceButton(startMilliseconds: startMilliseconds, isPlaying: player.playing == clip) {
-      Task { await player.toggle(clip, isRecordingOpen: recording.screen.isRecordingOpen) }
+      Task { await player.toggle(clip) }
     }
     if let problem = player.problem {
       ProblemLabel(problem)

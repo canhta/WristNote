@@ -29,6 +29,7 @@ struct WristNoteApp: App {
   @State private var doubleTap: DoubleTapSettingsModel
   @State private var templates: TemplatesModel
   @State private var recording: RecordingSession
+  @State private var player: RecordingPlayer
   @State private var imports: AudioImportModel
   @State private var deletions: Deletions
   @Environment(\.scenePhase) private var scenePhase
@@ -118,8 +119,10 @@ struct WristNoteApp: App {
     #endif
     let nextEvent = NextEventModel(
       calendar: calendar, outbox: outbox, templateNames: pipeline?.templateNames)
+    let player = RecordingPlayer()
+    _player = State(initialValue: player)
     let recording = PhoneRecording.session(
-      receive: { try await commands.receive($0) }, watch: outbox)
+      receive: { try await commands.receive($0) }, playback: player, watch: outbox)
     _recording = State(initialValue: recording)
     Task { [weak recording] in
       for await _ in etiquetteFromWatch { recording?.etiquetteAcknowledgedElsewhere() }
@@ -212,6 +215,7 @@ struct WristNoteApp: App {
           .environment(templates)
           .environment(doubleTap)
           .environment(recording)
+          .environment(player)
           .environment(imports)
           .environment(deletions)
           .environment(\.noteCommands, commands)
