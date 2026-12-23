@@ -29,6 +29,8 @@ public struct Delivery: Hashable, Sendable {
   public let oneLiner: String
   public let mode: Mode
   public let isPartial: Bool
+  /// Nothing was heard in the Recording (`Note.heardNothing`).
+  public let heardNothing: Bool
   public let items: [ItemContent]
   /// The Wearer's flagged Marks. They are not Items: a Destination that takes
   /// only some kinds of Item is given none.
@@ -44,6 +46,7 @@ public struct Delivery: Hashable, Sendable {
     oneLiner: String,
     mode: Mode,
     isPartial: Bool,
+    heardNothing: Bool = false,
     items: [ItemContent],
     flaggedMarks: [FlaggedMark] = [],
     evidence: DeliveredEvidence? = nil
@@ -54,6 +57,7 @@ public struct Delivery: Hashable, Sendable {
     self.oneLiner = oneLiner
     self.mode = mode
     self.isPartial = isPartial
+    self.heardNothing = heardNothing
     self.items = items
     self.flaggedMarks = flaggedMarks
     self.evidence = evidence
@@ -104,6 +108,7 @@ extension Delivery {
       oneLiner: note.oneLiner,
       mode: note.mode,
       isPartial: note.isPartial,
+      heardNothing: note.heardNothing,
       items: items,
       flaggedMarks: note.flaggedMarks,
       evidence: evidence
@@ -134,6 +139,7 @@ extension WatchNote {
       oneLiner: delivery.oneLiner,
       mode: delivery.mode,
       isPartial: delivery.isPartial,
+      heardNothing: delivery.heardNothing,
       items: delivery.items,
       flaggedMarks: delivery.flaggedMarks
     )

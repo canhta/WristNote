@@ -22,15 +22,11 @@ struct RecentNotes: View {
         ForEach(notes.recent) { note in
           NavigationLink(value: note) {
             VStack(alignment: .leading, spacing: Spacing.xxs) {
-              Text(
-                note.status.title(
-                  for: note.status == .ready ? note.title : "", mode: note.mode,
-                  recordedAt: note.recordedAt)
-              )
-              .font(.system(style.type.rowTitle).weight(.semibold))
-              // Two lines in a row; whole at accessibility sizes (DESIGN.md).
-              .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
-              .multilineTextAlignment(.leading)
+              Text(note.wearerTitle())
+                .font(.system(style.type.rowTitle).weight(.semibold))
+                // Two lines in a row; whole at accessibility sizes (DESIGN.md).
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+                .multilineTextAlignment(.leading)
               if let status = StatusIndicator(status: note.status) {
                 StatusLabel(status)
                   .font(.footnote.weight(.semibold))
@@ -200,15 +196,18 @@ private struct NotePage<Content: View>: View {
   @ViewBuilder let content: Content
 
   var body: some View {
-    ScrollView {
-      VStack(alignment: .leading, spacing: Spacing.xl) {
-        content
+    ScrollViewReader { scroller in
+      ScrollView {
+        VStack(alignment: .leading, spacing: Spacing.xl) {
+          content
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .scenePadding(.horizontal)
+        // The page indicator sits inside the trailing scene margin, so the
+        // text keeps a full margin clear of it as well as of the edge.
+        .padding(.trailing, Self.pageIndicatorWidth)
       }
-      .frame(maxWidth: .infinity, alignment: .leading)
-      .scenePadding(.horizontal)
-      // The page indicator sits inside the trailing scene margin, so the
-      // text keeps a full margin clear of it as well as of the edge.
-      .padding(.trailing, Self.pageIndicatorWidth)
+      .environment(\.pageScroller, scroller)
     }
   }
 
@@ -307,19 +306,31 @@ private struct FlaggedSection: View {
   }
 }
 
-/// Plays or stops one Evidence clip, and says when it cannot play.
+extension EnvironmentValues {
+  /// Scrolls the page of a Note a view is on.
+  @Entry fileprivate var pageScroller: ScrollViewProxy?
+}
+
+/// Plays or stops one Evidence clip, and says under it when it cannot play,
+/// scrolled into view: the button may be at the screen's bottom edge.
 private struct EvidencePlayControl: View {
   let clip: URL
   let startMilliseconds: Int
   @Environment(EvidencePlayer.self) private var player
+  @Environment(\.pageScroller) private var scroller
+  @Environment(\.motionPolicy) private var motion
 
   var body: some View {
     EvidenceButton(startMilliseconds: startMilliseconds, isPlaying: player.playing == clip) {
       Task { await player.toggle(clip) }
     }
-    if let problem = player.problem {
+    if let problem = player.problem, player.problemClip == clip {
       ProblemLabel(problem)
         .font(.footnote)
+        .id(clip)
+        .onAppear {
+          withAnimation(motion.animation(.reveal)) { scroller?.scrollTo(clip, anchor: .bottom) }
+        }
     }
   }
 }
@@ -358,7 +369,7 @@ private struct SummaryPage: View {
             .font(.footnote)
             .foregroundStyle(.secondary)
         }
-        Text(note.status.title(for: note.title, mode: note.mode, recordedAt: note.recordedAt))
+        Text(note.wearerTitle())
           .font(.system(style.type.title).bold())
           .fixedSize(horizontal: false, vertical: true)
           .accessibilityAddTraits(.isHeader)
@@ -389,7 +400,7 @@ private struct ActionsPage: View {
         if note.items.contains(where: \.kind.isToDo) {
           RemindersAction(noteID: note.noteID)
         }
-        AskButton(noteID: note.noteID)
+        if !note.heardNothing { AskButton(noteID: note.noteID) }
         Button("Delete Note", systemImage: "trash", role: .destructive) {
           isConfirming = true
         }

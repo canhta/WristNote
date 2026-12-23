@@ -32,9 +32,10 @@ extension NoteStatus {
   /// its Mode and when it was recorded ("Memo · 08:05", "Recording · 08:05"
   /// while the Mode is not known), which the status pill beside it explains.
   /// A ready Note without a title is "Untitled Note".
-  public func title(
-    for title: String, mode: Mode, recordedAt: Date, in locale: Locale = .current
+  fileprivate func title(
+    for title: String, heardNothing: Bool, mode: Mode, recordedAt: Date, in locale: Locale
   ) -> String {
+    if heardNothing { return localized("No Speech Heard", table: "WearerWords", in: locale) }
     if !title.isEmpty { return title }
     if self == .ready { return localized("Untitled Note", table: "WearerWords", in: locale) }
     let time = recordedAt.formatted(
@@ -43,5 +44,22 @@ extension NoteStatus {
       return localized("Recording · \(time)", table: "WearerWords", in: locale)
     }
     return localized("\(name) · \(time)", table: "WearerWords", in: locale)
+  }
+}
+
+extension Note {
+  /// What the Note is called: "No Speech Heard" when nothing was, whatever
+  /// title it was given, else its title or what stands in for one.
+  public func wearerTitle(in locale: Locale = .current) -> String {
+    status.title(
+      for: title, heardNothing: heardNothing, mode: mode, recordedAt: recordedAt, in: locale)
+  }
+}
+
+extension WatchNote {
+  /// What the Note is called on the Watch, as on the iPhone.
+  public func wearerTitle(in locale: Locale = .current) -> String {
+    status.title(
+      for: title, heardNothing: heardNothing, mode: mode, recordedAt: recordedAt, in: locale)
   }
 }

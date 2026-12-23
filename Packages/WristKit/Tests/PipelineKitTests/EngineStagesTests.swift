@@ -435,6 +435,7 @@ struct AppleFrameworkError: Error {}
     #expect(notion.deliveries.isEmpty)
     #expect(notifier.posted.isEmpty)
     #expect(watch.notes.count == 1, "the Watch hears that it is done")
+    #expect(watch.notes.first?.heardNothing == true)
     #expect(!note.isDeliveryPending)
     #expect(note.recording?.hasAudio == true)
   }

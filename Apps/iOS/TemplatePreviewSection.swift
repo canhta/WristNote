@@ -182,7 +182,7 @@ struct TemplatePreviewSection: View {
   }
 
   static func title(of note: Note) -> String {
-    let title = note.status.title(for: note.title, mode: note.mode, recordedAt: note.recordedAt)
+    let title = note.wearerTitle()
     return "\(title) · \(note.recordedAt.formatted(.dateTime.day().month()))"
   }
 }

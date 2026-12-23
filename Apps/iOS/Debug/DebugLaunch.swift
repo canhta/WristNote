@@ -102,6 +102,8 @@
     let isMicrophoneSilent: Bool
     /// `-murmur`: a soft tone in place of that silence.
     let murmurs: Bool
+    /// `-fullStorage`: with it, the audio stops being saved after four seconds.
+    let fillsStorage: Bool
     /// `-withoutOpenAIKey`, `-keychainUnreadable` or `-olderDisclosure`;
     /// nil for the Keychain.
     let keyStore: (any KeyStore)?
@@ -169,6 +171,7 @@
       isVietnamese = has("-fixtureVietnamese")
       isMicrophoneSilent = has("-silentMicrophone")
       murmurs = has("-murmur")
+      fillsStorage = has("-fullStorage")
       keyStore =
         if has("-withoutOpenAIKey") {
           NoKeyStore()

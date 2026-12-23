@@ -124,7 +124,8 @@ private struct PhaseTitle: View {
 
 /// The elapsed time as a system timer text, so the activity needs no update
 /// each second: running while the microphone is on, held at the recorded
-/// time while paused or interrupted.
+/// time while paused or interrupted. A timer text takes the width of its
+/// longest time, so it aligns the digits itself.
 private struct TimeText: View {
   let glance: RecordingGlance
 
@@ -132,6 +133,11 @@ private struct TimeText: View {
   private static let anchor = Date(timeIntervalSinceReferenceDate: 0)
 
   var body: some View {
+    time
+      .multilineTextAlignment(.trailing)
+  }
+
+  @ViewBuilder private var time: some View {
     if let start = glance.timerStart {
       Text(timerInterval: start...Date.distantFuture, countsDown: false, showsHours: false)
         .monospacedDigit()

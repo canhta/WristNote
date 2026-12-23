@@ -4,15 +4,9 @@ import Foundation
 /// Calendar and Reminders. Every step can be passed: the Engine's key can wait
 /// ("Not Now"), and Calendar and Reminders are optional. Once the last step is
 /// done the Wearer is not shown it again. A Wearer who later has no Engine
-/// while Notes wait for one is asked to set it up again.
+/// while Notes wait for one is asked to set it up, once per problem: the
+/// Notes list keeps a row for it.
 public struct Onboarding {
-  /// What the iPhone puts in front of the Wearer when it opens.
-  public enum Prompt: Sendable {
-    case onboarding
-    /// The Engine setup, with its disclosure.
-    case engineSetup
-  }
-
   public enum Step: CaseIterable, Sendable {
     case permissions
     case engine
@@ -25,6 +19,8 @@ public struct Onboarding {
   }
 
   private static let finishedKey = "onboarding.finished"
+  /// The problems asked about since the Engine could last run.
+  private static let askedKey = "onboarding.askedProblems"
 
   private let defaults: UserDefaults
   private var index = 0
@@ -44,11 +40,19 @@ public struct Onboarding {
   /// Whether the step on screen is the last: its button finishes.
   public var isOnLastStep: Bool { step == Step.allCases.last }
 
-  /// What to show when the app opens: onboarding until it is finished, then
-  /// the Engine setup whenever no Engine is ready and Notes wait for one.
-  public func prompt(engineReady: Bool, hasQueuedNotes: Bool) -> Prompt? {
-    if !isFinished { return .onboarding }
-    return !engineReady && hasQueuedNotes ? .engineSetup : nil
+  /// Whether to put the setup of `problem`, what keeps the Engine from
+  /// running, in front of the Wearer now: once per problem, remembered across
+  /// launches, until none is left (`problem` is nil). While `mayAsk` is
+  /// false, nothing is asked and the problem can still be asked about later.
+  public func asksForSetup(of problem: String?, mayAsk: Bool) -> Bool {
+    guard let problem else {
+      defaults.removeObject(forKey: Self.askedKey)
+      return false
+    }
+    let asked = defaults.stringArray(forKey: Self.askedKey) ?? []
+    guard isFinished, mayAsk, !asked.contains(problem) else { return false }
+    defaults.set(asked + [problem], forKey: Self.askedKey)
+    return true
   }
 
   /// Moves on from the current step. Finishing the last one ends onboarding

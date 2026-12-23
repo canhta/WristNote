@@ -1,3 +1,4 @@
+import EngineKit
 import NoteKit
 import Observation
 import UserNotifications
@@ -31,8 +32,8 @@ final class OnboardingModel {
     onboarding.advance()
   }
 
-  func prompt(engineReady: Bool, hasQueuedNotes: Bool) -> Onboarding.Prompt? {
-    onboarding.prompt(engineReady: engineReady, hasQueuedNotes: hasQueuedNotes)
+  func asksForSetup(of block: EngineSelection.Block?, mayAsk: Bool) -> Bool {
+    onboarding.asksForSetup(of: block?.problemName, mayAsk: mayAsk)
   }
 
   /// A ready Note is announced by a notification that mirrors to the Watch.
@@ -43,6 +44,20 @@ final class OnboardingModel {
       ])
     } catch {
       logger.error("Notification authorization failed: \(error)")
+    }
+  }
+}
+
+extension EngineSelection.Block {
+  /// What the Wearer was asked about is remembered by; one name whatever
+  /// keeps Apple Intelligence from running.
+  fileprivate var problemName: String {
+    switch self {
+    case .openAIKeyNeeded: "openAIKeyNeeded"
+    case .openAIAgreementNeeded: "openAIAgreementNeeded"
+    case .openAIKeyUnreadable: "openAIKeyUnreadable"
+    case .appleIntelligenceUnavailable: "appleIntelligenceUnavailable"
+    case .onDeviceTranscriptionUnavailable: "onDeviceTranscriptionUnavailable"
     }
   }
 }

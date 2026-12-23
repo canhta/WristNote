@@ -110,9 +110,10 @@ public final class Note {
   }
 
   /// A Note made from a Recording in which nothing was heard: ready, with no
-  /// Items and no words in its transcript. The Notes list leaves it out;
-  /// its audio is kept, since a transcriber that wrongly heard nothing must
-  /// not cost the Recording.
+  /// Items and no words in its transcript. It is listed as "No Speech Heard",
+  /// and its audio is kept until the Wearer deletes it, whatever the audio
+  /// retention, since a transcriber that wrongly heard nothing must not cost
+  /// the Recording.
   public var heardNothing: Bool {
     status == .ready && orderedItems.isEmpty && !segments.hasWords
   }

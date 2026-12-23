@@ -542,7 +542,7 @@ private struct LatestRecordingLine: View {
     } else {
       NavigationLink(value: note) {
         Label {
-          Text(note.status.title(for: note.title, mode: note.mode, recordedAt: note.recordedAt))
+          Text(note.wearerTitle())
             .foregroundStyle(.primary)
             .lineLimit(2)
         } icon: {

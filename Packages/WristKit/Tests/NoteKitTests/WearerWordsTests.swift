@@ -47,40 +47,52 @@ import Testing
   @Test func anUntitledNoteThatIsNotReadyIsCalledByItsModeAndTime() {
     let time = Self.time(Self.english)
     #expect(
-      NoteStatus.processing.title(
-        for: "", mode: .memo, recordedAt: Self.eightOhFive, in: Self.english) == "Memo · \(time)")
+      Self.title(.processing, "", .memo, in: Self.english) == "Memo · \(time)")
     #expect(
-      NoteStatus.queued.title(
-        for: "", mode: .meeting, recordedAt: Self.eightOhFive, in: Self.english)
+      Self.title(.queued, "", .meeting, in: Self.english)
         == "Meeting · \(time)")
     #expect(
-      NoteStatus.processing.title(
-        for: "", mode: .memo, recordedAt: Self.eightOhFive, in: Self.vietnamese)
+      Self.title(.processing, "", .memo, in: Self.vietnamese)
         == "Ghi nhanh · \(Self.time(Self.vietnamese))")
   }
 
   @Test func aRecordingWhoseModeIsNotKnownYetIsCalledARecording() {
     #expect(
-      NoteStatus.syncing.title(
-        for: "", mode: .auto, recordedAt: Self.eightOhFive, in: Self.english)
+      Self.title(.syncing, "", .auto, in: Self.english)
         == "Recording · \(Self.time(Self.english))")
     #expect(
-      NoteStatus.syncing.title(
-        for: "", mode: .auto, recordedAt: Self.eightOhFive, in: Self.vietnamese)
+      Self.title(.syncing, "", .auto, in: Self.vietnamese)
         == "Bản ghi âm · \(Self.time(Self.vietnamese))")
+  }
+
+  @Test func aNoteInWhichNothingWasHeardSaysSo() {
+    var note = WatchNote(
+      noteID: UUID(), recordedAt: Self.eightOhFive, title: "", oneLiner: "", mode: .memo,
+      heardNothing: true, items: [])
+    #expect(note.wearerTitle(in: Self.english) == "No Speech Heard")
+    #expect(note.wearerTitle(in: Self.vietnamese) == "Không nghe thấy lời nói")
+    note.heardNothing = false
+    #expect(note.wearerTitle(in: Self.english) == "Untitled Note")
+  }
+
+  private static func title(
+    _ status: NoteStatus, _ title: String, _ mode: Mode, in locale: Locale
+  ) -> String {
+    WatchNote(
+      noteID: UUID(), recordedAt: eightOhFive, title: title, oneLiner: "", mode: mode, items: [],
+      status: status
+    ).wearerTitle(in: locale)
   }
 
   @Test func anUntitledReadyNoteIsUntitledAndATitleAlwaysWins() {
     #expect(
-      NoteStatus.ready.title(for: "", mode: .memo, recordedAt: Self.eightOhFive, in: Self.english)
+      Self.title(.ready, "", .memo, in: Self.english)
         == "Untitled Note")
     #expect(
-      NoteStatus.ready.title(
-        for: "", mode: .memo, recordedAt: Self.eightOhFive, in: Self.vietnamese)
+      Self.title(.ready, "", .memo, in: Self.vietnamese)
         == "Ghi chú chưa có tiêu đề")
     #expect(
-      NoteStatus.failed.title(
-        for: "Budget review", mode: .memo, recordedAt: Self.eightOhFive, in: Self.vietnamese)
+      Self.title(.failed, "Budget review", .memo, in: Self.vietnamese)
         == "Budget review")
   }
 

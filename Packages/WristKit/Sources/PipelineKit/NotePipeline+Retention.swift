@@ -13,14 +13,15 @@ extension NotePipeline {
   /// cut from it, and one with a received Chunk that is not in it yet: the
   /// Watch no longer has that audio. A Recording still missing Chunks keeps
   /// its audio until `AudioRetention.incompleteRecordingPeriod` after it was
-  /// recorded, so they can make the Note whole.
+  /// recorded, so they can make the Note whole. One in which nothing was heard
+  /// keeps it until the Wearer deletes the Note.
   public func enforceRetention() throws {
     let policy = retention()
     let now = now()
     let ready = NoteStatus.ready.rawValue
     let notes = try modelContext.fetch(
       FetchDescriptor<Note>(predicate: #Predicate { $0.statusName == ready }))
-    for note in notes where !note.isDeliveryPending {
+    for note in notes where !note.isDeliveryPending && !note.heardNothing {
       guard let processedAt = note.processedAt,
         policy.isExpired(processedAt: processedAt, now: now)
       else { continue }

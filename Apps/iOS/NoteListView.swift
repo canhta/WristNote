@@ -44,6 +44,8 @@ struct NoteListView: View {
   @State private var isImporting = false
   /// The remedy whose screen is open over the Notes.
   @State private var openRemedy: SetupRemedy?
+  /// A link, such as a notification's, opened the app, until it is left.
+  @State private var openedByLink = false
   @Environment(Deletions.self) private var deletions
   @Environment(\.undoManager) private var undoManager
 
@@ -54,28 +56,41 @@ struct NoteListView: View {
     }
   #endif
 
-  /// Onboarding for a new Wearer; later, the remedy whenever Notes wait for an
-  /// Engine that can't run, unless Settings, which holds it too, is open.
-  private func showPrompt() {
+  /// Onboarding for a new Wearer; later, the remedy once for each problem
+  /// that keeps Notes waiting (the setup row stays), and only over the bare
+  /// list: never over a Note, and never when a link or a notification opened
+  /// the app.
+  private func showPrompt() async {
     #if DEBUG
       if DebugLaunch.current.suppressesPrompts { return }
     #endif
-    switch onboarding.prompt(
-      engineReady: engineSetup.isReady, hasQueuedNotes: notes.contains { $0.status == .queued })
+    guard onboarding.isFinished else {
+      isOnboarding = true
+      return
+    }
+    guard scenePhase == .active else { return }
+    // The link that opened the app arrives a moment after the app is active.
+    guard (try? await Task.sleep(for: .seconds(1))) != nil else { return }
+    let block = engineSetup.block
+    let isFree =
+      !openedByLink && path.isEmpty && !isShowingSettings && !isOnboarding && openRemedy == nil
+      && !editMode.isEditing && recording.screen == .ready
+    if onboarding.asksForSetup(
+      of: block, mayAsk: isFree && notes.contains { $0.status == .queued })
     {
-    case .onboarding: isOnboarding = true
-    case .engineSetup:
-      if !isShowingSettings { openRemedy = engineSetup.block?.remedy }
-    case nil: break
+      openRemedy = block?.remedy
     }
   }
 
   /// Every Note the screen can list, before a search or filter.
   private var notes: [Note] { deletions.listed(storedNotes) }
 
-  /// The Notes whose screen can be open: any not deleted. One in which
-  /// nothing was heard is not listed, but its notification still opens it.
+  /// The Notes whose screen can be open: any not deleted, whatever its status.
   private var openable: [Note] { storedNotes.filter { !deletions.isHidden($0) } }
+
+  /// Bound only while selecting: otherwise the row of the Note opened last
+  /// would stay selected.
+  private var rowSelection: Binding<Set<UUID>>? { editMode.isEditing ? $selection : nil }
 
   private var search: NoteSearch { NoteSearch(text: searchText, mode: filter.mode) }
 
@@ -85,7 +100,7 @@ struct NoteListView: View {
       in: storedNotes, keeping: Set(upNextShown).subtracting(upNextLeft))
     NavigationStack(path: $path) {
       ScrollViewReader { proxy in
-        List(selection: $selection) {
+        List(selection: rowSelection) {
           // Before the first Note, the empty state asks for the key itself.
           if search.isEmpty, let block = engineSetup.block, !leadsWithKeySetup {
             Section { setupRow(block) }
@@ -200,9 +215,11 @@ struct NoteListView: View {
         .onChange(of: scenePhase) {
           if scenePhase == .active {
             Task { await nextEvent.refresh() }
-            showPrompt()
+          } else if scenePhase == .background {
+            openedByLink = false
           }
         }
+        .task(id: scenePhase) { await showPrompt() }
         .sheet(isPresented: $isOnboarding) {
           OnboardingView()
         }
@@ -210,6 +227,7 @@ struct NoteListView: View {
           SettingsView(path: $settingsPath)
         }
         .onOpenURL { url in
+          openedByLink = true
           // An audio file shared into WristNote, from Voice Memos or Files.
           if url.isFileURL {
             imports.add(url)
@@ -218,10 +236,11 @@ struct NoteListView: View {
           {
             isShowingSettings = false
             path = [.note(note)]
-            if let remedy = NoteLink.remedy(in: url) { openRemedy = remedy }
+            // Over the Note only what the link asks for: a setup sheet that
+            // was open goes.
+            openRemedy = NoteLink.remedy(in: url)
           }
         }
-        .task { showPrompt() }
         .toolbar {
           if editMode.isEditing {
             ToolbarItem(placement: .confirmationAction) {

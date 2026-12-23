@@ -116,7 +116,7 @@ struct ToDoRow: View {
         // The Note's name on a line of its own, as Reminders' Scheduled
         // list names each reminder's list: it truncates alone, never the
         // facts.
-        Text(note.status.title(for: note.title, mode: note.mode, recordedAt: note.recordedAt))
+        Text(note.wearerTitle())
           .font(.footnote)
           .foregroundStyle(.secondary)
           .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)

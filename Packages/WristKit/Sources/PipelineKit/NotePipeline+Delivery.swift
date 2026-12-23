@@ -26,7 +26,7 @@ extension NotePipeline {
     guard try await awaiting(noteID, in: .ready, { await watch?.send(ready) }) != nil else {
       return
     }
-    // Nothing to tell the Wearer or send on; the Notes list leaves it out.
+    // Nothing to notify the Wearer of or send on; the Notes list has it.
     if note.heardNothing {
       note.isDeliveryPending = false
       try modelContext.save()
