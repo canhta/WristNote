@@ -127,7 +127,8 @@ public actor NotePipeline: ModelActor {
   /// called once the Chunk is stored and its Note is in the list, before the
   /// Engine is asked for anything.
   public func receive(_ chunk: Chunk, kept: @Sendable () -> Void = {}) async throws {
-    try inbox.store(chunk)
+    // A deleted Note's Chunk needs no room: `advance` drops it.
+    if try !wasDeleted(chunk.metadata.recording.noteID) { try inbox.store(chunk) }
     if let note = try note(chunk.metadata.recording.noteID) {
       note.lastChunkAt = now()
       try modelContext.save()

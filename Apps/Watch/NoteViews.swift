@@ -26,7 +26,6 @@ struct RecentNotes: View {
                 .font(.system(style.type.rowTitle).weight(.semibold))
                 // Two lines in a row; whole at accessibility sizes (DESIGN.md).
                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
-                .multilineTextAlignment(.leading)
               if let status = StatusIndicator(status: note.status) {
                 StatusLabel(status)
                   .font(.footnote.weight(.semibold))
@@ -35,6 +34,7 @@ struct RecentNotes: View {
                 .font(.footnote)
                 .foregroundStyle(.secondary)
             }
+            .multilineTextAlignment(.leading)
             .frame(maxWidth: .infinity, alignment: .leading)
             .hiddenInAlwaysOn()
           }

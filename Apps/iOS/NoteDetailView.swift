@@ -267,10 +267,8 @@ struct NoteDetailView: View {
       && !toDos.contains { Restatement.repeats(note.oneLiner, $0.text) }
   }
 
-  /// The Mode, when it was recorded, how long (unless the player under it
-  /// says so), the calendar event, Partial and Imported. A Note without a
-  /// title yet is called by its Mode and time, so its meta line gives only
-  /// the day.
+  /// The Mode, unless it is the title, when it was recorded, how long (unless
+  /// the player under it says so), the calendar event, Partial and Imported.
   private var facts: [String] {
     var parts: [String] = []
     if let mode = note.mode.wearerName(), mode != title { parts.append(mode) }

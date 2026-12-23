@@ -205,6 +205,67 @@ import WristKitTestSupport
     try await waitUntil { (try? storedNote(next))?.status == .ready }
   }
 
+  /// The Wearer deletes a Note that waits for room, and storage is still
+  /// full: its Chunks are let go all the same, and nothing waits again.
+  @Test @MainActor func aDeletedNotesChunksNeedNoRoom() async throws {
+    let store = store
+    let pipeline = pipeline
+    let waits = Mutex<[Bool]>([])
+    let chunks = directory.appending(path: "chunks")
+    // A file where the folder belongs refuses every Chunk.
+    try Data().write(to: chunks)
+    let source = ScriptedAudioSource()
+    let recorder = Recorder(
+      source: source, recordedOn: .iPhone,
+      transport: LocalChunkTransport(
+        receive: { try await pipeline.receive($0, kept: $1) }, retryDelay: .milliseconds(10),
+        waiting: { _, isWaiting in waits.withLock { $0.append(isWaiting) } },
+        acknowledge: { try store.acknowledge($0) }),
+      store: store, undoWindow: .milliseconds(10))
+    let noteID = try await recorder.start()
+    await source.emit(seconds: 65)
+    await recorder.finish()
+    try await waitUntil { waits.withLock { $0 } == [true] }
+
+    try await pipeline.delete(noteID: noteID)
+
+    try await waitUntil { keptFiles(noteID).isEmpty }
+    try await waitUntil { waits.withLock { $0.last } == false }
+    #expect(waits.withLock { $0 } == [true, false])
+    #expect(try storedNote(noteID) == nil)
+  }
+
+  /// A Chunk the pipeline has but the store cannot let go yet is not said to
+  /// wait for room.
+  @Test @MainActor func aChunkThatCannotBeLetGoDoesNotWaitForRoom() async throws {
+    let store = store
+    let pipeline = pipeline
+    let failures = Mutex(1)
+    let waits = Mutex<[Bool]>([])
+    let source = ScriptedAudioSource()
+    let recorder = Recorder(
+      source: source, recordedOn: .iPhone,
+      transport: LocalChunkTransport(
+        receive: { chunk, _ in try await pipeline.receive(chunk) },
+        retryDelay: .milliseconds(10),
+        waiting: { _, isWaiting in waits.withLock { $0.append(isWaiting) } },
+        acknowledge: { key in
+          let fails = failures.withLock { left in
+            defer { left = max(0, left - 1) }
+            return left > 0
+          }
+          if fails { throw CocoaError(.fileNoSuchFile) }
+          try store.acknowledge(key)
+        }),
+      store: store, undoWindow: .milliseconds(10))
+    let noteID = try await recorder.start()
+    await source.emit(seconds: 2)
+    await recorder.finish()
+
+    try await waitUntil { (try? storedNote(noteID)) != nil && keptFiles(noteID).isEmpty }
+    #expect(waits.withLock { $0 }.isEmpty)
+  }
+
   /// The app was killed mid-Recording: at the next launch, what reached disk
   /// becomes a partial Note, the open Chunk's audio included.
   @Test @MainActor func aKilledRecordingIsKeptAsAPartialNote() async throws {

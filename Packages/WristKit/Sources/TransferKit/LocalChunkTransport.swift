@@ -23,6 +23,9 @@ public final class LocalChunkTransport: ChunkTransport {
   private let acknowledge: @Sendable (ChunkKey) throws -> Void
   /// The Chunks the pipeline has not been able to take yet.
   private let refused = Mutex<Set<ChunkKey>>([])
+  /// One at a time: the last two Chunks of a Recording would both remove its
+  /// folder.
+  private let acknowledging = Mutex(())
   private let logger = Logger(category: "LocalChunkTransport")
 
   /// - Parameters:
@@ -70,13 +73,20 @@ public final class LocalChunkTransport: ChunkTransport {
         isKept.withLock { $0 = true }
         self?.settle(key)
       }
-      settle(key)
-      try acknowledge(key)
-      return true
     } catch {
       logger.error(
         "Chunk \(key.noteID, privacy: .public)/\(key.sequence) was not taken yet: \(error)")
       if !isKept.withLock({ $0 }) { refuse(key) }
+      return false
+    }
+    settle(key)
+    do {
+      try acknowledging.withLock { _ in try acknowledge(key) }
+      return true
+    } catch {
+      // The pipeline has it: nothing waits for room.
+      logger.error(
+        "Chunk \(key.noteID, privacy: .public)/\(key.sequence) was not let go yet: \(error)")
       return false
     }
   }
