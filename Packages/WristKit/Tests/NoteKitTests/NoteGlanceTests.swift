@@ -156,11 +156,16 @@ import Testing
     spoken.segments = [
       Segment(id: 0, startMilliseconds: 0, durationMilliseconds: 2_000, text: "Buy rice.")
     ]
+    let hesitating = note(daysAgo: 0, [])
+    hesitating.segments = [
+      Segment(id: 0, startMilliseconds: 0, durationMilliseconds: 2_000, text: "Um, never mind.")
+    ]
     let toDoOnly = note(daysAgo: 0, [toDo("call Minh")])
     let waiting = note(daysAgo: 0, status: .queued, [])
 
     #expect(silent.heardNothing)
     #expect(!spoken.heardNothing)
+    #expect(!hesitating.heardNothing)
     #expect(!toDoOnly.heardNothing)
     #expect(!waiting.heardNothing)
   }

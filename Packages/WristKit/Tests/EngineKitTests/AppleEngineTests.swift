@@ -107,6 +107,30 @@ import WristKitTestSupport
     #expect(ModelConfiguration.current.cost(of: result.usage) == 0)
   }
 
+  /// #123: from "Um. Okay. Never mind." the on-device model wrote "I'll send
+  /// it." and quoted words nobody said.
+  @Test func anItemWhoseQuoteWasNeverSaidIsLeftOut() async throws {
+    let model = ScriptedLanguageModel([
+      ScriptedLanguageModel.content(
+        Self.note(items: [
+          Self.item("Finish the report", segment: 0, quote: "Yeah, I'll try to..."),
+          Self.item("Call Lan", segment: 0, quote: "never mind — I'LL call Lan"),
+          Self.item("Send it", segment: 0, quote: ""),
+          Self.item("Mind it", segment: 0, quote: "mind I'll cal"),
+        ]), input: 100, output: 50)
+    ])
+    let segments = [
+      Segment(
+        id: 0, startMilliseconds: 0, durationMilliseconds: 4_000,
+        text: "Um. Okay. Never mind, I'll call Lan.")
+    ]
+
+    let result = try await Self.engine(model).extractNote(
+      from: segments, input: EngineFixture.input(segments: []))
+
+    #expect(result.draft.items.map(\.text) == ["Call Lan"])
+  }
+
   @Test func aTranscriptLongerThanTheContextIsSplitIntoWindowsAndMergedIntoOneNote() async throws {
     let segments = Self.segments(count: 12, words: 80)
     let input = EngineFixture.input(segments: [], mode: .meeting)
@@ -172,14 +196,15 @@ import WristKitTestSupport
       ScriptedLanguageModel.content(
         ["chosenLanguage": "en", "title": "T", "oneLiner": "O", "mode": "meeting"]))
     let input = EngineFixture.input(segments: [], marks: marks)
+    // The first four Segments hold no Mark; the words at one take 40 tokens.
     let model = ScriptedLanguageModel(
-      replies, contextSize: try Self.noteContext(segments, input: input))
+      replies, contextSize: try Self.noteContext(segments, input: input) + 40)
 
     let draft = try await Self.engine(model).extractNote(from: segments, input: input).draft
 
     let requests = await model.requests
     #expect(!requests[0].prompt.contains("Mark 0"))
-    #expect(requests[2].prompt.contains("Mark 0 at 4:10: Segments 8, 9"))
+    #expect(requests[2].prompt.contains("Mark 0 at 4:10: Segments 8, 9, at the words \"word"))
     #expect(draft.flags == [DraftFlag(markIndex: 0, summary: "The budget is late.")])
   }
 

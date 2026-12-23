@@ -18,7 +18,7 @@ public struct Prompt: Hashable, Sendable {
   /// The Apple Engine's instructions for turning a transcript, or one window
   /// of it, into a Note: shorter than the OpenAI Engine's, to leave the
   /// on-device context for the transcript.
-  public static let appleNoteExtraction = Prompt(name: "apple-note-extraction", version: 2)
+  public static let appleNoteExtraction = Prompt(name: "apple-note-extraction", version: 3)
   /// The Apple Engine's instructions for the title, one-liner and mode of a
   /// Note whose transcript was extracted window by window.
   public static let appleNoteMerge = Prompt(name: "apple-note-merge", version: 1)

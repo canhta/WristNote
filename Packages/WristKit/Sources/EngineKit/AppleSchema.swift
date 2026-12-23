@@ -32,8 +32,12 @@ enum AppleSchema {
     var flags: [Flag]
   }
 
+  /// An Item starts with the words it is drawn from: properties are generated
+  /// in order, so what follows is written from speech already found (#123).
   @Generable
   struct Item {
+    @Guide(description: "The first 3 to 8 words of where it was said, copied exactly.")
+    var quote: String
     @Guide(.anyOf(ItemKind.allCases.map(\.rawValue)))
     var kind: String
     @Guide(description: "One full sentence.")
@@ -54,8 +58,6 @@ enum AppleSchema {
       description: "The Segments the Item is drawn from, at least one.",
       .maximumCount(AppleSchema.maxSegmentIDs))
     var segmentIDs: [Int]
-    @Guide(description: "The first 3 to 8 words of where it was said, copied exactly.")
-    var quote: String
   }
 
   @Generable

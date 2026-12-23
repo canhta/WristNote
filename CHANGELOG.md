@@ -49,6 +49,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Recent Notes on the Watch are hidden while a Recording is open ([#87](https://github.com/canhta/WristNote/issues/87)).
 - With storage full, a Recording says it isn't saving, and what it holds is saved once there is room.
 - A Recording with no speech is listed as "No Speech Heard" and never gets invented to-dos.
+- Apple Intelligence no longer writes to-dos nobody said, and replay starts where an Item was said ([#123](https://github.com/canhta/WristNote/issues/123)).
+- A flagged Mark is about the words said at it, not the whole stretch around it ([#82](https://github.com/canhta/WristNote/issues/82)).
 - To-dos already done are not sent to Reminders automatically ([#122](https://github.com/canhta/WristNote/issues/122)).
 
 [Unreleased]: https://github.com/canhta/WristNote/commits/main

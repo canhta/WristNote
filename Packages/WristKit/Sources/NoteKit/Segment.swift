@@ -15,9 +15,21 @@ public struct Segment: Codable, Hashable, Sendable, Identifiable {
 }
 
 extension [Segment] {
-  /// Whether anything was said: a letter or a number somewhere. Without one
-  /// there is nothing to write a Note from, whichever Engine writes (#123).
+  /// Whether anything was said: a word that is not only a hesitation.
+  /// Without one there is nothing to write a Note from, whichever Engine
+  /// writes (#123).
   public var hasWords: Bool {
-    contains { $0.text.contains { $0.isLetter || $0.isNumber } }
+    contains { segment in
+      segment.text.lowercased().precomposedStringWithCanonicalMapping
+        .split { !$0.isLetter && !$0.isNumber }
+        .contains { !hesitations.contains(String($0)) }
+    }
   }
 }
+
+/// The sounds of someone about to speak, in English and Vietnamese. Words
+/// that can answer something ("ừ") are left out.
+private let hesitations: Set<String> = [
+  "ah", "eh", "er", "erm", "hm", "hmm", "mm", "mmm", "uh", "uhm", "um", "umm",
+  "à", "ờ", "ờm", "ừm",
+]

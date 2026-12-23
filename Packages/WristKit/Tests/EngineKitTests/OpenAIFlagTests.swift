@@ -38,6 +38,7 @@ import WristKitTestSupport
     let input = try #require(request.jsonBody["input"] as? String)
     #expect(input.contains("Mark 0 at 0:10: Segments 0"))
     #expect(input.contains("Mark 2 at 1:45: Segments 1, 2"))
+    #expect(input.contains("Mark 0 at 0:10: Segments 0, at the words \"Lan the revised deck\""))
   }
 
   @Test func aRecordingWithoutMarksSaysNothingAboutThem() async throws {
@@ -98,6 +99,22 @@ import WristKitTestSupport
     #expect(
       MarkContext(index: 0, milliseconds: 5_000, segmentIDs: [7]).speaking(in: Self.transcript)
         == nil)
+  }
+
+  /// #82: a Mark 12 s into a long Segment, and one just after it ended.
+  @Test func aMarkComesWithTheWordsSaidThen() {
+    let words = (0..<60).map { "w\($0)" }.joined(separator: " ")
+    let transcript = [
+      Segment(id: 0, startMilliseconds: 0, durationMilliseconds: 60_000, text: words),
+      Segment(id: 1, startMilliseconds: 70_000, durationMilliseconds: 10_000, text: "Later on."),
+    ]
+    func said(at milliseconds: Int) -> String {
+      MarkContext(index: 0, milliseconds: milliseconds, segmentIDs: [0, 1]).words(in: transcript)
+    }
+
+    #expect(said(at: 12_000) == (6..<15).map { "w\($0)" }.joined(separator: " "))
+    #expect(said(at: 2_000) == "w0 w1 w2 w3 w4")
+    #expect(said(at: 63_000) == "w57 w58 w59")
   }
 
   @Test func theModelIsNotAskedForAMarkWithNoSpeechAfterTranscription() async throws {

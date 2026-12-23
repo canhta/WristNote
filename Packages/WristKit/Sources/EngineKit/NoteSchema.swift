@@ -31,23 +31,29 @@ enum NoteSchema {
       .filter { !$0.1.isEmpty }.map { "\($0.0): \($0.1)" }
     return """
       \(header.joined(separator: "\n"))
-      \(marksSection(input.marks.compactMap { $0.speaking(in: segments) }))
+      \(marksSection(input.marks.compactMap { $0.speaking(in: segments) }, in: segments))
       Transcript Segments:
       \(transcript)
       """
   }
 
-  /// The Marks the Wearer placed, each with the Segments said around it; empty
-  /// when there are none.
-  private static func marksSection(_ marks: [MarkContext]) -> String {
+  /// The Marks the Wearer placed, each with the Segments said around it and
+  /// the words being said then: a Segment holds up to a minute of speech, and
+  /// the model sees no times to find the moment by (#82). Empty when there
+  /// are none.
+  private static func marksSection(_ marks: [MarkContext], in segments: [Segment]) -> String {
     guard !marks.isEmpty else { return "" }
     let lines = marks.map { mark in
       let seconds = mark.milliseconds / 1000
       let time = "\(seconds / 60):\(String(format: "%02d", seconds % 60))"
       let ids = mark.segmentIDs.map(String.init).joined(separator: ", ")
+      let words = mark.words(in: segments)
       return "Mark \(mark.index) at \(time): Segments \(ids)"
+        + (words.isEmpty ? "" : ", at the words \"\(words)\"")
     }
-    return "\nMarks the Wearer placed:\n" + lines.joined(separator: "\n") + "\n"
+    return
+      "\nMarks the Wearer placed. A flag says only what the words at its Mark say, not the rest of the Segment:\n"
+      + lines.joined(separator: "\n") + "\n"
   }
 
   /// Weekday names as the schema spells them, Sunday first, so a name's
@@ -284,6 +290,14 @@ enum NoteSchema {
     let fraction = Double(offset) / Double(text.count)
     return segment.startMilliseconds
       + Int((fraction * Double(segment.durationMilliseconds)).rounded())
+  }
+
+  /// Whether `quote` was said in `segments`: its words, in order, whatever
+  /// their case and punctuation.
+  static func wasSaid(_ quote: String, in segments: [Segment]) -> Bool {
+    let wanted = searchable(quote)
+    let said = searchable(segments.map(\.text).joined(separator: " "))
+    return !wanted.isEmpty && " \(said) ".contains(" \(wanted) ")
   }
 
   /// Lowercased words separated by single spaces, without punctuation.

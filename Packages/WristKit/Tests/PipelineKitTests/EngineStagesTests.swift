@@ -414,7 +414,7 @@ struct AppleFrameworkError: Error {}
 
   // MARK: - No words (#123)
 
-  @Test(arguments: ["", " \n ", "…", ". - ,", nil])
+  @Test(arguments: ["", " \n ", "…", ". - ,", "Um… uh, um.", "Ừm, à…", nil])
   @MainActor func aTranscriptWithoutWordsIsNeverWritten(_ heard: String?) async throws {
     let apple = FakeStage(.apple, hearing: heard)
     let openAI = FakeStage(.openAI, hearing: heard)

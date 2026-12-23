@@ -149,6 +149,24 @@ public struct MarkContext: Codable, Hashable, Sendable {
     return heard.isEmpty
       ? nil : MarkContext(index: index, milliseconds: milliseconds, segmentIDs: heard)
   }
+
+  /// The words its Segments hold from a little before the Mark, which the
+  /// Wearer places on hearing something, to just after it. The transcript has
+  /// no word timings, so they are found in proportion to the Segment's text.
+  func words(in transcript: [Segment]) -> String {
+    let start = milliseconds - 6_000
+    let end = milliseconds + 3_000
+    return transcript.filter { segmentIDs.contains($0.id) && $0.durationMilliseconds > 0 }
+      .flatMap { segment -> ArraySlice<Substring> in
+        let words = segment.text.split(whereSeparator: \.isWhitespace)
+        func index(at moment: Int) -> Double {
+          let part = Double(moment - segment.startMilliseconds)
+          return min(max(part / Double(segment.durationMilliseconds), 0), 1) * Double(words.count)
+        }
+        return words[Int(index(at: start))..<Int(index(at: end).rounded(.up))]
+      }
+      .joined(separator: " ")
+  }
 }
 
 /// One Segment's audio as an Engine receives it.

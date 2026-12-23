@@ -77,7 +77,11 @@ public struct AppleEngine: Transcriber, NoteWriter {
       return EngineResult(
         draft: NoteDraft(
           title: overview.title, oneLiner: overview.oneLiner, mode: overview.mode,
-          items: parts.flatMap(\.items), segments: transcript, flags: parts.flatMap(\.flags)),
+          items: parts.flatMap(\.items).filter {
+            // With little said, the on-device model writes Items nobody
+            // spoke, and words to go with them (#123).
+            NoteSchema.wasSaid($0.quote, in: transcript)
+          }, segments: transcript, flags: parts.flatMap(\.flags)),
         usage: usage)
     }
   }
