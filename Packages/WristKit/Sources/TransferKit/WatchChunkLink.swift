@@ -15,49 +15,51 @@ public protocol ChunkFiles: Sendable {
 /// The Watch's one link to the iPhone, owned by the app root. Carries the
 /// Watch's Chunks by file transfer and takes the iPhone's receipts from its
 /// user-info queue; owns the `ChunkSender`, which the Recorder uses as its
-/// transport. Notes, their statuses, delivery results and Evidence clips go
-/// to `WatchNotes`; the Wearer's Double Tap settings, record prompts,
-/// Template names and answers to questions go to the closures given. A link
-/// without Chunk storage still carries everything else.
+/// transport, and the `RecordingSync` that follows it. Notes, their statuses,
+/// delivery results and Evidence clips go to `WatchNotes`, answers and their
+/// clips to `WatchQuestions`; the Wearer's Double Tap settings, record prompts
+/// and Template names go to the closures given. A link without Chunk storage
+/// still carries everything else.
 ///
 /// On watchOS it is the WCSession's delegate; elsewhere, tests drive the
 /// same entry points.
 public final class WatchChunkLink: NSObject, Sendable {
   public let sender: ChunkSender
+  /// How far the latest Recording has got to the iPhone.
+  public let sync: RecordingSync
   private let chunks: (any ChunkFiles)?
   private let requests: UserInfoOutbox
   private let inbox: WatchInbox
   private let notes: WatchNotes
-  private let answerClips: ClipStore
-  private let answerClipArrived: @Sendable (AnswerClipMetadata) -> Void
+  private let questions: WatchQuestions
   private let logger = Logger(category: "WatchChunkLink")
 
   /// - Parameters:
   ///   - files: The session that transfers Chunk files.
   ///   - chunks: The Watch's Chunk storage; nil when it could not be opened.
-  ///   - requests: The Wearer's requests and questions to the iPhone.
+  ///   - requests: The Wearer's requests to the iPhone, which wait for the
+  ///     session.
   ///   - notes: Receives Notes, delivery results and Evidence clips.
-  ///   - answerClips: Where the clips of an answer's Evidence are kept.
-  public init(
+  ///   - questions: Receives the replies to the Wearer's question and the
+  ///     clips of an answer's Evidence.
+  @MainActor public init(
     files: any FileTransferSession,
     chunks: (any ChunkFiles)?,
     requests: UserInfoOutbox,
     notes: WatchNotes,
-    answerClips: ClipStore,
+    questions: WatchQuestions,
     settingsArrived: @escaping @Sendable (DoubleTapSettings) -> Void,
     promptArrived: @escaping @Sendable (RecordPrompt) -> Void,
     templateNamesArrived: @escaping @Sendable (WatchTemplateNames) -> Void,
-    etiquetteAcknowledged: @escaping @Sendable () -> Void,
-    replyArrived: @escaping @Sendable (QuestionReply) -> Void,
-    answerClipArrived: @escaping @Sendable (AnswerClipMetadata) -> Void
+    etiquetteAcknowledged: @escaping @Sendable () -> Void
   ) {
     let sender = ChunkSender(session: files) { try chunks?.acknowledge($0) }
     self.sender = sender
+    sync = RecordingSync(sender: sender)
     self.chunks = chunks
     self.requests = requests
     self.notes = notes
-    self.answerClips = answerClips
-    self.answerClipArrived = answerClipArrived
+    self.questions = questions
     let evidence = notes.evidence
     let logger = logger
     inbox = WatchInbox(
@@ -65,7 +67,7 @@ public final class WatchChunkLink: NSObject, Sendable {
       noteArrived: { note in Task { @MainActor in notes.received(note) } },
       noteDeleted: { noteID in Task { @MainActor in notes.deletedOnPhone(noteID) } },
       settingsArrived: settingsArrived,
-      replyArrived: replyArrived,
+      replyArrived: { reply in Task { @MainActor in questions.replyArrived(reply) } },
       evidenceExpired: { noteID in
         do {
           try evidence.expire(folder: noteID)
@@ -118,8 +120,8 @@ public final class WatchChunkLink: NSObject, Sendable {
   public func receive(file: URL, metadata: [String: Any]?) {
     if let clip = AnswerClipMetadata(transferMetadata: metadata) {
       do {
-        try answerClips.save(moving: file, as: clip)
-        answerClipArrived(clip)
+        try questions.clips.save(moving: file, as: clip)
+        Task { @MainActor [questions] in questions.clipArrived(clip) }
       } catch {
         logger.error("Clip for answer \(clip.questionID, privacy: .public) not stored: \(error)")
       }
@@ -136,16 +138,6 @@ public final class WatchChunkLink: NSObject, Sendable {
       logger.error(
         "Evidence clip \(key.item) of note \(key.noteID, privacy: .public) not kept: \(error)")
     }
-  }
-
-  /// Sends a question about a Note to the iPhone. It waits in the user-info
-  /// queue until the iPhone is in range. False when the session is not active.
-  public func sendQuestion(_ question: Question) -> Bool {
-    guard requests.sendIfActivated(question.userInfo) else {
-      logger.error("Question \(question.questionID, privacy: .public) not sent: session inactive")
-      return false
-    }
-    return true
   }
 
   /// The iPhone is reachable again.

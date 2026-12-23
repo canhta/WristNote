@@ -1,12 +1,14 @@
 import Foundation
 import NoteKit
 import Synchronization
+import TestScratch
 import Testing
 import TransferKit
+import WristKitTestSupport
 
 /// The iPhone's messages to the Watch, through the transport seam: an
-/// in-memory `UserInfoChannel` that does what WCSession does to a dictionary
-/// (it must be a valid property list) and hands it to the Watch's inbox.
+/// in-memory session that does what WCSession does to a dictionary (it must be
+/// a valid property list) and hands it to the Watch's inbox.
 @Suite struct WatchMessagesTests {
   struct Received {
     var receipts: [[ChunkKey]] = []
@@ -43,24 +45,18 @@ import TransferKit
     }
   }
 
-  /// The transport: checks each dictionary could cross WCSession, then delivers it in order.
-  struct Link: UserInfoChannel {
-    let inbox: WatchInbox
-    /// Whether a Watch app is there to take what is sent.
-    var reachesWatch: @Sendable () -> Bool = { true }
-    func send(_ userInfo: [String: Any]) -> Bool {
-      #expect(PropertyListSerialization.propertyList(userInfo, isValidFor: .binary))
-      guard reachesWatch() else { return false }
-      inbox.receive(userInfo)
-      return true
-    }
+  /// The iPhone's outbox over a session that reaches `watch` at once.
+  static func outbox(to watch: Watch) -> (WatchOutbox, InMemoryWatchSession) {
+    let session = InMemoryWatchSession(deliveringTo: watch.inbox)
+    return (WatchOutbox(session: session, directory: TestScratch.path("WatchOutbox")), session)
   }
 
   let watch = Watch()
+  let session: InMemoryWatchSession
   let outbox: WatchOutbox
 
   init() {
-    outbox = WatchOutbox(channel: Link(inbox: watch.inbox))
+    (outbox, session) = Self.outbox(to: watch)
   }
 
   @Test func theWatchHearsTheEtiquetteAcknowledgementOnlyOnceTheWearerGaveIt() throws {
@@ -94,14 +90,12 @@ import TransferKit
   @Test func theEtiquetteAcknowledgementWaitsForAWatchApp() throws {
     let defaults = try #require(UserDefaults(suiteName: "WatchMessagesTests-\(UUID())"))
     RecordingNotice.acknowledgeEtiquette(in: defaults)
-    let installed = Mutex(false)
-    let outbox = WatchOutbox(
-      channel: Link(inbox: watch.inbox, reachesWatch: { installed.withLock { $0 } }))
+    session.reach = .noWatchApp
 
     outbox.sendEtiquetteAcknowledgement(from: defaults)
     #expect(watch.seen.etiquetteAcknowledgements == 0)
 
-    installed.withLock { $0 = true }
+    session.reach = .watchApp
     outbox.sendEtiquetteAcknowledgement(from: defaults)
     outbox.sendEtiquetteAcknowledgement(from: defaults)
 
@@ -122,7 +116,7 @@ import TransferKit
   @Test func theWatchHearsWhenANotesAudioIsGoneAndNothingElse() {
     let noteID = UUID()
 
-    Link(inbox: watch.inbox).send(EvidenceClipKey.expiryUserInfo(noteID: noteID))
+    outbox.sendEvidenceExpiry(of: noteID)
 
     #expect(watch.seen.expiries == [noteID])
     #expect(watch.seen.summaries.isEmpty)
@@ -174,7 +168,7 @@ import TransferKit
   @Test func theResultOfADeliveryReachesOnlyTheDeliveryHandler() {
     let result = DeliveryResult(noteID: UUID(), destination: .reminders, outcome: .nothingToAdd)
 
-    Link(inbox: watch.inbox).send(result.userInfo)
+    outbox.send(result)
 
     #expect(watch.seen.deliveries == [result])
     #expect(watch.seen.summaries.isEmpty && watch.seen.settings.isEmpty)
@@ -185,7 +179,7 @@ import TransferKit
   @Test func aNoteDeletedOnTheiPhoneReachesOnlyTheDeletionHandler() {
     let noteID = UUID()
 
-    Link(inbox: watch.inbox).send(WatchNote.deletionUserInfo(noteID: noteID))
+    outbox.sendDeletion(of: noteID)
 
     #expect(watch.seen.deletions == [noteID])
     #expect(watch.seen.summaries.isEmpty && watch.seen.expiries.isEmpty)
@@ -206,9 +200,9 @@ import TransferKit
   @Test func aPromptSentFromTheiPhoneReachesTheWatchWithItsEventAndMode() {
     let prompt = RecordPrompt(eventTitle: "Design sync", mode: .meeting)
     let watch = WatchMessagesTests.Watch()
-    let outbox = WatchOutbox(channel: WatchMessagesTests.Link(inbox: watch.inbox))
+    let (outbox, _) = WatchMessagesTests.outbox(to: watch)
 
-    outbox.send(prompt)
+    #expect(outbox.send(prompt))
 
     #expect(watch.seen.prompts == [prompt])
     #expect(watch.seen.settings.isEmpty && watch.seen.summaries.isEmpty)
@@ -227,25 +221,6 @@ import TransferKit
 /// latest matters, so each update replaces the last and the Watch reads the
 /// newest when it launches.
 @Suite struct WatchTemplateNamesTests {
-  /// What WCSession does to application context: keeps only the latest, which
-  /// a Watch that is not running reads once it launches.
-  final class Context: ApplicationContextChannel {
-    private let latest = Mutex<Data?>(nil)
-    var current: [String: Any] {
-      guard let data = latest.withLock({ $0 }),
-        let context = try? PropertyListSerialization.propertyList(from: data, format: nil)
-      else { return [:] }
-      return context as? [String: Any] ?? [:]
-    }
-
-    func update(_ context: [String: Any]) {
-      #expect(PropertyListSerialization.propertyList(context, isValidFor: .binary))
-      let data = try? PropertyListSerialization.data(
-        fromPropertyList: context, format: .binary, options: 0)
-      latest.withLock { $0 = data }
-    }
-  }
-
   static let start = Date(timeIntervalSince1970: 1_800_000_000)
   static let names = WatchTemplateNames(
     modes: [.meeting: "1:1", .lecture: "Lecture / Class"],
@@ -253,14 +228,13 @@ import TransferKit
       start: start, end: start.addingTimeInterval(1_800), templateName: "Stand-up"))
 
   @Test func theLatestNamesReachTheWatchOnLaunchAndNothingElseDoes() {
-    let context = Context()
-    let outbox = WatchContextOutbox(channel: context)
+    let watch = WatchMessagesTests.Watch()
+    let (outbox, session) = WatchMessagesTests.outbox(to: watch)
     let stale = WatchTemplateNames(modes: [.meeting: "Interview"])
 
     outbox.send(stale)
     outbox.send(Self.names)
-    let watch = WatchMessagesTests.Watch()
-    watch.inbox.receive(applicationContext: context.current)
+    watch.inbox.receive(applicationContext: session.applicationContext)
 
     #expect(watch.seen.templateNames == [Self.names])
     #expect(watch.seen.summaries.isEmpty && watch.seen.settings.isEmpty)

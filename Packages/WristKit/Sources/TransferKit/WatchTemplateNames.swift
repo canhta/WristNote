@@ -53,23 +53,3 @@ public struct WatchTemplateNames: Codable, Hashable, Sendable {
 extension WatchTemplateNames: UserInfoMessage {
   public static let userInfoField = "watchTemplateNames"
 }
-
-/// The iPhone's way to the Watch for state where only the latest value
-/// matters, such as WCSession `updateApplicationContext`: each update
-/// replaces the last, and the Watch reads the latest one when it launches.
-public protocol ApplicationContextChannel: Sendable {
-  func update(_ context: [String: Any])
-}
-
-/// Sends the Watch the Template names it shows.
-public struct WatchContextOutbox: Sendable {
-  private let channel: any ApplicationContextChannel
-
-  public init(channel: any ApplicationContextChannel) {
-    self.channel = channel
-  }
-
-  public func send(_ names: WatchTemplateNames) {
-    channel.update(names.userInfo)
-  }
-}

@@ -59,6 +59,9 @@ public final class RecordingSession {
   public private(set) var screen: Screen = .ready {
     didSet {
       guard screen != oldValue else { return }
+      // The microphone stays open through the Undo window, so playback waits
+      // for the screen to be ready, not only for the Stop.
+      if screen == .ready { playback?.endHold() }
       feedback?.screenChanged(from: oldValue, to: screen, mode: mode)
     }
   }
@@ -79,6 +82,8 @@ public final class RecordingSession {
   public private(set) var inputLevel: Double = 0
 
   private let recorder: Recorder?
+  /// Held whenever the microphone is a Recording's, or about to be.
+  private let playback: (any Playback)?
   private let feedback: (any RecordingFeedback)?
   private let battery: (any BatteryGauge)?
   private let microphoneAllowed: @Sendable () async -> Bool
@@ -90,6 +95,9 @@ public final class RecordingSession {
   /// Starts a timer on the session's clock: the function returned waits
   /// until the given time has passed since the timer started.
   private let timer: @Sendable () -> @Sendable (Duration) async throws -> Void
+  /// A start is under way: a second one, such as a Control tapped twice, is
+  /// ignored.
+  private var isStarting = false
   private var notificationsAsked = false
   private var preparation: Task<Void, Never>?
   private var undoTimer: Task<Void, Never>?
@@ -102,6 +110,9 @@ public final class RecordingSession {
   ///     nil when it could not be opened, so nothing can be recorded.
   ///   - alerts: How the app tells the Wearer what the Recorder did by
   ///     itself (a haptic, a notification); the session follows it too.
+  ///   - playback: What else plays audio on this device: it stops before
+  ///     the microphone opens and plays nothing until the Recording, with its
+  ///     Undo window, is over.
   ///   - battery: Looked at while a Recording is open; when it is
   ///     critical, the Recording ends with what was captured.
   ///   - microphoneAllowed: Asks for the microphone; false stops the start.
@@ -116,6 +127,7 @@ public final class RecordingSession {
     store: ChunkStore?,
     alerts: (any RecordingAlerts)? = nil,
     startSound: (any StartSound)? = nil,
+    playback: (any Playback)? = nil,
     battery: (any BatteryGauge)? = nil,
     feedback: (any RecordingFeedback)? = nil,
     microphoneAllowed: @escaping @Sendable () async -> Bool,
@@ -125,6 +137,7 @@ public final class RecordingSession {
     now: @escaping @Sendable () -> Date = { .now },
     interruptionTimeout: Duration = .seconds(15 * 60)
   ) {
+    self.playback = playback
     self.feedback = feedback
     self.battery = battery
     self.microphoneAllowed = microphoneAllowed
@@ -207,7 +220,9 @@ public final class RecordingSession {
   /// Starts a Recording at once, whatever started it. The first time one
   /// may hear other people, the etiquette explanation shows over it.
   public func start(mode: Mode = .auto) async {
-    guard let recorder, screen == .ready else { return }
+    guard let recorder, screen == .ready, !isStarting else { return }
+    isStarting = true
+    defer { isStarting = false }
     await prepared()
     guard await microphoneAllowed() else {
       problem = LocalizedStringResource(
@@ -215,6 +230,7 @@ public final class RecordingSession {
         bundle: .atURL(Bundle.module.bundleURL))
       return
     }
+    playback?.hold()
     do {
       let noteID = try await recorder.start(mode: mode)
       self.mode = mode
@@ -227,6 +243,7 @@ public final class RecordingSession {
       feedback?.acted(.started(noteID: noteID))
       askForNotifications()
     } catch {
+      playback?.endHold()
       problem = LocalizedStringResource(
         "Couldn’t start recording.", table: "Recording", bundle: .atURL(Bundle.module.bundleURL))
     }

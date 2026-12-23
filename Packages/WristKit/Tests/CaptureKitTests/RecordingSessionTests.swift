@@ -1,7 +1,6 @@
 import CaptureKit
 import Foundation
 import NoteKit
-import Synchronization
 import TestScratch
 import Testing
 import TransferKit
@@ -247,7 +246,9 @@ struct RecordingSessionTests {
       etiquetteAcknowledged: {
         MainActor.assumeIsolated { watch.etiquetteAcknowledgedElsewhere() }
       })
-    let outbox = WatchOutbox(channel: DirectChannel(inbox: inbox))
+    let outbox = WatchOutbox(
+      session: InMemoryWatchSession(deliveringTo: inbox),
+      directory: TestScratch.path("WatchOutbox"))
     let phoneNotice = Self.noticeUnseen()
     let phone = RecordingSession(
       source: ScriptedAudioSource(), recordedOn: .iPhone, transport: InMemoryTransport(),
@@ -278,8 +279,8 @@ struct RecordingSessionTests {
   /// its own and does not send it back to the Watch.
   @Test func gotItOnTheWatchCoversTheIPhone() async {
     let phoneNotice = Self.noticeUnseen()
-    let toWatch = CountingChannel()
-    let outbox = WatchOutbox(channel: toWatch)
+    let toWatch = InMemoryWatchSession()
+    let outbox = WatchOutbox(session: toWatch, directory: TestScratch.path("WatchOutbox"))
     let watch = session(notice: Self.noticeUnseen()) {
       EtiquetteAcknowledgement.receivedFromWatch(in: phoneNotice)
       outbox.sendEtiquetteAcknowledgement(from: phoneNotice)
@@ -290,7 +291,7 @@ struct RecordingSessionTests {
 
     #expect(RecordingNotice.isEtiquetteAcknowledged(in: phoneNotice))
     #expect(!RecordingNotice.explainsEtiquette(during: .meeting, in: phoneNotice))
-    #expect(toWatch.sent == 0)
+    #expect(toWatch.queued.isEmpty)
   }
 
   @Test func aMemoStartsAtOnceWithoutTheEtiquette() async {
@@ -343,25 +344,4 @@ struct RecordingSessionTests {
   ) {}
 
   func askForNotifications() async {}
-}
-
-/// The iPhone's user-info queue straight into the Watch's inbox.
-private struct DirectChannel: UserInfoChannel {
-  let inbox: WatchInbox
-
-  func send(_ userInfo: [String: Any]) -> Bool {
-    inbox.receive(userInfo)
-    return true
-  }
-}
-
-/// Counts what the iPhone queues for the Watch.
-private final class CountingChannel: UserInfoChannel {
-  private let count = Mutex(0)
-  var sent: Int { count.withLock { $0 } }
-
-  func send(_ userInfo: [String: Any]) -> Bool {
-    count.withLock { $0 += 1 }
-    return true
-  }
 }

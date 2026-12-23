@@ -3,37 +3,24 @@
   import NoteKit
   import TransferKit
   import UserNotifications
-  import WatchConnectivity
   import os
 
-  /// Sends the answer to a Wearer's question to the Watch: the reply by
-  /// `transferUserInfo`, each Evidence clip by `transferFile`, and a local
-  /// notification that mirrors to the Watch when the iPhone is locked, for
+  /// Sends the answer to a Wearer's question to the Watch: the reply
+  /// and its Evidence clips through the `WatchOutbox`, and a local notification that mirrors to the Watch when the iPhone is locked, for
   /// an answer that arrives after the Watch app has gone to sleep.
   public struct WatchAnswers: Sendable {
+    private let outbox: WatchOutbox
     private let logger = Logger(category: "WatchAnswers")
 
-    public init() {}
+    public init(outbox: WatchOutbox) {
+      self.outbox = outbox
+    }
 
-    /// - Parameter clips: The audio file of each Evidence Segment, by Segment ID.
-    ///   The files must stay until the transfer finishes.
-    /// - Returns: False when there is no Watch app to send to.
-    @discardableResult
-    public func send(_ reply: QuestionReply, clips: [Int: URL]) async -> Bool {
-      let session = WCSession.default
-      guard WCSession.isSupported(), session.activationState == .activated, session.isPaired,
-        session.isWatchAppInstalled
-      else {
-        logger.error("Answer \(reply.questionID, privacy: .public) not sent: no Watch app")
-        return false
-      }
-      session.transferUserInfo(reply.userInfo)
-      for (segmentID, file) in clips {
-        let clip = AnswerClipMetadata(questionID: reply.questionID, segmentID: segmentID)
-        session.transferFile(file, metadata: clip.transferMetadata)
-      }
+    /// - Parameter clips: The audio file of each Evidence Segment, by Segment
+    ///   ID; the outbox removes them once they are sent.
+    public func send(_ reply: QuestionReply, clips: [Int: URL]) async {
+      guard outbox.send(reply, clips: clips) else { return }
       if case .answered(let answer) = reply.outcome { await notify(answer, for: reply) }
-      return true
     }
 
     private func notify(_ answer: Answer, for reply: QuestionReply) async {

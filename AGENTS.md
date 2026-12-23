@@ -14,7 +14,7 @@ Apps/Icon                AppIcon.icon (Icon Composer)
 Packages/WristKit        all logic, one module per seam:
   NoteKit                domain: Note, Recording, Item, Series, Rule, Template, Profile
   CaptureKit             the record screen's session (Watch and iPhone), Recorder, Chunk rotation
-  TransferKit            Watch→iPhone Chunk transfer and reassembly, the Watch's link and its Notes
+  TransferKit            Watch→iPhone Chunk transfer and reassembly, the Watch's link, its Notes and question, the iPhone's outbox to the Watch
   EngineKit              Engine and its stages, OpenAIEngine, AppleEngine, EngineSelection
   DestinationKit         Destination protocol + Reminders, Share, Shortcuts
   PipelineKit            iPhone pipeline: Chunks → Engine → stored Note → Destinations

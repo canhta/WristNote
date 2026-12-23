@@ -1,13 +1,13 @@
-import CaptureKit
 import DesignKit
 import Foundation
 import NoteKit
 import SwiftUI
+import TransferKit
 
 /// The Ask button on a Note's Actions page: dictate a question, then read the answer.
 struct AskButton: View {
   let noteID: UUID
-  @Environment(QuestionModel.self) private var questions
+  @Environment(WatchQuestions.self) private var questions
   @State private var showsAnswer = false
 
   var body: some View {
@@ -24,7 +24,7 @@ struct AskButton: View {
 
 /// The answer to the latest question, with its Evidence Segments to replay.
 struct AnswerView: View {
-  @Environment(QuestionModel.self) private var questions
+  @Environment(WatchQuestions.self) private var questions
   @Environment(\.dismiss) private var dismiss
 
   var body: some View {
@@ -104,9 +104,8 @@ private struct WaitingView: View {
 /// One row per Evidence Segment; a tap plays it.
 private struct EvidenceList: View {
   let evidence: [EvidenceSegment]
-  @Environment(QuestionModel.self) private var questions
+  @Environment(WatchQuestions.self) private var questions
   @Environment(EvidencePlayer.self) private var player
-  @Environment(RecordingSession.self) private var recording
 
   var body: some View {
     VStack(alignment: .leading, spacing: Spacing.xs) {
@@ -120,7 +119,7 @@ private struct EvidenceList: View {
           isPlaying: clip != nil && player.playing == clip
         ) {
           guard let clip else { return }
-          Task { await player.toggle(clip, isRecordingOpen: recording.screen.isRecordingOpen) }
+          Task { await player.toggle(clip) }
         }
         .disabled(clip == nil)
       }

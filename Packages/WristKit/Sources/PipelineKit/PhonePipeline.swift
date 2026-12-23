@@ -51,6 +51,7 @@
       etiquetteAcknowledgedOnWatch: @escaping @Sendable () -> Void
     ) {
       let inbox = ChunkInbox(directory: chunkDirectory)
+      let outbox = WatchOutbox.default
       let pipeline = NotePipeline(
         modelContainer: modelContainer,
         inbox: inbox,
@@ -62,8 +63,8 @@
         rules: { Rule.stored() },
         templates: { TemplateSettings.stored() },
         calendar: calendar,
-        audioRemoved: { PhoneChunkLink.sendEvidenceExpiry(noteID: $0) },
-        watch: SessionWatchDelivery(),
+        audioRemoved: { outbox.sendEvidenceExpiry(of: $0) },
+        watch: outbox,
         notifier: notifier,
         showsNoteText: { NotificationSettings().showsNoteText },
         noteDataRemoved: noteDataRemoved
@@ -76,12 +77,13 @@
         modelContainer: modelContainer, audioDirectory: audioDirectory, engine: engine)
       let templateNames = WatchTemplateNamesPublisher(
         modelContainer: modelContainer,
-        send: { WatchContextOutbox(channel: SessionApplicationContextChannel()).send($0) })
+        send: { outbox.send($0) })
       self.commands = commands
       self.scheduler = scheduler
       self.templateNames = templateNames
       link = PhoneChunkLink(
-        inbox: inbox,
+        receiver: ChunkReceiver(inbox: inbox, receipts: SessionReceiptChannel()),
+        outbox: outbox,
         received: { chunk in Task { try? await commands.receive(chunk) } },
         deletionRequested: { noteID in Task { await commands.delete(noteID: noteID) } },
         retryRequested: { noteID in Task { await commands.retry(noteID: noteID) } },
@@ -94,11 +96,11 @@
         questionAsked: { question in
           Task {
             let result = await answerer.answer(question)
-            await WatchAnswers().send(result.reply, clips: result.clipFiles)
+            await WatchAnswers(outbox: outbox).send(result.reply, clips: result.clipFiles)
           }
         },
         etiquetteAcknowledged: etiquetteAcknowledgedOnWatch,
-        sessionReady: {
+        watchReachable: {
           watchReachable()
           Task { await templateNames.resend() }
         }

@@ -10,7 +10,7 @@ import SwiftUI
 /// starting within the hour, and the open to-dos that come up next.
 struct NoteListView: View {
   @Query(sort: \Note.recordedAt, order: .reverse) private var storedNotes: [Note]
-  @State private var player = RecordingPlayer()
+  @Environment(RecordingPlayer.self) private var player
   @State private var isOnboarding = false
   @State private var isSettingUpEngine = false
   @State private var isShowingSettings = false
