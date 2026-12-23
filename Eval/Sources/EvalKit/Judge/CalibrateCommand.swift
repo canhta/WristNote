@@ -74,7 +74,7 @@ public struct CalibrateCommand: Sendable {
         agreement = calibration.agreement
       }
       print(
-        "Judge cost          \(EvalCommand.dollars(ModelConfiguration.judge.cost(of: await judge.tokens())))"
+        "Judge cost          \(EvalCommand.dollars(await judge.cost()))"
       )
       return split == .heldOut && !agreement.passesGate ? 1 : 0
     } catch {

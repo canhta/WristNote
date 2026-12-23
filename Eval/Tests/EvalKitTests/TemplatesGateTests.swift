@@ -224,7 +224,7 @@ enum GateFixture {
       func adheres(_ check: AdherenceCheck) async throws -> AdherenceVerdict {
         try await inner.adheres(check)
       }
-      func tokens() async -> TokenUsage { await inner.tokens() }
+      func cost() async -> Decimal { await inner.cost() }
     }
 
     let output = await GateFixture.run(
@@ -387,7 +387,7 @@ enum GateFixture {
       func adheres(_ check: AdherenceCheck) async throws -> AdherenceVerdict {
         AdherenceVerdict(reason: "always", present: true, pass: true)
       }
-      func tokens() async -> TokenUsage { await inner.tokens() }
+      func cost() async -> Decimal { await inner.cost() }
     }
 
     let output = await GateFixture.run(

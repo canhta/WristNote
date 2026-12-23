@@ -64,7 +64,7 @@ Each fixture's `gold.json` is the single home of its answers. Its fields are lis
 | Major | 3 | A matched Item with the wrong due day, or of the wrong kind (when not already critical). |
 | Minor | 1 | Wording: a matched Item whose wrist text is over the limit, or whose Evidence quote is not verbatim. |
 
-The headline number for the Wearer is **critical errors per Recording hour**. The weighted error per hour is reported next to it.
+The headline number for the Wearer is **critical errors per Recording hour**. The breakdowns report weighted errors per run.
 
 ## Judge
 

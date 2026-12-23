@@ -93,7 +93,7 @@ public struct TemplatesGate: Sendable {
       report(try await Self.calibrationChecks(judge, heldOut: try heldOut()))
       if checks.contains(where: { !$0.passed }) && !options.all {
         return finish(
-          checks, spent: nil, judgeCost: ModelConfiguration.judge.cost(of: await judge.tokens()),
+          checks, spent: nil, judgeCost: await judge.cost(),
           judge: judge.model,
           labels: notes, print: print)
       }
@@ -105,7 +105,7 @@ public struct TemplatesGate: Sendable {
       spent += variants.totalCost ?? 0
       report(Self.variantChecks(variants))
       return finish(
-        checks, spent: spent, judgeCost: ModelConfiguration.judge.cost(of: await judge.tokens()),
+        checks, spent: spent, judgeCost: await judge.cost(),
         judge: judge.model,
         labels: notes, print: print)
     } catch {
@@ -356,7 +356,7 @@ public struct GateCheck: Codable, Hashable, Sendable {
 /// What a gate run leaves under Eval/Results: `gate-templates-<UTC time>.json`
 /// and its Markdown report. It holds aggregates and rule names only: no
 /// transcript, Note or Template text, so the switch commit can cite it.
-public struct GateRecord: Codable, Hashable, Sendable {
+public struct GateRecord: ResultRecord, Codable, Hashable, Sendable {
   public let date: Date
   public let runs: Int
   /// The prompts under test, extraction's and the summary pass's,
@@ -372,12 +372,7 @@ public struct GateRecord: Codable, Hashable, Sendable {
   public let engineCost: Decimal?
   public let judgeCost: Decimal?
 
-  public var baseName: String {
-    let format = Date.ISO8601FormatStyle(timeZone: .gmt)
-      .year().month().day().time(includingFractionalSeconds: false)
-      .dateSeparator(.omitted).timeSeparator(.omitted)
-    return "gate-templates-\(date.formatted(format))Z"
-  }
+  public var baseName: String { "gate-templates-\(Self.stamp(date))" }
 
   public var markdown: String {
     var out = [
@@ -397,19 +392,6 @@ public struct GateRecord: Codable, Hashable, Sendable {
       "Cost (list-price estimates): engine \(EvalCommand.dollars(engineCost)), judge \(EvalCommand.dollars(judgeCost))"
     )
     return out.joined(separator: "\n") + "\n"
-  }
-
-  @discardableResult
-  public func write(under results: URL) throws -> URL {
-    try FileManager.default.createDirectory(at: results, withIntermediateDirectories: true)
-    let encoder = JSONEncoder()
-    encoder.dateEncodingStrategy = .iso8601
-    encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-    let file = results.appending(path: "\(baseName).json")
-    try encoder.encode(self).write(to: file, options: .atomic)
-    try Data(markdown.utf8).write(
-      to: results.appending(path: "\(baseName).md"), options: .atomic)
-    return file
   }
 }
 

@@ -87,7 +87,7 @@ public struct JudgeRecord: Codable, Hashable, Sendable {
 /// (ADR-0008). A dev record adds `detail`: breakdowns by language and
 /// condition, the worst fixtures with what went wrong, and a line per fixture,
 /// for tuning.
-public struct RunRecord: Codable, Hashable, Sendable {
+public struct RunRecord: ResultRecord, Codable, Hashable, Sendable {
   /// Each `Metric` that applies, keyed by its raw value.
   public typealias Scores = [String: RunSpread]
 
@@ -157,37 +157,13 @@ public struct RunRecord: Codable, Hashable, Sendable {
     return scores
   }
 
-  /// The file name without its extension: `<set>-<UTC time>`.
-  public var baseName: String {
-    let format = Date.ISO8601FormatStyle(timeZone: .gmt)
-      .year().month().day().time(includingFractionalSeconds: false)
-      .dateSeparator(.omitted).timeSeparator(.omitted)
-    return "\(set)-\(date.formatted(format))Z"
-  }
+  /// `<set>-<UTC time>`.
+  public var baseName: String { "\(set)-\(Self.stamp(date))" }
 
-  /// The JSON file name: `<set>-<UTC time>.json`.
-  public var fileName: String { "\(baseName).json" }
-
-  /// Where this run's files go under `results`: a golden run's directly
-  /// there, to be committed; a dev run's in `dev`, which is not.
+  /// A golden run's files go directly under `results`, to be committed; a dev
+  /// run's in `dev`, which is not.
   public func folder(under results: URL) -> URL {
     FixtureSet(rawValue: set)?.isTunable == true
       ? results.appending(path: "dev", directoryHint: .isDirectory) : results
-  }
-
-  /// Writes the JSON record and the Markdown report into `folder(under:)`,
-  /// creating it, and returns the JSON file.
-  @discardableResult
-  public func write(under results: URL) throws -> URL {
-    let folder = folder(under: results)
-    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-    let encoder = JSONEncoder()
-    encoder.dateEncodingStrategy = .iso8601
-    encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-    let file = folder.appending(path: fileName)
-    try encoder.encode(self).write(to: file, options: .atomic)
-    try Data(markdown.utf8).write(
-      to: folder.appending(path: "\(baseName).md"), options: .atomic)
-    return file
   }
 }
