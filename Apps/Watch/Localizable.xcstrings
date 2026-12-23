@@ -1107,6 +1107,40 @@
           }
         }
       }
+    },
+    "Recording isn’t saving": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recording isn’t saving"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không lưu được bản ghi âm"
+          }
+        }
+      }
+    },
+    "Free up storage on your Apple Watch.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Free up storage on your Apple Watch."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giải phóng dung lượng trên Apple Watch."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

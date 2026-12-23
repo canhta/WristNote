@@ -20,6 +20,16 @@ struct WatchRecordingAlerts: RecordingAlerts {
     case .resumed(let noteID):
       RecordingHaptic.start.play()
       remove(id: noteID)
+    case .notSaving(let noteID):
+      RecordingHaptic.interruption.play()
+      post(
+        id: noteID, title: String(localized: "Recording isn’t saving"),
+        body: String(localized: "Free up storage on your Apple Watch."))
+    case .savingAgain(let noteID):
+      RecordingHaptic.start.play()
+      remove(id: noteID)
+    case .endedMissingAudio(let noteID):
+      remove(id: noteID)
     case .endedPartial(let noteID):
       RecordingHaptic.stop.play()
       remove(id: noteID)

@@ -100,6 +100,46 @@ struct RecordingSessionTests {
     #expect(session.screen == .ready)
   }
 
+  /// Storage fills up at the second Chunk: the screen says nothing is being
+  /// saved, its time stands still, and both come back with the storage.
+  @Test func aRecordingThatCannotBeSavedSaysSoUntilItIsAgain() async throws {
+    let store = ChunkStore(directory: TestScratch.path("Chunks"))
+    let session = session(store: store)
+    await session.start(mode: .memo)
+    guard case .started(let noteID) = feedback.actions.first else {
+      Issue.record("not started")
+      return
+    }
+    let blocked = try BlockedPath(
+      store.directory.appending(path: noteID.uuidString).appending(path: "1.caf"))
+    clock.advance(by: .seconds(30))
+    await source.emit(seconds: 31)
+    await eventually { session.screen == .notSaving(elapsed: 30) }
+
+    #expect(session.screen == .notSaving(elapsed: 30))
+    #expect(session.problem != nil)
+
+    // Stop and Undo while storage is still full: it still says so.
+    await session.stop()
+    #expect(session.problem == nil)
+    await source.emit(seconds: 1)
+    await session.undo()
+    #expect(session.screen == .notSaving(elapsed: 30))
+    #expect(session.problem != nil)
+
+    try blocked.clear()
+    clock.advance(by: .seconds(2))
+    await source.emit(seconds: 5)
+    await eventually { session.problem == nil }
+    #expect(session.screen == .recording(startedAt: now().addingTimeInterval(-30)))
+
+    await session.stop()
+    clock.advance(by: .seconds(3))
+    #expect(await transport.finalChunk().metadata.isPartial)
+    await eventually { session.notice != nil && session.screen == .ready }
+    #expect(session.notice != nil)
+  }
+
   @Test func resumingAfterAnInterruptionKeepsTheRecordedTime() async throws {
     let session = session()
     await session.start(mode: .meeting)

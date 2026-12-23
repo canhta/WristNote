@@ -19,6 +19,12 @@ struct RecordingJournal: Codable, Equatable {
   /// Closed Chunks whose audio is still only in their PCM file, because
   /// encoding or recording them failed; each is tried again later.
   var pendingChunks: [PendingChunk] = []
+  /// The file number of the app's own copy of the file being imported: while
+  /// that copy is there, a relaunch reads on from it. Not its name, which
+  /// the system gives again to a later file.
+  var sharedFile: Int?
+  /// How often a relaunch read on without closing another Chunk.
+  var resumesWithoutProgress = 0
 }
 
 /// A closed Chunk that is not sealed yet: its audio is in its PCM file, and

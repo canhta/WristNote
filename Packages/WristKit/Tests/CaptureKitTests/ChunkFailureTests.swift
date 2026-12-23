@@ -14,6 +14,7 @@ import WristKitTestSupport
 struct ChunkFailureTests {
   let source = ScriptedAudioSource()
   let transport = InMemoryTransport()
+  let alerts = RecordedAlerts()
   let clock = TestClock()
   let store: ChunkStore
   let recorder: Recorder
@@ -22,7 +23,8 @@ struct ChunkFailureTests {
     store = ChunkStore(
       directory: TestScratch.path("ChunkFailureTests")
     )
-    recorder = Recorder(source: source, transport: transport, store: store, clock: clock)
+    recorder = Recorder(
+      source: source, transport: transport, store: store, alerts: alerts, clock: clock)
   }
 
   func file(_ name: String, of noteID: UUID) -> URL {
@@ -204,5 +206,31 @@ struct ChunkFailureTests {
     #expect(final.metadata.isFinal && final.metadata.isPartial)
     #expect(final.metadata.durationMilliseconds == 0)
     #expect(final.metadata.marks == [35_000])
+  }
+
+  // MARK: A Chunk that cannot be opened, as when storage is full
+
+  @Test func aRecordingCarriesOnOnceItsNextChunkCanBeOpenedAndIsPartial() async throws {
+    let noteID = try await recorder.start()
+    let blocked = try BlockedPath(file("1.caf", of: noteID))
+    await source.emit(seconds: 40)
+    #expect(await recorder.mark() == nil)
+
+    try blocked.clear()
+    clock.advance(by: .seconds(2))
+    await source.emit(seconds: 10)
+    #expect(await recorder.mark() == 40_000)
+    let final = await stopAndLetUndoExpire()
+
+    #expect(transport.sent.map(\.metadata.sequence) == [0, 1])
+    #expect(transport.sent.map(\.metadata.startMilliseconds) == [0, 30_000])
+    #expect(transport.sent.map(\.metadata.durationMilliseconds) == [30_000, 10_000])
+    #expect(final.metadata.marks == [40_000])
+    #expect(final.metadata.isPartial)
+    #expect(
+      alerts.raised == [
+        .notSaving(noteID: noteID), .savingAgain(noteID: noteID),
+        .endedMissingAudio(noteID: noteID),
+      ])
   }
 }

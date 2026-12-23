@@ -133,7 +133,7 @@ private struct StageBackdrop: View {
   private var scene: WatchScene {
     switch model.screen {
     case .ready: .home
-    case .recording: .recording
+    case .recording, .notSaving: .recording
     case .stopped: .undo
     case .paused, .interrupted: .paused
     }
@@ -197,6 +197,15 @@ private struct StageHeader: View {
     case .recording(let startedAt):
       RecordingHeader(startedAt: startedAt)
         .transition(.opacity)
+    case .notSaving:
+      // In place of the red dot and the running time, which would say the
+      // audio is being kept.
+      if let problem = model.problem {
+        ProblemLabel(problem)
+          .font(.footnote)
+          .minimumScaleFactor(0.8)
+          .transition(.opacity)
+      }
     case .paused(let elapsed):
       BreakHeader(title: LocalizedStringKey("Paused"), elapsed: elapsed)
         .transition(.opacity)
@@ -607,7 +616,7 @@ private struct StageRing: View {
       let tint: Color
       let presentation: LevelPresentation
       switch model.screen {
-      case .recording:
+      case .recording, .notSaving:
         content = .level(model.inputLevel)
         tint = Palette.live
         presentation = LevelPresentation(
@@ -801,7 +810,8 @@ private struct StageFoot: View {
   @Environment(\.watchStyle) private var style
 
   var body: some View {
-    let isRecording: Bool = if case .recording = model.screen { true } else { false }
+    let isRecording = model.screen.activity == .recording
+    let isSaving: Bool = if case .notSaving = model.screen { false } else { true }
     let isOpen = model.screen.isRecordingOpen && isRevealed
     let diameter = style.cornerControlDiameter
     ZStack {
@@ -814,7 +824,7 @@ private struct StageFoot: View {
         FootButton(
           systemImage: isRecording ? "flag.fill" : "stop.fill",
           label: isRecording ? LocalizedStringKey("Mark") : LocalizedStringKey("Stop"),
-          isShown: isOpen,
+          isShown: isOpen && isSaving,
           doubleTap: doubleTap == (isRecording ? .mark : .stop),
           action: { Task { isRecording ? await model.mark() : await model.stop() } })
         Spacer(minLength: 0)
@@ -845,7 +855,7 @@ private struct StageFoot: View {
     case .stopped(_, let undoUntil):
       UndoCountdown(undoUntil: undoUntil)
         .transition(.opacity)
-    case .ready, .paused, .interrupted:
+    case .ready, .notSaving, .paused, .interrupted:
       EmptyView()
     }
   }

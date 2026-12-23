@@ -118,6 +118,9 @@ enum PhoneRecording {
     switch screen {
     case .recording(let startedAt):
       RecordingGlance(phase: .recording, timerStart: startedAt)
+    case .notSaving(let elapsed):
+      // The microphone is on, but no timer runs.
+      RecordingGlance(phase: .recording, recordedMilliseconds: Int(elapsed * 1000))
     case .paused(let elapsed):
       RecordingGlance(phase: .paused, recordedMilliseconds: Int(elapsed * 1000))
     case .interrupted(let elapsed):
@@ -140,7 +143,11 @@ struct PhoneRecordingAlerts: RecordingAlerts {
       post(
         id: noteID, title: String(localized: "Recording interrupted"),
         body: String(localized: "Tap to resume within 15 minutes."))
-    case .resumed(let noteID):
+    case .notSaving(let noteID):
+      post(
+        id: noteID, title: String(localized: "Recording isn’t saving"),
+        body: String(localized: "Free up storage on your iPhone."))
+    case .resumed(let noteID), .savingAgain(let noteID), .endedMissingAudio(let noteID):
       UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [
         noteID.uuidString
       ])

@@ -102,6 +102,23 @@
           }
         }
       }
+    },
+    "Not saving. Free up storage.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not saving. Free up storage."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không lưu được. Giải phóng dung lượng."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

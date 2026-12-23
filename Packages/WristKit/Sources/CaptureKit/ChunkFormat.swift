@@ -17,4 +17,8 @@ public struct ChunkFormat: Hashable, Sendable {
   func milliseconds(frames: Int) -> Int {
     Int((Double(frames) * 1_000 / sampleRate).rounded(.down))
   }
+
+  func frames(milliseconds: Int) -> Int {
+    Int((Double(milliseconds) * sampleRate / 1_000).rounded(.down))
+  }
 }

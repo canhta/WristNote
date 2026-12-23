@@ -24,6 +24,11 @@ import os
 /// is saved with the journal; a Chunk that cannot be encoded or saved keeps
 /// its sequence and its PCM file, and is tried again at the next Chunk and
 /// after a relaunch (ADR-0007).
+///
+/// While audio cannot be written at all, as when storage is full, the
+/// Recording stays open and says so (`RecordingAlert.notSaving`), a new Chunk
+/// is tried every `savingRetryInterval`, and what was not written makes the
+/// Recording partial.
 public actor Recorder {
   public enum Phase: Equatable, Sendable {
     case idle
@@ -59,6 +64,8 @@ public actor Recorder {
     /// Frames recorded in closed Chunks.
     var closedFrames = 0
     var heldBack: [Float] = []
+    /// Audio was heard that could not be written.
+    var isMissingAudio = false
 
     var noteID: UUID { journal.recording.noteID }
 
@@ -102,10 +109,15 @@ public actor Recorder {
   private let inputLevel: (@Sendable (Double) -> Void)?
   private var session: Session?
   private var isStarting = false
+  /// Set while the audio cannot be written: when to try again.
+  private var savingRetry: Deadline?
   private var undoTimer: Task<Void, Never>?
   private var interruptionTimer: Task<Void, Never>?
   private var interruptionDeadline: Deadline?
   private let logger = Logger(category: "Recorder")
+
+  /// How often a new Chunk is tried while the audio cannot be written.
+  static let savingRetryInterval: Duration = .seconds(2)
 
   public init<C: Clock<Duration>>(
     source: any AudioSource,
@@ -152,6 +164,14 @@ public actor Recorder {
   public func start(mode: Mode = .auto, startedAt: Date? = nil, fileName: String? = nil)
     async throws -> UUID
   {
+    try await start(mode: mode, startedAt: startedAt, fileName: fileName, sharedFile: nil)
+  }
+
+  /// `sharedFile` is the file being imported when the app owns it, so a
+  /// relaunch can read on from it (`RecordingJournal.sharedFile`).
+  func start(mode: Mode, startedAt: Date?, fileName: String?, sharedFile: Int?)
+    async throws -> UUID
+  {
     guard phase == .idle, !isStarting else { throw RecorderError.alreadyRecording }
     isStarting = true
     defer { isStarting = false }
@@ -161,7 +181,8 @@ public actor Recorder {
       journal: RecordingJournal(
         recording: RecordingStart(
           noteID: noteID, mode: mode, noticeGiven: noticeGiven, startedAt: startedAt ?? now(),
-          source: recordedOn, fileName: fileName)))
+          source: recordedOn, fileName: fileName),
+        sharedFile: sharedFile))
     new.chunk = try openChunk(in: new)
     session = new
     phase = .recording(noteID: noteID)
@@ -186,6 +207,37 @@ public actor Recorder {
     return noteID
   }
 
+  /// Carries on an import the app's death cut short, from the end of its last
+  /// closed Chunk: the source gives the audio from there on. The Chunk that
+  /// was open is recorded again from the file, once audio for it arrives.
+  func resume(_ journal: RecordingJournal) async throws -> UUID {
+    guard phase == .idle, !isStarting else { throw RecorderError.alreadyRecording }
+    let noteID = journal.recording.noteID
+    var resumed = Session(journal: journal)
+    resumed.journal.resumesWithoutProgress += 1
+    resumed.closedFrames = format.frames(milliseconds: journal.endMilliseconds)
+    try store.save(resumed.journal)
+    session = resumed
+    phase = .recording(noteID: noteID)
+    do {
+      try await source.start(format: format) { [weak self] frames in
+        await self?.receive(frames)
+      }
+    } catch {
+      session = nil
+      phase = .idle
+      throw error
+    }
+    logger.notice("Import \(noteID, privacy: .public) resumed")
+    return noteID
+  }
+
+  /// False while a Recording is open and its audio cannot be written.
+  var isSaving: Bool { savingRetry == nil }
+
+  /// Whether the open Recording lacks audio that could not be written.
+  var isMissingAudio: Bool { session?.isMissingAudio ?? false }
+
   /// Plays the start sound if this Recording should and can. A sound that
   /// fails never stops the Recording; it just means no notice was given.
   private func giveStartNotice(for mode: Mode) async -> Bool {
@@ -205,6 +257,7 @@ public actor Recorder {
     switch phase {
     case .recording(let noteID):
       phase = .stopping(noteID: noteID)
+      savingRetry = nil
       let deadline = startDeadline(undoWindow)
       undoTimer = Task {
         do {
@@ -222,10 +275,11 @@ public actor Recorder {
   }
 
   /// Ends the Recording at once, with no Undo window: for an imported file,
-  /// which has nothing to take back.
-  public func finish() async {
+  /// which has nothing to take back. It is partial when the file could not be
+  /// read to its end.
+  public func finish(isPartial: Bool = false) async {
     guard phase != .idle else { return }
-    await finish(isPartial: false, alert: nil)
+    await finish(isPartial: isPartial, alert: nil)
   }
 
   /// Ends the Recording keeping nothing on this device: for an import the
@@ -239,6 +293,7 @@ public actor Recorder {
     interruptionTimer?.cancel()
     interruptionTimer = nil
     interruptionDeadline = nil
+    savingRetry = nil
     session = nil
     phase = .idle
     current.chunk?.writer.close()
@@ -271,6 +326,7 @@ public actor Recorder {
     guard case .recording(let noteID) = phase, var current = session else { return }
     closeOpenChunk(in: &current, isFinal: false, isPartial: false)
     session = current
+    savingRetry = nil
     phase = .paused(noteID: noteID)
   }
 
@@ -331,6 +387,7 @@ public actor Recorder {
         closeOpenChunk(in: &current, isFinal: false, isPartial: false)
       }
       session = current
+      savingRetry = nil
       phase = .interrupted(noteID: noteID)
       // Alert before `source.stop()` suspends: a resume that slips in while
       // the microphone winds down must follow this alert, not precede it.
@@ -379,12 +436,17 @@ public actor Recorder {
     let time = format.milliseconds(frames: chunk.startFrame + chunk.frameCount)
     current.journal.openChunkMarks.append(time)
     session = current
-    do {
-      try store.save(current.journal)
-    } catch {
-      logger.error("Recording \(current.noteID, privacy: .public) did not save a Mark: \(error)")
-    }
+    save(current.journal)
     return time
+  }
+
+  private func save(_ journal: RecordingJournal) {
+    do {
+      try store.save(journal)
+    } catch {
+      let noteID = journal.recording.noteID
+      logger.error("Recording \(noteID, privacy: .public) did not save its journal: \(error)")
+    }
   }
 
   /// After a relaunch: finishes what the app's death cut short and resends
@@ -414,8 +476,10 @@ public actor Recorder {
     interruptionTimer?.cancel()
     interruptionTimer = nil
     interruptionDeadline = nil
+    savingRetry = nil
     session = nil
     phase = .idle
+    let isPartial = isPartial || current.isMissingAudio
     if current.chunk != nil {
       closeOpenChunk(in: &current, isFinal: true, isPartial: isPartial)
     } else {
@@ -424,7 +488,11 @@ public actor Recorder {
     // Alert in the same actor step that sealed the final Chunk: `source.stop()`
     // suspends, and the actor is reentrant, so an alert raised after it could
     // land behind another Recording's events.
-    if let alert { alerts?.raise(alert) }
+    if let alert {
+      alerts?.raise(alert)
+    } else if current.isMissingAudio {
+      alerts?.raise(.endedMissingAudio(noteID: current.noteID))
+    }
     logger.notice(
       "Recording \(current.noteID, privacy: .public) finished with \(current.journal.nextSequence) Chunks, \(current.journal.endMilliseconds) ms of audio"
     )
@@ -438,53 +506,81 @@ public actor Recorder {
     case .stopping:
       session?.heldBack.append(contentsOf: frames.samples)
     case .recording:
-      inputLevel?(InputLevel.of(frames.samples))
       append(frames.samples[...])
+      inputLevel?(isSaving ? InputLevel.of(frames.samples) : 0)
     }
   }
 
   /// Writes samples into the open Chunk, rotating at exact Chunk boundaries.
   /// A full Chunk is closed only when more audio arrives, so the final Chunk
-  /// is never empty unless the whole Recording is.
+  /// is never empty unless the whole Recording is. Samples that cannot be
+  /// written are dropped until a new Chunk takes them.
   private func append(_ samples: ArraySlice<Float>) {
-    guard var current = session, current.chunk != nil else { return }
+    guard var current = session else { return }
     var remaining = samples
     while !remaining.isEmpty {
       if current.chunk?.frameCount == framesPerChunk {
         closeOpenChunk(in: &current, isFinal: false, isPartial: false)
-        do {
-          current.chunk = try openChunk(in: current)
-        } catch {
-          logger.fault(
-            "Recording \(current.noteID, privacy: .public) could not open Chunk \(current.journal.nextSequence): \(error)"
-          )
-          session = current
-          return
-        }
       }
-      guard var chunk = current.chunk else { break }
-      let count = min(framesPerChunk - chunk.frameCount, remaining.count)
-      let slice = remaining.prefix(count)
-      remaining = remaining.dropFirst(count)
+      if current.chunk == nil, savingRetry?.hasPassed() == false { break }
       do {
-        try chunk.writer.write(slice)
+        var chunk = try current.chunk ?? openChunk(in: current)
+        current.chunk = chunk
+        let count = min(framesPerChunk - chunk.frameCount, remaining.count)
+        try chunk.writer.write(remaining.prefix(count))
         chunk.frameCount += count
         current.chunk = chunk
+        remaining = remaining.dropFirst(count)
       } catch {
-        logger.fault(
-          "Recording \(current.noteID, privacy: .public) dropped \(count) frames: \(error)")
+        stopSaving(in: &current, because: error)
+        break
+      }
+      if savingRetry != nil {
+        savingRetry = nil
+        logger.notice("Recording \(current.noteID, privacy: .public) is saved again")
+        // A full disk may have refused the journal too, and a relaunch finds
+        // this Chunk only through it.
+        save(current.journal)
+        alerts?.raise(.savingAgain(noteID: current.noteID))
       }
     }
+    if !remaining.isEmpty { current.isMissingAudio = true }
     session = current
+  }
+
+  /// The audio could not be written: keeps what the open Chunk holds, sets
+  /// the next try, and alerts the Wearer the first time.
+  private func stopSaving(in session: inout Session, because error: any Error) {
+    if let chunk = session.chunk {
+      if chunk.frameCount > 0 {
+        closeOpenChunk(in: &session, isFinal: false, isPartial: false)
+      } else {
+        chunk.writer.close()
+        stored.discardUnusedFile(chunk.openFileURL)
+        session.chunk = nil
+      }
+    }
+    let isFirst = savingRetry == nil
+    savingRetry = startDeadline(Self.savingRetryInterval)
+    guard isFirst else { return }
+    let noteID = session.noteID
+    logger.fault("Recording \(noteID, privacy: .public) is not being saved: \(error)")
+    alerts?.raise(.notSaving(noteID: noteID))
   }
 
   private func openChunk(in session: Session) throws -> OpenChunk {
     let sequence = session.journal.nextSequence
     let url = try store.prepareOpenFile(
       for: ChunkKey(noteID: session.noteID, sequence: sequence))
-    return OpenChunk(
-      sequence: sequence, startFrame: session.closedFrames, openFileURL: url,
-      writer: try OpenChunkFile(url: url, format: format))
+    do {
+      return OpenChunk(
+        sequence: sequence, startFrame: session.closedFrames, openFileURL: url,
+        writer: try OpenChunkFile(url: url, format: format))
+    } catch {
+      // A file with no header, as a full disk leaves, could never be sealed.
+      try? FileManager.default.removeItem(at: url)
+      throw error
+    }
   }
 
   /// Closes the open Chunk and seals it: encoded, saved with the journal
@@ -505,6 +601,7 @@ public actor Recorder {
     session.journal.nextSequence = chunk.sequence + 1
     session.journal.endMilliseconds = end
     session.journal.openChunkMarks = []
+    session.journal.resumesWithoutProgress = 0
     session.journal.isFinished = isFinal
     for sealed in stored.sealPending(in: &session.journal) {
       transport.send(sealed)

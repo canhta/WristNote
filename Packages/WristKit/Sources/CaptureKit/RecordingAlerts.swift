@@ -8,6 +8,14 @@ public enum RecordingAlert: Hashable, Sendable {
   /// because a Recording cannot restart in the background.
   case interrupted(noteID: UUID)
   case resumed(noteID: UUID)
+  /// The audio cannot be written, as when storage is full, so nothing is
+  /// being recorded. The Recorder keeps trying.
+  case notSaving(noteID: UUID)
+  /// The audio is written again, in the same Recording.
+  case savingAgain(noteID: UUID)
+  /// The Recording ended without audio that could not be written: it became a
+  /// partial Note.
+  case endedMissingAudio(noteID: UUID)
   /// The interruption was not resumed in time: what was captured became a partial Note.
   case endedPartial(noteID: UUID)
   /// The battery was critically low, so the Recording finished by itself.

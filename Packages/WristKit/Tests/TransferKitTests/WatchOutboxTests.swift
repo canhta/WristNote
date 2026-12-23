@@ -193,6 +193,24 @@ import WristKitTestSupport
     #expect(session.queued.isEmpty)
   }
 
+  /// The session is active before the outbox hears of it: what is sent in
+  /// between must not overtake what waits, or a deleted Note comes back.
+  @Test(arguments: [[], [UUID()]])
+  func whatWaitsGoesBeforeAMessageSentAsTheSessionActivates(others: [UUID]) {
+    let deleted = UUID()
+    session.reach = .notActivated
+    outbox.send(Self.note(deleted, .ready))
+    for other in others { outbox.send(Self.note(other, .ready)) }
+
+    session.reach = .watchApp
+    outbox.sendDeletion(of: deleted)
+    outbox.sessionActivated()
+
+    #expect(session.queued.compactMap { WatchNote(userInfo: $0)?.noteID } == others)
+    #expect(session.queued.last.flatMap(WatchNote.deletion(in:)) == deleted)
+    #expect(session.queued.count == others.count + 1)
+  }
+
   // MARK: - Clips
 
   func clip() throws -> URL {

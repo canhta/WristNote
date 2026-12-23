@@ -8,7 +8,7 @@ import os
 
 /// The audio files the Wearer already has, from Files or shared into
 /// WristNote: access to each while it waits and is read, and the words for
-/// one that fails. `queue` imports them.
+/// one that fails. `queue` imports them, and removes the shared ones after.
 @MainActor @Observable
 final class AudioImportModel {
   /// What the Files picker offers: any audio, which covers m4a, mp3, wav,
@@ -33,43 +33,26 @@ final class AudioImportModel {
       Self.logger.error("Imports have nowhere to go: \(error)")
       store = nil
     }
-    queue = AudioImportQueue(store: store, receive: receive, delete: delete)
+    queue = AudioImportQueue(
+      store: store, sharedFiles: Self.sharedFiles, receive: receive, delete: delete)
   }
 
-  /// Imports a file the Wearer picked in Files. The picker's URL is
-  /// security-scoped and stays where it is.
-  func importPicked(_ url: URL) {
-    add(url, isOurCopy: false)
-  }
+  /// Where the system puts its copy of a file shared into WristNote (the app
+  /// does not open documents in place).
+  private static let sharedFiles = URL.documentsDirectory.appending(
+    path: "Inbox", directoryHint: .isDirectory)
 
-  /// Imports a file shared into WristNote. The system hands the app its own
-  /// copy in the app's container (the app does not open documents in place),
-  /// which goes once its audio is in a Recording; a file anywhere else is
-  /// left alone.
-  func importShared(_ url: URL) {
-    let container = URL.documentsDirectory.standardizedFileURL.path(percentEncoded: false)
-    let isOurCopy = url.standardizedFileURL.path(percentEncoded: false).hasPrefix(container)
-    add(url, isOurCopy: isOurCopy)
+  /// Imports a file the Wearer picked in Files, whose URL is security-scoped
+  /// and stays where it is, or one shared into WristNote.
+  func add(_ url: URL) {
+    let scoped = url.startAccessingSecurityScopedResource()
+    queue.add(url) {
+      if scoped { url.stopAccessingSecurityScopedResource() }
+    }
   }
 
   func pickerFailed() {
     queue.problem = .notOpened
-  }
-
-  private func add(_ url: URL, isOurCopy: Bool) {
-    let scoped = url.startAccessingSecurityScopedResource()
-    queue.add(url) {
-      if scoped { url.stopAccessingSecurityScopedResource() }
-      if isOurCopy { Self.remove(url) }
-    }
-  }
-
-  private static func remove(_ url: URL) {
-    do {
-      try FileManager.default.removeItem(at: url)
-    } catch {
-      logger.error("A shared file's copy was not removed: \(error)")
-    }
   }
 }
 
@@ -80,6 +63,11 @@ extension AudioImportQueue.Problem {
     case .empty: "This file has no audio."
     case .unreadable: "Try an m4a, mp3 or wav file."
     case .notOpened: "That file couldn’t be opened."
+    case .cutShort: "The rest couldn’t be read."
     }
+  }
+
+  var title: LocalizedStringResource {
+    self == .cutShort ? "Only Part Was Imported" : "Can’t Import This File"
   }
 }
