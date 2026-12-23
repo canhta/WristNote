@@ -37,7 +37,8 @@ import WristKitTestSupport
     return Recorder(
       source: source, recordedOn: .iPhone,
       transport: LocalChunkTransport(
-        receive: { try await pipeline.receive($0) }, acknowledge: { try store.acknowledge($0) }),
+        receive: { try await pipeline.receive($0, kept: $1) },
+        acknowledge: { try store.acknowledge($0) }),
       store: store, startSound: startSound, undoWindow: .milliseconds(10))
   }
 
@@ -100,7 +101,8 @@ import WristKitTestSupport
     let recorder = Recorder(
       source: source, recordedOn: .iPhone,
       transport: LocalChunkTransport(
-        receive: { try await pipeline.receive($0) }, acknowledge: { try store.acknowledge($0) }),
+        receive: { try await pipeline.receive($0, kept: $1) },
+        acknowledge: { try store.acknowledge($0) }),
       store: store, interruptionTimeout: .milliseconds(20))
 
     let noteID = try await recorder.start()
@@ -134,13 +136,13 @@ import WristKitTestSupport
     let recorder = Recorder(
       source: source, recordedOn: .iPhone,
       transport: LocalChunkTransport(
-        receive: { chunk in
+        receive: { chunk, kept in
           let refuses = refusals.withLock { left in
             defer { left = max(0, left - 1) }
             return left > 0
           }
           if refuses { throw CocoaError(.fileWriteOutOfSpace) }
-          try await pipeline.receive(chunk)
+          try await pipeline.receive(chunk, kept: kept)
         }, retryDelay: .milliseconds(10),
         waiting: { _, isWaiting in waits.withLock { $0.append(isWaiting) } },
         acknowledge: { try store.acknowledge($0) }),
@@ -157,6 +159,52 @@ import WristKitTestSupport
     #expect(waits.withLock { $0.last } == false)
   }
 
+  /// While the Engine works on one Recording's Note, a Recording that had to
+  /// wait for room is said to be safe as soon as it is stored, and the next
+  /// one is in the list.
+  @Test @MainActor func recordingsAreSafeAndListedWhileANoteIsBeingMade() async throws {
+    let gate = Gate()
+    let engine = ScriptedEngine(draft: Fixture.draft())
+    await engine.hold(at: gate)
+    let pipeline = NotePipeline(
+      modelContainer: container,
+      inbox: ChunkInbox(directory: directory.appending(path: "chunks")),
+      audioDirectory: directory.appending(path: "audio"),
+      engine: { engine }, destinations: [])
+    let store = store
+    let refusals = Mutex(1)
+    let waits = Mutex<[Bool]>([])
+    let source = ScriptedAudioSource()
+    let recorder = Recorder(
+      source: source, recordedOn: .iPhone,
+      transport: LocalChunkTransport(
+        receive: { chunk, kept in
+          let refuses = refusals.withLock { left in
+            defer { left = max(0, left - 1) }
+            return left > 0
+          }
+          if refuses { throw CocoaError(.fileWriteOutOfSpace) }
+          try await pipeline.receive(chunk, kept: kept)
+        }, retryDelay: .milliseconds(10),
+        waiting: { _, isWaiting in waits.withLock { $0.append(isWaiting) } },
+        acknowledge: { try store.acknowledge($0) }),
+      store: store, undoWindow: .milliseconds(10))
+
+    _ = try await recorder.start()
+    await source.emit(seconds: 2)
+    await recorder.finish()
+    await gate.reached()
+    #expect(waits.withLock { $0 } == [true, false])
+
+    let next = try await recorder.start()
+    await source.emit(seconds: 2)
+    await recorder.finish()
+    try await waitUntil { (try? storedNote(next)) != nil }
+
+    await gate.release()
+    try await waitUntil { (try? storedNote(next))?.status == .ready }
+  }
+
   /// The app was killed mid-Recording: at the next launch, what reached disk
   /// becomes a partial Note, the open Chunk's audio included.
   @Test @MainActor func aKilledRecordingIsKeptAsAPartialNote() async throws {
@@ -166,7 +214,7 @@ import WristKitTestSupport
     let killed = Recorder(
       source: source, recordedOn: .iPhone,
       transport: LocalChunkTransport(
-        receive: { _ in throw CancellationError() }, acknowledge: { try store.acknowledge($0) }),
+        receive: { _, _ in throw CancellationError() }, acknowledge: { try store.acknowledge($0) }),
       store: store)
     let noteID = try await killed.start()
     await source.emit(seconds: 40)

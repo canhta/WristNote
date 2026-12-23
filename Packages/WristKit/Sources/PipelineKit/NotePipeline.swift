@@ -123,14 +123,16 @@ public actor NotePipeline: ModelActor {
   /// Takes one Chunk as delivered by the transport, in any order and any
   /// number of times, whether or not the transport already stored it in the
   /// inbox. Processes the Recording once every Chunk up to the final one has
-  /// arrived, then finishes any other Recording that has stalled.
-  public func receive(_ chunk: Chunk) async throws {
+  /// arrived, then finishes any other Recording that has stalled. `kept` is
+  /// called once the Chunk is stored and its Note is in the list, before the
+  /// Engine is asked for anything.
+  public func receive(_ chunk: Chunk, kept: @Sendable () -> Void = {}) async throws {
     try inbox.store(chunk)
     if let note = try note(chunk.metadata.recording.noteID) {
       note.lastChunkAt = now()
       try modelContext.save()
     }
-    try await advance(chunk.metadata.recording.noteID)
+    try await advance(chunk.metadata.recording.noteID, kept: kept)
     try await finishStalledRecordings()
   }
 
@@ -167,7 +169,7 @@ public actor NotePipeline: ModelActor {
     }
   }
 
-  func advance(_ noteID: UUID) async throws {
+  func advance(_ noteID: UUID, kept: @Sendable () -> Void = {}) async throws {
     if try wasDeleted(noteID) {
       // A late or resent Chunk of a deleted Note: the transport has receipted
       // it, so the Watch lets it go; here it is dropped.
@@ -182,10 +184,11 @@ public actor NotePipeline: ModelActor {
         noteID, recordedAt: progress.startedAt, source: progress.source,
         title: progress.fileName ?? "")
     if let lateID = try separateLateChunks(from: note, progress) {
-      try await advance(lateID)
+      try await advance(lateID, kept: kept)
       return
     }
     try reopenIfMoreArrived(note, progress)
+    kept()
     guard note.status == .syncing else { return }
     if progress.isComplete {
       try await process(noteID)

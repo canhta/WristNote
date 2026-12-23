@@ -12,4 +12,9 @@ public final class Changeable<Value: Sendable>: Sendable {
     get { value.withLock { $0 } }
     set { value.withLock { $0 = newValue } }
   }
+
+  /// Changes the value in one step, for callers that run at once.
+  public func update(_ change: (inout Value) -> Void) {
+    value.withLock { change(&$0) }
+  }
 }

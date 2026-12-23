@@ -33,11 +33,12 @@ public struct NoteCommands: Sendable {
 
   /// Receives a Chunk the way a Watch Chunk is received: a Chunk recorded on
   /// this iPhone, cut from an imported file, or from the Watch. Returns once
-  /// it is stored.
-  public func receive(_ chunk: Chunk) async throws {
+  /// the pipeline is done with it, which for the last Chunk is a Note later;
+  /// `kept` is called as soon as it is stored and its Note is in the list.
+  public func receive(_ chunk: Chunk, kept: @Sendable () -> Void = {}) async throws {
     guard let pipeline, let scheduler else { throw Unavailable() }
     do {
-      try await pipeline.receive(chunk)
+      try await pipeline.receive(chunk, kept: kept)
     } catch {
       Self.logger.error(
         "Receiving a Chunk of note \(chunk.metadata.recording.noteID, privacy: .public) failed: \(error)"

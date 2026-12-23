@@ -126,7 +126,7 @@ struct WristNoteApp: App {
     let (handOvers, handOver) = AsyncStream.makeStream(of: (noteID: UUID, isWaiting: Bool).self)
     let waiting: @Sendable (UUID, Bool) -> Void = { handOver.yield((noteID: $0, isWaiting: $1)) }
     let recording = PhoneRecording.session(
-      receive: { try await commands.receive($0) }, waiting: waiting, playback: player,
+      receive: { try await commands.receive($0, kept: $1) }, waiting: waiting, playback: player,
       watch: outbox)
     _recording = State(initialValue: recording)
     Task { [weak recording] in
@@ -149,7 +149,7 @@ struct WristNoteApp: App {
     )
     _imports = State(
       initialValue: AudioImportModel(
-        receive: { try await commands.receive($0) }, waiting: waiting,
+        receive: { try await commands.receive($0, kept: $1) }, waiting: waiting,
         delete: { await commands.delete(noteID: $0) }))
     _doubleTap = State(initialValue: doubleTap)
     #if DEBUG

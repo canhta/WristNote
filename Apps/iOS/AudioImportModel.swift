@@ -19,13 +19,13 @@ final class AudioImportModel {
   private static let logger = Logger(category: "AudioImport")
 
   /// - Parameters:
-  ///   - receive: Hands a closed Chunk to the Note pipeline and returns once
-  ///     it is stored.
+  ///   - receive: Hands a closed Chunk to the Note pipeline
+  ///     (`LocalChunkTransport.Receive`).
   ///   - waiting: Called when the pipeline has no room for an import's
   ///     Chunks, and when it has taken them (`LocalChunkTransport`).
   ///   - delete: Deletes the Note a cancelled import had begun.
   init(
-    receive: @escaping @Sendable (Chunk) async throws -> Void,
+    receive: @escaping LocalChunkTransport.Receive,
     waiting: @escaping @Sendable (UUID, Bool) -> Void,
     delete: @escaping @Sendable (UUID) async -> Void
   ) {

@@ -1,23 +1,6 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "%@ · %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ · %@"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ · %@"
-          }
-        }
-      }
-    },
     "Apple Intelligence isn’t ready yet.": {
       "extractionState": "manual",
       "localizations": {
@@ -477,19 +460,19 @@
         }
       }
     },
-    "New Recording · %@": {
+    "New Recording": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "New Recording · %@"
+            "value": "New Recording"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bản ghi âm mới · %@"
+            "value": "Bản ghi âm mới"
           }
         }
       }

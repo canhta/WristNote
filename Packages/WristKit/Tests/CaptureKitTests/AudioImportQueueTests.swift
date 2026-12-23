@@ -24,7 +24,7 @@ import WristKitTestSupport
   func queue(sharedFiles: URL? = nil) -> AudioImportQueue {
     AudioImportQueue(
       store: store, sharedFiles: sharedFiles,
-      receive: { [received] chunk in received.current.append(chunk.metadata) },
+      receive: { [received] chunk, _ in received.update { $0.append(chunk.metadata) } },
       delete: { [deleted] noteID in deleted.current.append(noteID) })
   }
 
@@ -52,6 +52,8 @@ import WristKitTestSupport
     #expect(condition())
   }
 
+  /// Chunks may arrive in any order.
+  var inOrder: [ChunkMetadata] { received.current.sorted { $0.sequence < $1.sequence } }
   var finals: [ChunkMetadata] { received.current.filter(\.isFinal) }
 
   @Test func filesAddedAtOnceImportOneAfterAnother() async throws {
@@ -109,7 +111,7 @@ import WristKitTestSupport
     let source = ScriptedAudioSource()
     let killed = Recorder(
       source: source, recordedOn: .imported,
-      transport: LocalChunkTransport(receive: { _ in throw CancellationError() }) { _ in },
+      transport: LocalChunkTransport(receive: { _, _ in throw CancellationError() }) { _ in },
       store: store)
     let cutShort = try await killed.start(fileName: "long")
     await source.emit(seconds: 40)
@@ -121,7 +123,7 @@ import WristKitTestSupport
     #expect(finals.map(\.recording.fileName) == ["long", "memo"])
     #expect(finals.map(\.isPartial) == [true, false])
     #expect(finals.first?.recording.noteID == cutShort)
-    #expect(received.current.first?.durationMilliseconds == 30_000)
+    #expect(inOrder.first?.durationMilliseconds == 30_000)
   }
 
   // MARK: - A file that stops being readable
@@ -172,7 +174,7 @@ import WristKitTestSupport
     let killed = Recorder(
       source: source, recordedOn: .imported,
       transport: LocalChunkTransport(
-        receive: { received.current.append($0.metadata) },
+        receive: { chunk, _ in received.update { $0.append(chunk.metadata) } },
         acknowledge: { try store.acknowledge($0) }),
       store: store)
     let noteID = try await killed.start(
@@ -211,9 +213,9 @@ import WristKitTestSupport
     try await waitUntil { finals.count == 1 && queue.importing == nil }
 
     #expect(Set(received.current.map(\.recording.noteID)) == [noteID])
-    #expect(received.current.map(\.sequence) == [0, 1, 2, 3])
-    #expect(received.current.map(\.startMilliseconds) == [0, 30_000, 60_000, 90_000])
-    #expect(received.current.map(\.durationMilliseconds) == [30_000, 30_000, 30_000, 5_000])
+    #expect(inOrder.map(\.sequence) == [0, 1, 2, 3])
+    #expect(inOrder.map(\.startMilliseconds) == [0, 30_000, 60_000, 90_000])
+    #expect(inOrder.map(\.durationMilliseconds) == [30_000, 30_000, 30_000, 5_000])
     #expect(finals.first?.isPartial == false)
     #expect(!exists(file))
   }
@@ -225,7 +227,7 @@ import WristKitTestSupport
     let source = ScriptedAudioSource()
     let killed = Recorder(
       source: source, recordedOn: .imported,
-      transport: LocalChunkTransport(receive: { _ in throw CancellationError() }) { _ in },
+      transport: LocalChunkTransport(receive: { _, _ in throw CancellationError() }) { _ in },
       store: store)
     _ = try await killed.start(
       mode: .auto, startedAt: nil, fileName: "memo", sharedFile: AudioFileImport.fileNumber(file))
@@ -249,7 +251,8 @@ import WristKitTestSupport
     for _ in 0..<AudioImportQueue.maximumResumes {
       let journal = try #require(try store.journal(noteID: noteID))
       _ = try await Recorder(
-        source: ScriptedAudioSource(), transport: LocalChunkTransport(receive: { _ in }) { _ in },
+        source: ScriptedAudioSource(),
+        transport: LocalChunkTransport(receive: { _, _ in }) { _ in },
         store: store
       ).resume(journal)
     }
@@ -259,7 +262,7 @@ import WristKitTestSupport
 
     #expect(finals.first?.recording.noteID == noteID)
     #expect(finals.first?.isPartial == true)
-    #expect(received.current.map(\.durationMilliseconds) == [30_000, 10_000])
+    #expect(inOrder.map(\.durationMilliseconds) == [30_000, 10_000])
     #expect(!exists(file))
   }
 

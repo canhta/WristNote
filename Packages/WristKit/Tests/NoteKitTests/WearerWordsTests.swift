@@ -40,29 +40,16 @@ import Testing
   }
 
   static let eightOhFive = Date(timeIntervalSince1970: 1_800_000_000)
-  static func time(_ locale: Locale) -> String {
-    eightOhFive.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: locale))
+
+  @Test func anUntitledNoteThatIsNotReadyIsCalledByItsMode() {
+    #expect(Self.title(.processing, "", .memo, in: Self.english) == "Memo")
+    #expect(Self.title(.queued, "", .meeting, in: Self.english) == "Meeting")
+    #expect(Self.title(.processing, "", .memo, in: Self.vietnamese) == "Ghi nhanh")
   }
 
-  @Test func anUntitledNoteThatIsNotReadyIsCalledByItsModeAndTime() {
-    let time = Self.time(Self.english)
-    #expect(
-      Self.title(.processing, "", .memo, in: Self.english) == "Memo · \(time)")
-    #expect(
-      Self.title(.queued, "", .meeting, in: Self.english)
-        == "Meeting · \(time)")
-    #expect(
-      Self.title(.processing, "", .memo, in: Self.vietnamese)
-        == "Ghi nhanh · \(Self.time(Self.vietnamese))")
-  }
-
-  @Test func aRecordingWhoseModeIsNotKnownYetIsCalledARecording() {
-    #expect(
-      Self.title(.syncing, "", .auto, in: Self.english)
-        == "New Recording · \(Self.time(Self.english))")
-    #expect(
-      Self.title(.syncing, "", .auto, in: Self.vietnamese)
-        == "Bản ghi âm mới · \(Self.time(Self.vietnamese))")
+  @Test func aRecordingWhoseModeIsNotKnownYetIsCalledANewRecording() {
+    #expect(Self.title(.syncing, "", .auto, in: Self.english) == "New Recording")
+    #expect(Self.title(.syncing, "", .auto, in: Self.vietnamese) == "Bản ghi âm mới")
   }
 
   @Test func aNoteInWhichNothingWasHeardSaysSo() {

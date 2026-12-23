@@ -161,6 +161,7 @@ private struct RecordStage: View {
     // screen; the scroll view around them does not, so Recent comes and goes
     // on RecordScreen's terms.
     .animation(motion.animation(.state), value: model.screen)
+    .animation(motion.animation(.state), value: model.problem)
   }
 }
 

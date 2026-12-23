@@ -71,15 +71,15 @@ public final class AudioImportQueue {
   ///     when there is nowhere to, and every file then fails.
   ///   - sharedFiles: The folder the system puts files shared into the app
   ///     in. They are the app's to remove once imported.
-  ///   - receive: Hands a closed Chunk to the Note pipeline and returns once
-  ///     it is stored.
+  ///   - receive: Hands a closed Chunk to the Note pipeline
+  ///     (`LocalChunkTransport.Receive`).
   ///   - waiting: Called when the pipeline has no room for an import's
   ///     Chunks, and when it has taken them (`LocalChunkTransport`).
   ///   - delete: Deletes the Note a cancelled import had begun.
   public init(
     store: ChunkStore?,
     sharedFiles: URL? = nil,
-    receive: @escaping @Sendable (Chunk) async throws -> Void,
+    receive: @escaping LocalChunkTransport.Receive,
     waiting: @escaping @Sendable (UUID, Bool) -> Void = { _, _ in },
     delete: @escaping @Sendable (UUID) async -> Void
   ) {

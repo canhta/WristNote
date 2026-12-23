@@ -16,15 +16,15 @@ enum PhoneRecording {
   private static let logger = Logger(category: "PhoneRecording")
 
   /// - Parameters:
-  ///   - receive: Hands a closed Chunk to the Note pipeline and returns once
-  ///     it is stored.
+  ///   - receive: Hands a closed Chunk to the Note pipeline
+  ///     (`LocalChunkTransport.Receive`).
   ///   - waiting: Called when the pipeline has no room for a Recording's
   ///     Chunks, and when it has taken them (`LocalChunkTransport`).
   ///   - playback: The player of Recordings, silent while one is made.
   ///   - watch: Where the Wearer's etiquette Got it goes, so the Watch does
   ///     not ask again.
   @MainActor static func session(
-    receive: @escaping @Sendable (Chunk) async throws -> Void,
+    receive: @escaping LocalChunkTransport.Receive,
     waiting: @escaping @Sendable (UUID, Bool) -> Void, playback: any Playback,
     watch: WatchOutbox
   ) -> RecordingSession {

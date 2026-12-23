@@ -34,7 +34,8 @@ import WristKitTestSupport
     self.store = store
     self.pipeline = pipeline
     transport = LocalChunkTransport(
-      receive: { try await pipeline.receive($0) }, acknowledge: { try store.acknowledge($0) })
+      receive: { try await pipeline.receive($0, kept: $1) },
+      acknowledge: { try store.acknowledge($0) })
   }
 
   @MainActor func notes() throws -> [Note] {
@@ -111,7 +112,8 @@ import WristKitTestSupport
       destinations: []
     )
     let transport = LocalChunkTransport(
-      receive: { try await waiting.receive($0) }, acknowledge: { try store.acknowledge($0) })
+      receive: { try await waiting.receive($0, kept: $1) },
+      acknowledge: { try store.acknowledge($0) })
     let file = try writeWAV(seconds: 2, name: "Board review.wav")
 
     _ = try await AudioFileImport.record(

@@ -30,11 +30,10 @@ struct RecentNotes: View {
               if let status = StatusIndicator(status: note.status) {
                 StatusLabel(status)
                   .font(.footnote.weight(.semibold))
-              } else {
-                Text(note.recordedAt, format: .relative(presentation: .named))
-                  .font(.footnote)
-                  .foregroundStyle(.secondary)
               }
+              Text(note.recordedAt, format: .relative(presentation: .named))
+                .font(.footnote)
+                .foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .hiddenInAlwaysOn()
@@ -342,11 +341,11 @@ private struct SummaryPage: View {
   @Environment(\.watchStyle) private var style
   @ScaledMetric(relativeTo: .footnote) private var glyphWidth: CGFloat = 18
 
-  /// The Mode and when it was recorded. Partial is a line of its own, so a
+  /// The Mode, unless it is the title, and when it was recorded. Partial is a line of its own, so a
   /// wrapped line never starts with a separator on the narrow screen.
   private var facts: String {
     var parts: [String] = []
-    if let mode = note.mode.wearerName() { parts.append(mode) }
+    if let mode = note.mode.wearerName(), mode != note.wearerTitle() { parts.append(mode) }
     parts.append(note.recordedAt.formatted(.dateTime.weekday().hour().minute()))
     return parts.joined(separator: " · ")
   }

@@ -273,12 +273,8 @@ struct NoteDetailView: View {
   /// the day.
   private var facts: [String] {
     var parts: [String] = []
-    if note.title.isEmpty && note.status != .ready {
-      parts.append(note.recordedAt.formatted(.dateTime.weekday().day().month()))
-    } else {
-      if let mode = note.mode.wearerName() { parts.append(mode) }
-      parts.append(note.recordedAt.formatted(.dateTime.weekday().day().month().hour().minute()))
-    }
+    if let mode = note.mode.wearerName(), mode != title { parts.append(mode) }
+    parts.append(note.recordedAt.formatted(.dateTime.weekday().day().month().hour().minute()))
     if !showsPlayer, let milliseconds = note.recording?.durationMilliseconds, milliseconds > 0 {
       parts.append(
         Duration.milliseconds(milliseconds).formatted(

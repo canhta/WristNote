@@ -99,14 +99,7 @@ struct NoteRow: View {
     }
   }
 
-  /// The Note's title; until it has one, its Mode ("Memo"), or "New
-  /// Recording" while the Mode is not known. The time trails it either way.
-  private var title: String {
-    if note.title.isEmpty && note.status != .ready {
-      return note.mode.wearerName() ?? String(localized: "New Recording")
-    }
-    return note.wearerTitle()
-  }
+  private var title: String { note.wearerTitle() }
 
   private var content: some View {
     VStack(alignment: .leading, spacing: Spacing.xxs) {

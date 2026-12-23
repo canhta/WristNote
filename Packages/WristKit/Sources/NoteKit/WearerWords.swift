@@ -29,21 +29,17 @@ extension NoteStatus {
   }
 
   /// What a Note titled `title` is called: its title, or until it has one,
-  /// its Mode and when it was recorded ("Memo · 08:05", "New Recording · 08:05"
-  /// while the Mode is not known), which the status pill beside it explains.
-  /// A ready Note without a title is "Untitled Note".
+  /// its Mode ("Memo"), or "New Recording" while the Mode is not known. When it
+  /// was recorded is said beside it. A ready Note without a title is
+  /// "Untitled Note".
   fileprivate func title(
-    for title: String, heardNothing: Bool, mode: Mode, recordedAt: Date, in locale: Locale
+    for title: String, heardNothing: Bool, mode: Mode, in locale: Locale
   ) -> String {
     if heardNothing { return localized("No Speech Heard", table: "WearerWords", in: locale) }
     if !title.isEmpty { return title }
     if self == .ready { return localized("Untitled Note", table: "WearerWords", in: locale) }
-    let time = recordedAt.formatted(
-      Date.FormatStyle(date: .omitted, time: .shortened, locale: locale))
-    guard let name = mode.wearerName(in: locale) else {
-      return localized("New Recording · \(time)", table: "WearerWords", in: locale)
-    }
-    return localized("\(name) · \(time)", table: "WearerWords", in: locale)
+    return mode.wearerName(in: locale)
+      ?? localized("New Recording", table: "WearerWords", in: locale)
   }
 }
 
@@ -52,7 +48,7 @@ extension Note {
   /// title it was given, else its title or what stands in for one.
   public func wearerTitle(in locale: Locale = .current) -> String {
     status.title(
-      for: title, heardNothing: heardNothing, mode: mode, recordedAt: recordedAt, in: locale)
+      for: title, heardNothing: heardNothing, mode: mode, in: locale)
   }
 }
 
@@ -60,6 +56,6 @@ extension WatchNote {
   /// What the Note is called on the Watch, as on the iPhone.
   public func wearerTitle(in locale: Locale = .current) -> String {
     status.title(
-      for: title, heardNothing: heardNothing, mode: mode, recordedAt: recordedAt, in: locale)
+      for: title, heardNothing: heardNothing, mode: mode, in: locale)
   }
 }
