@@ -203,13 +203,48 @@ struct RecordingSessionTests {
     #expect(transport.sent.isEmpty)
 
     for path in blocked { try path.clear() }
-    clock.advance(by: .seconds(2))
+    while transport.sent.isEmpty {
+      clock.advance(by: .seconds(2))
+      try await Task.sleep(for: .milliseconds(1))
+    }
     #expect(await transport.finalChunk().metadata.isPartial == false)
     await eventually { session.problem == nil }
 
     #expect(session.problem == nil)
     #expect(transport.sent.map(\.metadata.sequence) == (paused ? [0, 1] : [0]))
     #expect(transport.sent.map(\.metadata.durationMilliseconds) == (paused ? [5_000, 0] : [5_000]))
+  }
+
+  /// The app died with storage full and reopens before there is room, after
+  /// Stop or in the middle of recording: the screen says what it waits for,
+  /// and the Recording is saved once there is room.
+  @Test(arguments: [false, true])
+  func aRecordingFoundWithStorageStillFullIsSavedOnceThereIsRoom(stopped: Bool) async throws {
+    let store = ChunkStore(directory: TestScratch.path("Chunks"))
+    let killed = Recorder(
+      source: source, transport: InMemoryTransport(), store: store, clock: TestClock())
+    let noteID = try await killed.start()
+    await source.emit(seconds: 5)
+    let blocked = try BlockedPath(
+      store.directory.appending(path: noteID.uuidString).appending(path: "0.m4a"))
+    if stopped { await killed.finish() }
+
+    let session = session(store: store)
+    await session.prepared()
+    await eventually { session.problem != nil }
+    #expect(session.problem?.key == "Free up storage to finish saving.")
+    #expect(transport.sent.isEmpty)
+
+    try blocked.clear()
+    while transport.sent.isEmpty {
+      clock.advance(by: .seconds(2))
+      try await Task.sleep(for: .milliseconds(1))
+    }
+    await eventually { session.problem == nil }
+    #expect(session.problem == nil)
+    let final = await transport.finalChunk()
+    #expect(final.metadata.durationMilliseconds == 5_000)
+    #expect(final.metadata.isPartial == !stopped)
   }
 
   @Test func resumingAfterAnInterruptionKeepsTheRecordedTime() async throws {

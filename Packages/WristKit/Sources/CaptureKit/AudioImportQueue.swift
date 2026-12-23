@@ -233,8 +233,16 @@ public final class AudioImportQueue {
         if journal != nil, let number { resumed.insert(number) }
       }
     }
-    try StoredRecordings(store: destination.store).recover(sendingTo: destination.transport) {
+    let stored = StoredRecordings(store: destination.store)
+    let unsaved = try stored.recover(sendingTo: destination.transport) {
       $0.sharedFile.map(resumed.contains) ?? false
+    }
+    for recording in unsaved {
+      Task {
+        await stored.save(recording, sendingTo: destination.transport) {
+          try await Task.sleep(for: Recorder.savingRetryInterval)
+        }
+      }
     }
     done.forEach(removeIfThere)
     left.forEach(protect)

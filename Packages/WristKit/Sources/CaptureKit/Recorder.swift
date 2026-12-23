@@ -75,14 +75,6 @@ public actor Recorder {
     }
   }
 
-  /// An ended Recording that is not wholly saved yet.
-  private struct Unsaved {
-    var journal: RecordingJournal
-    let isPartial: Bool
-
-    var isSaved: Bool { journal.isFinished && journal.pendingChunks.isEmpty }
-  }
-
   /// A moment fixed in advance: something to wait for it, and a way to ask
   /// whether it has passed, for when the app was suspended past it.
   private struct Deadline: Sendable {
@@ -120,10 +112,6 @@ public actor Recorder {
   private var isStarting = false
   /// Set while the audio cannot be written: when to try again.
   private var savingRetry: Deadline?
-  /// Ended Recordings with audio still to be saved, each tried again until
-  /// it is.
-  private var unsaved: [Unsaved] = []
-  private var unsavedTimer: Task<Void, Never>?
   private var undoTimer: Task<Void, Never>?
   private var interruptionTimer: Task<Void, Never>?
   private var interruptionDeadline: Deadline?
@@ -464,11 +452,12 @@ public actor Recorder {
   }
 
   /// After a relaunch: finishes what the app's death cut short and resends
-  /// what the iPhone has not acknowledged (`StoredRecordings.recover`). Call
+  /// what the iPhone has not acknowledged (`StoredRecordings.recover`). What
+  /// there is still no room for is tried until there is. Call
   /// it before the transport's session is activated.
   public func recoverStoredRecordings() throws {
     guard phase == .idle else { return }
-    try stored.recover(sendingTo: transport)
+    try stored.recover(sendingTo: transport).forEach(keepSaving)
   }
 
   private func interruptionTimedOut(noteID: UUID) async {
@@ -495,8 +484,8 @@ public actor Recorder {
     phase = .idle
     let isPartial = isPartial || current.isMissingAudio
     closeOpenChunk(in: &current, isFinal: true, isPartial: isPartial)
-    var ended = Unsaved(journal: current.journal, isPartial: isPartial)
-    if !ended.journal.isFinished { saveRest(of: &ended) }
+    var ended = UnsavedRecording(journal: current.journal, isPartial: isPartial)
+    if !ended.journal.isFinished { stored.saveRest(of: &ended, sendingTo: transport) }
     current.journal = ended.journal
     // Alert in the same actor step that sealed the final Chunk: `source.stop()`
     // suspends, and the actor is reentrant, so an alert raised after it could
@@ -506,11 +495,7 @@ public actor Recorder {
     } else if current.isMissingAudio, ended.isSaved {
       alerts?.raise(.endedMissingAudio(noteID: current.noteID))
     }
-    if !ended.isSaved {
-      unsaved.append(ended)
-      alerts?.raise(.waitingToSave(noteID: current.noteID))
-      retryUnsaved()
-    }
+    if !ended.isSaved { keepSaving(ended) }
     logger.notice(
       "Recording \(current.noteID, privacy: .public) finished with \(current.journal.nextSequence) Chunks, \(current.journal.endMilliseconds) ms of audio"
     )
@@ -626,54 +611,17 @@ public actor Recorder {
     }
   }
 
-  /// Seals and sends what an ended Recording still has waiting. One with no
-  /// final Chunk, because a pause or an interruption left none open, ends
-  /// with a Chunk of no audio, which only carries the final and partial flags.
-  private func saveRest(of ended: inout Unsaved) {
-    for sealed in stored.sealPending(in: &ended.journal) {
-      transport.send(sealed)
-    }
-    guard !ended.journal.isFinished else { return }
-    do {
-      transport.send(
-        try stored.emptyFinalChunk(of: &ended.journal, isPartial: ended.isPartial))
-    } catch {
-      let noteID = ended.journal.recording.noteID
-      logger.fault(
-        "Recording \(noteID, privacy: .public) could not write its final Chunk: \(error)")
-    }
-  }
-
-  /// Tries the unsaved Recordings again after `savingRetryInterval`, and so
-  /// on until none is left. A suspended app carries on when it is back. The
-  /// task keeps the Recorder: an import lets go of its own at the end.
-  private func retryUnsaved() {
-    guard unsavedTimer == nil, !unsaved.isEmpty else { return }
-    let deadline = startDeadline(Self.savingRetryInterval)
-    unsavedTimer = Task {
-      do {
-        try await deadline.wait()
-      } catch {
-        return
+  /// Tells the Wearer an ended Recording needs room, and tries it every
+  /// `savingRetryInterval` until it is saved. A suspended app carries on when
+  /// it is back. The task needs no Recorder, so an import may let go of its own.
+  private func keepSaving(_ ended: UnsavedRecording) {
+    alerts?.raise(.waitingToSave(noteID: ended.noteID))
+    Task { [stored, transport, alerts, startDeadline] in
+      let isSaved = await stored.save(ended, sendingTo: transport) {
+        try await startDeadline(Self.savingRetryInterval).wait()
       }
-      self.saveUnsaved()
+      guard isSaved else { return }
+      alerts?.raise(.savedAfterWaiting(noteID: ended.noteID, isPartial: ended.isPartial))
     }
-  }
-
-  private func saveUnsaved() {
-    unsavedTimer = nil
-    var left: [Unsaved] = []
-    for var ended in unsaved {
-      saveRest(of: &ended)
-      if ended.isSaved {
-        let noteID = ended.journal.recording.noteID
-        logger.notice("Recording \(noteID, privacy: .public) is saved after waiting")
-        alerts?.raise(.savedAfterWaiting(noteID: noteID, isPartial: ended.isPartial))
-      } else {
-        left.append(ended)
-      }
-    }
-    unsaved = left
-    retryUnsaved()
   }
 }
