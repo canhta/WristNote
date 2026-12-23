@@ -26,7 +26,7 @@ struct SettingsView: View {
         Section {
           NavigationLink(value: SettingsPage.openAIKey) {
             LabeledContent("OpenAI Key") {
-              if model.cannotReadKey {
+              if model.block == .openAIKeyUnreadable {
                 EmptyView()
               } else if model.hasOpenAIKey {
                 Text("Saved")
@@ -35,9 +35,9 @@ struct SettingsView: View {
               }
             }
           }
-          if model.cannotReadKey, let problem = model.setupProblem {
+          if let block = model.block, block == .openAIKeyUnreadable {
             // The problem, then its action as a whole row led by its glyph.
-            ProblemLabel(problem)
+            ProblemLabel(Text(block.reason()))
             Button("Try Again", systemImage: "arrow.clockwise") { model.refresh() }
           }
         }
@@ -73,9 +73,18 @@ struct SettingsView: View {
             Text("Templates need OpenAI.")
           }
         }
-        // What can't run, under the stages that say where it runs.
-        if !model.cannotReadKey, let problem = model.setupProblem {
-          Section { ProblemLabel(problem) }
+        // What can't run, under the stages that say where it runs; one the
+        // key's page resolves opens it.
+        if let block = model.block, block != .openAIKeyUnreadable {
+          Section {
+            if block.remedy == .openSettings {
+              ProblemLabel(Text(block.explanation()))
+            } else {
+              NavigationLink(value: SettingsPage.openAIKey) {
+                ProblemLabel(Text(block.explanation()))
+              }
+            }
+          }
         }
         Section {
           Toggle("Meeting Start Sound", isOn: $playsStartSound)

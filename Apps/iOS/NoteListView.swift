@@ -1,5 +1,6 @@
 import CaptureKit
 import DesignKit
+import EngineKit
 import NoteKit
 import PipelineKit
 import SwiftData
@@ -12,7 +13,6 @@ struct NoteListView: View {
   @Query(sort: \Note.recordedAt, order: .reverse) private var storedNotes: [Note]
   @Environment(RecordingPlayer.self) private var player
   @State private var isOnboarding = false
-  @State private var isSettingUpEngine = false
   @State private var isShowingSettings = false
   @State private var settingsPath: [SettingsPage] = []
   #if DEBUG
@@ -69,8 +69,8 @@ struct NoteListView: View {
     }
   #endif
 
-  /// Onboarding for a new Wearer; later, the Engine setup with its
-  /// disclosure whenever Notes wait for an Engine that is not set up.
+  /// Onboarding for a new Wearer; later, the remedy whenever Notes wait for an
+  /// Engine that can't run, unless Settings, which holds it too, is open.
   private func showPrompt() {
     #if DEBUG
       if FixtureRecording.opensFirstNote
@@ -100,11 +100,7 @@ struct NoteListView: View {
     {
     case .onboarding: isOnboarding = true
     case .engineSetup:
-      if engineSetup.block == .openAIKeyNeeded || engineSetup.block == .openAIAgreementNeeded {
-        isSettingUpEngine = true
-      } else {
-        openSettings()
-      }
+      if !isShowingSettings { engineSetup.openRemedy = engineSetup.block?.remedy }
     case nil: break
     }
   }
@@ -127,10 +123,8 @@ struct NoteListView: View {
       ScrollViewReader { proxy in
         List(selection: $selection) {
           // Before the first Note, the empty state asks for the key itself.
-          if search.isEmpty && (engineSetup.cannotReadKey || engineSetup.block != nil)
-            && !leadsWithKeySetup
-          {
-            Section { engineAction }
+          if search.isEmpty, let block = engineSetup.block, !leadsWithKeySetup {
+            Section { setupRow(block) }
           }
           // Hidden while selecting, so no tick looks like a selection circle.
           if search.isEmpty, !editMode.isEditing, let event = nextEvent.event,
@@ -250,9 +244,6 @@ struct NoteListView: View {
         .sheet(isPresented: $isShowingSettings) {
           SettingsView(path: $settingsPath)
         }
-        .sheet(isPresented: $isSettingUpEngine) {
-          EngineSetupView()
-        }
         .onOpenURL { url in
           // An audio file shared into WristNote, from Voice Memos or Files.
           if url.isFileURL {
@@ -260,7 +251,9 @@ struct NoteListView: View {
           } else if let noteID = NoteLink.noteID(in: url),
             let note = notes.first(where: { $0.id == noteID })
           {
+            isShowingSettings = false
             path = [.note(note)]
+            if let remedy = NoteLink.remedy(in: url) { engineSetup.openRemedy = remedy }
           }
         }
         #if DEBUG
@@ -355,6 +348,7 @@ struct NoteListView: View {
         #endif
       }
     }
+    .remedySheet(Bindable(engineSetup).openRemedy)
     #if DEBUG
       .task { await FixtureShortcuts.run() }
       .task {
@@ -363,7 +357,7 @@ struct NoteListView: View {
         if arguments.contains("-openPrivacy") { openSettings(.privacy) }
         if arguments.contains("-openProfile") { openSettings(.profile) }
         if arguments.contains("-openRules") { openSettings(.rules) }
-        if arguments.contains("-openEngineSetup") { isSettingUpEngine = true }
+        if arguments.contains("-openEngineSetup") { engineSetup.openRemedy = .addKey }
         if arguments.contains("-openEngineSettings") { openSettings() }
         if arguments.contains("-openReminders") { openSettings(.reminders) }
         if arguments.contains("-openCalendar") { openSettings(.calendar) }
@@ -522,43 +516,31 @@ extension NoteListView {
     notes.isEmpty && engineSetup.block == .openAIKeyNeeded
   }
 
-  /// What unblocks the Engine, as one row: the OpenAI key, or the
-  /// Settings, which say what can't run.
-  @ViewBuilder fileprivate var engineAction: some View {
-    // The Keychain refused to be read: nothing is known to run.
-    if engineSetup.cannotReadKey {
-      setupRow("Couldn’t Read Your OpenAI Key", problem: true) { openSettings() }
-    } else {
-      blockAction
-    }
-  }
-
-  @ViewBuilder private var blockAction: some View {
-    switch engineSetup.block {
-    case .openAIKeyNeeded:
-      setupRow("Add Your OpenAI Key", problem: false) { isSettingUpEngine = true }
-    case .openAIAgreementNeeded:
-      setupRow("Review What’s Sent to OpenAI", problem: false) { isSettingUpEngine = true }
-    case .appleIntelligenceUnavailable:
-      setupRow("Can’t Write Notes", problem: true) { openSettings() }
-    case .onDeviceTranscriptionUnavailable:
-      setupRow("Can’t Transcribe", problem: true) { openSettings() }
-    case nil:
-      EmptyView()
-    }
-  }
-
-  /// A setup row that opens where it is fixed, as a Settings row does: its
-  /// words, and a chevron trailing. A problem is in attention orange with
-  /// the warning glyph; the missing key in the label colour.
-  private func setupRow(_ title: LocalizedStringKey, problem: Bool, action: @escaping () -> Void)
-    -> some View
-  {
-    Button(action: action) {
+  /// What unblocks the Engine, as one row that opens its remedy, as a
+  /// Settings row does: its words, and a chevron trailing. A problem is in
+  /// attention orange with the warning glyph; a step of setup in the label
+  /// colour.
+  fileprivate func setupRow(_ block: EngineSelection.Block) -> some View {
+    Button {
+      engineSetup.openRemedy = block.remedy
+    } label: {
       HStack(spacing: Spacing.s) {
-        Label(title, systemImage: problem ? "exclamationmark.triangle.fill" : "key.fill")
-          .foregroundStyle(problem ? AnyShapeStyle(Palette.attention) : AnyShapeStyle(.primary))
-          .frame(maxWidth: .infinity, alignment: .leading)
+        let label = Label(
+          block.setupTitle(),
+          systemImage: block.isProblem ? "exclamationmark.triangle" : block.remedy.systemImage)
+        // A list's own label wraps under its glyph at accessibility sizes.
+        Group {
+          if dynamicTypeSize.isAccessibilitySize {
+            label.labelStyle(.tight)
+          } else {
+            label
+          }
+        }
+        .symbolVariant(.fill)
+        .foregroundStyle(
+          block.isProblem ? AnyShapeStyle(Palette.attention) : AnyShapeStyle(.primary)
+        )
+        .frame(maxWidth: .infinity, alignment: .leading)
         Image(systemName: "chevron.forward")
           .font(.footnote.weight(.semibold))
           .foregroundStyle(.tertiary)
@@ -597,7 +579,7 @@ extension NoteListView {
       } description: {
         Text("Recordings wait safely on this iPhone.")
       } actions: {
-        Button("Add Key") { isSettingUpEngine = true }
+        Button(SetupRemedy.addKey.title()) { engineSetup.openRemedy = .addKey }
           .buttonStyle(.bordered)
           .controlSize(.large)
       }

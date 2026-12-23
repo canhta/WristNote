@@ -138,40 +138,6 @@
         }
       }
     },
-    "Can’t Transcribe": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Can’t Transcribe"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chưa chép lời được"
-          }
-        }
-      }
-    },
-    "Can’t Write Notes": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Can’t Write Notes"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chưa viết được ghi chú"
-          }
-        }
-      }
-    },
     "Commitment": {
       "extractionState": "manual",
       "localizations": {
@@ -219,23 +185,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sao chép"
-          }
-        }
-      }
-    },
-    "Couldn’t Read Your OpenAI Key": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Couldn’t Read Your OpenAI Key"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không đọc được khóa OpenAI"
           }
         }
       }
@@ -377,23 +326,6 @@
         }
       }
     },
-    "Add Your OpenAI Key": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add Your OpenAI Key"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thêm khóa OpenAI của bạn"
-          }
-        }
-      }
-    },
     "Add a Name or Term": {
       "extractionState": "manual",
       "localizations": {
@@ -526,23 +458,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Apple Intelligence"
-          }
-        }
-      }
-    },
-    "Apple Intelligence can’t write Notes now. Recordings wait safely until you set Writing to Automatic or OpenAI.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence can’t write Notes now. Recordings wait safely until you set Writing to Automatic or OpenAI."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Intelligence hiện không viết được ghi chú. Bản ghi âm được giữ an toàn đến khi bạn đặt Viết thành Tự động hoặc OpenAI."
           }
         }
       }
@@ -2859,23 +2774,6 @@
         }
       }
     },
-    "This iPhone can’t transcribe on its own. Recordings wait safely until you set Transcription to Automatic or OpenAI.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "This iPhone can’t transcribe on its own. Recordings wait safely until you set Transcription to Automatic or OpenAI."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iPhone này không tự chép lời được. Bản ghi âm được giữ an toàn đến khi bạn đặt Chép lời thành Tự động hoặc OpenAI."
-          }
-        }
-      }
-    },
     "Time": {
       "extractionState": "manual",
       "localizations": {
@@ -2978,23 +2876,6 @@
         }
       }
     },
-    "Trying again %@.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trying again %@."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sẽ thử lại %@."
-          }
-        }
-      }
-    },
     "Unsure": {
       "extractionState": "manual",
       "localizations": {
@@ -3008,23 +2889,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Chưa chắc"
-          }
-        }
-      }
-    },
-    "Until you add your OpenAI key, Recordings wait safely on this iPhone.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Until you add your OpenAI key, Recordings wait safely on this iPhone."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bản ghi âm được giữ an toàn trên iPhone này đến khi có khóa OpenAI."
           }
         }
       }
@@ -4068,23 +3932,6 @@
         }
       }
     },
-    "Couldn’t read your OpenAI key.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Couldn’t read your OpenAI key."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không đọc được khóa OpenAI."
-          }
-        }
-      }
-    },
     "Try Again": {
       "extractionState": "manual",
       "localizations": {
@@ -4371,57 +4218,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Thử lại lúc %@"
-          }
-        }
-      }
-    },
-    "Waiting for your key": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Waiting for your key"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chờ khóa của bạn"
-          }
-        }
-      }
-    },
-    "Waiting for Apple Intelligence": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Waiting for Apple Intelligence"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chờ Apple Intelligence"
-          }
-        }
-      }
-    },
-    "Waiting for transcription": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Waiting for transcription"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chờ chép lời"
           }
         }
       }
@@ -4938,23 +4734,6 @@
         }
       }
     },
-    "Updated": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Updated"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đã cập nhật"
-          }
-        }
-      }
-    },
     "Couldn’t save your agreement.": {
       "extractionState": "manual",
       "localizations": {
@@ -4972,70 +4751,36 @@
         }
       }
     },
-    "What’s sent to OpenAI has changed. Until you agree, Recordings wait safely on this iPhone.": {
+    "What’s Sent to OpenAI": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "What’s sent to OpenAI has changed. Until you agree, Recordings wait safely on this iPhone."
+            "value": "What’s Sent to OpenAI"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Những gì gửi đến OpenAI đã thay đổi. Bản ghi âm được giữ an toàn trên iPhone này đến khi bạn đồng ý."
+            "value": "Những gì gửi đến OpenAI"
           }
         }
       }
     },
-    "Review What’s Sent to OpenAI": {
+    "This has changed since you last agreed.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Review What’s Sent to OpenAI"
+            "value": "This has changed since you last agreed."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Xem những gì gửi đến OpenAI"
-          }
-        }
-      }
-    },
-    "Waiting for you to agree": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Waiting for you to agree"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chờ bạn đồng ý"
-          }
-        }
-      }
-    },
-    "Add a key to write this Note.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add a key to write this Note."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thêm khóa để viết Ghi chú này."
+            "value": "Nội dung này đã thay đổi từ lần bạn đồng ý trước."
           }
         }
       }

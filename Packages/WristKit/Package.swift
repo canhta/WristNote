@@ -30,7 +30,9 @@ let package = Package(
       name: "TransferKit", dependencies: ["NoteKit"], resources: [.process("WatchNotes.xcstrings")]),
     .target(
       name: "EngineKit", dependencies: ["NoteKit"],
-      resources: [.copy("Prompts"), .process("Disclosure.xcstrings")]),
+      resources: [
+        .copy("Prompts"), .process("Disclosure.xcstrings"), .process("EngineBlock.xcstrings"),
+      ]),
     .target(
       name: "DestinationKit", dependencies: ["NoteKit"],
       resources: [.process("Destinations.xcstrings")]),

@@ -26,8 +26,10 @@ public struct NotePreview: Hashable, Sendable {
 public enum RewriteError: Error, Hashable, Sendable {
   /// Only a ready Note can be re-written.
   case noteNotReady
-  /// No Engine is set up.
-  case noEngine
+  /// The Engine can't run now, and why.
+  case blocked(EngineSelection.Block)
+  /// The app has no pipeline to ask.
+  case unavailable
   /// The Template is not among the Wearer's.
   case templateNotFound
   /// The one-off instruction is empty once trimmed.
@@ -135,7 +137,12 @@ extension NotePipeline {
       throw RewriteError.noteNotReady
     }
     guard template.asksForSections else { return (note, .none) }
-    guard let engine = try engine() else { throw RewriteError.noEngine }
+    let engine: any Engine
+    do {
+      engine = try self.engine()
+    } catch {
+      throw RewriteError.blocked(error)
+    }
     let input = SectionsInput(
       noteID: noteID, mode: note.mode, noteLanguage: profile().noteLanguage,
       title: note.title, oneLiner: note.oneLiner,

@@ -15,22 +15,25 @@ final class NotificationResponder: NSObject, UNUserNotificationCenterDelegate {
     UNUserNotificationCenter.current().delegate = self
   }
 
+  /// Finishes on the main actor: the system takes its snapshot of the app
+  /// inside `completionHandler`, which the `async` form of this method calls
+  /// on another thread.
   func userNotificationCenter(
-    _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse
-  ) async {
-    let action = response.actionIdentifier
-    if action == UNNotificationDefaultActionIdentifier,
-      let command = RecordPromptNotification.command(
-        in: response.notification.request.content.userInfo)
-    {
-      RecordingCommands.submit(command)
-      return
-    }
-    guard action == UNNotificationDefaultActionIdentifier,
-      let text = response.notification.request.content.userInfo["noteID"] as? String,
-      let noteID = UUID(uuidString: text)
-    else { return }
+    _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+    withCompletionHandler completionHandler: @escaping @Sendable () -> Void
+  ) {
+    let userInfo = response.notification.request.content.userInfo
+    let isTap = response.actionIdentifier == UNNotificationDefaultActionIdentifier
+    let command = isTap ? RecordPromptNotification.command(in: userInfo) : nil
+    let noteID = isTap ? (userInfo["noteID"] as? String).flatMap(UUID.init) : nil
     let notes = notes
-    await MainActor.run { notes.openRequest = noteID }
+    Task { @MainActor in
+      if let command {
+        RecordingCommands.submit(command)
+      } else if let noteID {
+        notes.openRequest = noteID
+      }
+      completionHandler()
+    }
   }
 }

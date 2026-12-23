@@ -369,3 +369,16 @@ final class FakeBackgroundRuns: BackgroundRuns {
     state.withLock { $0.append(date) }
   }
 }
+
+/// No Engine: the Wearer has not saved a key.
+@Sendable func needsKey() throws(EngineSelection.Block) -> any Engine { throw .openAIKeyNeeded }
+
+/// What `engine` gives, or the missing key while it gives none.
+func orNeedsKey(
+  _ engine: @escaping @Sendable () -> (any Engine)?
+) -> @Sendable () throws(EngineSelection.Block) -> any Engine {
+  { () throws(EngineSelection.Block) in
+    guard let engine = engine() else { throw .openAIKeyNeeded }
+    return engine
+  }
+}

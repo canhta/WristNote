@@ -17,6 +17,7 @@ struct NoteDetailView: View {
   @Environment(Deletions.self) private var deletions
   @Environment(EngineSetupModel.self) private var engineSetup
   @Environment(\.motionPolicy) private var motion
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @State private var tab = Tab.note
   @State private var isAddingToReminders = false
   @State private var isCorrectingAWord = false
@@ -39,6 +40,11 @@ struct NoteDetailView: View {
   var body: some View {
     ScrollViewReader { proxy in
       list
+        // A re-write started from More says how it goes under the title.
+        .onChange(of: rewrite.hasStatus(at: .menu)) { _, hasStatus in
+          guard hasStatus else { return }
+          withAnimation(motion.animation(.reveal)) { proxy.scrollTo(Self.rewriteID) }
+        }
         #if DEBUG
           .task {
             guard FixtureRecording.scrollsToEnd else { return }
@@ -48,6 +54,8 @@ struct NoteDetailView: View {
         #endif
     }
   }
+
+  private static let rewriteID = "rewrite"
 
   #if DEBUG
     /// The last row, for a screenshot of the Note's end.
@@ -64,6 +72,12 @@ struct NoteDetailView: View {
           statusBlock(status)
             .listRowBackground(Color.clear)
             .padding(.top, Spacing.s)
+        }
+        if rewrite.hasStatus(at: .menu) {
+          RewriteStatus(note: note, rewrite: rewrite)
+            .listRowBackground(Color.clear)
+            .padding(.top, Spacing.s)
+            .id(Self.rewriteID)
         }
         if !note.segments.isEmpty {
           Picker("Show", selection: $tab) {
@@ -165,8 +179,8 @@ struct NoteDetailView: View {
   private static let titleScrollDistance: CGFloat = 56
 
   /// More: Correct a Word, Add to Reminders while a to-do is not there yet,
-  /// Rename, Write Again With…, Copy; for a failed Note, Replace Key when
-  /// OpenAI refused it, and Retry; then Delete, which hides the Note at once
+  /// Rename, Write Again With…, Copy; for a waiting or failed Note, its one
+  /// fix; then Delete, which hides the Note at once
   /// and offers Undo on the Notes list.
   private var moreMenu: some View {
     Menu("More", systemImage: "ellipsis") {
@@ -193,16 +207,9 @@ struct NoteDetailView: View {
         Button("Copy", systemImage: "doc.on.doc") { NoteActions.copy(note) }
         Divider()
       }
-      if note.status == .failed {
-        // As beside the status: a refused key is replaced, not sent again.
-        if note.problem == .keyProblem {
-          if engineSetup.hasOpenAIKey {
-            Button("Replace Key", systemImage: "key") { actions.replaceKey() }
-          } else {
-            Button("Add Key", systemImage: "key") { actions.replaceKey() }
-          }
-        }
-        Button("Retry", systemImage: "arrow.clockwise", action: retry)
+      // The one beside the status.
+      if let fix = engineSetup.standing(of: note).fix {
+        NoteFixButton(fix: fix, note: note)
         Divider()
       }
       Button("Delete", systemImage: "trash", role: .destructive) {
@@ -280,94 +287,29 @@ struct NoteDetailView: View {
     return parts
   }
 
-  /// Where a Note that is not ready stands, in place of its Items: the state,
-  /// one sentence of where the Recording is, and Retry once it failed.
+  /// Where a Note that is not ready stands, in place of its Items: why, in its
+  /// row's words, then in full, and what the Wearer does about it.
   private func statusBlock(_ status: StatusIndicator) -> some View {
-    VStack(alignment: .leading, spacing: Spacing.s) {
-      failedAwareStatus(status)
+    let standing = engineSetup.standing(of: note)
+    return VStack(alignment: .leading, spacing: Spacing.s) {
+      Label(standing.reason.words, systemImage: status.systemImage)
+        .labelStyle(.tight)
+        .foregroundStyle(status.tone.style)
         .font(.headline)
-      Group {
-        switch note.status {
-        case .recording:
-          Text("Your Watch is still recording.")
-        case .syncing:
-          switch note.source {
-          case .watch: Text("Your Watch is still sending the Recording.")
-          case .iPhone: Text("This iPhone is still recording.")
-          case .imported: Text("The file is still being imported.")
-          }
-        case .queued:
-          if let retryAt = note.retryAt {
-            if let problem = note.problem {
-              Text(problem.wearerText())
-            }
-            Text("Trying again \(retryAt, format: .relative(presentation: .named)).")
-          } else if let blockText = engineSetup.blockText {
-            Text(blockText)
-          } else {
-            Text("The audio is still on this iPhone.")
-          }
-        case .processing:
-          Text("The audio is still on this iPhone.")
-        case .failed:
-          // The head says the cause as the row does; this says it in full,
-          // unless the cause is unknown and the head said all there is.
-          if let problem = note.problem, problem != .other {
-            Text(problem.wearerText())
-          }
-          Text("The audio is still on this iPhone.")
-          if note.problem == .keyProblem {
-            // The refused key may since have been removed: then a new one is
-            // added, not replaced.
-            if !engineSetup.hasOpenAIKey {
-              Text("Add a key to write this Note.")
-            }
-          } else if !engineSetup.hasOpenAIKey {
-            Text("With your OpenAI key, OpenAI takes over when this iPhone can’t.")
-          }
-        case .ready:
-          EmptyView()
-        }
-      }
-      .foregroundStyle(.secondary)
-      .fixedSize(horizontal: false, vertical: true)
-      if note.status == .failed {
-        // Quiet, as on the row: lime is Record's alone. A refused key is
-        // replaced, not sent again; saving the new one makes the Note.
-        Group {
-          if note.problem == .keyProblem {
-            if engineSetup.hasOpenAIKey {
-              Button("Replace Key") { actions.replaceKey() }
-            } else {
-              Button("Add Key") { actions.replaceKey() }
-            }
-          } else {
-            Button("Retry", action: retry)
-          }
-        }
-        .buttonStyle(.bordered)
-        .padding(.top, Spacing.xs)
+      ForEach(standing.explanation, id: \.self) { $0.text }
+        .foregroundStyle(.secondary)
+        .fixedSize(horizontal: false, vertical: true)
+      if let fix = standing.fix {
+        // Quiet, as on the row: lime is Record's alone.
+        // The sentence above names what is reviewed: at accessibility sizes the
+        // button is one word rather than a capsule of three lines.
+        NoteFixButton(fix: fix, note: note, isFull: !dynamicTypeSize.isAccessibilitySize)
+          .labelStyle(.titleOnly)
+          .buttonStyle(.bordered)
+          .padding(.top, Spacing.xs)
       }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
-  }
-
-  private func retry() {
-    let noteID = note.id
-    Task { await commands.retry(noteID: noteID) }
-  }
-
-  /// The state's glyph and word; a failed Note says why, in the row's words.
-  private func failedAwareStatus(_ status: StatusIndicator) -> some View {
-    Group {
-      if note.status == .failed {
-        Label((note.problem ?? .other).rowText(), systemImage: status.systemImage)
-          .labelStyle(.tight)
-          .foregroundStyle(status.tone.style)
-      } else {
-        StatusLabel(status)
-      }
-    }
   }
 
   /// The Note's to-dos, open first, then by due date and priority, less one

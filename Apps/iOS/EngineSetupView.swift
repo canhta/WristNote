@@ -23,9 +23,9 @@ struct EngineSetupView: View {
 /// actions' place, with Cancel. Saving closes at once (the Notes that waited
 /// are made by the app meanwhile); a key that is not saved stays on the page
 /// with the reason under the field. A key saved under an older disclosure
-/// keeps its status, and the changed disclosure leads with Agree only, as an
-/// update to terms is agreed to: OpenAI shows a key once, so it is not asked
-/// for again.
+/// keeps its status under the changed disclosure, which leads and names the
+/// page, with Agree only, as an update to terms is agreed to: OpenAI shows a
+/// key once, so it is not asked for again.
 struct OpenAIKeySettingsView: View {
   @Environment(EngineSetupModel.self) private var model
   @Environment(\.dismiss) private var dismiss
@@ -63,8 +63,9 @@ struct OpenAIKeySettingsView: View {
 
   private var isEnteringKey: Bool { !model.hasOpenAIKey || isReplacing }
 
-  private var problem: LocalizedStringResource? {
-    model.cannotReadKey ? model.setupProblem : model.problem
+  private var problem: Text? {
+    if let block = model.block, block == .openAIKeyUnreadable { return Text(block.reason()) }
+    return model.problem.map { Text($0) }
   }
 
   /// The saved key waits for the Wearer to agree to the changed disclosure.
@@ -104,21 +105,16 @@ struct OpenAIKeySettingsView: View {
   var body: some View {
     ScrollViewReader { proxy in
       Form {
+        if isAgreeing {
+          disclosureSection
+        }
         if model.hasOpenAIKey {
-          Section {
-            Label {
-              Text("Your key is saved on this iPhone.")
-            } icon: {
-              Image(systemName: "checkmark.circle.fill")
-                .foregroundStyle(.green)
-            }
-          }
+          Section { KeySavedLabel() }
         }
         if isReplacingSavedKey {
           keyField
           disclosureSection
         } else if isAgreeing {
-          disclosureSection
           actions
         } else if isEnteringKey {
           // The first key: what happens to the audio is read before it is
@@ -149,7 +145,7 @@ struct OpenAIKeySettingsView: View {
       // A new key, or an emptied field, is not the one that was refused.
       .onChange(of: key) { model.clearProblem() }
     }
-    .sheetTitle(Text("OpenAI Key"))
+    .sheetTitle(isAgreeing ? Text("What’s Sent to OpenAI") : Text("OpenAI Key"))
     // Cancel takes Back's place while a saved key is being replaced.
     .navigationBarBackButtonHidden(isReplacingSavedKey)
     .toolbar {
@@ -198,7 +194,8 @@ struct OpenAIKeySettingsView: View {
       }
     } header: {
       if isAgreeing {
-        Text("Updated")
+        Text("This has changed since you last agreed.")
+          .textCase(nil)
       }
     }
   }
@@ -255,6 +252,30 @@ struct OpenAIKeySettingsView: View {
     Task {
       try? await Task.sleep(for: .milliseconds(350))
       withAnimation { proxy.scrollTo(Anchor.keyField, anchor: .center) }
+    }
+  }
+}
+
+/// That a key is saved, with the system's green check: on the key's page and
+/// in onboarding.
+struct KeySavedLabel: View {
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+  var body: some View {
+    // A list's own label wraps under its glyph at accessibility sizes.
+    if dynamicTypeSize.isAccessibilitySize {
+      label.labelStyle(.tight)
+    } else {
+      label
+    }
+  }
+
+  private var label: some View {
+    Label {
+      Text("Your key is saved on this iPhone.")
+    } icon: {
+      Image(systemName: "checkmark.circle.fill")
+        .foregroundStyle(.green)
     }
   }
 }

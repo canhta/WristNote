@@ -39,7 +39,7 @@ import WristKitTestSupport
       modelContainer: container,
       inbox: ChunkInbox(directory: inboxDirectory),
       audioDirectory: audioDirectory,
-      engine: { engine },
+      engine: orNeedsKey { engine },
       destinations: [],
       retention: { retention.current },
       now: { clock.current },

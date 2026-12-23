@@ -23,7 +23,6 @@ struct NoteRow: View {
   var zoom: Namespace.ID?
   /// The date beside the time, where no day header above says it.
   var showsDate = false
-  @Environment(\.noteCommands) private var commands
   @Environment(Deletions.self) private var deletions
   @Environment(\.undoManager) private var undoManager
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -35,8 +34,10 @@ struct NoteRow: View {
   private var status: StatusIndicator? { StatusIndicator(status: note.status) }
   /// While selecting, a row is only a choice: no chevron, no Retry.
   private var isEditing: Bool { editMode?.wrappedValue.isEditing == true }
-  private var showsRetry: Bool { note.status == .failed && !isEditing }
-  private var keyRefused: Bool { note.status == .failed && note.problem == .keyProblem }
+  private var standing: NoteStanding { engineSetup.standing(of: note) }
+  /// What a failed row trails and swipes to. A waiting Note's is on the list's
+  /// setup row and in the menu, not on every row.
+  private var failedFix: NoteStanding.Fix? { note.status == .failed ? standing.fix : nil }
 
   var body: some View {
     // At accessibility sizes Retry goes under the row's text, which keeps
@@ -59,20 +60,12 @@ struct NoteRow: View {
       // The UI tests find a Note by its ID and read its status here.
       .accessibilityIdentifier("\(note.id.uuidString) \(note.status.rawValue)")
       .matchedTransitionSourceIfPresent(id: note.id, in: zoom)
-      if showsRetry {
+      if let failedFix, !isEditing {
         // A quiet system button in the app's tint, the label colour: lime
         // is Record's alone (DESIGN.md, Colour).
-        Group {
-          if keyRefused && engineSetup.hasOpenAIKey {
-            Button("Replace Key") { actions.replaceKey() }
-          } else if keyRefused {
-            Button("Add Key") { actions.replaceKey() }
-          } else {
-            Button("Retry", action: retry)
-              .accessibilityIdentifier("Retry \(note.id.uuidString)")
-          }
-        }
-        .buttonStyle(RowButtonStyle())
+        NoteFixButton(fix: failedFix, note: note, isFull: false)
+          .labelStyle(.titleOnly)
+          .buttonStyle(RowButtonStyle())
       }
     }
     // Swipe actions take the system's colours, never lime (DESIGN.md, Colour).
@@ -84,8 +77,8 @@ struct NoteRow: View {
         deletions.delete(notes: [note.id], undoManager: undoManager)
       }
       .tint(.red)
-      if note.status == .failed {
-        Button("Retry", systemImage: "arrow.clockwise", action: retry)
+      if let failedFix {
+        NoteFixButton(fix: failedFix, note: note, isFull: false)
           .tint(.gray)
       }
     }
@@ -97,14 +90,7 @@ struct NoteRow: View {
         Button("Rename", systemImage: "pencil") { actions.rename(note) }
       }
       if canPlay { playButton }
-      if keyRefused && engineSetup.hasOpenAIKey {
-        Button("Replace Key", systemImage: "key") { actions.replaceKey() }
-      } else if keyRefused {
-        Button("Add Key", systemImage: "key") { actions.replaceKey() }
-      }
-      if note.status == .failed {
-        Button("Retry", systemImage: "arrow.clockwise", action: retry)
-      }
+      if let fix = standing.fix { NoteFixButton(fix: fix, note: note) }
       Divider()
       Button("Delete", systemImage: "trash", role: .destructive) {
         deletions.delete(notes: [note.id], undoManager: undoManager)
@@ -190,7 +176,7 @@ struct NoteRow: View {
   /// waiting tone is the line's own secondary, applied once: secondary on
   /// secondary would be too faint to read.
   private func statusParts(_ status: StatusIndicator) -> [MetaLine.Part] {
-    let reason = reason(status)
+    let reason = standing.reason.words
     let words = Text("\(Text(Image(systemName: status.systemImage))) \(reason)")
       .fontWeight(.semibold)
     let head = status.tone == .waiting ? words : words.foregroundStyle(status.tone.style)
@@ -225,34 +211,6 @@ struct NoteRow: View {
     return parts
   }
 
-  /// Why a Note is not ready yet, in a few words: what it waits for, or
-  /// what went wrong.
-  private func reason(_ status: StatusIndicator) -> String {
-    switch note.status {
-    case .queued:
-      if note.waitsForNetwork || note.problem == .noConnection {
-        return String(localized: "Waiting for connection")
-      }
-      if let retryAt = note.retryAt {
-        return String(
-          localized: "Trying again at \(retryAt.formatted(date: .omitted, time: .shortened))")
-      }
-      switch engineSetup.block {
-      case .openAIKeyNeeded: return String(localized: "Waiting for your key")
-      case .openAIAgreementNeeded: return String(localized: "Waiting for you to agree")
-      case .appleIntelligenceUnavailable:
-        return String(localized: "Waiting for Apple Intelligence")
-      case .onDeviceTranscriptionUnavailable:
-        return String(localized: "Waiting for transcription")
-      case nil: return status.title
-      }
-    case .failed:
-      return note.problem?.rowText() ?? status.title
-    case .ready, .recording, .syncing, .processing:
-      return status.title
-    }
-  }
-
   private var playButton: some View {
     Button {
       player.toggle(note)
@@ -263,11 +221,6 @@ struct NoteRow: View {
         Label("Play Recording", systemImage: "play.fill")
       }
     }
-  }
-
-  private func retry() {
-    let noteID = note.id
-    Task { await commands.retry(noteID: noteID) }
   }
 }
 

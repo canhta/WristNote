@@ -67,6 +67,8 @@ struct WristNoteApp: App {
           NoKeyStore()
         } else if arguments.contains(UnreadableKeyStore.launchArgument) {
           UnreadableKeyStore()
+        } else if arguments.contains(OlderDisclosureKeyStore.launchArgument) {
+          OlderDisclosureKeyStore()
         } else {
           KeychainKeyStore()
         }
@@ -171,15 +173,19 @@ struct WristNoteApp: App {
     etiquetteAcknowledgedOnWatch: @escaping @Sendable () -> Void
   ) throws -> PhonePipeline {
     #if DEBUG
-      let engine: @Sendable () throws -> (any Engine)? = {
-        try FixtureSwaps.engine() ?? selection.engine()
+      let engine: @Sendable () throws(EngineSelection.Block) -> any Engine = {
+        () throws(EngineSelection.Block) in
+        if let fixture = FixtureSwaps.engine() { return fixture }
+        return try selection.engine()
       }
       let calendarSource: @Sendable () -> (any CalendarSource)? = {
         FixtureSwaps.calendar() ?? calendar.activeSource
       }
       let notifier: any NoteNotifier = FixtureSwaps.notifier() ?? UserNotificationNotifier()
     #else
-      let engine: @Sendable () throws -> (any Engine)? = { try selection.engine() }
+      let engine: @Sendable () throws(EngineSelection.Block) -> any Engine = {
+        () throws(EngineSelection.Block) in try selection.engine()
+      }
       let calendarSource: @Sendable () -> (any CalendarSource)? = { calendar.activeSource }
       let notifier: any NoteNotifier = UserNotificationNotifier()
     #endif

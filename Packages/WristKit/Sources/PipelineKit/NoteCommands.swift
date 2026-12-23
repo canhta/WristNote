@@ -24,7 +24,7 @@ public struct NoteCommands: Sendable {
   }
 
   /// With no pipeline to ask, such as when the iPhone's folders could not be
-  /// opened: nothing changes, a to-do is not added, a re-write has no Engine,
+  /// opened: nothing changes, a to-do is not added, a re-write is refused,
   /// and a Chunk is refused so it stays with its Recorder.
   public static let unavailable = NoteCommands()
 
@@ -116,13 +116,13 @@ public struct NoteCommands: Sendable {
 
   /// What `template` would make of a ready Note. The Note is unchanged.
   public func preview(noteID: UUID, template: Template) async throws -> NotePreview {
-    guard let pipeline else { throw RewriteError.noEngine }
+    guard let pipeline else { throw RewriteError.unavailable }
     return try await pipeline.preview(noteID: noteID, template: template)
   }
 
   /// Writes a ready Note with another Template, or a one-off instruction.
   public func rewrite(noteID: UUID, with rewrite: TemplateRewrite) async throws {
-    guard let pipeline else { throw RewriteError.noEngine }
+    guard let pipeline else { throw RewriteError.unavailable }
     try await pipeline.rewrite(noteID: noteID, with: rewrite)
   }
 

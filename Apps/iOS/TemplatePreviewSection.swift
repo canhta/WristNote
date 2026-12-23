@@ -22,6 +22,8 @@ struct TemplatePreviewSection: View {
   @Query(sort: \Note.recordedAt, order: .reverse) private var notes: [Note]
   @State private var noteID: UUID?
   @State private var phase = Phase.idle
+  @State private var remedy: SetupRemedy?
+  @Environment(EngineSetupModel.self) private var engineSetup
 
   private enum Phase {
     case idle
@@ -90,6 +92,12 @@ struct TemplatePreviewSection: View {
         case .failed(let error):
           ProblemLabel(error.templateProblem)
             .font(.subheadline)
+          if let remedy = error.templateRemedy(keySaved: engineSetup.hasOpenAIKey) {
+            Button(remedy.fullTitle(), systemImage: remedy.systemImage) {
+              phase = .idle
+              self.remedy = remedy
+            }
+          }
         case .showing(let result, let noteID, let mode):
           PreviewResult(result: result, template: template)
           Button {
@@ -122,6 +130,7 @@ struct TemplatePreviewSection: View {
           "A preview rewrites a Note without changing it, using your OpenAI key."
       )
     }
+    .remedySheet($remedy)
     .onChange(of: template) { phase = .idle }
   }
 

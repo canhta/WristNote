@@ -27,8 +27,8 @@
     private static let logger = Logger(category: "PhonePipeline")
 
     /// - Parameters:
-    ///   - engine: The Engine Notes and Answers are made with; nil while the
-    ///     Wearer has set none up.
+    ///   - engine: The Engine Notes and Answers are made with; throws why
+    ///     while none can run.
     ///   - calendar: The calendar events are read from; nil while calendar
     ///     context is off.
     ///   - noteDataRemoved: Removes what the Engine keeps for a Note outside
@@ -41,7 +41,7 @@
       modelContainer: ModelContainer,
       chunkDirectory: URL,
       audioDirectory: URL,
-      engine: @escaping @Sendable () throws -> (any Engine)?,
+      engine: @escaping @Sendable () throws(EngineSelection.Block) -> any Engine,
       destinations: [any Destination],
       calendar: @escaping @Sendable () -> (any CalendarSource)?,
       notifier: any NoteNotifier = UserNotificationNotifier(),
@@ -121,9 +121,10 @@
   }
 
   /// Takes what the Wearer does with a Note's notification, on the iPhone or
-  /// on the Watch for a button that runs here: a tap or Add Key opens the
-  /// Note, where its problem shows in context; a deliver button, such as Add
-  /// to Reminders or Try Again, delivers it; Retry makes the Note again.
+  /// on the Watch for a button that runs here: a tap opens the Note, where its
+  /// problem shows in context; a remedy, such as Add Key or Review, opens the
+  /// Note and the remedy's screen over it; a deliver button, such as Add to
+  /// Reminders or Try Again, delivers it; Retry makes the Note again.
   private final class NotificationResponses: NSObject, UNUserNotificationCenterDelegate,
     Sendable
   {
@@ -135,22 +136,31 @@
       self.openNote = openNote
     }
 
+    /// Finishes on the main actor: UIKit takes its snapshot of the app inside
+    /// `completionHandler`, and ends the app when that is on another thread,
+    /// where the `async` form of this method calls it.
     func userNotificationCenter(
-      _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse
-    ) async {
-      guard let text = response.notification.request.content.userInfo["noteID"] as? String,
-        let noteID = UUID(uuidString: text)
-      else { return }
+      _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+      withCompletionHandler completionHandler: @escaping @Sendable () -> Void
+    ) {
+      let noteID = (response.notification.request.content.userInfo["noteID"] as? String)
+        .flatMap(UUID.init)
       let action = response.actionIdentifier
+      Task { @MainActor in
+        if let noteID { await act(on: action, noteID: noteID) }
+        completionHandler()
+      }
+    }
+
+    private func act(on action: String, noteID: UUID) async {
+      let remedy = NoteNotification.remedy(ofAction: action)
       if let destination = NoteNotification.destination(ofAction: action) {
         await commands.deliver(noteID: noteID, to: destination, notifyingFailure: true)
       } else if action == NoteNotification.retryActionIdentifier {
         await commands.retry(noteID: noteID)
-      } else if action == UNNotificationDefaultActionIdentifier
-        || action == NoteNotification.addKeyActionIdentifier
-      {
+      } else if action == UNNotificationDefaultActionIdentifier || remedy != nil {
         // The note list opens a Note link; the app is in the foreground now.
-        guard let link = NoteLink.url(for: noteID) else { return }
+        guard let link = NoteLink.url(for: noteID, opening: remedy) else { return }
         await openNote(link)
       }
     }

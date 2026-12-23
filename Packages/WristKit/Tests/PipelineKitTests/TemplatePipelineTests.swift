@@ -385,10 +385,10 @@ import WristKitTestSupport
       modelContainer: container,
       inbox: ChunkInbox(directory: directory.appending(path: "chunks")),
       audioDirectory: directory.appending(path: "audio"),
-      engine: { nil },
+      engine: needsKey,
       destinations: [])
 
-    await #expect(throws: RewriteError.noEngine) {
+    await #expect(throws: RewriteError.blocked(.openAIKeyNeeded)) {
       try await without.rewrite(noteID: noteID, with: .template(.brainstorm))
     }
     #expect(try storedNote(noteID).appliedTemplate?.id == .default)

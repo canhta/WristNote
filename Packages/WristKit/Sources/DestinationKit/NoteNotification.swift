@@ -11,11 +11,26 @@ import UserNotifications
 public enum NoteNotification {
   public static let readyCategory = "noteReady"
   public static let waitingCategory = "noteWaiting"
-  public static let needsKeyCategory = "noteNeedsKey"
   public static let deliveryFailedCategory = "noteDeliveryFailed"
   public static let retryActionIdentifier = "retry"
-  public static let addKeyActionIdentifier = "addKey"
   private static let deliverActionPrefix = "deliver."
+  private static let setupPrefix = "setup."
+
+  /// The category of a Note the Wearer unblocks with `remedy`, its one button.
+  public static func setupCategory(_ remedy: SetupRemedy) -> String {
+    setupPrefix + remedy.rawValue
+  }
+
+  /// The action identifier of the button that opens `remedy`.
+  public static func setupActionIdentifier(_ remedy: SetupRemedy) -> String {
+    setupPrefix + remedy.rawValue
+  }
+
+  /// The remedy a pressed button opens; nil for any other button.
+  public static func remedy(ofAction identifier: String) -> SetupRemedy? {
+    guard identifier.hasPrefix(setupPrefix) else { return nil }
+    return SetupRemedy(rawValue: String(identifier.dropFirst(setupPrefix.count)))
+  }
 
   /// A button that delivers the Note to one Destination, such as "Add to
   /// Reminders".
@@ -45,7 +60,7 @@ public enum NoteNotification {
   #if !os(watchOS)
     /// The categories to register with the notification center. A deliver
     /// button and Retry run in the background on the iPhone, where the
-    /// Destinations and the audio live; Add Key opens the app. The button
+    /// Destinations and the audio live; a remedy opens the app. The button
     /// Double Tap should press comes first; Off leaves the ready notification
     /// with no buttons.
     public static func categories(
@@ -65,21 +80,28 @@ public enum NoteNotification {
       }
       let retry = UNNotificationAction(
         identifier: retryActionIdentifier, title: words("Retry", locale), options: [])
-      let addKey = UNNotificationAction(
-        identifier: addKeyActionIdentifier, title: words("Add Key", locale),
-        options: [.foreground])
+      let setup = SetupRemedy.allCases.map { remedy in
+        category(
+          setupCategory(remedy),
+          [
+            UNNotificationAction(
+              identifier: setupActionIdentifier(remedy), title: remedy.title(in: locale),
+              options: [.foreground])
+          ], hidden: words("A Note is waiting.", locale))
+      }
       let tryAgain = buttons.map {
         UNNotificationAction(
           identifier: deliverActionIdentifier($0.destination), title: words("Try Again", locale),
           options: [])
       }
-      return [
-        category(readyCategory, ready, hidden: words("A Note is ready.", locale)),
-        category(waitingCategory, [retry], hidden: words("A Note is waiting.", locale)),
-        category(needsKeyCategory, [addKey], hidden: words("A Note is waiting.", locale)),
-        category(
-          deliveryFailedCategory, tryAgain, hidden: words("A Note’s to-dos weren’t added.", locale)),
-      ]
+      return Set(
+        [
+          category(readyCategory, ready, hidden: words("A Note is ready.", locale)),
+          category(waitingCategory, [retry], hidden: words("A Note is waiting.", locale)),
+          category(
+            deliveryFailedCategory, tryAgain,
+            hidden: words("A Note’s to-dos weren’t added.", locale)),
+        ] + setup)
     }
 
     private static func category(
@@ -98,8 +120,8 @@ public enum NoteNotification {
 
 /// Why a Note that is not ready notifies the Wearer.
 public enum NoteWait: Hashable, Sendable {
-  /// No Engine is set up: the Wearer has not added a key.
-  case needsKey
+  /// The Engine can't run: why, in one sentence, and what the Wearer does.
+  case blocked(String, remedy: SetupRemedy)
   /// Making the Note failed; `retries` when it is tried again on its own.
   case problem(NoteProblem, retries: Bool)
 }
@@ -184,8 +206,8 @@ public struct NoteNotificationContent: Hashable, Sendable {
       relevanceScore: commitments.isEmpty ? 0.5 : 1)
   }
 
-  /// A Note waits for a key or a retry, or failed. It says why and that the
-  /// Recording is safe, and offers Add Key or Retry.
+  /// A Note waits for the Wearer or a retry, or failed. It says why and that
+  /// the Recording is safe, and offers the remedy or Retry.
   public static func waiting(
     noteID: UUID, mode: Mode, recordedAt: Date, because wait: NoteWait, now: Date = .now,
     calendar: Calendar = .current, locale: Locale = .current
@@ -194,11 +216,10 @@ public struct NoteNotificationContent: Hashable, Sendable {
     let body: String
     let category: String
     switch wait {
-    case .needsKey:
+    case .blocked(let why, let remedy):
       title = words("Note Waiting", locale)
-      body = words(
-        "Add your OpenAI key to write this Note. Your Recording is safe.", locale)
-      category = NoteNotification.needsKeyCategory
+      body = words("\(why) Your Recording is safe.", locale)
+      category = NoteNotification.setupCategory(remedy)
     case .problem(let problem, let retries):
       let why = problem.wearerText(in: locale)
       title = retries ? words("Note Waiting", locale) : words("Note Not Written", locale)
@@ -207,9 +228,10 @@ public struct NoteNotificationContent: Hashable, Sendable {
         ? words(
           "\(why) WristNote will retry. Your Recording is safe.", locale)
         : words("\(why) Your Recording is safe.", locale)
+      // The key OpenAI just refused is saved.
       category =
-        problem == .keyProblem
-        ? NoteNotification.needsKeyCategory : NoteNotification.waitingCategory
+        problem.remedy(keySaved: true).map(NoteNotification.setupCategory)
+        ?? NoteNotification.waitingCategory
     }
     return NoteNotificationContent(
       identifier: waitingIdentifier(noteID), noteID: noteID, title: title,

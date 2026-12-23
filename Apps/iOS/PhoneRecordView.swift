@@ -204,7 +204,7 @@ private struct BreakFace: View {
       VoiceRing(.level(0), tint: Palette.accent, presentation: .resting)
         .frame(width: PhoneRecordControl.ring, height: PhoneRecordControl.ring)
       Button(action: resume) {
-        Image(systemName: "mic.fill")
+        Image(systemName: "play.fill")
           .font(PhoneRecordControl.glyph)
           .foregroundStyle(Palette.accent)
           .frame(width: PhoneRecordControl.button, height: PhoneRecordControl.button)

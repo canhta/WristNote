@@ -44,7 +44,8 @@ import WristKitTestSupport
       modelContainer: container,
       inbox: inbox,
       audioDirectory: directory.appending(path: "audio"),
-      engine: { isEngineSetUp.current ? engine : nil },
+      engine: { () throws(EngineSelection.Block) in isEngineSetUp.current ? engine : try needsKey()
+      },
       destinations: destinations,
       syncTimeout: SyncTimeout(afterFinal: 20 * 60, withoutFinal: 30 * 60),
       retention: { retention.current },

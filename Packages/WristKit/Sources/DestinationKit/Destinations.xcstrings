@@ -172,40 +172,6 @@
         }
       }
     },
-    "Add Key": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add Key"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thêm khóa"
-          }
-        }
-      }
-    },
-    "Add your OpenAI key to write this Note. Your Recording is safe.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add your OpenAI key to write this Note. Your Recording is safe."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thêm khóa OpenAI để viết ghi chú này. Bản ghi âm vẫn an toàn."
-          }
-        }
-      }
-    },
     "Couldn’t Add to Reminders": {
       "extractionState": "manual",
       "localizations": {

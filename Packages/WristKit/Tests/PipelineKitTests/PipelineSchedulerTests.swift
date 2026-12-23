@@ -35,7 +35,7 @@ import WristKitTestSupport
     let noEngine = NotePipeline(
       modelContainer: container,
       inbox: ChunkInbox(directory: retry.directory.appending(path: "chunks")),
-      audioDirectory: retry.directory.appending(path: "audio"), engine: { nil }, destinations: [])
+      audioDirectory: retry.directory.appending(path: "audio"), engine: needsKey, destinations: [])
     let noteID = try await retry.record(noEngine)
     // The app quit while the Engine was making the Note.
     let cutOff = try retry.note(noteID, in: container)

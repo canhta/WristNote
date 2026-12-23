@@ -19,7 +19,7 @@ struct OnboardingView: View {
   @Environment(\.motionPolicy) private var motion
   @Environment(\.dismiss) private var dismiss
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-  @State private var isSettingUpEngine = false
+  @State private var remedy: SetupRemedy?
   /// Whether the page is taller than the space above the bottom bar, and
   /// scrolls under it.
   @State private var overflows = false
@@ -44,12 +44,13 @@ struct OnboardingView: View {
         .id(model.step)
         .transition(motion.transition)
         // One prominent action: on the key's page, until an Engine is ready,
-        // adding the key is the step, and Not Now leaves it for later
-        // (Recordings wait, and the Notes screen offers the key); then Continue.
+        // what unblocks it (adding the key) is the step, and Not Now leaves it
+        // for later (Recordings wait, and the Notes screen offers it); then
+        // Continue.
         .safeAreaBar(edge: .bottom) {
           VStack(spacing: Spacing.xs) {
-            if needsKey {
-              ProminentButton("Add Key") { isSettingUpEngine = true }
+            if model.step == .engine, let block = engineSetup.block {
+              ProminentButton(Text(block.remedy.title())) { remedy = block.remedy }
               Button {
                 Task { await advance() }
               } label: {
@@ -73,7 +74,7 @@ struct OnboardingView: View {
         .animation(motion.animation(.reveal), value: model.step)
     }
     .interactiveDismissDisabled()
-    .sheet(isPresented: $isSettingUpEngine) { EngineSetupView() }
+    .remedySheet($remedy)
   }
 
   /// The step's page: its header, the same on every page, then the last
@@ -201,9 +202,6 @@ struct OnboardingView: View {
       .accessibilityAddTraits(.isHeader)
   }
 
-  /// The key's page with no Engine ready: nothing else lets the Wearer on.
-  private var needsKey: Bool { model.step == .engine && !engineSetup.isReady }
-
   private var advanceTitle: LocalizedStringKey {
     model.isOnLastStep ? "Done" : "Continue"
   }
@@ -241,10 +239,11 @@ struct OnboardingView: View {
       .foregroundStyle(.secondary)
     if engineSetup.hasOpenAIKey {
       // A status, not an action: the key is changed in Settings.
-      Label("Your key is saved on this iPhone.", systemImage: "checkmark.circle.fill")
+      KeySavedLabel()
+        .labelStyle(.tight)
     } else if engineSetup.isReady {
       // Optional here, so quieter than the bottom action.
-      Button("Add Key", systemImage: "key.fill") { isSettingUpEngine = true }
+      Button("Add Key", systemImage: "key.fill") { remedy = .addKey }
         .buttonStyle(.bordered)
     }
   }
@@ -254,10 +253,8 @@ struct OnboardingView: View {
   /// first; once both can, who writes them.
   private var engineText: Text {
     let appleWrites = engineSetup.writers.first == .apple
-    guard engineSetup.isReady else {
-      if engineSetup.block != .openAIKeyNeeded, let problem = engineSetup.setupProblem {
-        return Text(problem)
-      }
+    if let block = engineSetup.block {
+      if block != .openAIKeyNeeded { return Text(block.explanation()) }
       return appleWrites
         ? Text(
           "Apple Intelligence writes your Notes, and OpenAI transcribes your Recordings with your own key. Until you add it, they wait safely on this iPhone."

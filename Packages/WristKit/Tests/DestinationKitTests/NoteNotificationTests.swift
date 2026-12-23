@@ -65,9 +65,17 @@ import UserNotifications
     #expect(category(NoteNotification.readyCategory, .off)?.actions.isEmpty == true)
   }
 
-  @Test func aWaitingNoteOffersRetryOrAddKeyAndAFailedDeliveryTryAgain() {
+  @Test func aWaitingNoteOffersRetryOrItsRemedyAndAFailedDeliveryTryAgain() {
     #expect(category(NoteNotification.waitingCategory)?.actions.map(\.title) == ["Retry"])
-    #expect(category(NoteNotification.needsKeyCategory)?.actions.map(\.title) == ["Add Key"])
+    let remedies: [(SetupRemedy, String)] = [
+      (.addKey, "Add Key"), (.replaceKey, "Replace Key"), (.review, "Review"),
+      (.openSettings, "Open Settings"),
+    ]
+    for (remedy, title) in remedies {
+      let actions = category(NoteNotification.setupCategory(remedy))?.actions
+      #expect(actions?.map(\.title) == [title])
+      #expect(actions?.compactMap { NoteNotification.remedy(ofAction: $0.identifier) } == [remedy])
+    }
     let tryAgain = category(NoteNotification.deliveryFailedCategory)?.actions
     #expect(tryAgain?.map(\.identifier) == ["deliver.reminders"])
     #expect(tryAgain?.map(\.title) == ["Try Again"])
@@ -76,12 +84,14 @@ import UserNotifications
         == ["Thử lại"])
   }
 
-  @Test func onlyAddKeyOpensTheAppAndNoButtonIsDestructive() {
+  @Test func onlyARemedyOpensTheAppAndNoButtonIsDestructive() {
     let categories = NoteNotification.categories(
       for: .deliver(.reminders), offering: [Self.reminders])
     for action in categories.flatMap(\.actions) {
       #expect(!action.options.contains(.destructive))
-      #expect(action.options.contains(.foreground) == (action.identifier == "addKey"))
+      #expect(
+        action.options.contains(.foreground)
+          == (NoteNotification.remedy(ofAction: action.identifier) != nil))
     }
   }
 
@@ -169,14 +179,16 @@ import UserNotifications
       calendar: Self.calendar, locale: locale)
   }
 
-  @Test func aNoteWaitingForAKeyOffersAddKeyAndSaysTheRecordingIsSafe() {
-    let content = waiting(.needsKey)
+  @Test func aBlockedNoteOffersItsRemedyAndSaysTheRecordingIsSafe() {
+    let content = waiting(.blocked("What’s sent to OpenAI has changed.", remedy: .review))
     #expect(content.title == "Note Waiting")
     #expect(
       content.body
-        == "Add your OpenAI key to write this Note. Your Recording is safe.")
-    #expect(content.categoryIdentifier == NoteNotification.needsKeyCategory)
-    #expect(waiting(.problem(.keyProblem, retries: false)).categoryIdentifier == "noteNeedsKey")
+        == "What’s sent to OpenAI has changed. Your Recording is safe.")
+    #expect(content.categoryIdentifier == NoteNotification.setupCategory(.review))
+    #expect(
+      waiting(.problem(.keyProblem, retries: false)).categoryIdentifier
+        == NoteNotification.setupCategory(.replaceKey))
   }
 
   @Test func aNoteThatWillBeTriedAgainSaysSoAndOneThatFailedOffersRetry() {
@@ -190,7 +202,9 @@ import UserNotifications
     #expect(failed.title == "Note Not Written")
     #expect(failed.categoryIdentifier == NoteNotification.waitingCategory)
     #expect(failed.request.content.interruptionLevel == .active)
-    #expect(waiting(.needsKey, locale: Self.vietnamese).title == "Ghi chú đang chờ")
+    #expect(
+      waiting(.problem(.noConnection, retries: true), locale: Self.vietnamese).title
+        == "Ghi chú đang chờ")
   }
 
   @Test func aFailedDeliveryOffersTryAgainAndHidesTheTitleWhenAsked() {

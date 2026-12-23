@@ -107,7 +107,7 @@ import WristKitTestSupport
       modelContainer: container,
       inbox: ChunkInbox(directory: directory.appending(path: "waiting")),
       audioDirectory: directory.appending(path: "audio"),
-      engine: { nil },
+      engine: needsKey,
       destinations: []
     )
     let transport = LocalChunkTransport(

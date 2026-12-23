@@ -106,7 +106,7 @@ import TransferKit
       modelContainer: other,
       inbox: ChunkInbox(directory: retry.directory.appending(path: "other-chunks")),
       audioDirectory: retry.directory.appending(path: "other-audio"),
-      engine: { nil },
+      engine: needsKey,
       destinations: []
     )
     _ = try await retry.record(noEngine)
