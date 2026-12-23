@@ -9,7 +9,8 @@ extension NotePipeline {
   /// Deletes the audio, received Chunks and whatever the Engine kept of
   /// every ready Note whose retention period is over. A Note that is queued,
   /// processing or failed keeps its audio, whatever the choice: it may still
-  /// be needed.
+  /// be needed. So does a Note with a received Chunk that is not in it, such
+  /// as one that arrived too late: the Watch no longer has that audio.
   public func enforceRetention() throws {
     let policy = retention()
     let now = now()
@@ -21,10 +22,17 @@ extension NotePipeline {
         policy.isExpired(processedAt: processedAt, now: now)
       else { continue }
       do {
+        let received = try inbox.progress(noteID: note.id)?.receivedSequences ?? []
+        let inNote = note.recording?.chunkSequences ?? []
+        guard Set(received).isSubset(of: inNote) else {
+          log.notice("Audio of note \(note.id, privacy: .public) kept: a Chunk is not in the Note")
+          continue
+        }
         let hadAudio = note.recording?.hasAudio == true
         try removeAudio(of: note)
-        try inbox.remove(noteID: note.id)
         try noteDataRemoved(note.id)
+        // By sequence: the transport may store another Chunk at any moment.
+        try inbox.remove(inNote, ofNote: note.id)
         if hadAudio { audioRemoved(note.id) }
       } catch {
         // The audio stays, and the next sweep tries again.

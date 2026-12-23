@@ -63,8 +63,7 @@ extension NotePipeline {
   /// Rules can read the Note's words. Nil when the first choice stands, as a
   /// choice made for the Note always does.
   func refinedTemplate(
-    _ first: ResolvedTemplate, draft: NoteDraft, mode: Mode, recording: Recording,
-    event: CalendarEvent?
+    _ first: ResolvedTemplate, draft: NoteDraft, mode: Mode, event: CalendarEvent?
   ) throws -> ResolvedTemplate? {
     guard first.source != .note, first.source != .oneOff else { return nil }
     let refined = try resolvedTemplate(
@@ -98,19 +97,19 @@ extension NotePipeline {
   /// one-liner, Items and flagged Marks never change, so nothing is sent to
   /// a Destination; the Watch gets the Note with its new sections. The
   /// choice is kept on the Note (its `AppliedTemplate`) and stays with it if
-  /// the Note is made again. On any failure the Note is unchanged.
+  /// the Note is made again. On any failure the Note is unchanged, and one
+  /// deleted or made again by then is `noteNotReady`.
   public func rewrite(noteID: UUID, with rewrite: TemplateRewrite) async throws {
-    guard let note = try note(noteID), note.status == .ready else {
-      throw RewriteError.noteNotReady
-    }
+    guard try note(noteID)?.status == .ready else { throw RewriteError.noteNotReady }
     let resolved = try template(for: rewrite)
-    let written = try await sections(of: note, with: resolved.template)
+    let (note, written) = try await sections(of: noteID, with: resolved.template)
     note.sections = written.sections.validated
     note.appliedTemplate = resolved.applied
     note.usage = note.usage.adding(written.usage)
     try modelContext.save()
     log.info("Note \(noteID, privacy: .public) given another Template")
-    await watch?.send(Delivery(note, audioDirectory: audioDirectory))
+    let delivery = Delivery(note, audioDirectory: audioDirectory)
+    await watch?.send(delivery)
   }
 
   /// What `template` would make of a ready Note's sections, from its stored
@@ -119,10 +118,7 @@ extension NotePipeline {
   /// a Destination or the Watch. `template` is taken by value so the editor
   /// can preview a Template it has not saved.
   public func preview(noteID: UUID, template: Template) async throws -> NotePreview {
-    guard let note = try note(noteID), note.status == .ready else {
-      throw RewriteError.noteNotReady
-    }
-    let written = try await sections(of: note, with: template.limited())
+    let (note, written) = try await sections(of: noteID, with: template.limited())
     note.usage = note.usage.adding(written.usage)
     try modelContext.save()
     log.info("Note \(noteID, privacy: .public) previewed")
@@ -130,17 +126,28 @@ extension NotePipeline {
       title: note.title, oneLiner: note.oneLiner, sections: written.sections.validated)
   }
 
-  /// The summary pass on a stored Note; no call for a Template that asks
-  /// for nothing.
-  private func sections(of note: Note, with template: Template) async throws -> SectionsResult {
-    guard template.asksForSections else { return .none }
+  /// The summary pass on a ready Note, and the Note as it is after it; no
+  /// call for a Template that asks for nothing.
+  private func sections(of noteID: UUID, with template: Template) async throws
+    -> (note: Note, written: SectionsResult)
+  {
+    guard let note = try note(noteID), note.status == .ready else {
+      throw RewriteError.noteNotReady
+    }
+    guard template.asksForSections else { return (note, .none) }
     guard let engine = try engine() else { throw RewriteError.noEngine }
-    return try await engine.writeSections(
-      SectionsInput(
-        noteID: note.id, mode: note.mode, noteLanguage: profile().noteLanguage,
-        title: note.title, oneLiner: note.oneLiner,
-        items: note.orderedItems.map { SectionsInput.Item(kind: $0.kind, text: $0.text) },
-        segments: note.segments, template: template))
+    let input = SectionsInput(
+      noteID: noteID, mode: note.mode, noteLanguage: profile().noteLanguage,
+      title: note.title, oneLiner: note.oneLiner,
+      items: note.orderedItems.map { SectionsInput.Item(kind: $0.kind, text: $0.text) },
+      segments: note.segments, template: template)
+    let madeAt = note.processedAt
+    // A Note made again meanwhile has another transcript than the one sent.
+    guard
+      let run = try await awaiting(noteID, in: .ready, { try await engine.writeSections(input) }),
+      run.note.processedAt == madeAt
+    else { throw RewriteError.noteNotReady }
+    return (run.note, try run.outcome.get())
   }
 
   /// The Template a re-write asks for, in the Wearer's language.

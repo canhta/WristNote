@@ -10,18 +10,16 @@ extension NotePipeline {
   /// whose retry time has come.
   public func processQueuedNotes() async throws {
     let now = now()
-    for note in try queuedNotes() where note.retryAt.map({ $0 <= now }) ?? true {
-      try await makeNote(note.id)
-    }
+    let due = try queuedNotes().filter { $0.retryAt.map { $0 <= now } ?? true }.map(\.id)
+    for noteID in due { try await makeNote(noteID) }
   }
 
   /// Once the Wearer has saved a key or a stage has become able to run:
   /// makes again every failed Note whose key OpenAI refused, since the key
   /// may be new, then the queued Notes.
   public func engineBecameReady() async throws {
-    for note in try failedNotes() where note.problem == .keyProblem {
-      try await retry(noteID: note.id)
-    }
+    let refused = try failedNotes().filter { $0.problem == .keyProblem }.map(\.id)
+    for noteID in refused { try await retry(noteID: noteID) }
     try await processQueuedNotes()
   }
 
@@ -31,10 +29,10 @@ extension NotePipeline {
   /// backoff.
   public func networkReturned() async throws {
     let now = now()
-    for note in try queuedNotes()
-    where note.waitsForNetwork || (note.retryAt.map({ $0 <= now }) ?? true) {
-      try await makeNote(note.id)
-    }
+    let due = try queuedNotes().filter {
+      $0.waitsForNetwork || ($0.retryAt.map { $0 <= now } ?? true)
+    }.map(\.id)
+    for noteID in due { try await makeNote(noteID) }
   }
 
   /// When a background task that runs only with a network should next try

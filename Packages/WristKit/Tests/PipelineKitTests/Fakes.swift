@@ -30,6 +30,7 @@ actor ScriptedEngine: Engine {
   private(set) var extractions: [(transcript: [Segment], input: EngineInput)] = []
   /// Every summary pass asked for.
   private(set) var sectionInputs: [SectionsInput] = []
+  private var gate: Gate?
 
   init(
     _ script: Script, answers: AnswerScript = .failure(Failure()),
@@ -38,6 +39,11 @@ actor ScriptedEngine: Engine {
     self.script = script
     self.answerScript = answers
     self.sectionScripts = sections
+  }
+
+  /// Holds every later `makeNote` and `writeSections` call at `gate`.
+  func hold(at gate: Gate) {
+    self.gate = gate
   }
 
   /// What one `writeSections` call does: return these, or throw.
@@ -63,6 +69,7 @@ actor ScriptedEngine: Engine {
 
   func makeNote(from input: EngineInput) async throws -> EngineResult {
     inputs.append(input)
+    await gate?.pass()
     switch script {
     case .result(let result): return result
     case .failure: throw Failure()
@@ -85,6 +92,7 @@ actor ScriptedEngine: Engine {
 
   func writeSections(_ input: SectionsInput) async throws -> SectionsResult {
     sectionInputs.append(input)
+    await gate?.pass()
     guard !sectionScripts.isEmpty else {
       return SectionsResult(
         sections: input.template.sections.map {

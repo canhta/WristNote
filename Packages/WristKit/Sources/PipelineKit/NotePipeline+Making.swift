@@ -12,7 +12,7 @@ extension NotePipeline {
   /// Turns a queued Note's reassembled Recording into its content with the
   /// Engine, or leaves it queued while no Engine is set up.
   func makeNote(_ noteID: UUID) async throws {
-    guard let note = try note(noteID), note.status == .queued, let recording = note.recording
+    guard let note = try note(noteID), note.status == .queued, note.recording != nil
     else { return }
 
     guard let engine = try engine() else {
@@ -28,77 +28,33 @@ extension NotePipeline {
     try modelContext.save()
     report(note)
 
-    let segmentFolder = FileManager.default.temporaryDirectory
-      .appending(path: "Segments", directoryHint: .isDirectory)
-      .appending(path: noteID.uuidString, directoryHint: .isDirectory)
-    defer { removeSegmentAudio(at: segmentFolder) }
-    let input: EngineInput
-    var result: EngineResult
-    var template: ResolvedTemplate
-    let offsetMap: OffsetMap
-    let markContexts: [MarkContext]
-    let event = await calendarEvent(of: recording)
-    do {
-      template = try resolveTemplate(for: note, recording: recording, event: event)
-      let segmented = try await segment(
-        audioDirectory.appending(path: recording.audioFileName), into: segmentFolder)
-      offsetMap = segmented.offsetMap
-      markContexts = FlaggedMarks.contexts(
-        marks: recording.markMilliseconds, segments: segmented.segments,
-        mappedThrough: offsetMap)
-      log.info(
-        "Note \(noteID, privacy: .public): \(segmented.segments.count) segments, \(segmented.segments.map(\.durationMilliseconds).reduce(0, +)) ms of \(recording.durationMilliseconds) ms to the engine"
-      )
-      let wearer = profile()
-      input = EngineInput(
-        noteID: noteID,
-        segments: segmented.segments,
-        durationMilliseconds: recording.durationMilliseconds,
-        mode: recording.mode,
-        recordedAt: note.recordedAt,
-        timeZone: timeZone(),
-        wearerName: wearer.name,
-        wearerRole: wearer.role,
-        vocabulary: TranscriptionKeywords.make(
-          wearerName: wearer.name,
-          attendees: event?.context.attendees ?? [],
-          vocabulary: wearer.vocabulary,
-          learnedTerms: try learnedTerms()),
-        marks: markContexts,
-        eventTitle: event?.title ?? "",
-        noteLanguage: wearer.noteLanguage
-      )
-      // Extraction never sees the Template: the Items are the same whatever
-      // Template is resolved (ADR-0012).
-      result = try await engine.makeNote(from: input)
-      // Once the Mode and the words are known, a Rule or Mode default may
-      // pick another Template; the summary pass writes the sections it asks
-      // for, and Default asks for none.
-      let mode = recording.mode.resolved(
-        durationMilliseconds: recording.durationMilliseconds,
-        classification: result.draft.mode)
-      if let refined = try refinedTemplate(
-        template, draft: result.draft, mode: mode, recording: recording, event: event)
-      {
-        template = refined
-      }
-      result = try await engine.addingSections(
-        to: result, noteID: noteID, mode: mode, noteLanguage: wearer.noteLanguage,
-        template: template.template)
-    } catch {
-      try await engineFailed(note, error)
-      return
+    let run = try await awaiting(noteID, in: .processing) {
+      beingMade.insert(noteID)
+      defer { beingMade.remove(noteID) }
+      return try await write(noteID, with: engine)
     }
+    guard let run else { return }
+    switch run.outcome {
+    case .success(let written):
+      try await finish(run.note, written)
+    case .failure(let error):
+      try await engineFailed(run.note, error)
+      _ = try await makeAgainIfMoreArrived(noteID)
+    }
+  }
 
-    note.mode = recording.mode.resolved(
-      durationMilliseconds: recording.durationMilliseconds,
-      classification: result.draft.mode)
+  /// Stores what the Engine wrote and delivers the ready Note, or makes it
+  /// again when more of its Recording arrived during the run.
+  private func finish(_ note: Note, _ written: WrittenNote) async throws {
+    let noteID = note.id
+    let result = written.result
+    note.mode = written.mode
     store(
-      result.draft, mappedThrough: offsetMap, timeZone: input.timeZone, marks: markContexts,
-      in: note)
-    note.appliedTemplate = template.applied
-    note.calendarEvent = event?.context
-    note.series = try series(of: event)
+      result.draft, mappedThrough: written.offsetMap, timeZone: written.timeZone,
+      marks: written.marks, in: note)
+    note.appliedTemplate = written.template.applied
+    note.calendarEvent = written.event?.context
+    note.series = try series(of: written.event)
     note.failedAttempts = 0
     note.processedAt = now()
     note.usage = result.usage
@@ -107,18 +63,102 @@ extension NotePipeline {
     note.status = .ready
     note.notifiedWaiting = false
     try modelContext.save()
-    await notifier?.remove([NoteNotificationContent.waitingIdentifier(noteID)])
     log.info(
       "Note \(noteID, privacy: .public) ready, audio \(result.usage.audioSeconds) s"
     )
+    await notifier?.remove([NoteNotificationContent.waitingIdentifier(noteID)])
 
-    try await deliverReadyNote(note)
+    // Before the Note is delivered or its audio deleted.
+    if try await makeAgainIfMoreArrived(noteID) { return }
+    try await deliverReadyNote(noteID)
 
     do {
       try enforceRetention()
     } catch {
       log.error("Audio retention failed after note \(noteID, privacy: .public)")
     }
+  }
+
+  /// What an Engine run made of a Recording, before any of it is stored.
+  struct WrittenNote {
+    var result: EngineResult
+    var mode: Mode
+    var template: ResolvedTemplate
+    var event: CalendarEvent?
+    var offsetMap: OffsetMap
+    var marks: [MarkContext]
+    var timeZone: TimeZone
+  }
+
+  /// Runs the Engine on a processing Note's Recording. Stores nothing, and
+  /// sends the Engine nothing more once the Note is deleted or moves on.
+  private func write(_ noteID: UUID, with engine: any Engine) async throws -> WrittenNote {
+    let segmentFolder = FileManager.default.temporaryDirectory
+      .appending(path: "Segments", directoryHint: .isDirectory)
+      .appending(path: noteID.uuidString, directoryHint: .isDirectory)
+    defer { removeSegmentAudio(at: segmentFolder) }
+
+    let event = await calendarEvent(of: try processingNote(noteID).recording)
+    let (note, recording) = try processingNote(noteID)
+    var template = try resolveTemplate(for: note, recording: recording, event: event)
+    let recordedAt = note.recordedAt
+    let recordedMode = recording.mode
+    let durationMilliseconds = recording.durationMilliseconds
+    let markMilliseconds = recording.markMilliseconds
+
+    let segmented = try await segment(
+      audioDirectory.appending(path: recording.audioFileName), into: segmentFolder)
+    _ = try processingNote(noteID)
+    let marks = FlaggedMarks.contexts(
+      marks: markMilliseconds, segments: segmented.segments, mappedThrough: segmented.offsetMap)
+    log.info(
+      "Note \(noteID, privacy: .public): \(segmented.segments.count) segments, \(segmented.segments.map(\.durationMilliseconds).reduce(0, +)) ms of \(durationMilliseconds) ms to the engine"
+    )
+    let wearer = profile()
+    let input = EngineInput(
+      noteID: noteID,
+      segments: segmented.segments,
+      durationMilliseconds: durationMilliseconds,
+      mode: recordedMode,
+      recordedAt: recordedAt,
+      timeZone: timeZone(),
+      wearerName: wearer.name,
+      wearerRole: wearer.role,
+      vocabulary: TranscriptionKeywords.make(
+        wearerName: wearer.name,
+        attendees: event?.context.attendees ?? [],
+        vocabulary: wearer.vocabulary,
+        learnedTerms: try learnedTerms()),
+      marks: marks,
+      eventTitle: event?.title ?? "",
+      noteLanguage: wearer.noteLanguage
+    )
+    // Extraction never sees the Template: the Items are the same whatever
+    // Template is resolved (ADR-0012).
+    var result = try await engine.makeNote(from: input)
+    _ = try processingNote(noteID)
+    // Once the Mode and the words are known, a Rule or Mode default may
+    // pick another Template; the summary pass writes the sections it asks
+    // for, and Default asks for none.
+    let mode = recordedMode.resolved(
+      durationMilliseconds: durationMilliseconds, classification: result.draft.mode)
+    if let refined = try refinedTemplate(template, draft: result.draft, mode: mode, event: event) {
+      template = refined
+    }
+    result = try await engine.addingSections(
+      to: result, noteID: noteID, mode: mode, noteLanguage: wearer.noteLanguage,
+      template: template.template)
+    return WrittenNote(
+      result: result, mode: mode, template: template, event: event,
+      offsetMap: segmented.offsetMap, marks: marks, timeZone: input.timeZone)
+  }
+
+  /// A Note the Engine is working on, with its Recording, as they are now.
+  /// Throws when the Note was deleted or moved on, which ends its run.
+  private func processingNote(_ noteID: UUID) throws -> (note: Note, recording: Recording) {
+    guard let note = try note(noteID), note.status == .processing, let recording = note.recording
+    else { throw CancellationError() }
+    return (note, recording)
   }
 
   /// The calendar event the Recording overlapped, if the Wearer shares a

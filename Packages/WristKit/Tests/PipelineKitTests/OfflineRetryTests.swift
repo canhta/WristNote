@@ -123,6 +123,31 @@ actor FlakyEngine: Engine {
     #expect(reported.statuses == [.processing, .queued])
   }
 
+  @Test @MainActor func aChunkArrivingDuringTheBackoffJoinsTheNoteWithoutCuttingItShort()
+    async throws
+  {
+    let container = try container()
+    let engine = FlakyEngine(
+      failures: [EngineError.serviceUnavailable(status: 503)], draft: Self.draft())
+    let pipeline = pipeline(container, engine: engine)
+    let chunks = try Fixture.chunks(count: 3)
+    let noteID = chunks[0].metadata.recording.noteID
+    try await pipeline.receive(chunks[0])
+    try await pipeline.receive(chunks[2])
+    advance(24 * 60 * 60)
+    try await pipeline.finishStalledRecordings()
+
+    try await pipeline.receive(chunks[1])
+    #expect(try note(noteID, in: container).status == .queued)
+    #expect(await engine.inputs.count == 1)
+
+    advance(60)
+    try await pipeline.processQueuedNotes()
+    #expect(try note(noteID, in: container).status == .ready)
+    #expect(try note(noteID, in: container).isPartial == false)
+    #expect(await engine.inputs.count == 2)
+  }
+
   @Test @MainActor func theWaitGrowsAndTheNoteIsMadeOnALaterAttempt() async throws {
     let container = try container()
     let destination = ScriptedDestination("files")
