@@ -5,8 +5,8 @@ import TransferKit
 /// Note as partial. The Watch resends a Chunk it has no receipt for within
 /// at most 10 minutes, and waits 15 minutes for an interrupted Recording to
 /// resume before it sends the final Chunk; these waits outlast both. A Chunk
-/// that still turns up later remakes the Note, so finishing early never loses
-/// audio.
+/// that still turns up later remakes the Note, or becomes a Note of its own
+/// once that one's audio is deleted, so finishing early never loses audio.
 public struct SyncTimeout: Hashable, Sendable {
   /// The wait once the final Chunk is in but a Chunk before it is missing.
   public let afterFinal: TimeInterval

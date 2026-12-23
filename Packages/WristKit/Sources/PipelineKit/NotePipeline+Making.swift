@@ -22,7 +22,7 @@ extension NotePipeline {
       log.info(
         "Note \(noteID, privacy: .public) queued, the Engine can't run: \(String(describing: error), privacy: .public)"
       )
-      report(note)
+      report(note, blockedBy: error)
       try await notifyWaiting(note, because: .blocked(error.reason(), remedy: error.remedy))
       return
     }
@@ -66,11 +66,15 @@ extension NotePipeline {
     note.stages = result.stages
     note.problem = nil
     note.status = .ready
+    note.isDeliveryPending = true
     note.notifiedWaiting = false
     try modelContext.save()
     log.info(
       "Note \(noteID, privacy: .public) ready, audio \(result.usage.audioSeconds) s"
     )
+    // Before the first suspension, so a launch does not deliver it as well.
+    beingDelivered.insert(noteID)
+    defer { beingDelivered.remove(noteID) }
     await notifier?.remove([NoteNotificationContent.waitingIdentifier(noteID)])
 
     // Before the Note is delivered or its audio deleted.
@@ -237,19 +241,24 @@ extension NotePipeline {
     return calendar
   }
 
-  /// Tells the Watch where a Note that is not ready yet stands.
-  func report(_ note: Note) {
-    watch?.report(
-      WatchNote(
-        noteID: note.id,
-        recordedAt: note.recordedAt,
-        title: note.title,
-        oneLiner: note.oneLiner,
-        mode: note.mode,
-        isPartial: note.isPartial,
-        items: [],
-        status: note.status
-      ))
+  /// Tells the Watch where a Note that is not ready yet stands. A blocked
+  /// Note is looked at every minute, so it is told of again only when what
+  /// the Watch shows, or the block, has changed.
+  func report(_ note: Note, blockedBy block: EngineSelection.Block? = nil) {
+    let status = WatchNote(
+      noteID: note.id,
+      recordedAt: note.recordedAt,
+      title: note.title,
+      oneLiner: note.oneLiner,
+      mode: note.mode,
+      isPartial: note.isPartial,
+      items: [],
+      status: note.status
+    )
+    let blocked = block.map { BlockedReport(status: status, block: $0) }
+    if let blocked, blocked == blockedReports[note.id] { return }
+    blockedReports[note.id] = blocked
+    watch?.report(status)
   }
 
   /// Splits the Recording audio into Segments off the actor: decoding a long
@@ -289,6 +298,12 @@ extension NotePipeline {
     .enumerated().map { Item(position: $0.offset, content: $0.element) }
     note.flaggedMarks = draft.validatedFlags(for: marks)
   }
+}
+
+/// What the Watch was told of a Note no Engine can make, and why none can.
+struct BlockedReport: Equatable {
+  let status: WatchNote
+  let block: EngineSelection.Block
 }
 
 extension EngineError {

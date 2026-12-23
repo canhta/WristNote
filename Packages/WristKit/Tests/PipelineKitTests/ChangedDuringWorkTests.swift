@@ -252,20 +252,142 @@ import WristKitTestSupport
     #expect(try inbox.progress(noteID: noteID) == nil)
   }
 
-  @Test func aChunkStoredWhileRetentionDeletesTheRestSurvives() async throws {
+  /// Every Note stored now, the one with the most of its Recording first.
+  func storedNotes() throws -> [Note] {
+    try ModelContext(container).fetch(FetchDescriptor<Note>())
+      .sorted {
+        ($0.recording?.chunkSequences.count ?? 0) > ($1.recording?.chunkSequences.count ?? 0)
+      }
+  }
+
+  /// The day the audio of a Recording that never became whole may go.
+  static let lastDay = start.addingTimeInterval(30 * 24 * 60 * 60)
+
+  @Test func aPartialNoteKeepsItsAudioSoTheRestCanMakeItWhole() async throws {
+    retention.current = .deleteAfterProcessing
     let pipeline = pipeline(engine())
-    let chunks = try Fixture.chunks(count: 3)
+    let chunks = try Fixture.chunks(count: 3, startedAt: Self.start)
+    let noteID = chunks[0].metadata.recording.noteID
+    try await receiveAllButTheMiddle(of: chunks, through: pipeline)
+    try await pipeline.finishStalledRecordings()
+    clock.current = Self.lastDay.addingTimeInterval(-1)
+    try await pipeline.enforceRetention()
+    #expect(try storedNote(noteID)?.isPartial == true)
+    #expect(try storedNote(noteID)?.recording?.hasAudio == true)
+
+    try await pipeline.receive(chunks[1])
+
+    try expectWhole(noteID)
+    #expect(try storedNotes().count == 1)
+    #expect(try storedNote(noteID)?.recording?.hasAudio == false)
+    #expect(try inbox.progress(noteID: noteID) == nil)
+  }
+
+  /// The Watch ended the Recording early, but every Chunk of it is here.
+  @Test func aRecordingCutShortWithNothingMissingFollowsTheChoice() async throws {
+    retention.current = .deleteAfterProcessing
+    let pipeline = pipeline(engine())
+    let chunk = try Fixture.chunks(count: 1, startedAt: Self.start)[0]
+    let metadata = ChunkMetadata(
+      recording: chunk.metadata.recording, sequence: 0, startMilliseconds: 0,
+      durationMilliseconds: chunk.metadata.durationMilliseconds, isFinal: true, isPartial: true)
+
+    try await pipeline.receive(Chunk(metadata: metadata, file: chunk.file))
+
+    let note = try #require(try storedNotes().first)
+    #expect(note.isPartial)
+    #expect(note.recording?.hasAudio == false)
+  }
+
+  @Test func aChunkStoredWhileRetentionDeletesTheRestReachesANote() async throws {
+    let engine = engine()
+    let pipeline = pipeline(engine)
+    let chunks = try Fixture.chunks(count: 3, startedAt: Self.start)
     let noteID = chunks[0].metadata.recording.noteID
     try await receiveAllButTheMiddle(of: chunks, through: pipeline)
     try await pipeline.finishStalledRecordings()
 
+    clock.current = Self.lastDay
     retention.current = .deleteAfterProcessing
     storedDuringRetention.current = chunks[1]
     try await pipeline.enforceRetention()
+    storedDuringRetention.current = nil
+    #expect(try storedNote(noteID)?.recording?.hasAudio == false)
+    // The transport says so once it has stored it.
+    try await pipeline.receive(chunks[1])
+    clock.current = Self.lastDay.addingTimeInterval(31 * 60)
+    try await pipeline.finishStalledRecordings()
 
-    #expect(try inbox.progress(noteID: noteID)?.receivedSequences == [1])
-    let audio = inbox.audioFile(for: chunks[1].metadata.key)
-    #expect(try Data(contentsOf: audio) == Data(contentsOf: chunks[1].file))
+    let notes = try storedNotes()
+    #expect(notes.map(\.status) == [.ready, .ready])
+    #expect(notes.map(\.isPartial) == [true, true])
+    #expect(notes.map(\.recording?.chunkSequences) == [[0, 2], [1]])
+    #expect(notes.first?.id == noteID)
+    #expect(notes.last?.recordedAt == Self.start)
+    let heard = try #require(await engine.inputs.last)
+    #expect(heard.noteID == notes.last?.id)
+    #expect(abs(heard.durationMilliseconds - Fixture.chunkMilliseconds) < 100)
+  }
+
+  @Test func lateChunksShareOneNoteHoweverOftenTheyAreStored() async throws {
+    let engine = engine()
+    let pipeline = pipeline(engine)
+    let chunks = try Fixture.chunks(count: 5, startedAt: Self.start)
+    try await pipeline.receive(chunks[0])
+    clock.current = Self.lastDay
+    try await pipeline.finishStalledRecordings()
+    retention.current = .deleteAfterProcessing
+    try await pipeline.enforceRetention()
+
+    try await pipeline.receive(chunks[2])
+    clock.current = Self.lastDay.addingTimeInterval(20 * 60)
+    try await pipeline.receive(chunks[1])
+    // Killed after it was handed to its Note, before it left the first one.
+    try inbox.store(chunks[2])
+    try await pipeline.resumeStoredRecordings()
+    // Killed while it was leaving: the audio goes first.
+    try inbox.store(chunks[1])
+    try FileManager.default.removeItem(at: inbox.audioFile(for: chunks[1].metadata.key))
+    try await pipeline.resumeStoredRecordings()
+    // The wait counts from the newest Chunk.
+    clock.current = Self.lastDay.addingTimeInterval(40 * 60)
+    try await pipeline.finishStalledRecordings()
+    #expect(await engine.inputs.count == 1)
+    clock.current = Self.lastDay.addingTimeInterval(60 * 60)
+    try await pipeline.finishStalledRecordings()
+    // The Watch missed a receipt.
+    try await pipeline.receive(chunks[2])
+    clock.current = Self.lastDay.addingTimeInterval(120 * 60)
+    try await pipeline.finishStalledRecordings()
+
+    #expect(try storedNotes().map(\.recording?.chunkSequences) == [[1, 2], [0]])
+    #expect(try storedNotes().map(\.status) == [.ready, .ready])
+    #expect(await engine.inputs.count == 2)
+
+    // More of it, after that audio is gone too, is not lost either.
+    try await pipeline.receive(chunks[3])
+    clock.current = Self.lastDay.addingTimeInterval(180 * 60)
+    try await pipeline.finishStalledRecordings()
+    #expect(
+      Set(try storedNotes().map { $0.recording?.chunkSequences ?? [] }) == [[1, 2], [0], [3]])
+  }
+
+  @Test func retentionLeavesTheAudioOfANoteStillBeingDelivered() async throws {
+    let files = ScriptedDestination("files")
+    files.hold(at: gate)
+    retention.current = .deleteAfterProcessing
+    let pipeline = pipeline(engine(), destinations: [files])
+    let chunks = try Fixture.chunks(count: 1)
+    let noteID = chunks[0].metadata.recording.noteID
+
+    async let run: Void = pipeline.receive(chunks[0])
+    await gate.reached()
+    try await pipeline.enforceRetention()
+    #expect(try storedNote(noteID)?.recording?.hasAudio == true)
+    await gate.release()
+    try await run
+
+    #expect(try storedNote(noteID)?.recording?.hasAudio == false)
   }
 
   // MARK: - Resumed at launch
@@ -294,6 +416,24 @@ import WristKitTestSupport
 
     #expect(await engine.inputs.count == 1)
     #expect(try storedNote(chunks[0].metadata.recording.noteID)?.status == .ready)
+  }
+
+  @Test func aNoteBeingDeliveredWhenTheLaunchResumesIsAnnouncedOnce() async throws {
+    let files = ScriptedDestination("files")
+    files.hold(at: gate)
+    let pipeline = pipeline(engine(), destinations: [files])
+    let chunks = try Fixture.chunks(count: 1)
+
+    async let run: Void = pipeline.receive(chunks[0])
+    await gate.reached()
+    let launch = try await start(pipeline) { try await $0.resumeStoredRecordings() }
+    await gate.release()
+    try await launch.value
+    try await run
+
+    #expect(watch.notes.count == 1)
+    #expect(notifier.posted.count == 1)
+    #expect(files.deliveries.count == 1)
   }
 
   // MARK: - Two deliveries at once

@@ -11,11 +11,14 @@ extension NotePipeline {
   /// and sends it to every Destination that is on and every Destination a
   /// matching Rule names. A to-do Destination that fails says so once. Stops
   /// where it is once the Note is deleted or made again, which delivers it.
+  /// The Note stays `isDeliveryPending` until all of it is done, so a launch
+  /// after a kill does it again, less the Destinations that have the Note.
   func deliverReadyNote(_ noteID: UUID) async throws {
     guard let note = try note(noteID), note.status == .ready else { return }
     // A Note made again keeps the deliveries that already succeeded, and is
     // not sent to those Destinations twice.
     note.deliveries.removeAll { !$0.succeeded }
+    let madeAt = note.processedAt
     try modelContext.save()
     let delivered = Set(note.deliveries.map(\.destination))
     let ready = Delivery(note, audioDirectory: audioDirectory)
@@ -48,6 +51,26 @@ extension NotePipeline {
     }
     if toDosFailed {
       await notifyDeliveryFailed(note)
+    }
+    // A Note made again meanwhile has its own delivery to finish.
+    guard let note = try self.note(noteID), note.processedAt == madeAt else { return }
+    note.isDeliveryPending = false
+    try modelContext.save()
+  }
+
+  /// Delivers the ready Notes whose delivery the app was killed in, except
+  /// those this run of the app is already delivering.
+  func resumeDeliveries() async throws {
+    let ready = NoteStatus.ready.rawValue
+    let pending = try modelContext.fetch(
+      FetchDescriptor<Note>(
+        predicate: #Predicate { $0.statusName == ready && $0.isDeliveryPending },
+        sortBy: [SortDescriptor(\.recordedAt)])
+    ).map(\.id)
+    await forEach(pending, "Delivering") { noteID in
+      guard beingDelivered.insert(noteID).inserted else { return }
+      defer { beingDelivered.remove(noteID) }
+      try await deliverReadyNote(noteID)
     }
   }
 

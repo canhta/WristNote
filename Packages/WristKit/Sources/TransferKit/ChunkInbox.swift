@@ -54,7 +54,9 @@ public struct ChunkInbox: Sendable {
     return true
   }
 
-  /// The Recordings that have at least one stored Chunk.
+  /// The Recordings that have at least one stored Chunk, readable or not: a
+  /// folder that cannot be read is listed too, so its Recording fails alone
+  /// when it is asked for.
   public func noteIDs() throws -> [UUID] {
     guard FileManager.default.fileExists(atPath: directory.path(percentEncoded: false)) else {
       return []
@@ -63,7 +65,10 @@ public struct ChunkInbox: Sendable {
       at: directory, includingPropertiesForKeys: nil
     )
     .compactMap { UUID(uuidString: $0.lastPathComponent) }
-    .filter { try progress(noteID: $0) != nil }
+    .filter { noteID in
+      guard let files = try? metadataFiles(noteID: noteID) else { return true }
+      return !files.isEmpty
+    }
   }
 
   public func progress(noteID: UUID) throws -> Progress? {
@@ -100,11 +105,33 @@ public struct ChunkInbox: Sendable {
       durationMilliseconds: frames.milliseconds,
       sequences: stored.map(\.sequence),
       missingSequences: missing,
+      isIncomplete: !missing.isEmpty || final == nil,
       isPartial: !missing.isEmpty || final?.isPartial != false,
       marks: stored.flatMap(\.marks).sorted(),
       noticeGiven: first.recording.noticeGiven,
       startedAt: stored.map(\.recording.startedAt).min() ?? first.recording.startedAt
     )
+  }
+
+  /// Hands the stored Chunks with these sequences to another Note. Each is
+  /// stored there before it leaves here, so a kill loses none, and doing it
+  /// again stores none twice.
+  public func move(_ sequences: [Int], ofNote noteID: UUID, to otherID: UUID) throws {
+    let moved = Set(sequences)
+    for metadata in try storedMetadata(noteID: noteID) where moved.contains(metadata.sequence) {
+      let start = metadata.recording
+      try store(
+        Chunk(
+          metadata: ChunkMetadata(
+            recording: RecordingStart(
+              noteID: otherID, mode: start.mode, noticeGiven: start.noticeGiven,
+              startedAt: start.startedAt, source: start.source, fileName: start.fileName),
+            sequence: metadata.sequence, startMilliseconds: metadata.startMilliseconds,
+            durationMilliseconds: metadata.durationMilliseconds, isFinal: metadata.isFinal,
+            marks: metadata.marks, isPartial: metadata.isPartial),
+          file: audioFile(for: metadata.key)))
+      try remove([metadata.sequence], ofNote: noteID)
+    }
   }
 
   /// Removes every stored Chunk of a Recording, for a Note the Wearer deleted.
@@ -143,15 +170,19 @@ public struct ChunkInbox: Sendable {
   }
 
   private func storedMetadata(noteID: UUID) throws -> [ChunkMetadata] {
+    let decoder = JSONDecoder()
+    return try metadataFiles(noteID: noteID)
+      .map { try decoder.decode(ChunkMetadata.self, from: Data(contentsOf: $0)) }
+      .sorted { $0.sequence < $1.sequence }
+  }
+
+  private func metadataFiles(noteID: UUID) throws -> [URL] {
     let folder = folder(for: noteID)
     guard FileManager.default.fileExists(atPath: folder.path(percentEncoded: false)) else {
       return []
     }
-    let decoder = JSONDecoder()
     return try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
       .filter { $0.pathExtension == "json" }
-      .map { try decoder.decode(ChunkMetadata.self, from: Data(contentsOf: $0)) }
-      .sorted { $0.sequence < $1.sequence }
   }
 }
 
@@ -164,6 +195,9 @@ public struct ReassembledRecording: Hashable, Sendable {
   /// The sequences of the Chunks it was joined from.
   public let sequences: [Int]
   public let missingSequences: [Int]
+  /// The final Chunk, or one before it, has not arrived.
+  public let isIncomplete: Bool
+  /// It is incomplete, or the Watch cut it short.
   public let isPartial: Bool
   /// The Wearer's Marks, in milliseconds from the start of the audio.
   public let marks: [Int]
