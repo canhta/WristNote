@@ -141,7 +141,11 @@ public final class BackgroundUploadTransport: HTTPTransport {
     let fileManager = FileManager.default
     for name in try fileManager.contentsOfDirectory(atPath: uploads.path(percentEncoded: false))
     where UploadKey.parse(fileName: name)?.noteID == noteID {
-      try fileManager.removeItem(at: uploads.appending(path: name))
+      do {
+        try fileManager.removeItem(at: uploads.appending(path: name))
+      } catch CocoaError.fileNoSuchFile {
+        // The upload that was just cancelled removed its own body first.
+      }
     }
     try delegate.replies.remove(noteID: noteID)
   }
