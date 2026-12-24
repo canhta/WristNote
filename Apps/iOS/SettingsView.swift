@@ -5,7 +5,8 @@ import SwiftUI
 
 /// A page of Settings, pushed from its top level.
 enum SettingsPage: Hashable {
-  case openAIKey, profile, reminders, calendar, rules, templates, doubleTap, privacy
+  case openAIKey, profile, reminders, calendar, rules, templates, doubleTap, privacy,
+    acknowledgements
 }
 
 /// Every setting on one screen, as in Apple's apps (DESIGN.md, iPhone
@@ -106,6 +107,7 @@ struct SettingsView: View {
         Section {
           NavigationLink("Double Tap", value: SettingsPage.doubleTap)
           NavigationLink("Privacy", value: SettingsPage.privacy)
+          NavigationLink("Acknowledgements", value: SettingsPage.acknowledgements)
         }
       }
       .sheetTitle(Text("Settings"))
@@ -124,6 +126,7 @@ struct SettingsView: View {
         case .templates: TemplateLibraryView()
         case .doubleTap: DoubleTapSettingsView()
         case .privacy: PrivacySettingsView()
+        case .acknowledgements: AcknowledgementsView()
         }
       }
     }

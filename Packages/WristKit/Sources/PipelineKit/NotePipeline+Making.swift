@@ -274,10 +274,19 @@ extension NotePipeline {
   }
 
   /// Splits the Recording audio into Segments off the actor: decoding a long
-  /// Recording takes a while.
+  /// Recording takes a while. When the voices cannot be told apart the Note is
+  /// made without speakers rather than not at all.
   func segment(_ audio: URL, into folder: URL) async throws -> SegmentedAudio {
+    var turns: [SpeakerTurn] = []
+    do {
+      turns = try await speakers?.turns(in: audio) ?? []
+    } catch  where !Task.isCancelled {
+      log.error("No speakers found: \(String(describing: type(of: error)), privacy: .public)")
+    }
     let segmenter = segmenter
-    return try await Task.detached { try segmenter.segment(audio, into: folder) }.value
+    return try await Task.detached { [turns] in
+      try segmenter.segment(audio, turns: turns, into: folder)
+    }.value
   }
 
   /// Segment audio is working material for one Engine run; the Recording

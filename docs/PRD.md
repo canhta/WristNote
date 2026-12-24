@@ -63,13 +63,13 @@ Checked and cited in [docs/research/](research/).
 | C4 | iPhone-to-Watch WatchConnectivity messages need the Watch screen on. | Results return through `transferUserInfo` and a local notification, never `sendMessage`. |
 | C5 | The simulator does not support `transferFile(_:metadata:)`. | Transfer is verified on devices. |
 | C6 | Controls exist on watchOS 26 and later (Control Center, Smart Stack, the Action button on Ultra). | Recordings start from Controls. |
-| C7 | OpenAI's older transcription models shut down on 2027-02-26 ([research](research/openai-audio-models.md)). | Only the current transcription model, named in `ModelConfiguration` ([ADR-0001](adr/0001-no-backend-apple-ai-with-optional-byok.md)). Who said what comes from the transcript ([ADR-0003](adr/0003-speaker-from-transcript-not-acoustics.md)). |
+| C7 | OpenAI's older transcription models shut down on 2027-02-26 ([research](research/openai-audio-models.md)). | Only the current transcription model, named in `ModelConfiguration` ([ADR-0001](adr/0001-no-backend-apple-ai-with-optional-byok.md)). Voices are told apart on the iPhone ([ADR-0014](adr/0014-voices-are-told-apart-on-the-iphone.md)). |
 | C8 | OpenAI transcription takes files up to 25 MB, a prompt, keywords and languages; keywords are hints ([research](research/openai-audio-models.md)). | Segments of at most 60 s, `en` and `vi` hints, and Keywords. |
 
 ## What changed since the draft
 
 - No backend, no server-side audio and no App Attest: the iPhone calls the Engine directly ([ADR-0001](adr/0001-no-backend-apple-ai-with-optional-byok.md)).
-- No loudness-based me/others labels, voice enrollment or audio escalation ([ADR-0003](adr/0003-speaker-from-transcript-not-acoustics.md)).
+- No voice enrollment, saved voice prints or speaker names in the transcript ([ADR-0014](adr/0014-voices-are-told-apart-on-the-iphone.md)).
 - Files are protected until first unlock, not `.complete` ([ADR-0006](adr/0006-file-protection-until-first-unlock.md)).
 - Notes sync through iCloud before App Store launch; the Watch gets them from the iPhone ([ADR-0005](adr/0005-icloud-syncs-notes-not-audio-watch-via-iphone.md)).
 - Model IDs and prices live only in `ModelConfiguration` ([docs/research/openai-audio-models.md](research/openai-audio-models.md)); the model choice comes from the Eval ([ADR-0008](adr/0008-eval-dev-set-and-golden-set.md), [ADR-0009](adr/0009-eval-methodology.md)).

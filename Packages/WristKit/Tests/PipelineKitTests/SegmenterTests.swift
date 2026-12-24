@@ -123,6 +123,24 @@ import Testing
     #expect(abs((segmented.segments.first?.durationMilliseconds ?? 0) - 10_000) <= 40)
   }
 
+  @Test func eachSegmentHoldsItsPartOfTheTurnsFromItsOwnStart() throws {
+    let audio = try recording(milliseconds: 20_000, speech: [0..<5_000, 14_000..<20_000])
+    let segmented = try Segmenter().segment(
+      audio,
+      turns: [
+        SpeakerTurn(startMilliseconds: 0, endMilliseconds: 4_000, speaker: 0),
+        SpeakerTurn(startMilliseconds: 4_000, endMilliseconds: 16_000, speaker: 1),
+        SpeakerTurn(startMilliseconds: 16_000, endMilliseconds: 18_000, speaker: 0),
+      ], into: directory.appending(path: "segments-\(UUID())"))
+    let ranges = originalRanges(segmented)
+    try #require(ranges.count == 2)
+    #expect(segmented.segments[0].turns.map(\.speaker) == [0, 1])
+    #expect(segmented.segments[1].turns.map(\.speaker) == [1, 0])
+    #expect(segmented.segments[1].turns.first?.startMilliseconds == 0)
+    #expect(
+      segmented.segments[1].turns.last?.endMilliseconds == 18_000 - ranges[1].lowerBound)
+  }
+
   @Test func eachSegmentIsItsOwnAudioFileOfItsLength() throws {
     let audio = try recording(milliseconds: 150_000, speech: [0..<150_000])
 

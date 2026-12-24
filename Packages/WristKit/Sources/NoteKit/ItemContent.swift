@@ -57,7 +57,7 @@ public enum ItemPriority: String, CaseIterable, Codable, Hashable, Sendable {
   }
 }
 
-/// Who an Item belongs to, as inferred from the words (ADR-0003).
+/// Who an Item belongs to, as inferred from the words (ADR-0014).
 public enum Owner: Codable, Hashable, Sendable {
   case me
   case others

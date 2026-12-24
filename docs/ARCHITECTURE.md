@@ -32,7 +32,9 @@ The app targets in `Apps/` hold screens and wiring. All logic is in the Swift pa
 
 `DestinationKit` has the `Destination` protocol, Reminders, share text and Shortcuts. A to-do reaches a Destination once ([ADR-0013](adr/0013-to-dos-are-items-the-wearer-ticks-and-sends-once.md)).
 
-`PipelineKit` is the iPhone pipeline. It reassembles audio, cuts long silences, calls the Engine, checks the draft, stores the Note, tells the Watch and runs the Rules.
+`PipelineKit` is the iPhone pipeline. It reassembles audio, finds who speaks when, cuts long silences, calls the Engine, checks the draft, stores the Note, tells the Watch and runs the Rules.
+
+`SpeakerKit` tells the voices in a Recording apart, on the iPhone, behind PipelineKit's `SpeakerFinder` ([ADR-0014](adr/0014-voices-are-told-apart-on-the-iphone.md)).
 
 `DesignKit` holds the design tokens and the views both apps share ([DESIGN.md](../DESIGN.md)).
 
@@ -42,7 +44,6 @@ A new Engine or Destination is one adapter behind its protocol ([ADR-0004](adr/0
 
 - [0001](adr/0001-no-backend-apple-ai-with-optional-byok.md): no backend; Apple Engine first, the Wearer's own OpenAI key otherwise
 - [0002](adr/0002-minimum-ios-watchos-27.md): iOS 27 and watchOS 27 minimum
-- [0003](adr/0003-speaker-from-transcript-not-acoustics.md): who said what comes from the transcript
 - [0004](adr/0004-engines-and-destinations-are-seams.md): Engines and Destinations are seams
 - [0005](adr/0005-icloud-syncs-notes-not-audio-watch-via-iphone.md): iCloud syncs Notes, not audio; the Watch gets Notes from the iPhone
 - [0006](adr/0006-file-protection-until-first-unlock.md): files are protected until first unlock
@@ -53,5 +54,6 @@ A new Engine or Destination is one adapter behind its protocol ([ADR-0004](adr/0
 - [0011](adr/0011-release-signing-and-secrets.md): release signing and secrets
 - [0012](adr/0012-templates-shape-the-summary-never-the-items.md): Templates shape the summary, never the Items
 - [0013](adr/0013-to-dos-are-items-the-wearer-ticks-and-sends-once.md): to-dos are ticked off, and sent to Reminders once
+- [0014](adr/0014-voices-are-told-apart-on-the-iphone.md): voices are told apart on the iPhone
 
 Cited research is in [docs/research/](research/).

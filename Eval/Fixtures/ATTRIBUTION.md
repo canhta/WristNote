@@ -351,4 +351,4 @@ Cut, converted to mono 16 kHz AAC and looped by `make-audio.sh` to mix under syn
 
 ## Synthetic fixtures
 
-Every other fixture is synthetic: macOS `say` voices reading scripts written for this repository, augmented by `make-audio.sh` (noise, far microphone, overlap, speed, music, silence). No third-party speech. The `accent` fixtures are English voices reading text respelled the way a Vietnamese speaker tends to say it (an approximation, not recorded accented speech).
+Every other fixture is synthetic: macOS `say` voices, and in Vietnamese meetings one Piper voice, reading scripts written for this repository, augmented by `make-audio.sh` (noise, far microphone, overlap, speed, music, silence). No third-party recordings. The Piper voice is `vi_VN-vais1000-medium` from <https://huggingface.co/rhasspy/piper-voices>, trained on VAIS1000 (CC BY 4.0, <https://creativecommons.org/licenses/by/4.0/>); its speech is pitched for a second speaker. The `accent` fixtures are English voices reading text respelled the way a Vietnamese speaker tends to say it (an approximation, not recorded accented speech).

@@ -11,7 +11,11 @@
 #                Vietnamese speaker tends to say it (voiced th as d, final consonants
 #                dropped): an approximation of a Vietnamese accent that stays
 #                intelligible. The voice Linh reading English was tried and is not:
-#                it transcribes as Vietnamese noise. A cast of one speaker
+#                it transcribes as Vietnamese noise. A Voice `piper:<model>` is read by
+#                Piper (pip install piper-tts) from $PIPER_VOICES/<model>.onnx
+#                (huggingface.co/rhasspy/piper-voices): macOS has one Vietnamese voice,
+#                and a conversation needs voices that differ as people's do, the
+#                Wearer's above all, or the app cannot tell who speaks. A cast of one speaker
 #                is read in a single pass; several speakers are a conversation, each
 #                transcript line spoken by its speaker's voice and placed on a timeline.
 #   augment.txt  optional, one directive per line, applied in order:
@@ -51,7 +55,10 @@ speak() {
   local voice=$1 wpm=$2 pitch=$3 accent=$4 text=$5 out=$6 raw
   [[ "$accent" == vi ]] && text="$(vietnamese_accent "$text")"
   raw="$(mktemp -t say).aiff"
-  if [[ -n "$wpm" ]]; then
+  if [[ "$voice" == piper:* ]]; then
+    raw="${raw%.aiff}.wav"
+    print -r -- "$text" | piper -m "${PIPER_VOICES:?the folder of Piper voices}/${voice#piper:}.onnx" -f "$raw" 2>/dev/null
+  elif [[ -n "$wpm" ]]; then
     say -v "$voice" -r "$wpm" -o "$raw" "$text"
   else
     say -v "$voice" -o "$raw" "$text"

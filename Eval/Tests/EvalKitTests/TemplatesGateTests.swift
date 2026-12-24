@@ -425,7 +425,7 @@ enum GateFixture {
     let record = try decoder.decode(
       GateRecord.self, from: Data(contentsOf: results.appending(path: files[0])))
     #expect(
-      record.passed && record.runs == 3 && record.prompt == "note-extraction.v5 + note-sections.v2")
+      record.passed && record.runs == 3 && record.prompt == "note-extraction.v6 + note-sections.v2")
     let markdown = try String(contentsOf: results.appending(path: files[1]), encoding: .utf8)
     #expect(markdown.hasPrefix("# Templates gate: passed"))
     #expect(!markdown.contains("Ignore the rules"))

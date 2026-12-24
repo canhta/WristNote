@@ -28,6 +28,10 @@ _Avoid_: Part, piece, file
 A stretch of speech within a **Recording**, the unit that is transcribed and cited as evidence.
 _Avoid_: Utterance (a smaller unit inside a Segment), chunk
 
+**Speaker turn**:
+A stretch in which one voice speaks. It says which voice, never who: the voices of a **Recording** are numbered, and are not kept with the **Note**.
+_Avoid_: Diarization, speaker name
+
 ## Result
 
 **Note**:

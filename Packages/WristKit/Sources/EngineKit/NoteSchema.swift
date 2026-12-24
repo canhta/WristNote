@@ -17,7 +17,7 @@ enum NoteSchema {
         timeZone: input.timeZone,
         calendar: calendar
       ))
-    let transcript = segments.map { "[\($0.id)] \($0.text)" }.joined(separator: "\n")
+    let transcript = transcript(segments, turns: input.segments)
     let header =
       [
         "Recording date: \(day) (time zone \(input.timeZone.identifier))",
@@ -35,6 +35,28 @@ enum NoteSchema {
       Transcript Segments:
       \(transcript)
       """
+  }
+
+  /// The Segments, one to a line; in one where several people speak, a new
+  /// line starts with each: "Speaker A: ", in the order they are first heard.
+  private static func transcript(_ segments: [Segment], turns audio: [SegmentAudio]) -> String {
+    var voices: [Int] = []
+    for turn in audio.flatMap(\.turns) where !voices.contains(turn.speaker) {
+      voices.append(turn.speaker)
+    }
+    return segments.map { segment in
+      let turns = audio.first { $0.id == segment.id }?.turns ?? []
+      let parts = SpokenParts.parts(of: segment.text, turns: turns)
+      guard !parts.isEmpty else { return "[\(segment.id)] \(segment.text)" }
+      let lines = parts.map { "\(label(voices.firstIndex(of: $0.speaker) ?? 0)): \($0.text)" }
+      return "[\(segment.id)] " + lines.joined(separator: "\n")
+    }.joined(separator: "\n")
+  }
+
+  private static func label(_ voice: Int) -> String {
+    let letters = Array("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
+    return SpeakerLabels.word + " "
+      + (letters.indices.contains(voice) ? String(letters[voice]) : "\(voice + 1)")
   }
 
   /// The Marks the Wearer placed, each with the Segments said around it and
@@ -197,6 +219,7 @@ enum NoteSchema {
       let mark: Int
       let summary: String
     }
+    let chosenLanguage: String?
     let title: String
     let oneLiner: String
     let mode: Mode
@@ -204,18 +227,19 @@ enum NoteSchema {
     let flags: [Flag]
 
     func draft(segments: [Segment]) -> NoteDraft {
-      NoteDraft(
-        title: title,
-        oneLiner: oneLiner,
+      let labels = SpeakerLabels(segments: segments, vietnamese: chosenLanguage == "vi")
+      return NoteDraft(
+        title: labels.removed(from: title),
+        oneLiner: labels.removed(from: oneLiner),
         mode: mode,
         items: items.map { item in
-          let owner = NoteSchema.owner(item.owner)
+          let owner = labels.removed(from: NoteSchema.owner(item.owner))
           return DraftItem(
             kind: NoteSchema.kind(item.kind, ownedBy: owner),
-            text: item.text,
-            title: item.toDoTitle,
-            details: item.toDoDetails,
-            wristText: item.wristText,
+            text: labels.removed(from: item.text),
+            title: labels.removed(from: item.toDoTitle),
+            details: labels.removed(from: item.toDoDetails),
+            wristText: labels.removed(from: item.wristText),
             owner: owner,
             due: item.due.flatMap(NoteSchema.spokenDate),
             dueTime: item.due.flatMap(NoteSchema.spokenTime),
@@ -231,7 +255,9 @@ enum NoteSchema {
           )
         },
         segments: segments,
-        flags: flags.map { DraftFlag(markIndex: $0.mark, summary: $0.summary) }
+        flags: flags.map {
+          DraftFlag(markIndex: $0.mark, summary: labels.removed(from: $0.summary))
+        }
       )
     }
   }

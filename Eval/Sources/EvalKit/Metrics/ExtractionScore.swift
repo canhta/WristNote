@@ -93,7 +93,7 @@ public struct KindCounts: Codable, Hashable, Sendable {
 }
 
 /// Owners of matched Commitments, Asks and Follow-ups. An `unknown`
-/// predicted owner is an abstention, never wrong (ADR-0003).
+/// predicted owner is an abstention, never wrong (ADR-0014).
 public struct OwnerCounts: Codable, Hashable, Sendable {
   public var correct: Int
   public var wrong: Int

@@ -12,7 +12,7 @@ extension NoteDraft {
     }
   }
 
-  /// The most confidence an Item whose owner is unknown may carry (ADR-0003).
+  /// The most confidence an Item whose owner is unknown may carry (ADR-0014).
   static let unknownOwnerConfidenceLimit = 0.5
 
   /// The draft's Items as they may be stored: each must cite at least one

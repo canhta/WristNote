@@ -120,16 +120,17 @@ public struct Evaluation: Sendable {
     let gold = fixture.gold
     let audio = fixture.audio
     // The fixture goes to the Engine in Segments, as the pipeline sends it.
-    let segmented = try Segmenter().segment(audio, into: segmentFolder)
+    let turns = transcription == .reference ? [] : try await HeardVoices.shared.turns(in: audio)
+    let segmented = try Segmenter().segment(audio, turns: turns, into: segmentFolder)
     let duration = try Self.durationMilliseconds(of: audio)
     let marks = FlaggedMarks.contexts(
       marks: (gold.marks ?? []).map(\.milliseconds), segments: segmented.segments,
       mappedThrough: segmented.offsetMap)
     let noteTemplate = try template(for: gold)
-    func input(marks: [MarkContext]) -> EngineInput {
+    func input(marks: [MarkContext], segments: [SegmentAudio]? = nil) -> EngineInput {
       EngineInput(
         noteID: Self.noteID(forRecording: audio.deletingLastPathComponent().lastPathComponent),
-        segments: segmented.segments,
+        segments: segments ?? segmented.segments,
         durationMilliseconds: duration,
         mode: gold.mode,
         recordedAt: gold.recordedAt,
@@ -144,7 +145,10 @@ public struct Evaluation: Sendable {
     func extractFromReference() async throws -> EngineResult {
       try await engine.extractNote(
         from: Self.referenceSegments(gold.transcript, durationMilliseconds: duration),
-        input: input(marks: []))
+        input: input(
+          marks: [],
+          segments: Self.referenceAudio(
+            gold.transcript, durationMilliseconds: duration, audio: audio)))
     }
     do {
       let heard = transcription != .reference
@@ -233,6 +237,28 @@ public struct Evaluation: Sendable {
     return lines.enumerated().map { index, line in
       Segment(
         id: index, startMilliseconds: index * each, durationMilliseconds: each, text: line.text)
+    }
+  }
+
+  /// `referenceSegments` as the Engine is given them, each with its speaker when
+  /// the transcript names two or more: the speakers an extraction gets when
+  /// every voice is told apart. No audio is read from them.
+  static func referenceAudio(
+    _ lines: [ReferenceLine], durationMilliseconds: Int, audio: URL
+  ) -> [SegmentAudio] {
+    let speakers = Set(lines.compactMap(\.speaker)).sorted()
+    return zip(lines, referenceSegments(lines, durationMilliseconds: durationMilliseconds)).map {
+      line, segment in
+      let speaker = speakers.count > 1 ? line.speaker.flatMap { speakers.firstIndex(of: $0) } : nil
+      return SegmentAudio(
+        id: segment.id, audio: audio, startMilliseconds: segment.startMilliseconds,
+        durationMilliseconds: segment.durationMilliseconds,
+        turns: speaker.map {
+          [
+            SpeakerTurn(
+              startMilliseconds: 0, endMilliseconds: segment.durationMilliseconds, speaker: $0)
+          ]
+        } ?? [])
     }
   }
 

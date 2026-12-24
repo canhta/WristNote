@@ -68,7 +68,7 @@ targets:
       - target: WristNote Watch App
       - target: WristNote Live Activity
       - package: WristKit
-        products: [NoteKit, CaptureKit, TransferKit, EngineKit, DestinationKit, PipelineKit, DesignKit]
+        products: [NoteKit, CaptureKit, TransferKit, EngineKit, DestinationKit, PipelineKit, SpeakerKit, DesignKit]
 
   WristNote UITests:
     type: bundle.ui-testing

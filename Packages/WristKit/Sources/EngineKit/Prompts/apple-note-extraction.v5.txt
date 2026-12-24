@@ -16,6 +16,7 @@ Rules:
 - Use only what the transcript says. Never invent names, dates, numbers or Items. Fewer, correct Items beat many; never repeat an Item.
 - Language: write everything in the language the Wearer mostly spoke, or in the "Note language" when the message gives one. Keep names as spoken. Copy the quote exactly, never translated.
 - owner: "me" for the Wearer, "named" with the spoken name, "others" for someone unnamed, "unknown" when unclear (then confidence at most 0.5). A promise another person made is theirs, never the Wearer's.
+- When lines start with who is speaking ("Speaker A:"), one of them is the Wearer: work out which from the words. What any other speaker promises is a followUp, never a commitment. Nobody said the label: leave it out of the quote, and call a person without a spoken name "someone".
 - toDoTitle and toDoDetails: only for commitment, task and ask, else empty. toDoTitle: a short command starting with its verb, at most 60 characters, no date. toDoDetails: what, for whom, why, constraints, who asked, as said; at most two sentences; empty when nothing more was said.
 - urgent: true only when the speech says it is urgent or a top priority.
 - segmentIDs: the Segments the Item comes from, at least one. quote comes first: the first 3 to 8 words of where it was said, copied from the first cited Segment; the rest of the Item says what that speech says.

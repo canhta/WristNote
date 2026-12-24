@@ -33,6 +33,8 @@ public actor NotePipeline: ModelActor {
   let inbox: ChunkInbox
   let audioDirectory: URL
   let engine: @Sendable () throws(EngineSelection.Block) -> any Engine
+  /// Tells the voices in a Recording apart; without one no Segment has a speaker.
+  let speakers: (any SpeakerFinder)?
   let destinations: [any Destination]
   let backoff: BackoffSchedule
   let syncTimeout: SyncTimeout
@@ -76,6 +78,7 @@ public actor NotePipeline: ModelActor {
     inbox: ChunkInbox,
     audioDirectory: URL,
     engine: @escaping @Sendable () throws(EngineSelection.Block) -> any Engine,
+    speakers: (any SpeakerFinder)? = nil,
     destinations: [any Destination],
     backoff: BackoffSchedule = .standard,
     syncTimeout: SyncTimeout = .standard,
@@ -101,6 +104,7 @@ public actor NotePipeline: ModelActor {
     self.inbox = inbox
     self.audioDirectory = audioDirectory
     self.engine = engine
+    self.speakers = speakers
     self.destinations = destinations
     self.backoff = backoff
     self.syncTimeout = syncTimeout

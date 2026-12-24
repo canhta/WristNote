@@ -4,6 +4,7 @@ import DestinationKit
 import EngineKit
 import NoteKit
 import PipelineKit
+import SpeakerKit
 import SwiftData
 import SwiftUI
 import TransferKit
@@ -207,6 +208,7 @@ struct WristNoteApp: App {
       chunkDirectory: try PhoneStorage.chunks(),
       audioDirectory: try PhoneStorage.audio(),
       engine: engine,
+      speakers: DeviceSpeakerFinder(),
       destinations: [reminders],
       calendar: calendarSource,
       notifier: notifier,

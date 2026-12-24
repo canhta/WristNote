@@ -1,2 +1,2 @@
-Me=Eddy (English (US))
+Me=Daniel (English (UK))
 Priya=Samantha (English (US))

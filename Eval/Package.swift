@@ -14,6 +14,7 @@ let package = Package(
         .product(name: "EngineKit", package: "WristKit"),
         .product(name: "NoteKit", package: "WristKit"),
         .product(name: "PipelineKit", package: "WristKit"),
+        .product(name: "SpeakerKit", package: "WristKit"),
       ],
       resources: [.copy("Prompts"), .copy("Calibration")]
     ),

@@ -8,7 +8,7 @@ import NoteKit
 /// then runs the summary pass, against a transport that records each request
 /// and answers with a fixed reply. Nothing leaves the Mac.
 ///
-/// It passes when the extraction prompt is `note-extraction.v5`, every
+/// It passes when the extraction prompt is `note-extraction.v6`, every
 /// extraction request is byte-for-byte the one Default sends, Default sends
 /// nothing more, and a built-in's Note differs from Default's only in its
 /// sections: so a Default Note is exactly the Note the app wrote before

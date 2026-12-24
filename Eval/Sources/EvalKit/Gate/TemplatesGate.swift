@@ -4,7 +4,7 @@ import NoteKit
 
 /// `eval gate templates`: the check that must pass before the app writes Notes
 /// with Templates (ADR-0012). It runs the app's configuration, extraction
-/// with `note-extraction.v5` and the summary pass, and says, check by check,
+/// with `note-extraction.v6` and the summary pass, and says, check by check,
 /// whether Templates may ship:
 ///
 /// 1. offline: a Template never reaches extraction. On every dev fixture the

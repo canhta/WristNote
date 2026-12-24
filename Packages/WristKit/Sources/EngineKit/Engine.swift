@@ -177,12 +177,19 @@ public struct SegmentAudio: Hashable, Sendable, Identifiable {
   /// Where the Segment starts on the Engine's timeline.
   public let startMilliseconds: Int
   public let durationMilliseconds: Int
+  /// Who speaks when in this Segment; empty when the Recording holds one voice
+  /// or the voices could not be told apart.
+  public let turns: [SpeakerTurn]
 
-  public init(id: Int, audio: URL, startMilliseconds: Int, durationMilliseconds: Int) {
+  public init(
+    id: Int, audio: URL, startMilliseconds: Int, durationMilliseconds: Int,
+    turns: [SpeakerTurn] = []
+  ) {
     self.id = id
     self.audio = audio
     self.startMilliseconds = startMilliseconds
     self.durationMilliseconds = durationMilliseconds
+    self.turns = turns
   }
 }
 

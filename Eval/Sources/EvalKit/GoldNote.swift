@@ -279,7 +279,7 @@ public struct GoldItem: Codable, Hashable, Sendable {
   /// Whether a predicted Item is this gold Item's kind with an owner that fits
   /// it: a Commitment is the Wearer's, a Follow-up is someone else's, an Ask
   /// is whoever's. An unknown owner is the Engine saying it cannot tell
-  /// (ADR-0003), not a wrong owner.
+  /// (ADR-0014), not a wrong owner.
   func accepts(_ predicted: DraftItem) -> Bool {
     guard predicted.kind == kind else { return false }
     return switch kind {

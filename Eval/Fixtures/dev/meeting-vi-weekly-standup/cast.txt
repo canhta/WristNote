@@ -1,3 +1,3 @@
-Me=Linh (Vietnamese (Vietnam))|pitch=-1
-Lan=Linh (Vietnamese (Vietnam))|pitch=3
-Hùng=Linh (Vietnamese (Vietnam))|pitch=-5
+Me=Linh (Vietnamese (Vietnam))
+Lan=piper:vi_VN-vais1000-medium
+Hùng=piper:vi_VN-vais1000-medium|pitch=-5

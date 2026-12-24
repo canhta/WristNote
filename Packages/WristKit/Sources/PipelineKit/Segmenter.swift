@@ -27,8 +27,11 @@ public struct Segmenter: Hashable, Sendable {
   public init() {}
 
   /// Writes each Segment of `audio` to `folder` as `<id>.m4a` and returns the
-  /// Segments on the Engine's timeline with the map back to `audio`.
-  public func segment(_ audio: URL, into folder: URL) throws -> SegmentedAudio {
+  /// Segments on the Engine's timeline with the map back to `audio`, each with
+  /// its part of `turns`.
+  public func segment(
+    _ audio: URL, turns: [SpeakerTurn] = [], into folder: URL
+  ) throws -> SegmentedAudio {
     let source = try AVAudioFile(forReading: audio)
     let sampleRate = source.processingFormat.sampleRate
     let samplesPerFrame = AVAudioFramePosition(
@@ -63,11 +66,22 @@ public struct Segmenter: Hashable, Sendable {
           id: segments.count,
           audio: url,
           startMilliseconds: engineStart,
-          durationMilliseconds: milliseconds(engineSamples) - engineStart
+          durationMilliseconds: milliseconds(engineSamples) - engineStart,
+          turns: Self.turns(turns, from: milliseconds(start), to: milliseconds(end))
         ))
       spans.append(OffsetMap.Span(engineStart: engineStart, originalStart: milliseconds(start)))
     }
     return SegmentedAudio(segments: segments, offsetMap: OffsetMap(spans: spans))
+  }
+
+  /// The turns heard between two moments, in milliseconds from the first.
+  private static func turns(_ turns: [SpeakerTurn], from start: Int, to end: Int) -> [SpeakerTurn] {
+    turns.compactMap { turn in
+      let from = max(turn.startMilliseconds, start) - start
+      let to = min(turn.endMilliseconds, end) - start
+      return from < to
+        ? SpeakerTurn(startMilliseconds: from, endMilliseconds: to, speaker: turn.speaker) : nil
+    }
   }
 
   enum ReadError: Error {

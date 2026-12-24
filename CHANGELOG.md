@@ -51,6 +51,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A Recording with no speech is listed as "No Speech Heard" and never gets invented to-dos.
 - Apple Intelligence no longer writes to-dos nobody said, gives them the day that was said, and replay starts where an Item was said ([#123](https://github.com/canhta/WristNote/issues/123)).
 - A flagged Mark is about the words said at it, not the whole stretch around it ([#82](https://github.com/canhta/WristNote/issues/82)).
+- In a meeting, what others promise is no longer listed as yours as often: the iPhone tells the voices apart before the Note is written ([#92](https://github.com/canhta/WristNote/issues/92), [ADR-0014](docs/adr/0014-voices-are-told-apart-on-the-iphone.md)).
 - To-dos already done are not sent to Reminders automatically ([#122](https://github.com/canhta/WristNote/issues/122)).
 
 [Unreleased]: https://github.com/canhta/WristNote/commits/main

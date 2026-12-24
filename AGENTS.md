@@ -18,6 +18,7 @@ Packages/WristKit        all logic, one module per seam:
   EngineKit              Engine and its stages, OpenAIEngine, AppleEngine, EngineSelection, EngineSetup
   DestinationKit         Destination protocol + Reminders, Share, Shortcuts
   PipelineKit            iPhone pipeline: Chunks → Engine → stored Note → Destinations
+  SpeakerKit             tells the voices in a Recording apart on the iPhone (ADR-0014)
   DesignKit              design tokens and shared views (DESIGN.md)
 Eval/                    macOS CLI scoring Engines against fixtures
   Fixtures/dev           synthetic fixtures; prompts are tuned here
