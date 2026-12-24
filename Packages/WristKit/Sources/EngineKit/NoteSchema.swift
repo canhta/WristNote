@@ -268,8 +268,20 @@ enum NoteSchema {
     case "others": return .others
     case "named":
       let name = owner.name?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-      return name.isEmpty ? .unknown : .named(name)
+      return namedOwner(name)
     default: return .unknown
+    }
+  }
+
+  /// Who a "named" owner is. The on-device model puts the schema's own words in
+  /// the name: a person called "me" is the Wearer, whose promise would else
+  /// become someone else's (#92).
+  private static func namedOwner(_ name: String) -> NoteKit.Owner {
+    switch name.lowercased() {
+    case "me", "i", "wearer", "the wearer": .me
+    case "others", "someone", "một người": .others
+    case "", "named", "unknown": .unknown
+    default: .named(name)
     }
   }
 

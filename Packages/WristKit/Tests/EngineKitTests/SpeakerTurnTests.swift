@@ -69,6 +69,14 @@ import WristKitTestSupport
     #expect(draft.flags.map(\.summary) == ["Asked \(inside)."])
   }
 
+  @Test(arguments: [
+    ("me", Owner.me), ("The Wearer", .me), ("someone", .others), ("named", .unknown),
+    ("Huy", .named("Huy")),
+  ])
+  func aNameThatIsAWordOfTheSchemaIsNoPerson(name: String, owner: Owner) {
+    #expect(NoteSchema.owner(.init(kind: "named", name: name)) == owner)
+  }
+
   @Test func wordsReallySaidAreKept() {
     let said = Segment(
       id: 0, startMilliseconds: 0, durationMilliseconds: 1_000, text: "Move speaker B to the hall.")
