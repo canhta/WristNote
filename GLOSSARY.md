@@ -32,6 +32,10 @@ _Avoid_: Utterance (a smaller unit inside a Segment), chunk
 A stretch in which one voice speaks. It says which voice, never who: the voices of a **Recording** are numbered, and are not kept with the **Note**.
 _Avoid_: Diarization, speaker name
 
+**Live transcript**:
+The words shown on the iPhone while it records, written down on the device as they are heard. A first draft to read along: it is never stored, and the **Note**'s transcript is made from the audio (ADR-0015).
+_Avoid_: Captions, realtime transcript
+
 ## Result
 
 **Note**:
@@ -103,7 +107,7 @@ The language a **Note** is written in: the **Profile** setting Automatic (the la
 _Avoid_: Output language, locale (that is the app's interface language)
 
 **Spoken language**:
-The language on-device transcription hears a **Recording** in, English or Vietnamese, chosen in Transcription settings next to On This iPhone and defaulting to the first of the two in the iPhone's preferred languages. Neither the interface language nor the **Note language** sets it (ADR-0004). OpenAI transcription hears both.
+The language on-device transcription hears a **Recording** in, English or Vietnamese, chosen in Transcription settings next to On This iPhone or on the record screen, where it sets the **Live transcript** too, and defaulting to the first of the two in the iPhone's preferred languages. Neither the interface language nor the **Note language** sets it (ADR-0004). OpenAI transcription hears both.
 _Avoid_: Recognition locale, input language
 
 **Watch style**:
@@ -157,7 +161,7 @@ What the **Wearer** reads, one word per concept on every surface (iPhone, Watch,
 | Term / Review Question | Thuật ngữ / Câu hỏi ôn tập | Lecture. |
 | Evidence | dẫn chứng | The button that replays it: "Nghe lại đoạn này". |
 | Transcript | Bản chép lời | |
-| Spoken Language | Ngôn ngữ nói | Transcription settings; what this iPhone hears. |
+| Spoken Language | Ngôn ngữ nói | Transcription settings and the record screen; what this iPhone hears. |
 | Question / Answer | Câu hỏi / Câu trả lời | |
 | Profile | Hồ sơ | |
 | Vocabulary | Từ vựng | |

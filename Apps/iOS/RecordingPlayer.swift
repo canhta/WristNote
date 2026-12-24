@@ -91,9 +91,17 @@ final class RecordingPlayer: NSObject, CaptureKit.Playback, AVAudioPlayerDelegat
       return
     }
     stop()
-    // The record screen covers every play button while a Recording is open,
-    // so refusing here needs no words.
-    guard !isHeld, let recording = note.recording, recording.hasAudio else { return }
+    guard !isHeld else {
+      problem = LocalizedStringResource("Can’t play while recording.")
+      failedPlayback = playback
+      // Said, then gone: the Recording may run for an hour.
+      stopTask = Task { [weak self] in
+        guard (try? await Task.sleep(for: .seconds(6))) != nil else { return }
+        self?.stop()
+      }
+      return
+    }
+    guard let recording = note.recording, recording.hasAudio else { return }
     do {
       try AVAudioSession.sharedInstance().setCategory(.playback)
       try AVAudioSession.sharedInstance().setActive(true)
@@ -148,6 +156,8 @@ final class RecordingPlayer: NSObject, CaptureKit.Playback, AVAudioPlayerDelegat
   }
 
   func endHold() {
+    // What could not play during the Recording can now.
+    if isHeld { stop() }
     isHeld = false
   }
 

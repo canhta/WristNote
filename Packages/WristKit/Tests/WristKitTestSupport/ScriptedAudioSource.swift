@@ -1,5 +1,7 @@
 import CaptureKit
 import Foundation
+import NoteKit
+import Synchronization
 
 /// Stands in for the microphone: the test decides how many seconds of audio
 /// arrive and when. `emit` returns once the Recorder has taken every buffer.
@@ -71,5 +73,45 @@ public actor ScriptedAudioSource: AudioSource {
       remaining -= count
       await deliver(AudioFrames(samples: samples))
     }
+  }
+}
+
+/// Stands in for the live transcript: the test says what is heard, and sees
+/// how much audio it was given.
+public final class ScriptedLiveTranscriber: LiveTranscriber {
+  private struct State {
+    var heard: [AsyncThrowingStream<LiveTranscriberEvent, any Error>.Continuation] = []
+    var samples = 0
+    var ended = 0
+  }
+  private let state = Mutex(State())
+
+  public init() {}
+
+  /// How many times words were asked for: once a start, once a language.
+  public var openings: Int { state.withLock { $0.heard.count } }
+  /// How many samples arrived in all.
+  public var samples: Int { state.withLock { $0.samples } }
+  /// How many of the audio streams ended.
+  public var ended: Int { state.withLock { $0.ended } }
+
+  public func hear(
+    _ audio: AsyncStream<[Float]>, sampleRate: Double
+  ) -> AsyncThrowingStream<LiveTranscriberEvent, any Error> {
+    let (stream, continuation) = AsyncThrowingStream.makeStream(of: LiveTranscriberEvent.self)
+    state.withLock { $0.heard.append(continuation) }
+    Task {
+      for await buffer in audio { state.withLock { $0.samples += buffer.count } }
+      state.withLock { $0.ended += 1 }
+    }
+    return stream
+  }
+
+  public func report(_ event: LiveTranscriberEvent) {
+    state.withLock { _ = $0.heard.last?.yield(event) }
+  }
+
+  public func fail() {
+    state.withLock { $0.heard.last?.finish(throwing: ScriptedAudioSource.StartFailure()) }
   }
 }

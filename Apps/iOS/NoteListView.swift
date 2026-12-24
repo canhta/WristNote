@@ -10,7 +10,7 @@ import SwiftUI
 /// (DESIGN.md, iPhone Notes): a setup problem as one row, the calendar event
 /// starting within the hour, and the open to-dos that come up next.
 struct NoteListView: View {
-  @Query(sort: \Note.recordedAt, order: .reverse) private var storedNotes: [Note]
+  @Query(sort: \Note.recordedAt, order: .reverse) private var everyNote: [Note]
   @Environment(RecordingPlayer.self) private var player
   @State private var isOnboarding = false
   @State private var isShowingSettings = false
@@ -42,6 +42,8 @@ struct NoteListView: View {
   @Environment(RecordingSession.self) private var recording
   @Environment(AudioImportModel.self) private var imports
   @State private var isImporting = false
+  /// The record screen is up; swiped down, `RecordingBar` stands for it.
+  @State private var isRecordScreenOpen = false
   /// The remedy whose screen is open over the Notes.
   @State private var openRemedy: SetupRemedy?
   /// A link, such as a notification's, opened the app, until it is left.
@@ -81,6 +83,9 @@ struct NoteListView: View {
       openRemedy = block?.remedy
     }
   }
+
+  /// The open Recording is in its bar, and is a Note only once it ends.
+  private var storedNotes: [Note] { everyNote.filter { $0.id != recording.openNoteID } }
 
   /// Every Note the screen can list, before a search or filter.
   private var notes: [Note] { deletions.listed(storedNotes) }
@@ -280,8 +285,11 @@ struct NoteListView: View {
             } else {
               DefaultToolbarItem(kind: .search, placement: .bottomBar)
             }
-            ToolbarItem(placement: .bottomBar) {
-              RecordMenu { isImporting = true }
+            // While a Recording is open its bar is here instead.
+            if recording.screen == .ready {
+              ToolbarItem(placement: .bottomBar) {
+                RecordMenu { isImporting = true }
+              }
             }
           }
         }
@@ -303,13 +311,6 @@ struct NoteListView: View {
         } message: {
           if let problem = imports.queue.problem { Text(problem.words) }
         }
-        // The record screen stays up through the Undo window too, not only
-        // while the Recording is open.
-        .fullScreenCover(
-          isPresented: Binding(get: { recording.screen != .ready }, set: { _ in })
-        ) {
-          PhoneRecordView()
-        }
         .safeAreaBar(edge: .bottom) { bottomLines(saysPlayback: true) }
         .sensoryFeedback(Haptic.deleted.feedback, trigger: deletions.offer) { _, offer in
           offer != nil
@@ -327,6 +328,15 @@ struct NoteListView: View {
         #endif
       }
     }
+    // On the stack, not the list: the list comes back with every Back. The
+    // record screen opens with each Recording and closes after its Undo
+    // window; in between the Wearer opens and closes it.
+    .onChange(of: recording.screen == .ready) { _, isReady in
+      isRecordScreenOpen = !isReady
+    }
+    .sheet(isPresented: $isRecordScreenOpen) {
+      PhoneRecordView()
+    }
     .remedySheet($openRemedy)
     .environment(\.openRemedy, $openRemedy)
     #if DEBUG
@@ -338,7 +348,8 @@ struct NoteListView: View {
   }
   /// Above the bottom bar of every screen in the stack: Undo for what was
   /// just deleted, then the import under way, a problem recording or
-  /// playing, or for 6 seconds what became of the Recording that just ended.
+  /// playing, or for 6 seconds what became of the Recording that just ended;
+  /// last, nearest the thumb, the Recording that is open.
   /// A Note's screen says itself why its Recording can't play.
   private func bottomLines(saysPlayback: Bool) -> some View {
     VStack(spacing: Spacing.s) {
@@ -366,8 +377,13 @@ struct NoteListView: View {
             recording.dismissNotice()
           }
       }
+      if recording.screen != .ready {
+        RecordingBar { isRecordScreenOpen = true }
+          .transition(motion.transition)
+      }
     }
     .padding(.horizontal, Spacing.l)
+    .animation(motion.animation(.state), value: recording.screen)
     .animation(motion.animation(.reveal), value: deletions.offer)
   }
 

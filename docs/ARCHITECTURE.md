@@ -24,7 +24,7 @@ The app targets in `Apps/` hold screens and wiring. All logic is in the Swift pa
 
 `NoteKit` has the domain types: Note, Recording, Item, Series, Rule, Template, Profile. It depends on nothing.
 
-`CaptureKit` records on the Watch in 30 s Chunks. The open Chunk is written as PCM, so a killed app loses nothing ([ADR-0007](adr/0007-open-chunk-is-pcm-until-it-closes.md)).
+`CaptureKit` records on the Watch in 30 s Chunks. The open Chunk is written as PCM, so a killed app loses nothing ([ADR-0007](adr/0007-open-chunk-is-pcm-until-it-closes.md)). On the iPhone it also hands a copy of the audio to a `LiveTranscriber`, for the words on screen ([ADR-0015](adr/0015-the-live-transcript-is-read-along-and-never-kept.md)).
 
 `TransferKit` moves Chunks to the iPhone and messages back. A Chunk is deleted on the Watch only after the iPhone acknowledges it.
 

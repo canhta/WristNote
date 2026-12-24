@@ -1,6 +1,7 @@
 import Foundation
 import NoteKit
 import Observation
+import Synchronization
 import TransferKit
 import os
 
@@ -44,6 +45,28 @@ public final class RecordingSession {
     public var isRecordingOpen: Bool { activity.isRecordingOpen }
   }
 
+  /// The words of the open Recording, written down as they are heard.
+  public enum Reading: Equatable, Sendable {
+    /// Nothing writes them down: no Recording is open, or this device has no
+    /// live transcript.
+    case off
+    /// The language is being downloaded; what is said meanwhile is written
+    /// down after it.
+    case downloading(LiveTranscript)
+    case following(LiveTranscript)
+    /// This device could not write down more than this. The Recording goes on.
+    case failed(LiveTranscript)
+
+    /// What was read so far; nil while nothing writes it down.
+    public var transcript: LiveTranscript? {
+      switch self {
+      case .off: nil
+      case .downloading(let transcript), .following(let transcript), .failed(let transcript):
+        transcript
+      }
+    }
+  }
+
   /// Something the Wearer did that took effect.
   public enum Action: Equatable, Sendable {
     case started(noteID: UUID)
@@ -69,6 +92,9 @@ public final class RecordingSession {
       feedback?.screenChanged(from: oldValue, to: screen, mode: mode)
     }
   }
+  /// The Note the open Recording becomes, until its Undo window is over: its
+  /// Chunks may already be with the iPhone, but it is not a Note yet.
+  public private(set) var openNoteID: UUID?
   /// The Mode of the Recording that is open or was last started.
   public private(set) var mode: Mode = .auto
   public private(set) var problem: LocalizedStringResource?
@@ -84,7 +110,13 @@ public final class RecordingSession {
   /// How loud the microphone hears the Wearer, 0 to 1, while recording; 0
   /// otherwise. The voice ring draws it.
   public private(set) var inputLevel: Double = 0
+  /// The live transcript, until the Recording's Undo window is over.
+  public private(set) var reading: Reading = .off
 
+  /// Asked at each start, so a change of the Wearer's language counts.
+  private let liveTranscriber: (@MainActor () -> any LiveTranscriber)?
+  private let liveAudio = LiveAudio()
+  private var follower: Task<Void, Never>?
   private let recorder: Recorder?
   /// Held whenever the microphone is a Recording's, or about to be.
   private let playback: (any Playback)?
@@ -123,6 +155,8 @@ public final class RecordingSession {
   ///     Undo window, is over.
   ///   - battery: Looked at while a Recording is open; when it is
   ///     critical, the Recording ends with what was captured.
+  ///   - liveTranscriber: Writes the words down while they are recorded;
+  ///     nil where nothing shows them, as on the Watch.
   ///   - microphoneAllowed: Asks for the microphone; false stops the start.
   ///   - etiquetteSettings: Where the Wearer's having seen the etiquette
   ///     explanation is kept (`RecordingNotice`).
@@ -138,6 +172,7 @@ public final class RecordingSession {
     playback: (any Playback)? = nil,
     battery: (any BatteryGauge)? = nil,
     feedback: (any RecordingFeedback)? = nil,
+    liveTranscriber: (@MainActor () -> any LiveTranscriber)? = nil,
     microphoneAllowed: @escaping @Sendable () async -> Bool,
     etiquetteSettings: UserDefaults = .standard,
     shareEtiquetteAcknowledgement: (@MainActor () -> Void)? = nil,
@@ -148,6 +183,7 @@ public final class RecordingSession {
     self.playback = playback
     self.feedback = feedback
     self.battery = battery
+    self.liveTranscriber = liveTranscriber
     self.microphoneAllowed = microphoneAllowed
     self.etiquetteSettings = etiquetteSettings
     self.shareEtiquetteAcknowledgement = shareEtiquetteAcknowledgement
@@ -165,6 +201,8 @@ public final class RecordingSession {
     let (raisedAlerts, raise) = AsyncStream.makeStream(of: RecordingAlert.self)
     let (levels, reportLevel) = AsyncStream.makeStream(
       of: Double.self, bufferingPolicy: .bufferingNewest(1))
+    let liveAudio = liveAudio
+    let copy: @Sendable ([Float]) -> Void = { liveAudio.send($0) }
     let recorder = Recorder(
       source: source,
       recordedOn: recordedOn,
@@ -177,7 +215,8 @@ public final class RecordingSession {
       undoWindow: Self.undoWindow,
       interruptionTimeout: interruptionTimeout,
       now: now,
-      inputLevel: { reportLevel.yield($0) }
+      inputLevel: { reportLevel.yield($0) },
+      recorded: copy
     )
     self.recorder = recorder
     preparation = Task {
@@ -217,6 +256,7 @@ public final class RecordingSession {
     for watch in watches { watch.cancel() }
     undoTimer?.cancel()
     batteryWatch?.cancel()
+    follower?.cancel()
   }
 
   /// Returns once the Recordings a killed app left are recovered and handed
@@ -239,9 +279,11 @@ public final class RecordingSession {
       return
     }
     playback?.hold()
+    follow(LiveTranscript())
     do {
       let noteID = try await recorder.start(mode: mode)
       self.mode = mode
+      openNoteID = noteID
       problem = nil
       notice = nil
       markCount = 0
@@ -252,10 +294,57 @@ public final class RecordingSession {
       askForNotifications()
       await showWhetherSaving()
     } catch {
+      stopFollowing()
       playback?.endHold()
       problem = LocalizedStringResource(
         "Couldn’t start recording.", table: "Recording", bundle: .atURL(Bundle.module.bundleURL))
     }
+  }
+
+  /// The Wearer changed the language they are heard in: what was read stays,
+  /// and the words from here on are heard in the new one.
+  public func liveTranscriberChanged() {
+    guard screen != .ready, var transcript = reading.transcript else { return }
+    transcript.endParagraph()
+    follow(transcript)
+  }
+
+  /// Writes the open Recording's words down after what `transcript` holds.
+  private func follow(_ transcript: LiveTranscript) {
+    guard let transcriber = liveTranscriber?() else { return }
+    follower?.cancel()
+    reading = .following(transcript)
+    let events = transcriber.hear(
+      liveAudio.open(), sampleRate: ChunkFormat.standard.sampleRate)
+    follower = Task { [weak self] in
+      var transcript = transcript
+      do {
+        for try await event in events {
+          guard !Task.isCancelled else { return }
+          switch event {
+          case .downloading:
+            self?.reading = .downloading(transcript)
+            continue
+          case .listening: break
+          case .guess(let text): transcript.hear(text, isFinal: false)
+          case .final(let text): transcript.hear(text, isFinal: true)
+          }
+          self?.reading = .following(transcript)
+        }
+      } catch {
+        guard !Task.isCancelled else { return }
+        Self.logger.error("The live transcript stopped: \(error)")
+        transcript.endParagraph()
+        self?.reading = .failed(transcript)
+      }
+    }
+  }
+
+  private func stopFollowing() {
+    follower?.cancel()
+    follower = nil
+    liveAudio.close()
+    reading = .off
   }
 
   /// Asks once, after the first Recording starts: the alerts that need
@@ -500,6 +589,8 @@ public final class RecordingSession {
     undoTimer = nil
     batteryWatch?.cancel()
     batteryWatch = nil
+    stopFollowing()
+    openNoteID = nil
     screen = .ready
     showWhetherWaitingToSave()
   }
@@ -527,6 +618,36 @@ public final class RecordingSession {
         return
       }
     }
+  }
+}
+
+/// Carries the audio being recorded to the live transcript that is open, if
+/// any. What a slow transcriber has not taken is dropped, oldest first, past
+/// about two minutes, so a model still downloading never fills the memory.
+private final class LiveAudio: Sendable {
+  private let continuation = Mutex<AsyncStream<[Float]>.Continuation?>(nil)
+
+  func open() -> AsyncStream<[Float]> {
+    let (stream, new) = AsyncStream.makeStream(
+      of: [Float].self, bufferingPolicy: .bufferingNewest(600))
+    replace(with: new)
+    return stream
+  }
+
+  func send(_ samples: [Float]) {
+    _ = continuation.withLock { $0?.yield(samples) }
+  }
+
+  func close() {
+    replace(with: nil)
+  }
+
+  private func replace(with new: AsyncStream<[Float]>.Continuation?) {
+    let old = continuation.withLock { current in
+      defer { current = new }
+      return current
+    }
+    old?.finish()
   }
 }
 

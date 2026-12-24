@@ -1,5 +1,6 @@
 import AVFAudio
 import CaptureKit
+import EngineKit
 import Foundation
 import NoteKit
 import TransferKit
@@ -10,7 +11,8 @@ import os
 /// Recorder writes the audio as Chunks to disk as it goes and hands each to
 /// the iPhone's own pipeline, which makes the Note as it does from Watch
 /// Chunks; a Recording the app's death cut short is recovered as a partial
-/// Note at the next launch. The Live Activity follows the screen, and its
+/// Note at the next launch. The words are written down on this iPhone as they
+/// are heard (ADR-0015). The Live Activity follows the screen, and its
 /// buttons come back here.
 enum PhoneRecording {
   private static let logger = Logger(category: "PhoneRecording")
@@ -39,9 +41,13 @@ enum PhoneRecording {
       let silent = DebugLaunch.current.isMicrophoneSilent
       let source: any AudioSource = silent ? SilentSource() : MicrophoneSource()
       let startSound: (any StartSound)? = silent ? nil : AudibleStartSound()
+      let liveTranscriber: @MainActor () -> any LiveTranscriber = {
+        silent ? FixtureLiveTranscriber() : Self.liveTranscriber()
+      }
     #else
       let source: any AudioSource = MicrophoneSource()
       let startSound: (any StartSound)? = AudibleStartSound()
+      let liveTranscriber = Self.liveTranscriber
     #endif
     let session = RecordingSession(
       source: source,
@@ -53,6 +59,7 @@ enum PhoneRecording {
       startSound: startSound,
       playback: playback,
       feedback: PhoneRecordingFeedback(),
+      liveTranscriber: liveTranscriber,
       microphoneAllowed: { await microphoneAllowed() },
       shareEtiquetteAcknowledgement: { watch.sendEtiquetteAcknowledgement() }
     )
@@ -67,6 +74,11 @@ enum PhoneRecording {
       }
     }
     return session
+  }
+
+  /// Hears the language the Wearer speaks, as they last chose it.
+  @MainActor private static func liveTranscriber() -> any LiveTranscriber {
+    SpeechLiveTranscriber(language: EngineSettings.stored().spokenLanguage)
   }
 
   private static func microphoneAllowed() async -> Bool {

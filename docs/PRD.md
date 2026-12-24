@@ -15,7 +15,7 @@ Goals:
 
 The Watch comes first; the iPhone is the fallback when the Watch can't do the job: it records by itself (Watch forgotten or flat, a lecture hall or a call where the iPhone sits closer to the speaker) and turns an audio file the Wearer already has into a Note.
 
-Not in v1: a bot that joins online meetings, live transcription, team or shared workspaces, Android, a web app, and translation as a feature.
+Not in v1: a bot that joins online meetings, a live transcript on the Watch, team or shared workspaces, Android, a web app, and translation as a feature.
 
 Success metrics:
 

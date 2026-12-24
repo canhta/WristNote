@@ -155,6 +155,23 @@
         }
       }
     },
+    "Can’t play while recording.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can’t play while recording."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không phát được khi đang ghi âm."
+          }
+        }
+      }
+    },
     "Commitment": {
       "extractionState": "manual",
       "localizations": {
@@ -236,6 +253,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Người được mời"
+          }
+        }
+      }
+    },
+    "Downloading language…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloading language…"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang tải ngôn ngữ…"
+          }
+        }
+      }
+    },
+    "Latest Words": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Latest Words"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lời mới nhất"
+          }
+        }
+      }
+    },
+    "Listening…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listening…"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang nghe…"
           }
         }
       }
@@ -717,6 +785,23 @@
         }
       }
     },
+    "Live transcript stopped. Your Note will still be written.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live transcript stopped. Your Note will still be written."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã ngừng chép lời trực tiếp. Ghi chú vẫn được viết."
+          }
+        }
+      }
+    },
     "No OpenAI Key": {
       "extractionState": "manual",
       "localizations": {
@@ -730,6 +815,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Chưa có khóa OpenAI"
+          }
+        }
+      }
+    },
+    "Not saving": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not saving"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa lưu"
           }
         }
       }
@@ -815,6 +917,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Apple Intelligence viết ghi chú ngay trên iPhone này."
+          }
+        }
+      }
+    },
+    "Opens the Recording": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens the Recording"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở bản ghi âm"
           }
         }
       }
@@ -3552,23 +3671,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bạn có trách nhiệm báo cho họ. Một số nơi luật yêu cầu họ đồng ý. Cuộc họp phát âm báo khi bắt đầu."
-          }
-        }
-      }
-    },
-    "Recording a %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Recording a %@"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đang ghi âm: %@"
           }
         }
       }

@@ -102,6 +102,8 @@
     let isMicrophoneSilent: Bool
     /// `-murmur`: a soft tone in place of that silence.
     let murmurs: Bool
+    /// `-noLiveTranscript`: with it, the live transcript fails after six seconds.
+    let hasNoLiveTranscript: Bool
     /// `-fullStorage`: with it, the audio stops being saved after four seconds.
     let fillsStorage: Bool
     /// `-withoutOpenAIKey`, `-keychainUnreadable` or `-olderDisclosure`;
@@ -171,6 +173,7 @@
       isVietnamese = has("-fixtureVietnamese")
       isMicrophoneSilent = has("-silentMicrophone")
       murmurs = has("-murmur")
+      hasNoLiveTranscript = has("-noLiveTranscript")
       fillsStorage = has("-fullStorage")
       keyStore =
         if has("-withoutOpenAIKey") {

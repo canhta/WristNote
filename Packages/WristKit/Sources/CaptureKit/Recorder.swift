@@ -110,6 +110,8 @@ public actor Recorder {
   private let framesPerChunk: Int
   private let now: @Sendable () -> Date
   private let inputLevel: (@Sendable (Double) -> Void)?
+  /// Gets a copy of the audio being recorded, for the live transcript.
+  private let recorded: (@Sendable ([Float]) -> Void)?
   private var session: Session?
   private var isStarting = false
   /// Set while the audio cannot be written: when to try again.
@@ -138,7 +140,8 @@ public actor Recorder {
     undoWindow: Duration = .seconds(3),
     interruptionTimeout: Duration = .seconds(15 * 60),
     now: @escaping @Sendable () -> Date = { .now },
-    inputLevel: (@Sendable (Double) -> Void)? = nil
+    inputLevel: (@Sendable (Double) -> Void)? = nil,
+    recorded: (@Sendable ([Float]) -> Void)? = nil
   ) {
     self.source = source
     self.recordedOn = recordedOn
@@ -159,6 +162,7 @@ public actor Recorder {
     self.interruptionTimeout = interruptionTimeout
     self.now = now
     self.inputLevel = inputLevel
+    self.recorded = recorded
     framesPerChunk = Int(format.sampleRate) * format.durationMilliseconds / 1_000
   }
 
@@ -323,6 +327,7 @@ public actor Recorder {
     current.heldBack = []
     session = current
     append(heldBack[...])
+    if isSaving { recorded?(heldBack) }
     return true
   }
 
@@ -533,6 +538,7 @@ public actor Recorder {
     case .recording:
       append(frames.samples[...])
       inputLevel?(isSaving ? InputLevel.of(frames.samples) : 0)
+      if isSaving { recorded?(frames.samples) }
     }
   }
 
