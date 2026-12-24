@@ -11,4 +11,8 @@ From a plain transcript the extraction model gave other people's promises to the
 
 On 12 dev meetings, heard and written end to end, 3 runs, before and after: false Commitments 39 and 25, critical errors per hour 129 and 61, Item F1 58.6 and 64.1%, Commitment recall 88 and 91%, WER unchanged. What is left is mostly two people whose voices were joined.
 
+Apple Intelligence, on the same 12 meetings from reference transcripts, 1 run: false Commitments 16 and 4, Commitment recall 56 and 64%, Item F1 47 and 41% (one run, too few to call).
+
+Golden, reference transcripts, 3 runs a side, does not move: Item F1 41.9 and 42.1%, critical errors per hour 26.8 and 27.0, Commitment recall 60.4 and 60.5% (`Eval/Results/golden-20261224T025008Z` and `golden-20261224T035640Z`). A loss smaller than the set can detect (Item F1 6.2 points, Commitment recall 9.3) is not ruled out, and the gain itself is shown on dev only.
+
 Loudness was considered and dropped again: at the wrist it varies with arm position and sleeves.
