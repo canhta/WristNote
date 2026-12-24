@@ -68,8 +68,12 @@ import WristKitTestSupport
     return calendar
   }()
 
+  /// 2026-12-14: "Thursday" said on a Thursday has no day, so the Recording
+  /// cannot be made on whatever day the test runs.
+  static let monday = Date(timeIntervalSince1970: 1_797_238_800)
+
   func readyNote(through pipeline: NotePipeline) async throws -> UUID {
-    let chunks = try Fixture.chunks(count: 1)
+    let chunks = try Fixture.chunks(count: 1, startedAt: Self.monday)
     for chunk in chunks { try await pipeline.receive(chunk) }
     return chunks[0].metadata.recording.noteID
   }
