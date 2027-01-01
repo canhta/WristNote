@@ -296,7 +296,10 @@ struct AppleFrameworkError: Error {}
   }
 
   @Test(arguments: [
-    (StageSetting.openAI, WritingSetting.apple, NoteStages(transcription: .openAI, writing: .apple)),
+    (
+      StageSetting.openAI, WritingSetting.apple,
+      NoteStages(transcription: .openAI, writing: .apple)
+    ),
     (.apple, .openAI, NoteStages(transcription: .apple, writing: .openAI)),
     (.openAI, .openAI, NoteStages(transcription: .openAI, writing: .openAI)),
     (.apple, .apple, NoteStages(transcription: .apple, writing: .apple)),

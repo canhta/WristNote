@@ -322,7 +322,9 @@ extension NotePipeline {
   ) {
     // With no words heard, or nothing written, there is no title: an
     // imported Note keeps its file's name.
-    if draft.segments.hasWords, !(draft.title.isEmpty && note.source == .imported) { note.title = draft.title }
+    if draft.segments.hasWords, !(draft.title.isEmpty && note.source == .imported) {
+      note.title = draft.title
+    }
     note.oneLiner = draft.oneLiner
     note.sections = draft.sections.validated
     note.segments = draft.segments(mappedThrough: offsetMap)

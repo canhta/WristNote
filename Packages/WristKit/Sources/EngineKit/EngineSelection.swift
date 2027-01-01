@@ -309,7 +309,9 @@ public struct EngineSelection: Sendable {
     let transcribers: [any Transcriber] = transcription.compactMap(stage)
     let writers: [any NoteWriter] = writing.compactMap(stage)
     // The key went after the plan was made.
-    guard !transcribers.isEmpty, plans.writing == .off || !writers.isEmpty else { throw .openAIKeyNeeded }
+    guard !transcribers.isEmpty, plans.writing == .off || !writers.isEmpty else {
+      throw .openAIKeyNeeded
+    }
     let sections: Result<any SectionsWriter, SectionsBlock> =
       if let block = plans.sectionsBlock {
         .failure(block)
