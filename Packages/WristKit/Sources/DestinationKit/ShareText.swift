@@ -1,22 +1,68 @@
 import Foundation
 import NoteKit
 
+/// What of a Note the Wearer shares or copies.
+public enum ShareContent: CaseIterable, Hashable, Sendable {
+  case note
+  case transcript
+  case noteAndTranscript
+
+  /// What sharing gives where nothing is chosen: the Note, or the transcript
+  /// of a Note that is nothing else.
+  public static func standard(for note: Note) -> ShareContent {
+    note.isTranscriptOnly ? .transcript : .note
+  }
+}
+
 /// A Note as formatted text for the share sheet: the Share Destination's
 /// adapter. The Wearer taps Share, so it hands the text to the system instead
 /// of delivering by itself.
 public enum ShareText {
+  /// What the Wearer chose of `note`; the transcript is every Segment in the
+  /// order it was said, a paragraph each.
   public static func format(
-    _ note: Delivery, locale: Locale = .current, timeZone: TimeZone = .current
+    _ note: Note, _ content: ShareContent, locale: Locale = .current,
+    timeZone: TimeZone = .current
   ) -> String {
+    let delivery = Delivery(note)
+    let transcript = note.segments.sorted { $0.startMilliseconds < $1.startMilliseconds }
+      .map { $0.text.trimmingCharacters(in: .whitespacesAndNewlines) }
+      .filter { !$0.isEmpty }
+    let blocks =
+      switch content {
+      case .note: [format(delivery, locale: locale, timeZone: timeZone)]
+      case .transcript:
+        [
+          [title(of: delivery, locale), recorded(delivery, locale, timeZone)]
+            .joined(separator: "\n")
+        ] + transcript
+      case .noteAndTranscript:
+        [
+          format(delivery, locale: locale, timeZone: timeZone),
+          localized("Transcript", table: "Destinations", in: locale),
+        ] + transcript
+      }
+    return blocks.joined(separator: "\n\n")
+  }
+
+  private static func title(of note: Delivery, _ locale: Locale) -> String {
+    note.title.isEmpty
+      ? localized("Untitled Note", table: "Destinations", in: locale) : note.title
+  }
+
+  private static func recorded(_ note: Delivery, _ locale: Locale, _ timeZone: TimeZone) -> String {
     let when = note.recordedAt.formatted(
       Date.FormatStyle(date: .abbreviated, time: .shortened, locale: locale, timeZone: timeZone)
         .weekday(.abbreviated))
+    return localized("Recorded \(when)", table: "Destinations", in: locale)
+  }
+
+  public static func format(
+    _ note: Delivery, locale: Locale = .current, timeZone: TimeZone = .current
+  ) -> String {
     var blocks = [
-      [
-        note.title.isEmpty
-          ? localized("Untitled Note", table: "Destinations", in: locale) : note.title,
-        note.oneLiner, localized("Recorded \(when)", table: "Destinations", in: locale),
-      ].filter { !$0.isEmpty }
+      [title(of: note, locale), note.oneLiner, recorded(note, locale, timeZone)]
+        .filter { !$0.isEmpty }
     ]
     if !note.flaggedMarks.isEmpty {
       blocks.append(

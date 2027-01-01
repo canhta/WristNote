@@ -99,12 +99,14 @@ public enum SectionsBlock: Error, Hashable, Sendable {
   case engine(EngineSelection.Block)
   /// Writing is set to Apple Intelligence, so nothing goes to OpenAI.
   case writingIsApple
+  /// Writing is set to Transcript Only, so nothing is written.
+  case writingIsOff
 
   /// What the Wearer does about it.
   public var remedy: SetupRemedy {
     switch self {
     case .engine(let block): block.remedy
-    case .writingIsApple: .openSettings
+    case .writingIsApple, .writingIsOff: .openSettings
     }
   }
 
@@ -114,7 +116,7 @@ public enum SectionsBlock: Error, Hashable, Sendable {
     case .engine(.openAIKeyNeeded):
       localized("Writing with a Template needs your OpenAI key.", table: "EngineBlock", in: locale)
     case .engine(let block): block.reason(in: locale)
-    case .writingIsApple:
+    case .writingIsApple, .writingIsOff:
       localized(
         "Writing with a Template needs OpenAI. Set Writing to Automatic or OpenAI.",
         table: "EngineBlock", in: locale)

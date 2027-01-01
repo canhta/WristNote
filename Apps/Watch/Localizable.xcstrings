@@ -1209,6 +1209,23 @@
           }
         }
       }
+    },
+    "To ask, change Writing in Settings on iPhone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To ask, change Writing in Settings on iPhone."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Để hỏi, hãy đổi mục Viết trong Cài đặt trên iPhone."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

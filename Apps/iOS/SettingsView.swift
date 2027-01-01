@@ -46,7 +46,7 @@ struct SettingsView: View {
           }
         }
         Section {
-          Picker("Transcription", selection: stage(\.transcription)) {
+          Picker("Transcription", selection: transcription) {
             Text("Automatic").tag(StageSetting.automatic)
             Text("On This iPhone").tag(StageSetting.apple)
             Text("OpenAI").tag(StageSetting.openAI)
@@ -68,15 +68,18 @@ struct SettingsView: View {
           }
         }
         Section {
-          Picker("Writing", selection: stage(\.writing)) {
-            Text("Automatic").tag(StageSetting.automatic)
-            Text("Apple Intelligence").tag(StageSetting.apple)
-            Text("OpenAI").tag(StageSetting.openAI)
+          Picker("Writing", selection: writing) {
+            Text("Automatic").tag(WritingSetting.automatic)
+            Text("Apple Intelligence").tag(WritingSetting.apple)
+            Text("OpenAI").tag(WritingSetting.openAI)
+            Text("Transcript Only").tag(WritingSetting.transcriptOnly)
           }
           .tint(.secondary)
         } footer: {
-          if model.settings.writing != .openAI {
-            Text("Templates need OpenAI.")
+          switch model.settings.writing {
+          case .automatic, .apple: Text("Templates need OpenAI.")
+          case .openAI: EmptyView()
+          case .transcriptOnly: Text("No summary or to-dos.")
           }
         }
         // What can't run, under the stages that say where it runs; a step of
@@ -132,15 +135,28 @@ struct SettingsView: View {
     }
   }
 
-  /// One stage's setting; choosing OpenAI without a key opens the key's page.
-  private func stage(_ stage: WritableKeyPath<EngineSettings, StageSetting>)
-    -> Binding<StageSetting>
-  {
+  /// Where transcription runs; choosing OpenAI without a key opens the key's
+  /// page.
+  private var transcription: Binding<StageSetting> {
     Binding {
-      model.settings[keyPath: stage]
+      model.settings.transcription
     } set: { setting in
-      model.settings[keyPath: stage] = setting
-      if setting == .openAI && !model.hasOpenAIKey { path.append(.openAIKey) }
+      model.settings.transcription = setting
+      if setting == .openAI { askForKey() }
     }
+  }
+
+  /// Where writing runs, or that nothing is written; OpenAI as above.
+  private var writing: Binding<WritingSetting> {
+    Binding {
+      model.settings.writing
+    } set: { setting in
+      model.settings.writing = setting
+      if setting == .openAI { askForKey() }
+    }
+  }
+
+  private func askForKey() {
+    if !model.hasOpenAIKey { path.append(.openAIKey) }
   }
 }

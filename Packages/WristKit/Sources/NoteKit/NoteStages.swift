@@ -11,7 +11,8 @@ public enum EngineName: String, CaseIterable, Codable, Hashable, Sendable {
 public struct NoteStages: Codable, Hashable, Sendable {
   /// `nil` when the Note was written from a transcript already in hand.
   public var transcription: EngineName?
-  /// `nil` when nothing was written, since no words were heard.
+  /// `nil` when nothing was written: no words were heard, or the Wearer has
+  /// Writing set to Transcript Only.
   public var writing: EngineName?
   /// `nil` when the Note has no sections.
   public var sections: EngineName?

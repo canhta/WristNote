@@ -253,6 +253,9 @@ struct OnboardingView: View {
   /// stages (ADR-0004): while one can't run, that Recordings wait comes
   /// first; once both can, who writes them.
   private var engineText: Text {
+    if engineSetup.plans.writing == .off {
+      return Text(engineSetup.block?.explanation() ?? String(localized: "No summary or to-dos."))
+    }
     let writers = engineSetup.plans.writing.engines
     let appleWrites = writers.first == .apple
     if let block = engineSetup.block {

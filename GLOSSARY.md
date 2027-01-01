@@ -161,6 +161,7 @@ What the **Wearer** reads, one word per concept on every surface (iPhone, Watch,
 | Term / Review Question | Thuật ngữ / Câu hỏi ôn tập | Lecture. |
 | Evidence | dẫn chứng | The button that replays it: "Nghe lại đoạn này". |
 | Transcript | Bản chép lời | |
+| Transcript Only | Chỉ bản chép lời | Writing setting: the **Note** is its transcript, with nothing written from it. |
 | Spoken Language | Ngôn ngữ nói | Transcription settings and the record screen; what this iPhone hears. |
 | Question / Answer | Câu hỏi / Câu trả lời | |
 | Profile | Hồ sơ | |

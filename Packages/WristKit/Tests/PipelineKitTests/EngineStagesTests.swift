@@ -296,13 +296,13 @@ struct AppleFrameworkError: Error {}
   }
 
   @Test(arguments: [
-    (StageSetting.openAI, StageSetting.apple, NoteStages(transcription: .openAI, writing: .apple)),
+    (StageSetting.openAI, WritingSetting.apple, NoteStages(transcription: .openAI, writing: .apple)),
     (.apple, .openAI, NoteStages(transcription: .apple, writing: .openAI)),
     (.openAI, .openAI, NoteStages(transcription: .openAI, writing: .openAI)),
     (.apple, .apple, NoteStages(transcription: .apple, writing: .apple)),
   ])
   @MainActor func eachSettingRunsItsStagesWhereChosen(
-    _ transcription: StageSetting, _ writing: StageSetting, _ stages: NoteStages
+    _ transcription: StageSetting, _ writing: WritingSetting, _ stages: NoteStages
   ) async throws {
     let pipeline = pipeline(
       settings: EngineSettings(transcription: transcription, writing: writing),
@@ -354,8 +354,9 @@ struct AppleFrameworkError: Error {}
 
   /// What keeps OpenAI from writing a Template's sections: the setting, no
   /// key, or a key waiting for agreement.
-  static let sectionsStopped: [(StageSetting, key: Bool, agreed: Bool, SectionsBlock)] = [
+  static let sectionsStopped: [(WritingSetting, key: Bool, agreed: Bool, SectionsBlock)] = [
     (.apple, true, true, .writingIsApple),
+    (.transcriptOnly, true, true, .writingIsOff),
     (.automatic, false, false, .engine(.openAIKeyNeeded)),
     (.automatic, true, false, .engine(.openAIAgreementNeeded)),
   ]
@@ -392,9 +393,9 @@ struct AppleFrameworkError: Error {}
     #expect(await openAI.sectionsWritten == 1, "only the first Note's")
   }
 
-  @Test(arguments: [(StageSetting.automatic, false), (.apple, true)])
+  @Test(arguments: [(WritingSetting.automatic, false), (.apple, true)])
   @MainActor func aNoteOpenAIMayNotWriteSectionsForIsMadeWithoutThem(
-    _ writing: StageSetting, _ hasKey: Bool
+    _ writing: WritingSetting, _ hasKey: Bool
   ) async throws {
     let openAI = FakeStage(.openAI)
     let pipeline = pipeline(
@@ -410,6 +411,53 @@ struct AppleFrameworkError: Error {}
     #expect(note.appliedTemplate?.id == .standUp)
     #expect(note.stages?.sections == nil)
     #expect(await openAI.sectionsWritten == 0)
+  }
+
+  // MARK: - Transcript Only (#126)
+
+  @Test @MainActor func transcriptOnlyKeepsTheTranscriptAndWritesNothing() async throws {
+    let heard = "One two three four five six seven eight nine ten."
+    let apple = FakeStage(.apple, hearing: heard)
+    let openAI = FakeStage(.openAI, hearing: heard)
+    let notion = ScriptedDestination("notion")
+    let watch = FakeWatch()
+    let pipeline = pipeline(
+      settings: EngineSettings(transcription: .apple, writing: .transcriptOnly),
+      apple: apple, openAI: openAI, key: try Self.key(saved: true), templates: Self.withStandUp,
+      destinations: [notion], watch: watch)
+
+    let note = try note(try await record(pipeline))
+
+    #expect(note.status == .ready)
+    #expect(note.segments.allSatisfy { $0.text == heard })
+    #expect(note.isTranscriptOnly)
+    #expect(!note.heardNothing)
+    #expect(!note.lacksSections, "the Wearer chose to have none")
+    #expect(note.title == "One two three four five six seven eight…")
+    #expect(note.oneLiner.isEmpty && note.orderedItems.isEmpty && note.sections.isEmpty)
+    #expect(note.problem == nil)
+    #expect(note.stages == NoteStages(transcription: .apple, writing: nil))
+    #expect(await apple.written + openAI.written == 0)
+    #expect(await openAI.transcribed + openAI.sectionsWritten == 0)
+    #expect(notion.deliveries.map(\.title) == [note.title])
+    #expect(watch.notes.first?.title == note.title)
+  }
+
+  @Test @MainActor func aTranscriptOnlyNoteIsWrittenLaterOnceWritingAllowsIt() async throws {
+    let key = try Self.key(saved: true)
+    let openAI = FakeStage(.openAI)
+    let noteID = try await record(
+      pipeline(
+        settings: EngineSettings(writing: .transcriptOnly), apple: FakeStage(.apple),
+        openAI: openAI, key: key))
+
+    try await pipeline(apple: FakeStage(.apple), openAI: openAI, key: key)
+      .rewrite(noteID: noteID, with: .template(.standUp))
+
+    let note = try note(noteID)
+    #expect(!note.sections.isEmpty)
+    #expect(!note.isTranscriptOnly)
+    #expect(note.title.hasPrefix("Send the deck."))
   }
 
   // MARK: - No words (#123)

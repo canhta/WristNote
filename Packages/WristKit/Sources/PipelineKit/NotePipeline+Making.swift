@@ -64,6 +64,7 @@ extension NotePipeline {
     note.processedAt = now()
     note.usage = result.usage
     note.stages = result.stages
+    nameIfUnwritten(note, event: written.event)
     note.problem = written.sectionsProblem
     note.status = .ready
     note.isDeliveryPending = true
@@ -86,6 +87,16 @@ extension NotePipeline {
     } catch {
       log.error("Audio retention failed after note \(noteID, privacy: .public)")
     }
+  }
+
+  /// Gives a Note nothing wrote a title that tells it from the others: its
+  /// event's, or the transcript's first words. An imported Note keeps its
+  /// file's name.
+  private func nameIfUnwritten(_ note: Note, event: CalendarEvent?) {
+    guard note.segments.hasWords, note.stages.map({ $0.writing == nil }) == true else { return }
+    if note.source == .imported, !note.title.isEmpty { return }
+    let eventTitle = event?.title.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    note.title = eventTitle.isEmpty ? note.segments.openingWords : eventTitle
   }
 
   /// What an Engine run made of a Recording, before any of it is stored.
@@ -309,9 +320,9 @@ extension NotePipeline {
     marks: [MarkContext],
     in note: Note
   ) {
-    // With no words heard there is no title: an imported Note keeps its
-    // file's name.
-    if draft.segments.hasWords { note.title = draft.title }
+    // With no words heard, or nothing written, there is no title: an
+    // imported Note keeps its file's name.
+    if draft.segments.hasWords, !(draft.title.isEmpty && note.source == .imported) { note.title = draft.title }
     note.oneLiner = draft.oneLiner
     note.sections = draft.sections.validated
     note.segments = draft.segments(mappedThrough: offsetMap)
@@ -320,6 +331,16 @@ extension NotePipeline {
     )
     .enumerated().map { Item(position: $0.offset, content: $0.element) }
     note.flaggedMarks = draft.validatedFlags(for: marks)
+  }
+}
+
+extension [Segment] {
+  /// The first words said, at most eight, with "…" when there are more: what
+  /// an unwritten Note is called.
+  fileprivate var openingWords: String {
+    let words = sorted { $0.startMilliseconds < $1.startMilliseconds }
+      .flatMap { $0.text.split(whereSeparator: \.isWhitespace) }
+    return words.prefix(8).joined(separator: " ") + (words.count > 8 ? "…" : "")
   }
 }
 

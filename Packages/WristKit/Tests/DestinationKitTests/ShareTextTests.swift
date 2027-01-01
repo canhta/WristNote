@@ -141,4 +141,51 @@ import Testing
     #expect(shared.contains("\n\nÝ chính\n• Ra mắt dời sang tháng Năm."))
     #expect(!shared.contains("Recorded") && !shared.contains("due"))
   }
+
+  /// A ready Note of two Segments stored out of order.
+  func spoken(stages: NoteStages?) -> Note {
+    let note = Note(id: UUID(), recordedAt: Date(timeIntervalSince1970: 1_797_235_200))
+    note.status = .ready
+    note.title = "Deck for Lan"
+    note.stages = stages
+    note.segments = [
+      Segment(id: 1, startMilliseconds: 5_000, durationMilliseconds: 2_000, text: " Gửi thứ Sáu. "),
+      Segment(id: 0, startMilliseconds: 0, durationMilliseconds: 2_000, text: "Send Lan the deck."),
+    ]
+    return note
+  }
+
+  func text(_ note: Note, _ content: ShareContent, _ locale: Locale = ShareTextTests.english)
+    -> String
+  {
+    ShareText.format(note, content, locale: locale, timeZone: Self.utc)
+      .replacingOccurrences(of: "\u{202F}", with: " ")
+  }
+
+  @Test func aTranscriptIsSharedInTheOrderItWasSaidUnderItsTitle() {
+    let note = spoken(stages: NoteStages(transcription: .apple, writing: nil))
+
+    #expect(
+      text(note, .transcript) == """
+        Deck for Lan
+        Recorded Mon, Dec 14, 2026 at 8:00 AM
+
+        Send Lan the deck.
+
+        Gửi thứ Sáu.
+        """)
+    #expect(ShareContent.standard(for: note) == .transcript)
+  }
+
+  @Test func aNoteIsSharedWithItsTranscriptAfterIt() {
+    let note = spoken(stages: NoteStages(transcription: .apple, writing: .apple))
+
+    #expect(
+      text(note, .noteAndTranscript)
+        == text(note, .note) + "\n\nTranscript\n\nSend Lan the deck.\n\nGửi thứ Sáu.")
+    #expect(
+      text(note, .noteAndTranscript, Locale(identifier: "vi")).contains("\n\nBản chép lời\n\nSend"))
+    #expect(!text(note, .note).contains("Gửi thứ Sáu."))
+    #expect(ShareContent.standard(for: note) == .note)
+  }
 }

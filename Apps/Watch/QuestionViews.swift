@@ -144,6 +144,8 @@ extension QuestionFailure {
       LocalizedStringResource("Apple Intelligence can’t answer now.")
     case .transcriptionUnavailable:
       LocalizedStringResource("Your iPhone can’t transcribe. Check Settings there.")
+    case .writingIsOff:
+      LocalizedStringResource("To ask, change Writing in Settings on iPhone.")
     case .offline:
       LocalizedStringResource("Couldn’t reach OpenAI.")
     case .failed: LocalizedStringResource("No answer.")

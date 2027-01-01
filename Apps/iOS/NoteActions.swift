@@ -26,9 +26,9 @@ final class NoteActions {
     Task { await commands.rename(noteID: noteID, to: title) }
   }
 
-  /// The Note as the share sheet sends it, on the pasteboard.
-  static func copy(_ note: Note) {
-    UIPasteboard.general.string = ShareText.format(Delivery(note))
+  /// What the share sheet would send of the Note, on the pasteboard.
+  static func copy(_ note: Note, _ content: ShareContent) {
+    UIPasteboard.general.string = ShareText.format(note, content)
   }
 }
 

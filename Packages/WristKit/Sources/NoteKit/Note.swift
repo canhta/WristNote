@@ -118,11 +118,23 @@ public final class Note {
     status == .ready && orderedItems.isEmpty && !segments.hasWords
   }
 
+  /// Whether nothing wrote the Note though words were heard: Writing was set
+  /// to Transcript Only, so it has no one-liner and no Items, and its title
+  /// is its event's or its first words.
+  public var isUnwritten: Bool {
+    status == .ready && segments.hasWords && stages.map { $0.writing == nil } == true
+  }
+
+  /// Whether the transcript is all the Note has: nothing wrote it, nor any
+  /// sections since.
+  public var isTranscriptOnly: Bool { isUnwritten && sections.isEmpty }
+
   /// Whether the Note was made without the sections its Template asks for:
   /// only OpenAI writes them, and it could not when the Note was made
-  /// (ADR-0012). Its screen says so.
+  /// (ADR-0012). Its screen says so. Never for a Note that is only its
+  /// transcript, which the Wearer chose.
   public var lacksSections: Bool {
-    status == .ready && sections.isEmpty && segments.hasWords
+    status == .ready && sections.isEmpty && segments.hasWords && !isTranscriptOnly
       && appliedTemplate?.template.asksForSections == true
   }
 

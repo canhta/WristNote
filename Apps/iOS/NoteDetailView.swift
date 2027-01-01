@@ -19,6 +19,7 @@ struct NoteDetailView: View {
   @Environment(EngineSetup.self) private var engineSetup
   @Environment(\.motionPolicy) private var motion
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  /// The tab the Wearer chose; `shownTab` is what shows.
   @State private var tab = Tab.note
   @State private var isAddingToReminders = false
   @State private var isCorrectingAWord = false
@@ -35,6 +36,9 @@ struct NoteDetailView: View {
     case note
     case transcript
   }
+
+  /// A Note that is only its transcript has one tab, so none to choose.
+  private var shownTab: Tab { note.isTranscriptOnly ? .transcript : tab }
 
   private var canReplay: Bool { note.recording?.hasAudio == true }
 
@@ -80,7 +84,7 @@ struct NoteDetailView: View {
             .padding(.top, Spacing.s)
             .id(Self.rewriteID)
         }
-        if hasWords {
+        if hasWords && !note.isTranscriptOnly {
           Picker("Show", selection: $tab) {
             Text("Note").tag(Tab.note)
             Text("Transcript").tag(Tab.transcript)
@@ -94,12 +98,12 @@ struct NoteDetailView: View {
       // Where nothing was heard, the title says so and the player is all
       // there is.
       if !note.heardNothing {
-        switch tab {
+        switch shownTab {
         case .note: items
         case .transcript: transcript
         }
       }
-      if tab == .note {
+      if shownTab == .note || note.isTranscriptOnly {
         details
       }
       #if DEBUG
@@ -130,10 +134,7 @@ struct NoteDetailView: View {
       }
       if note.status == .ready && !note.heardNothing {
         ToolbarItem(placement: .topBarTrailing) {
-          ShareLink(
-            item: ShareText.format(Delivery(note)),
-            subject: Text(title)
-          )
+          ShareNoteMenu(note: note)
         }
       }
       ToolbarItem(placement: .topBarTrailing) {
@@ -208,7 +209,7 @@ struct NoteDetailView: View {
         if hasWords {
           RewriteMenu(note: note, rewrite: rewrite)
         }
-        Button("Copy", systemImage: "doc.on.doc") { NoteActions.copy(note) }
+        CopyNoteMenu(note: note)
         Divider()
       }
       // The one beside the status.
@@ -468,7 +469,7 @@ struct NoteDetailView: View {
     // Default says nothing: the row shows only a Template the Wearer chose,
     // and only once the Note is written with it.
     let writtenWithTemplate =
-      note.status == .ready && hasWords && !note.lacksSections
+      note.status == .ready && hasWords && !note.lacksSections && !note.isTranscriptOnly
       && note.appliedTemplate.map { $0.id != .default } == true
     let stages = note.status == .ready ? note.stages : nil
     let attendees = note.calendarEvent?.attendees ?? []

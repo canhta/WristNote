@@ -12,7 +12,7 @@ import WristKitTestSupport
   ]
 
   private static func selection(
-    transcription: StageSetting = .automatic, writing: StageSetting = .automatic,
+    transcription: StageSetting = .automatic, writing: WritingSetting = .automatic,
     onDeviceTranscription: Bool = true, appleIntelligence: AppleIntelligence = .available,
     openAIKey: Bool = false, spokenLanguage: SpokenLanguage = .english,
     heard: Changeable<[SpokenLanguage]> = Changeable([])
@@ -101,6 +101,17 @@ import WristKitTestSupport
     }
   }
 
+  @Test func transcriptOnlyNeedsNothingToWriteWith() throws {
+    let alone = try Self.selection(
+      writing: .transcriptOnly, appleIntelligence: .unavailable(.deviceNotEligible))
+    let withKey = try Self.selection(writing: .transcriptOnly, openAIKey: true)
+
+    #expect(try alone.plans().writing == .off)
+    #expect(try alone.plans().block == nil)
+    #expect(try Self.names(alone.engine()) == [[.apple], []])
+    #expect(try Self.names(withKey.engine()) == [[.openAI], []])
+  }
+
   @Test func openAINeedsTheKey() throws {
     #expect(try Self.selection(transcription: .openAI).plans().block == .openAIKeyNeeded)
     #expect(throws: EngineSelection.Block.openAIKeyNeeded) {
@@ -169,7 +180,7 @@ import WristKitTestSupport
   /// A Template's sections go to OpenAI only where the Wearer lets it write
   /// (ADR-0012), and the reason they don't is the one the Wearer can act on.
   @Test func openAIWritesSectionsOnlyWhereTheSettingAndTheKeyAllowIt() throws {
-    func block(_ writing: StageSetting, key: Bool) throws -> SectionsBlock? {
+    func block(_ writing: WritingSetting, key: Bool) throws -> SectionsBlock? {
       let selection = try Self.selection(
         transcription: .apple, writing: writing, openAIKey: key)
       let block = try selection.plans().sectionsBlock
@@ -189,6 +200,8 @@ import WristKitTestSupport
     #expect(try block(.openAI, key: false) == .engine(.openAIKeyNeeded))
     #expect(try block(.apple, key: true) == .writingIsApple)
     #expect(try block(.apple, key: false) == .writingIsApple)
+    #expect(try block(.transcriptOnly, key: true) == .writingIsOff)
+    #expect(try block(.transcriptOnly, key: false) == .writingIsOff)
   }
 
   @Test func whatStopsATemplateSaysWhyAndOffersItsRemedy() {

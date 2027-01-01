@@ -86,8 +86,8 @@ struct NoteRow: View {
     .contextMenu {
       // Share and Copy only where there is something to share.
       if note.status == .ready && !note.heardNothing {
-        ShareLink(item: ShareText.format(Delivery(note)), subject: Text(title))
-        Button("Copy", systemImage: "doc.on.doc") { NoteActions.copy(note) }
+        ShareNoteMenu(note: note)
+        CopyNoteMenu(note: note)
         Button("Rename", systemImage: "pencil") { actions.rename(note) }
       }
       if canPlay { playButton }

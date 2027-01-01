@@ -149,8 +149,17 @@ extension NotePipeline {
     } catch {
       throw RewriteError.blocked(.engine(error))
     }
+    // An unwritten Note has no one-liner or Items in the Note language to go
+    // by, and its title may be an event's: its transcript says the language.
+    var noteLanguage = profile().noteLanguage
+    if note.isUnwritten, noteLanguage == .automatic {
+      switch SpokenLanguage.recognised(in: note.segments.map(\.text).joined(separator: "\n")) {
+      case .english: noteLanguage = .english
+      case .vietnamese: noteLanguage = .vietnamese
+      }
+    }
     let input = SectionsInput(
-      noteID: noteID, mode: note.mode, noteLanguage: profile().noteLanguage,
+      noteID: noteID, mode: note.mode, noteLanguage: noteLanguage,
       title: note.title, oneLiner: note.oneLiner,
       items: note.orderedItems.map { SectionsInput.Item(kind: $0.kind, text: $0.text) },
       segments: note.segments, template: template)

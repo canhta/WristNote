@@ -2,6 +2,12 @@ import Foundation
 import NoteKit
 import os
 
+/// Something was asked of a writing stage while the Wearer has Writing set to
+/// Transcript Only.
+public struct WritingIsOff: Error {
+  public init() {}
+}
+
 /// An Engine made of a transcription plan and a writing plan (ADR-0004), and
 /// what writes a Template's sections, or why nothing may (ADR-0012).
 /// Each plan lists the stages to try in order: a stage runs only when the
@@ -9,20 +15,22 @@ import os
 /// Apple stage runs first and OpenAI takes over when it cannot. The last stage's error is
 /// the pipeline's, which keeps the Recording and tries again. A transcript
 /// without words is given to no writing stage: a model asked to write from
-/// nothing makes something up (#123).
+/// nothing makes something up (#123). With no writing stage at all
+/// (`WritingSetting.transcriptOnly`) every Note is its transcript.
 public struct StagedEngine: Engine {
   public let transcription: [any Transcriber]
   public let writing: [any NoteWriter]
   public let sections: Result<any SectionsWriter, SectionsBlock>
   private let log = Logger(category: "engine")
 
-  /// - Precondition: neither plan is empty. `EngineSelection` makes no
-  ///   Engine while a stage has nothing to run on.
+  /// - Precondition: something transcribes. `EngineSelection` makes no
+  ///   Engine while a stage has nothing to run on; `writing` is empty only
+  ///   when the Wearer wants nothing written.
   public init(
     transcription: [any Transcriber], writing: [any NoteWriter],
     sections: Result<any SectionsWriter, SectionsBlock>
   ) {
-    precondition(!transcription.isEmpty && !writing.isEmpty, "a stage with no plan")
+    precondition(!transcription.isEmpty, "a stage with no plan")
     self.transcription = transcription
     self.writing = writing
     self.sections = sections
@@ -62,11 +70,11 @@ public struct StagedEngine: Engine {
   }
 
   /// The Note the first of `writers` that runs makes of `transcript`; an
-  /// empty one, and no call, when it holds no words.
+  /// empty one, and no call, when it holds no words or nothing writes.
   private func write(_ transcript: [Segment], input: EngineInput, with writers: [any NoteWriter])
     async throws -> EngineResult
   {
-    guard transcript.hasWords else {
+    guard transcript.hasWords, !writers.isEmpty else {
       return EngineResult(
         draft: NoteDraft(
           title: "", oneLiner: "", mode: input.mode, items: [], segments: transcript),
@@ -87,7 +95,8 @@ public struct StagedEngine: Engine {
   }
 
   public func answer(_ input: QuestionInput) async throws -> AnswerResult {
-    try await firstToRun(writing, input.noteID) { try await $0.answer(input) }.0
+    guard !writing.isEmpty else { throw WritingIsOff() }
+    return try await firstToRun(writing, input.noteID) { try await $0.answer(input) }.0
   }
 
   /// The result of the first stage in `plan` that runs, and that stage. A

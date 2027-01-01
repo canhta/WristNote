@@ -31,7 +31,8 @@ public enum AppleIntelligence: Hashable, Sendable {
   }
 }
 
-/// Where the Wearer wants one stage of making a Note to run (ADR-0004).
+/// Where the Wearer wants transcription to run (ADR-0004); `WritingSetting`
+/// is writing's.
 public enum StageSetting: String, CaseIterable, Codable, Hashable, Sendable {
   /// For transcription, OpenAI with a key and on this iPhone without one;
   /// for writing, Apple when it can run on this iPhone, else OpenAI with a
@@ -43,18 +44,39 @@ public enum StageSetting: String, CaseIterable, Codable, Hashable, Sendable {
   case openAI
 }
 
+/// Where the Wearer wants writing to run, or that nothing is written
+/// (ADR-0004).
+public enum WritingSetting: String, CaseIterable, Codable, Hashable, Sendable {
+  case automatic
+  case apple
+  case openAI
+  /// Notes keep their transcript and nothing is written from it: for a
+  /// Wearer who takes the transcript elsewhere.
+  case transcriptOnly
+
+  /// Where writing runs; nil when nothing is written.
+  var stage: StageSetting? {
+    switch self {
+    case .automatic: .automatic
+    case .apple: .apple
+    case .openAI: .openAI
+    case .transcriptOnly: nil
+    }
+  }
+}
+
 /// The Wearer's choice for each stage, and the language on-device
 /// transcription hears. Automatic for both stages until they choose, and the
 /// first of English and Vietnamese in their preferred languages.
 public struct EngineSettings: Codable, Hashable, Sendable {
   public var transcription: StageSetting
-  public var writing: StageSetting
+  public var writing: WritingSetting
   /// What Apple's transcriber listens for: it takes one locale, and the
   /// interface language says nothing about what the Wearer speaks (#107).
   public var spokenLanguage: SpokenLanguage
 
   public init(
-    transcription: StageSetting = .automatic, writing: StageSetting = .automatic,
+    transcription: StageSetting = .automatic, writing: WritingSetting = .automatic,
     spokenLanguage: SpokenLanguage = .preferred()
   ) {
     self.transcription = transcription
@@ -102,8 +124,10 @@ public struct EngineSelection: Sendable {
     case runs([EngineName])
     /// Nothing can run the stage until the Wearer acts.
     case blocked(Block)
+    /// The Wearer wants nothing written: Notes are transcripts.
+    case off
 
-    /// The Engines to try, in order; none while the stage is blocked.
+    /// The Engines to try, in order; none while the stage is blocked or off.
     public var engines: [EngineName] {
       if case .runs(let engines) = self { engines } else { [] }
     }
@@ -218,20 +242,24 @@ public struct EngineSelection: Sendable {
         Self.plan(
           settings.transcription, appleBlock: transcriptionBlock, hasKey: hasKey,
           automatic: hasKey ? [.openAI] : (transcriptionBlock == nil ? [.apple] : []))),
-      writing: agreed(
-        Self.plan(
-          settings.writing, appleBlock: writingBlock, hasKey: hasKey,
-          automatic: (writingBlock == nil ? [.apple] : []) + (hasKey ? [.openAI] : []))),
+      writing: settings.writing.stage.map { setting in
+        agreed(
+          Self.plan(
+            setting, appleBlock: writingBlock, hasKey: hasKey,
+            automatic: (writingBlock == nil ? [.apple] : []) + (hasKey ? [.openAI] : [])))
+      } ?? .off,
       openAISections: Self.sectionsBlock(
         settings.writing, hasKey: hasKey, needsAgreement: needsAgreement))
   }
 
   /// OpenAI alone writes a Template's sections, and only where the Wearer
-  /// lets it write: never with Writing set to Apple, whatever key is saved.
+  /// lets it write: never with Writing set to Apple or Transcript Only,
+  /// whatever key is saved.
   private static func sectionsBlock(
-    _ writing: StageSetting, hasKey: Bool, needsAgreement: Bool
+    _ writing: WritingSetting, hasKey: Bool, needsAgreement: Bool
   ) -> SectionsBlock? {
     if writing == .apple { return .writingIsApple }
+    if writing == .transcriptOnly { return .writingIsOff }
     if !hasKey { return .engine(.openAIKeyNeeded) }
     return needsAgreement ? .engine(.openAIAgreementNeeded) : nil
   }
@@ -281,7 +309,7 @@ public struct EngineSelection: Sendable {
     let transcribers: [any Transcriber] = transcription.compactMap(stage)
     let writers: [any NoteWriter] = writing.compactMap(stage)
     // The key went after the plan was made.
-    guard !transcribers.isEmpty, !writers.isEmpty else { throw .openAIKeyNeeded }
+    guard !transcribers.isEmpty, plans.writing == .off || !writers.isEmpty else { throw .openAIKeyNeeded }
     let sections: Result<any SectionsWriter, SectionsBlock> =
       if let block = plans.sectionsBlock {
         .failure(block)

@@ -92,6 +92,8 @@ public actor QuestionAnswerer: ModelActor {
           recordedAt: recordedAt,
           timeZone: .current
         ))
+    } catch is WritingIsOff {
+      return reply(.failed(.writingIsOff))
     } catch {
       log.error("Question \(question.questionID, privacy: .public): the Engine failed")
       let retryable = (error as? EngineError)?.isRetryable == true

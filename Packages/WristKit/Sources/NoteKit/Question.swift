@@ -48,6 +48,8 @@ public enum QuestionFailure: String, CaseIterable, Codable, Hashable, Sendable {
   case appleIntelligenceUnavailable
   /// The Wearer chose on-device transcription, which the iPhone can't do.
   case transcriptionUnavailable
+  /// The Wearer has Writing set to Transcript Only, so nothing answers.
+  case writingIsOff
   /// The Engine could not be reached; asking again later may work.
   case offline
   case failed

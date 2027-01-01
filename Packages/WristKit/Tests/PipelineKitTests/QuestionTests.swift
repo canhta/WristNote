@@ -300,6 +300,16 @@ import Testing
     #expect(failure(result) == expected)
   }
 
+  @Test func aQuestionWithWritingOffSaysSo() async throws {
+    let engine = StagedEngine(
+      transcription: [FakeStage(.apple)], writing: [], sections: .failure(.writingIsOff))
+    let setup = try setup(engine: engine)
+
+    let result = await setup.answerer.answer(Question(noteID: setup.noteID, text: "Anything?"))
+
+    #expect(failure(result) == .writingIsOff)
+  }
+
   @Test func aNetworkFailureIsReportedAsOffline() async throws {
     let setup = try setup(engine: ScriptedEngine(.failure, answers: .failure(EngineError.network)))
 

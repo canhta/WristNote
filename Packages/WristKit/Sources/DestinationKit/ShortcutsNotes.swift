@@ -12,7 +12,7 @@ public struct ShortcutNote: Hashable, Sendable, Identifiable {
   public let seriesTitle: String?
   public let items: [ItemContent]
   public let flaggedMarks: [FlaggedMark]
-  /// The Note as readable text, as the share sheet gets it.
+  /// The Note as readable text, or its transcript when it is nothing else.
   public let text: String
 }
 
@@ -75,6 +75,6 @@ extension ShortcutNote {
       id: note.id, recordedAt: note.recordedAt, title: note.title, oneLiner: note.oneLiner,
       mode: note.mode, seriesTitle: note.series?.title, items: delivery.items,
       flaggedMarks: delivery.flaggedMarks,
-      text: ShareText.format(delivery))
+      text: ShareText.format(note, .standard(for: note)))
   }
 }
