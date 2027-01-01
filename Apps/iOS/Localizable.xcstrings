@@ -4785,19 +4785,19 @@
         }
       }
     },
-    "Rules match Notes by meeting, Series, Mode or words, then pick their Template or add their to-dos to Reminders.": {
+    "Rules match Notes by meeting, Series, Mode or words, then pick their Template or where they are sent.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rules match Notes by meeting, Series, Mode or words, then pick their Template or add their to-dos to Reminders."
+            "value": "Rules match Notes by meeting, Series, Mode or words, then pick their Template or where they are sent."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quy tắc khớp ghi chú theo cuộc họp, chuỗi, chế độ hoặc từ, rồi chọn mẫu hoặc thêm việc cần làm vào Lời nhắc."
+            "value": "Quy tắc khớp ghi chú theo cuộc họp, chuỗi, chế độ hoặc từ, rồi chọn mẫu hoặc nơi nhận."
           }
         }
       }
@@ -5036,6 +5036,482 @@
           "stringUnit": {
             "state": "translated",
             "value": "Không có tóm tắt hay việc cần làm."
+          }
+        }
+      }
+    },
+    "Send Notes Automatically": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send Notes Automatically"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tự động gửi ghi chú"
+          }
+        }
+      }
+    },
+    "Webhook": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Webhook"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Webhook"
+          }
+        }
+      }
+    },
+    "A webhook starts an automation in another service when a Note is ready.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A webhook starts an automation in another service when a Note is ready."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Webhook khởi chạy một tác vụ tự động ở dịch vụ khác khi có ghi chú mới."
+          }
+        }
+      }
+    },
+    "Couldn’t read the webhook from the Keychain.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t read the webhook from the Keychain."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không đọc được webhook từ Keychain."
+          }
+        }
+      }
+    },
+    "Use a full address that starts with https://.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use a full address that starts with https://."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hãy dùng địa chỉ đầy đủ, bắt đầu bằng https://."
+          }
+        }
+      }
+    },
+    "Couldn’t save the webhook.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t save the webhook."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không lưu được webhook."
+          }
+        }
+      }
+    },
+    "Couldn’t remove the webhook.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t remove the webhook."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không xóa được webhook."
+          }
+        }
+      }
+    },
+    "Address": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Address"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Địa chỉ"
+          }
+        }
+      }
+    },
+    "Token (Optional)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Token (Optional)"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mã token (không bắt buộc)"
+          }
+        }
+      }
+    },
+    "Paste the webhook address from the service that will receive your Notes. It stays in this iPhone’s Keychain.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste the webhook address from the service that will receive your Notes. It stays in this iPhone’s Keychain."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dán địa chỉ webhook lấy từ dịch vụ sẽ nhận ghi chú của bạn. Địa chỉ chỉ nằm trong Keychain của iPhone này."
+          }
+        }
+      }
+    },
+    "Sent To": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sent To"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gửi đến"
+          }
+        }
+      }
+    },
+    "Send Every Note": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send Every Note"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gửi mọi ghi chú"
+          }
+        }
+      }
+    },
+    "What to Send": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What to Send"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nội dung gửi"
+          }
+        }
+      }
+    },
+    "Each new Note goes straight from this iPhone to %@. Audio is never sent.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each new Note goes straight from this iPhone to %@. Audio is never sent."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mỗi ghi chú mới được gửi thẳng từ iPhone này đến %@. Âm thanh không bao giờ được gửi."
+          }
+        }
+      }
+    },
+    "Only Notes a Rule sends here go to %@. Audio is never sent.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only Notes a Rule sends here go to %@. Audio is never sent."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chỉ ghi chú được quy tắc gửi đến đây mới đến %@. Âm thanh không bao giờ được gửi."
+          }
+        }
+      }
+    },
+    "A Note with only a transcript is sent as its transcript.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Note with only a transcript is sent as its transcript."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ghi chú chỉ có bản chép lời thì gửi bản chép lời."
+          }
+        }
+      }
+    },
+    "Send Test": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send Test"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gửi thử"
+          }
+        }
+      }
+    },
+    "The test arrived.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The test arrived."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã gửi thử thành công."
+          }
+        }
+      }
+    },
+    "The address refused it (error %lld).": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The address refused it (error %lld)."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Địa chỉ này từ chối nhận (lỗi %lld)."
+          }
+        }
+      }
+    },
+    "The address didn’t answer. Try again later.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The address didn’t answer. Try again later."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Địa chỉ này không phản hồi. Hãy thử lại sau."
+          }
+        }
+      }
+    },
+    "Last Sent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last Sent"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lần gửi gần nhất"
+          }
+        }
+      }
+    },
+    "Notes Not Sent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notes Not Sent"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ghi chú chưa gửi được"
+          }
+        }
+      }
+    },
+    "WristNote tries again by itself.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WristNote tries again by itself."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WristNote sẽ tự thử lại."
+          }
+        }
+      }
+    },
+    "Replace Address": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replace Address"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thay địa chỉ"
+          }
+        }
+      }
+    },
+    "Remove Webhook": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove Webhook"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xóa webhook"
+          }
+        }
+      }
+    },
+    "Remove this webhook?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove this webhook?"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xóa webhook này?"
+          }
+        }
+      }
+    },
+    "Notes are no longer sent to it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notes are no longer sent to it."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ghi chú sẽ không được gửi đến đó nữa."
+          }
+        }
+      }
+    },
+    "Waiting to Send": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting to Send"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang chờ gửi"
           }
         }
       }

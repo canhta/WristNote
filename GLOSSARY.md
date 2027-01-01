@@ -125,8 +125,12 @@ _Avoid_: Vocabulary (that is the **Profile**'s own list), hints
 ## Delivery
 
 **Destination**:
-A place outside WristNote that a **Note**, or some of its **Items**, is delivered to, such as Reminders or the share sheet.
+A place outside WristNote that a **Note**, or some of its **Items**, is delivered to, such as Reminders, a **Webhook** or the share sheet.
 _Avoid_: Integration, export target, connector, sink
+
+**Webhook**:
+The **Destination** that posts a ready **Note** to an `https` address the **Wearer** gives, so another service can act on it.
+_Avoid_: Hook, callback, API
 
 **Engine**:
 The service that turns a **Recording** into a **Note**: Apple's models by default, or OpenAI with the **Wearer**'s own key. It works in two stages chosen apart (ADR-0004): transcription (audio to transcript) and writing (transcript to **Note**, and **Answers**); each stage runs on Apple or OpenAI. A word for code and docs: what the **Wearer** reads names the Engine itself ("OpenAI", "your OpenAI key", "Apple Intelligence", "this iPhone") and the stages ("Transcription", "Writing"), never "Engine".
@@ -167,6 +171,8 @@ What the **Wearer** reads, one word per concept on every surface (iPhone, Watch,
 | Profile | Hồ sơ | |
 | Vocabulary | Từ vựng | |
 | Reminders / Calendar | Lời nhắc / Lịch | Apple's own words for the apps. |
+| Webhook | Webhook | |
+| Send Notes Automatically | Tự động gửi ghi chú | The settings page of the **Destinations** that receive **Notes** without being asked. |
 | Double Tap | Chạm đúp | |
 | Style / State wash / Instrument / Big numbers | Kiểu giao diện / Theo trạng thái / Đồng hồ đo / Số lớn | Watch Settings. |
 | Undo / Pause / Resume / Stop | Hoàn tác / Tạm dừng / Tiếp tục / Dừng | |

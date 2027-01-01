@@ -35,6 +35,9 @@ public final class Note {
   /// placed.
   public var flaggedMarks: [FlaggedMark] = []
   public var deliveries: [DeliveryRecord] = []
+  /// Whether some Destination did not get the Note, so those Notes can be
+  /// fetched; `record(_:)` and `forgetFailedDeliveries()` keep it.
+  public var hasFailedDelivery = false
   /// Whether a ready Note has still to reach the Watch, the Wearer's
   /// notifications and its automatic Destinations; the next launch finishes
   /// what the app was killed in. Its audio is kept until then.
@@ -264,14 +267,39 @@ public final class Item {
   }
 }
 
-/// Whether delivery of a Note to one Destination succeeded.
+/// Whether delivery of a Note to one Destination succeeded, and when one that
+/// could not reach it is tried again.
 public struct DeliveryRecord: Codable, Hashable, Sendable {
   public var destination: DestinationID
   public var succeeded: Bool
+  /// How many times in a row the Destination could not be reached.
+  public var failedAttempts: Int
+  /// When the delivery is tried again by itself; nil when it is not.
+  public var retryAt: Date?
 
-  public init(destination: DestinationID, succeeded: Bool) {
+  public init(
+    destination: DestinationID, succeeded: Bool, failedAttempts: Int = 0, retryAt: Date? = nil
+  ) {
     self.destination = destination
     self.succeeded = succeeded
+    self.failedAttempts = failedAttempts
+    self.retryAt = retryAt
+  }
+}
+
+extension Note {
+  /// Stores how the latest delivery to a Destination went, in place of the
+  /// one before.
+  public func record(_ delivery: DeliveryRecord) {
+    deliveries.removeAll { $0.destination == delivery.destination }
+    deliveries.append(delivery)
+    hasFailedDelivery = deliveries.contains { !$0.succeeded }
+  }
+
+  /// Drops the deliveries that failed, for a Note that is delivered anew.
+  public func forgetFailedDeliveries() {
+    deliveries.removeAll { !$0.succeeded }
+    hasFailedDelivery = false
   }
 }
 

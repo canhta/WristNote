@@ -47,7 +47,7 @@ struct RulesSettingsView: View {
       } footer: {
         VStack(alignment: .leading, spacing: Spacing.s) {
           Text(
-            "Rules match Notes by meeting, Series, Mode or words, then pick their Template or add their to-dos to Reminders."
+            "Rules match Notes by meeting, Series, Mode or words, then pick their Template or where they are sent."
           )
           // Which one wins only matters once there are several.
           if model.rules.count > 1 {
@@ -249,7 +249,9 @@ private struct RuleEditorView: View {
           } else {
             Picker("Destination", selection: $destination) {
               Text("Choose").tag(DestinationID?.none)
-              ForEach(model.destinations) { Text($0.title).tag(Optional($0.id)) }
+              ForEach(model.choices(keeping: editing?.destination)) {
+                Text($0.title).tag(Optional($0.id))
+              }
             }
             .tint(.secondary)
           }

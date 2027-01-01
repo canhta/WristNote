@@ -46,7 +46,9 @@ public protocol BackgroundRuns: Sendable {
 /// Notes are processed, so a Note cut off mid-call is queued again first.
 /// A Note queued for lack of a network is made the moment the network
 /// returns, or from a background run while the app is not running; one
-/// queued for a busy service waits out its retry date on the clock.
+/// queued for a busy service waits out its retry date on the clock. Ready Notes
+/// a Destination could not be reached for are sent the same way; while there
+/// is no network they wait, so no attempt is spent on it.
 public actor PipelineScheduler {
   private let pipeline: NotePipeline
   private let network: any NetworkPath
@@ -113,6 +115,7 @@ public actor PipelineScheduler {
     await run("Resuming stored Recordings") { try await $0.resumeStoredRecordings() }
     await run("Finishing stalled Recordings") { try await $0.finishStalledRecordings() }
     await run("Processing queued Notes") { try await $0.processQueuedNotes() }
+    await run("Delivering waiting Notes") { try await $0.retryDeliveries() }
     await run("Enforcing audio retention") { try await $0.enforceRetention() }
     guard retryLoop == nil else { return }
     let clock = clock
@@ -129,11 +132,13 @@ public actor PipelineScheduler {
     }
   }
 
-  /// How long until the next queued Note is due, at most `longestWait`, and
-  /// at least a second.
+  /// How long until the next queued Note or waiting delivery is due, at most
+  /// `longestWait`, and at least a second.
   private func nextWait() async -> Duration {
     do {
-      guard let next = try await pipeline.nextRetryDate() else { return Self.longestWait }
+      let note = try await pipeline.nextRetryDate()
+      let delivery = try await online ? pipeline.nextDeliveryRetryDate() : nil
+      guard let next = [note, delivery].compactMap({ $0 }).min() else { return Self.longestWait }
       let seconds = max(next.timeIntervalSince(now()), 1)
       return min(.seconds(seconds), Self.longestWait)
     } catch {
@@ -142,13 +147,15 @@ public actor PipelineScheduler {
     }
   }
 
-  /// Finishes the Recordings that stopped arriving, and makes the queued
-  /// Notes whose retry date has come.
+  /// Finishes the Recordings that stopped arriving, makes the queued Notes
+  /// whose retry date has come, and sends the ready ones whose has.
   private func clockFired() async {
     await run("Retrying queued Notes") { pipeline in
       try await pipeline.finishStalledRecordings()
       try await pipeline.processQueuedNotes()
     }
+    guard online else { return }
+    await run("Delivering waiting Notes") { try await $0.retryDeliveries() }
   }
 
   private func networkPathChanged(isSatisfied: Bool) async {
@@ -159,21 +166,26 @@ public actor PipelineScheduler {
     await networkReturned()
   }
 
-  /// Makes the Notes that waited for the network, then asks for the next
-  /// background run.
+  /// Makes and sends the Notes that waited for the network, then asks for
+  /// the next background run.
   private func networkReturned() async {
     await run("Retrying queued Notes") { pipeline in
       try await pipeline.finishStalledRecordings()
       try await pipeline.networkReturned()
     }
+    await run("Delivering waiting Notes") {
+      try await $0.retryDeliveries(networkReturned: true)
+    }
     await requestBackgroundRun()
   }
 
-  /// Asks for a background run with a network when a queued Note waits for
-  /// one, and withdraws the request when none does.
+  /// Asks for a background run with a network when a queued Note or a
+  /// delivery waits for one, and withdraws the request when none does.
   private func requestBackgroundRun() async {
     do {
-      await backgroundRuns.request(at: try await pipeline.backgroundRetryDate())
+      let note = try await pipeline.backgroundRetryDate()
+      let delivery = try await pipeline.nextDeliveryRetryDate()
+      await backgroundRuns.request(at: [note, delivery].compactMap { $0 }.min())
     } catch {
       log.error("Scheduling the background retry failed: \(error)")
     }

@@ -22,6 +22,7 @@ struct WristNoteApp: App {
   @State private var onboarding = OnboardingModel()
   @State private var engineSetup: EngineSetup
   @State private var remindersSetup: RemindersSetupModel
+  @State private var webhookSetup: WebhookSetupModel
   @State private var calendarSetup: CalendarSetupModel
   @State private var nextEvent: NextEventModel
   @State private var privacy: PrivacySettings
@@ -71,6 +72,12 @@ struct WristNoteApp: App {
     let reminderStore = EventKitReminderStore()
     let reminderSettings = RemindersSettings()
     let reminders = RemindersDestination(store: reminderStore, settings: reminderSettings)
+    let webhookSettings = WebhookSettings(
+      keyStore: KeychainKeyStore(service: "com.canhta.wristnote.webhook"))
+    // Nothing a receiver sets, such as a cookie, is kept.
+    let webhookTransport = URLSessionTransport(session: URLSession(configuration: .ephemeral))
+    let webhook = WebhookDestination(settings: webhookSettings, transport: webhookTransport)
+    let destinations: [any Destination] = [reminders, webhook]
     #if DEBUG
       let calendar =
         FixtureNextEvent.setup()
@@ -90,7 +97,7 @@ struct WristNoteApp: App {
     let pipeline: PhonePipeline?
     do {
       pipeline = try Self.pipeline(
-        store: store.get(), selection: selection, reminders: reminders, calendar: calendar,
+        store: store.get(), selection: selection, destinations: destinations, calendar: calendar,
         uploads: uploads,
         noteDeleted: { noteDeleted.yield($0) },
         watchReachChanged: { reachesWatch in
@@ -156,7 +163,7 @@ struct WristNoteApp: App {
     #if DEBUG
       FixtureTimeline.seedOrphanRule()
     #endif
-    _rulesSettings = State(initialValue: RulesSettingsModel(destinations: [reminders]))
+    _rulesSettings = State(initialValue: RulesSettingsModel(destinations: destinations))
     _templates = State(initialValue: TemplatesModel(container: try? store.get()))
     _engineSetup = State(
       initialValue: EngineSetup(
@@ -169,6 +176,8 @@ struct WristNoteApp: App {
     _remindersSetup = State(
       initialValue: RemindersSetupModel(
         setup: RemindersSetup(store: reminderStore, settings: reminderSettings)))
+    _webhookSetup = State(
+      initialValue: WebhookSetupModel(settings: webhookSettings, transport: webhookTransport))
     _calendarSetup = State(initialValue: CalendarSetupModel(setup: calendar))
     _nextEvent = State(initialValue: nextEvent)
     _privacy = State(
@@ -180,7 +189,7 @@ struct WristNoteApp: App {
   /// The app's one pipeline. Debug launches swap only its Engine, calendar
   /// and notifier (`FixtureSwaps`).
   @MainActor private static func pipeline(
-    store: ModelContainer, selection: EngineSelection, reminders: RemindersDestination,
+    store: ModelContainer, selection: EngineSelection, destinations: [any Destination],
     calendar: CalendarSetup, uploads: BackgroundUploadTransport?,
     noteDeleted: @escaping @Sendable (UUID) -> Void,
     watchReachChanged: @escaping @Sendable (Bool) -> Void,
@@ -209,7 +218,7 @@ struct WristNoteApp: App {
       audioDirectory: try PhoneStorage.audio(),
       engine: engine,
       speakers: DeviceSpeakerFinder(),
-      destinations: [reminders],
+      destinations: destinations,
       calendar: calendarSource,
       notifier: notifier,
       noteDataRemoved: { try uploads?.remove(noteID: $0) },
@@ -229,6 +238,7 @@ struct WristNoteApp: App {
           .environment(onboarding)
           .environment(engineSetup)
           .environment(remindersSetup)
+          .environment(webhookSetup)
           .environment(calendarSetup)
           .environment(nextEvent)
           .environment(privacy)

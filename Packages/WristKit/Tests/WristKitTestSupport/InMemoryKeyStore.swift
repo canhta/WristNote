@@ -1,4 +1,5 @@
 import EngineKit
+import NoteKit
 import Synchronization
 
 /// A key store that keeps entries in memory, standing in for the Keychain.

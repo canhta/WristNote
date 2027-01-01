@@ -127,6 +127,7 @@
       let openings: [(flag: String, opening: Opening)] = [
         ("-openPrivacy", .settings(.privacy)), ("-openProfile", .settings(.profile)),
         ("-openRules", .settings(.rules)), ("-openReminders", .settings(.reminders)),
+        ("-openSending", .settings(.sending)), ("-openWebhook", .settings(.webhook)),
         ("-openCalendar", .settings(.calendar)), ("-openDoubleTap", .settings(.doubleTap)),
         ("-openTemplates", .settings(.templates)), ("-openEngineSettings", .settings(nil)),
         ("-openEngineSetup", .keySetup), ("-openOnboarding", .onboarding),

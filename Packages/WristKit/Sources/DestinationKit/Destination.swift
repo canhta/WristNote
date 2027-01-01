@@ -10,6 +10,9 @@ public protocol Destination: Sendable {
   /// Whether this Destination takes a Note's to-dos one by one, each once
   /// (ADR-0013), rather than the whole Note.
   var takesToDos: Bool { get }
+  /// Whether the Wearer has given what this Destination needs to receive
+  /// Notes, such as an address. A Rule is offered only these.
+  var isSetUp: Bool { get }
   /// The Wearer's off switch: whether Notes go here without being asked.
   func isEnabled() async -> Bool
   func deliver(_ delivery: Delivery) async -> DeliveryStatus
@@ -17,6 +20,7 @@ public protocol Destination: Sendable {
 
 extension Destination {
   public var takesToDos: Bool { false }
+  public var isSetUp: Bool { true }
   public func isEnabled() async -> Bool { true }
 }
 
@@ -38,6 +42,10 @@ public struct Delivery: Hashable, Sendable {
   /// Where each Item's and flagged Mark's Evidence can be replayed from, while
   /// the Recording audio exists.
   public let evidence: DeliveredEvidence?
+  /// What was said, a paragraph per Segment, in order.
+  public let transcript: [String]
+  /// Whether the transcript is all the Note has (`Note.isTranscriptOnly`).
+  public let isTranscriptOnly: Bool
 
   public init(
     noteID: UUID,
@@ -49,7 +57,9 @@ public struct Delivery: Hashable, Sendable {
     heardNothing: Bool = false,
     items: [ItemContent],
     flaggedMarks: [FlaggedMark] = [],
-    evidence: DeliveredEvidence? = nil
+    evidence: DeliveredEvidence? = nil,
+    transcript: [String] = [],
+    isTranscriptOnly: Bool = false
   ) {
     self.noteID = noteID
     self.recordedAt = recordedAt
@@ -61,6 +71,8 @@ public struct Delivery: Hashable, Sendable {
     self.items = items
     self.flaggedMarks = flaggedMarks
     self.evidence = evidence
+    self.transcript = transcript
+    self.isTranscriptOnly = isTranscriptOnly
   }
 }
 
@@ -111,12 +123,17 @@ extension Delivery {
       heardNothing: note.heardNothing,
       items: items,
       flaggedMarks: note.flaggedMarks,
-      evidence: evidence
+      evidence: evidence,
+      transcript: note.segments.sorted { $0.startMilliseconds < $1.startMilliseconds }
+        .map { $0.text.trimmingCharacters(in: .whitespacesAndNewlines) }
+        .filter { !$0.isEmpty },
+      isTranscriptOnly: note.isTranscriptOnly
     )
   }
 
-  /// The same delivery holding only the given Items, without flagged Marks
-  /// or Evidence replays (they are by position in the whole Note).
+  /// The same delivery holding only the given Items, without the transcript,
+  /// flagged Marks or Evidence replays (they are by position in the whole
+  /// Note).
   public func keeping(_ items: [ItemContent]) -> Delivery {
     Delivery(
       noteID: noteID, recordedAt: recordedAt, title: title, oneLiner: oneLiner, mode: mode,
@@ -126,7 +143,12 @@ extension Delivery {
 
 public enum DeliveryStatus: Hashable, Sendable {
   case delivered
+  /// The Destination refused it, or cannot take it: trying again by itself
+  /// would not help.
   case failed
+  /// The Destination could not be reached or was too busy, so the delivery
+  /// waits and is tried again.
+  case unreachable
 }
 
 extension WatchNote {

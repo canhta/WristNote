@@ -1,5 +1,6 @@
 #if DEBUG
   import EngineKit
+  import NoteKit
 
   /// `-keychainUnreadable`: every Keychain read fails, as it does before the
   /// iPhone's first unlock, so Settings shows that the key can't be read.

@@ -504,6 +504,9 @@ struct NoteDetailView: View {
             if record.succeeded {
               Label("Delivered", systemImage: "checkmark.circle")
                 .labelStyle(.tight)
+            } else if record.retryAt != nil {
+              Label("Waiting to Send", systemImage: "clock")
+                .labelStyle(.tight)
             } else {
               Label("Failed", systemImage: "exclamationmark.triangle")
                 .labelStyle(.tight)
@@ -744,6 +747,7 @@ extension DeliveryRecord {
   var destinationName: String {
     switch destination {
     case .reminders: String(localized: "Reminders")
+    case .webhook: String(localized: "Webhook")
     default: destination.rawValue
     }
   }

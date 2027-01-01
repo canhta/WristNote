@@ -15,7 +15,7 @@ sequenceDiagram
   E-->>P: draft Note
   P->>P: validate, store
   P-->>W: Note (transferUserInfo and a notification)
-  P->>D: Reminders, share, Shortcuts, by Rule
+  P->>D: Reminders, webhook, share, Shortcuts, by Rule
 ```
 
 ## Code
@@ -30,7 +30,7 @@ The app targets in `Apps/` hold screens and wiring. All logic is in the Swift pa
 
 `EngineKit` has the `Engine` protocol and its two adapters, the Apple Engine and the OpenAI Engine; transcription and writing each run on either. Model IDs and prices live only in `ModelConfiguration`.
 
-`DestinationKit` has the `Destination` protocol, Reminders, share text and Shortcuts. A to-do reaches a Destination once ([ADR-0013](adr/0013-to-dos-are-items-the-wearer-ticks-and-sends-once.md)).
+`DestinationKit` has the `Destination` protocol, Reminders, the webhook, share text and Shortcuts. A to-do reaches a Destination once ([ADR-0013](adr/0013-to-dos-are-items-the-wearer-ticks-and-sends-once.md)).
 
 `PipelineKit` is the iPhone pipeline. It reassembles audio, finds who speaks when, cuts long silences, calls the Engine, checks the draft, stores the Note, tells the Watch and runs the Rules.
 

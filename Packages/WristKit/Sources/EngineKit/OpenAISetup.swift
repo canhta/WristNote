@@ -1,4 +1,5 @@
 import Foundation
+import NoteKit
 
 /// What the Wearer is told before any audio goes to OpenAI (App Review
 /// 5.1.2(i)). Accepting records its version, so a changed text asks again.

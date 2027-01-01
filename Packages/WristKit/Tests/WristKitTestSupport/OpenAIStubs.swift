@@ -1,5 +1,6 @@
 import EngineKit
 import Foundation
+import NoteKit
 
 /// An HTTP layer that answers each request with the next scripted reply and
 /// remembers every request it was sent.

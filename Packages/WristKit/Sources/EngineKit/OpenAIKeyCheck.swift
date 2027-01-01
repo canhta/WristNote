@@ -1,4 +1,5 @@
 import Foundation
+import NoteKit
 
 /// Asks OpenAI whether a key is good before it is saved, with the cheapest
 /// authenticated call there is: listing the models (`GET /v1/models`, OpenAI

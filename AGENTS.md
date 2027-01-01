@@ -16,7 +16,7 @@ Packages/WristKit        all logic, one module per seam:
   CaptureKit             the record screen's session (Watch and iPhone), Recorder, Chunk rotation
   TransferKit            Watch→iPhone Chunk transfer and reassembly, the Watch's link, its Notes and question, the iPhone's outbox to the Watch
   EngineKit              Engine and its stages, OpenAIEngine, AppleEngine, EngineSelection, EngineSetup
-  DestinationKit         Destination protocol + Reminders, Share, Shortcuts
+  DestinationKit         Destination protocol + Reminders, Webhook, Share, Shortcuts
   PipelineKit            iPhone pipeline: Chunks → Engine → stored Note → Destinations
   SpeakerKit             tells the voices in a Recording apart on the iPhone (ADR-0014)
   DesignKit              design tokens and shared views (DESIGN.md)

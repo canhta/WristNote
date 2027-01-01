@@ -18,10 +18,10 @@ final class RulesSettingsModel {
     didSet { Rule.store(rules) }
   }
 
-  let destinations: [DestinationChoice]
+  private let destinations: [any Destination]
 
   init(destinations: [any Destination]) {
-    self.destinations = destinations.map { DestinationChoice(id: $0.id, title: $0.title) }
+    self.destinations = destinations
     rules = Rule.stored()
   }
 
@@ -41,6 +41,13 @@ final class RulesSettingsModel {
   /// first one that matches wins.
   func move(fromOffsets source: IndexSet, toOffset destination: Int) {
     rules.move(fromOffsets: source, toOffset: destination)
+  }
+
+  /// The Destinations a Rule can send to: those that are set up, and the one
+  /// the Rule being edited already names.
+  func choices(keeping chosen: DestinationID?) -> [DestinationChoice] {
+    destinations.filter { $0.isSetUp || $0.id == chosen }
+      .map { DestinationChoice(id: $0.id, title: $0.title) }
   }
 
   func title(ofDestination id: DestinationID) -> String {

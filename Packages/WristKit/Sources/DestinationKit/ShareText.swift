@@ -1,8 +1,8 @@
 import Foundation
 import NoteKit
 
-/// What of a Note the Wearer shares or copies.
-public enum ShareContent: CaseIterable, Hashable, Sendable {
+/// What of a Note the Wearer shares, copies or has sent.
+public enum ShareContent: String, CaseIterable, Hashable, Sendable {
   case note
   case transcript
   case noteAndTranscript
@@ -24,10 +24,14 @@ public enum ShareText {
     _ note: Note, _ content: ShareContent, locale: Locale = .current,
     timeZone: TimeZone = .current
   ) -> String {
-    let delivery = Delivery(note)
-    let transcript = note.segments.sorted { $0.startMilliseconds < $1.startMilliseconds }
-      .map { $0.text.trimmingCharacters(in: .whitespacesAndNewlines) }
-      .filter { !$0.isEmpty }
+    format(Delivery(note), content, locale: locale, timeZone: timeZone)
+  }
+
+  /// The same of a Note on its way to a Destination.
+  public static func format(
+    _ delivery: Delivery, _ content: ShareContent, locale: Locale = .current,
+    timeZone: TimeZone = .current
+  ) -> String {
     let blocks =
       switch content {
       case .note: [format(delivery, locale: locale, timeZone: timeZone)]
@@ -35,12 +39,12 @@ public enum ShareText {
         [
           [title(of: delivery, locale), recorded(delivery, locale, timeZone)]
             .joined(separator: "\n")
-        ] + transcript
+        ] + delivery.transcript
       case .noteAndTranscript:
         [
           format(delivery, locale: locale, timeZone: timeZone),
           localized("Transcript", table: "Destinations", in: locale),
-        ] + transcript
+        ] + delivery.transcript
       }
     return blocks.joined(separator: "\n\n")
   }

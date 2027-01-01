@@ -18,7 +18,7 @@ extension NotePipeline {
     guard let note = try note(noteID), note.status == .ready else { return }
     // A Note made again keeps the deliveries that already succeeded, and is
     // not sent to those Destinations twice.
-    note.deliveries.removeAll { !$0.succeeded }
+    note.forgetFailedDeliveries()
     let madeAt = note.processedAt
     try modelContext.save()
     let delivered = Set(note.deliveries.map(\.destination))
@@ -90,11 +90,13 @@ extension NotePipeline {
   }
 
   /// The Destinations the Wearer's Rules send this Note to, each once, in the
-  /// order of the Rules. A Rule whose Destination is not there is skipped.
+  /// order of the Rules. A Rule whose Destination is not there, or not set
+  /// up, is skipped.
   func ruleTargets(of note: Note) -> [any Destination] {
     var targets: [any Destination] = []
     for rule in rules() where rule.matches(note) {
       guard let destination = destinations.first(where: { $0.id == rule.destination }),
+        destination.isSetUp,
         !targets.contains(where: { $0.id == destination.id })
       else { continue }
       targets.append(destination)
@@ -189,7 +191,7 @@ extension NotePipeline {
   /// is (ADR-0012) and it is never sent there twice (ADR-0013). Any other
   /// Destination gets the whole Note, once. `asked` says the Wearer asked for
   /// it now, rather than the Note having become ready.
-  private func deliver(
+  func deliver(
     _ noteID: UUID, to destination: any Destination, asked: Bool, toDos: [ToDoEdit]? = nil
   ) async throws -> DeliveryOutcome {
     try await delivering(noteID, to: destination.id) {
@@ -225,7 +227,8 @@ extension NotePipeline {
       let run = try await awaiting(noteID, in: nil) { await destination.deliver(delivery) }
       // Stored even when the Note is being made again: it is there by now.
       guard let run else { return .failed }
-      let succeeded = try run.outcome.get() == .delivered
+      let status = try run.outcome.get()
+      let succeeded = status == .delivered
       if succeeded {
         for item in run.note.items ?? []
         where sentIDs.contains(item.persistentModelID)
@@ -234,9 +237,17 @@ extension NotePipeline {
           item.deliveredTo.append(destination.id)
         }
       }
-      run.note.deliveries.removeAll { $0.destination == destination.id }
-      run.note.deliveries.append(
-        DeliveryRecord(destination: destination.id, succeeded: succeeded))
+      var record = DeliveryRecord(destination: destination.id, succeeded: succeeded)
+      if status == .unreachable {
+        // Asked for by the Wearer, it starts a fresh set of attempts.
+        let earlier = run.note.deliveries.first { $0.destination == destination.id }
+        let attempts = (asked ? 0 : earlier?.failedAttempts ?? 0) + 1
+        if let delay = backoff.delay(afterAttempt: attempts) {
+          record.failedAttempts = attempts
+          record.retryAt = now().addingTimeInterval(delay)
+        }
+      }
+      run.note.record(record)
       try modelContext.save()
       log.info(
         "Note \(noteID, privacy: .public) to \(destination.id.rawValue, privacy: .public): \(succeeded ? "delivered" : "failed", privacy: .public)"

@@ -1,7 +1,7 @@
 import Foundation
 
-/// The HTTP layer an Engine adapter talks through, so tests can stand in for
-/// the network.
+/// The HTTP layer an Engine or Destination adapter talks through, so tests can
+/// stand in for the network.
 public protocol HTTPTransport: Sendable {
   /// Sends `request`, made for the Note `noteID`, and returns the reply.
   func send(_ request: URLRequest, for noteID: UUID) async throws -> (Data, HTTPURLResponse)

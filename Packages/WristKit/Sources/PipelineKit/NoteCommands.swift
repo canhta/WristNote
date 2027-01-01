@@ -115,6 +115,18 @@ public struct NoteCommands: Sendable {
     }
   }
 
+  /// Sends a Destination every ready Note it did not get, because the Wearer
+  /// asked to try again.
+  public func retryFailedDeliveries(to destination: DestinationID) async {
+    guard let pipeline else { return }
+    do {
+      try await pipeline.retryFailedDeliveries(to: destination)
+    } catch {
+      Self.logger.error(
+        "Retrying deliveries to \(destination.rawValue, privacy: .public) failed: \(error)")
+    }
+  }
+
   /// What `template` would make of a ready Note. The Note is unchanged.
   public func preview(noteID: UUID, template: Template) async throws -> NotePreview {
     guard let pipeline else { throw RewriteError.unavailable }

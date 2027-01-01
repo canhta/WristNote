@@ -1,5 +1,6 @@
 #if DEBUG
   import EngineKit
+  import NoteKit
   import Synchronization
 
   /// `-olderDisclosure`: a key is saved, accepted under the disclosure before

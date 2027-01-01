@@ -1,6 +1,6 @@
 # Engines and Destinations sit behind seams, and an Engine is two stages
 
-v1 has two **Engines** (Apple: on-device transcription and Foundation Models, with Private Cloud Compute for long transcripts once its entitlement is granted; OpenAI with the **Wearer**'s own key) and few **Destinations** (Reminders, share sheet, Shortcuts actions; the Watch is part of WristNote and is told about every **Note** directly, so it is not a **Destination**). Both lists are expected to grow: a paid server **Engine** if the Apple path falls short (ADR-0001), and Notion, Obsidian, Google Drive or email as **Destinations** later. Notion and Obsidian are explicitly out of v1.
+v1 has two **Engines** (Apple: on-device transcription and Foundation Models, with Private Cloud Compute for long transcripts once its entitlement is granted; OpenAI with the **Wearer**'s own key) and few **Destinations** (Reminders, a webhook, share sheet, Shortcuts actions; the Watch is part of WristNote and is told about every **Note** directly, so it is not a **Destination**). Both lists are expected to grow: a paid server **Engine** if the Apple path falls short (ADR-0001), and Notion, Obsidian, Google Drive or email as **Destinations** later. Notion and Obsidian are explicitly out of v1.
 
 ## Decision
 
@@ -27,6 +27,10 @@ A **Template**'s sections are written by OpenAI alone, where the setting and the
 Every **Note** records where each stage ran, so a **Wearer** can see that a **Note** was transcribed or written by OpenAI after a fallback.
 
 A **Destination** has one interface too (a **Note** or selected **Items** in, delivery status out), and **Rules** target a **Destination** by identity rather than by hard-coded behaviour.
+
+The **Webhook** (#128) is the general way out for a service WristNote has no adapter for: a ready **Note** is posted as JSON, from the iPhone, to an `https` address the **Wearer** gives, with no server of ours between (ADR-0001). The address is a secret as the token is, so both are in the Keychain and in no log. It sends what the **Wearer** chose (the **Note**, its transcript or both), never audio, and nothing until they turn it on or name it in a **Rule**. An assistant without a hook of its own, such as Claude Duet today (checked 2027-01-01), is reached only through a service that has one.
+
+A **Destination** answers delivered, failed or **unreachable**. An unreachable one (no network, a timeout, a busy service) is tried again on the pipeline's backoff and when the network returns, unless the **Wearer** has turned it off; a failed one waits for their Retry. A whole **Note** is delivered once, but a receiver whose answer was lost is sent it again: every attempt carries the same ID.
 
 A new **Engine** or **Destination** is one new adapter, with no change to capture, storage or **Rules**.
 
